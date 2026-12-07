@@ -1,7 +1,7 @@
 # CCAR-F まとめ資料：試験全体
 
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
-TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです（本文は英語、根拠は `[S01]` などの資料の番号）。
+TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
 - 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-07
@@ -49,11 +49,11 @@ Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when 
 | Simple questions run the full pipeline and cost as much as broad ones | 1.2 |
 | Gaps in the synthesized report are never followed up | 1.2 |
 | Subagents exchange results directly; errors are handled inconsistently | 1.2 |
-| The report covers only part of the topic although every subagent succeeded | 1.2（公式サンプル Q7 の切り口） |
+| The report covers only part of the topic although every subagent succeeded | 1.2 (the angle of sample Q7) |
 | The synthesis subagent ignores findings returned earlier | 1.3 |
-| Citations are lost between agents | 1.3（5.6 とも関係） |
+| Citations are lost between agents | 1.3 (also 5.6) |
 | Independent subagents are launched one per turn | 1.3 |
-| The coordinator has subagent definitions but never delegates | 1.3（G-1.3-b） |
+| The coordinator has subagent definitions but never delegates | 1.3 (see G-1.3-b) |
 | Subagents follow a rigid script that does not fit the material | 1.3 |
 
 ## 3. Cross-domain principles
@@ -91,13 +91,13 @@ The 12 sample questions in the guide [S01] show the style, but **must not be cop
 
 ## 5. Guide vs current docs
 
-Differences between the exam guide and the current documentation, collected from `d1.md`〜`d5.md`. **The exam answer follows the guide.**
-CHANGED や INVERTED のうち、作問での扱いを決める必要があるものは、ユーザーが「方針」の欄を決めます（ロードマップの工程3）。
+Differences between the exam guide and the current documentation, collected from `d1.md` to `d5.md`. **The exam answer follows the guide.**
+For CHANGED and INVERTED entries whose handling in questions needs a decision, the user decides the policy (step 3 of the roadmap). The decisions are also recorded in Japanese in `docs/tasks/claude-001-ccar-f-roadmap.md`.
 
-| ID | TS | Tag | Guide | Current docs | Answer changes? | 方針 |
+| ID | TS | Tag | Guide | Current docs | Answer changes? | Policy |
 |---|---|---|---|---|---|---|
-| G-1.2-a | 1.2 | EXTENDED | Route all communication through the coordinator | Also suggests that subagents store outputs externally and return lightweight references [S81] | No | 不要（ガイドに従う） |
-| G-1.2-b | 1.2 | EXTENDED | — | SDK subagents run in the background by default [S32] | No | 不要（出題しない） |
-| G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **両方を書く**（2026-12-07 決定）。問題文や選択肢でツールの名前を出すときは、最初に "the Task tool (named `Agent` in current versions of the Agent SDK)" と書き、そのあとは "the Task tool" でよい。`allowedTools` の値を書くときは `"Task"`（必要なら "`"Agent"` in current versions" を添える） |
-| G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` auto-approves calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35][S32] | Only for questions that contrast "available" with "approved" | **「使える」か「承認される」かで答えが変わる問題は作らない**（2026-12-07 決定）。「`allowedTools` に起動ツールを入れる」が正解になる問題は作ってよい（どちらの読み方でも正解が同じため） |
-| G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | 不要（出題しない） |
+| G-1.2-a | 1.2 | EXTENDED | Route all communication through the coordinator | Also suggests that subagents store outputs externally and return lightweight references [S81] | No | None needed (follow the guide) |
+| G-1.2-b | 1.2 | EXTENDED | — | SDK subagents run in the background by default [S32] | No | None needed (do not test it) |
+| G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **Name both** (decided 2026-12-07). When a stem or option names the tool, write "the Task tool (named `Agent` in current versions of the Agent SDK)" on first mention; after that, "the Task tool" is enough. When an `allowedTools` value is written, use `"Task"`, adding "(`"Agent"` in current versions)" where needed |
+| G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` auto-approves calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35][S32] | Only for questions that contrast "available" with "approved" | **Do not write questions whose answer depends on whether a tool is "available" or "approved"** (decided 2026-12-07). Questions whose answer is "add the spawning tool to `allowedTools`" are fine, because that answer is correct under both readings |
+| G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | None needed (do not test it) |
