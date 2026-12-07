@@ -101,9 +101,9 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 2 まとめ資料 | 完了 | `00-exam.md`（必要な部分）、`d1.md` の 1.2・1.3 |
 | 3 差への方針 | 完了 | G-1.3-a は「Task と Agent の両方を書く」、G-1.3-b は「生成用のツールを `allowedTools` に入れるかどうかで答えが決まる問題は、切り口ごと作らない」（最初の方針から変更。サブエージェントの起動は許可の確認がいらないと資料にあるため） |
 | 4 出題計画・作問ガイド | 完了 | `plan/s3.json` の6問分、`authoring-guide.md`、`tools/check_ccar_f.py`（`app/ccar-f-plan`、`55dac7c`）。作問ガイドと計画は 2026-12-08 にユーザーが承認 |
-| 5 作問 | 作業中 | Codex。指示書 `docs/tasks/codex-006-author-ccar-f-pilot.md`、ブランチ `content/ccar-f-pilot`（`app/ccar-f-plan` から分岐） |
-| 6 作風の確認 | 未着手 | ユーザー |
-| 8 レビュー | 準備済み | Claude。手順 `docs/ccar-f/review/README.md` と、問題用紙・採点の機能（`app/ccar-f-review`、`a47a3dd`）。Codex の作問が終わったら始める |
+| 5 作問 | 完了 | Codex。6問を `content/ccar-f-pilot` の `cfc7f77` で作成（指示書 codex-006） |
+| 6 作風の確認 | 未着手 | ユーザー。次の工程 |
+| 8 レビュー | 完了 | Claude。6問とも合格（`docs/ccar-f/review/pilot.md`、`app/ccar-f-review`）。本番の計画に反映することを4点記録した |
 
 ## 4. 数の目標
 
@@ -146,6 +146,8 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）
 
 ## 作業メモ
+
+- 2026-12-08：通し運転の6問をレビューし、6問とも合格とした。選択肢だけで解くテストは、公式サンプル12問でも全問当たったため、「当てた理由が長さや言い回しのときだけ直す」に読み方を改めた
 
 - 2026-12-08：Codex の作問と並行して、レビューの準備を `app/ccar-f-review`（`app/ccar-f-plan` から分岐）にコミットした。マージの順は `app/ccar-f-setup` → `app/ccar-f-notes` → `app/ccar-f-plan` → `app/ccar-f-review`
 
