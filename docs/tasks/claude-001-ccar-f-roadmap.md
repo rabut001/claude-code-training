@@ -63,7 +63,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 1 | 資料の取得 | 完了 | `app/ccar-f-notes` | 2026-12-07 | 53件を台帳に載せ、すべて取得した。「ガイドのみ」は 5.2 だけ |
 | 2 | まとめ資料 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（00-exam.md の一部、1.2・1.3）を作成済み（`c71fe89`） |
 | 3 | 差への方針 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（G-1.3-a・G-1.3-b）は決定済み（`d30f17c`、G-1.3-b は `ee77cb0` で変更）。残りの TS は本番で |
-| 4 | 出題計画 | 未着手 | | | |
+| 4 | 出題計画 | 作業中 | `app/ccar-f-plan` | | 作問ガイド、TS ごとの目標（`targets.json`）、確認ツールを作成。計画は通し運転の6問だけ（`39299a6`） |
 | 5 | 作問の試作 | 未着手 | | | |
 | 6 | 作風の確認 | 未着手 | | | |
 | 7 | 作問 | 未着手 | | | 「シナリオごと」の表で管理 |
@@ -100,7 +100,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 1 資料の取得 | 完了 | 全体分（53件） |
 | 2 まとめ資料 | 完了 | `00-exam.md`（必要な部分）、`d1.md` の 1.2・1.3 |
 | 3 差への方針 | 完了 | G-1.3-a は「Task と Agent の両方を書く」、G-1.3-b は「生成用のツールを `allowedTools` に入れるかどうかで答えが決まる問題は、切り口ごと作らない」（最初の方針から変更。サブエージェントの起動は許可の確認がいらないと資料にあるため） |
-| 4 出題計画・作問ガイド | 作業中 | `plan/s3.json` の6問分、`authoring-guide.md` |
+| 4 出題計画・作問ガイド | 作業中 | `plan/s3.json` の6問分、`authoring-guide.md`、`tools/check_ccar_f.py` を作成（`app/ccar-f-plan`、`39299a6`）。作問ガイドはユーザーの承認待ち |
 | 5 作問 | 未着手 | Codex |
 | 6 作風の確認 | 未着手 | ユーザー |
 | 8 レビュー | 未着手 | Claude |
@@ -146,6 +146,8 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）
 
 ## 作業メモ
+
+- 2026-12-08：工程4（通し運転の分）を `app/ccar-f-plan`（`app/ccar-f-notes` から分岐）にコミットした。マージは `app/ccar-f-setup` → `app/ccar-f-notes` → `app/ccar-f-plan` の順にする。D2・D5 で問題を1問多くする TS は仮に決めた（D2 は 2.1・2.3、D5 は 5.1・5.4・5.5）。Codex の作問は `main` へのマージ前に行うので、Codex のブランチは `app/ccar-f-plan` から作る必要がある
 
 - 2026-12-07：通し運転を始めた。工程0（仮の取り決め）を `app/ccar-f-setup` に、工程1・2を `app/ccar-f-notes`（`app/ccar-f-setup` から分岐）にコミットした。マージは `app/ccar-f-setup` → `app/ccar-f-notes` の順にする
 
