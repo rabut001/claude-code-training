@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.3-002",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s3",
+  "subdomain": "1.3 Configure subagent invocation, context passing, and spawning",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "Comparison requests require searches on independent subtopics plus analysis of attached documents. Logs show one call to the Task tool (named `Agent` in current versions of the Agent SDK) per coordinator response: each subagent finishes before the next is spawned. None uses another's output. These requests take a median of 14 minutes, mostly spent waiting for subagents one at a time. What change would most effectively reduce this latency?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Combine the search subtopics into one assignment for a single web search subagent, reducing the coordinator's number of Task tool calls.",
+        "note": "Combining assignments reduces delegation overhead. It does not change the coordinator's sequential handling of search and document analysis, which are independent and could overlap."
+      },
+      {
+        "id": "b",
+        "text": "Lower `maxTurns` in each subagent's `AgentDefinition`, limiting how many turns each search or document analysis can take before it must stop.",
+        "note": "A turn limit bounds the work a subagent may perform. Lowering it risks incomplete research while leaving the independent subagents scheduled one after another."
+      },
+      {
+        "id": "c",
+        "text": "Emit the Task tool calls for the independent searches and document analysis in one coordinator response, launching those subagents in parallel.",
+        "note": "Independent subtasks can run concurrently when the coordinator emits their spawning calls in a single response. This removes the unnecessary sequencing responsible for the observed wait time."
+      },
+      {
+        "id": "d",
+        "text": "Use a faster coordinator model so it spends less time choosing the next subagent to invoke after each research result arrives.",
+        "note": "A faster model can reduce the coordinator's own decision time. The measured delay is mostly waiting on sequential subagents, so changing that model does not address the dominant cause."
+      }
+    ],
+    "explanation": "Issue the spawning calls for independent work in one coordinator response so searches and document analysis can run in parallel. Fewer assignments, smaller turn budgets, and faster coordination do not remove the sequential scheduling shown in the logs."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Parallel tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
