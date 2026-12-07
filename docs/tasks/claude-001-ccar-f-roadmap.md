@@ -62,7 +62,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 0 | 取り決めの変更 | 作業中 | `app/ccar-f-setup` | | 仮の取り決めをコミット済み（`1b39e8f`）。ユーザーの承認待ち。`authoring-guide.md` は工程4の前に書く |
 | 1 | 資料の取得 | 完了 | `app/ccar-f-notes` | 2026-12-07 | 53件を台帳に載せ、すべて取得した。「ガイドのみ」は 5.2 だけ |
 | 2 | まとめ資料 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（00-exam.md の一部、1.2・1.3）を作成済み（`c71fe89`） |
-| 3 | 差への方針 | 作業中 | | | G-1.3-a（Task と Agent の名前）、G-1.3-b（`allowedTools` の意味）の方針待ち |
+| 3 | 差への方針 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（G-1.3-a・G-1.3-b）は決定済み（`d30f17c`）。残りの TS は本番で |
 | 4 | 出題計画 | 未着手 | | | |
 | 5 | 作問の試作 | 未着手 | | | |
 | 6 | 作風の確認 | 未着手 | | | |
@@ -99,8 +99,8 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 0 取り決め（仮） | 完了 | `app/ccar-f-setup`。承認待ち |
 | 1 資料の取得 | 完了 | 全体分（53件） |
 | 2 まとめ資料 | 完了 | `00-exam.md`（必要な部分）、`d1.md` の 1.2・1.3 |
-| 3 差への方針 | 作業中 | G-1.3-a、G-1.3-b |
-| 4 出題計画・作問ガイド | 未着手 | `plan/s3.json` の6問分、`authoring-guide.md` |
+| 3 差への方針 | 完了 | G-1.3-a は「Task と Agent の両方を書く」、G-1.3-b は「使えるか承認されるかで答えが変わる問題は作らない」 |
+| 4 出題計画・作問ガイド | 作業中 | `plan/s3.json` の6問分、`authoring-guide.md` |
 | 5 作問 | 未着手 | Codex |
 | 6 作風の確認 | 未着手 | ユーザー |
 | 8 レビュー | 未着手 | Claude |
