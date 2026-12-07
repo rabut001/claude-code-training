@@ -236,5 +236,57 @@ class Questions(Base):
         self.assertFalse(any("公式サンプル" in w for w in r.warnings), r.warnings)
 
 
+class Blind(Base):
+    def setUp(self):
+        super().setUp()
+        self.q = self.question()
+        self.save_question(self.q)
+        self.out = self.tmp / "blind"
+
+    def test_sheet_hides_answer_and_notes(self):
+        done = check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        self.assertEqual(done, [QID])
+        sheet = (self.out / "sheet.md").read_text(encoding="utf-8")
+        only = (self.out / "options-only.md").read_text(encoding="utf-8")
+        self.assertIn(self.q["en"]["question"], sheet)
+        self.assertIn("Scenario: Multi-Agent Research System", sheet)
+        self.assertNotIn(self.q["en"]["question"], only)
+        self.assertNotIn(QID, sheet)
+        self.assertNotIn(QID, only)
+        for o in self.q["en"]["options"]:
+            self.assertIn(o["text"], sheet)
+            self.assertNotIn(o["note"], sheet)
+            self.assertIn(o["text"], only)
+
+    def test_key_maps_letters_to_answer(self):
+        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))["Q1"]
+        self.assertEqual(key["id"], QID)
+        self.assertEqual(sorted(key["letters"].values()), ["a", "b", "c", "d"])
+        self.assertEqual([key["letters"][l] for l in key["answer"]], self.q["answer"])
+        sheet = (self.out / "sheet.md").read_text(encoding="utf-8")
+        text = {o["id"]: o["text"] for o in self.q["en"]["options"]}
+        for letter, oid in key["letters"].items():
+            self.assertIn(f"{letter}. {text[oid]}", sheet)
+
+    def test_unknown_id(self):
+        with self.assertRaises(SystemExit):
+            check_ccar_f.blind(self.tmp, self.qroot, self.out, ["ccarf-og-1.2-009"], "t")
+
+    def test_grade(self):
+        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))["Q1"]
+        wrong = next(l for l in key["letters"] if l not in key["answer"])
+        (self.out / "answers.json").write_text(json.dumps({
+            "full": {"Q1": {"choice": key["answer"], "confidence": 4, "also_defensible": [wrong]}},
+            "options_only": {"Q1": {"choice": [wrong], "confidence": 2}},
+        }), encoding="utf-8")
+        row = check_ccar_f.grade(self.out)[1]
+        self.assertIn(QID, row)
+        self.assertIn("○", row)
+        self.assertIn(wrong, row)
+        self.assertIn("外れ（2）", row)
+
+
 if __name__ == "__main__":
     unittest.main()
