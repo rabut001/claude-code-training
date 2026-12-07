@@ -1,0 +1,125 @@
+{
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "items": [
+    {
+      "id": "ccarf-og-3.1-001",
+      "domain": "d3",
+      "ts": "3.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "knowledge",
+      "ask": "best-approach",
+      "situation": "A monorepo has eight packages owned by different teams. The root CLAUDE.md is 900 lines and contains every team's standards (payments, accessibility, data retention, and others); each standard is also kept as its own file under docs/standards/. Developers start Claude Code inside their package directory. Code reviews find Claude applying standards that do not apply to the package, and adherence to the relevant ones is dropping. Each package's maintainers know which two or three standards apply to it. The platform team wants to keep a single copy of each standard. The stem must not name the `@` import syntax.",
+      "tests": "A CLAUDE.md can import other files with `@path` syntax, so each package's CLAUDE.md can include only the standards files relevant to that package.",
+      "correct": [
+        {
+          "point": "Trim the root CLAUDE.md to rules shared by every package, and add `@` imports of the relevant docs/standards/ files to each package's CLAUDE.md.",
+          "basis": [
+            "S01",
+            "S10"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add an `include:` list to YAML frontmatter at the top of each package's CLAUDE.md, naming the standards files that the package should load.",
+          "why_wrong": "CLAUDE.md has no frontmatter fields such as `include:`; files are pulled in with `@path` imports.",
+          "kind": "knowledge",
+          "trap": "nonexistent-feature",
+          "basis": [
+            "S01",
+            "S10"
+          ]
+        },
+        {
+          "point": "Ask each package's maintainers to put the relevant standards in their own `~/.claude/CLAUDE.md` files, and remove them from the root file.",
+          "why_wrong": "User-level files apply only to their owner and are not shared through version control, so other developers lose the standards.",
+          "kind": "knowledge",
+          "trap": "wrong-scope",
+          "basis": [
+            "S01",
+            "S10"
+          ]
+        },
+        {
+          "point": "Copy the text of the relevant standards into each package's CLAUDE.md, and remove the standards from the root CLAUDE.md.",
+          "why_wrong": "The platform team wants a single copy of each standard; copies in eight packages would drift apart.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude Code: Manage Claude's memory",
+          "url": "https://code.claude.com/docs/en/memory.md"
+        }
+      ],
+      "avoid": [
+        "Do not involve `/memory` or `/context` (G-3.1-a).",
+        "Do not use path-scoped rules (`paths`) in any option; that is TS 3.3 and the angle of sample Q6."
+      ]
+    },
+    {
+      "id": "ccarf-og-3.2-001",
+      "domain": "d3",
+      "ts": "3.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "knowledge",
+      "ask": "most-effective",
+      "situation": "The team's project skill /dep-audit, in .claude/skills/dep-audit/SKILL.md, reads every package manifest and lockfile in the repository and reports outdated or vulnerable dependencies. Its instructions are a complete procedure that needs nothing from the conversation. Developers usually run it in the middle of a feature session. Afterwards the session holds the contents of about 60 files the skill read, Claude's later answers about the feature drift, and auto-compaction starts sooner. Developers rely on the detailed feature discussion earlier in the session and want only the audit's findings added to it. The stem must not name `context: fork` or mention a subagent.",
+      "tests": "Setting `context: fork` in a skill's frontmatter runs the skill in an isolated subagent context, so its verbose work stays out of the main conversation and only the result returns.",
+      "correct": [
+        {
+          "point": "Add `context: fork` to the skill's frontmatter, so the audit runs in a separate subagent context and only its findings return to the session.",
+          "basis": [
+            "S01",
+            "S11"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add `disable-model-invocation: true` to the skill's frontmatter, so the audit's content loads only when a developer runs /dep-audit.",
+          "why_wrong": "It only stops Claude from invoking the skill on its own; when developers run it, the audit still reads every file inside the session.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S11"
+          ]
+        },
+        {
+          "point": "Add `output: summary` to the skill's frontmatter, so Claude Code keeps only the audit's final summary in the conversation.",
+          "why_wrong": "There is no `output` field; Claude Code ignores unknown frontmatter fields, so the audit would still fill the session.",
+          "kind": "knowledge",
+          "trap": "nonexistent-feature",
+          "basis": [
+            "S01",
+            "S11"
+          ]
+        },
+        {
+          "point": "Ask developers to run /compact after each audit, so the contents of the files the skill read are summarized out of the session.",
+          "why_wrong": "Compaction summarizes the whole session, so the detailed feature discussion developers rely on is condensed along with the audit.",
+          "kind": "judgment",
+          "trap": "shifts-burden",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude Code: Skills",
+          "url": "https://code.claude.com/docs/en/skills.md"
+        }
+      ],
+      "avoid": [
+        "Do not ask where to put a team-shared command or skill (the angle of sample Q4).",
+        "Do not use `allowed-tools` or `argument-hint` in any option (G-3.2-a, G-3.2-b)."
+      ]
+    }
+  ]
+}
