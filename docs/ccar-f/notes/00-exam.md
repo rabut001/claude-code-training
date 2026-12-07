@@ -1,0 +1,103 @@
+# CCAR-F まとめ資料：試験全体
+
+CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
+TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです（本文は英語、根拠は `[S01]` などの資料の番号）。
+
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- verified：2026-12-07
+
+## 1. Exam format
+
+From the exam guide v1.1 [S01]:
+
+- 60 items, multiple-choice and multiple-response; each item states how many responses to select.
+- 4 scenarios are drawn at random from a bank of 6; each scenario frames a set of questions.
+- 120 minutes. Scaled score 100–1,000; passing score 720. The score report also gives percent correct by domain.
+- Domains and weights: D1 27%, D2 18%, D3 20%, D4 20%, D5 15%.
+- Items are written against the task statements in section 6 of the guide, and are "grounded in realistic scenarios drawn from actual customer use cases".
+
+## 2. Scenarios
+
+Each item belongs to one scenario, and its domain must be one of that scenario's primary domains [S01]. The descriptions in the app (`data/exams/ccar-f.json`) are written in our own words.
+
+| Scenario | Primary domains | TS that can be placed here |
+|---|---|---|
+| S1 Customer Support Resolution Agent | D1, D2, D5 | 1.1, 1.4, 1.5, 2.1, 2.2, 2.3, 5.1, 5.2 |
+| S2 Code Generation with Claude Code | D3, D5 | 3.1, 3.2, 3.3, 3.4, 3.5, 5.4 |
+| S3 Multi-Agent Research System | D1, D2, D5 | 1.1, 1.2, 1.3, 1.6, 2.1, 2.2, 2.3, 5.1, 5.3, 5.4, 5.6 |
+| S4 Developer Productivity with Claude | D1, D2, D3 | 1.1, 1.3, 1.5, 1.6, 1.7, 2.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.4, 3.5 |
+| S5 Claude Code for Continuous Integration | D3, D4 | 3.1, 3.6, 4.1, 4.2, 4.4, 4.5, 4.6 |
+| S6 Structured Data Extraction | D4, D5 | 4.2, 4.3, 4.4, 4.5, 5.5 |
+
+### S3 Multi-Agent Research System — the fixed setting
+
+Facts the guide gives about this scenario, which every S3 item must stay consistent with [S01]:
+
+- Built with the Claude Agent SDK.
+- A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports.
+- The system researches topics and produces comprehensive, cited reports.
+
+Items may add details (topics, numbers, logs), but must not contradict these. Keep the four subagent roles as named above.
+
+### S3 — symptoms and the TS they point to
+
+Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when those TS are written.
+
+| Symptom | TS |
+|---|---|
+| Subagents return overlapping findings | 1.2 |
+| Simple questions run the full pipeline and cost as much as broad ones | 1.2 |
+| Gaps in the synthesized report are never followed up | 1.2 |
+| Subagents exchange results directly; errors are handled inconsistently | 1.2 |
+| The report covers only part of the topic although every subagent succeeded | 1.2（公式サンプル Q7 の切り口） |
+| The synthesis subagent ignores findings returned earlier | 1.3 |
+| Citations are lost between agents | 1.3（5.6 とも関係） |
+| Independent subagents are launched one per turn | 1.3 |
+| The coordinator has subagent definitions but never delegates | 1.3（G-1.3-b） |
+| Subagents follow a rigid script that does not fit the material | 1.3 |
+
+## 3. Cross-domain principles
+
+These run through the guide's objectives and the explanations of its sample questions. Use them to decide which answer is best, and to design wrong options that a competent engineer could plausibly choose.
+
+| # | Principle | Basis |
+|---|---|---|
+| P1 | **Guarantees belong in code; judgment belongs in prompts.** When a rule must always hold (identity checks before refunds, spending limits), use programmatic enforcement such as hooks or prerequisite gates. Prompt instructions have a non-zero failure rate. When the problem is judgment (when to escalate, output format), improve the prompt. | [S01] 1.4, 1.5, sample Q1, Q3 |
+| P2 | **Fix the root cause, at the right size.** Prefer the change that addresses the stated cause with the least added machinery, especially when the question asks for the "first step". Classifiers, routing layers, and new infrastructure are wrong when a description, prompt, or configuration fix addresses the cause. | [S01] sample Q2, Q3, Q11 |
+| P3 | **When every component succeeds but the whole fails, look upstream.** A component that did what it was told is not the root cause. | [S01] 1.2, sample Q7 |
+| P4 | **Give each agent only what its role needs.** Scope tools per agent; add a narrow cross-role tool for a frequent need rather than full access. | [S01] 2.3, sample Q9 |
+| P5 | **Make information explicit and structured.** Subagents do not inherit context; errors should carry their type and what was attempted; findings should keep their sources. Generic or implicit information leads to wrong recovery decisions and lost attribution. | [S01] 1.3, 2.2, 5.3, 5.6, sample Q8 |
+| P6 | **Do not hide failures, and do not overreact to them.** Returning empty results as success and stopping the whole workflow on one failure are both wrong. | [S01] 5.3, sample Q8 |
+| P7 | **Capacity does not fix structure.** A bigger model, a larger context window, or more retries does not fix attention dilution, missing information, or a bad decomposition. | [S01] 4.4, 4.6, sample Q12 |
+
+## 4. The guide's sample questions
+
+The 12 sample questions in the guide [S01] show the style, but **must not be copied or closely paraphrased**. The table records only which TS and which angle each one uses, so that plans and reviews can avoid the same angle.
+
+| Sample | Scenario | TS | Angle (our summary) |
+|---|---|---|---|
+| Q1 | S1 | 1.4 | The agent sometimes skips identity verification before an order operation; choose programmatic enforcement |
+| Q2 | S1 | 2.1 | Two lookup tools with minimal descriptions are confused; improve the descriptions first |
+| Q3 | S1 | 5.2 | First-contact resolution is low because escalation is miscalibrated; explicit criteria with examples |
+| Q4 | S2 | 3.2 | Where to put a team-shared slash command |
+| Q5 | S2 | 3.4 | A large restructuring task; plan mode first |
+| Q6 | S2 | 3.3 | Conventions for test files spread across directories; path-scoped rules |
+| Q7 | S3 | 1.2 | Report covers only part of the topic; the coordinator's decomposition is too narrow |
+| Q8 | S3 | 5.3 | A search subagent times out; return structured error context |
+| Q9 | S3 | 2.3 | Synthesis needs frequent simple fact checks; give it a narrow verification tool |
+| Q10 | S5 | 3.6 | A CI job hangs waiting for input; non-interactive flag |
+| Q11 | S5 | 4.5 | Whether to move two workflows to the batch API |
+| Q12 | S5 | 4.6 | A large single-pass review is inconsistent; split into per-file and integration passes |
+
+## 5. Guide vs current docs
+
+Differences between the exam guide and the current documentation, collected from `d1.md`〜`d5.md`. **The exam answer follows the guide.**
+CHANGED や INVERTED のうち、作問での扱いを決める必要があるものは、ユーザーが「方針」の欄を決めます（ロードマップの工程3）。
+
+| ID | TS | Tag | Guide | Current docs | Answer changes? | 方針 |
+|---|---|---|---|---|---|---|
+| G-1.2-a | 1.2 | EXTENDED | Route all communication through the coordinator | Also suggests that subagents store outputs externally and return lightweight references [S81] | No | 不要（ガイドに従う） |
+| G-1.2-b | 1.2 | EXTENDED | — | SDK subagents run in the background by default [S32] | No | 不要（出題しない） |
+| G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **未定** |
+| G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` auto-approves calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35][S32] | Only for questions that contrast "available" with "approved" | **未定** |
+| G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | 不要（出題しない） |
