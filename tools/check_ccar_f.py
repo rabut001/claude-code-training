@@ -9,12 +9,19 @@
     ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
     ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
 
+レビュー（docs/ccar-f/review/README.md）で使う機能:
+    ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --blind .cache/ccar-f/review/<バッチ> [--ids <ID>,...]
+        正解を隠した問題用紙（sheet.md、options-only.md）と、採点用の鍵（key.json）を作る
+    ./dev py tools/check_ccar_f.py --grade .cache/ccar-f/review/<バッチ>
+        解答（answers.json）を鍵と照らして採点する
+
 エラーが1つでもあれば終了コード 1 を返す。標準ライブラリだけで動く。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import sys
 from collections import Counter, defaultdict
@@ -49,6 +56,11 @@ NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
 STEM_WORDS = (30, 100)
 OPTION_WORDS = (8, 35)
 OPTION_RATIO = 1.5
+NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
+EXPLANATION_WORDS = 30                      # 解説の語数の上限
+FEEDBACK_WORDS = 110                        # 4択の問題の理由と解説の合計の上限（目安は 80〜100語）
+FEEDBACK_PER_EXTRA_OPTION = 15              # 選択肢が5つ以上のとき、1つにつき足す語数
+TASK_TOOL_FIRST = re.compile(r"Task tool \(named `Agent` in current versions of the Agent SDK\)")
 LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
 SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
@@ -334,9 +346,27 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     sel = q.get("select")
     if q.get("type") == "multi" and NUMBER_WORDS.get(sel, "") not in stem:
         r.warn(w, f"複数選ぶ問題は、問いの中で数を大文字で示してください（{NUMBER_WORDS.get(sel, sel)}）")
-    alltext = " ".join([stem, en.get("explanation", "")] + [o.get("text", "") + " " + o.get("note", "") for o in opts])
-    if "Task tool" in alltext and "`Agent`" not in alltext:
-        r.warn(w, "Task ツールを書くときは、最初に現行の名前 `Agent` も書きます（G-1.3-a）")
+    answer = set(q.get("answer") or [])
+    for o in opts:
+        kind = "correct" if o.get("id") in answer else "wrong"
+        n = len(words(o.get("note", "")))
+        if n > NOTE_WORDS[kind]:
+            r.warn(w, f"選択肢 {o.get('id')} の note が {n} 語です（{'正解' if kind == 'correct' else '誤り'}は {NOTE_WORDS[kind]} 語まで）")
+    n_exp = len(words(en.get("explanation", "")))
+    if n_exp > EXPLANATION_WORDS:
+        r.warn(w, f"explanation が {n_exp} 語です（{EXPLANATION_WORDS} 語まで）")
+    total = n_exp + sum(len(words(o.get("note", ""))) for o in opts)
+    limit = FEEDBACK_WORDS + FEEDBACK_PER_EXTRA_OPTION * max(0, len(opts) - 4)
+    if total > limit:
+        r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
+    # ガイドと現行ドキュメントの差の方針（00-exam.md の「5」）
+    for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
+        if "allowedTools" in text or "allowed_tools" in text:
+            r.warn(w, f"{field} に allowedTools が出ています（G-1.3-b：この切り口は使わない）")
+    seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
+    first = next((t for t in seq if "Task tool" in t), None)
+    if first is not None and not TASK_TOOL_FIRST.search(first[:first.index("Task tool") + 80]):
+        r.warn(w, "Task ツールの初出に \"Task tool (named `Agent` in current versions of the Agent SDK)\" と書いていません（G-1.3-a）")
     if samples:
         mine = shingles(words(" ".join([stem] + [o.get("text", "") for o in opts])))
         if mine:
@@ -412,6 +442,95 @@ def run(root: Path, questions_root: Path, samples_path: Path | None) -> tuple[Re
     return r, summarize(items, written, targets)
 
 
+# ---------------------------------------------------------------- レビュー：正解を隠して解く
+
+LETTERS = "ABCDEF"
+SOLVER_FULL = """# Practice questions
+
+Answer every question below. For each one:
+
+- Read the scenario it belongs to. The exam shows the scenario before its questions.
+- Choose the best answer. Choose exactly the number of options the question asks for.
+- For every option, give a one-sentence reason why you chose it or did not.
+- Say whether any option you did not choose could also be defended as correct, and why.
+- Give your confidence in your choice from 1 (guess) to 5 (certain).
+
+Work only from the text below. Do not read files or search for anything.
+
+Reply with a single JSON object, with no other text:
+
+{"Q1": {"choice": ["B"], "confidence": 4, "reasons": {"A": "...", "B": "...", "C": "...", "D": "..."}, "also_defensible": []}}
+"""
+SOLVER_OPTIONS_ONLY = """# Options without questions
+
+Each block below lists only the answer options of a multiple-choice question; the question itself is hidden.
+Guess which option is the correct answer (or which options, if the block says to choose more than one), using only the options themselves.
+Explain briefly what made you pick it, and give your confidence from 1 (guess) to 5 (certain).
+
+Work only from the text below. Do not read files or search for anything.
+
+Reply with a single JSON object, with no other text:
+
+{"Q1": {"choice": ["B"], "confidence": 2, "why": "..."}}
+"""
+
+
+def blind(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | None, seed: str) -> list[str]:
+    """正解を隠した問題用紙と、採点用の鍵を書き出す。書き出した問題IDを返す。"""
+    exam = json.loads((root / "data" / "exams" / f"{EXAM}.json").read_text(encoding="utf-8"))
+    scen = {s["id"]: s for s in exam.get("scenarios", [])}
+    qs = []
+    for path in sorted((questions_root / EXAM).glob("*/*.json")):
+        q = json.loads(path.read_text(encoding="utf-8"))
+        if ids is None or q.get("id") in ids:
+            qs.append(q)
+    if ids is not None:
+        missing = sorted(set(ids) - {q.get("id") for q in qs})
+        if missing:
+            raise SystemExit(f"問題が見つかりません: {', '.join(missing)}")
+    qs.sort(key=lambda q: (q.get("scenario", ""), q["id"]))
+    full, only, key = [SOLVER_FULL], [SOLVER_OPTIONS_ONLY], {}
+    current = None
+    for n, q in enumerate(qs, 1):
+        label = f"Q{n}"  # 問題IDは TS の番号を含み、手がかりになるので用紙には出さない
+        opts = list(q["en"]["options"])
+        random.Random(f"{seed}:{q['id']}").shuffle(opts)
+        letters = {LETTERS[i]: o["id"] for i, o in enumerate(opts)}
+        key[label] = {"id": q["id"], "letters": letters, "answer": sorted(l for l, oid in letters.items() if oid in q["answer"]),
+                        "select": q["select"]}
+        sc = scen.get(q.get("scenario"))
+        if sc and q.get("scenario") != current:
+            current = q.get("scenario")
+            full.append(f"## Scenario: {sc['name']['en']}\n\n{sc['description']['en']}\n")
+        lines = "\n".join(f"{LETTERS[i]}. {o['text']}" for i, o in enumerate(opts))
+        full.append(f"### {label}\n\n{q['en']['question']}\n\n{lines}\n")
+        how_many = "Choose one option." if q["select"] == 1 else f"Choose {q['select']} options."
+        only.append(f"### {label}\n\n{how_many}\n\n{lines}\n")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "sheet.md").write_text("\n".join(full), encoding="utf-8")
+    (out_dir / "options-only.md").write_text("\n".join(only), encoding="utf-8")
+    (out_dir / "key.json").write_text(json.dumps(key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return [q["id"] for q in qs]
+
+
+def grade(out_dir: Path) -> list[str]:
+    """answers.json（{"full": {"Q1": ...}, "options_only": {"Q1": ...}}）を鍵と照らし、問題ごとの結果を行にして返す。"""
+    key = json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
+    ans = json.loads((out_dir / "answers.json").read_text(encoding="utf-8"))
+    rows = ["番号  問題ID              正解   解答   確信度  他の候補  選択肢だけ（確信度）"]
+    for label, k in key.items():
+        iid = k["id"]
+        f = ans.get("full", {}).get(label, {})
+        o = ans.get("options_only", {}).get(label, {})
+        choice, ochoice = sorted(f.get("choice", [])), sorted(o.get("choice", []))
+        mark = "○" if choice == k["answer"] else "×"
+        omark = "当たり" if ochoice == k["answer"] else "外れ" if ochoice else "-"
+        others = ",".join(f.get("also_defensible", [])) or "-"
+        rows.append(f"{label:<4}  {iid:<18}  {''.join(k['answer']):<5}  {mark} {''.join(choice) or '-':<3}  "
+                    f"{f.get('confidence', '-')!s:<6}  {others:<8}  {omark}（{o.get('confidence', '-')}）")
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="CCAR-F の出題計画と自作の問題を確かめる")
     ap.add_argument("--root", type=Path, default=ROOT, help="リポジトリのフォルダ（既定: このリポジトリ）")
@@ -419,9 +538,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--samples", type=Path, default=None,
                     help="試験ガイドのテキスト（既定: <root>/.cache/ccar-f/sources/S01.txt）")
     ap.add_argument("-q", "--quiet", action="store_true", help="警告を表示しない")
+    ap.add_argument("--blind", type=Path, metavar="DIR", help="正解を隠した問題用紙と鍵を DIR に書き出す（レビュー用）")
+    ap.add_argument("--ids", help="--blind で使う問題ID（カンマ区切り。既定: すべて）")
+    ap.add_argument("--seed", default="ccar-f", help="--blind で選択肢を並べ替えるときの種")
+    ap.add_argument("--grade", type=Path, metavar="DIR", help="DIR の answers.json を key.json と照らして採点する")
     args = ap.parse_args(argv)
     root = args.root.resolve()
     qroot = (args.questions or root / "data" / "questions").resolve()
+    if args.blind:
+        ids = [i.strip() for i in args.ids.split(",")] if args.ids else None
+        done = blind(root, qroot, args.blind, ids, args.seed)
+        print(f"{len(done)}問の問題用紙を {args.blind} に書き出しました（sheet.md、options-only.md、key.json）")
+        return 0
+    if args.grade:
+        print("\n".join(grade(args.grade)))
+        return 0
     samples = args.samples or root / ".cache" / "ccar-f" / "sources" / "S01.txt"
     r, summary = run(root, qroot, samples)
     for e in r.errors:
