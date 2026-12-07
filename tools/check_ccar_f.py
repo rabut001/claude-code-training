@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""CCAR-F の出題計画と自作の問題を確かめ、進み具合を集計する。
+
+作問ガイド（docs/ccar-f/authoring-guide.md）と指示書（docs/tasks/claude-001-ccar-f-roadmap.md）の
+工程4・7・8で使う。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
+「計画どおりか」「作問ガイドの目安に合うか」を確かめる。
+
+使い方（開発用コンテナ経由）:
+    ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
+    ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
+
+エラーが1つでもあれば終了コード 1 を返す。標準ライブラリだけで動く。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAM = "ccar-f"
+ID_RE = re.compile(r"^ccarf-og-([0-9])\.([0-9])-([0-9]{3})$")
+TS_RE = re.compile(r"^[0-9]\.[0-9]$")
+SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
+ASKS = {"first-step", "most-effective", "root-cause", "best-approach", "evaluate-proposal", "select-n"}
+KINDS = {"judgment", "knowledge"}
+TRAPS = {
+    # 判断の誤り
+    "prompt-instead-of-enforcement", "vague-instruction", "over-engineered", "solves-different-problem",
+    "blames-wrong-component", "unreliable-proxy", "suppresses-signal", "shifts-burden", "overreacts-to-failure",
+    "more-capacity", "over-privileged", "premature-action", "ignores-constraint", "guesses-instead-of-asking",
+    "self-review",
+    # 知識の誤り
+    "nonexistent-feature", "wrong-scope", "wrong-mechanism", "false-limitation",
+}
+ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "ask", "situation", "tests",
+             "correct", "wrong", "avoid"}
+ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
+CORRECT_KEYS = {"point", "basis"}
+WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
+WRONG_REQUIRED = WRONG_KEYS - {"trap"}
+NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
+
+# 作問ガイドの目安（警告だけ）
+STEM_WORDS = (30, 100)
+OPTION_WORDS = (8, 35)
+OPTION_RATIO = 1.5
+LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
+SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
+SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
+
+
+@dataclass
+class Report:
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    def err(self, where: str, msg: str) -> None:
+        self.errors.append(f"{where}: {msg}")
+
+    def warn(self, where: str, msg: str) -> None:
+        self.warnings.append(f"{where}: {msg}")
+
+
+def nonempty(v) -> bool:
+    return isinstance(v, str) and v.strip() != ""
+
+
+def words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", text.lower())
+
+
+def load_json(r: Report, path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        r.err(str(path), f"JSON を読めません（{e}）")
+        return None
+
+
+def load_sources(path: Path) -> dict[str, str]:
+    """資料の台帳（docs/ccar-f/sources.md）から {番号: URL} を読む。"""
+    out = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = SOURCE_ROW_RE.match(line)
+            if m:
+                out[m.group(1)] = m.group(3)
+    return out
+
+
+def load_samples(path: Path | None) -> dict[str, set[tuple[str, ...]]]:
+    """試験ガイドのテキストから、公式サンプル問題ごとの語の並び（問題文と選択肢）を作る。"""
+    if path is None or not path.is_file():
+        return {}
+    text = path.read_text(encoding="utf-8", errors="replace")
+    start = text.find("9. Sample Questions")
+    if start < 0:
+        return {}
+    text = text[start:]
+    parts = re.split(r"\nQuestion ([0-9]+):", text)[1:]
+    out = {}
+    for i in range(0, len(parts) - 1, 2):
+        body = parts[i + 1].split("Correct Answer:")[0]
+        out[f"Q{parts[i]}"] = shingles(words(body))
+    return out
+
+
+def shingles(ws: list[str]) -> set[tuple[str, ...]]:
+    return {tuple(ws[i:i + SHINGLE]) for i in range(len(ws) - SHINGLE + 1)}
+
+
+# ---------------------------------------------------------------- 計画
+
+def check_basis(r: Report, where: str, basis, sources: dict[str, str], *, required: bool) -> None:
+    if not isinstance(basis, list) or not all(isinstance(b, str) for b in basis):
+        r.err(where, "basis は資料の番号（S01 など）の配列にしてください")
+        return
+    if required and not basis:
+        r.err(where, "basis が空です（正解と知識の誤りには資料の裏付けが必須）")
+    for b in basis:
+        if b not in sources:
+            r.err(where, f"basis の {b} が資料の台帳（docs/ccar-f/sources.md）にありません")
+
+
+def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, sources: dict[str, str]) -> None:
+    if not isinstance(it, dict):
+        r.err(where, "計画の1問はオブジェクトにしてください")
+        return
+    for k in sorted(ITEM_REQUIRED - it.keys()):
+        r.err(where, f"{k} がありません")
+    for k in sorted(it.keys() - ITEM_KEYS):
+        r.err(where, f"知らない項目 {k} があります")
+    iid, ts, dom = it.get("id"), it.get("ts"), it.get("domain")
+    m = ID_RE.match(iid) if isinstance(iid, str) else None
+    if not m:
+        r.err(where, "id は ccarf-og-<TS>-<3桁の連番> にしてください（例: ccarf-og-1.2-001）")
+    elif f"{m.group(1)}.{m.group(2)}" != ts:
+        r.err(where, f"id の TS と ts（{ts}）が違います")
+    tsinfo = targets["task_statements"].get(ts) if isinstance(ts, str) else None
+    if tsinfo is None:
+        r.err(where, f"ts {ts!r} は試験ガイドの Task Statement ではありません（plan/targets.json）")
+    else:
+        if dom != f"d{ts[0]}":
+            r.err(where, f"domain は d{ts[0]} にしてください（TS {ts} の分野）")
+        if scenario not in tsinfo["scenarios"]:
+            r.err(where, f"TS {ts} はシナリオ {scenario} に置けません（置けるのは {', '.join(tsinfo['scenarios'])}）")
+    typ, sel = it.get("type"), it.get("select")
+    correct, wrong = it.get("correct"), it.get("wrong")
+    if typ not in ("single", "multi"):
+        r.err(where, "type は single か multi にしてください")
+    if it.get("difficulty") not in (1, 2, 3):
+        r.err(where, "difficulty は 1・2・3 のどれかにしてください")
+    ask = it.get("ask")
+    if ask not in ASKS:
+        r.err(where, f"ask は {', '.join(sorted(ASKS))} のどれかにしてください")
+    elif (ask == "select-n") != (typ == "multi"):
+        r.err(where, "複数選ぶ問題（multi）の ask は select-n、1つ選ぶ問題では select-n 以外にしてください")
+    for k in ("situation", "tests"):
+        if k in it and not nonempty(it[k]):
+            r.err(where, f"{k} が空です")
+    if not isinstance(correct, list) or not correct:
+        r.err(where, "correct は1つ以上の要素を持つ配列にしてください")
+        correct = []
+    if not isinstance(wrong, list) or len(wrong) < 3:
+        r.err(where, "wrong は3つ以上の要素を持つ配列にしてください")
+        wrong = wrong if isinstance(wrong, list) else []
+    if typ == "single" and (sel != 1 or len(correct) != 1):
+        r.err(where, "1つ選ぶ問題は select 1、correct 1つにしてください")
+    if typ == "multi" and (not isinstance(sel, int) or sel < 2 or sel != len(correct)):
+        r.err(where, "複数選ぶ問題は select を correct の数（2以上）と同じにしてください")
+    n = len(correct) + len(wrong)
+    if not 4 <= n <= 6:
+        r.err(where, f"選択肢は4〜6個にしてください（いまは {n} 個）")
+    elif typ == "single" and n != 4:
+        r.warn(where, f"1つ選ぶ問題の選択肢は4つが目安です（いまは {n} 個）")
+    for i, c in enumerate(correct):
+        w = f"{where} correct[{i}]"
+        if not isinstance(c, dict):
+            r.err(w, "オブジェクトにしてください")
+            continue
+        for k in sorted(CORRECT_KEYS ^ c.keys()):
+            r.err(w, f"{k} が{'ありません' if k in CORRECT_KEYS else '余分です'}")
+        if not nonempty(c.get("point")):
+            r.err(w, "point が空です")
+        check_basis(r, w, c.get("basis", []), sources, required=True)
+    for i, x in enumerate(wrong):
+        w = f"{where} wrong[{i}]"
+        if not isinstance(x, dict):
+            r.err(w, "オブジェクトにしてください")
+            continue
+        for k in sorted(WRONG_REQUIRED - x.keys()):
+            r.err(w, f"{k} がありません")
+        for k in sorted(x.keys() - WRONG_KEYS):
+            r.err(w, f"知らない項目 {k} があります")
+        for k in ("point", "why_wrong"):
+            if not nonempty(x.get(k)):
+                r.err(w, f"{k} が空です")
+        if x.get("kind") not in KINDS:
+            r.err(w, "kind は judgment か knowledge にしてください")
+        if "trap" in x and x["trap"] not in TRAPS:
+            r.err(w, f"trap {x['trap']!r} は作問ガイドの「5」の一覧にありません")
+        check_basis(r, w, x.get("basis", []), sources, required=x.get("kind") == "knowledge")
+    avoid = it.get("avoid", [])
+    if not isinstance(avoid, list) or not all(nonempty(a) for a in avoid):
+        r.err(where, "avoid は空でない文字列の配列にしてください")
+
+
+def load_plans(r: Report, plan_dir: Path, scenarios: set[str], targets: dict,
+               sources: dict[str, str]) -> dict[str, tuple[str, dict]]:
+    """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。"""
+    items: dict[str, tuple[str, dict]] = {}
+    for path in sorted(plan_dir.glob("s*.json")):
+        where = path.name
+        plan = load_json(r, path)
+        if plan is None:
+            continue
+        sc = path.stem
+        if sc not in scenarios:
+            r.err(where, f"シナリオ {sc} は試験ファイルにありません")
+        if not isinstance(plan, dict) or plan.get("scenario") != sc:
+            r.err(where, f"scenario は {sc!r} にしてください（ファイル名と同じ）")
+            continue
+        for k in sorted(plan.keys() - {"scenario", "verified", "items"}):
+            r.err(where, f"知らない項目 {k} があります")
+        if not isinstance(plan.get("items"), list):
+            r.err(where, "items は配列にしてください")
+            continue
+        for i, it in enumerate(plan["items"]):
+            iid = it.get("id") if isinstance(it, dict) else None
+            w = f"{where} {iid or f'items[{i}]'}"
+            check_item(r, w, it, sc, targets, sources)
+            if isinstance(iid, str):
+                if iid in items:
+                    r.err(w, f"id が重複しています（{items[iid][0]}.json にもあります）")
+                else:
+                    items[iid] = (sc, it)
+    return items
+
+
+def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -> None:
+    by_ts = Counter(it.get("ts") for _, it in items.values())
+    for ts, info in targets["task_statements"].items():
+        if by_ts[ts] > info["items"]:
+            r.err("計画", f"TS {ts} の問題が目標（{info['items']}問）より多い（{by_ts[ts]}問）")
+    seqs = defaultdict(list)
+    for iid in items:
+        m = ID_RE.match(iid)
+        if m:
+            seqs[f"{m.group(1)}.{m.group(2)}"].append(int(m.group(3)))
+    for ts, ns in seqs.items():
+        if sorted(ns) != list(range(1, len(ns) + 1)):
+            r.warn("計画", f"TS {ts} の連番が 001 から続いていません（{', '.join(f'{n:03d}' for n in sorted(ns))}）")
+
+
+# ---------------------------------------------------------------- 問題
+
+def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: dict,
+                   sources: dict[str, str], samples: dict) -> bool | None:
+    """計画と問題を突き合わせる。1つ選ぶ問題では「正解が最も長い選択肢か」を返す。"""
+    w = q.get("id", path.name)
+    ts = it.get("ts")
+    title = targets["task_statements"].get(ts, {}).get("title")
+    for k in ("domain", "type", "select", "difficulty"):
+        if q.get(k) != it.get(k):
+            r.err(w, f"{k} が計画（{it.get(k)!r}）と違います（{q.get(k)!r}）")
+    if q.get("scenario") != sc:
+        r.err(w, f"scenario が計画（{sc}）と違います（{q.get('scenario')!r}）")
+    if title and q.get("subdomain") != f"{ts} {title}":
+        r.err(w, f"subdomain は {ts} {title!r} にしてください")
+    if path.parent.name != it.get("domain") or path.stem != it.get("id"):
+        r.err(w, f"置き場所は data/questions/{EXAM}/{it.get('domain')}/{it.get('id')}.json にしてください")
+    en = q.get("en") or {}
+    opts = en.get("options") or []
+    n_plan = len(it.get("correct", [])) + len(it.get("wrong", []))
+    if len(opts) != n_plan:
+        r.err(w, f"選択肢の数が計画（{n_plan}個）と違います（{len(opts)}個）")
+    if len(q.get("answer") or []) != len(it.get("correct", [])):
+        r.err(w, "正解の数が計画と違います")
+    for o in opts:
+        if not nonempty(o.get("note")):
+            r.err(w, f"選択肢 {o.get('id')} に note がありません")
+    if not nonempty(en.get("explanation")):
+        r.err(w, "explanation が空です")
+    refs = q.get("references") or []
+    if not refs:
+        r.err(w, "references が空です（計画の basis から1〜3件）")
+    urls = set(sources.values())
+    for ref in refs:
+        if ref.get("url") not in urls:
+            r.err(w, f"references の URL {ref.get('url')!r} が資料の台帳にありません")
+    src = q.get("source") or {}
+    if src.get("kind") != "original":
+        r.err(w, "source は { \"kind\": \"original\", \"license\": \"MIT\" } にしてください")
+    if (q.get("ja") or {}).get("status") is None:
+        r.err(w, "ja.status がありません")
+
+    # 作問ガイドの目安（警告）
+    stem = en.get("question", "")
+    nw = len(words(stem))
+    if not STEM_WORDS[0] <= nw <= STEM_WORDS[1]:
+        r.warn(w, f"問題文が {nw} 語です（目安は {STEM_WORDS[0]}〜{STEM_WORDS[1]} 語）")
+    lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
+    for oid, n in lens.items():
+        if not OPTION_WORDS[0] <= n <= OPTION_WORDS[1]:
+            r.warn(w, f"選択肢 {oid} が {n} 語です（目安は {OPTION_WORDS[0]}〜{OPTION_WORDS[1]} 語）")
+    if lens and min(lens.values()) > 0 and max(lens.values()) / min(lens.values()) > OPTION_RATIO:
+        r.warn(w, f"選択肢の長さの差が大きい（最長 {max(lens.values())} 語、最短 {min(lens.values())} 語）")
+    sel = q.get("select")
+    if q.get("type") == "multi" and NUMBER_WORDS.get(sel, "") not in stem:
+        r.warn(w, f"複数選ぶ問題は、問いの中で数を大文字で示してください（{NUMBER_WORDS.get(sel, sel)}）")
+    alltext = " ".join([stem, en.get("explanation", "")] + [o.get("text", "") + " " + o.get("note", "") for o in opts])
+    if "Task tool" in alltext and "`Agent`" not in alltext:
+        r.warn(w, "Task ツールを書くときは、最初に現行の名前 `Agent` も書きます（G-1.3-a）")
+    if samples:
+        mine = shingles(words(" ".join([stem] + [o.get("text", "") for o in opts])))
+        if mine:
+            best = max(samples, key=lambda s: len(mine & samples[s]))
+            share = len(mine & samples[best]) / len(mine)
+            if share > SHINGLE_SHARE:
+                r.warn(w, f"公式サンプル {best} と言い回しが重なっています（{SHINGLE}語の並びの {share:.0%}）")
+    if q.get("type") == "single" and lens and q.get("answer"):
+        a = q["answer"][0]
+        return all(lens[a] > n for oid, n in lens.items() if oid != a)
+    return None
+
+
+def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], targets: dict,
+                    sources: dict[str, str], samples: dict) -> set[str]:
+    written: set[str] = set()
+    longest: list[bool] = []
+    for path in sorted(qdir.glob("*/*.json")):
+        q = load_json(r, path)
+        if not isinstance(q, dict):
+            continue
+        iid = q.get("id")
+        if iid not in items:
+            r.err(str(path.relative_to(qdir.parent)), f"問題 {iid} は出題計画にありません")
+            continue
+        written.add(iid)
+        sc, it = items[iid]
+        res = check_question(r, path, q, sc, it, targets, sources, samples)
+        if res is not None:
+            longest.append(res)
+    if len(longest) >= 12 and sum(longest) / len(longest) > LONGEST_CORRECT_SHARE:
+        r.warn("問題", f"正解が最も長い選択肢になっている問題が多い（{sum(longest)}/{len(longest)}問）")
+    return written
+
+
+# ---------------------------------------------------------------- 集計
+
+def summarize(items: dict[str, tuple[str, dict]], written: set[str], targets: dict) -> str:
+    lines = ["シナリオ  計画  作問済み  複数選ぶ"]
+    by_sc = defaultdict(list)
+    for iid, (sc, it) in items.items():
+        by_sc[sc].append((iid, it))
+    for sc in sorted(by_sc):
+        its = by_sc[sc]
+        lines.append(f"{sc:<8}  {len(its):>4}  {sum(i in written for i, _ in its):>8}  "
+                     f"{sum(it.get('type') == 'multi' for _, it in its):>8}")
+    lines.append(f"{'計':<8}  {len(items):>4}  {len(written):>8}  "
+                 f"{sum(it.get('type') == 'multi' for _, it in items.values()):>8}   （目標 {targets['total']}問）")
+    by_dom = Counter(it.get("domain") for _, it in items.values())
+    lines.append("分野: " + "、".join(f"{d} {by_dom[d]}/{n}" for d, n in targets["domains"].items()))
+    by_ts = Counter(it.get("ts") for _, it in items.values())
+    done = [f"{ts} {by_ts[ts]}/{info['items']}" for ts, info in targets["task_statements"].items() if by_ts[ts]]
+    lines.append("計画のある TS: " + ("、".join(done) if done else "なし"))
+    return "\n".join(lines)
+
+
+def run(root: Path, questions_root: Path, samples_path: Path | None) -> tuple[Report, str]:
+    r = Report()
+    targets = load_json(r, root / "docs" / "ccar-f" / "plan" / "targets.json")
+    exam = load_json(r, root / "data" / "exams" / f"{EXAM}.json")
+    if targets is None or exam is None:
+        return r, ""
+    sources = load_sources(root / "docs" / "ccar-f" / "sources.md")
+    if not sources:
+        r.err("docs/ccar-f/sources.md", "資料の台帳を読めません")
+    scenarios = {s["id"] for s in exam.get("scenarios", [])}
+    items = load_plans(r, root / "docs" / "ccar-f" / "plan", scenarios, targets, sources)
+    check_counts(r, items, targets)
+    samples = load_samples(samples_path)
+    if samples_path is not None and not samples:
+        r.warn("公式サンプル", f"{samples_path} を読めないので、言い回しの重なりは確かめていません")
+    written = check_questions(r, questions_root / EXAM, items, targets, sources, samples)
+    return r, summarize(items, written, targets)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="CCAR-F の出題計画と自作の問題を確かめる")
+    ap.add_argument("--root", type=Path, default=ROOT, help="リポジトリのフォルダ（既定: このリポジトリ）")
+    ap.add_argument("--questions", type=Path, default=None, help="問題フォルダ（既定: <root>/data/questions）")
+    ap.add_argument("--samples", type=Path, default=None,
+                    help="試験ガイドのテキスト（既定: <root>/.cache/ccar-f/sources/S01.txt）")
+    ap.add_argument("-q", "--quiet", action="store_true", help="警告を表示しない")
+    args = ap.parse_args(argv)
+    root = args.root.resolve()
+    qroot = (args.questions or root / "data" / "questions").resolve()
+    samples = args.samples or root / ".cache" / "ccar-f" / "sources" / "S01.txt"
+    r, summary = run(root, qroot, samples)
+    for e in r.errors:
+        print(f"エラー  {e}")
+    if not args.quiet:
+        for w in r.warnings:
+            print(f"警告    {w}")
+    if summary:
+        print(summary)
+    print(f"エラー {len(r.errors)} 件、警告 {len(r.warnings)} 件")
+    return 1 if r.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,215 @@
+"""tools/check_ccar_f.py のテスト。
+
+    python3 -m unittest discover -s tests
+"""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import check_ccar_f  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "questions" / "ccar-f" / "d1" / "ccarf-og-1.3-900.json"
+QID = "ccarf-og-1.3-002"  # 計画（docs/ccar-f/plan/s3.json）にある1つ選ぶ問題
+
+
+class Base(unittest.TestCase):
+    """リポジトリの計画と台帳を一時フォルダに写し、そこで確かめる。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        for rel in ("docs/ccar-f/sources.md", "docs/ccar-f/plan", "data/exams/ccar-f.json"):
+            src, dst = ROOT / rel, self.tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        self.qroot = self.tmp / "questions"
+        (self.qroot / "ccar-f" / "d1").mkdir(parents=True)
+        self.plan_path = self.tmp / "docs/ccar-f/plan/s3.json"
+
+    # 計画
+    def plan(self):
+        return json.loads(self.plan_path.read_text(encoding="utf-8"))
+
+    def save_plan(self, plan):
+        self.plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def item(self, plan, iid):
+        return next(it for it in plan["items"] if it["id"] == iid)
+
+    # 問題
+    def question(self):
+        q = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        q["id"] = QID
+        q["subdomain"] = "1.3 Configure subagent invocation, context passing, and spawning"
+        q["en"]["explanation"] = "Subagents start with only what the coordinator gives them."
+        q["references"] = [{"title": "Subagents in the SDK",
+                            "url": check_ccar_f.load_sources(self.tmp / "docs/ccar-f/sources.md")["S32"]}]
+        return q
+
+    def save_question(self, q, name=None):
+        path = self.qroot / "ccar-f" / q["domain"] / f"{name or q['id']}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def run_check(self, samples=None):
+        r, summary = check_ccar_f.run(self.tmp, self.qroot, samples)
+        return r, summary
+
+    def assertError(self, r, text):
+        self.assertTrue(any(text in e for e in r.errors), f"{text!r} がエラーにない: {r.errors}")
+
+    def assertWarning(self, r, text):
+        self.assertTrue(any(text in w for w in r.warnings), f"{text!r} が警告にない: {r.warnings}")
+
+
+class Plans(Base):
+    def test_repository_plan_has_no_errors(self):
+        r, summary = self.run_check()
+        self.assertEqual(r.errors, [])
+        self.assertIn("1.2 3/7", summary)
+
+    def test_knowledge_distractor_needs_basis(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.3-003")["wrong"][0]["basis"] = []
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "basis が空です")
+
+    def test_judgment_distractor_may_have_no_basis(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["wrong"][0]["basis"] = []
+        self.save_plan(plan)
+        self.assertEqual(self.run_check()[0].errors, [])
+
+    def test_basis_must_be_in_register(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["correct"][0]["basis"] = ["S99"]
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "S99 が資料の台帳")
+
+    def test_ts_must_fit_scenario(self):
+        plan = self.plan()
+        it = self.item(plan, "ccarf-og-1.2-001")
+        it["id"], it["ts"] = "ccarf-og-1.4-001", "1.4"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "TS 1.4 はシナリオ s3 に置けません")
+
+    def test_id_must_match_ts(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["ts"] = "1.3"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "id の TS と ts")
+
+    def test_multi_needs_select_n(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.3-001")["ask"] = "most-effective"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "select-n")
+
+    def test_multi_select_matches_correct(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.3-001")["select"] = 3
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "select を correct の数")
+
+    def test_unknown_trap(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["wrong"][0]["trap"] = "straw-man"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "straw-man")
+
+    def test_over_target(self):
+        plan = self.plan()
+        base = self.item(plan, "ccarf-og-1.2-001")
+        for n in range(4, 9):
+            plan["items"].append(dict(base, id=f"ccarf-og-1.2-{n:03d}"))
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "TS 1.2 の問題が目標（7問）より多い（8問）")
+
+    def test_duplicate_id(self):
+        plan = self.plan()
+        plan["items"].append(dict(self.item(plan, "ccarf-og-1.2-001")))
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "id が重複しています")
+
+
+class Questions(Base):
+    def test_matching_question_has_no_errors(self):
+        self.save_question(self.question())
+        r, summary = self.run_check()
+        self.assertEqual(r.errors, [])
+        self.assertIn("s3           6         1         1", summary)
+
+    def test_question_not_in_plan(self):
+        q = self.question()
+        q["id"] = "ccarf-og-1.3-900"
+        self.save_question(q)
+        self.assertError(self.run_check()[0], "出題計画にありません")
+
+    def test_fields_must_match_plan(self):
+        q = self.question()
+        q["difficulty"] = 3
+        q["subdomain"] = "1.3 Subagents"
+        self.save_question(q)
+        r = self.run_check()[0]
+        self.assertError(r, "difficulty が計画")
+        self.assertError(r, "subdomain は 1.3")
+
+    def test_option_count_must_match_plan(self):
+        q = self.question()
+        q["en"]["options"] = q["en"]["options"][:3]
+        self.save_question(q)
+        self.assertError(self.run_check()[0], "選択肢の数が計画（4個）")
+
+    def test_every_option_needs_note(self):
+        q = self.question()
+        q["en"]["options"][0]["note"] = ""
+        self.save_question(q)
+        self.assertError(self.run_check()[0], "選択肢 a に note がありません")
+
+    def test_explanation_required(self):
+        q = self.question()
+        q["en"]["explanation"] = ""
+        self.save_question(q)
+        self.assertError(self.run_check()[0], "explanation が空です")
+
+    def test_reference_url_must_be_in_register(self):
+        q = self.question()
+        q["references"] = [{"title": "Blog", "url": "https://example.com/post"}]
+        self.save_question(q)
+        self.assertError(self.run_check()[0], "資料の台帳にありません")
+
+    def test_wrong_place(self):
+        self.save_question(self.question(), name="other-name")
+        self.assertError(self.run_check()[0], "置き場所は")
+
+    def test_task_tool_without_agent_name(self):
+        q = self.question()
+        q["en"]["question"] += " The coordinator uses the Task tool."
+        self.save_question(q)
+        self.assertWarning(self.run_check()[0], "G-1.3-a")
+
+    def test_overlap_with_sample_questions(self):
+        q = self.question()
+        self.save_question(q)
+        samples = self.tmp / "guide.txt"
+        samples.write_text("9. Sample Questions\n\nQuestion 1: " + q["en"]["question"]
+                           + "\nCorrect Answer: A. Because.\n", encoding="utf-8")
+        r = self.run_check(samples)[0]
+        self.assertWarning(r, "公式サンプル Q1 と言い回しが重なっています")
+
+    def test_no_overlap_warning_for_unrelated_text(self):
+        self.save_question(self.question())
+        samples = self.tmp / "guide.txt"
+        samples.write_text("9. Sample Questions\n\nQuestion 1: A CI job hangs waiting for interactive input "
+                           "from the terminal during a nightly build.\nCorrect Answer: A.\n", encoding="utf-8")
+        r = self.run_check(samples)[0]
+        self.assertFalse(any("公式サンプル" in w for w in r.warnings), r.warnings)
+
+
+if __name__ == "__main__":
+    unittest.main()
