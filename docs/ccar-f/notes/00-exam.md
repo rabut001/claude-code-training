@@ -53,7 +53,7 @@ Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when 
 | The synthesis subagent ignores findings returned earlier | 1.3 |
 | Citations are lost between agents | 1.3 (also 5.6) |
 | Independent subagents are launched one per turn | 1.3 |
-| The coordinator has subagent definitions but never delegates | 1.3 (see G-1.3-b) |
+| The coordinator has subagent definitions but picks the wrong one, or none (vague or overlapping `description`) | 1.3 (do not use `allowedTools` as the cause; G-1.3-b) |
 | Subagents follow a rigid script that does not fit the material | 1.3 |
 
 ## 3. Cross-domain principles
@@ -99,5 +99,5 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.2-a | 1.2 | EXTENDED | Route all communication through the coordinator | Also suggests that subagents store outputs externally and return lightweight references [S81] | No | None needed (follow the guide) |
 | G-1.2-b | 1.2 | EXTENDED | — | SDK subagents run in the background by default [S32] | No | None needed (do not test it) |
 | G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **Name both** (decided 2026-12-07). When a stem or option names the tool, write "the Task tool (named `Agent` in current versions of the Agent SDK)" on first mention; after that, "the Task tool" is enough. When an `allowedTools` value is written, use `"Task"`, adding "(`"Agent"` in current versions)" where needed |
-| G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` auto-approves calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35][S32] | Only for questions that contrast "available" with "approved" | **Do not write questions whose answer depends on whether a tool is "available" or "approved"** (decided 2026-12-07). Questions whose answer is "add the spawning tool to `allowedTools`" are fine, because that answer is correct under both readings |
+| G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` holds allow rules that auto-approve calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35]. Launching a subagent does not itself prompt for permission [S21] | Possibly: adding the spawning tool to `allowedTools` may not be what makes a coordinator delegate | **Avoid the angle entirely** (decided 2026-12-07): no question or correct option in which including the spawning tool in `allowedTools` decides the answer |
 | G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | None needed (do not test it) |
