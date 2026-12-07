@@ -115,6 +115,35 @@ class Plans(Base):
         self.save_plan(plan)
         self.assertError(self.run_check()[0], "select を correct の数")
 
+    def test_pattern_required(self):
+        plan = self.plan()
+        del self.item(plan, "ccarf-og-1.2-001")["pattern"]
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "pattern がありません")
+
+    def test_unknown_pattern(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["pattern"] = "scenario"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "pattern は direct")
+
+    def test_knowledge_pattern_needs_knowledge_distractor(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["pattern"] = "knowledge"  # 誤りの選択肢はどれも judgment
+        self.save_plan(plan)
+        r = self.run_check()[0]
+        self.assertEqual(r.errors, [])
+        self.assertWarning(r, "知識の誤り（kind: knowledge）の選択肢がありません")
+
+    def test_pattern_over_target(self):
+        targets_path = self.tmp / "docs/ccar-f/plan/targets.json"
+        targets = json.loads(targets_path.read_text(encoding="utf-8"))
+        targets["patterns"]["direct"] = 5
+        targets_path.write_text(json.dumps(targets), encoding="utf-8")
+        r, summary = self.run_check()
+        self.assertWarning(r, "型 direct の問題が目安（5問）より多い（6問）")
+        self.assertIn("型: direct 6/5、symptom 0/45", summary)
+
     def test_unknown_trap(self):
         plan = self.plan()
         self.item(plan, "ccarf-og-1.2-001")["wrong"][0]["trap"] = "straw-man"

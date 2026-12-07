@@ -33,6 +33,8 @@ EXAM = "ccar-f"
 ID_RE = re.compile(r"^ccarf-og-([0-9])\.([0-9])-([0-9]{3})$")
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
 SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
+# 問題の型（作問ガイドの「3-1」）。配分の目安は plan/targets.json の patterns
+PATTERNS = ("direct", "symptom", "tradeoff", "knowledge")
 ASKS = {"first-step", "most-effective", "root-cause", "best-approach", "evaluate-proposal", "select-n"}
 KINDS = {"judgment", "knowledge"}
 TRAPS = {
@@ -44,7 +46,7 @@ TRAPS = {
     # 知識の誤り
     "nonexistent-feature", "wrong-scope", "wrong-mechanism", "false-limitation",
 }
-ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "ask", "situation", "tests",
+ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "pattern", "ask", "situation", "tests",
              "correct", "wrong", "references", "avoid"}
 ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
 CORRECT_KEYS = {"point", "basis"}
@@ -191,6 +193,9 @@ def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, so
         r.err(where, "type は single か multi にしてください")
     if it.get("difficulty") not in (1, 2, 3):
         r.err(where, "difficulty は 1・2・3 のどれかにしてください")
+    pattern = it.get("pattern")
+    if pattern not in PATTERNS:
+        r.err(where, f"pattern は {', '.join(PATTERNS)} のどれかにしてください")
     ask = it.get("ask")
     if ask not in ASKS:
         r.err(where, f"ask は {', '.join(sorted(ASKS))} のどれかにしてください")
@@ -209,6 +214,8 @@ def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, so
         r.err(where, "1つ選ぶ問題は select 1、correct 1つにしてください")
     if typ == "multi" and (not isinstance(sel, int) or sel < 2 or sel != len(correct)):
         r.err(where, "複数選ぶ問題は select を correct の数（2以上）と同じにしてください")
+    if pattern == "knowledge" and not any(isinstance(w, dict) and w.get("kind") == "knowledge" for w in wrong):
+        r.warn(where, "pattern が knowledge なのに、知識の誤り（kind: knowledge）の選択肢がありません")
     n = len(correct) + len(wrong)
     if not 4 <= n <= 6:
         r.err(where, f"選択肢は4〜6個にしてください（いまは {n} 個）")
@@ -285,6 +292,10 @@ def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -
     for ts, info in targets["task_statements"].items():
         if by_ts[ts] > info["items"]:
             r.err("計画", f"TS {ts} の問題が目標（{info['items']}問）より多い（{by_ts[ts]}問）")
+    by_pattern = Counter(it.get("pattern") for _, it in items.values())
+    for pat, n in targets.get("patterns", {}).items():
+        if by_pattern[pat] > n:
+            r.warn("計画", f"型 {pat} の問題が目安（{n}問）より多い（{by_pattern[pat]}問）。ほかの型が足りなくなります")
     seqs = defaultdict(list)
     for iid in items:
         m = ID_RE.match(iid)
@@ -417,6 +428,8 @@ def summarize(items: dict[str, tuple[str, dict]], written: set[str], targets: di
                  f"{sum(it.get('type') == 'multi' for _, it in items.values()):>8}   （目標 {targets['total']}問）")
     by_dom = Counter(it.get("domain") for _, it in items.values())
     lines.append("分野: " + "、".join(f"{d} {by_dom[d]}/{n}" for d, n in targets["domains"].items()))
+    by_pattern = Counter(it.get("pattern") for _, it in items.values())
+    lines.append("型: " + "、".join(f"{p} {by_pattern[p]}/{n}" for p, n in targets.get("patterns", {}).items()))
     by_ts = Counter(it.get("ts") for _, it in items.values())
     done = [f"{ts} {by_ts[ts]}/{info['items']}" for ts, info in targets["task_statements"].items() if by_ts[ts]]
     lines.append("計画のある TS: " + ("、".join(done) if done else "なし"))
