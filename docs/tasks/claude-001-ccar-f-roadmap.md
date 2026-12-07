@@ -103,7 +103,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | 4 出題計画・作問ガイド | 完了 | `plan/s3.json` の6問分、`authoring-guide.md`、`tools/check_ccar_f.py`（`app/ccar-f-plan`、`55dac7c`）。作問ガイドと計画は 2026-12-08 にユーザーが承認 |
 | 5 作問 | 作業中 | Codex。指示書 `docs/tasks/codex-006-author-ccar-f-pilot.md`、ブランチ `content/ccar-f-pilot`（`app/ccar-f-plan` から分岐） |
 | 6 作風の確認 | 未着手 | ユーザー |
-| 8 レビュー | 未着手 | Claude |
+| 8 レビュー | 準備済み | Claude。手順 `docs/ccar-f/review/README.md` と、問題用紙・採点の機能（`app/ccar-f-review`、`a47a3dd`）。Codex の作問が終わったら始める |
 
 ## 4. 数の目標
 
@@ -146,6 +146,8 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）
 
 ## 作業メモ
+
+- 2026-12-08：Codex の作問と並行して、レビューの準備を `app/ccar-f-review`（`app/ccar-f-plan` から分岐）にコミットした。マージの順は `app/ccar-f-setup` → `app/ccar-f-notes` → `app/ccar-f-plan` → `app/ccar-f-review`
 
 - 2026-12-08：作問ガイドと通し運転の計画をユーザーが承認した。承認の前に、計画の1問ごとに参考資料（`references`）を書き、作問では資料を探さなくてよい形に直した（`55dac7c`）。Codex のブランチ `content/ccar-f-pilot` を `app/ccar-f-plan` から作り、指示書（codex-006）をコミットして、Codex の worktree に割り当てた
 
