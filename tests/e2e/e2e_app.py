@@ -157,7 +157,7 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator("#title")).to_have_text("Claude認定資格 問題集")
         expect(self.page).to_have_title("Claude認定資格 問題集")
         cards = self.page.locator("a.card--exam")
-        expect(cards).to_have_count(2)
+        expect(cards).to_have_count(3)
         expect(cards.nth(0).locator(".card__code")).to_have_text("CCDV-F")
         expect(cards.nth(0).locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
         expect(cards.nth(0).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
@@ -167,6 +167,10 @@ class AppTest(unittest.TestCase):
         expect(cards.nth(1).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
         expect(cards.nth(1).locator(".card__code")).to_have_text("CCAR-P")
         expect(cards.nth(1).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
+        # 自作の問題の試験（CCAR-F）。並び順を決めていない試験は後ろに並ぶ
+        expect(cards.nth(2).locator(".card__code")).to_have_text("CCAR-F")
+        expect(cards.nth(2).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
+        expect(cards.nth(2).locator(".card__alert")).to_have_count(0)
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
 
     def test_exam_top(self):
@@ -431,6 +435,8 @@ class AppTest(unittest.TestCase):
         self.start_mock()
         self.click_options(["a"])
         self.open("#/")
+        # ホームが試験データを読み終えてから読み直す（読み込みの途中で中断すると fetch のエラーが記録される）
+        expect(self.page.locator("a.card--exam")).to_have_count(3)
         self.page.reload()
         resume = self.page.locator(".card--resume")
         expect(resume).to_contain_text("続きから")
@@ -592,10 +598,10 @@ class AppTest(unittest.TestCase):
             page.evaluate("navigator.serviceWorker.ready.then(() => true)")
             page.reload()  # Service Worker の管理下で読み直す
             page.wait_for_function("navigator.serviceWorker.controller !== null")
-            expect(page.locator("a.card--exam")).to_have_count(2)
+            expect(page.locator("a.card--exam")).to_have_count(3)
             ctx.set_offline(True)
             page.reload()
-            expect(page.locator("a.card--exam")).to_have_count(2)
+            expect(page.locator("a.card--exam")).to_have_count(3)
             page.locator("a.card--exam").first.click()
             page.get_by_role("link", name="クイック10問").click()
             expect(page.locator(".checkrow")).to_have_count(3)

@@ -19,6 +19,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "questions"
 SINGLE = "ccdv-f/d2/ccdvf-bz-d2-001.json"
 MULTI = "ccdv-f/d7/ccdvf-bz-d7-005.json"
 TODO = "ccar-p/d1/ccarp-bj-1.1-outcome-before-interface.json"
+ORIGINAL = "ccar-f/d1/ccarf-og-1.3-900.json"
 
 
 class Base(unittest.TestCase):
@@ -159,6 +160,44 @@ class InvalidQuestions(Base):
         self.assertError("問題数が", strict_counts=True)
 
 
+class Scenarios(Base):
+    """シナリオを持つ試験（ccar-f）と、自作の問題。"""
+
+    def test_scenario_is_required(self):
+        q = self.load(ORIGINAL); del q["scenario"]; self.save(ORIGINAL, q)
+        self.assertError("必須フィールド 'scenario'")
+
+    def test_unknown_scenario(self):
+        q = self.load(ORIGINAL); q["scenario"] = "s9"; self.save(ORIGINAL, q)
+        self.assertError("ccar-f にないシナリオです")
+
+    def test_domain_must_be_primary_domain_of_scenario(self):
+        q = self.load(ORIGINAL); q["scenario"] = "s2"; self.save(ORIGINAL, q)
+        self.assertError("シナリオ s2 の主な分野")
+
+    def test_scenario_not_allowed_without_exam_scenarios(self):
+        q = self.load(SINGLE); q["scenario"] = "s1"; self.save(SINGLE, q)
+        self.assertError("シナリオを持たない試験です")
+
+    def test_original_requires_every_note(self):
+        q = self.load(ORIGINAL); q["en"]["options"][0]["note"] = ""; self.save(ORIGINAL, q)
+        self.assertError("すべての選択肢に note が必要です")
+
+    def test_original_source_keys(self):
+        q = self.load(ORIGINAL); q["source"]["repo"] = "someone/repo"; self.save(ORIGINAL, q)
+        self.assertError("仕様にないフィールド 'repo'")
+
+    def test_original_id_format(self):
+        q = self.load(ORIGINAL); q["id"] = "ccarf-og-sample"
+        self.save(ORIGINAL, q, new_rel="ccar-f/d1/ccarf-og-sample.json")
+        self.assertError("<TS>-<3桁の連番>")
+
+    def test_original_id_must_match_domain(self):
+        q = self.load(ORIGINAL); q["id"] = "ccarf-og-2.3-900"
+        self.save(ORIGINAL, q, new_rel="ccar-f/d1/ccarf-og-2.3-900.json")
+        self.assertError("ID の TS（2.x）と分野（d1）が一致しません")
+
+
 class Exams(Base):
     """試験ファイル（data/exams/）の検証。data/ を一時フォルダに複製して書き換える。"""
 
@@ -200,6 +239,18 @@ class Exams(Base):
         ex = self.exam("ccar-p"); ex["id_prefix"] = "ccdvf"; self.save_exam(ex)
         self.assertError("id_prefix 'ccdvf' が複数の試験")
 
+    def test_scenario_domain_must_exist(self):
+        ex = self.exam("ccar-f"); ex["scenarios"][0]["domains"].append("d9"); self.save_exam(ex)
+        self.assertError("domains にない分野です: 'd9'")
+
+    def test_scenario_id_must_be_unique(self):
+        ex = self.exam("ccar-f"); ex["scenarios"][1]["id"] = "s1"; self.save_exam(ex)
+        self.assertError("シナリオID 's1' が重複しています")
+
+    def test_original_source_has_no_commit(self):
+        ex = self.exam("ccar-f"); ex["sources"][0]["commit"] = "0" * 40; self.save_exam(ex)
+        self.assertError("仕様にないフィールド 'commit'")
+
     def test_unknown_exam_option(self):
         self.assertError("試験 'nope' がありません", only_exam="nope")
 
@@ -225,8 +276,12 @@ class Build(Base):
         self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
-        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccar-p": (1, 0)})
-        self.assertEqual(index["exams"][0]["edition"], {"from": None, "until": "2026-12-06"})
+        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccar-p": (1, 0), "ccar-f": (1, 0)})
+        editions = {e["id"]: e["edition"] for e in index["exams"]}
+        self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
+        self.assertEqual(editions["ccar-f"], {"from": None, "until": None})
+        bundle = json.loads((out / "ccar-f.json").read_text(encoding="utf-8"))
+        self.assertEqual([s["id"] for s in bundle["exam"]["scenarios"]], ["s1", "s2", "s3", "s4", "s5", "s6"])
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))
         self.assertEqual([q["id"] for q in bundle["questions"]], ["ccdvf-bz-d2-001", "ccdvf-bz-d7-005"])
         self.assertTrue((out / "NOTICE.md").exists())
@@ -235,7 +290,7 @@ class Build(Base):
         a, b = self.tmp / "a", self.tmp / "b"
         build.build(ROOT / "data", self.qdir, a)
         build.build(ROOT / "data", self.qdir, b)
-        for name in ("index.json", "ccdv-f.json", "ccar-p.json"):
+        for name in ("index.json", "ccdv-f.json", "ccar-p.json", "ccar-f.json"):
             self.assertEqual((a / name).read_bytes(), (b / name).read_bytes())
 
     def test_build_stops_on_error(self):

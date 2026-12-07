@@ -29,23 +29,29 @@ EXAM_ID_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 ID_PREFIX_RE = re.compile(r"^[a-z][a-z0-9]*$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 DOMAIN_RE = re.compile(r"^d[0-9]+$")
+SCENARIO_RE = re.compile(r"^s[0-9]+$")
+ORIGINAL_ID_RE = re.compile(r"^[a-z][a-z0-9]*-[a-z]{2}-([0-9]+)\.[0-9]+-[0-9]{3}$")  # 自作の問題: <TS>-<3桁の連番>
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
-QUESTION_KEYS = {"schema", "id", "exam", "domain", "subdomain", "type", "select", "difficulty",
+QUESTION_KEYS = {"schema", "id", "exam", "domain", "scenario", "subdomain", "type", "select", "difficulty",
                  "tags", "answer", "en", "ja", "supplement", "references", "source"}
-QUESTION_REQUIRED = QUESTION_KEYS - {"supplement"}
+QUESTION_REQUIRED = QUESTION_KEYS - {"supplement", "scenario"}  # scenario はシナリオを持つ試験でだけ必須
 SUPPLEMENT_KEYS = {"ja", "en"}
 OPTION_REF_RE = re.compile(r"\{([a-z])\}")  # 補足の中で選択肢を指す目印（{a} など）
 EN_KEYS = {"question", "options", "explanation"}
 JA_KEYS = {"status", "question", "options", "explanation"}
 OPTION_KEYS = {"id", "text", "note"}
 SOURCE_KEYS = {"repo", "commit", "path", "orig_id", "license"}
+ORIGINAL_SOURCE_KEYS = {"kind", "license"}
 REFERENCE_KEYS = {"title", "url"}
-EXAM_KEYS = {"schema", "id", "code", "name", "edition", "id_prefix", "exam", "domains", "sources"}
+EXAM_KEYS = {"schema", "id", "code", "name", "edition", "id_prefix", "exam", "domains", "scenarios", "sources"}
+EXAM_REQUIRED = EXAM_KEYS - {"scenarios"}
 EDITION_KEYS = {"from", "until"}
 EXAM_INFO_KEYS = {"questions", "minutes", "pass_scaled", "scale_min", "scale_max", "pass_raw_estimate"}
 DOMAIN_KEYS = {"id", "name", "weight", "mock_items"}
 EXAM_SOURCE_KEYS = {"abbr", "repo", "commit", "license", "questions"}
+EXAM_ORIGINAL_SOURCE_KEYS = {"abbr", "kind", "license", "questions"}
+SCENARIO_KEYS = {"id", "name", "description", "domains"}
 
 
 @dataclass
@@ -151,9 +157,50 @@ def check_edition(r: Report, where: str, ed) -> None:
         r.error(where, "from が until より後になっています")
 
 
+def check_scenarios(r: Report, where: str, scenarios, domains: list) -> None:
+    """試験ガイドのシナリオ。domains はそのシナリオの「主な分野」（試験ガイドの Primary domains）。"""
+    if not isinstance(scenarios, list) or not scenarios:
+        r.error(where, "1つ以上のシナリオが必要です（シナリオのない試験では scenarios を書かない）")
+        return
+    domain_ids = [d.get("id") for d in domains if isinstance(d, dict)]
+    ids, covered = [], set()
+    for i, sc in enumerate(scenarios):
+        sw = f"{where}[{i}]"
+        if not check_keys(r, sw, sc, SCENARIO_KEYS):
+            continue
+        ids.append(sc.get("id"))
+        if not isinstance(sc.get("id"), str) or not SCENARIO_RE.match(sc["id"]):
+            r.error(f"{sw}.id", f"s1, s2, … の形にしてください: {sc.get('id')!r}")
+        for k in ("name", "description"):
+            if k in sc:
+                check_i18n(r, f"{sw}.{k}", sc[k])
+        ds = sc.get("domains")
+        if not isinstance(ds, list) or not ds:
+            r.error(f"{sw}.domains", "1つ以上の分野ID の配列にしてください")
+            continue
+        if len(set(map(str, ds))) != len(ds):
+            r.error(f"{sw}.domains", "分野ID が重複しています")
+        for d in ds:
+            if d not in domain_ids:
+                r.error(f"{sw}.domains", f"domains にない分野です: {d!r}")
+            covered.add(d)
+    for dup, n in Counter(ids).items():
+        if n > 1:
+            r.error(where, f"シナリオID '{dup}' が重複しています")
+    for d in domain_ids:
+        if d not in covered:
+            r.warn(where, f"分野 {d} を主な分野にするシナリオがありません")
+
+
+def exam_source(exam: dict | None, abbr: str | None) -> dict | None:
+    if exam is None:
+        return None
+    return next((s for s in exam.get("sources", []) if isinstance(s, dict) and s.get("abbr") == abbr), None)
+
+
 def check_exam(r: Report, path: Path, ex: dict) -> None:
     w = rel(path)
-    if not check_keys(r, w, ex, EXAM_KEYS):
+    if not check_keys(r, w, ex, EXAM_KEYS, EXAM_REQUIRED):
         return
     if ex.get("schema") != SCHEMA_VERSION:
         r.error(w, f"schema は {SCHEMA_VERSION} にしてください")
@@ -208,6 +255,9 @@ def check_exam(r: Report, path: Path, ex: dict) -> None:
         if abs(weight - 100) > 0.5:
             r.warn(f"{w}.domains", f"weight の合計が {weight:g} です（100 になる想定）")
 
+    if "scenarios" in ex:
+        check_scenarios(r, f"{w}.scenarios", ex["scenarios"], domains if isinstance(domains, list) else [])
+
     sources = ex.get("sources")
     if not isinstance(sources, list) or not sources:
         r.error(f"{w}.sources", "1つ以上の出典が必要です")
@@ -215,12 +265,16 @@ def check_exam(r: Report, path: Path, ex: dict) -> None:
         abbrs = []
         for i, s in enumerate(sources):
             sw = f"{w}.sources[{i}]"
-            if not check_keys(r, sw, s, EXAM_SOURCE_KEYS):
+            original = isinstance(s, dict) and "kind" in s
+            if not check_keys(r, sw, s, EXAM_ORIGINAL_SOURCE_KEYS if original else EXAM_SOURCE_KEYS):
                 continue
             abbrs.append(s.get("abbr"))
             if not isinstance(s.get("abbr"), str) or not re.fullmatch(r"[a-z]{2}", s["abbr"]):
                 r.error(f"{sw}.abbr", "英小文字2文字にしてください")
-            if not isinstance(s.get("commit"), str) or not COMMIT_RE.match(s["commit"]):
+            if original:
+                if s.get("kind") != "original":
+                    r.error(f"{sw}.kind", "original にしてください（取り込んだ出典には kind を書かない）")
+            elif not isinstance(s.get("commit"), str) or not COMMIT_RE.match(s["commit"]):
                 r.error(f"{sw}.commit", "40桁の commit ハッシュにしてください")
             if s.get("license") != "MIT":
                 r.error(f"{sw}.license", "MIT 以外の出典は使えません（AGENTS.md）")
@@ -289,6 +343,19 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
             parts = ()
         if len(parts) != 3 or parts[0] != exam_id or parts[1] != domain:
             r.error(w, f"置き場所を {exam_id}/{domain}/{path.name} にしてください")
+
+    scenarios = exam.get("scenarios") if exam is not None else None
+    if isinstance(scenarios, list):
+        sc = next((s for s in scenarios if isinstance(s, dict) and s.get("id") == q.get("scenario")), None)
+        if "scenario" not in q:
+            r.error(w, f"必須フィールド 'scenario' がありません（{exam_id} はシナリオを持つ試験です）")
+        elif sc is None:
+            ids = [s.get("id") for s in scenarios if isinstance(s, dict)]
+            r.error(f"{w}.scenario", f"{exam_id} にないシナリオです: {q.get('scenario')!r}（{', '.join(map(str, ids))}）")
+        elif isinstance(sc.get("domains"), list) and domain not in sc["domains"]:
+            r.error(f"{w}.domain", f"シナリオ {sc['id']} の主な分野（{', '.join(sc['domains'])}）にない分野です: {domain!r}")
+    elif "scenario" in q and exam is not None:
+        r.error(f"{w}.scenario", f"{exam_id} はシナリオを持たない試験です（scenario を書かない）")
 
     if q.get("subdomain") is not None:
         check_text(r, f"{w}.subdomain", q["subdomain"])
@@ -400,7 +467,12 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
 
     # source
     src = q.get("source")
-    if check_keys(r, f"{w}.source", src, SOURCE_KEYS):
+    s = exam_source(exam, m.group(2)) if m else None
+    if exam is not None and m and s is None:
+        r.error(f"{w}.id", f"出典の略号 '{m.group(2)}' が data/exams/{exam_id}.json の sources にありません")
+    if s is not None and s.get("kind") == "original":
+        check_original(r, w, q, src, domain, en)
+    elif check_keys(r, f"{w}.source", src, SOURCE_KEYS):
         for k in ("repo", "path", "orig_id"):
             if not nonempty_str(src.get(k)):
                 r.error(f"{w}.source.{k}", "空です")
@@ -408,16 +480,29 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
             r.error(f"{w}.source.license", "MIT 以外の出典は使えません")
         if not isinstance(src.get("commit"), str) or not COMMIT_RE.match(src["commit"]):
             r.error(f"{w}.source.commit", "40桁の commit ハッシュにしてください")
-        if exam is not None and m:
-            known = {s.get("abbr"): s for s in exam.get("sources", []) if isinstance(s, dict)}
-            s = known.get(m.group(2))
-            if s is None:
-                r.error(f"{w}.id", f"出典の略号 '{m.group(2)}' が data/exams/{exam_id}.json の sources にありません")
-            else:
-                if src.get("repo") != s.get("repo"):
-                    r.error(f"{w}.source.repo", f"'{s.get('repo')}' にしてください（略号 {m.group(2)}）")
-                if src.get("commit") != s.get("commit"):
-                    r.error(f"{w}.source.commit", f"data/exams/{exam_id}.json の commit と一致しません")
+        if s is not None:
+            if src.get("repo") != s.get("repo"):
+                r.error(f"{w}.source.repo", f"'{s.get('repo')}' にしてください（略号 {m.group(2)}）")
+            if src.get("commit") != s.get("commit"):
+                r.error(f"{w}.source.commit", f"data/exams/{exam_id}.json の commit と一致しません")
+
+
+def check_original(r: Report, w: str, q: dict, src, domain, en) -> None:
+    """このアプリの作成者が書いた問題（docs/data-format.md の「2-3」）。"""
+    if check_keys(r, f"{w}.source", src, ORIGINAL_SOURCE_KEYS):
+        if src.get("kind") != "original":
+            r.error(f"{w}.source.kind", "original にしてください")
+        if src.get("license") != "MIT":
+            r.error(f"{w}.source.license", "MIT にしてください")
+    m = ORIGINAL_ID_RE.match(q.get("id", ""))
+    if not m:
+        r.error(f"{w}.id", "自作の問題の ID は <試験の略号>-<出典の略号>-<TS>-<3桁の連番> にしてください（例: ccarf-og-1.2-001）")
+    elif domain != f"d{m.group(1)}":
+        r.error(f"{w}.id", f"ID の TS（{m.group(1)}.x）と分野（{domain}）が一致しません")
+    if isinstance(en, dict) and isinstance(en.get("options"), list):
+        for i, o in enumerate(en["options"]):
+            if isinstance(o, dict) and not nonempty_str(o.get("note", "")):
+                r.error(f"{w}.en.options[{i}].note", "自作の問題では、すべての選択肢に note が必要です")
 
 
 # ---------------------------------------------------------------- 全体
@@ -457,6 +542,11 @@ def load_dataset(r: Report, data_dir: Path, questions_dir: Path, only_exam: str 
     return Dataset(exams, questions)
 
 
+def question_abbr(q: dict) -> str | None:
+    m = ID_RE.match(q.get("id")) if isinstance(q.get("id"), str) else None
+    return m.group(2) if m else None
+
+
 def validate(data_dir: Path, questions_dir: Path, *, only_exam: str | None = None,
              strict_counts: bool = False) -> tuple[Report, Dataset]:
     r = Report()
@@ -474,7 +564,7 @@ def validate(data_dir: Path, questions_dir: Path, *, only_exam: str | None = Non
                     r.error(rel(path), f"ID '{qid}' が {rel(seen[qid])} と重複しています")
                 seen.setdefault(qid, path)
             src = q.get("source")
-            if isinstance(src, dict):
+            if isinstance(src, dict) and "repo" in src:
                 # 試験ガイドの版ごとに試験を分けるので、同じ元問題を別の試験に入れるのはよい
                 key = (q.get("exam"), src.get("repo"), src.get("orig_id"))
                 if key in origin:
@@ -488,9 +578,10 @@ def validate(data_dir: Path, questions_dir: Path, *, only_exam: str | None = Non
             if not isinstance(s, dict):
                 continue
             n = sum(1 for _, q in ds.questions if isinstance(q, dict) and q.get("exam") == exam_id
-                    and isinstance(q.get("source"), dict) and q["source"].get("repo") == s.get("repo"))
+                    and question_abbr(q) == s.get("abbr"))
             if n != s.get("questions"):
-                msg = f"{s.get('repo')} の問題数が {n} です（予定は {s.get('questions')}）"
+                name = s.get("repo") or f"自作の問題（{s.get('abbr')}）"
+                msg = f"{name} の問題数が {n} です（予定は {s.get('questions')}）"
                 (r.error if strict_counts else r.warn)(f"data/exams/{exam_id}.json", msg)
     return r, ds
 

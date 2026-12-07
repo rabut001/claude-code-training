@@ -50,20 +50,53 @@
         }
       }
     },
-    "sources": {
+    "scenarios": {
+      "description": "試験ガイドのシナリオ（任意）。書いた試験では、すべての問題に scenario が必要。domains はそのシナリオの主な分野で、試験の domains にあるもの（tools/validate.py で確認）",
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["abbr", "repo", "commit", "license", "questions"],
+        "required": ["id", "name", "description", "domains"],
         "properties": {
-          "abbr": { "type": "string", "pattern": "^[a-z]{2}$" },
-          "repo": { "type": "string" },
-          "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-          "license": { "const": "MIT" },
-          "questions": { "type": "integer", "minimum": 0 }
+          "id": { "type": "string", "pattern": "^s[0-9]+$" },
+          "name": { "$ref": "#/$defs/i18n" },
+          "description": { "$ref": "#/$defs/i18n" },
+          "domains": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^d[0-9]+$" } }
         }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "description": "取り込んだ問題集",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["abbr", "repo", "commit", "license", "questions"],
+            "properties": {
+              "abbr": { "type": "string", "pattern": "^[a-z]{2}$" },
+              "repo": { "type": "string" },
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+              "license": { "const": "MIT" },
+              "questions": { "type": "integer", "minimum": 0 }
+            }
+          },
+          {
+            "description": "このアプリの作成者が書いた問題（docs/data-format.md の「2-3」）",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["abbr", "kind", "license", "questions"],
+            "properties": {
+              "abbr": { "type": "string", "pattern": "^[a-z]{2}$" },
+              "kind": { "const": "original" },
+              "license": { "const": "MIT" },
+              "questions": { "type": "integer", "minimum": 0 }
+            }
+          }
+        ]
       }
     }
   },
