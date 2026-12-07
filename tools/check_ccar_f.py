@@ -38,7 +38,7 @@ TRAPS = {
     "nonexistent-feature", "wrong-scope", "wrong-mechanism", "false-limitation",
 }
 ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "ask", "situation", "tests",
-             "correct", "wrong", "avoid"}
+             "correct", "wrong", "references", "avoid"}
 ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
 CORRECT_KEYS = {"point", "basis"}
 WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
@@ -82,15 +82,39 @@ def load_json(r: Report, path: Path):
         return None
 
 
-def load_sources(path: Path) -> dict[str, str]:
-    """資料の台帳（docs/ccar-f/sources.md）から {番号: URL} を読む。"""
+def load_sources(path: Path) -> dict[str, tuple[str, str]]:
+    """資料の台帳（docs/ccar-f/sources.md）から {番号: (題名, URL)} を読む。"""
     out = {}
     if path.is_file():
         for line in path.read_text(encoding="utf-8").splitlines():
             m = SOURCE_ROW_RE.match(line)
             if m:
-                out[m.group(1)] = m.group(3)
+                out[m.group(1)] = (m.group(2), m.group(3))
     return out
+
+
+def reference_urls(sources: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """参考資料に書いてよい {URL: 題名}。台帳の URL が .md で終わるものは、読みやすいページ（.md を除いた URL）も認める。"""
+    out = {}
+    for title, url in sources.values():
+        out[url] = title
+        if url.endswith(".md"):
+            out[url[:-3]] = title
+    return out
+
+
+def check_references(r: Report, where: str, refs, sources: dict[str, tuple[str, str]]) -> None:
+    if not isinstance(refs, list) or not 1 <= len(refs) <= 3:
+        r.err(where, "references は1〜3件の配列にしてください")
+        return
+    urls = reference_urls(sources)
+    for ref in refs:
+        if not isinstance(ref, dict) or set(ref) != {"title", "url"}:
+            r.err(where, "references の1件は { \"title\", \"url\" } にしてください")
+        elif ref["url"] not in urls:
+            r.err(where, f"references の URL {ref['url']!r} が資料の台帳にありません")
+        elif ref["title"] != urls[ref["url"]]:
+            r.err(where, f"references の題名は台帳のとおり {urls[ref['url']]!r} にしてください")
 
 
 def load_samples(path: Path | None) -> dict[str, set[tuple[str, ...]]]:
@@ -116,7 +140,7 @@ def shingles(ws: list[str]) -> set[tuple[str, ...]]:
 
 # ---------------------------------------------------------------- 計画
 
-def check_basis(r: Report, where: str, basis, sources: dict[str, str], *, required: bool) -> None:
+def check_basis(r: Report, where: str, basis, sources: dict[str, tuple[str, str]], *, required: bool) -> None:
     if not isinstance(basis, list) or not all(isinstance(b, str) for b in basis):
         r.err(where, "basis は資料の番号（S01 など）の配列にしてください")
         return
@@ -127,7 +151,7 @@ def check_basis(r: Report, where: str, basis, sources: dict[str, str], *, requir
             r.err(where, f"basis の {b} が資料の台帳（docs/ccar-f/sources.md）にありません")
 
 
-def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, sources: dict[str, str]) -> None:
+def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, sources: dict[str, tuple[str, str]]) -> None:
     if not isinstance(it, dict):
         r.err(where, "計画の1問はオブジェクトにしてください")
         return
@@ -205,13 +229,15 @@ def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, so
         if "trap" in x and x["trap"] not in TRAPS:
             r.err(w, f"trap {x['trap']!r} は作問ガイドの「5」の一覧にありません")
         check_basis(r, w, x.get("basis", []), sources, required=x.get("kind") == "knowledge")
+    if "references" in it:
+        check_references(r, where, it["references"], sources)
     avoid = it.get("avoid", [])
     if not isinstance(avoid, list) or not all(nonempty(a) for a in avoid):
         r.err(where, "avoid は空でない文字列の配列にしてください")
 
 
 def load_plans(r: Report, plan_dir: Path, scenarios: set[str], targets: dict,
-               sources: dict[str, str]) -> dict[str, tuple[str, dict]]:
+               sources: dict[str, tuple[str, str]]) -> dict[str, tuple[str, dict]]:
     """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。"""
     items: dict[str, tuple[str, dict]] = {}
     for path in sorted(plan_dir.glob("s*.json")):
@@ -260,7 +286,7 @@ def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -
 # ---------------------------------------------------------------- 問題
 
 def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: dict,
-                   sources: dict[str, str], samples: dict) -> bool | None:
+                   sources: dict[str, tuple[str, str]], samples: dict) -> bool | None:
     """計画と問題を突き合わせる。1つ選ぶ問題では「正解が最も長い選択肢か」を返す。"""
     w = q.get("id", path.name)
     ts = it.get("ts")
@@ -286,13 +312,8 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
             r.err(w, f"選択肢 {o.get('id')} に note がありません")
     if not nonempty(en.get("explanation")):
         r.err(w, "explanation が空です")
-    refs = q.get("references") or []
-    if not refs:
-        r.err(w, "references が空です（計画の basis から1〜3件）")
-    urls = set(sources.values())
-    for ref in refs:
-        if ref.get("url") not in urls:
-            r.err(w, f"references の URL {ref.get('url')!r} が資料の台帳にありません")
+    if q.get("references") != it.get("references"):
+        r.err(w, "references は計画の references をそのまま写してください")
     src = q.get("source") or {}
     if src.get("kind") != "original":
         r.err(w, "source は { \"kind\": \"original\", \"license\": \"MIT\" } にしてください")
@@ -330,7 +351,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
 
 
 def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], targets: dict,
-                    sources: dict[str, str], samples: dict) -> set[str]:
+                    sources: dict[str, tuple[str, str]], samples: dict) -> set[str]:
     written: set[str] = set()
     longest: list[bool] = []
     for path in sorted(qdir.glob("*/*.json")):

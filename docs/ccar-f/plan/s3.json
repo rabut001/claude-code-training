@@ -15,7 +15,10 @@
       "correct": [
         {
           "point": "Have the coordinator analyze each request's requirements and invoke only the subagents it needs (for example, web search alone for a single-fact question), reserving the full pipeline for broad research.",
-          "basis": ["S01", "S81"]
+          "basis": [
+            "S01",
+            "S81"
+          ]
         }
       ],
       "wrong": [
@@ -41,6 +44,12 @@
           "basis": []
         }
       ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
       "avoid": [
         "Do not frame it as a root-cause question about an incomplete report (the angle of sample Q7)."
       ]
@@ -58,7 +67,10 @@
       "correct": [
         {
           "point": "Have the coordinator split the topic into distinct subtopics or source types and give each search instance its own objective, explicit boundaries, and expected output format.",
-          "basis": ["S01", "S81"]
+          "basis": [
+            "S01",
+            "S81"
+          ]
         }
       ],
       "wrong": [
@@ -84,6 +96,12 @@
           "basis": []
         }
       ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
       "avoid": [
         "Do not make the coordinator's assignments look obviously identical in wording that gives the answer away; describe them as the stem situation does.",
         "Do not use a root-cause question about missing coverage (sample Q7)."
@@ -102,7 +120,10 @@
       "correct": [
         {
           "point": "Have the coordinator check the synthesis output against the outline, send targeted follow-up queries for thin sections to the search and analysis subagents, and re-run synthesis until coverage is sufficient.",
-          "basis": ["S01", "S81"]
+          "basis": [
+            "S01",
+            "S81"
+          ]
         }
       ],
       "wrong": [
@@ -111,7 +132,9 @@
           "why_wrong": "It bypasses the coordinator, losing the observability, consistent error handling, and controlled information flow that routing through the coordinator provides.",
           "kind": "judgment",
           "trap": "solves-different-problem",
-          "basis": ["S01"]
+          "basis": [
+            "S01"
+          ]
         },
         {
           "point": "Have the report generation subagent label thin sections with a note that limited information was available.",
@@ -126,6 +149,12 @@
           "kind": "judgment",
           "trap": "more-capacity",
           "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
         }
       ],
       "avoid": [
@@ -145,11 +174,16 @@
       "correct": [
         {
           "point": "Include the complete findings from the web search and document analysis subagents directly in the prompt that invokes the synthesis subagent.",
-          "basis": ["S01", "S32"]
+          "basis": [
+            "S01",
+            "S32"
+          ]
         },
         {
           "point": "Pass the findings in a structured format that keeps each claim together with its source URL, document name, and page number.",
-          "basis": ["S01"]
+          "basis": [
+            "S01"
+          ]
         }
       ],
       "wrong": [
@@ -158,14 +192,19 @@
           "why_wrong": "A subagent does not receive the parent's conversation history or tool results, so there is nothing for it to review.",
           "kind": "knowledge",
           "trap": "false-limitation",
-          "basis": ["S32"]
+          "basis": [
+            "S32"
+          ]
         },
         {
           "point": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` so that it can recall what the other subagents found during the run.",
           "why_wrong": "`memory` gives the subagent its own persistent memory across conversations; it does not give it the coordinator's context or the other subagents' results from the current run.",
           "kind": "knowledge",
           "trap": "wrong-mechanism",
-          "basis": ["S32", "S13"]
+          "basis": [
+            "S32",
+            "S13"
+          ]
         },
         {
           "point": "Give the synthesis subagent the web search tools so that it can find the sources again and cite them itself.",
@@ -173,6 +212,12 @@
           "kind": "judgment",
           "trap": "over-privileged",
           "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
         }
       ],
       "avoid": [
@@ -193,7 +238,11 @@
       "correct": [
         {
           "point": "Have the coordinator emit the Task tool calls for all of the independent subtopics and the document analysis in a single response, so that the subagents run in parallel.",
-          "basis": ["S01", "S54", "S81"]
+          "basis": [
+            "S01",
+            "S54",
+            "S81"
+          ]
         }
       ],
       "wrong": [
@@ -209,7 +258,10 @@
           "why_wrong": "`maxTurns` caps how much work each subagent may do, which risks incomplete research; the delay comes from running independent subagents one at a time.",
           "kind": "knowledge",
           "trap": "wrong-mechanism",
-          "basis": ["S32", "S40"]
+          "basis": [
+            "S32",
+            "S40"
+          ]
         },
         {
           "point": "Switch the coordinator to a faster model so that it decides on the next subagent more quickly.",
@@ -217,6 +269,16 @@
           "kind": "judgment",
           "trap": "more-capacity",
           "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude API: Parallel tool use",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+        },
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
         }
       ],
       "avoid": [
@@ -238,7 +300,10 @@
       "correct": [
         {
           "point": "Have the coordinator include the request's constraints explicitly in the prompt of every subagent it spawns, alongside the subtopic.",
-          "basis": ["S01", "S32"]
+          "basis": [
+            "S01",
+            "S32"
+          ]
         }
       ],
       "wrong": [
@@ -247,14 +312,19 @@
           "why_wrong": "The coordinator already understands the constraints; the subagents never receive the coordinator's system prompt, so the instruction does not reach the agents that pick the sources.",
           "kind": "knowledge",
           "trap": "false-limitation",
-          "basis": ["S32"]
+          "basis": [
+            "S32"
+          ]
         },
         {
           "point": "Write the constraints into the project's CLAUDE.md file, which subagents load when they start.",
           "why_wrong": "CLAUDE.md holds persistent instructions shared by every session, while these constraints change from request to request.",
           "kind": "knowledge",
           "trap": "wrong-scope",
-          "basis": ["S10", "S32"]
+          "basis": [
+            "S10",
+            "S32"
+          ]
         },
         {
           "point": "Have the report generation subagent remove any finding whose source violates the request's constraints.",
@@ -262,6 +332,12 @@
           "kind": "judgment",
           "trap": "solves-different-problem",
           "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
         }
       ],
       "avoid": [

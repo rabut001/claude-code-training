@@ -47,8 +47,7 @@ class Base(unittest.TestCase):
         q["id"] = QID
         q["subdomain"] = "1.3 Configure subagent invocation, context passing, and spawning"
         q["en"]["explanation"] = "Subagents start with only what the coordinator gives them."
-        q["references"] = [{"title": "Subagents in the SDK",
-                            "url": check_ccar_f.load_sources(self.tmp / "docs/ccar-f/sources.md")["S32"]}]
+        q["references"] = self.item(self.plan(), QID)["references"]
         return q
 
     def save_question(self, q, name=None):
@@ -130,6 +129,32 @@ class Plans(Base):
         self.save_plan(plan)
         self.assertError(self.run_check()[0], "TS 1.2 の問題が目標（7問）より多い（8問）")
 
+    def test_references_required(self):
+        plan = self.plan()
+        del self.item(plan, "ccarf-og-1.2-001")["references"]
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "references がありません")
+
+    def test_reference_url_must_be_in_register(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["references"] = [{"title": "Blog", "url": "https://example.com/post"}]
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "資料の台帳にありません")
+
+    def test_reference_title_must_match_register(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["references"][0]["title"] = "Research system"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "題名は台帳のとおり")
+
+    def test_reference_url_with_or_without_md(self):
+        plan = self.plan()
+        url = check_ccar_f.load_sources(self.tmp / "docs/ccar-f/sources.md")["S32"][1]
+        self.assertTrue(url.endswith(".md"))
+        self.item(plan, "ccarf-og-1.2-001")["references"] = [{"title": "Agent SDK: Subagents in the SDK", "url": url}]
+        self.save_plan(plan)
+        self.assertEqual(self.run_check()[0].errors, [])
+
     def test_duplicate_id(self):
         plan = self.plan()
         plan["items"].append(dict(self.item(plan, "ccarf-og-1.2-001")))
@@ -177,11 +202,11 @@ class Questions(Base):
         self.save_question(q)
         self.assertError(self.run_check()[0], "explanation が空です")
 
-    def test_reference_url_must_be_in_register(self):
+    def test_references_must_match_plan(self):
         q = self.question()
-        q["references"] = [{"title": "Blog", "url": "https://example.com/post"}]
+        q["references"] = q["references"][:1]
         self.save_question(q)
-        self.assertError(self.run_check()[0], "資料の台帳にありません")
+        self.assertError(self.run_check()[0], "計画の references をそのまま写して")
 
     def test_wrong_place(self):
         self.save_question(self.question(), name="other-name")
