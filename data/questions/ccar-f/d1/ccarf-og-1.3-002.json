@@ -16,25 +16,25 @@
       {
         "id": "a",
         "text": "Combine the search subtopics into one assignment for a single web search subagent, reducing the coordinator's number of Task tool calls.",
-        "note": "Combining assignments reduces delegation overhead. It does not change the coordinator's sequential handling of search and document analysis, which are independent and could overlap."
+        "note": "Combining searches leaves the coordinator handling search and document analysis sequentially, even though those tasks could overlap."
       },
       {
         "id": "b",
         "text": "Lower `maxTurns` in each subagent's `AgentDefinition`, limiting how many turns each search or document analysis can take before it must stop.",
-        "note": "A turn limit bounds the work a subagent may perform. Lowering it risks incomplete research while leaving the independent subagents scheduled one after another."
+        "note": "Lowering the turn limit risks incomplete research while leaving independent subagents scheduled one after another."
       },
       {
         "id": "c",
         "text": "Emit the Task tool calls for the independent searches and document analysis in one coordinator response, launching those subagents in parallel.",
-        "note": "Independent subtasks can run concurrently when the coordinator emits their spawning calls in a single response. This removes the unnecessary sequencing responsible for the observed wait time."
+        "note": "The coordinator should launch independent subtasks together by issuing their spawning calls in a single response, removing unnecessary sequential waits."
       },
       {
         "id": "d",
         "text": "Use a faster coordinator model so it spends less time choosing the next subagent to invoke after each research result arrives.",
-        "note": "A faster model can reduce the coordinator's own decision time. The measured delay is mostly waiting on sequential subagents, so changing that model does not address the dominant cause."
+        "note": "The measured delay is mostly waiting on sequential subagents, rather than the coordinator's own decision time."
       }
     ],
-    "explanation": "Issue the spawning calls for independent work in one coordinator response so searches and document analysis can run in parallel. Fewer assignments, smaller turn budgets, and faster coordination do not remove the sequential scheduling shown in the logs."
+    "explanation": "Issue spawning calls for independent searches and document analysis in one coordinator response so those subagents can run in parallel."
   },
   "ja": {
     "status": "todo"
