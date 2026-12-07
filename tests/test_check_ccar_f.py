@@ -218,6 +218,44 @@ class Questions(Base):
         self.save_question(q)
         self.assertWarning(self.run_check()[0], "G-1.3-a")
 
+    def test_long_notes_and_explanation(self):
+        q = self.question()
+        q["en"]["options"][0]["note"] = " ".join(["word"] * 21)   # 誤りの選択肢（正解は c）
+        q["en"]["options"][2]["note"] = " ".join(["word"] * 26)   # 正解
+        q["en"]["explanation"] = " ".join(["word"] * 31)
+        self.save_question(q)
+        r = self.run_check()[0]
+        self.assertWarning(r, "選択肢 a の note が 21 語です（誤りは 20 語まで）")
+        self.assertWarning(r, "選択肢 c の note が 26 語です（正解は 25 語まで）")
+        self.assertWarning(r, "explanation が 31 語です")
+        self.assertWarning(r, "理由と解説の合計")
+
+    def test_short_feedback_has_no_length_warning(self):
+        self.save_question(self.question())
+        r = self.run_check()[0]
+        self.assertFalse(any("語です" in w and ("note" in w or "explanation" in w or "合計" in w) for w in r.warnings),
+                         r.warnings)
+
+    def test_allowed_tools_in_option(self):
+        q = self.question()
+        q["en"]["options"][1]["text"] = "Add the Task tool to the coordinator's `allowedTools` list."
+        self.save_question(q)
+        self.assertWarning(self.run_check()[0], "G-1.3-b")
+
+    def test_task_tool_named_on_first_mention(self):
+        q = self.question()
+        q["en"]["question"] += " The coordinator calls the Task tool (named `Agent` in current versions of the Agent SDK)."
+        q["en"]["options"][0]["text"] = "Make fewer Task tool calls."
+        self.save_question(q)
+        self.assertFalse(any("G-1.3-a" in w for w in self.run_check()[0].warnings))
+
+    def test_task_tool_named_later_only(self):
+        q = self.question()
+        q["en"]["question"] += " The coordinator calls the Task tool."
+        q["en"]["options"][0]["text"] = "Use the Task tool (named `Agent` in current versions of the Agent SDK) twice."
+        self.save_question(q)
+        self.assertWarning(self.run_check()[0], "G-1.3-a")
+
     def test_overlap_with_sample_questions(self):
         q = self.question()
         self.save_question(q)

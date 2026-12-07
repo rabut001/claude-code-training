@@ -56,6 +56,11 @@ NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
 STEM_WORDS = (30, 100)
 OPTION_WORDS = (8, 35)
 OPTION_RATIO = 1.5
+NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
+EXPLANATION_WORDS = 30                      # 解説の語数の上限
+FEEDBACK_WORDS = 110                        # 4択の問題の理由と解説の合計の上限（目安は 80〜100語）
+FEEDBACK_PER_EXTRA_OPTION = 15              # 選択肢が5つ以上のとき、1つにつき足す語数
+TASK_TOOL_FIRST = re.compile(r"Task tool \(named `Agent` in current versions of the Agent SDK\)")
 LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
 SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
@@ -341,9 +346,27 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     sel = q.get("select")
     if q.get("type") == "multi" and NUMBER_WORDS.get(sel, "") not in stem:
         r.warn(w, f"複数選ぶ問題は、問いの中で数を大文字で示してください（{NUMBER_WORDS.get(sel, sel)}）")
-    alltext = " ".join([stem, en.get("explanation", "")] + [o.get("text", "") + " " + o.get("note", "") for o in opts])
-    if "Task tool" in alltext and "`Agent`" not in alltext:
-        r.warn(w, "Task ツールを書くときは、最初に現行の名前 `Agent` も書きます（G-1.3-a）")
+    answer = set(q.get("answer") or [])
+    for o in opts:
+        kind = "correct" if o.get("id") in answer else "wrong"
+        n = len(words(o.get("note", "")))
+        if n > NOTE_WORDS[kind]:
+            r.warn(w, f"選択肢 {o.get('id')} の note が {n} 語です（{'正解' if kind == 'correct' else '誤り'}は {NOTE_WORDS[kind]} 語まで）")
+    n_exp = len(words(en.get("explanation", "")))
+    if n_exp > EXPLANATION_WORDS:
+        r.warn(w, f"explanation が {n_exp} 語です（{EXPLANATION_WORDS} 語まで）")
+    total = n_exp + sum(len(words(o.get("note", ""))) for o in opts)
+    limit = FEEDBACK_WORDS + FEEDBACK_PER_EXTRA_OPTION * max(0, len(opts) - 4)
+    if total > limit:
+        r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
+    # ガイドと現行ドキュメントの差の方針（00-exam.md の「5」）
+    for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
+        if "allowedTools" in text or "allowed_tools" in text:
+            r.warn(w, f"{field} に allowedTools が出ています（G-1.3-b：この切り口は使わない）")
+    seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
+    first = next((t for t in seq if "Task tool" in t), None)
+    if first is not None and not TASK_TOOL_FIRST.search(first[:first.index("Task tool") + 80]):
+        r.warn(w, "Task ツールの初出に \"Task tool (named `Agent` in current versions of the Agent SDK)\" と書いていません（G-1.3-a）")
     if samples:
         mine = shingles(words(" ".join([stem] + [o.get("text", "") for o in opts])))
         if mine:
