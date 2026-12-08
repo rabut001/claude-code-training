@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-2.3-007",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "The tool has a boilerplate generator subagent, which writes new service modules with the built-in tools, and a platform subagent, which holds the tools of the team's service catalog MCP server: reading a service's entry, registering a new service, changing a service's owner, and decommissioning a service. When the generator writes client code for another service, it needs that service's base path, API version, and auth scope from the catalog, and the API version decides which client code it writes. It finds out which services a new module calls only while reading existing code during generation. Today, each time it needs an entry, the generator stops and hands back to the main agent, which asks the platform subagent and then starts the generator again with the values; the restarted generator re-reads files it had already read. In a month of logs, 80% of generation tasks needed at least one entry (three on average), and a typical task took 9 minutes instead of about 4. Write the stem in this order: the two subagents and the platform subagent's tools (name the write operations), what the generator needs from the catalog and why the version matters, when it finds out which services it needs, the current hand-back and its cost, then the question. Keep the question sentence neutral (for example 'What change would most effectively address this?'); do not restate in it that the needs are found during generation or that the catalog tools can change services.",
+  "tests": "Give each agent the tools its role needs, and for a frequent, specific need that belongs to another role, add a narrow cross-role tool instead of the other role's whole tool set. A read-only tool that returns only the needed fields of one catalog entry removes the hand-backs without giving the generator the ability to register, reassign, or decommission services. Passing values in advance fails when the needs are discovered during the task, and placeholders fail when the values shape the code.",
+  "correct": [
+    {
+      "point": "Give the generator one read-only tool that takes a service name and returns only that service's base path, API version, and auth scope, and leave catalog changes with the platform subagent.",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the generator the service catalog server's tools as well, so that it can look up any service itself without stopping.",
+      "why_wrong": "The generator needs one read; the catalog tools also register, reassign, and decommission services, which gives a code-writing agent changes far outside its role.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": [
+        "S01",
+        "S32"
+      ]
+    },
+    {
+      "point": "Have the main agent ask the platform subagent for the catalog entries of the services named in the engineer's request, and pass them to the generator when it starts.",
+      "why_wrong": "The generator learns which services a module calls only while reading code during generation, so the entries it needs are not known when it starts.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the generator write placeholders where catalog values belong, and have the platform subagent fill them in after the module is generated.",
+      "why_wrong": "The API version decides which client code is written, so the code cannot be generated correctly before the values are known.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ],
+  "avoid": [
+    "Sample Q9 uses the same principle in S3. Do not reuse its angle or wording: no synthesis or web search subagent, no verification or fact checks, no split between simple and complex cases (the deciding facts here are that needs appear during generation and that the catalog tools can change services), no percentage increase in latency, and no 'round trips', 'least privilege', 'over-provisions', or 'reduce overhead while maintaining system reliability'. None of Q9's distractors: no batching of requests to hand back once, and no caching by the other subagent.",
+    "This is the only 2.3 item on a narrow cross-role tool. Do not use the guide's example names (`verify_fact`, `load_document`).",
+    "Name no configuration field: no option whose correctness turns on `tools`, `disallowedTools`, `mcpServers`, inheritance, `allowedTools`, or the subagent-spawning tool's name (G-2.3-c, G-1.3-b, G-1.3-a). No hooks or permission rules that limit the catalog tools to reads (G-2.3-d).",
+    "Keep away from ccarf-og-1.3-007 (a read-only subagent edits files) and from 1.3 context passing beyond the one distractor that passes values in advance.",
+    "No tool search or deferred loading (G-2.3-i), and no `tool_choice`."
+  ]
+}

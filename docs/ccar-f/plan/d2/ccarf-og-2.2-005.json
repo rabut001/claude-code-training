@@ -42,12 +42,13 @@
       ]
     },
     {
-      "point": "Have `search_journals` itself retry a refused request with increasing waits before returning the error, so that the subagent spends fewer of its own tool calls.",
-      "why_wrong": "The publishers refuse the team's account every time, so the retries can never succeed; they only move the waste into the tool and delay the error.",
+      "point": "Return `search_journals`'s own `errorCategory: \"permission\"` and `isRetryable: false` with the message 'Access denied', so that the subagent stops repeating refused requests.",
+      "why_wrong": "The repetitions stop, but the result does not say the abstract is available, so the subagent still drops those articles that 30% of reports draw on.",
       "kind": "judgment",
-      "trap": "more-capacity",
+      "trap": "solves-different-problem",
       "basis": [
-        "S01"
+        "S01",
+        "S52"
       ]
     }
   ],
@@ -67,6 +68,7 @@
     "Present `errorCategory` and `isRetryable` as the tool's own fields inside its error result, never as MCP, SDK, or `tool_result` fields; spell `isRetryable` (never `retriable`), and no option that depends on spelling or on which content field carries them (G-2.2-c).",
     "No option with a specific retry count, `strict: true`, or a JSON-RPC protocol error; no option about buying subscriptions or giving the tool another account (over-privileged access is not the angle).",
     "Keep away from sample Q8 and 5.3: no timeout, no coordinator in the stem or options, and no question about how the gap is reported to the coordinator; the item ends at what the tool returns.",
-    "Keep the angle separate from ccarf-og-2.2-004 (one generic message for two kinds of failure) and from 2.2-006 (the subagent's own retry decision): this is the only item about an access refusal and what the tool should say is still available."
+    "Keep the angle separate from ccarf-og-2.2-004 (one generic message for two kinds of failure) and from 2.2-006 (the subagent's own retry decision): this is the only item about an access refusal and what the tool should say is still available.",
+    "Review b08: the structured fields must not appear only in the correct option. One distractor gives the right category and flag but leaves out what is still available."
   ]
 }
