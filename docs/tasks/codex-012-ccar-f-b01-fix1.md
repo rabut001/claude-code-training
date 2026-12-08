@@ -4,28 +4,38 @@
 - 担当：Codex
 - ブランチ：`content/ccar-f-author`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
-- 手順：`docs/ccar-f/batches.md` の「3. Codex の手順」。ただし、手順の 1〜3 の代わりに、この指示書の「1. 片付け」を行う
-- 前提：git に書き込める実行制限で動いていること（`git switch` が通ること）。通らなければ、何も変えずに止めて、作業メモにそう書く
+- 手順：`docs/ccar-f/batches.md` の「3. Codex の手順」。ただし、手順の 1〜3 の代わりに、この指示書の「1. 片付けの確認と取り込み」を行う
+- 前提：ユーザーが「1」の片付けを済ませていること。済んでいなければ、何も変えずに止めて、作業メモにそう書く
 
 ## 背景
 
 codex-011 では、実行制限で git に書き込めませんでした。Codex は、取り込み元の差分を作業フォルダに当てて4問を作り、`.cache/ccar-f/handoff/codex-011-b01/` にバックアップを残しました（ありがとうございました。おかげで4問はそのままレビューできました）。
 今回は git に書き込める状態で動かすので、作業フォルダを正しい状態に戻し、4問を1問ずつコミットします。そのあと、レビュー（`docs/ccar-f/review/b01.md`）で「直す」になった 1.2-007 を直します。
 
-## 1. 片付け
+## 1. 片付けの確認と取り込み
+
+`git reset`・`git clean`・`git switch` は Codex の実行ルールで許可されていないので、作業フォルダの片付けは**ユーザーが先に行います**（1回だけ）。
 
 ```bash
+# ユーザーが行う（Codex の worktree で）
 cd ~/repos/claude-code-training.codex
-ls .cache/ccar-f/handoff/codex-011-b01/     # 4問の .json と codex-011-ccar-f-b01.md があること。なければ止める
-git branch --show-current                   # content/ccar-f-pilot2 のはず
+ls .cache/ccar-f/handoff/codex-011-b01/     # 4問の .json と codex-011-ccar-f-b01.md があること
 git reset --hard                            # codex-011 で当てた差分とステージを捨てる（.cache/ は消えない）
 git clean -fd                               # 当てた差分で増えた未追跡のファイルを消す（.gitignore のものは消えない）
-git status --short                          # 何も出ないこと
 git switch content/ccar-f-author            # codex-011 で作った参照（37d7d77）
+```
+
+Codex は、次を確かめてから取り込みます。
+
+```bash
+git branch --show-current                   # content/ccar-f-author であること
+git status --short                          # 何も出ないこと
+ls .cache/ccar-f/handoff/codex-011-b01/     # バックアップがあること
 git merge --no-edit content/ccar-f-pilot    # 通し運転の6問
 git merge --no-edit app/ccar-f-batches      # 計画・指示書・レビューの記録
 ```
 
+- 確認のどれかが違ったら、何も変えずに止めて、作業メモに書く。
 - 取り込みでぶつかったら、`git merge --abort` して止め、作業メモに書く（ぶつからないことは確認済み）。
 
 ## 2. codex-011 の4問をコミットする
@@ -58,7 +68,7 @@ git merge --no-edit app/ccar-f-batches      # 計画・指示書・レビュー�
 
 | 手順 | 状態 | メモ |
 |---|---|---|
-| 1. 片付け | | |
+| 1. 片付けの確認と取り込み | | |
 | 2. 4問のコミット | | |
 | 3. 1.2-007 の直し | | |
 | 4. 終わり | | |

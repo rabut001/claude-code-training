@@ -68,7 +68,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 `./dev codex` で起動されたときも、ユーザーが直接頼んだときも、同じです。
 
 1. `cd ~/repos/claude-code-training.codex`、`git status` で未コミットの変更がないかを見る。
-   - 前の実行が途中で止まって、**コミットされていない問題ファイル**が残っていたら、それは書きかけです。捨てて（`git restore` または削除）、計画から作り直します。
+   - 前の実行が途中で止まって、**コミットされていない問題ファイル**が残っていたら、それは書きかけです。新しいファイルなら削除し、コミット済みのファイルの書きかけの直しなら、指示書と計画に沿って書き直します（`git restore` は実行ルールで許可されていないので使いません）。
 2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccar-f-author` であることを確かめる。
 3. `git merge --no-edit app/ccar-f-batches` で、計画と指示書を取り込む。
 4. 指示書を読み、「状態」を `作業中` にする。
@@ -91,10 +91,10 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 `./dev codex <指示書>` は、Linux 側の `codex exec` を Codex の worktree で動かします（コンテナは使いません）。
 
 - 作業フォルダ：`../claude-code-training.codex`（`CODEX_WORKTREE` で変えられる）
-- 実行制限：**ユーザーが決めます。**
-  - `~/.codex/ccarf.config.toml` があれば、その設定で動かします（`codex exec -p ccarf`）。量産の間だけ制限を外すときは、ユーザーがこのファイルに `sandbox_mode = "danger-full-access"` と書いて置き、終わったら消します。
-  - なければ `--sandbox workspace-write` で動かします。この制限の中では、Codex は自分の worktree の git 領域（`.git/worktrees/claude-code-training.codex/`）に書き込めず、ブランチの切り替え・取り込み・コミットができません（b01 で確認。`review/b01.md`）。Docker も使えません。
-  - Claude は、このファイルを作ったり書き換えたりしません。
+- 実行制限：**ユーザーの Codex の設定のまま**です。`./dev codex` は実行制限のオプションを何も足しません。Claude は Codex の設定を作ったり書き換えたりしません。
+  - 既定の実行制限（workspace-write）では、Codex は自分の worktree の git 領域（`.git/worktrees/claude-code-training.codex/`）に書き込めず、Docker も使えません（b01 で確認。`review/b01.md`）。
+  - そこでユーザーが、Codex の実行ルール（`~/.codex/rules/default.rules`）で、必要なコマンドだけを制限の外で動かせるようにしています（2026-12-08 に確認）。量産で使うのは `./dev …`、`git add`、`git commit`、`git merge`（`--abort` を含む）です。
+  - ルールにないコマンド（`git switch`、`git restore`、`git reset`、`git stash`、`docker` を直接呼ぶ、など）は失敗します。Codex の手順は、これらを使わずに済むように書きます。新しく必要になったら、ユーザーに頼みます。
 - 記録：`.cache/ccar-f/codex/<指示書の名前>-<日時>.log`（全体）と `.last.md`（最後の返事）
 - 終了コードは `codex exec` のもの。0 以外なら、ログの末尾を見て理由（利用枠、エラー）を確かめる
 
