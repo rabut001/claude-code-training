@@ -126,8 +126,8 @@ docs/
   ccar-f/              CCAR-F の自作の問題を作るための資料（「3-1」）
     authoring-guide.md 作問の決まり（共通の取り決め）
     sources.md         公式資料の台帳
-    notes/             まとめ資料（試験ガイドの Task Statement ごと）
-    plan/              出題計画（シナリオごとの s1.json〜s6.json と、TS ごとの目標の targets.json）
+    notes/             まとめ資料（試験全体の 00-exam.md、シナリオごとの scenarios/s<N>.md、TS ごとの ts/<TS>.md）
+    plan/              出題計画（1問1ファイルの <分野>/<問題ID>.json と、TS ごとの目標の targets.json）
     batches.md         量産の手順（バッチ、Codex の起動、止まったときの再開）
     review/            レビューの記録（判定の一覧は verdicts.json）
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）

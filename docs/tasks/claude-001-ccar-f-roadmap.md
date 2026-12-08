@@ -36,9 +36,9 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 |---|---|---|---|---|
 | 0 | 取り決めの変更 | Claude（承認はユーザー） | `AGENTS.md`、`docs/data-format.md`、`schema/`、`tools/validate.py` とテスト、`docs/ccar-f/authoring-guide.md`、`data/exams/ccar-f.json` | ユーザーが承認し、`main` にマージされた |
 | 1 | 資料の取得 | Claude | `.cache/ccar-f/sources/`（git の管理対象外）、`docs/ccar-f/sources.md`（資料の台帳） | 30個の TS すべてに、根拠になる資料がある |
-| 2 | まとめ資料 | Claude | `docs/ccar-f/notes/00-exam.md`、`d1.md`〜`d5.md` | 30個の TS がすべて埋まり、主張ごとに資料の番号が付いている |
+| 2 | まとめ資料 | Claude | `docs/ccar-f/notes/00-exam.md`、`scenarios/s1.md`〜`s6.md`、`ts/<TS>.md`（30個） | 30個の TS がすべて埋まり、主張ごとに資料の番号が付いている |
 | 3 | ガイドと現行ドキュメントの差への方針 | ユーザー | `notes/00-exam.md` の差の一覧に方針を書く | CHANGED／INVERTED のすべてに方針がある |
-| 4 | 出題計画 | Claude | `docs/ccar-f/plan/s1.json`〜`s6.json`、`tools/check_ccar_f.py` | 180問分の計画があり、シナリオ×分野×TS の数が目標どおり |
+| 4 | 出題計画 | Claude | `docs/ccar-f/plan/<分野>/<問題ID>.json`（1問1ファイル）、`tools/check_ccar_f.py` | 180問分の計画があり、シナリオ×分野×TS の数が目標どおり |
 | 5 | 作問の試作（S1 で約12問） | Codex | `data/questions/ccar-f/`（`ja` は `todo`） | 12問すべてがレビューを通った |
 | 6 | 試作の作風の確認 | ユーザー | 作問ガイドと計画を直す（Claude） | ユーザーが作風を了承した |
 | 7 | 作問（シナリオごと） | Codex | `data/questions/ccar-f/` | 計画のすべての問題がある |
@@ -130,13 +130,14 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 - 計画・作問・判定は1問ずつコミットする。利用枠の上限で止まっても、やり直しは作業中の1問だけにする
 - 進み具合は `./dev ccarf-status` で集計する（判定は `docs/ccar-f/review/verdicts.json`）。この表には、バッチの単位で書く
 - 分野ごとに、まとめ資料 → 差への方針（ユーザー）→ TS ごとのバッチ、の順に進める。TS×シナリオの配分は `plan/targets.json` の `allocation`
-- Codex の実行制限はユーザーが決める（2026-12-08）。`./dev codex` は `~/.codex/ccarf.config.toml` があればその設定で動き、なければ workspace-write（git に書き込めない）で動く。量産の間はユーザーがこのファイルで制限を外す
+- Codex の実行制限はユーザーが決める（2026-12-08）。ユーザーが Codex の実行ルール（`~/.codex/rules/`）で `./dev`・`git add`・`git commit`・`git merge` を許可した。`./dev codex` は何も足さず、ユーザーの設定のまま動く
+- Codex の利用枠を節約するため、まとめ資料を TS ごと（`notes/ts/<TS>.md`）・シナリオごと（`notes/scenarios/s<N>.md`）に、計画を1問1ファイル（`plan/<分野>/<問題ID>.json`）に分け、Codex は指示書の「材料」のファイルだけを読むことにした（2026-12-08、ユーザーの指示）。思考モードは high のまま（ユーザーの判断）
 
 | バッチ | TS | 問題 | 指示書 | 状態 | メモ |
 |---|---|---|---|---|---|
 | b01 | 1.2・1.3 | 4問（1.2-006・007、1.3-006・007） | codex-011、codex-012 | 完了 | 4問とも合格（1.2-007 は2回目）。codex-011 は実行制限で git に書き込めず、ユーザーが実行ルールで許可して codex-012 でコミット。作風の確認待ち4問 |
-| b02 | 1.1 | 7問（1.1-001〜007。S1 3、S3 2、S4 2） | codex-013 | 作業中 | 計画はサブエージェントが1問ずつコミット。codex-012 の後に起動する |
-| b03 | 1.4 | 7問（1.4-001〜007。すべて S1） | codex-014 | 作業中 | 計画はサブエージェントが1問ずつコミット。3 と 5 は切り口が近いので、レビューで重なりを確かめる |
+| b02 | 1.1 | 7問（1.1-001〜007。S1 3、S3 2、S4 2） | codex-013 | レビュー済み | 合格6問、直す1問（1.1-003：問題文に4つの道具を示す。codex-014 の最初に直す）。作風の確認待ち6問 |
+| b03 | 1.4 | 7問（1.4-001〜007。すべて S1） | codex-014 | 作業中 | 計画はサブエージェントが1問ずつコミット。3 と 5 は切り口が近いので、レビューで重なりを確かめる。資料を分けたあとの最初のバッチ |
 
 ### ガイドと現行ドキュメントの差への方針（分野1、本番）
 

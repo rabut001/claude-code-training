@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_ccar_f  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "questions" / "ccar-f" / "d1" / "ccarf-og-1.3-900.json"
-QID = "ccarf-og-1.3-002"  # 計画（docs/ccar-f/plan/s3.json）にある1つ選ぶ問題
+QID = "ccarf-og-1.3-002"  # 計画（docs/ccar-f/plan/d1/ccarf-og-1.3-002.json）にある1つ選ぶ問題
 
 
 class Base(unittest.TestCase):
@@ -29,14 +29,19 @@ class Base(unittest.TestCase):
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
         self.qroot = self.tmp / "questions"
         (self.qroot / "ccar-f" / "d1").mkdir(parents=True)
-        self.plan_path = self.tmp / "docs/ccar-f/plan/s3.json"
+        self.plan_dir = self.tmp / "docs/ccar-f/plan"
 
-    # 計画
+    # 計画（plan/<分野>/<問題ID>.json を、{"items": [...]} の形でまとめて読み書きする）
     def plan(self):
-        return json.loads(self.plan_path.read_text(encoding="utf-8"))
+        return {"items": [json.loads(f.read_text(encoding="utf-8")) for f in sorted(self.plan_dir.glob("*/*.json"))]}
 
     def save_plan(self, plan):
-        self.plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+        for f in self.plan_dir.glob("*/*.json"):
+            f.unlink()
+        for it in plan["items"]:
+            path = self.plan_dir / it["domain"] / f"{it['id']}.json"
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(json.dumps(it, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def item(self, plan, iid):
         return next(it for it in plan["items"] if it["id"] == iid)
@@ -93,8 +98,7 @@ class Plans(Base):
 
     def test_ts_must_fit_scenario(self):
         plan = self.plan()
-        it = self.item(plan, "ccarf-og-1.2-001")
-        it["id"], it["ts"] = "ccarf-og-1.4-001", "1.4"
+        self.item(plan, "ccarf-og-1.4-001")["scenario"] = "s3"
         self.save_plan(plan)
         self.assertError(self.run_check()[0], "TS 1.4 はシナリオ s3 に置けません")
 
@@ -141,9 +145,7 @@ class Plans(Base):
         targets = json.loads(targets_path.read_text(encoding="utf-8"))
         targets["patterns"]["direct"] = 5
         targets_path.write_text(json.dumps(targets), encoding="utf-8")
-        n = sum(it["pattern"] == "direct"  # 計画が増えても通るように数える
-                for f in (self.tmp / "docs/ccar-f/plan").glob("s*.json")
-                for it in json.loads(f.read_text(encoding="utf-8"))["items"])
+        n = sum(it["pattern"] == "direct" for it in self.plan()["items"])  # 計画が増えても通るように数える
         self.assertGreater(n, 5)
         r, summary = self.run_check()
         self.assertWarning(r, f"型 direct の問題が目安（5問）より多い（{n}問）")
@@ -190,10 +192,33 @@ class Plans(Base):
         self.assertEqual(self.run_check()[0].errors, [])
 
     def test_duplicate_id(self):
+        src = self.plan_dir / "d1" / "ccarf-og-1.2-001.json"
+        (self.plan_dir / "d3").mkdir(exist_ok=True)
+        shutil.copy(src, self.plan_dir / "d3" / src.name)
+        r = self.run_check()[0]
+        self.assertError(r, "id が重複しています")
+        self.assertError(r, "domain はフォルダ名と同じ 'd3'")
+
+    def test_id_must_match_file_name(self):
+        src = self.plan_dir / "d1" / "ccarf-og-1.2-001.json"
+        src.rename(src.with_name("ccarf-og-1.2-099.json"))
+        self.assertError(self.run_check()[0], "id はファイル名と同じ 'ccarf-og-1.2-099'")
+
+    def test_scenario_must_exist(self):
         plan = self.plan()
-        plan["items"].append(dict(self.item(plan, "ccarf-og-1.2-001")))
+        self.item(plan, "ccarf-og-1.2-001")["scenario"] = "s9"
         self.save_plan(plan)
-        self.assertError(self.run_check()[0], "id が重複しています")
+        self.assertError(self.run_check()[0], "scenario 's9' は試験ファイルのシナリオではありません")
+
+    def test_verified_must_be_date(self):
+        plan = self.plan()
+        self.item(plan, "ccarf-og-1.2-001")["verified"] = "yesterday"
+        self.save_plan(plan)
+        self.assertError(self.run_check()[0], "verified は YYYY-MM-DD")
+
+    def test_scenario_files_are_not_used(self):
+        (self.plan_dir / "s3.json").write_text('{"scenario": "s3", "items": []}', encoding="utf-8")
+        self.assertError(self.run_check()[0], "1問ずつ置いてください")
 
 
 class Questions(Base):
@@ -201,7 +226,7 @@ class Questions(Base):
         self.save_question(self.question())
         r, summary = self.run_check()
         self.assertEqual(r.errors, [])
-        items = self.plan()["items"]  # 計画が増えても通るように数える
+        items = [it for it in self.plan()["items"] if it["scenario"] == "s3"]  # 計画が増えても通るように数える
         multi = sum(it["type"] == "multi" for it in items)
         self.assertIn(f"s3        {len(items):>4}    37         1  {multi:>8}", summary)
 

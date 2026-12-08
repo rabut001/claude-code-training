@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-1.4-006",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Support policy says that once a case has been escalated, only the human agent may issue refunds on it. The agent's system prompt says: 'After you call escalate_to_human, take no further action on the case. Tell the customer that a specialist will join, and answer general questions until then.' The conversation stays open after escalation until a human agent joins, a median of 7 minutes later, and the agent keeps talking with the customer during that time. Last month, in 2.8% of 4,100 escalated cases, the agent called `process_refund` after `escalate_to_human`, usually after the customer pressed for an immediate refund. In some of these cases the human agent then refunded the same charge again; in others the human agent found that no refund was due. Write the stem in this order: the policy, the instruction (quote it as it is; this is a direct item), the open conversation and the median wait, the 2.8% and what usually came before it, the two outcomes, then the question. Do not mention refund amounts or limits.",
+  "tests": "An ordering rule that must hold every time, here 'no refund after escalation', is enforced in code: a check that blocks `process_refund` once `escalate_to_human` has been called. Prompt instructions, however they are delivered, are read and weighed by the model and have a non-zero failure rate.",
+  "correct": [
+    {
+      "point": "Add a programmatic check that blocks `process_refund` in any conversation where `escalate_to_human` has already been called.",
+      "basis": [
+        "S01",
+        "S15",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have `escalate_to_human` return a message reminding the agent that the case is now escalated and that it must not issue refunds.",
+      "why_wrong": "The reminder is still text that the model reads and weighs, like the instruction already in the prompt, so the rule can still be broken.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "End the agent's session as soon as `escalate_to_human` is called, so that the agent cannot take any further action on the case.",
+      "why_wrong": "The agent has to keep talking with the customer for about 7 minutes until a human agent joins; ending the session leaves the customer alone.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Have human agents check the case's refund history before acting, and skip any refund that the agent has already issued.",
+      "why_wrong": "It stops the duplicate refunds but not the agent's refunds in cases where none was due; the policy says only the human may refund.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: the rule here is 'no refund after escalation', not identity verification; no option about few-shot examples, stronger system-prompt wording, or a routing classifier.",
+    "Stay on the 1.4 side of the 1.5 boundary: the check depends only on whether `escalate_to_human` has been called, not on the refund amount or other contents of the call; no amounts or limits in the stem or options, and no 'redirect' wording.",
+    "Do not offer 'remove `process_refund` from the agent's tools' as a wrong option; it would raise tool availability versus ordering, the distractor of sample Q1.",
+    "No hook event, field, or matcher names in the options; no option whose correctness depends on `onFailure`, hook timeouts, or hook handler types (G-1.4-b), or on `canUseTool`, permission modes, or `\"ask\"` / `\"defer\"` (G-1.4-c).",
+    "Keep the angle separate from ccarf-og-1.4-002 (what the escalation must carry)."
+  ]
+}

@@ -1,7 +1,7 @@
 # CCAR-F まとめ資料：試験全体
 
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
-TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
+シナリオごとの設定は `scenarios/s<N>.md`、TS ごとの内容は `ts/<TS>.md` にあります。書き方の決まりは `README.md` にあります。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
 - 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）、バッチ b05 の準備（S3・S4 の症状、1.6）、バッチ b06 の準備（S4 の症状、1.7）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
@@ -29,110 +29,7 @@ Each item belongs to one scenario, and its domain must be one of that scenario's
 | S5 Claude Code for Continuous Integration | D3, D4 | 3.1, 3.6, 4.1, 4.2, 4.4, 4.5, 4.6 |
 | S6 Structured Data Extraction | D4, D5 | 4.2, 4.3, 4.4, 4.5, 5.5 |
 
-### S1 Customer Support Resolution Agent — the fixed setting
-
-Facts the guide gives about this scenario, which every S1 item must stay consistent with [S01]:
-
-- You are building a customer support resolution agent with the Claude Agent SDK.
-- The agent handles high-ambiguity requests such as returns, billing disputes, and account issues.
-- It reaches the backend systems through custom MCP tools: `get_customer`, `lookup_order`, `process_refund`, and `escalate_to_human`.
-- The target is 80%+ first-contact resolution while knowing when to escalate.
-
-Items may add details (policies, amounts, logs, rates), but must stay inside this agent. Keep the four tool names as given above; call them by these bare names in prose (see G-1.4-d).
-
-### S1 — symptoms and the TS they point to
-
-Only the rows for batch b03 (1.4) and the preparation of b04 (1.5) are filled in.
-
-| Symptom | TS |
-|---|---|
-| The agent sometimes runs `lookup_order` or `process_refund` before `get_customer` has verified the customer | 1.4 (the angle of sample Q1 — do not reuse as is) |
-| Prompt wording about a required step has been strengthened, and the step is still skipped now and then | 1.4 |
-| Human agents who receive escalations have to re-ask the customer for details | 1.4 (structured handoff summary) |
-| A message raising several issues gets only one of them resolved | 1.4 (decompose, investigate, synthesize) |
-| Refunds above a policy limit (for example $500) are sometimes processed although the prompt says to escalate them | 1.5 (`PreToolUse` hook that blocks the call and redirects to `escalate_to_human`; not the ordering angle of sample Q1) |
-| Tools backed by different systems return dates or statuses in different formats, and the agent misreads them | 1.5 (`PostToolUse` hook that normalizes the results) |
-
-### S2 Code Generation with Claude Code — the fixed setting
-
-Facts the guide gives about this scenario [S01]:
-
-- A team uses Claude Code to accelerate development: code generation, refactoring, debugging, and documentation.
-- It integrates Claude Code into its workflow with custom slash commands and CLAUDE.md configurations, and decides when to use plan mode and when to execute directly.
-
-Items may add details (repository layout, team size, packages), but must stay inside Claude Code used by a development team.
-
-### S2 — symptoms and the TS they point to
-
-Only the rows for pilot 2 (3.1, 3.2) are filled in.
-
-| Symptom | TS |
-|---|---|
-| A teammate does not get conventions that others get | 3.1 |
-| Packages need different subsets of shared standards; one large CLAUDE.md holds all of them | 3.1 |
-| A team command must be available to everyone who clones the repo | 3.2 (the angle of sample Q4) |
-| After an analysis skill runs, the session is full of what it read | 3.2 |
-| One developer wants to change a team skill for themselves | 3.2 |
-
-### S3 Multi-Agent Research System — the fixed setting
-
-Facts the guide gives about this scenario, which every S3 item must stay consistent with [S01]:
-
-- Built with the Claude Agent SDK.
-- A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports.
-- The system researches topics and produces comprehensive, cited reports.
-
-Items may add details (topics, numbers, logs), but must not contradict these. Keep the four subagent roles as named above.
-
-### S3 — symptoms and the TS they point to
-
-Only the rows for the pilot (1.2, 1.3) and the preparation of b05 (1.6) are filled in. Other rows are added when those TS are written.
-
-| Symptom | TS |
-|---|---|
-| Subagents return overlapping findings | 1.2 |
-| Simple questions run the full pipeline and cost as much as broad ones | 1.2 |
-| Gaps in the synthesized report are never followed up | 1.2 |
-| Subagents exchange results directly; errors are handled inconsistently | 1.2 |
-| The report covers only part of the topic although every subagent succeeded | 1.2 (the angle of sample Q7) |
-| The synthesis subagent ignores findings returned earlier | 1.3 |
-| Citations are lost between agents | 1.3 (also 5.6) |
-| Independent subagents are launched one per turn | 1.3 |
-| The coordinator has subagent definitions but picks the wrong one, or none (vague or overlapping `description`) | 1.3 (do not use `allowedTools` as the cause; G-1.3-b) |
-| Subagents follow a rigid script that does not fit the material | 1.3 |
-| Open-ended questions follow a research plan fixed at the start; a factor that early findings point to is never pursued | 1.6 (adaptive plan that generates subtasks from findings; not the gap-check loop or narrow decomposition of 1.2) |
-| A recurring, well-defined report type runs through the fully dynamic research loop; structure and cost vary between runs | 1.6 (fixed prompt chain) |
-| Draft reports are checked for several aspects in one step, and one aspect is regularly missed | 1.6 (a chain of focused passes; not a code review, and not the per-file/integration angle of sample Q12) |
-
-### S4 Developer Productivity with Claude — the fixed setting
-
-Facts the guide gives about this scenario, which every S4 item must stay consistent with [S01]:
-
-- You are building developer productivity tools with the Claude Agent SDK.
-- The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks.
-- It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with MCP servers.
-
-Items may add details (subagents the tool defines, languages, repository size, session IDs), but must stay inside a tool built on the Agent SDK. Questions about configuring Claude Code itself (CLAUDE.md, slash commands, plan mode) also fit S4 when the TS is in D3.
-
-### S4 — symptoms and the TS they point to
-
-Only the rows for batch b01 (1.3), the preparation of b04 (1.5), the preparation of b05 (1.6), and the preparation of b06 (1.7) are filled in.
-
-| Symptom | TS |
-|---|---|
-| An engineer wants to try two approaches from the same long analysis, independently, and keep the analysis | 1.3 (fork the session; keep 1.7 items off this angle) |
-| A subagent meant only to read code changes files | 1.3 (restrict the subagent's `tools` in its `AgentDefinition`) |
-| A team rule about tool calls (for example, no writes to a protected path or no destructive commands) must always hold, and prompt instructions still miss it | 1.5 (`PreToolUse` hook that inspects `tool_input` and denies) |
-| MCP servers the team does not control return timestamps or status codes in different formats, and the agent mixes them up | 1.5 (`PostToolUse` hook that normalizes the results) |
-| Asked to add tests across an unfamiliar legacy codebase, the tool works file by file in directory order and spends its budget on low-impact code | 1.6 (map the structure, identify high-impact areas, then a prioritized plan) |
-| The tool keeps its original plan after discovering a dependency that changes what should come first | 1.6 (the plan adapts as dependencies are discovered) |
-| A repetitive, well-specified task runs as open-ended exploration and gives a different result structure each time | 1.6 (fixed sequence of steps; not `/batch` or the `Workflow` tool, G-1.6-c) |
-| A resumed session acts on files that teammates changed after it read them | 1.7 (tell the resumed session which files changed, for targeted re-analysis) |
-| A session is resumed after large changes to most of the files it analyzed, and its answers no longer match the code | 1.7 (start a new session with a structured summary instead of resuming with stale tool results) |
-| Nothing has changed since an analysis, and the tool starts a new session and re-reads everything for a follow-up | 1.7 (resume the session) |
-| Several investigations run in one repository, and "continue the most recent session" sometimes picks the wrong one | 1.7 (store each `session_id` and resume by ID; in the CLI, name sessions and resume by name — pending G-1.7-a) |
-| A long run ends with `error_max_turns`, and the tool starts over and loses the analysis | 1.7 (take `session_id` from the error result and resume with a higher limit) |
-| Branches are to be forked from a baseline analysis that predates a large refactor | 1.7 (rebuild or update the baseline before forking; not the fork mechanics of 1.3-006) |
+The fixed setting of each scenario (the facts every item must stay consistent with) and its symptom table (symptoms and the TS they point to) are in `scenarios/s1.md` to `scenarios/s6.md`. A scenario without a file has not been written yet.
 
 ## 3. Cross-domain principles
 
@@ -169,7 +66,7 @@ The 12 sample questions in the guide [S01] show the style, but **must not be cop
 
 ## 5. Guide vs current docs
 
-Differences between the exam guide and the current documentation, collected from `d1.md` to `d5.md`. **The exam answer follows the guide.**
+Differences between the exam guide and the current documentation, collected from the TS files (`ts/<TS>.md`). **The exam answer follows the guide.**
 For CHANGED and INVERTED entries whose handling in questions needs a decision, the user decides the policy (step 3 of the roadmap). The decisions are also recorded in Japanese in `docs/tasks/claude-001-ccar-f-roadmap.md`.
 
 | ID | TS | Tag | Guide | Current docs | Answer changes? | Policy |

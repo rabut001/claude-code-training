@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-1.1-003",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "In the current design, the application first labels each case with an intent, then calls the tools in a fixed sequence for that intent (for a return: `get_customer`, `lookup_order`, then `process_refund`) and passes their outputs to Claude, which writes the replies. A programmatic check blocks `process_refund` until `get_customer` has verified the customer; it works and stays in place. Last month, 34% of cases did not fit their sequence, and nearly all of them ended in escalation, which keeps the team far from its 80% first-contact resolution target. A review of 300 of these cases found three things: the intent label was correct in 92% of them; the need for a different step became clear only after a tool result or a new customer message (for example, `lookup_order` showed that the order was split across two accounts, or the customer raised a second issue); and the cases followed 57 different tool paths, 40% of which had not appeared the month before. Write the stem in this order: the current design, the verification check, the share of cases that did not fit and their outcome, the three review findings, then the question. Describe the fixed sequences as the current design; do not call them rigid or say they are the cause. Do not give a current first-contact resolution rate. End with a neutral question such as 'Which approach best fits these findings?'; do not restate the deciding condition (many paths that keep changing and only show up after tool results) in the question sentence.",
+  "tests": "For open-ended cases where the next step depends on what each tool returns, let Claude reason about which tool to call next from the context, instead of pre-configured decision trees or tool sequences, which cannot cover paths that are numerous and keep changing. A rule that must always hold (verification before refunds) stays enforced in code.",
+  "correct": [
+    {
+      "point": "Give Claude all four tools and let it choose each next call from the conversation and the results so far, keeping the programmatic verification check.",
+      "basis": [
+        "S01",
+        "S80",
+        "S31"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add branches to each intent's sequence for the kinds of deviation found in the review, and extend them every month.",
+      "why_wrong": "The cases took 57 paths and 40% of them were new within a month, so a hand-built tree keeps falling behind; such paths cannot be fixed in advance.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Improve the intent labeling with more labelled examples so that each case starts on the right sequence.",
+      "why_wrong": "The label was already correct in 92% of the cases that did not fit; the need for another step appeared only after tool results or new messages.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Escalate a case to a human agent as soon as it leaves its sequence, instead of after the sequence finishes.",
+      "why_wrong": "With 34% of cases leaving their sequence, escalating all of them caps first-contact resolution at about 66%, below the 80% target.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: the verification check already works, and no option is about enforcing the order of `get_customer` and `process_refund`.",
+    "Do not reuse the angle of sample Q3: no option about escalation criteria or examples, and no current first-contact resolution rate in the stem.",
+    "Do not reuse the angle of sample Q2: no option about tool descriptions or a routing layer.",
+    "Do not use the terms workflow, routing, or orchestrator-workers in the options (G-1.6-a); say 'fixed sequence' and 'intent label'.",
+    "Call the tools by their bare names in prose (G-1.4-d)."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "ccarf-og-1.4-007",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "select-n",
+  "situation": "The team has decided to enforce in code that `process_refund` may run only after `get_customer` has returned a verified customer ID in the same session. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. The team wants to build the check with the Agent SDK's own features, without changing the backend tools behind the four MCP tools. Write the stem in this order: the decision to enforce the rule in code, what `get_customer` returns, the wish to use the Agent SDK's features without changing the backend tools, then the question. Ask which TWO pieces together implement the check. Do not name any hook event in the stem.",
+  "tests": "A prerequisite gate in the Agent SDK: a `PostToolUse` hook receives the tool's result in `tool_response`, so it can record that `get_customer` returned a verified customer ID; a `PreToolUse` hook runs before the call and can block `process_refund` with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why. Static deny rules have no condition on an earlier call, a `Stop` hook runs only when the agent finishes, and a `UserPromptSubmit` hook only adds context.",
+  "correct": [
+    {
+      "point": "A `PostToolUse` hook for `get_customer` that reads `tool_response` and, when `verified` is true, records the `customer_id` for the session.",
+      "basis": [
+        "S34",
+        "S40"
+      ]
+    },
+    {
+      "point": "A `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` when no verified ID has been recorded.",
+      "basis": [
+        "S01",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add `process_refund` to `disallowedTools`, so that the SDK holds the tool back until `get_customer` has returned a verified ID.",
+      "why_wrong": "`disallowedTools` is a static deny list: a bare tool name removes the tool from every request, and the rules have no condition on an earlier call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S35"
+      ]
+    },
+    {
+      "point": "A `Stop` hook that checks whether a verified ID was recorded during the session and cancels the refund when none was.",
+      "why_wrong": "A `Stop` hook runs when the agent finishes responding, after `process_refund` has already run; it cannot block the tool call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S34",
+        "S20"
+      ]
+    },
+    {
+      "point": "A `UserPromptSubmit` hook that adds a reminder to verify the customer with `get_customer` to every customer message.",
+      "why_wrong": "It only adds context for the model to read before it responds; it blocks no tool call, so following the rule is still the model's choice.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S34",
+        "S20",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Use only the names in this plan: `PostToolUse`, `tool_response`, `PreToolUse`, `permissionDecision: \"deny\"`, `permissionDecisionReason`, `disallowedTools`, `Stop`, `UserPromptSubmit`. Do not invent hook events or options (for example, no `PreToolCall` or `requires` field).",
+    "Write 'a `PostToolUse` hook for `get_customer`' in prose; no literal matcher or rule string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
+    "No option whose correctness depends on `onFailure` / `on_failure`, hook timeouts, or hook handler types (G-1.4-b); no `canUseTool`, permission modes, `\"ask\"`, or `\"defer\"` (G-1.4-c).",
+    "Do not offer a check inside the `process_refund` tool's own handler as a wrong option; it is also programmatic, and the stem rules it out only by asking for SDK features.",
+    "Do not reuse the angle of sample Q1: the stem shows no skipped-verification symptom; the decision to enforce in code is already made."
+  ]
+}

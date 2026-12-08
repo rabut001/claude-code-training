@@ -1,0 +1,55 @@
+{
+  "id": "ccarf-og-1.2-001",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "A week of logs: about 60% of incoming requests are single-fact questions (a date, a figure, a definition), and almost all requests are distinct, so repeats are rare. Every request runs the full pipeline: web search, document analysis, synthesis, and report generation, one after another. Single-fact questions take a median of 6 minutes and use about as many tokens as broad research questions. Users want fact answers in under a minute.",
+  "tests": "The coordinator should decide per query which subagents to invoke, based on the query's complexity, instead of always routing everything through the full pipeline.",
+  "correct": [
+    {
+      "point": "Have the coordinator analyze each request's requirements and invoke only the subagents it needs (for example, web search alone for a single-fact question), reserving the full pipeline for broad research.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cache final reports keyed by the request text and serve repeated requests from the cache.",
+      "why_wrong": "The stem says repeats are rare, so a cache of final reports would almost never be hit and the full pipeline would still run for new fact questions.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Launch all four subagents at the same time for every request instead of one after another.",
+      "why_wrong": "Synthesis and report generation depend on the search and analysis results, so they cannot start first, and simple questions would still pay for all four stages.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Put a separate classifier service in front of the system that routes fact questions to a second, single-agent system built for short answers.",
+      "why_wrong": "It could work, but as a first step it adds and maintains a second system when the coordinator already sees each request and can choose which subagents to run.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Do not frame it as a root-cause question about an incomplete report (the angle of sample Q7)."
+  ]
+}
