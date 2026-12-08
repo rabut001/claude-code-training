@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-3.3-002",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A team commits two rule files in the repository's `.claude/rules/`. `api.md` starts with a frontmatter block `paths: [\"src/api/**/*\"]`; `stories.md` (Storybook conventions) starts with `globs: [\"**/*.stories.tsx\"]`. Developers start Claude Code from the repository root. Backend developers edit Python services under `services/`, where no file ends in `.stories.tsx`. In 20 sampled backend sessions, Claude applied the Storybook conventions to its Python changes in all 20, while the API conventions appeared only in the 6 sessions where Claude worked in `src/api/`. Write the stem in this order: the two rule files and their first lines (quote both frontmatter lines exactly, in the same inline list style), how developers start Claude Code, the layout of the backend, the two counts, then the question. Do not say which line differs, do not say that one field name is wrong, and do not explain how loading works. End with 'What is the most likely root cause?'",
+  "tests": "In a rule file, `paths` is the only frontmatter field Claude Code reads; any other field is ignored without an error, so the rule loads at launch like a rule without `paths`. The side-by-side frontmatter and the matching behavior of the sibling rule show that file location, list style, and glob breadth are not the cause.",
+  "correct": [
+    {
+      "point": "The stories rule's frontmatter uses a field name other than `paths`, which Claude Code ignores, so the rule loads in every session like a rule with no scoping.",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Every file in `.claude/rules/` loads at launch whatever its frontmatter says, including a `paths` list, so both rules are in every session.",
+      "why_wrong": "The API conventions appeared only in the sessions that worked in `src/api/`, so a rule with `paths` is loaded only for matching files.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Claude Code could not parse the stories rule's inline list as YAML, so it discarded the frontmatter and loads the rule without scoping.",
+      "why_wrong": "The API rule uses the same inline list style and is scoped correctly, so the list style is not what separates the two files.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    },
+    {
+      "point": "The pattern `**/*.stories.tsx` is too broad and also matches files in the Python services, so the rule loads for backend work.",
+      "why_wrong": "No file in the Python services ends in `.stories.tsx`, so the pattern cannot match anything they contain.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "Symptom pattern: the stem shows both first lines verbatim (that is the evidence, in the same inline list style) and the two counts, but never says that one field name is wrong, never says 'ignored', and never explains that `paths` is the only field read. The correct option names the cause; the stem does not.",
+    "Sound in principle, wrong for this stem: 'the glob is too broad' (an over-broad pattern is a real cause of a rule loading too often) and 'invalid YAML makes the rule load unscoped' (a real behavior). The stem rules them out: no file in `services/` ends in `.stories.tsx`, and the API rule has the same inline list style and is scoped correctly.",
+    "`globs` must not be called a nonexistent feature in any option or explanation: it is a real field name in the `InstructionsLoaded` hook input (S20). Say only that the rule file's field is not one Claude Code reads. No `InstructionsLoaded`, no `claude --debug`, no `/memory` or `/context` (G-3.1-a).",
+    "G-3.3-a and G-3.3-e: no 'only when editing', no unload or compaction. Not sample Q6's option set or setting. Keep away from 3.3-006 (a split without `paths`): here the frontmatter exists but uses the wrong field."
+  ]
+}
