@@ -77,9 +77,13 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
    - 1問できたら確認を通し、**その1問だけをコミット**します（例：「CCAR-F b01：ccarf-og-1.2-006 を作る」）。
 
      ```bash
-     ./dev validate && ./dev py tools/check_ccar_f.py
-     # docker が使えないとき: python3 tools/validate.py && python3 tools/check_ccar_f.py
+     ./dev validate
+     ./dev py tools/check_ccar_f.py
+     ./dev check
      ```
+
+   - **`./dev` と `git add`・`git commit`・`git merge` は、1行に1つずつ単独で実行します。** 実行ルールはコマンドの先頭で判定するので、`cp … && ./dev …` や `git add … && git commit …` のようにつなぐと、制限の中で動いて失敗します。
+   - `.cache/ccar-f/sources/S01.txt` がなければ、最初に `./dev py tools/fetch_sources.py S01` で取得します（公式サンプルとの言い回しの重なりを確かめるため）。
 6. 全部できたら、`./dev check`（または `python3 -m unittest discover -s tests && python3 tools/validate.py && python3 tools/build.py`）を通し、作業メモと「状態」（`完了`）を書いてコミットする。
 7. push はしない。最後の返事に、作った問題、残った警告、計画への申し送りを短く書く（Claude はこれを読みます）。
 
