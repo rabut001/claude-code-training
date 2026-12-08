@@ -569,6 +569,65 @@
         "Keep the angle separate from ccarf-og-1.3-003 (request constraints missing from the spawning prompt).",
         "Do not call the current assignments rigid in the stem or the options."
       ]
+    },
+    {
+      "id": "ccarf-og-1.2-006",
+      "domain": "d1",
+      "ts": "1.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "pattern": "symptom",
+      "ask": "most-effective",
+      "situation": "For each request, the coordinator writes a research outline, assigns each outline section to its own web search instance, passes the results to document analysis, and invokes synthesis once everything has returned. A panel of domain experts reviewed 40 reports on broad topics (for example, urban heat adaptation). In 18 of them, the experts said that aspects they consider central to the topic, such as financing or the effects on vulnerable groups, do not appear anywhere in the report. In those 18 runs, every section of the report is well sourced, each search instance returned results relevant to its assigned section, and the findings returned by the subagents contain nothing on the missing aspects either. Write the stem in this order: the current design, the expert review and its numbers, what the logs and findings show for the flagged runs, then the question. Do not show or list the coordinator's outline or subtopics in the stem, and do not say that the outline or the decomposition is narrow or incomplete; the solver has to infer where the gap comes from.",
+      "tests": "Overly narrow task decomposition by the coordinator leaves whole aspects of a broad topic uncovered even when every subagent succeeds. The fix belongs in how the coordinator decomposes the topic; a gap check against the coordinator's own outline cannot find aspects that the outline left out.",
+      "correct": [
+        {
+          "point": "Have the coordinator first identify the major dimensions of the topic and check that its outline covers all of them before it assigns sections to search instances.",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add a loop in which the coordinator checks the synthesis against its outline, sends follow-up queries for weak sections, and re-runs synthesis.",
+          "why_wrong": "Every section is already well sourced, so a check against the outline finds nothing to follow up; the missing aspects were never part of it.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Raise each search instance's limit on searches so that it gathers more sources for its assigned section.",
+          "why_wrong": "Each section is already well sourced with relevant results; searching more within the same sections adds nothing on aspects that no instance was asked to cover.",
+          "kind": "judgment",
+          "trap": "more-capacity",
+          "basis": []
+        },
+        {
+          "point": "Instruct each search instance to also cover related aspects beyond its assigned section whenever it comes across them.",
+          "why_wrong": "The search instances did what they were assigned; widening every assignment blurs the boundaries between instances and invites duplicated work, while the gap comes from the coordinator's plan.",
+          "kind": "judgment",
+          "trap": "blames-wrong-component",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
+      "avoid": [
+        "Do not reuse the angle of sample Q7: no root-cause question, no log that lists the coordinator's subtopics, and no creative-industries or visual-arts topic.",
+        "Keep the angle separate from ccarf-og-1.2-003 (thin sections inside the outline): here the missing aspects are absent from the report and from every subagent's findings."
+      ]
     }
   ]
 }
