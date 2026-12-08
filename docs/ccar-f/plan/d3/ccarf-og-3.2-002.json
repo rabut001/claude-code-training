@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-3.2-002",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A team of eight uses a project skill, /release-notes, in the repository's `.claude/skills/release-notes/SKILL.md`. It produces formal notes with one section per package and a ticket link on every line. One developer finds the format too heavy for her own drafts and wants short plain-language bullets in her sessions. She also still needs the team's formal format for the notes that are published, so the team's skill must stay available to her. The other seven developers are happy with it as it is. Write the stem in this order: the team's skill and its format, what the developer wants, that the team's skill must stay available to her and unchanged for the others, then the question. Nothing may say that her sessions are tied to this one repository; she wants the short format as her own tool. Do not name any option's location in the stem. End with 'Which approach best achieves this?'",
+  "tests": "A developer who wants a different version of a team skill makes a personal variant in her own `~/.claude/skills/` under a different name. Personal skills are not shared through version control, so teammates are unaffected, and the team's skill stays available next to the variant. Editing the shared skill or committing the variant to the project changes what every teammate gets.",
+  "correct": [
+    {
+      "point": "Copy the skill into her own `~/.claude/skills/` folder under a different name, such as `release-notes-brief`, and edit the copy to produce the short bullets.",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Edit the project's `SKILL.md` to produce the short bullets and commit it, since anyone who needs the formal format can still get it from git history.",
+      "why_wrong": "The change reaches all seven teammates, who are happy with the formal format, and the formal skill is no longer available to her either.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Commit a second skill, `release-notes-brief`, to the repository's `.claude/skills/` so that her short version sits next to the team's skill.",
+      "why_wrong": "Project skills are committed and shared, so every developer who pulls gets her personal variant in their skill list; a personal variant belongs in her home directory.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Change the team's skill to the short format and ask each of the other seven developers to save the original under a new name in their own `~/.claude/skills/`.",
+      "why_wrong": "It moves the effort onto seven people to protect a format they already use, and the copies will drift from later team changes.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    }
+  ],
+  "avoid": [
+    "G-3.2-f (the proposal): the correct option is a personal copy in `~/.claude/skills/` with a different name; the stem says the team's skill must stay available to her; no option offers a same-name personal copy, right or wrong. The explanation does not discuss what happens with a same-name copy.",
+    "G-3.2-e: skills only; no `.claude/commands/` or `~/.claude/commands/` path, no commands-versus-skills contrast. G-3.2-g: no gitignored file inside the repository and no `SKILL.local.md`; the stem does not tie the variant to one repository.",
+    "Do not ask where a shared skill goes so that everyone who clones gets it (sample Q4's angle); the question is how one developer gets a variant that the others do not. Keep away from 3.1-003, which is about personal preferences wrongly placed in the committed CLAUDE.md.",
+    "No `allowed-tools`, `disallowed-tools`, `argument-hint`, or `context: fork`; no CLAUDE.md option; no plugins or `--add-dir`."
+  ]
+}

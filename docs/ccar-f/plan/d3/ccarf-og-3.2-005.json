@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-3.2-005",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The team's developer tool, built with the Agent SDK, explores unfamiliar services, writes new endpoints, and reviews pull requests in the team's repository. It runs from a checkout and loads the repository's CLAUDE.md files and project skills. The committed root `CLAUDE.md` holds only build and test commands. The team's error-handling and logging conventions (about 25 lines, meant for all code the tool writes) are in a project skill, `.claude/skills/conventions/SKILL.md`, whose description says to use it when reviewing code. Pull request reviews apply the conventions; of the last 60 endpoint-writing runs, 9 followed them. The team adds a new flow to the tool every few weeks. Write the stem in this order: the tool and what it loads, the root file, where the conventions are and the skill's description, the two observations, the new flows, then the question. Do not say why the endpoint runs miss the conventions. End with 'What change would most effectively address this?'",
+  "tests": "Choosing between skills and CLAUDE.md: CLAUDE.md is loaded in every session, so standards that apply to all work belong there; a skill's content enters the session only when the skill is invoked, which suits task-specific procedures. Conventions kept in a skill reach only the runs that invoke it, and invocation by description is Claude's per-task decision. Moving the conventions into the committed root CLAUDE.md makes every run, including future flows, receive them.",
+  "correct": [
+    {
+      "point": "Move the conventions into the committed root `CLAUDE.md`, which every run loads, and keep skills for task-specific procedures such as the review steps.",
+      "basis": [
+        "S01",
+        "S10",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the `conventions` skill's description to say it applies to all code the tool writes, so that Claude invokes it in every flow.",
+      "why_wrong": "Claude uses a skill's description to decide when to apply it, so invocation stays a per-task decision and some runs can still skip it; conventions for all code belong in always-loaded CLAUDE.md.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Add `context: fork` to the `conventions` skill's frontmatter, so that its content runs in an isolated subagent context during every flow.",
+      "why_wrong": "`context: fork` runs the skill as a separate subagent task and returns its result; it does not make the skill run in flows that never invoke it, and it keeps the conventions out of the main run that writes the code.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Add a line to the root `CLAUDE.md` telling the tool to invoke the `conventions` skill before it writes any code.",
+      "why_wrong": "The conventions still arrive only when Claude follows the line and invokes the skill; the 25 lines can sit in CLAUDE.md itself, which every run loads, without the extra step.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S10",
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    },
+    {
+      "title": "Agent SDK: Claude Code features in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features.md"
+    }
+  ],
+  "avoid": [
+    "Not 3.2-006's angle: 006 moves a rarely used procedure out of CLAUDE.md into a skill (frequency numbers); this item is the opposite direction, conventions for all code wrongly kept in a skill. Do not reuse 006's numbers or wording.",
+    "Not 3.1-004 or 3.1-006: nothing about user-level files, laptops, the shared build host, or CI prompts; the skill and CLAUDE.md are both committed project files.",
+    "G-3.2-j: the stem says the tool loads the repository's CLAUDE.md files and project skills, and nothing more about loading; no `settingSources`, `skills` option, or `--bare`. Do not state the cause (that the skill loads only when invoked) in the stem.",
+    "G-3.2-a/b/c/e: no `allowed-tools`, `disallowed-tools`, `argument-hint`, `disable-model-invocation`, `paths`, or other fields beyond `description` and `context`; skills only, no commands paths. `context: fork` appears only as this distractor (the fork items are 3.2-001 and 3.2-003).",
+    "Do not say CLAUDE.md enforces anything: it is context every run receives. No `.claude/rules/` option (3.1/3.3) and no hook option (1.5)."
+  ]
+}
