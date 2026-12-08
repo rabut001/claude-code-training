@@ -62,6 +62,69 @@
         "Use the Python names exactly as planned: `query()`, `resume`, `fork_session=True`, `enable_file_checkpointing=True`, `rewind_files()`.",
         "Keep the angle separate from 1.7 items: this item tests exploring divergent approaches from a shared analysis baseline."
       ]
+    },
+    {
+      "id": "ccarf-og-1.3-007",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "symptom",
+      "ask": "most-effective",
+      "situation": "The tool defines an explorer subagent with `AgentDefinition`. The explorer answers engineers' questions about a codebase by reading and searching files; its job never requires changing anything. Over two weeks, in about 12% of sessions where engineers only asked questions, they found uncommitted changes in their working tree afterwards. Session logs show that the explorer made the changes, using the Edit tool and Bash commands such as `sed -i`, while it was tidying up code it had read. Write the stem in this order: the explorer and its job, what engineers found and how often, what the logs show, then the question. Do not say that the explorer has every tool or that its tools are unrestricted, and do not mention `tools` or `disallowedTools` outside the options.",
+      "tests": "An `AgentDefinition` that omits `tools` inherits every tool available to subagents. Restricting a subagent to the tools its role needs, for example `[\"Read\", \"Grep\", \"Glob\"]` for a read-only explorer, enforces the limit through configuration, which a prompt instruction cannot.",
+      "correct": [
+        {
+          "point": "Set `tools` to `[\"Read\", \"Grep\", \"Glob\"]` in the explorer's `AgentDefinition`, so that it can only read and search files.",
+          "basis": [
+            "S01",
+            "S32",
+            "S13"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add a rule to the explorer's `prompt` that it must never modify files and should only suggest changes in its answers.",
+          "why_wrong": "A prompt rule can still be ignored in some runs, and the explorer keeps Edit and Bash, so the changes can recur.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Rewrite the explorer's `description` to state that it handles read-only questions about the codebase.",
+          "why_wrong": "The `description` tells the main agent when to use the explorer; it does not limit which tools the explorer can call.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S32"
+          ]
+        },
+        {
+          "point": "Add `Write` and `Edit` to `disallowedTools` in the explorer's `AgentDefinition`, so that it cannot edit files.",
+          "why_wrong": "The explorer keeps Bash, which it also used to change files with `sed -i`.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": [
+            "S13",
+            "S32"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Do not mention `allowedTools` anywhere (G-1.3-b).",
+        "Keep the angle separate from ccarf-og-1.3-004 (a vague `description` makes the coordinator pick the wrong subagent): here the right subagent is chosen but has tools its role does not need.",
+        "When 2.3 items are planned, do not reuse this angle (restricting one subagent's tools in its `AgentDefinition`)."
+      ]
     }
   ]
 }
