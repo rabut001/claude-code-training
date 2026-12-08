@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-2.3-005",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "The document analysis subagent starts each document with an intake step that calls the Claude API directly in its own loop. The step has three tools: `extract_source_details`, which reads the document and returns its title, authors, publication date, and DOI, and two enrichment tools, `get_citation_count` and `check_retraction_status`, which both take a DOI. The step should call `extract_source_details` first, then call whichever enrichment tools the document needs, and end with a short text summary. All requests now use `tool_choice` `{\"type\": \"auto\"}`, and the system prompt already says to call `extract_source_details` before any other tool. The model and settings the step uses support forced tool choice (state this in one sentence, without naming a model or a thinking setting). Over 3,000 documents, 11% of intake runs began with an enrichment call using a DOI guessed from the document's title, and about 40% of those guesses belonged to a different paper. Write the stem in this order: the intake step and its three tools, the intended order of calls and the final summary, the current `tool_choice` and system prompt, the support sentence, the numbers, then the question. End with a question such as 'How should the intake step set `tool_choice`?' Do not say in the stem that `tool_choice` applies per request; the solver must know it.",
+  "tests": "`tool_choice` is set on each request. `{\"type\": \"tool\", \"name\": ...}` makes the model call that one tool, so it is the way to make a specific tool run first; `{\"type\": \"any\"}` only requires some tool call and lets the model pick an enrichment tool. After the forced first call, the follow-up requests go back to `auto` so the model can choose the later tools and finish with text; forcing the same tool on every request makes every response call it again. A system prompt instruction under `auto` steers but does not require the call.",
+  "correct": [
+    {
+      "point": "Send the first request with `tool_choice` `{\"type\": \"tool\", \"name\": \"extract_source_details\"}`, and send the follow-up requests with `{\"type\": \"auto\"}`.",
+      "basis": [
+        "S01",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send every request of the intake step with `tool_choice` `{\"type\": \"tool\", \"name\": \"extract_source_details\"}`, so that the order can never be skipped.",
+      "why_wrong": "Forcing applies to each request it is set on, so every response would call `extract_source_details` again; the step could never reach the enrichment tools or the summary.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Send the first request with `tool_choice` `{\"type\": \"any\"}`, and send the follow-up requests with `{\"type\": \"auto\"}`.",
+      "why_wrong": "`any` requires a tool call but lets the model choose which tool, so the first call can still be an enrichment tool with a guessed DOI.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S51"
+      ]
+    },
+    {
+      "point": "Keep `tool_choice` `{\"type\": \"auto\"}` on every request, and repeat the instruction to call `extract_source_details` first in the user message of each request.",
+      "why_wrong": "Under `auto` the model still decides which tool to call; restating the instruction steers it but does not require the call, and the system prompt already says the same.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "G-2.3-g: name no model and no thinking setting; state once that the model and settings the step uses support forced tool choice. No option built on strict tool use or structured outputs, no option whose wrongness is that forced tool use returns an error, and nothing that depends on model support. The first call needs no reasoning before it (reading metadata).",
+    "G-2.3-h: the intake step calls the Claude API directly in its own loop; never put `tool_choice` in `query()` options or an `AgentDefinition`, and no Agent SDK option for it.",
+    "Do not use the guide's example names (`extract_metadata`, 'enrichment tools' as tool names); no option whose correctness depends on writing the values as strings or objects (G-2.3-e), and nothing about `disable_parallel_tool_use`, preamble text, thinking, or prompt caching (G-2.3-f).",
+    "No hook, prerequisite gate, or per-request change of the `tools` array as an option (1.4, 1.5, sample Q1, G-2.3-d); the item turns on `tool_choice` values only.",
+    "Keep away from 4.3 structured extraction: the item is about which tool runs first in a workflow step, not about the format of extracted data. This is one of only two 2.3 items on `tool_choice` (with ccarf-og-2.3-003, which is about `any`)."
+  ]
+}
