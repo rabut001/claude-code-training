@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-2.5-003",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. The tool's boilerplate generator creates a new service module, `src/services/ledger.ts`, and must then register it in the existing file `src/services/index.ts`. That file has 42 lines, each of the form `export * from './<name>';`, and each line appears exactly once; by team convention a new service is added at the end, after the current last line, `export * from './webhooks';`. The agent has already read `index.ts` in this session. For this registration step, an engineer proposes that the generator call Write on `index.ts` with only the new line, `export * from './ledger';`, as the content. Write the stem in this order: the agent's tools, the new module, the existing file with its line count, its form, the uniqueness of each line and where new lines go, the fact that the agent has read the file, the proposal, then the question. State the tool set as a plain list without saying how the tools were made available. Do not say in the stem what Write does with an existing file. End with 'How should you evaluate this proposal?'",
+  "tests": "Write creates a file or overwrites an existing one with the full content it is given, so a Write with one line would replace the 42 existing exports. A targeted change to an existing file is an Edit: `old_string` must match text that appears exactly once, and the unique last line is such an anchor, with `new_string` holding that line followed by the new one. Edit has no line-number input (only `file_path`, `old_string`, `new_string`, `replace_all`). Reading the whole file and writing it back is the fallback for when Edit cannot find a unique anchor; here a unique anchor exists, so the targeted Edit is the right tool.",
+  "correct": [
+    {
+      "point": "Reject it: Write replaces the file's whole content with what it is given. Use Edit with `old_string` set to `export * from './webhooks';` and `new_string` set to that line followed by the new export.",
+      "basis": [
+        "S01",
+        "S21",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: Write adds the content it is given after the file's existing lines, so the 42 current exports stay in place and the new one follows them.",
+      "why_wrong": "Write overwrites an existing file with exactly the content provided, so the file would be left with the one new line and the 42 exports would be lost.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S21",
+        "S40"
+      ]
+    },
+    {
+      "point": "Reject it: use Edit with its line-number input set to 43 and `new_string` set to the new export, so that no existing text has to be matched.",
+      "why_wrong": "Edit has no line-number input; it takes `file_path`, `old_string`, `new_string`, and `replace_all`, and places a change by matching existing text.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S40",
+        "S21"
+      ]
+    },
+    {
+      "point": "Reject it: Read the whole of `index.ts`, then Write it back with all 42 existing exports followed by the new export.",
+      "why_wrong": "Reading and writing back the whole file is the fallback for when Edit has no unique anchor; the last line appears once, so a targeted Edit makes the change without rewriting the file.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    }
+  ],
+  "avoid": [
+    "G-2.5-d: this item does not turn on the non-unique-anchor fallback (that is ccarf-og-2.5-004). Every line of `index.ts` appears once; never describe the correct option as adding surrounding context to `old_string`, and offer no `replace_all` or Bash in-place edit (`sed -i`, `echo >>`) option.",
+    "G-2.5-g: the stem says the agent has already read the file, so nothing turns on read-before-edit or read-before-write rules; no option or note may mention them or model-specific behavior.",
+    "G-2.5-f: `index.ts` is a short ordinary file; nothing about Read limits, paging, or file types.",
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`.",
+    "The line-number option must name no invented parameter key (do not write `line`, `line_number`, or `insert_line` in code format); say 'its line-number input'. Keep the generator's creation of `ledger.ts` out of the options (creating a new file with Write is not in question)."
+  ]
+}
