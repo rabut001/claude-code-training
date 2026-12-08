@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.1-004",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s3",
+  "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "The web search subagent calls the Claude API directly, using client tools `search` and `fetch_page` that your code executes. In tests on 50 topics, 41 runs reached the 20-iteration safety limit and returned no findings to the coordinator. Logs show the same query repeating from the second request onward; `fetch_page` never ran. Every `search` call succeeded with 8 to 10 results. The conversation was under 4,000 tokens when repetition began. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a system prompt instruction that prohibits repeating queries already searched, requiring the subagent to choose a different query before making another call to `search`.",
+        "note": "An instruction cannot identify completed searches for Claude when the conversation does not contain those calls and their results."
+      },
+      {
+        "id": "b",
+        "text": "Before each request, retain earlier messages, append Claude's unchanged response as an `assistant` message, and append a `user` message containing a `tool_result` for each call.",
+        "note": "The API is stateless, so each request must include tool interactions in the conversation for subsequent decisions to use their results."
+      },
+      {
+        "id": "c",
+        "text": "Cache successful `search` responses by query, returning the cached results for repeated searches so that the subagent does not repeatedly contact the same search backend.",
+        "note": "Caching makes repeated searches cheaper, but the model still cannot use results that never reach its conversation history."
+      },
+      {
+        "id": "d",
+        "text": "Switch the web search subagent to a model with a larger context window so that earlier search results remain available throughout all 20 permitted iterations.",
+        "note": "Repetition begins with fewer than 4,000 tokens on the second request, providing no evidence that context capacity is exhausted."
+      }
+    ],
+    "explanation": "Preserve the conversation and append tool interactions between requests so that each new action can reflect the evidence gathered in earlier iterations."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Claude API: Working with messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
