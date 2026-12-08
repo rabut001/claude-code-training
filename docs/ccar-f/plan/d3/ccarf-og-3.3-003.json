@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.3-003",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A frontend team keeps its component conventions (prop naming, file layout, 35 lines) in `.claude/rules/components.md`, whose frontmatter is `paths: [\"src/components/*.tsx\"]`. The team put them there so that backend and documentation sessions do not carry them. Claude Code is started from the repository root. The `src/components/` tree has about 40 folders nested up to three levels deep (`forms/`, `charts/`, `forms/inputs/`), and a new folder appears about once a month. In 15 sampled changes to existing files directly in `src/components/`, Claude followed the conventions in all 15. In 30 sampled changes to existing files in the nested folders, it followed them in 4. Write the stem in this order: the rule file and its frontmatter line, why the team put it there, how Claude Code is started, the folder layout, the two counts, then the question. Do not say what the single-star pattern covers. End with 'What is the most effective first step?'",
+  "tests": "In a path pattern, a single `*` matches only within one folder, so `src/components/*.tsx` covers `.tsx` files directly in that folder and not those in subfolders; a pattern with `**` reaches nested folders. The fix is to change the pattern in the existing rule. Adding patterns for named folders misses deeper and new folders, and moving the text to the root `CLAUDE.md` loads it in every session.",
+  "correct": [
+    {
+      "point": "Change the pattern in the existing rule to one that reaches nested folders, such as `src/components/**/*.tsx`.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a second rule file with `paths` listing `src/components/forms/*.tsx` and `src/components/charts/*.tsx`, and keep the first rule as it is.",
+      "why_wrong": "The folders nest three levels deep and a new one appears monthly, so named single-level patterns would still miss `forms/inputs/` and every new folder.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the component conventions into the root `CLAUDE.md`, so that they are in every session and no pattern has to match.",
+      "why_wrong": "The team put the conventions in a rule so that backend and documentation sessions would not carry them, and the root file would bring them back into every session.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Reword the rule with stronger emphasis, such as an IMPORTANT marker on each line, so that Claude follows it in every folder.",
+      "why_wrong": "The same wording was followed in all 15 top-level changes, so wording is not what differs between the two groups; emphasis does not change where the rule loads.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: listing named patterns in a second rule (a rule's `paths` can hold several patterns) fails because the stem says the tree nests three levels and a new folder appears monthly; moving the text to the root CLAUDE.md (always loaded) fails because the stem says the team wanted backend and documentation sessions free of it.",
+    "Symptom pattern: do not say that a single `*` stops at folder boundaries, do not say 'subfolders are not matched', and do not say that the rule is not loaded in the nested folders. The stem gives the pattern line and the two counts only. The correct option may state the mechanism.",
+    "Check the globs: `src/components/*.tsx` matches `src/components/Button.tsx` and not `src/components/forms/Input.tsx`; `src/components/**/*.tsx` matches both. G-3.3-c: only these forms; no braces, no bare `*.tsx`, no anchors, no quoting question.",
+    "G-3.3-a: stems use 'existing files' and no new-file case; no 'only when editing'. Not sample Q6's setting (the stem has no tests and no API handlers or database models); no subdirectory CLAUDE.md option, no skill option. Keep away from 3.3-001 (a root-anchored pattern with no matching folder): here the pattern is anchored to the right folder but is single-level."
+  ]
+}
