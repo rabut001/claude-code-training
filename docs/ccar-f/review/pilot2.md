@@ -173,6 +173,24 @@
 - 作問ガイドの「6. 作り終えたときの確認」に、Codex が「誤りの選択肢を退ける文が問題文にあるか」を確かめる1行を足した。
 - ユーザーの作風の確認は、これまでどおり最後の網とする。
 
+## 2回目（2026-12-08）：1.3-005 を直したもの
+
+- レビューしたコミット：`content/ccar-f-pilot2` の `f4ca9a6`（codex-009）
+- 変わったのは 1.3-005 の問題文と、a・b・c の `note` だけ（取り出したファイルを1回目と比べて確かめた）。選択肢の文、正解、正解の `note`、`explanation` は変わっていない。
+
+| 確認 | 結果 | メモ |
+|---|---|---|
+| 機械的な確認 | OK | `validate` OK。`check_ccar_f.py` はエラー0件・警告0件。問題文 98語（100語まで）、理由と解説の合計 95語 |
+| 正解を隠して解く | 正解（確信度 5） | a を「草案と特許が抜ける」、b を「約7分足すと上限に届く」、c を「基準がなく、以前の質の低い資料と同じことになる」で退けた。ほかにも正解と言える選択肢は0件 |
+| 選択肢だけ | 当たり（確信度 4） | 選択肢の文は変わっていないので、1回目の結果を使う |
+| 正解の前提が問題文にある | OK | 「The search subagents' web search tool can access any public source」 |
+| 誤りを退ける文が問題文にある | OK | a：「standards drafts or patents for still others」。b：「Runs take about 9 minutes, including 7 searching, against a 15-minute limit」。c：「In earlier unguided searches, editors rejected one-third of sources as low-quality」。Codex の作業メモの表も同じ文を挙げている |
+| 資料との突き合わせ | OK | 足した事実のうち、質の低い資料の件は S81「our early agents consistently chose SEO-optimized content farms over authoritative but less highly-ranked sources」に沿う。ほかはシナリオの設定で、資料の主張ではない |
+| 型（`tradeoff`） | OK | 一覧を広げる・もう一度検索する、は一般には筋の通る対案のまま。決め手が問題文の事実になった |
+
+- 判定：合格（ユーザーの作風の確認待ち）
+- 気になる点：c を退ける「質の低い資料」の事実は、正解 d の「品質の基準」と言葉が対応するので、正解の手がかりにもなっている。正解を1つに決めることを優先して、このままにする。
+
 ## 次の確認
 
-- 1.3-005 の2回目のレビュー：計画を直し（`situation` に前提と退ける事実を足した）、Codex が直したあと（`docs/tasks/codex-009-fix-ccar-f-pilot2.md`）。
+- ユーザーの作風の確認：直した 1.3-005。
