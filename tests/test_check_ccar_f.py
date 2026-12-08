@@ -141,9 +141,13 @@ class Plans(Base):
         targets = json.loads(targets_path.read_text(encoding="utf-8"))
         targets["patterns"]["direct"] = 5
         targets_path.write_text(json.dumps(targets), encoding="utf-8")
+        n = sum(it["pattern"] == "direct"  # 計画が増えても通るように数える
+                for f in (self.tmp / "docs/ccar-f/plan").glob("s*.json")
+                for it in json.loads(f.read_text(encoding="utf-8"))["items"])
+        self.assertGreater(n, 5)
         r, summary = self.run_check()
-        self.assertWarning(r, "型 direct の問題が目安（5問）より多い（6問）")
-        self.assertIn("型: direct 6/5、", summary)
+        self.assertWarning(r, f"型 direct の問題が目安（5問）より多い（{n}問）")
+        self.assertIn(f"型: direct {n}/5、", summary)
 
     def test_unknown_trap(self):
         plan = self.plan()
@@ -197,7 +201,9 @@ class Questions(Base):
         self.save_question(self.question())
         r, summary = self.run_check()
         self.assertEqual(r.errors, [])
-        self.assertIn(f"s3        {len(self.plan()['items']):>4}    37         1         1", summary)
+        items = self.plan()["items"]  # 計画が増えても通るように数える
+        multi = sum(it["type"] == "multi" for it in items)
+        self.assertIn(f"s3        {len(items):>4}    37         1  {multi:>8}", summary)
 
     def test_question_not_in_plan(self):
         q = self.question()
