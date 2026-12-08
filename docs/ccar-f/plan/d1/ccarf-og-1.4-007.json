@@ -9,8 +9,8 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "select-n",
-  "situation": "The team has decided to enforce in code that `process_refund` may run only after `get_customer` has returned a verified customer ID in the same session. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. The team wants to build the check with the Agent SDK's own features, without changing the backend tools behind the four MCP tools. Write the stem in this order: the decision to enforce the rule in code, what `get_customer` returns, the wish to use the Agent SDK's features without changing the backend tools, then the question. Ask which TWO pieces together implement the check. Do not name any hook event in the stem.",
-  "tests": "A prerequisite gate in the Agent SDK: a `PostToolUse` hook receives the tool's result in `tool_response`, so it can record that `get_customer` returned a verified customer ID; a `PreToolUse` hook runs before the call and can block `process_refund` with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why. Static deny rules have no condition on an earlier call, a `Stop` hook runs only when the agent finishes, and a `UserPromptSubmit` hook only adds context.",
+  "situation": "The team has decided to enforce in code that `process_refund` may run only for a customer whom `get_customer` has verified in the same session. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. The team wants to build the check with the Agent SDK's own features, without changing the backend tools behind the four MCP tools. Write the stem in this order: the decision to enforce the rule in code, what `get_customer` returns, the wish to use the Agent SDK's features without changing the backend tools, then the question. Ask which TWO pieces together implement the check. Do not name any hook event in the stem.",
+  "tests": "A prerequisite gate in the Agent SDK: a `PostToolUse` hook receives the tool's result in `tool_response`, so it can record that `get_customer` verified the customer; a `PreToolUse` hook runs before the call and can block `process_refund` with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why. Static deny rules have no condition on an earlier call, a `Stop` hook runs only when the agent finishes, and a `UserPromptSubmit` hook only adds context.",
   "correct": [
     {
       "point": "A `PostToolUse` hook for `get_customer` that reads `tool_response` and, when `verified` is true, records the `customer_id` for the session.",
@@ -74,6 +74,7 @@
     "Write 'a `PostToolUse` hook for `get_customer`' in prose; no literal matcher or rule string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
     "No option whose correctness depends on `onFailure` / `on_failure`, hook timeouts, or hook handler types (G-1.4-b); no `canUseTool`, permission modes, `\"ask\"`, or `\"defer\"` (G-1.4-c).",
     "Do not offer a check inside the `process_refund` tool's own handler as a wrong option; it is also programmatic, and the stem rules it out only by asking for SDK features.",
-    "Do not reuse the angle of sample Q1: the stem shows no skipped-verification symptom; the decision to enforce in code is already made."
+    "Do not reuse the angle of sample Q1: the stem shows no skipped-verification symptom; the decision to enforce in code is already made.",
+    "Do not use the wording of sample Q1's correct answer ('until get_customer has returned a verified customer ID') or a close variant ('after/until `get_customer` returns a verified customer ID'); describe the condition in other words, such as 'a customer whom `get_customer` has verified'."
   ]
 }
