@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-1.6-001",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "For investigation requests that ask why something happened (for example, why enrollment at a regional community college fell by 18% in two years), the coordinator reads the question, writes a research plan of six to eight steps, and assigns the steps to the web search and document analysis subagents. When every step has finished, it passes the results to the synthesis subagent and then to the report writing subagent. Subject experts reviewed 50 recent investigation reports. They rated the planned sections as well supported, but in 17 reports a factor they consider central was missing. In 14 of those 17, the logs show that the factor was mentioned in the output of an early step (for example, a document analysis summary noted that a large employer nearby had opened a paid apprenticeship program), that the question itself did not name it, and that no later step looked into it. Every planned step completed successfully. Write the stem in this order: the current design, the review result (planned sections well supported, 17 of 50 missing a central factor), the log findings with the example, the fact that every step succeeded, then the question. Describe the plan as the current design only; do not say that the plan is fixed, never revised, or the cause, and do not use the words 'adaptive' or 'dynamic' in the stem. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Open-ended investigation is path-dependent: the subtasks that matter can depend on what earlier steps discover, so an adaptive investigation plan generates new subtasks (and drops or reorders remaining ones) from each round's findings. A plan written once from the question cannot add steps for leads that appear mid-run, however long it is.",
+  "correct": [
+    {
+      "point": "Have the coordinator review the findings after each round of steps and add, drop, or reorder the remaining steps based on what they reveal before starting the next round.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "After synthesis, have the coordinator compare the report with its research plan and send follow-up searches for any planned section whose coverage is thin.",
+      "why_wrong": "The planned sections were already well supported, and the missing factors were never in the plan, so a check against the plan cannot find them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Instruct the web search and document analysis subagents to look more broadly and to report related factors they notice beyond the assigned step.",
+      "why_wrong": "The logs show that early outputs already mentioned the factors; what is missing is a later step that pursues them, not better reporting by the subagents.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S81"
+      ]
+    },
+    {
+      "point": "Have the coordinator write a longer plan at the start, with twelve to fifteen steps per question, so that more possible factors are covered before research begins.",
+      "why_wrong": "The factors were not named in the question and first appeared in early results; any plan written before research starts, however long, cannot include steps for what has not yet been found.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q7 or ccarf-og-1.2-006 (the coordinator's decomposition misses dimensions of a broad topic at planning time): here the factor appears only in the results of an early step, and no option asks the coordinator to identify the topic's major dimensions before assigning work.",
+    "Keep the angle separate from ccarf-og-1.2-003 (thin planned sections followed up after synthesis): the gap check against the plan is a wrong option here, so the stem must say the planned sections were well supported.",
+    "No option about the number of subagents (ccarf-og-1.2-007) or about giving search subagents goals instead of fixed steps (ccarf-og-1.3-005).",
+    "Do not use the topic of ccarf-og-1.2-006 (urban heat adaptation).",
+    "Do not write 'dynamic workflow', 'orchestrator-workers', or product features such as `/deep-research` or task-tracking tools (G-1.6-a, G-1.6-c). Do not add an option that tells the coordinator to pursue every lead it finds; it is not needed as a distractor here."
+  ]
+}
