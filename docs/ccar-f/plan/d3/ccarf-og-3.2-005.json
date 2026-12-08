@@ -8,45 +8,48 @@
   "select": 1,
   "difficulty": 2,
   "pattern": "direct",
-  "ask": "first-step",
-  "situation": "The team's developer tool, built with the Agent SDK, reviews pull requests, adds tests, and explores unfamiliar services. Engineers run it from checkouts of the repository, on their laptops and on a shared build host, and the tool loads the repository's project skills. The tech lead wrote a skill, `pr-review`, with the team's 7-step review procedure, and saved it as `~/.claude/skills/pr-review/SKILL.md` on her own laptop. When she runs a review there, the tool follows all 7 steps. Last week the other engineers ran 45 reviews, on the shared build host and on their own laptops, and none of them followed the procedure. Write the stem in this order: the tool and where it runs, where the skill is saved, the two sets of results, then the question. The stem states where the skill is saved but not that user-level skills are personal. Do not mention `settingSources` or any loading option. End with 'What is the most effective first step?'",
-  "tests": "A skill in a developer's `~/.claude/skills/` is personal: only her own sessions load it. A skill that every run of the tool should use is committed to the repository's `.claude/skills/<name>/SKILL.md`, which the tool loads from every checkout, wherever it runs. Copies in individual home directories, text in the system prompt, or a skill folder outside `.claude/skills/` leave the other runs without it or reach them only by manual effort.",
+  "ask": "most-effective",
+  "situation": "The team's developer tool, built with the Agent SDK, explores unfamiliar services, writes new endpoints, and reviews pull requests in the team's repository. It runs from a checkout and loads the repository's CLAUDE.md files and project skills. The committed root `CLAUDE.md` holds only build and test commands. The team's error-handling and logging conventions (about 25 lines, meant for all code the tool writes) are in a project skill, `.claude/skills/conventions/SKILL.md`, whose description says to use it when reviewing code. Pull request reviews apply the conventions; of the last 60 endpoint-writing runs, 9 followed them. The team adds a new flow to the tool every few weeks. Write the stem in this order: the tool and what it loads, the root file, where the conventions are and the skill's description, the two observations, the new flows, then the question. Do not say why the endpoint runs miss the conventions. End with 'What change would most effectively address this?'",
+  "tests": "Choosing between skills and CLAUDE.md: CLAUDE.md is loaded in every session, so standards that apply to all work belong there; a skill's content enters the session only when the skill is invoked, which suits task-specific procedures. Conventions kept in a skill reach only the runs that invoke it, and invocation by description is Claude's per-task decision. Moving the conventions into the committed root CLAUDE.md makes every run, including future flows, receive them.",
   "correct": [
     {
-      "point": "Commit the skill to the repository's `.claude/skills/pr-review/SKILL.md`, which the tool loads for every run from a checkout, wherever it runs.",
+      "point": "Move the conventions into the committed root `CLAUDE.md`, which every run loads, and keep skills for task-specific procedures such as the review steps.",
       "basis": [
         "S01",
-        "S11",
-        "S38"
+        "S10",
+        "S11"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Commit the skill's folder to the repository as a top-level `pr-review/SKILL.md`, next to the source directories, so every checkout contains it.",
-      "why_wrong": "Skills are loaded from `.claude/skills/`; a `pr-review` folder at the repository root is not a skill location, so the tool does not load it.",
-      "kind": "knowledge",
-      "trap": "wrong-scope",
+      "point": "Rewrite the `conventions` skill's description to say it applies to all code the tool writes, so that Claude invokes it in every flow.",
+      "why_wrong": "Claude uses a skill's description to decide when to apply it, so invocation stays a per-task decision and some runs can still skip it; conventions for all code belong in always-loaded CLAUDE.md.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
       "basis": [
         "S11"
       ]
     },
     {
-      "point": "Copy the skill into `~/.claude/skills/` on the shared build host, and ask every engineer to copy it into their own `~/.claude/skills/` as well.",
-      "why_wrong": "It depends on every engineer making and keeping a copy, and the copies drift whenever the lead changes the procedure.",
-      "kind": "judgment",
-      "trap": "shifts-burden",
+      "point": "Add `context: fork` to the `conventions` skill's frontmatter, so that its content runs in an isolated subagent context during every flow.",
+      "why_wrong": "`context: fork` runs the skill as a separate subagent task and returns its result; it does not make the skill run in flows that never invoke it, and it keeps the conventions out of the main run that writes the code.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S01",
         "S11"
       ]
     },
     {
-      "point": "Paste the 7-step procedure into the tool's system prompt, so every run receives it regardless of which skills are installed.",
-      "why_wrong": "The procedure then applies to every run, including test-writing and exploration, and changing it needs a code release instead of a committed edit.",
+      "point": "Add a line to the root `CLAUDE.md` telling the tool to invoke the `conventions` skill before it writes any code.",
+      "why_wrong": "The conventions still arrive only when Claude follows the line and invokes the skill; the 25 lines can sit in CLAUDE.md itself, which every run loads, without the extra step.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": []
+      "trap": "over-engineered",
+      "basis": [
+        "S10",
+        "S11"
+      ]
     }
   ],
   "references": [
@@ -60,8 +63,10 @@
     }
   ],
   "avoid": [
-    "G-3.2-j: the stem says the tool loads the repository's project skills, and nothing more about loading; no `settingSources`, `skills` option, or `--bare`; the explanation does not discuss which setting sources the tool reads. Nothing about cloud sessions or Cowork.",
-    "Not sample Q4's angle (where a shared command goes so everyone who clones gets it): the scene is an Agent SDK tool whose runs on other machines skip a skill; the answer is the same project location, but the situation is the tool's runs, not a developer's clone. Not 2.4's MCP scope; not 3.1-004's CLAUDE.md version (conventions in `~/.claude/CLAUDE.md`); do not mention CLAUDE.md as an option.",
-    "G-3.2-e: skills only, no commands paths. G-3.2-f: no same-name personal copy option. No `allowed-tools`, `argument-hint`, `context: fork`, plugins, or `--add-dir`. `allowedTools` never an option (G-1.3-b)."
+    "Not 3.2-006's angle: 006 moves a rarely used procedure out of CLAUDE.md into a skill (frequency numbers); this item is the opposite direction, conventions for all code wrongly kept in a skill. Do not reuse 006's numbers or wording.",
+    "Not 3.1-004 or 3.1-006: nothing about user-level files, laptops, the shared build host, or CI prompts; the skill and CLAUDE.md are both committed project files.",
+    "G-3.2-j: the stem says the tool loads the repository's CLAUDE.md files and project skills, and nothing more about loading; no `settingSources`, `skills` option, or `--bare`. Do not state the cause (that the skill loads only when invoked) in the stem.",
+    "G-3.2-a/b/c/e: no `allowed-tools`, `disallowed-tools`, `argument-hint`, `disable-model-invocation`, `paths`, or other fields beyond `description` and `context`; skills only, no commands paths. `context: fork` appears only as this distractor (the fork items are 3.2-001 and 3.2-003).",
+    "Do not say CLAUDE.md enforces anything: it is context every run receives. No `.claude/rules/` option (3.1/3.3) and no hook option (1.5)."
   ]
 }
