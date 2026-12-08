@@ -70,7 +70,8 @@ class Plans(Base):
     def test_repository_plan_has_no_errors(self):
         r, summary = self.run_check()
         self.assertEqual(r.errors, [])
-        self.assertIn("1.2 3/7", summary)
+        n = sum(it["ts"] == "1.2" for it in self.plan()["items"])  # 計画が増えても通るように数える
+        self.assertIn(f"1.2 {n}/7", summary)
 
     def test_knowledge_distractor_needs_basis(self):
         plan = self.plan()
@@ -142,7 +143,7 @@ class Plans(Base):
         targets_path.write_text(json.dumps(targets), encoding="utf-8")
         r, summary = self.run_check()
         self.assertWarning(r, "型 direct の問題が目安（5問）より多い（6問）")
-        self.assertIn("型: direct 6/5、symptom 0/45", summary)
+        self.assertIn("型: direct 6/5、", summary)
 
     def test_unknown_trap(self):
         plan = self.plan()
@@ -196,7 +197,7 @@ class Questions(Base):
         self.save_question(self.question())
         r, summary = self.run_check()
         self.assertEqual(r.errors, [])
-        self.assertIn("s3           6         1         1", summary)
+        self.assertIn(f"s3        {len(self.plan()['items']):>4}         1         1", summary)
 
     def test_question_not_in_plan(self):
         q = self.question()

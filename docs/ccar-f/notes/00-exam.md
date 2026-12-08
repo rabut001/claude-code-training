@@ -3,8 +3,8 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）に必要な部分だけを書いた。ほかの部分は本番で書き足す
-- verified：2026-12-07
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- verified：2026-12-08
 
 ## 1. Exam format
 
@@ -28,6 +28,27 @@ Each item belongs to one scenario, and its domain must be one of that scenario's
 | S4 Developer Productivity with Claude | D1, D2, D3 | 1.1, 1.3, 1.5, 1.6, 1.7, 2.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.4, 3.5 |
 | S5 Claude Code for Continuous Integration | D3, D4 | 3.1, 3.6, 4.1, 4.2, 4.4, 4.5, 4.6 |
 | S6 Structured Data Extraction | D4, D5 | 4.2, 4.3, 4.4, 4.5, 5.5 |
+
+### S2 Code Generation with Claude Code — the fixed setting
+
+Facts the guide gives about this scenario [S01]:
+
+- A team uses Claude Code to accelerate development: code generation, refactoring, debugging, and documentation.
+- It integrates Claude Code into its workflow with custom slash commands and CLAUDE.md configurations, and decides when to use plan mode and when to execute directly.
+
+Items may add details (repository layout, team size, packages), but must stay inside Claude Code used by a development team.
+
+### S2 — symptoms and the TS they point to
+
+Only the rows for pilot 2 (3.1, 3.2) are filled in.
+
+| Symptom | TS |
+|---|---|
+| A teammate does not get conventions that others get | 3.1 |
+| Packages need different subsets of shared standards; one large CLAUDE.md holds all of them | 3.1 |
+| A team command must be available to everyone who clones the repo | 3.2 (the angle of sample Q4) |
+| After an analysis skill runs, the session is full of what it read | 3.2 |
+| One developer wants to change a team skill for themselves | 3.2 |
 
 ### S3 Multi-Agent Research System — the fixed setting
 
@@ -101,3 +122,8 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **Name both** (decided 2026-12-07). When a stem or option names the tool, write "the Task tool (named `Agent` in current versions of the Agent SDK)" on first mention; after that, "the Task tool" is enough. When an `allowedTools` value is written, use `"Task"`, adding "(`"Agent"` in current versions)" where needed |
 | G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` holds allow rules that auto-approve calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35]. Launching a subagent does not itself prompt for permission [S21] | Possibly: adding the spawning tool to `allowedTools` may not be what makes a coordinator delegate | **Avoid the angle entirely** (decided 2026-12-07): no question or correct option in which including the spawning tool in `allowedTools` decides the answer |
 | G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | None needed (do not test it) |
+| G-3.1-a | 3.1 | CHANGED | `/memory` verifies which memory files are loaded | `/memory` lists memory file locations (including files that don't exist yet) and opens them; `/context all` shows the loaded files [S10][S12] | Possibly, for "how do you verify what loaded" | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
+| G-3.1-b | 3.1 | EXTENDED | — | Managed policy CLAUDE.md, `CLAUDE.local.md`, `AGENTS.md`, `claudeMdExcludes`, on-demand loading of subdirectory files [S10] | No | None needed (do not test it) |
+| G-3.2-a | 3.2 | CHANGED | `allowed-tools` restricts tool access during a skill | `allowed-tools` pre-approves tools without asking; `disallowed-tools` removes tools [S11] | Yes, for restricting a skill's tools | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
+| G-3.2-b | 3.2 | CHANGED | `argument-hint` prompts for required parameters when invoked without arguments | A hint shown during autocomplete [S11] | Possibly | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
+| G-3.2-c | 3.2 | EXTENDED | — | More skill fields (`disable-model-invocation`, `user-invocable`, `agent`, `background`, `paths`, …); forked skills run in the background by default [S11] | No | None needed. May appear only as knowledge distractors whose role is verified in [S11] |
