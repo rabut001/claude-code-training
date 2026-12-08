@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.1-003",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A team of eight keeps its shared standards in the repository's root `CLAUDE.md`, which is committed. Last week one developer added two lines of her own working preferences to that file: explain every step in detail before making a change, and keep reasoning in long form. She wants these preferences in her Claude Code sessions in every project she works on, not only this repository. Since the commit, five teammates have complained that their sessions now produce long explanations they did not ask for. Write the stem in this order: the team's shared file, what the developer added and where she wants the preferences to apply, the complaints, then the question. Say the preferences apply across all of her own projects; nothing may tie them to this repository. Do not name any file other than the root `CLAUDE.md` in the stem. End with 'Which approach best resolves this?'",
+  "tests": "Instructions in a committed project CLAUDE.md reach every teammate, so one developer's personal preferences belong at the user level, in her own `~/.claude/CLAUDE.md`, which applies to her sessions only and is not shared through version control. Moving them to another committed location, or asking teammates to counter them, keeps them shared.",
+  "correct": [
+    {
+      "point": "Remove the two lines from the committed file and put them in her own `~/.claude/CLAUDE.md` (user level), where they apply to her sessions in every project.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the two lines from the root `CLAUDE.md` into the repository's `.claude/CLAUDE.md`, which is also a project-level file.",
+      "why_wrong": "`.claude/CLAUDE.md` is committed and shared like the root file, so every teammate's sessions would still receive her preferences.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    },
+    {
+      "point": "Keep the lines in the root `CLAUDE.md` and add a note saying they apply only to the developer who wrote them.",
+      "why_wrong": "A note cannot limit who receives the lines: every session still loads them, and Claude has no reliable way to tell whose session it is.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Keep the lines in the root `CLAUDE.md` and have each teammate add a concise-output instruction to their own `~/.claude/CLAUDE.md`.",
+      "why_wrong": "It pushes the work onto seven people, and the files add up rather than override each other, so contradictory instructions leave the outcome to chance.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S10",
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-d (the proposal): the correct option is the developer's own `~/.claude/CLAUDE.md` (user level); the deciding contrast is shared and committed versus personal; the stem says the preferences apply across her own projects. `CLAUDE.local.md` never appears anywhere in the item, including the explanation. This is the one 3.1 item of this shape.",
+    "Do not use the newcomer-missing-conventions angle (team conventions wrongly in `~/.claude/CLAUDE.md`); this item is the reverse direction, personal content wrongly in the shared file. Keep away from 3.1-004, which is the user-level to project-level move.",
+    "G-3.1-e: do not say a file overrides another; the contradiction distractor relies on files being additive with no precedence, which must not be stated as a rule that the correct option depends on.",
+    "No inspection command, no auto memory, no skills, no `paths` rules, no `--bare` or settings."
+  ]
+}
