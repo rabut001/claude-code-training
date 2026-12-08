@@ -204,6 +204,24 @@
   - 作問ガイドの「6」の1行を、原則で退ける誤りを除くように直した。
 - Codex への指示：`docs/tasks/codex-010-refix-ccar-f-pilot2.md`
 
+## 3回目（2026-12-08）：1.3-005 の問題文を書き直したもの
+
+- レビューしたコミット：`content/ccar-f-pilot2` の `37d7d77`（codex-010）
+- 変わったのは 1.3-005 の問題文と、a・c の `note` だけ（取り出したファイルを2回目と比べて確かめた）。
+
+| 確認 | 結果 | メモ |
+|---|---|---|
+| 機械的な確認 | OK | `validate` OK。`check_ccar_f.py` はエラー0件・警告0件。問題文 86語、理由と解説の合計 96語 |
+| 正解を隠して解く | 正解（確信度 5） | a を「多くの種類の資料を一覧ではカバーできない」、b を「約16分で上限を超える」、c を「あいまいな指示で、基準も戦略を変える自由もない」で退けた。ほかにも正解と言える選択肢は0件 |
+| 選択肢だけ | 当たり（確信度 4） | 選択肢の文は変わっていないので、1回目の結果を使う |
+| 問題文の流れ | OK | いまの指示 → 観察した結果 → 編集者が見つけた資料 → 時間 → アクセス → 問い（ユーザーが示した流れ） |
+| 正解の前提が問題文にある | OK | 「Both the coordinator and search subagents have internet access.」と「diverse public internet sources」 |
+| 誤りを退けるもの | OK | a：「including preprints, conference talks, standards drafts, and patent filings」。b：「A run takes about 9 minutes, with 7 spent searching, and must finish within 15 minutes」。c：原則（S81「instilling good heuristics rather than rigid rules」、計画の `tests`） |
+| 型（`tradeoff`） | OK | |
+
+- 判定：合格（ユーザーの作風の確認待ち）
+- 2回目にあった「質の低い資料」と「品質の基準」の言葉の対応は、なくなった。
+
 ## 次の確認
 
-- 1.3-005 の3回目のレビュー（codex-010 のあと）と、ユーザーの作風の確認。
+- ユーザーの作風の確認：3回目の 1.3-005。
