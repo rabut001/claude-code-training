@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-2.2-004",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "The web search subagent searches a news archive with `search_news`, one of the team's own MCP tools, which calls the archive's search API. Whenever the API does not return results, `search_news` returns an error result with the text 'Search failed', whatever the reason. Logs from 300 research runs show two reasons: the archive's rate limit, which refuses requests for about 60 seconds after more than 10 searches in a minute, and queries that the API rejects because of syntax it does not support, such as a wildcard inside a quoted phrase. After a rejected query, the subagent sent the identical query again 4 times on average, and in 9% of runs it used up its turn budget this way. After a rate-limited search, it dropped the archive and noted it as unavailable in 23% of runs, although the same search would have worked a minute later. Write the stem in this order: the tool and what it returns on any failure (quote the text), the two reasons from the logs, what the subagent did after each and the numbers, then the question 'What is the most effective first step?'. The error text is shown, so the place to fix is visible (direct pattern); do not use the words 'category', 'transient', 'validation', or 'retryable' in the stem.",
+  "tests": "A uniform error ('Search failed') hides what the agent needs for recovery, so it retries what cannot succeed and abandons what would. The tool knows why the call failed, so its error result should carry its own structured metadata: an error category (transient for the rate limit, validation for a rejected query), whether retrying can help (`isRetryable`), and a human-readable description of what to do (retry after about 60 seconds, or which part of the query to change). Guessing the kind of failure in the agent, or retrying everything, does not fix the missing information.",
+  "correct": [
+    {
+      "point": "Have `search_news` return its own `errorCategory` and `isRetryable` in the error result, with a description: for the rate limit, retry after about 60 seconds; for a rejected query, which syntax to change.",
+      "basis": [
+        "S01",
+        "S52",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add guidance to the subagent's prompt for telling the failures apart: a failure right after many quick searches is likely a rate limit; otherwise the query should be rewritten.",
+      "why_wrong": "It asks the subagent to guess the cause from timing while the tool already knows it; the guess can be wrong, and the subagent still does not learn which part of a query to change.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have `search_news` retry every failed request itself with increasing waits, and return 'Search failed' only when all of its attempts have failed.",
+      "why_wrong": "A rejected query fails the same way on every attempt, so the retries waste time, and the message the subagent finally gets still does not say what went wrong or what to change.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    },
+    {
+      "point": "Have the subagent switch to a general web search tool for the rest of the run whenever `search_news` returns an error.",
+      "why_wrong": "It gives up the archive for failures that a short wait or a corrected query would fix, and it leaves the subagent just as unable to tell the two failures apart.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "`search_news` is the team's own MCP tool; it is not the Claude API's server-side web search tool, and no option about server-tool error blocks (G-2.2-f).",
+    "Present `errorCategory` and `isRetryable` as `search_news`'s own fields inside its error result, never as MCP, SDK, or `tool_result` fields; spell `isRetryable` (never `retriable`), and no option that depends on spelling or on which content field carries them (G-2.2-c).",
+    "No option with a specific retry count, `strict: true`, a JSON-RPC protocol error, or the MCP server process failing (G-2.2-d, G-2.2-f).",
+    "Keep away from sample Q8 and 5.3: no timeout, no coordinator in the stem or options, and no question about what the coordinator receives.",
+    "No option that rewrites `search_news`'s description or splits the tool (2.1), or changes which subagent has which tools (2.3).",
+    "Keep the angle separate from the other 2.2 items: this is the only item where one generic message covers two kinds of failure that need opposite handling (wait and retry vs change the input)."
+  ]
+}
