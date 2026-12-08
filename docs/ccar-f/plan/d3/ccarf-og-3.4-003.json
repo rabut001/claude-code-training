@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-3.4-003",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer's team owns four services: orders, inventory, shipping, and billing. Today the checkout handler in the orders service calls the other three synchronously. The team has decided to make this asynchronous with order events but has not chosen how: either publish the events to a message queue, which needs a broker that the platform team would run, or send them to a webhook endpoint in each of the three services, which needs each service to expose an authenticated endpoint and handle retries. The choice changes the orders service and the consuming code in all three other services. The developer opens Claude Code and wants to start on this work today. Write the stem in this order: the four services and the current synchronous calls, the decision to go asynchronous, the two options and their infrastructure needs, that the choice changes all four services, then the question. The question is neutral: 'How should the developer approach this work in Claude Code?' Do not say which option is better or that the work needs planning.",
+  "tests": "Choosing between integration approaches with different infrastructure requirements, with changes across several services, is a plan-mode task: Claude explores how the four services interact, the two approaches are compared and one is chosen, the plan is approved, and then the change is made. Building one approach first to see if it works is the rework that planning avoids.",
+  "correct": [
+    {
+      "point": "Switch to plan mode so Claude explores how the four services call and depend on each other and proposes a plan that compares the two approaches; choose one, approve the plan, then have Claude make the changes.",
+      "basis": [
+        "S01",
+        "S22"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Work directly and build the webhook version first, since it needs no new infrastructure, and move to the queue later if the load requires it.",
+      "why_wrong": "The two approaches need different infrastructure and change the consumers in three services differently, so building one to try it means redoing the consumers if the team picks the other; the choice should be made before the edits.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Switch to plan mode and have Claude plan only the change to the checkout handler, leaving the consuming code in the other three services for later.",
+      "why_wrong": "The team owns all four services and the choice changes the consuming code in all of them; a plan that covers only the orders side cannot compare the approaches, because their cost is mostly on the consuming side.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Work directly and have Claude build both approaches behind a configuration flag, so the team can compare them in staging.",
+      "why_wrong": "Building both means provisioning a broker and adding three authenticated endpoints before anything is decided, and then removing one whole approach; comparing the designs is what the planning phase is for.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: 'start with the option that needs no new infrastructure' is often good advice, and 'plan the part you are working on' sounds focused; both are wrong here because the stem says the choice is open and changes the consuming code in three services the team owns. Keep 'the team owns four services' and 'the choice changes all four services'.",
+    "Use the guide's case (integration approaches with different infrastructure requirements) without a file count. No queue product names, no throughput numbers.",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene.",
+    "Not sample Q5: no monolith-to-microservices setting, no service boundaries and module dependencies wording, not its option set (plan mode / incremental direct execution / direct execution with comprehensive upfront instructions / start direct and switch only on surprise), and not the question 'Which approach should you take?'.",
+    "Not 3.4-001 (a provider swap with unmapped call sites): here the open question is which of two designs to use. Do not word the correct option as Q5's 'explore the codebase, understand dependencies, and design an implementation approach before making changes'."
+  ]
+}
