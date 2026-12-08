@@ -628,6 +628,62 @@
         "Do not reuse the angle of sample Q7: no root-cause question, no log that lists the coordinator's subtopics, and no creative-industries or visual-arts topic.",
         "Keep the angle separate from ccarf-og-1.2-003 (thin sections inside the outline): here the missing aspects are absent from the report and from every subagent's findings."
       ]
+    },
+    {
+      "id": "ccarf-og-1.2-007",
+      "domain": "d1",
+      "ts": "1.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "tradeoff",
+      "ask": "best-approach",
+      "situation": "The coordinator decides how many web search instances to start for each request. Over the last month it started 8 to 12 instances for nearly every request. For two-item comparisons, about 35% of requests, tests show that runs with 2 to 4 instances produce reports that editors rate as equally good, at about a third of the cost. For broad research topics, about 20% of requests, runs with 8 to 12 instances cover clearly more of the topic than runs limited to 3 or 4. The coordinator's prompt describes each subagent's role but gives no guidance on how many instances suit which kind of request. Write the stem in this order: the current behavior, the test results for comparisons and then for broad topics, the coordinator's prompt as it is now, then the question.",
+      "tests": "The coordinator should scale the number of subagents it starts to the complexity of the request. Explicit effort-scaling guidance in the coordinator's prompt prevents over-investment in simple requests without starving broad research.",
+      "correct": [
+        {
+          "point": "Add guidance to the coordinator's prompt that matches the number of search instances to the request type, such as two to four for comparisons and more, with divided subtopics, for broad research.",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Cap the number of search instances at four in code for every request, so that the cost of each run stays predictable.",
+          "why_wrong": "A fixed cap of four removes the extra coverage that 8 to 12 instances give broad research topics.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": []
+        },
+        {
+          "point": "Run the search instances on a smaller, cheaper model, keeping the number of instances that the coordinator chooses now.",
+          "why_wrong": "It lowers the cost of each instance but still starts 8 to 12 instances for comparisons that need only 2 to 4.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Add an instruction to the coordinator's prompt to keep the number of search instances as low as possible.",
+          "why_wrong": "It gives no criteria for which requests need more instances, so it can starve broad topics as easily as it trims comparisons.",
+          "kind": "judgment",
+          "trap": "vague-instruction",
+          "basis": [
+            "S81"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
+      "avoid": [
+        "Keep the angle separate from ccarf-og-1.2-001 (which subagent types run for a request); this item is about how many search instances to start.",
+        "Do not quote the article's tool-call budgets (3 to 10, 10 to 15 calls) in the stem or the options."
+      ]
     }
   ]
 }
