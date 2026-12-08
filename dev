@@ -73,9 +73,19 @@ case "$cmd" in
     mkdir -p .cache/ccar-f/codex
     log=".cache/ccar-f/codex/$(basename "$task" .md)-$(date +%Y%m%d-%H%M%S)"
     prompt="AGENTS.md と docs/ccar-f/batches.md の「3. Codex の手順」に従って、指示書 $task を実行してください。指示書と計画は app/ccar-f-batches ブランチにあるので、手順どおり先に取り込んでから読んでください。ユーザーは見ていないので、質問せずに最後まで進め、判断に迷う点は作業メモに書いてください。"
+    # 実行制限はユーザーが決める。~/.codex/ccarf.config.toml があれば、その設定（sandbox_mode など）で動かす。
+    # なければ workspace-write（この場合、Codex は自分の worktree の git に書き込めない）
+    profile="${CODEX_HOME:-$HOME/.codex}/ccarf.config.toml"
+    if [[ -f "$profile" ]]; then
+      opts=(-p ccarf)
+      echo "実行制限: $profile の設定を使います"
+    else
+      opts=(--sandbox workspace-write --add-dir "$gitdir")
+      echo "実行制限: workspace-write（git には書き込めません。docs/ccar-f/batches.md の「4」）"
+    fi
     echo "Codex を起動します（記録: $log.log）"
     set +e
-    codex exec -C "$wt" --sandbox workspace-write --add-dir "$gitdir" -o "$log.last.md" "$prompt" >"$log.log" 2>&1
+    codex exec -C "$wt" "${opts[@]}" -o "$log.last.md" "$prompt" >"$log.log" 2>&1
     status=$?
     set -e
     echo "Codex が終了しました（終了コード $status）。最後の返事: $log.last.md"
