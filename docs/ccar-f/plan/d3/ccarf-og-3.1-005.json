@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.1-005",
+  "scenario": "s5",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A repository's single root `CLAUDE.md` is committed and used by both the CI review job (`claude -p` in the repository checkout, which loads the repository's CLAUDE.md files) and developers, who start Claude Code in the repository root. The file is 650 lines: review criteria owned by the review team, testing standards owned by the test team, and deployment notes owned by the platform team. Three teams edit it, and 9 of the last 20 pull requests that touched it had merge conflicts or overwritten another team's section. All three sets of instructions must keep applying to both CI reviews and local sessions. Write the stem in this order: how the file is used, its contents and owners, the conflicts, the requirement, then the question. Do not mention loading less context as a goal. End with 'What change would most effectively fix the editing conflicts?'",
+  "tests": "`.claude/rules/` holds topic-specific rule files as an alternative to one monolithic CLAUDE.md; each topic gets its own committed file with a clear owner. Rule files without `paths` frontmatter load at launch like the project CLAUDE.md, so every run keeps all of them. The gain is maintainability, not selective loading.",
+  "correct": [
+    {
+      "point": "Split the file into topic files under the repository's `.claude/rules/` (such as `review-criteria.md`, `testing.md`, and `deployment.md`), each owned by one team and committed.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have each team keep its own topic file in `~/.claude/rules/` on its members' machines, and shrink the root file to a short index.",
+      "why_wrong": "User-level rules are personal files that are not committed, so the CI runner and other developers would not receive them.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move each team's section into its own skill in `.claude/skills/`, so each team edits only its own skill.",
+      "why_wrong": "Skills load their full content when they are invoked, but all three sets of standards must apply in every CI review and local session.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Keep one root file but trim it to 200 lines by deleting the least-used detail from each team's section.",
+      "why_wrong": "The three teams still edit the same file, so the conflicts continue, and the deleted detail is needed in CI reviews and local sessions.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-g: the correct option is justified by maintainability and ownership, never by loading less. No `paths` frontmatter in any option (that is 3.3 and sample Q6's angle); nothing depending on recursive discovery, symlinked rules, or user rules' load order.",
+    "G-3.1-i: the stem says the CI job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `settingSources`, or other loading option; no CI flags or output formats (3.6).",
+    "G-3.2-e: the skill distractor is written as a skill in `.claude/skills/`; never a `.claude/commands/` path, and no commands-versus-skills comparison. Do not turn the item into 3.2 (when a workflow should be a skill).",
+    "Do not use `@` imports as an option (3.1-001's angle) and do not use `include:` frontmatter. No inspection command, no auto memory, no `CLAUDE.local.md`.",
+    "Keep away from 3.1-006: this item is about splitting a file several teams edit, not about where CI conventions come from."
+  ]
+}
