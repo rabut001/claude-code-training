@@ -18,6 +18,7 @@ usage() {
   build [引数]       app/data/ を生成する（例: ./dev build --questions tests/fixtures/questions）
   serve              開発サーバーを起動する（http://localhost:8000、止めるときは Ctrl+C）
   pdf <PDF> [出力]   PDF をテキストにする（出力を省略すると画面に表示）
+  ccarf-status [引数] CCAR-F の進み具合と次にやること（Codex のブランチの問題で。CCARF_REF で変えられる）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -53,6 +54,14 @@ case "$cmd" in
   pdf)
     [[ $# -ge 1 ]] || { echo "PDF のパスを指定してください" >&2; exit 2; }
     run pdftotext -layout "$1" "${2:--}" ;;
+  ccarf-status)
+    # Codex のブランチにコミットされた CCAR-F の問題を取り出し、進み具合を表示する（docs/ccar-f/batches.md）
+    ref="${CCARF_REF:-content/ccar-f-author}"
+    dir=.cache/ccar-f/author
+    rm -rf "$dir" && mkdir -p "$dir"
+    git archive "$ref" data/questions/ccar-f | tar -x -C "$dir"
+    echo "問題: $ref の $(git rev-parse --short "$ref")"
+    run python3 tools/check_ccar_f.py --questions "$dir/data/questions" --status "$@" ;;
   py)
     run python3 "$@" ;;
   run)
