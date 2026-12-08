@@ -261,6 +261,64 @@
         "No hook event, field, or matcher names in the options (keep the implementation for ccarf-og-1.4-007); no option whose correctness depends on `onFailure`, hook timeouts, or hook handler types (G-1.4-b), or on `canUseTool`, permission modes, or `\"ask\"` / `\"defer\"` (G-1.4-c).",
         "Call the tools by their bare names (G-1.4-d)."
       ]
+    },
+    {
+      "id": "ccarf-og-1.4-002",
+      "domain": "d1",
+      "ts": "1.4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "symptom",
+      "ask": "most-effective",
+      "situation": "Human agents close escalated cases in a median of 13 minutes, against 6 minutes for cases that customers bring to them directly. In recordings of 150 escalated cases, the human agent opened 82% of them by asking the customer for their account email, the order number, and what had gone wrong, and in 41% repeated lookups that the agent had already made. The human team works in a separate case tool and cannot open the agent's conversations. A review found that the agent called `escalate_to_human` at an appropriate point in 94% of cases, usually after it had already verified the customer and found the cause of the problem (for example, a duplicate charge from a payment retry) and the amount involved. Write the stem in this order: the two handling times, what the recordings show, the human team's case tool and the fact that it cannot open the agent's conversations, the review of when the agent escalates and what it already knows by then, then the question. Do not say what `escalate_to_human` currently sends, and do not call it short, minimal, or unstructured; do not use the words 'handoff', 'summary', or 'transcript' in the stem. The solver has to infer from the re-asking that the escalation does not carry what the agent found. End with a neutral question such as 'What change would most effectively address this?'",
+      "tests": "A mid-process escalation must stand on its own: the human who receives it cannot see the conversation, so the agent passes a structured summary with the customer ID, the root cause it found, the refund amount, and the recommended action. Otherwise the human has to re-investigate from the start.",
+      "correct": [
+        {
+          "point": "Have the agent pass `escalate_to_human` a structured summary: the verified customer ID, the root cause it found, the amount at stake, and its recommended action.",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Include a link to the agent's conversation in each escalation so that the human agent can read the whole exchange before replying.",
+          "why_wrong": "The human team's case tool cannot open the agent's conversations, so the link gives them nothing to read.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": []
+        },
+        {
+          "point": "Have the case tool load the customer's account record and recent orders automatically whenever an escalated case is opened.",
+          "why_wrong": "It saves the account and order lookups, but the human still does not know what the agent found went wrong or what it recommends, so they re-investigate.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Have the agent ask the customer, just before escalating, to write a short description of the problem for the human agent.",
+          "why_wrong": "It puts the work back on the customer, and the customer's words do not carry the agent's findings, such as the verified ID and the cause.",
+          "kind": "judgment",
+          "trap": "shifts-burden",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: Building agents with the Claude Agent SDK",
+          "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+        }
+      ],
+      "avoid": [
+        "Do not reuse the angle of sample Q3: no option about escalation criteria, thresholds, or when to escalate, and no first-contact resolution rate in the stem; the review says the escalation points are already right.",
+        "Do not offer 'pass the full conversation text with the escalation' as a wrong option; it would also stop the re-asking and make a second defensible answer.",
+        "Do not invent an SDK field or feature for the handoff (G-1.4-e); describe the summary as what the agent passes to `escalate_to_human`.",
+        "No refund-limit block in the stem (that is 1.5); keep the trigger for escalation unspecified.",
+        "Keep the angle separate from ccarf-og-1.4-006 (the agent acts on a case after escalating it)."
+      ]
     }
   ]
 }
