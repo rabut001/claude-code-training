@@ -3,7 +3,7 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）、バッチ b05 の準備（S3・S4 の症状、1.6）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）、バッチ b05 の準備（S3・S4 の症状、1.6）、バッチ b06 の準備（S4 の症状、1.7）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
 
 ## 1. Exam format
@@ -116,7 +116,7 @@ Items may add details (subagents the tool defines, languages, repository size, s
 
 ### S4 — symptoms and the TS they point to
 
-Only the rows for batch b01 (1.3), the preparation of b04 (1.5), and the preparation of b05 (1.6) are filled in.
+Only the rows for batch b01 (1.3), the preparation of b04 (1.5), the preparation of b05 (1.6), and the preparation of b06 (1.7) are filled in.
 
 | Symptom | TS |
 |---|---|
@@ -127,6 +127,12 @@ Only the rows for batch b01 (1.3), the preparation of b04 (1.5), and the prepara
 | Asked to add tests across an unfamiliar legacy codebase, the tool works file by file in directory order and spends its budget on low-impact code | 1.6 (map the structure, identify high-impact areas, then a prioritized plan) |
 | The tool keeps its original plan after discovering a dependency that changes what should come first | 1.6 (the plan adapts as dependencies are discovered) |
 | A repetitive, well-specified task runs as open-ended exploration and gives a different result structure each time | 1.6 (fixed sequence of steps; not `/batch` or the `Workflow` tool, G-1.6-c) |
+| A resumed session acts on files that teammates changed after it read them | 1.7 (tell the resumed session which files changed, for targeted re-analysis) |
+| A session is resumed after large changes to most of the files it analyzed, and its answers no longer match the code | 1.7 (start a new session with a structured summary instead of resuming with stale tool results) |
+| Nothing has changed since an analysis, and the tool starts a new session and re-reads everything for a follow-up | 1.7 (resume the session) |
+| Several investigations run in one repository, and "continue the most recent session" sometimes picks the wrong one | 1.7 (store each `session_id` and resume by ID; in the CLI, name sessions and resume by name — pending G-1.7-a) |
+| A long run ends with `error_max_turns`, and the tool starts over and loses the analysis | 1.7 (take `session_id` from the error result and resume with a higher limit) |
+| Branches are to be forked from a baseline analysis that predates a large refactor | 1.7 (rebuild or update the baseline before forking; not the fork mechanics of 1.3-006) |
 
 ## 3. Cross-domain principles
 
@@ -185,6 +191,11 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.6-a | 1.6 | EXTENDED | Two patterns: prompt chaining vs dynamic adaptive decomposition | Five workflows (prompt chaining with gates, routing, parallelization as sectioning/voting, orchestrator-workers, evaluator-optimizer) plus agents [S80][S81] | No | None needed (do not test the taxonomy). Use the guide's terms; no option whose correctness depends on naming routing, sectioning, voting, evaluator-optimizer, or gates |
 | G-1.6-b | 1.6 | EXTENDED | Per-file passes then an integration pass, as prompt chaining in sequential steps; chaining for multi-aspect reviews | In S80's terms, independent per-file passes are sectioning (parallelizable) and the integration pass a chain step; multi-consideration tasks under parallelization; patterns combine [S80] | Only if an option sets chaining against parallel sectioning, or makes sequential vs parallel passes decisive | None needed (do not test it). Never offer chaining and parallelization as competing options; no option wrong only because it runs independent passes in parallel |
 | G-1.6-c | 1.6 | EXTENDED | — | `/batch`, chained subagents, the `Workflow` tool ("dynamic workflows": a script orchestrating many subagents), `/deep-research`, task-tracking tools, plan mode and Explore/Plan subagents [S12][S13][S15][S21][S32][S22] | No | None needed (do not test them). Do not write "dynamic workflow" in items (say "dynamic decomposition" / "adaptive investigation plan"); none of these features as the answer; plan mode and Explore belong to 3.4 |
+| G-1.7-a | 1.7 | CHANGED | Named session resumption with `--resume <session-name>`; 1.7 is placed only in S4, a tool built with the Agent SDK | `claude --resume <name>` works in the CLI [S16][S23]; the SDK `resume` option takes a session ID, and names exist there only as titles (`rename_session()`, `custom_title`) [S40][S33] | Yes, if an SDK-framed item expects a name to be passed to `resume` | **Undecided (user).** Proposal: allow S4 items on named resumption to show engineers using Claude Code itself (`claude -n`, `claude --resume <name>`) as an exception to the S4 setting; in SDK-framed items, `resume` always receives a session ID (a tool that offers names maps them to IDs); no option whose correctness depends on whether the SDK accepts a name |
+| G-1.7-b | 1.7 | EXTENDED | — | Generated titles resolve as names, default display names do not, ambiguous names open the picker; `--continue` skips SDK and `-p` sessions; `--session-id`, `--from-pr`, `resume_session_at`, `session_store`; flags not restored on resume [S23][S16][S40] | No | None needed (do not test them). Named resumption is `-n` / `/rename` plus `--resume <name>` |
+| G-1.7-c | 1.7 | EXTENDED | `fork_session`, listed under Claude Code | Python option `fork_session=True` (with `resume`), TypeScript `forkSession: true`, CLI `--fork-session` (with `--resume` / `--continue`), Python `fork_session()` function, `/branch`, `/fork` [S33][S40][S16][S12] | No | None needed. Use the identifier of the item's layer; never `fork_session` as a CLI flag; do not test the function, `/branch`, or `/fork` |
+| G-1.7-d | 1.7 | EXTENDED | Forks are independent branches | Forks branch the conversation, not the filesystem; a fork's edits are visible to sessions in the same directory; forks do not include file checkpoints [S33][S40] | Only if forks edit files | None needed (do not test it). Forks in items only read and propose, or each has its own working copy; no correct option implies forks isolate file edits |
+| G-1.7-e | 1.7 | EXTENDED | Inform the resumed session of file changes, or start fresh with a summary | `SessionStart` hooks re-run on resume (`source` `"resume"` / `"fork"`) while injected hook text is replayed stale; the Edit tool re-reads changed files; compaction re-reads up to five recent files; resuming after a long break costs more than a fresh session [S20][S21][S24][S23][S15] | No | None needed (do not test them). None of these as the answer to staleness; no `/compact` as a wrong option whose wrongness depends on it not re-reading files |
 | G-3.1-a | 3.1 | CHANGED | `/memory` verifies which memory files are loaded | `/memory` lists memory file locations (including files that don't exist yet) and opens them; `/context all` shows the loaded files [S10][S12] | Possibly, for "how do you verify what loaded" | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
 | G-3.1-b | 3.1 | EXTENDED | — | Managed policy CLAUDE.md, `CLAUDE.local.md`, `AGENTS.md`, `claudeMdExcludes`, on-demand loading of subdirectory files [S10] | No | None needed (do not test it) |
 | G-3.2-a | 3.2 | CHANGED | `allowed-tools` restricts tool access during a skill | `allowed-tools` pre-approves tools without asking; `disallowed-tools` removes tools [S11] | Yes, for restricting a skill's tools | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
