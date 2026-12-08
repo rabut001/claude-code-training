@@ -272,6 +272,12 @@ class Questions(Base):
         self.save_question(q)
         self.assertWarning(self.run_check()[0], "G-1.3-b")
 
+    def test_disallowed_tools_is_not_allowed_tools(self):
+        q = self.question()
+        q["en"]["options"][1]["text"] = "Add `Write` and `Edit` to `disallowedTools` in the explorer's definition."
+        self.save_question(q)
+        self.assertFalse(any("G-1.3-b" in w for w in self.run_check()[0].warnings))
+
     def test_task_tool_named_on_first_mention(self):
         q = self.question()
         q["en"]["question"] += " The coordinator calls the Task tool (named `Agent` in current versions of the Agent SDK)."

@@ -70,6 +70,7 @@ NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
 EXPLANATION_WORDS = 30                      # 解説の語数の上限
 FEEDBACK_WORDS = 110                        # 4択の問題の理由と解説の合計の上限（目安は 80〜100語）
 FEEDBACK_PER_EXTRA_OPTION = 15              # 選択肢が5つ以上のとき、1つにつき足す語数
+ALLOWED_TOOLS = re.compile(r"(?<![A-Za-z_])(allowedTools|allowed_tools)")
 TASK_TOOL_FIRST = re.compile(r"Task tool \(named `Agent` in current versions of the Agent SDK\)")
 LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
@@ -410,7 +411,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
         r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
     # ガイドと現行ドキュメントの差の方針（00-exam.md の「5」）
     for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
-        if "allowedTools" in text or "allowed_tools" in text:
+        if ALLOWED_TOOLS.search(text):  # disallowedTools / disallowed_tools は別の設定なので数えない
             r.warn(w, f"{field} に allowedTools が出ています（G-1.3-b：この切り口は使わない）")
     seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
     first = next((t for t in seq if "Task tool" in t), None)
