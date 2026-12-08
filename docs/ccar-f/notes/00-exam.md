@@ -3,7 +3,7 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
 
 ## 1. Exam format
@@ -76,6 +76,25 @@ Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when 
 | Independent subagents are launched one per turn | 1.3 |
 | The coordinator has subagent definitions but picks the wrong one, or none (vague or overlapping `description`) | 1.3 (do not use `allowedTools` as the cause; G-1.3-b) |
 | Subagents follow a rigid script that does not fit the material | 1.3 |
+
+### S4 Developer Productivity with Claude — the fixed setting
+
+Facts the guide gives about this scenario, which every S4 item must stay consistent with [S01]:
+
+- You are building developer productivity tools with the Claude Agent SDK.
+- The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks.
+- It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with MCP servers.
+
+Items may add details (subagents the tool defines, languages, repository size, session IDs), but must stay inside a tool built on the Agent SDK. Questions about configuring Claude Code itself (CLAUDE.md, slash commands, plan mode) also fit S4 when the TS is in D3.
+
+### S4 — symptoms and the TS they point to
+
+Only the rows for batch b01 (1.3) are filled in.
+
+| Symptom | TS |
+|---|---|
+| An engineer wants to try two approaches from the same long analysis, independently, and keep the analysis | 1.3 (fork the session; keep 1.7 items off this angle) |
+| A subagent meant only to read code changes files | 1.3 (restrict the subagent's `tools` in its `AgentDefinition`) |
 
 ## 3. Cross-domain principles
 
