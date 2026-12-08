@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-1.7-004",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "The tool is built on the Agent SDK in Python. Engineers ask a first question about a service, wait for the analysis, and then ask follow-up questions about the same code within the hour. The tool logs the session ID from every result message. Over one week, follow-ups took a median of 9 minutes and $2.10 each, close to the first analyses, and their logs show each follow-up reading the same 30 to 50 files again; every follow-up's log shows a session ID different from that of its analysis. No commits landed in those repositories between an analysis and its follow-ups, and the follow-ups ask about details in files the analysis already read, such as which callers pass an empty config. Write the stem in this order: how engineers use the tool, the logged session IDs, the week's numbers, what the logs show, the fact that nothing changed and what the follow-ups ask, then the question. Do not say that the tool starts a new session for each follow-up or that it does not pass `resume`; the solver has to infer it from the different session IDs and the repeated reads. End with a question such as 'What is the most effective first step?'",
+  "tests": "Each `query()` call starts a new session with no memory of earlier ones unless it continues or resumes a session. When the prior context is still valid (nothing has changed), resuming the session lets a follow-up act on the files already read and the analysis already done, instead of repeating it.",
+  "correct": [
+    {
+      "point": "Keep each analysis's `session_id`, and start its follow-ups with `resume` set to that ID.",
+      "basis": [
+        "S01",
+        "S33",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start each follow-up as a new session whose prompt carries a structured summary of the analysis.",
+      "why_wrong": "Nothing has changed, so the analysis context is still valid; a summary leaves out the file details the follow-ups ask about, so they would still re-read files.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add to the system prompt: 'Do not re-read files you have already analyzed; answer from your earlier analysis.'",
+      "why_wrong": "Each follow-up runs in a session with no memory of the analysis, so it has no earlier reads to answer from.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S33",
+        "S40"
+      ]
+    },
+    {
+      "point": "Add an MCP server that caches file contents, so that the files read again during follow-ups load faster.",
+      "why_wrong": "It only speeds up the repeated reads; the follow-ups still repeat the analysis that the earlier session already holds.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S33"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    }
+  ],
+  "avoid": [
+    "Do not offer `continue_conversation` (the angle of ccarf-og-1.7-002) or `ClaudeSDKClient` (follow-ups within the hour could make it a second defensible answer).",
+    "No fork, no Claude Code CLI scenes or session names (G-1.7-a).",
+    "No option whose correctness depends on cost when resuming after a long break or on prompt caching (G-1.7-e).",
+    "Keep the angle separate from ccarf-og-1.7-002 (which handle finds the right investigation): here the question is whether to resume at all when nothing has changed."
+  ]
+}
