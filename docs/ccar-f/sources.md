@@ -39,7 +39,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S37 | Agent SDK: MCP | https://code.claude.com/docs/en/agent-sdk/mcp.md | Agent SDK | 2.4 |
 | S38 | Agent SDK: Claude Code features in the SDK | https://code.claude.com/docs/en/agent-sdk/claude-code-features.md | Agent SDK | 3.1, 3.2 |
 | S39 | Agent SDK: Structured outputs | https://code.claude.com/docs/en/agent-sdk/structured-outputs.md | Agent SDK | 4.3 |
-| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7 |
+| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1 |
 | S50 | Claude API: Tool use overview | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md | Claude API | 2.1, 4.3 |
 | S51 | Claude API: Define tools | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md | Claude API | 2.1, 2.3, 4.3 |
 | S52 | Claude API: Handle tool calls | https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md | Claude API | 1.1, 2.2, 5.3 |
@@ -51,7 +51,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S58 | Claude API: Handling stop reasons | https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md | Claude API | 1.1 |
 | S59 | Claude API: Batch processing | https://platform.claude.com/docs/en/build-with-claude/batch-processing.md | Claude API | 4.5 |
 | S60 | Claude API: Prompt engineering overview | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md | Claude API | 4.1, 4.2 |
-| S61 | Claude API: Prompting best practices | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md | Claude API | 4.1, 4.2, 5.1 |
+| S61 | Claude API: Prompting best practices | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md | Claude API | 2.1, 4.1, 4.2, 5.1 |
 | S62 | Claude API: Reduce hallucinations | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md | Claude API | 4.2, 4.4, 5.6 |
 | S63 | Claude API: Increase output consistency | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md | Claude API | 4.2, 4.3 |
 | S64 | Claude API: Define success criteria and build evaluations | https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md | Claude API | 4.4, 5.5 |
@@ -80,7 +80,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 1.5 Agent SDK hooks | S15, S20, S34, S35, S40 |
 | 1.6 Task decomposition | S15, S80 |
 | 1.7 Session state, resumption, forking | S14, S16, S23, S33, S40 |
-| 2.1 Tool interfaces and descriptions | S36, S50, S51, S70, S82 |
+| 2.1 Tool interfaces and descriptions | S36, S40, S50, S51, S61, S70, S82 |
 | 2.2 Structured error responses | S36, S52, S70, S82 |
 | 2.3 Tool distribution and tool choice | S32, S51, S82 |
 | 2.4 MCP servers in Claude Code and agents | S19, S37, S71 |
