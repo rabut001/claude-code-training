@@ -19,6 +19,7 @@ usage() {
   serve              開発サーバーを起動する（http://localhost:8000、止めるときは Ctrl+C）
   pdf <PDF> [出力]   PDF をテキストにする（出力を省略すると画面に表示）
   ccarf-status [引数] CCAR-F の進み具合と次にやること（Codex のブランチの問題で。CCARF_REF で変えられる）
+  codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。docs/ccar-f/batches.md）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -62,6 +63,23 @@ case "$cmd" in
     git archive "$ref" data/questions/ccar-f | tar -x -C "$dir"
     echo "問題: $ref の $(git rev-parse --short "$ref")"
     run python3 tools/check_ccar_f.py --questions "$dir/data/questions" --status "$@" ;;
+  codex)
+    # Codex に CCAR-F の指示書を実行させる（Linux 側の codex exec。docs/ccar-f/batches.md の「4」）
+    [[ $# -ge 1 ]] || { echo "指示書のパスを指定してください（例: docs/tasks/codex-011-ccar-f-b01.md）" >&2; exit 2; }
+    task="$1"
+    wt="${CODEX_WORKTREE:-$(cd .. && pwd)/claude-code-training.codex}"
+    gitdir="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
+    [[ -d "$wt" ]] || { echo "Codex の worktree がありません: $wt" >&2; exit 2; }
+    mkdir -p .cache/ccar-f/codex
+    log=".cache/ccar-f/codex/$(basename "$task" .md)-$(date +%Y%m%d-%H%M%S)"
+    prompt="AGENTS.md と docs/ccar-f/batches.md の「3. Codex の手順」に従って、指示書 $task を実行してください。指示書と計画は app/ccar-f-batches ブランチにあるので、手順どおり先に取り込んでから読んでください。ユーザーは見ていないので、質問せずに最後まで進め、判断に迷う点は作業メモに書いてください。"
+    echo "Codex を起動します（記録: $log.log）"
+    set +e
+    codex exec -C "$wt" --sandbox workspace-write --add-dir "$gitdir" -o "$log.last.md" "$prompt" >"$log.log" 2>&1
+    status=$?
+    set -e
+    echo "Codex が終了しました（終了コード $status）。最後の返事: $log.last.md"
+    exit "$status" ;;
   py)
     run python3 "$@" ;;
   run)

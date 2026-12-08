@@ -1,0 +1,137 @@
+# CCAR-F の量産の手順（バッチ）
+
+試作のあと、残りの問題を作るときの進め方です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程4・7・8）。
+計画の作り方は `plan/README.md`、作問の決まりは `authoring-guide.md`、レビューの手順は `review/README.md` にあります。
+ここには、**それらをどの単位で、どの順に、誰が動かすか**を書きます。
+
+ねらいは2つです。
+
+- **利用枠が上限に達しても、やり直しを作業中の1問に収める。** 進み具合はすべて git に置き、会話の記憶に頼らない。
+- **Claude と Codex が、ユーザーを介さずに作業を受け渡す。** Claude が指揮役になり、Codex を `./dev codex` で起動する。
+
+## 1. 単位
+
+| 単位 | 中身 | 目安 |
+|---|---|---|
+| **バッチ** | 1つの TS の問題（足りない分）。名前は `b01`、`b02` … と通し番号 | 4〜7問 |
+| **コミット** | 1問の計画、1問の作問、1問の判定 | 1問 |
+
+- 計画・作問・判定は、**1問終わるたびにコミット**します。上限で止まっても、失うのはそのとき書いていた1問だけです。
+- 進み具合は `./dev ccarf-status` で見ます（「3」）。会話や作業メモから推し量りません。
+
+## 2. 配分と順番
+
+- TS ごとに、どのシナリオに何問置くかは `plan/targets.json` の `allocation` に決めてあります（計画が配分を超えると `check_ccar_f.py` がエラーにします）。シナリオごとの数は 23〜39問で、D4・D5 の問題はなるべく S6 に回しています。
+- 分野ごとに進めます。順番は D1 → D2 → D3 → D4 → D5 です。
+  1. Claude が、その分野のまとめ資料（`notes/d<N>.md`）を書く。
+  2. ユーザーが、その分野のガイドと現行ドキュメントの差への方針を、まとめて決める（工程3）。
+  3. TS ごとにバッチを回す（「3」）。Codex が作問している間に、Claude は次の TS の計画やレビュー、次の分野のまとめ資料を進める。
+- 型（`pattern`）の配分は、全体で `targets.json` の `patterns` に合わせます。`./dev ccarf-status` の前に `./dev py tools/check_ccar_f.py -q` で「型」の行を見て、足りない型を優先します。
+
+## 3. 流れ
+
+```
+Claude: [b01 計画] [b02 計画]   [b01 レビュー] [b03 計画]   [b02 レビュー] ...
+Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] ...
+```
+
+### ブランチ
+
+| ブランチ | worktree | 中身 | 使い方 |
+|---|---|---|---|
+| `app/ccar-f-batches` | `.claude` | まとめ資料、計画、Codex への指示書、レビューの記録、`review/verdicts.json` | Claude がコミットする。問題は入らないので、いつ `main` にマージしてもよい |
+| `content/ccar-f-author` | `.codex` | 問題（`data/questions/ccar-f/`）と、指示書の作業メモ | Codex がコミットする。**レビューが終わるまで `main` にマージしない** |
+
+- worktree は同じ `.git` を共有しているので、push しなくても互いのブランチが見えます。受け渡しは、このブランチとコミットだけで行います。
+- Codex は、各バッチの最初に `git merge app/ccar-f-batches` をします（ほかの `app/*` は取り込みません）。
+- Claude は Codex の worktree を**読むだけ**です。問題は `git archive` で取り出して見ます（`./dev ccarf-status` とレビューの手順が行います）。
+- 指示書（`docs/tasks/codex-*.md`）は Claude が `app/ccar-f-batches` で作り、Codex が `content/ccar-f-author` で状態と作業メモを書きます。**Claude は、出したあとの指示書を書き換えません**（取り込みでぶつからないように）。直すことがあれば、新しい指示書を出します。
+
+### Claude の手順（指揮役）
+
+1回ごとに `./dev ccarf-status` を見て、次のどれかを行います。Codex を動かすのは**一度に1つ**、Claude の重いサブエージェントも**一度に1つ**です（並べても上限までに進む量は増えず、止まったときに失う作業が増えるため）。
+
+1. **計画**：足りない TS を1つ選び、`plan/README.md` の確認をしながら計画を書く。1問書くたびに `./dev py tools/check_ccar_f.py -q` を通してコミットする。サブエージェントに任せるときも、1つのサブエージェントは1つの TS だけを受け持ち、1問ごとにコミットさせる。
+2. **作問を頼む**：計画済みで未作問の問題を1バッチにまとめ、指示書（「6」のひな形）を `docs/tasks/codex-<番号>-ccar-f-<バッチ>.md` に書いてコミットする。そのあと、Codex を起動する。
+
+   ```bash
+   ./dev codex docs/tasks/codex-<番号>-ccar-f-<バッチ>.md
+   ```
+
+   Bash の `run_in_background` で起動すると、終わったときに通知が来ます。待つ間は、次の計画かレビューを進めます。
+3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題ファイルの sha256 を書く（`./dev py tools/check_ccar_f.py --questions <取り出したフォルダ> --sha <ID>`）。
+4. **直しを頼む**：「直す」の問題があれば、修正の指示書（`codex-<番号>-ccar-f-<バッチ>-fix<回>.md`）を出して Codex を起動する。Codex が直すと sha256 が変わり、`./dev ccarf-status` に「再レビュー」と出る。
+5. **ユーザーに見てもらう問題を選ぶ**：最初の2バッチは全問、それ以降は合格した問題の約1割（無作為）と判断が割れた問題を、`verdicts.json` で `"user": "pending"` にする。作業は止めずに続け、溜まったところでまとめて見てもらう。ユーザーが了承したら `"ok"`、指摘があれば `"ng"` にして直しに回す。
+
+### Codex の手順
+
+`./dev codex` で起動されたときも、ユーザーが直接頼んだときも、同じです。
+
+1. `cd ~/repos/claude-code-training.codex`、`git status` で未コミットの変更がないかを見る。
+   - 前の実行が途中で止まって、**コミットされていない問題ファイル**が残っていたら、それは書きかけです。捨てて（`git restore` または削除）、計画から作り直します。
+2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccar-f-author` であることを確かめる。
+3. `git merge --no-edit app/ccar-f-batches` で、計画と指示書を取り込む。
+4. 指示書を読み、「状態」を `作業中` にする。
+5. 指示書の表の順に、1問ずつ作る。
+   - **すでにコミットされている問題は飛ばします**（止まったあとの再開）。直しの指示書では、レビューの記録で指摘された問題だけを直します。
+   - 1問できたら確認を通し、**その1問だけをコミット**します（例：「CCAR-F b01：ccarf-og-1.2-006 を作る」）。
+
+     ```bash
+     ./dev validate && ./dev py tools/check_ccar_f.py
+     # docker が使えないとき: python3 tools/validate.py && python3 tools/check_ccar_f.py
+     ```
+6. 全部できたら、`./dev check`（または `python3 -m unittest discover -s tests && python3 tools/validate.py && python3 tools/build.py`）を通し、作業メモと「状態」（`完了`）を書いてコミットする。
+7. push はしない。最後の返事に、作った問題、残った警告、計画への申し送りを短く書く（Claude はこれを読みます）。
+
+- 計画どおりに作れない問題は、作らずに作業メモに書き、次の問題に進みます。
+- 変更してよいのは `data/questions/ccar-f/` と、指示書の「状態」と「作業メモ」だけです。
+
+## 4. Codex の起動（`./dev codex`）
+
+`./dev codex <指示書>` は、Linux 側の `codex exec` を Codex の worktree で動かします（コンテナは使いません）。
+
+- 作業フォルダ：`../claude-code-training.codex`（`CODEX_WORKTREE` で変えられる）
+- 実行制限：`--sandbox workspace-write`。コミットできるように、統合用フォルダの `.git` を `--add-dir` で書き込める場所に足す
+- 記録：`.cache/ccar-f/codex/<指示書の名前>-<日時>.log`（全体）と `.last.md`（最後の返事）
+- 終了コードは `codex exec` のもの。0 以外なら、ログの末尾を見て理由（利用枠、エラー）を確かめる
+
+## 5. 利用枠の上限で止まったとき
+
+| 止まったもの | 残るもの | 再開のしかた |
+|---|---|---|
+| Claude（計画・レビューの途中） | コミット済みの計画と判定。走っている Codex はそのまま最後まで進む | `git status` で未コミットの変更を見る（書きかけの1問は捨てるか書き終える）。`pgrep -af "codex exec"` で Codex がまだ動いているかを見る。`./dev ccarf-status` から続ける |
+| Codex（作問の途中） | コミット済みの問題 | `codex exec` が 0 以外で終わり、ログに理由が出る。Claude は、時間をおいて**同じ指示書で** `./dev codex` をもう一度動かす。Codex はコミット済みの問題を飛ばして続ける |
+| 両方 | コミット済みのもの | 上の2つを順に行う |
+
+- 再開に必要なことは、すべて git と `.cache/ccar-f/codex/` のログにあります。会話の履歴がなくても再開できます。
+- Codex が同じ理由で2回続けて止まったら、Claude は起動をやめて、ユーザーに知らせます。
+
+## 6. 指示書のひな形（作問）
+
+````markdown
+# codex-<番号>：CCAR-F の問題を作る（<バッチ>：TS <TS>）
+
+- 状態：未着手
+- 担当：Codex
+- ブランチ：`content/ccar-f-author`
+- 作業フォルダ：`~/repos/claude-code-training.codex`
+- 手順：`docs/ccar-f/batches.md` の「3. Codex の手順」
+
+## やること
+
+| 順 | 問題ID | 計画 | シナリオ | 型 | 難しさ | 問い方 |
+|---|---|---|---|---|---|---|
+| 1 | `ccarf-og-<TS>-<連番>` | `plan/<シナリオ>.json` | S? | `<pattern>` | ? | `<ask>` |
+
+- 置き場所：`data/questions/ccar-f/d<N>/`
+- 材料：計画と、まとめ資料（`notes/00-exam.md`、`notes/d<N>.md` の <TS>）
+- （このバッチで特に気をつけること。なければ「なし」）
+
+## 作業メモ（Codex が書く）
+
+| 順 | 問題ID | 状態 | メモ（計画からの変更、残った警告とその理由、申し送り） |
+|---|---|---|---|
+| 1 | `ccarf-og-<TS>-<連番>` | | |
+````
+
+修正の指示書は、「やること」の表を「直す問題（問題ID と、レビューの記録 `review/<バッチ>.md` の見出し）」に変え、直す回数（1回目／2回目）を書きます。

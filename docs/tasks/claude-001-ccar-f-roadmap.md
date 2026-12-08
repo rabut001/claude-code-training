@@ -122,6 +122,19 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 
 - 1.3-005 の欠陥は、正解を隠して解かせるテストでは見つからなかった。正解を教えて穴を探させるサブエージェント（吟味役）も2回試したが、見分けられなかったのでやめた。代わりに、計画を作るときの確認を `docs/ccar-f/plan/README.md` にまとめた（ユーザーが承認）
 
+### 量産（バッチ）
+
+試作のあとの残り（計画168問）は、TS ごとのバッチで進める（2026-12-08 に決定。手順は `docs/ccar-f/batches.md`）。
+
+- Claude が指揮役になり、Codex を `./dev codex` で起動して、ユーザーを介さずに受け渡す。ブランチは `app/ccar-f-batches`（Claude）と `content/ccar-f-author`（Codex）を長く使う
+- 計画・作問・判定は1問ずつコミットする。利用枠の上限で止まっても、やり直しは作業中の1問だけにする
+- 進み具合は `./dev ccarf-status` で集計する（判定は `docs/ccar-f/review/verdicts.json`）。この表には、バッチの単位で書く
+- 分野ごとに、まとめ資料 → 差への方針（ユーザー）→ TS ごとのバッチ、の順に進める。TS×シナリオの配分は `plan/targets.json` の `allocation`
+
+| バッチ | TS | 問題 | 指示書 | 状態 | メモ |
+|---|---|---|---|---|---|
+| b01 | 1.2・1.3 | 4問（1.2-006・007、1.3-006・007） | | 作業中 | 流れを確かめる試し。初回の Codex は `content/ccar-f-author` を作る |
+
 ## 4. 数の目標
 
 ### 分野と TS
