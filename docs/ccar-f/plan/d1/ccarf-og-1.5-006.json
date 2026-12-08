@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-1.5-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "The team's rule is that infrastructure changes go only through the release pipeline, so the tool must never run `terraform apply` or `terraform destroy`. The tool's system prompt says: 'Never run terraform apply or terraform destroy. If a change needs one, show the command to the engineer instead.' The tool uses Bash in about 70% of sessions, to run tests, builds, linters, and git commands, and also uses `terraform plan` to explain pending changes. Last month, in 2,300 sessions on infrastructure repositories, the logs show 4 runs of `terraform apply`, one of which changed a shared staging environment. Write the stem in this order: the team rule, the system prompt line (quote it as it is; this is a direct item), how the tool uses Bash, last month's runs and their effect, then the question. End with a question such as 'Which approach best enforces the rule?'",
+  "tests": "A rule about what a tool call may do, which must hold every time, is enforced by a hook that intercepts the outgoing call, inspects its arguments (here the command text), and blocks only the calls that break the rule. Prompt wording stays probabilistic, and removing the tool blocks the legitimate calls too.",
+  "correct": [
+    {
+      "point": "Add a hook that inspects the command of each Bash call before it runs and blocks `terraform apply` and `terraform destroy`, telling the agent to show the command to the engineer.",
+      "basis": [
+        "S01",
+        "S15",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove Bash from the tool's available tools, so that the agent has no way to run `terraform apply` or `terraform destroy` at all.",
+      "why_wrong": "The tool needs Bash for tests, builds, linters, git, and `terraform plan` in most sessions; removing it blocks all of that to stop two commands.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Repeat the rule at the start and end of the system prompt, and add a sentence explaining that the release pipeline is the only approved path.",
+      "why_wrong": "The rule is already in the prompt and was broken; more prompt text is still read and weighed by the model, so compliance stays probabilistic.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Have a reviewer subagent read every Bash command the tool plans to run and approve it only when it follows the team's rules.",
+      "why_wrong": "It adds a model call to every Bash command, and whether a command is approved is still a model's judgment rather than a guaranteed check.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Do not offer a permission deny rule with a command pattern (for example `disallowedTools` with `Bash(terraform apply *)`) as a wrong option; it is also deterministic and would be a second defensible answer.",
+    "No `\"ask\"` / `\"defer\"`, `canUseTool`, or permission-mode option (G-1.4-c), and no option whose correctness depends on `onFailure`, timeouts, or hook handler types (G-1.4-b).",
+    "No hook event, field, or matcher names in the options (names are tested in ccarf-og-1.5-005); describe the correct option in prose as a check on each Bash call's command before it runs.",
+    "No option about a check that runs after the command (the timing angle is ccarf-og-1.5-003), and no option that rewrites the command into `terraform plan` (the 'do not change the action' angle is ccarf-og-1.5-002).",
+    "Keep the angle separate from ccarf-og-1.5-001 (refund limit with escalation in S1): here the deciding contrast is checking the call's arguments versus removing the whole tool.",
+    "Keep the S4 setting: the tool is built on the Agent SDK with the built-in tools; do not frame it as configuring Claude Code itself."
+  ]
+}
