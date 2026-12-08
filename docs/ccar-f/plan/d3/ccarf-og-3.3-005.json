@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-3.3-005",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A monorepo has 14 services, each with a `migrations/` folder of `.sql` files; no other `.sql` files exist in the repository. The platform team owns one 60-line set of migration conventions that is meant to be the same for every service. Today each service's own `CLAUDE.md` holds a copy. Seven of the 14 copies have drifted from the platform team's text, and the service created last month has no copy at all. A new service is created about every quarter. Migrations come up in about 1 of every 8 sessions. Developers start Claude Code from the repository root. Write the stem in this order: the layout and who owns the conventions, the copies and the drift, the new-service rate, the share of sessions that touch migrations, then the question. The question sentence is neutral: it must not name the deciding condition (one owner, new services, or the share of sessions) and must not mention loading or context cost. End with 'Which approach should the team take?'",
+  "tests": "A per-directory CLAUDE.md suits directory owners who keep their own conventions beside their code; a path-scoped rule in `.claude/rules/` suits one convention that applies to many scattered paths and sits in one place. Here one owner wants one text for all 14 folders and new services appear, so a single rule with a type glob fits, and it loads only when Claude works with a migration file. The root `CLAUDE.md` would load the 60 lines in all sessions, although 7 in 8 never touch migrations.",
+  "correct": [
+    {
+      "point": "Replace the 14 copies with one rule file in the repository's `.claude/rules/` with `paths` set to `**/*.sql`, owned by the platform team.",
+      "basis": [
+        "S01",
+        "S10",
+        "S25"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep a migration section in each service's `CLAUDE.md` and let each service team keep its own copy current from the platform team's text.",
+      "why_wrong": "Per-directory files suit owners who keep their own conventions, but here the platform team owns one text; seven copies already drifted and a new service starts with none.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S25"
+      ]
+    },
+    {
+      "point": "Put one copy in the root `CLAUDE.md` under a heading for `.sql` migration files and delete the 14 service copies.",
+      "why_wrong": "A single copy removes the drift, but the root file loads the 60 lines in every session, although only about 1 in 8 touches migrations.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the text to `docs/migrations.md` and import it with `@docs/migrations.md` from each service's `CLAUDE.md`.",
+      "why_wrong": "One text removes the drift, but it still takes 14 files to maintain, and a new service has no import until someone adds it, as the latest service shows.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10",
+        "S25"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    },
+    {
+      "title": "Claude Code: Large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff pattern: per-service `CLAUDE.md` files (owners keep their own copy), one root section, and one imported file are each right in some setting; the deciding facts are in the stem (one owner, one text, drift, a new service each quarter, 1 in 8 sessions). The question sentence stays neutral and does not restate them (said in `situation`).",
+    "Sound in principle, wrong for this stem: the per-service `CLAUDE.md` approach (S25: right where directory owners maintain their own conventions; here the platform team owns one text) and the root-file section (right for conventions every session needs; here 7 in 8 sessions never touch migrations). The stem says the files are spread across 14 folders, so the per-directory option can be a distractor (G-3.3-f); never claim such files cannot load conditionally.",
+    "Check the glob: `**/*.sql` matches `services/payments/migrations/0042_add_index.sql`; the stem says no other `.sql` files exist, so it covers exactly the migration files. G-3.3-a and G-3.3-e: no 'only when editing', no new-file or compaction facts; the new service is mentioned only as having no copy of the text.",
+    "Not a hook (1.5) and no 'must always hold' wording (G-3.3-h). Not sample Q6's setting (React, API handlers, database models, tests) or its option set; no skill option (3.3-004). Keep away from 3.1-001 (`@` imports to give packages different standards): here the import is a distractor for one shared text. No `~/.claude/rules/`, `CLAUDE.local.md`, or inspection commands."
+  ]
+}
