@@ -125,6 +125,70 @@
         "Keep the angle separate from ccarf-og-1.3-004 (a vague `description` makes the coordinator pick the wrong subagent): here the right subagent is chosen but has tools its role does not need.",
         "When 2.3 items are planned, do not reuse this angle (restricting one subagent's tools in its `AgentDefinition`)."
       ]
+    },
+    {
+      "id": "ccarf-og-1.1-006",
+      "domain": "d1",
+      "ts": "1.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "tradeoff",
+      "ask": "best-approach",
+      "situation": "The tool runs each engineer's task with `query()` and sets neither `max_turns` nor `max_budget_usd`, so each run ends when Claude finishes. Last month it handled 1,200 runs. Successful runs used between 3 and 41 turns and cost at most $6.80; about 8% of them, mostly legacy migrations, needed more than 25 turns. Four runs started from open-ended prompts such as 'clean up this repository' kept going for over three hours and cost more than $70 each before engineers stopped them by hand. The platform team now requires a hard limit on every run. Write the stem in this order: how the tool runs tasks today, last month's numbers for successful runs, the four long runs, the platform team's requirement, then the question. End with a neutral question such as 'Which approach best fits these results?'; do not restate the deciding condition (a hard limit that does not cut off long legitimate runs) in the question sentence.",
+      "tests": "Natural completion is the primary way the loop ends; a turn or budget cap is a safety net behind it, set above what legitimate runs need. A cap used as the main stopping rule cuts off long tasks before they finish, and no cap at all leaves runaway runs unbounded.",
+      "correct": [
+        {
+          "point": "Let runs keep ending when Claude finishes, and set `max_budget_usd` to about $10, above the most expensive successful run, as a safety limit.",
+          "basis": [
+            "S01",
+            "S31",
+            "S80"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Set `max_turns` to 25 so that most runs finish normally and runaway runs stop early.",
+          "why_wrong": "About 8% of successful runs needed more than 25 turns, so the cap would cut off legitimate migrations before they finish.",
+          "kind": "judgment",
+          "trap": "unreliable-proxy",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Keep running without limits, since the loop already ends on its own when Claude finishes the task.",
+          "why_wrong": "Four open-ended runs did not finish on their own for hours, and the platform team now requires a hard limit on every run.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": [
+            "S31"
+          ]
+        },
+        {
+          "point": "Instruct Claude in the system prompt to stop and summarize its progress when a task is not converging.",
+          "why_wrong": "A prompt instruction depends on Claude's judgment and can fail, so it cannot provide the hard limit the platform team requires.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: How the agent loop works",
+          "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+        }
+      ],
+      "avoid": [
+        "The correct option keeps a limit behind natural completion; do not make any option that does this look wrong (G-1.1-c).",
+        "Do not say that `query()` requires the developer to write the loop (G-1.1-b).",
+        "No option whose correctness depends on how `max_turns` counts the final turn, on budget headroom, or on subagent spend.",
+        "Keep away from 1.7: no resuming after `error_max_turns`, and no session IDs.",
+        "Keep the angle separate from ccarf-og-1.1-002 (a safety limit next to a phrase check): here the question is how to bound runs at all."
+      ]
     }
   ]
 }
