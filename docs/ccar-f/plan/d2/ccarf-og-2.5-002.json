@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-2.5-002",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. An engineer asked the agent to add the company's license header to every component test file in a front-end repository. By team convention every such file is named `<Component>.spec.tsx` and sits next to the component it tests, in about 60 directories; there are no separate test folders. The run log shows that the agent built its file list by searching file contents for `describe(`. The list had 214 files: 9 of them were helper modules in `src/testing/` that wrap `describe(` and were edited by mistake, and 17 `.spec.tsx` files that use only `test(` calls were missed. Write the stem in this order: the agent's tools, the task and the naming convention, what the log shows about how the list was built, the numbers, then the question. State the tool set as a plain list without saying how the tools were made available. The content search for `describe(` is visible in the stem (direct pattern). End with 'What change would most effectively fix how the agent finds the files?'",
+  "tests": "When the files to work on are defined by a naming convention, the set lives in their paths, so Glob with a path pattern (`**/*.spec.tsx`) returns exactly those files wherever they sit. Searching contents for what test files usually contain is an unreliable proxy: it picks up other files with the same text and misses test files written differently. Widening the content pattern keeps the same flaw, and a pattern built on a folder layout the repository does not use finds nothing.",
+  "correct": [
+    {
+      "point": "Have the agent build the list with Glob and the pattern `**/*.spec.tsx`, which matches every file named by the convention in any directory.",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the agent widen its Grep pattern to match `describe(`, `test(`, or `it(`, so that test files written in either style are included.",
+      "why_wrong": "It is still a content search: the helper modules in `src/testing/` contain the same calls and stay on the list, while the files to edit are defined by their names.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    },
+    {
+      "point": "Have the agent build the list with Glob and the pattern `**/__tests__/**/*.tsx`, which collects the files kept in test folders.",
+      "why_wrong": "The spec files sit next to their components and the repository has no separate test folders, so this path pattern matches none of them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the agent Read every `.tsx` file in the repository and decide from its contents whether it is a component test before editing it.",
+      "why_wrong": "Whether a file belongs on the list is decided by its name; judging from contents repeats the same unreliable test and loads every component's code into context.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01",
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ],
+  "avoid": [
+    "Sample Q6 (3.3) is about conventions for test files spread across a codebase and path-scoped rules: no CLAUDE.md, rules files, or `paths` frontmatter in stem or options, and no wording like 'spread throughout the codebase'. This item turns only on how the agent finds the files.",
+    "Do not use the guide's example pattern `**/*.test.tsx`; this item uses `**/*.spec.tsx`.",
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`; no option about `find` or `grep` run through Bash; explanations must not claim Grep and Glob are always present.",
+    "G-2.5-e: nothing about `.gitignore`, ignored or generated files, Glob's sort order or 100-result cap, Grep's `glob` or `type` filters, or ripgrep syntax (do not write the widened Grep pattern as a regex with escapes; describe it in words with the three call names).",
+    "Keep the header edit itself out of the options (no Edit versus Write choice here); ccarf-og-2.5-003 covers how to change a file. Keep away from ccarf-og-2.5-001 (finding callers by content)."
+  ]
+}

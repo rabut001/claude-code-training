@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-2.5-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. The function `formatPrice` in `money/format.ts` has a rounding bug. Before the fix ships, an engineer asks the agent for a list of every file in the 1,400-file repository that uses the function, directly or through other modules, so that the owning teams can check their screens. The agent's Grep for `formatPrice` across the repository matched seven files: the definition, four components that call it directly, and two modules that do not use it themselves but pass it on: `pricing/index.ts`, which re-exports it under another name, and `ui/currency.ts`, which exports helper functions that call it. The stem does not give the names the two modules export. Write the stem in this order: the agent's tools, the bug and the engineer's request, the agent's search and its seven matches, the two modules and what they do, then the question. State the tool set as a plain list without saying how the tools were made available. The two pass-through modules are visible in the stem (direct pattern). End with 'What should the agent do next?'",
+  "tests": "When a function is reached through wrapper or re-export modules, callers that use the wrappers' names never mention the original name, so a search for it alone misses them. The guide's way to trace usage across wrapper modules is to first identify every name under which the function is exported (Read the wrapper modules), then search the codebase for each of those names with Grep. Repeating the original-name search, matching file names, or handing the wrappers to the teams does not produce the complete list the engineer asked for.",
+  "correct": [
+    {
+      "point": "Read `pricing/index.ts` and `ui/currency.ts` to list every name under which they export the function or a helper that calls it, then Grep the repository for each of those names.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Grep for `formatPrice` again, folder by folder through every package's source and test directories, to confirm the first search did not skip any file.",
+      "why_wrong": "The first search already covered the repository; files that use the re-exported name or the helpers never mention `formatPrice`, so any search for that name misses them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Use Glob with patterns such as `**/*Price*` and `**/*Amount*` to find files named after prices, then Read each one to see whether it shows prices.",
+      "why_wrong": "Glob matches file names, but whether a file uses the function depends on the names it calls, not on what the file is called.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    },
+    {
+      "point": "Report the four direct callers now, and list the two pass-through modules so that their owning teams can trace their own callers.",
+      "why_wrong": "The engineer asked for every file that uses the function; the agent can find the wrappers' callers itself, so handing them off leaves the list incomplete.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the guide's phrases 'wrapper modules', 'exported names', or 'tracing function usage' in the stem or options; describe the modules as re-exporting or wrapping the function.",
+    "Keep away from ccarf-og-2.5-001 (callers missed because file names were matched): here the original-name content search worked, and the gap is the other names. No option about matching file paths for the function's own name.",
+    "G-2.5-h: no LSP, code intelligence, type checker, or indexed search option for finding references; no MCP search tool (2.4). Do not offer deleting the function and running the build with Bash to see what breaks.",
+    "G-2.5-e: nothing about `.gitignore`, ripgrep syntax, case sensitivity, output modes, or Glob's 100-result cap.",
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`; no option about `grep` or `find` through Bash.",
+    "Keep the fix of the rounding bug out of the options; the task is only the list of affected files."
+  ]
+}
