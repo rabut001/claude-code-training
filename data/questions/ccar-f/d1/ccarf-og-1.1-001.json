@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.1-001",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "Your team maintains the agent's loop. Over two weeks, roughly 190 of 3,200 conversations closed immediately after a promise such as 'Let me look up order 4417 for you.' Customers received no result. Logs show that Claude's last response contained that text followed by a complete `lookup_order` or `process_refund` call, but no tool ran afterward. In other conversations, tool calls ran and the agent continued with their results. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instruct Claude in the system prompt to keep customer-facing text separate from tool calls, placing them in different responses throughout the conversation.",
+        "note": "Text alongside a tool call is normal output; discouraging it leaves the loop vulnerable whenever it occurs."
+      },
+      {
+        "id": "b",
+        "text": "Raise `max_tokens` for every request so that responses have enough room to include complete tool calls after any text addressed to the customer.",
+        "note": "The logged tool calls are complete, so increasing the output limit does not address why they never run."
+      },
+      {
+        "id": "c",
+        "text": "Have the loop check `stop_reason` after each response: on `\"tool_use\"`, run tools and return their results; on `\"end_turn\"`, end the turn.",
+        "note": "Loop control must follow the structured completion signal, since a response can contain both text and a request for tools."
+      },
+      {
+        "id": "d",
+        "text": "Scan each reply for phrases such as 'let me' or 'I'll check', and keep the loop running whenever either phrase appears in the reply.",
+        "note": "Promises vary in wording, so phrase matching cannot reliably determine whether Claude has requested another tool call."
+      }
+    ],
+    "explanation": "Use the structured stop signal to distinguish a request for tools from a finished turn; the presence of text does not establish completion."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
