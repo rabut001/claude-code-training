@@ -1,6 +1,6 @@
 # codex-009：CCAR-F の試作2の 1.3-005 を直す
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/ccar-f-pilot2`（codex-008 と同じ。続けて使う）
 - 作業フォルダ：`~/repos/claude-code-training.codex`
@@ -90,11 +90,16 @@ git merge app/ccar-f-pilot2       # 直した計画・作問ガイド・レビ�
 
 | 選択肢 | 選んだ人がする説明（いちばん有利な読み方） | それを退ける問題文の文 |
 |---|---|---|
-| a | | |
-| b | | |
-| c | | |
-| d（正解）の前提 | 検索担当が、5つのデータベース以外の資料に届く | |
+| a | 編集者が見つけたプレプリントと学会の記録を一覧に加えれば、実績のある手順を保ちながら不足を埋められる。 | “Editors later find preprints for some topics, conference talks for others, and standards drafts or patents for still others.” 標準化団体の草案や特許が必要な別の話題もあり、2種類の追加では足りない。 |
+| b | 最初の検索で見つからなかった話題だけ手順を見直して再検索すれば、既存の流れを活用して不足を埋められる。 | “Runs take about 9 minutes, including 7 searching, against a 15-minute limit.” 再検索の約7分を加えると約16分になり、15分を超える。 |
+| c | 決められた検索に加えて必要に応じて一覧外も探すようにすれば、手順を残したまま柔軟に資料を探せる。 | “In earlier unguided searches, editors rejected one-third of sources as low-quality, including SEO blogs.” 基準なしの検索で品質が下がった実績があり、徹底して探すという指示だけでは資料を判断する基準がない。 |
+| d（正解）の前提 | 検索担当が、5つのデータベース以外の資料に届く | “The search subagents' web search tool can access any public source; coordinator assignments specify exact queries and five databases in order.” 道具は公開資料全般にアクセスでき、5つという範囲は現行の指示で決まっている。 |
 
-- 問題文の語数（前 → 後）：
-- 選択肢の文を変えたか（変えたなら、どこをなぜ）：
-- 計画の読み方で迷ったところ、計画の直しが必要だと思うところ：
+- 問題文の語数（前 → 後）：71語 → 98語（`tools/check_ccar_f.py` の `words()` で計数）。追加した4つの事実は、システムの状態・過去の試験・所要時間として書いた。現行の指示を「固い」「原因だ」とは書いていない。
+- 選択肢の文を変えたか（変えたなら、どこをなぜ）：変更なし。誤答 a・b・c の `note` だけを新しい `why_wrong` に合わせて変更した。各18・19・18語で、理由と解説の合計は95語。正解 d、その `note`、`explanation`、参考資料は変更なし。
+- 計画の読み方で迷ったところ、計画の直しが必要だと思うところ：なし。検索自体が約7分であることが明記され、codex-008 で申し送った再検索の所要時間の曖昧さも解消した。
+- 作問ガイド「6」を確認した。`tradeoff` として一覧の拡張と再検索を一般には妥当な対案として残し、問題文の事実で選び分ける形にした。上の表で誤答を最も有利に読んだ場合の反証と、正解のアクセス範囲の前提を確認した。
+- `./dev check`：90テスト成功、検証・ビルド成功、エラー0件。CCAR-F が6問／予定180問という想定どおりの警告1件。
+- `./dev py tools/check_ccar_f.py`：エラー0件、警告1件。`.cache/ccar-f/sources/S01.txt` がないため公式サンプルとの言い回しの重なりは機械確認できていない。集計は S2 が2／計画2問、S3 が4／計画10問で、codex-008 と同じ。
+- `git diff` で、問題データの変更が `ccarf-og-1.3-005` の問題文と a・b・c の `note` だけであり、ほかの5問には変更がないことを確認した。`ja` は `todo` のまま、`supplement` の追加なし。
+- `app/ccar-f-pilot2` の取り込みは修正と別のマージコミットにした。push と `main` へのマージは行わず、次は Claude による 1.3-005 の2回目のレビュー。
