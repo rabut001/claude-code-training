@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.7-005",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s4",
+  "subdomain": "1.7 Manage session state, resumption, and forking",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Your Python Agent SDK tool explores codebases using single-shot `query()` with `max_turns=30`. About 7% end with `error_max_turns`, typically after 25 minutes reading files. The wrapper displays answers only for `success`; an exception handler around the message loop logs 'run failed' and drops the run. A teammate proposes rerunning the same prompt in a new session with `max_turns=60` after these failures. The team wants reruns to finish without repeating those file reads. How should you evaluate this proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accept the proposal: a run ending with `error_max_turns` cannot supply a resumable session ID, so restarting with a larger limit is needed to finish the exploration.",
+        "note": "Error results also carry `session_id`, so reaching the turn limit does not prevent returning to the existing investigation."
+      },
+      {
+        "id": "b",
+        "text": "Revise it: capture `session_id` from `ResultMessage` in the loop; after catching the exception, call `query()` with `resume` set to that ID and `max_turns=60`.",
+        "note": "Capture the ID before the single-shot call raises, then resume with a higher limit to retain the accumulated investigation."
+      },
+      {
+        "id": "c",
+        "text": "Revise it: extract the partial analysis from the `result` field of the `error_max_turns` result and include that text in the new session's prompt when rerunning the exploration.",
+        "note": "The `result` field contains answer text only for `success`; the error result does not provide that partial analysis."
+      },
+      {
+        "id": "d",
+        "text": "Reject the proposal: notify the engineer that the exploration reached its limit and ask them to start another investigation with a narrower prompt about the same codebase.",
+        "note": "This transfers recovery work to the engineer and still discards file reads that the stopped session already retains."
+      }
+    ],
+    "explanation": "A limit ends the run without erasing its session history; save the error result's session ID and resume after handling the exception."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
