@@ -39,12 +39,11 @@
       ]
     },
     {
-      "point": "Return the result with `isError: \"validation\"` instead of `isError: true`, so that the flag itself tells Claude what kind of error occurred.",
-      "why_wrong": "`isError` is a boolean in both the MCP tool result and the SDK handler's return value; the kind of error has to be stated in the result's content.",
+      "point": "Let the rejection propagate out of the handler as an exception, so that the SDK ends the query and the application can show the customer a standard error message.",
+      "why_wrong": "In the SDK's in-process MCP server, an uncaught handler exception does not end the query; it becomes an error result with the raw message, which is what Claude already reads now.",
       "kind": "knowledge",
-      "trap": "nonexistent-feature",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S70",
         "S36"
       ]
     },
@@ -75,6 +74,7 @@
     "In the stem, the thrown exception does not stop the agent: Claude reads the raw message and the conversation continues (G-2.2-e). No option claiming that an exception ends the query.",
     "Keep away from ccarf-og-1.1-005: no question about sending a `tool_result` with `is_error` from a loop that calls the Claude API, and no password-protected documents.",
     "No option on `strict: true`, retry counts, or describing the input format in the tool's description (G-2.2-f; descriptions are 2.1); no hook (1.5).",
-    "Keep the angle separate from the other 2.2 items: this is the only item about invalid input and about how the MCP result carries the failure."
+    "Keep the angle separate from the other 2.2 items: this is the only item about invalid input and about how the MCP result carries the failure.",
+    "No option that turns on `isError` taking a value other than a boolean; the sources show only true/false and do not define the type for TypeScript."
   ]
 }
