@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.3-001",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team's developers start Claude Code from the root of a monorepo. The committed root `CLAUDE.md` has a 90-line block of Terraform conventions (module naming, required tags, state-file layout). The repository has no top-level `terraform/` folder; its `.tf` files sit in about 25 directories under `infra/`, `platform/`, and `services/<name>/terraform/`. Most sessions are frontend or documentation work and never touch a `.tf` file, yet each one carries the 90 lines. The team wants the conventions to apply automatically when Claude works on Terraform and to stay out of the other sessions. Write the stem in this order: how the team starts Claude Code, the 90-line block, where the `.tf` files are, the kind of sessions that carry the block, the wish, then the question. State the layout as facts; do not say which mechanism fits. End with 'What is the most effective change?'",
+  "tests": "A convention that matters only for one file type belongs in a rule file in `.claude/rules/` with `paths` globs, so it loads when Claude works with a matching file. The glob must follow the file type: a pattern written for a folder at the repository root misses Terraform files that live in other folders. A rule file without `paths`, or an imported file, still loads at launch for every session.",
+  "correct": [
+    {
+      "point": "Move the block into a rule file in the repository's `.claude/rules/` with `paths` set to `**/*.tf`, and remove it from the root `CLAUDE.md`.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the block into a rule file in the repository's `.claude/rules/` with `paths` set to `terraform/**/*`, and remove it from the root `CLAUDE.md`.",
+      "why_wrong": "The pattern is relative to the repository root, and the repository has no top-level `terraform/` folder, so none of the `.tf` files match and the rule never loads.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the block into `.claude/rules/terraform.md`, without any other setting, so that it sits in its own file.",
+      "why_wrong": "A rule file without `paths` loads at launch like the root `CLAUDE.md`, so frontend and documentation sessions still carry all 90 lines.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the block into `docs/terraform-conventions.md` and import it from the root `CLAUDE.md` with `@docs/terraform-conventions.md`.",
+      "why_wrong": "An imported file is loaded together with the `CLAUDE.md` that imports it, so every session still carries the 90 lines.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: the `terraform/**/*` rule is the guide's own example form, but the stem says there is no top-level `terraform/` folder and the files sit under `infra/`, `platform/`, and `services/<name>/terraform/`. Check: `terraform/**/*` does not match `services/payments/terraform/main.tf` (the pattern is relative to the repository root); `**/*.tf` matches all of them.",
+    "G-3.3-a: describe loading as 'when Claude works with a matching file'; no 'only when editing' or 'only when reading'. G-3.3-d: no `~/.claude/rules/`, nested rules folders, or symlinks. G-3.3-h: say 'applies automatically', never 'guarantees' or 'enforces'. No `/compact` scene.",
+    "No subdirectory CLAUDE.md option here (kept for 3.3-005). No skill option (3.3-004 owns it). Not sample Q6's option set (glob rules / root CLAUDE.md with headers / skills / per-directory CLAUDE.md) and not its React, API-handler, and test-file setting; do not use the wording 'most maintainable way to ensure Claude automatically applies the correct conventions'.",
+    "Not a hook (1.5): the stem has no 'must never' requirement. Keep away from 3.1-005 (split by topic without `paths`): here the `.claude/rules/` file without `paths` is only a distractor and the item is about scoping by file type."
+  ]
+}
