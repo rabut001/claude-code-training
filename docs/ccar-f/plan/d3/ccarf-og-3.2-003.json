@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-3.2-003",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The team added a project skill, /alternatives, in `.claude/skills/alternatives/SKILL.md`. The file is 25 lines. Its frontmatter has a `description` and `context: fork`. Its text says: 'Propose three alternatives to the approach we have been discussing, with the trade-offs of each.' A developer spent 40 minutes in one session designing a retry strategy for the payment service, and the team rejected a queue-based design early in that discussion. She then typed /alternatives. The reply followed the skill's format, with three alternatives and trade-offs, but the alternatives were generic ('add a cache', 'use a queue') and the first one was the queue-based design the team had rejected. When she pasted the same sentence from the skill as an ordinary message in the same session, the three alternatives used the details of the discussion. Write the stem in this order: the skill and its frontmatter, the discussion, the reply from /alternatives, the result of pasting the sentence, then the question. Do not state the cause: do not say that the skill cannot see the conversation, and do not explain what `context: fork` does. End with 'What is the most likely root cause?'",
+  "tests": "A skill with `context: fork` runs in a new subagent that receives only the skill's content as its prompt and does not see the conversation history, so a skill whose text refers to the earlier discussion has nothing to refer to. The stem's evidence rules out the other causes: the skill ran and followed its format, the reply proposed an option rejected earlier in the discussion (the subagent could not know it), which a lossy summary of the subagent's result would not produce, and the same wording in the main session works with the same model.",
+  "correct": [
+    {
+      "point": "The forked skill runs in a separate subagent that receives only the skill's text, not the conversation, so 'the approach we have been discussing' refers to nothing it can see.",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The subagent of the forked skill returns only a summary of its results, and the summary dropped the details of the discussion before the reply reached the session.",
+      "why_wrong": "A summary condenses what the subagent produced; it cannot add the queue-based design the team had rejected, which shows the subagent never knew the discussion.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "The skill's `description` is too general, so Claude did not match it to the retry-strategy discussion when the developer ran /alternatives.",
+      "why_wrong": "She typed /alternatives herself, so no description matching was involved; the skill ran and the reply followed its three-alternatives format.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Brainstorming needs a larger model than the one the session uses, so the reply came back generic.",
+      "why_wrong": "The same sentence pasted into the same session produced alternatives that used the discussion's details, so the model is not the limit.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    }
+  ],
+  "avoid": [
+    "G-3.2-d: the facet is that a forked skill's subagent does not see the conversation; it is the one more `context: fork` item beyond 3.2-001 (a verbose complete-task skill). Do not repeat the context-pollution symptom. No `agent`, `background`, or Explore (G-3.2-c); no option naming a fix, since the pattern is symptom with root-cause options.",
+    "Symptom pattern: the stem shows the frontmatter and the pasted-sentence result but never says the subagent lacks the conversation. No option claims a fork inherits history as the correct answer; the explanation may add that making the skill a complete task (name the topic in the skill or pass it as an argument) or not forking it would fix it, without naming `argument-hint` or any other field.",
+    "No `disable-model-invocation`, `allowed-tools`, `disallowed-tools`, `argument-hint`, `/compact`, `/context`, `CLAUDE.local.md`, or commands paths. Keep away from 5.4 (long-session drift) and 3.2-001."
+  ]
+}
