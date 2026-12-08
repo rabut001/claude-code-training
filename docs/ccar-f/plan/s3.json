@@ -1,0 +1,349 @@
+{
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "items": [
+    {
+      "id": "ccarf-og-1.2-001",
+      "domain": "d1",
+      "ts": "1.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "ask": "first-step",
+      "situation": "A week of logs: about 60% of incoming requests are single-fact questions (a date, a figure, a definition), and almost all requests are distinct, so repeats are rare. Every request runs the full pipeline: web search, document analysis, synthesis, and report generation, one after another. Single-fact questions take a median of 6 minutes and use about as many tokens as broad research questions. Users want fact answers in under a minute.",
+      "tests": "The coordinator should decide per query which subagents to invoke, based on the query's complexity, instead of always routing everything through the full pipeline.",
+      "correct": [
+        {
+          "point": "Have the coordinator analyze each request's requirements and invoke only the subagents it needs (for example, web search alone for a single-fact question), reserving the full pipeline for broad research.",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Cache final reports keyed by the request text and serve repeated requests from the cache.",
+          "why_wrong": "The stem says repeats are rare, so a cache of final reports would almost never be hit and the full pipeline would still run for new fact questions.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Launch all four subagents at the same time for every request instead of one after another.",
+          "why_wrong": "Synthesis and report generation depend on the search and analysis results, so they cannot start first, and simple questions would still pay for all four stages.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": []
+        },
+        {
+          "point": "Put a separate classifier service in front of the system that routes fact questions to a second, single-agent system built for short answers.",
+          "why_wrong": "It could work, but as a first step it adds and maintains a second system when the coordinator already sees each request and can choose which subagents to run.",
+          "kind": "judgment",
+          "trap": "over-engineered",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
+      "avoid": [
+        "Do not frame it as a root-cause question about an incomplete report (the angle of sample Q7)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.2-002",
+      "domain": "d1",
+      "ts": "1.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "ask": "most-effective",
+      "situation": "For broad topics the coordinator starts three instances of the web search subagent in parallel to save time. Each instance receives the same assignment: the full topic plus 'find the most relevant sources'. On a sample of 50 runs, about 70% of the sources returned by one instance were also returned by another, and the search stage used roughly three times the tokens of a single instance. The final reports are otherwise acceptable.",
+      "tests": "The coordinator should partition the research so that each subagent gets a distinct scope with explicit boundaries (plus an objective and an output format), instead of handing every subagent the same open-ended task.",
+      "correct": [
+        {
+          "point": "Have the coordinator split the topic into distinct subtopics or source types and give each search instance its own objective, explicit boundaries, and expected output format.",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Have the synthesis subagent remove duplicate sources and findings before it combines the results.",
+          "why_wrong": "It cleans up the output, but the duplicated searching and its token cost still happen; the overlap comes from the identical assignments.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Run a single web search instance for broad topics instead of three.",
+          "why_wrong": "It removes the overlap by giving up the parallel search the design relies on for broad topics, rather than dividing the work.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Give the search instances a shared list of visited URLs so that each one skips sources another instance has already opened.",
+          "why_wrong": "The instances would still pursue the same lines of inquiry, only through different URLs, because each is still asked to cover the whole topic.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
+      "avoid": [
+        "Do not make the coordinator's assignments look obviously identical in wording that gives the answer away; describe them as the stem situation does.",
+        "Do not use a root-cause question about missing coverage (sample Q7)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.2-003",
+      "domain": "d1",
+      "ts": "1.2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "ask": "most-effective",
+      "situation": "Editors reviewing reports on broad topics find that in about 25% of them, at least one section from the research outline contains only a sentence or two with no supporting sources. The coordinator's logs show the planned subtopics all assigned, the search and analysis subagents completing successfully (with few results for those sections), and the coordinator invoking synthesis once and passing its output straight to report generation.",
+      "tests": "The coordinator should evaluate the synthesis output for coverage gaps, re-delegate targeted queries to the search and analysis subagents, and re-invoke synthesis until coverage is sufficient, keeping this loop under its control.",
+      "correct": [
+        {
+          "point": "Have the coordinator check the synthesis output against the outline, send targeted follow-up queries for thin sections to the search and analysis subagents, and re-run synthesis until coverage is sufficient.",
+          "basis": [
+            "S01",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Let the synthesis subagent call the web search subagent directly whenever it notices a section without enough sources.",
+          "why_wrong": "It bypasses the coordinator, losing the observability, consistent error handling, and controlled information flow that routing through the coordinator provides.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Have the report generation subagent label thin sections with a note that limited information was available.",
+          "why_wrong": "It discloses the gap instead of closing it, although targeted follow-up research could fill those sections.",
+          "kind": "judgment",
+          "trap": "shifts-burden",
+          "basis": []
+        },
+        {
+          "point": "Double the number of search subagents launched at the start of every broad-topic run.",
+          "why_wrong": "It raises cost on every run without targeting the specific sections that came back thin, and gaps found after synthesis would still never be followed up.",
+          "kind": "judgment",
+          "trap": "more-capacity",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ],
+      "avoid": [
+        "The logs must show that the decomposition itself covered the outline, so that the answer is not 'the decomposition is too narrow' (sample Q7)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.3-001",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "ask": "select-n",
+      "situation": "Two problems appear in testing. First, the synthesis subagent's drafts often omit findings that the web search and document analysis subagents returned earlier in the same run. Second, when findings do appear, they come without the source URL, document name, or page, so the report generation subagent cannot cite them. The coordinator currently invokes synthesis with a short prompt naming the topic and asking for a synthesis of 'the research so far'.",
+      "tests": "A subagent receives only its own system prompt and the prompt of the spawning call, not the coordinator's history or tool results; the coordinator must pass complete prior findings explicitly, in a structured form that keeps source metadata next to each claim.",
+      "correct": [
+        {
+          "point": "Include the complete findings from the web search and document analysis subagents directly in the prompt that invokes the synthesis subagent.",
+          "basis": [
+            "S01",
+            "S32"
+          ]
+        },
+        {
+          "point": "Pass the findings in a structured format that keeps each claim together with its source URL, document name, and page number.",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add an instruction to the synthesis subagent's system prompt telling it to review the coordinator's conversation before writing.",
+          "why_wrong": "A subagent does not receive the parent's conversation history or tool results, so there is nothing for it to review.",
+          "kind": "knowledge",
+          "trap": "false-limitation",
+          "basis": [
+            "S32"
+          ]
+        },
+        {
+          "point": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` so that it can recall what the other subagents found during the run.",
+          "why_wrong": "`memory` gives the subagent its own persistent memory across conversations; it does not give it the coordinator's context or the other subagents' results from the current run.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S32",
+            "S13"
+          ]
+        },
+        {
+          "point": "Give the synthesis subagent the web search tools so that it can find the sources again and cite them itself.",
+          "why_wrong": "It duplicates the search work and widens the synthesis subagent's role, while the findings that were already collected are still not passed to it.",
+          "kind": "judgment",
+          "trap": "over-privileged",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Do not offer 'state the report's goal and quality criteria' as a wrong option; it is good practice and would make a third defensible answer.",
+        "Do not make `allowedTools` part of any option (G-1.3-b)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.3-002",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "ask": "most-effective",
+      "situation": "For comparison requests (for example, two technologies across cost, adoption, and regulation), the coordinator needs searches on several independent subtopics plus an analysis of documents the user attached. The logs show the coordinator making one Task tool call per response: it spawns one subagent, waits for its result, and only then spawns the next. None of these subagents uses another's output. Comparison requests take a median of 14 minutes, most of it spent waiting on subagents one at a time.",
+      "tests": "Independent subagents should be spawned in parallel by emitting multiple Task tool calls in a single coordinator response, rather than one per turn.",
+      "correct": [
+        {
+          "point": "Have the coordinator emit the Task tool calls for all of the independent subtopics and the document analysis in a single response, so that the subagents run in parallel.",
+          "basis": [
+            "S01",
+            "S54",
+            "S81"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Merge the subtopics into one assignment for a single web search subagent so that the coordinator makes fewer Task tool calls.",
+          "why_wrong": "It reduces the number of calls but moves the same work into one subagent that handles the subtopics one after another, so the work stays serial.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        },
+        {
+          "point": "Lower `maxTurns` in each subagent's `AgentDefinition` so that every subagent finishes sooner.",
+          "why_wrong": "`maxTurns` caps how much work each subagent may do, which risks incomplete research; the delay comes from running independent subagents one at a time.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S32",
+            "S40"
+          ]
+        },
+        {
+          "point": "Switch the coordinator to a faster model so that it decides on the next subagent more quickly.",
+          "why_wrong": "The time is spent waiting on subagents that run one at a time, not on the coordinator's own reasoning.",
+          "kind": "judgment",
+          "trap": "more-capacity",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude API: Parallel tool use",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+        },
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Name the tool on first mention as 'the Task tool (named `Agent` in current versions of the Agent SDK)' (G-1.3-a).",
+        "Do not depend on whether subagents run in the background by default (G-1.2-b).",
+        "Do not make `allowedTools` part of any option (G-1.3-b)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.3-003",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "ask": "most-effective",
+      "situation": "Users can attach constraints to a request, such as 'only peer-reviewed sources published after 2022' or 'exclude vendor white papers'. The coordinator reads these correctly and lists them in its plan, but about 40% of the sources the web search and document analysis subagents return violate them. The coordinator spawns each subagent with a prompt containing only its subtopic, for example 'Research grid-scale battery costs.' Constraints differ from request to request.",
+      "tests": "A subagent knows only its own system prompt and the spawning call's prompt; request-specific constraints must be written into each spawning prompt. Persistent configuration (CLAUDE.md) and the coordinator's own system prompt do not carry per-request context to subagents.",
+      "correct": [
+        {
+          "point": "Have the coordinator include the request's constraints explicitly in the prompt of every subagent it spawns, alongside the subtopic.",
+          "basis": [
+            "S01",
+            "S32"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add an instruction to the coordinator's system prompt to always enforce the user's source constraints.",
+          "why_wrong": "The coordinator already understands the constraints; the subagents never receive the coordinator's system prompt, so the instruction does not reach the agents that pick the sources.",
+          "kind": "knowledge",
+          "trap": "false-limitation",
+          "basis": [
+            "S32"
+          ]
+        },
+        {
+          "point": "Write the constraints into the project's CLAUDE.md file, which subagents load when they start.",
+          "why_wrong": "CLAUDE.md holds persistent instructions shared by every session, while these constraints change from request to request.",
+          "kind": "knowledge",
+          "trap": "wrong-scope",
+          "basis": [
+            "S10",
+            "S32"
+          ]
+        },
+        {
+          "point": "Have the report generation subagent remove any finding whose source violates the request's constraints.",
+          "why_wrong": "It filters too late: the search and analysis effort is wasted, and sections can end up with too few valid sources.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Keep the setting in the Agent SDK; do not depend on Claude Code-only subagent fields such as `omitClaudeMd`.",
+        "Do not make `allowedTools` part of any option (G-1.3-b)."
+      ]
+    }
+  ]
+}

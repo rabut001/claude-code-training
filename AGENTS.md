@@ -122,7 +122,7 @@ docs/
     authoring-guide.md 作問の決まり（共通の取り決め）
     sources.md         公式資料の台帳
     notes/             まとめ資料（試験ガイドの Task Statement ごと）
-    plan/              出題計画（シナリオごと）
+    plan/              出題計画（シナリオごとの s1.json〜s6.json と、TS ごとの目標の targets.json）
     review/            レビューの記録
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
@@ -133,6 +133,7 @@ tools/
   build.py             data/ から app/data/ を生成
   import_*.py          元リポジトリからの取り込み
   fetch_sources.py     CCAR-F の公式資料の取得（docs/ccar-f/sources.md の台帳から）
+  check_ccar_f.py      CCAR-F の出題計画と自作の問題の確認、進み具合の集計
 tests/fixtures/        アプリ開発用のサンプル問題
 app/                   PWA 本体（app/data/ は生成物。手で編集しない）
 .github/workflows/     GitHub Pages への公開
@@ -161,6 +162,7 @@ Dockerfile、compose.yaml、dev、requirements-dev.txt   開発用コンテナ�
 ./dev test                                         # validate.py / build.py のテスト
 ./dev serve                                        # http://localhost:8000 でアプリを確認する
 ./dev pdf .cache/guide.pdf .cache/guide.txt        # PDF をテキストにする
+./dev py tools/check_ccar_f.py                     # CCAR-F の出題計画と自作の問題を確かめる
 ./dev py tools/import_bajor.py                     # 任意の Python スクリプトを実行する
 ./dev help                                         # すべてのコマンド
 ```
