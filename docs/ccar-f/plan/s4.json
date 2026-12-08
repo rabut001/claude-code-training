@@ -1,0 +1,67 @@
+{
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "items": [
+    {
+      "id": "ccarf-og-1.3-006",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "knowledge",
+      "ask": "best-approach",
+      "situation": "Your tool is built on the Agent SDK in Python. An engineer ran an analysis session that spent about 25 minutes reading a legacy billing module and mapping its dependencies, and the tool saved the session ID from the result message. The engineer now wants to explore two migration approaches, a strangler wrapper and an in-place rewrite. Each exploration should start from that analysis, neither should see the other's turns, and the original analysis session should stay unchanged for later questions. The explorations only read code and describe proposals; they do not edit files. Write the stem in this order: the analysis session, the two approaches and what the engineer wants, the fact that the explorations do not edit files, then the question. Do not use the words fork, branch, or copy in the stem.",
+      "tests": "Forking a session (`resume` with `fork_session=True`) creates a new session that starts with a copy of the original's history; each fork gets its own session ID and the original stays unchanged, so divergent approaches can be explored from a shared analysis baseline.",
+      "correct": [
+        {
+          "point": "Call `query()` with `resume` set to the saved session ID and `fork_session=True`, once for each approach, and continue each approach in the new session that this creates.",
+          "basis": [
+            "S01",
+            "S33",
+            "S40"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Call `query()` with `resume` set to the saved session ID for the first approach, and then again with the same ID for the second.",
+          "why_wrong": "Resuming adds to the existing session, so the second approach sees the first one's turns and the original analysis session changes.",
+          "kind": "knowledge",
+          "trap": "false-limitation",
+          "basis": [
+            "S33"
+          ]
+        },
+        {
+          "point": "Set `enable_file_checkpointing=True`, explore the first approach, then call `rewind_files()` to the end of the analysis and explore the second.",
+          "why_wrong": "File checkpointing restores files, not the conversation, so the second approach still sees the first one's turns.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S33",
+            "S40"
+          ]
+        },
+        {
+          "point": "Start a new session for each approach and have it repeat the analysis of the billing module before it explores its approach.",
+          "why_wrong": "It repeats about 25 minutes of analysis per approach, and the two runs are not guaranteed to start from the same analysis.",
+          "kind": "judgment",
+          "trap": "over-engineered",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Work with sessions",
+          "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+        }
+      ],
+      "avoid": [
+        "Do not mention subagents, the Task tool, or the fork subagent type (G-1.3-c).",
+        "Use the Python names exactly as planned: `query()`, `resume`, `fork_session=True`, `enable_file_checkpointing=True`, `rewind_files()`.",
+        "Keep the angle separate from 1.7 items: this item tests exploring divergent approaches from a shared analysis baseline."
+      ]
+    }
+  ]
+}
