@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-2.3-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The tool runs every request on one main agent. Besides the built-in tools, the main agent is connected to the team's MCP servers for the issue tracker, the CI system, and the product analytics database, so it sees about 40 tools; each MCP tool's description says clearly which system it queries. Over a month, about 70% of requests were questions about code that need only reading and searching files. The other 30% needed the servers (checking a failed CI run, filing or updating a ticket, querying usage data), and they often came in the same session as code exploration, for example finding why a test fails, then checking its CI history and filing a ticket. In 22% of code exploration sessions, the agent called tracker or database tools for things Read and Grep answer, such as searching tickets to find where a function is defined; those answers took about 40 seconds longer, and several quoted outdated ticket text instead of the code. Write the stem in this order: the single main agent and its tool set, the clear MCP descriptions, the split of requests and how the two kinds of work mix in a session, the misuse and its cost, then the question. Keep the question sentence neutral (for example 'Which approach best addresses this?'); do not restate in it that the servers are needed or that the work is mixed within sessions.",
+  "tests": "Every tool an agent sees is one more option on every turn, and tools outside the current role get used where they do not belong. When the extra tools are needed for other kinds of work, the answer is not to remove them from the system but to distribute them: each agent gets the tools of its role, and the main agent delegates server work to subagents that hold those servers' tools. Disconnecting the servers ignores the work that needs them; prompt rules leave every tool in front of the model; asking people to pick a configuration does not fit sessions that mix both kinds of work.",
+  "correct": [
+    {
+      "point": "Keep code exploration on the main agent with the built-in tools, and move the tracker, CI, and database tools to subagents for those kinds of task, which the main agent delegates to.",
+      "basis": [
+        "S01",
+        "S32",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Disconnect the tracker, CI, and database servers, so that the agent works with the built-in tools only and has far fewer tools to choose from.",
+      "why_wrong": "About 30% of requests need those servers, so removing them from the system breaks that work; the tools need a different place, not removal.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Keep all the tools on the main agent and add a system prompt rule to answer questions about code with Read, Grep, and Glob only.",
+      "why_wrong": "All 40 tools stay in front of the model on every exploration turn, and a prompt rule is followed only probabilistically; the tool set itself does not change.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Offer two configurations, one with only the built-in tools and one with every server, and have engineers choose one when they start a session.",
+      "why_wrong": "Exploration and server work often come in the same session, so engineers would have to restart or keep the full tool set; it moves the decision to every engineer.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Keep away from 2.4: no `.mcp.json`, server scope, or MCP resources, and no option that expands an MCP tool's description so the agent prefers it over Grep. Keep away from 2.1: the descriptions are already clear, and no option rewrites them.",
+    "Frame the problem as wrong tool use, not context size or loading cost; no tool search, deferred loading, or larger context window (G-2.3-i). No option whose correctness depends on a tool-count threshold (G-2.3-a).",
+    "State the fix as a distribution decision in prose; no option whose correctness turns on `tools`, `disallowedTools`, `mcpServers`, inheritance, `allowedTools`, or the name of the subagent-spawning tool (G-2.3-c, G-1.3-b, G-1.3-a). No hooks or permission rules (G-2.3-d).",
+    "Keep away from ccarf-og-1.3-007 (a read-only explorer subagent edits files): no file edits, and do not make the correct option an explorer subagent limited to Read, Grep, and Glob; exploration stays on the main agent.",
+    "Keep the angle separate from ccarf-og-2.3-001 (S1, tools that no workflow needs, so removal): here the extra tools are needed elsewhere, so the answer is distribution. No per-request routing classifier (sample Q1) and no narrow cross-role tool (ccarf-og-2.3-007)."
+  ]
+}
