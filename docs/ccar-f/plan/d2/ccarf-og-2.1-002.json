@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-2.1-002",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Order numbers have the form `ORD-` followed by eight digits, and the order service finds an order only by its order number. Over one week, 19% of the agent's 2,300 `lookup_order` calls were rejected by the order service as invalid. In the rejected calls, the agent had passed the customer's email address (54%), a carrier tracking number that the customer had pasted (31%), or an order number without its `ORD-` prefix (15%). In 87% of the conversations with a rejected call, `get_customer` had already verified the customer earlier and returned that customer's recent order numbers in the correct form. Write the stem in this order: the order number format and how the order service finds orders, the share of rejected calls, what the agent passed, what `get_customer` had already returned, then the question. Do not quote or characterize the description or input schema of `lookup_order` (do not call them short, minimal, or unclear), and do not mention tool descriptions at all; the solver has to infer that nothing the model reads about `lookup_order` tells it which identifier the tool accepts. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Tool descriptions and parameter descriptions are what the model reads to decide how to call a tool. When the agent keeps passing the wrong kind of identifier although it has the right one, the interface does not state the accepted input format, an example, and what the tool does not accept. Many errors for invalid parameters point to tools that need clearer descriptions.",
+  "correct": [
+    {
+      "point": "The definition of `lookup_order` does not tell the model that it accepts only an order number in the `ORD-` format, nor where to get one when the customer gives another identifier.",
+      "basis": [
+        "S01",
+        "S51",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The order service's validation is rejecting order numbers that are valid, so correct lookups are being refused.",
+      "why_wrong": "The rejected calls carried email addresses, tracking numbers, or numbers without the prefix, none of which is a valid order number.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The agent calls `lookup_order` before `get_customer` has verified the customer, so it has no order numbers to pass.",
+      "why_wrong": "In most conversations with a rejected call, `get_customer` had already run and returned the customer's order numbers in the correct form.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The agent does not ask customers for their order number, so it has to work with whatever identifier they offer.",
+      "why_wrong": "The agent usually already had the order numbers from `get_customer`; asking the customer would add work for them without explaining why it passes the wrong identifier.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q2: no confusion between `get_customer` and `lookup_order` (the agent does choose `lookup_order`; the problem is what it passes), no 'minimal descriptions' wording, and no consolidated tool that accepts any identifier, in the stem or options.",
+    "No option about the error message that `lookup_order` returns or about retrying after a rejection (2.2); the stem says only that the calls were rejected as invalid.",
+    "No option that makes the order service accept emails or tracking numbers (it would echo sample Q2's 'any identifier' tool).",
+    "Keep away from 1.4: the wrong option about calling `get_customer` first is refuted by the stem's facts, not by enforcement; no prerequisite gate or hook appears.",
+    "No `input_examples` (G-2.1-b) and no `strict` (G-2.1-e) in any option.",
+    "Keep the four tool names unchanged and in bare form (G-1.4-d)."
+  ]
+}
