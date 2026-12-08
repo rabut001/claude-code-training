@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-3.1-004",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The team's developer tool, built with the Agent SDK, adds tests and boilerplate to the team's services. Engineers run it from a shared build host. The tool loads the repository's CLAUDE.md files, and the repository's root `CLAUDE.md` holds only build and test commands. The team's naming and error-handling conventions (a 25-line list) are kept in the tech lead's own `~/.claude/CLAUDE.md` on her laptop. When she runs the tool on her laptop, 38 of 40 generated files follow the conventions. Last week, across 120 runs by other engineers on the shared build host, 41 files followed them. Everyone uses the same model and the same tool code. Write the stem in this order: the tool and the repository's files, where the conventions are kept, the two sets of numbers, then the question. Do not state the cause: do not say that the conventions are not shared, not committed, or missing from the repository. End with 'What is the most likely root cause?'",
+  "tests": "Instructions in a user-level `~/.claude/CLAUDE.md` apply only to that user's sessions and are not shared through version control, so runs of the tool that load only the repository's files never receive them. Conventions every run needs must be in the project level, in the repository's CLAUDE.md.",
+  "correct": [
+    {
+      "point": "The conventions are in a user-level file that applies only to the tech lead's own sessions, so runs by other engineers never receive them.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The repository's CLAUDE.md files override the user-level file on the shared build host, so the conventions are discarded whenever the tool runs there.",
+      "why_wrong": "Files at different levels add up rather than override; the shared host's runs miss the conventions because no file they load contains them.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S10",
+        "S38"
+      ]
+    },
+    {
+      "point": "The conventions list is too long for the tool to follow reliably, so it should be cut to the few most important rules.",
+      "why_wrong": "The same 25 lines are followed in 38 of 40 runs on her laptop, so length is not what differs between the two sets of runs.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "The conventions are worded too weakly, so the tool treats them as optional, and they need a stronger marker such as IMPORTANT.",
+      "why_wrong": "The same wording works in her runs; stronger wording cannot help runs that never receive the text.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    },
+    {
+      "title": "Agent SDK: Claude Code features in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-i: the stem says the tool loads the repository's CLAUDE.md files (that is the only loading fact it states). No option or stem fact on `settingSources`, `--setting-sources`, `--bare`, or whether the tool loads user-level files on the shared host; the explanation must not discuss which setting sources the tool uses.",
+    "Do not use the 2.4 angle (MCP server scope, `.mcp.json` versus `~/.claude.json`); the item is about instruction files, not tools.",
+    "Keep away from 3.1-003 (personal preferences wrongly in the committed file, the reverse direction) and from 3.1-006 (CI review conventions that live in a pipeline prompt). The user-level to project-level move is the whole answer here.",
+    "The stem must not say the cause (symptom pattern). It does name where the conventions live, as G-3.1-h requires, but never that user-level files are personal or unshared.",
+    "No skills, no `paths` rules, no `CLAUDE.local.md`, no inspection command, no auto memory, no `allowedTools` (G-1.3-b). The explanation can state the fix (move the conventions into the repository's CLAUDE.md) but no option is a fix."
+  ]
+}
