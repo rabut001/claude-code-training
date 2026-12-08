@@ -1,0 +1,82 @@
+{
+  "id": "ccarf-og-1.5-005",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "select-n",
+  "situation": "The team has decided to use Agent SDK hooks for two needs. First, the agent must never pay a refund above $500: such a `process_refund` call has to be stopped and the case sent to `escalate_to_human`, while smaller refunds go through as before. Second, `lookup_order` reads orders from two backend systems that the team cannot change: one returns order amounts as whole cents (for example `12999`), the other as dollar strings (for example `\"129.99\"`), and the agent has quoted wrong order totals to customers; the team wants the agent to see every amount in dollars. Write the stem in this order: the decision to use hooks, the refund need, the `lookup_order` need with the two example values and the wrong totals, then the question. Ask which TWO hooks together meet these needs. Do not name any hook event, field, or matcher in the stem.",
+  "tests": "The two interception points of a tool call: a `PreToolUse` hook sees the outgoing call's arguments in `tool_input` and can stop the call with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why and where to go next; a `PostToolUse` hook receives the result and can replace it with `updatedToolOutput` before the model reads it. Matchers filter by tool name only, `PreToolUse` never sees the result, and `systemMessage` is shown to the user, not the model.",
+  "correct": [
+    {
+      "point": "A `PreToolUse` hook for `process_refund` that reads the amount from `tool_input` and, above $500, returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` telling the agent to escalate the case with `escalate_to_human`.",
+      "basis": [
+        "S01",
+        "S34",
+        "S40"
+      ]
+    },
+    {
+      "point": "A `PostToolUse` hook for `lookup_order` that converts every amount in the result to dollars and returns the converted result in `updatedToolOutput`.",
+      "basis": [
+        "S01",
+        "S34",
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "A `PreToolUse` hook whose matcher selects only the `process_refund` calls with an amount above $500, and whose callback returns `permissionDecision: \"deny\"` for every call it receives.",
+      "why_wrong": "Matchers filter by tool name only, not by arguments; the amount has to be checked from `tool_input` inside the callback.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S34"
+      ]
+    },
+    {
+      "point": "A `PreToolUse` hook for `lookup_order` that converts the amounts to dollars and returns the converted values in `updatedInput`.",
+      "why_wrong": "A `PreToolUse` hook runs before the tool and sees only the call's arguments; the amounts are in the result, which it never receives.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S34",
+        "S40"
+      ]
+    },
+    {
+      "point": "A `PostToolUse` hook for `lookup_order` that converts every amount to dollars and returns the converted amounts in `systemMessage`.",
+      "why_wrong": "`systemMessage` is shown to the user, not the model, so the agent still reasons over the original cents values.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S34"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    }
+  ],
+  "avoid": [
+    "Use only the names in this plan: `PreToolUse`, `PostToolUse`, `tool_input`, `permissionDecision: \"deny\"`, `permissionDecisionReason`, `updatedInput`, `updatedToolOutput`, `systemMessage`. Do not invent hook events, fields, or decision values (for example, no `PostToolCall`, `updatedResult`, or `permissionDecision: \"escalate\"`).",
+    "Write 'a `PreToolUse` hook for `process_refund`' in prose; no literal matcher string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
+    "No option whose wrongness depends on `updatedMCPToolOutput`, the output-shape rule, or `additionalContext` versus replacement (G-1.5-b); no `\"ask\"` / `\"defer\"` option (G-1.4-c); no `onFailure`, timeouts, or async outputs (G-1.4-b, G-1.5-d).",
+    "Do not describe the redirect as a separate SDK field (G-1.5-c): the correct option sends the agent on through `permissionDecisionReason`.",
+    "Not the gate of ccarf-og-1.4-007 (record a verified ID after `get_customer`, deny `process_refund` without it): here the `PostToolUse` hook transforms a result for a separate need, and nothing is recorded between hooks.",
+    "No `PostToolUse` hook on `process_refund` as a wrong option (the timing of a refund check is ccarf-og-1.5-003).",
+    "Use amounts (cents versus dollars) for the second need, not dates (ccarf-og-1.5-004) or status codes (ccarf-og-1.5-007).",
+    "Do not reuse the angle of sample Q1: no identity verification or tool-order rule, and do not use the wording of its correct answer."
+  ]
+}
