@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.2-001",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s1",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "The refund service behind `process_refund` checks the 30-day return window against delivery dates, final-sale restrictions, and prior refunds. For any refusal, `process_refund` returns an error containing only \"Refund rejected: 409 Conflict\", identical for every reason. Over four weeks, the service refused 610 requests. The agent repeated the call for the same order in 62% of those conversations; in 48%, it described a technical problem and suggested trying later. A third of those customers contacted support again within three days. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a system prompt rule that treats this 409 message as a refusal, forbids another attempt, and tells the agent to apologize that no refund can be issued.",
+        "note": "This could stop repeated calls, but the identical message still prevents the agent from explaining which policy applies."
+      },
+      {
+        "id": "b",
+        "text": "Return the tool's own `errorCategory: \"business\"` and `isRetryable: false` inside its error result, with a plain explanation of the specific policy behind the refusal.",
+        "note": "A policy refusal needs an explanation, not another attempt; the tool should supply both the reason and recovery guidance."
+      },
+      {
+        "id": "c",
+        "text": "Make `process_refund` repeat refused requests automatically with increasing waits before returning an error, reducing how often the agent itself has to handle a failed request.",
+        "note": "Repeating a request cannot change the policy decision; waiting adds delay while the final message still omits the reason."
+      },
+      {
+        "id": "d",
+        "text": "Tell the agent to call `escalate_to_human` on every `process_refund` error, allowing support staff to investigate the refusal and explain the outcome directly to the customer.",
+        "note": "Routine policy explanations can be handled by the agent; escalating each refusal needlessly shifts those conversations to support staff."
+      }
+    ],
+    "explanation": "Error responses should identify why an action was refused and whether repeating it can help, enabling accurate explanations and appropriate recovery."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
