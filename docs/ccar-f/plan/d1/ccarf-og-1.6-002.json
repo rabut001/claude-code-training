@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-1.6-002",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Besides open-ended investigations, the system produces a weekly regulatory brief for subscribers. Every week the work is the same: search the same nine agency websites for rulings published that week, record the same four fields for each new ruling (effective date, who is affected, required action, and a link to the source), and write a cited brief with the same five sections. Subscribers want only these four fields; deeper analysis of a ruling is ordered separately as an investigation. Today the brief runs through the same loop as investigations: the coordinator plans the steps for each run and decides which subagents to call, and its instructions for this request type already list the nine websites and the five sections. Over the last 12 weeks, a brief used between 14 and 61 subagent calls, so its cost varied about fourfold; 5 briefs differed from the five-section layout; and in 3 briefs one of the nine websites was never searched. Editors rate the investigations that run through the same loop highly. Write the stem in this order: the request type and its fixed work, the scope limit (only the four fields), the current design including the instructions that already list the websites and sections, the 12-week results, the investigations' ratings, then the question. End with a neutral question such as 'Which approach best fits this request type?'; do not restate the deciding condition (the same steps every week, with no follow-up research in scope) in the question sentence, and do not describe the current design as wrong or too flexible.",
+  "tests": "Prompt chaining (a fixed sequence of focused steps) fits work that can be decomposed cleanly into subtasks known in advance: it gives predictability and consistency, and each step is an easier task. Planning the steps anew on every run adds cost and run-to-run variation where nothing needs to adapt. Adaptive decomposition stays the right choice for open-ended investigations.",
+  "correct": [
+    {
+      "point": "Run the brief as a fixed sequence of focused steps defined in the application: search each of the nine websites, record the four fields for each new ruling, then write the five sections, keeping the coordinator's planning for investigations.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the brief in the coordinator's loop, since that loop already handles investigations well and can follow up an unexpected ruling when one appears.",
+      "why_wrong": "The brief's steps are the same every week and follow-up research is out of its scope, so planning each run only adds cost and variation; adaptivity pays off for open-ended investigations.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    },
+    {
+      "point": "Keep the coordinator's loop and add a final step in which the report writing subagent reformats every brief into the five-section layout.",
+      "why_wrong": "It fixes only the layout; the fourfold cost variation and the skipped websites come from planning the steps anew on each run.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Move the coordinator to a more capable model so that it plans the brief's steps the same way every week.",
+      "why_wrong": "A stronger planner still plans each run afresh, so consistency stays probabilistic; steps that are known in advance can simply be fixed.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S80"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Do not use the terms 'routing', 'orchestrator-workers', 'workflow' as a pattern name, or 'gate' in the options, and do not make programmatic checks between steps decide the answer (G-1.6-a). 'Prompt chaining' may be avoided in the options too; describe the correct option as a fixed sequence of focused steps.",
+    "Do not write 'dynamic workflow', and no option whose answer is `/batch`, the `Workflow` tool, or task-tracking tools (G-1.6-c).",
+    "No option that caps or scales the number of subagent calls by request type (ccarf-og-1.2-007), and no option about which subagents the coordinator selects (ccarf-og-1.2-001).",
+    "Keep the angle separate from ccarf-og-1.6-004 (which stages of an open-ended investigation to fix) and ccarf-og-1.6-007 (S4 tool features): here one whole request type is predictable from start to finish.",
+    "Keep the angle separate from ccarf-og-1.1-003 (letting Claude choose each next tool in a support loop): this item is about how to cut a recurring report into steps, not about tool selection.",
+    "Do not reuse the angle of sample Q11 (moving workloads to the batch API) or mention batch processing."
+  ]
+}

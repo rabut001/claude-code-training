@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-1.6-005",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Engineers ask the tool to raise test coverage of a legacy order-fulfilment service (340 source files, 12% line coverage) so that the code most likely to break in production is protected. Each run has a cost limit of $15 and uses the built-in Read, Write, Bash, Grep, and Glob tools; the repository contains the service's incident reports in `docs/incidents/`. Across 15 runs, the logs show the tool writing its first test within three turns and then moving through the source files in directory order. When the cost limit was reached, about 70% of the new tests covered string formatters, constants, and small helpers in `common/` and `adapters/`, while the pricing and stock-reservation modules, where most of last year's incidents started, received no new tests in 13 of the 15 runs. The tests that were written are correct and pass. Write the stem in this order: the request, the run limit, tools, and incident reports, the log observations, the outcome at the cost limit, the fact that the tests are correct, then the question. Show only these observations; do not say that the tool skipped mapping the service, had no plan, or failed to prioritize. Do not quote the exam guide's example task wording. End with a question such as 'What is the most likely root cause?'",
+  "tests": "An open-ended task such as adding tests to an unfamiliar legacy codebase is decomposed by first mapping the structure, identifying high-impact areas, and then working a prioritized plan. Starting output at once lets the order of the file listing, not impact, decide where the effort goes.",
+  "correct": [
+    {
+      "point": "The tool starts writing tests before it maps the service and identifies its high-impact areas, so the order of the files, not their risk, decides where its budget goes.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The $15 cost limit is too low for a service of 340 files, so the run ends before the tool can reach the modules that matter most.",
+      "why_wrong": "A larger limit would let the tool continue in the same order; the budget is spent on low-impact helpers first because nothing ranks the work by impact.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The tool writes weak tests for complex business logic, so its effort drifts toward simple helpers that are easier to test.",
+      "why_wrong": "The tests it wrote are correct, and the high-risk modules were simply never reached in 13 of 15 runs; test quality is not what went wrong.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The engineers' request does not name the high-risk modules, so the tool has no way to tell which parts of the service matter most.",
+      "why_wrong": "The tool can read the code and the incident reports in the repository, so identifying the high-impact areas is part of its own decomposition of the task.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Do not quote or closely paraphrase the exam guide's example task ('add comprehensive tests to a legacy codebase') or its recipe wording ('first mapping structure, identifying high-impact areas, then creating a prioritized plan that adapts as dependencies are discovered'); describe the correct option in other words.",
+    "Keep the angle separate from ccarf-og-1.6-006 (a prioritized plan that is not revised after a dependency is discovered): here no plan or ranking appears in the stem, and no option is about revising a plan.",
+    "Do not make plan mode, the Explore or Plan subagents, `/batch`, the `Workflow` tool, or task-tracking tools part of any option (G-1.6-c; plan mode and Explore belong to 3.4).",
+    "Do not use turn limits, `max_turns`, or `error_max_turns` (1.7); the run limit is a cost limit.",
+    "No option about context-window size or context degradation; those angles belong to D5."
+  ]
+}
