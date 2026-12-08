@@ -1,0 +1,266 @@
+{
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "items": [
+    {
+      "id": "ccarf-og-1.3-006",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "knowledge",
+      "ask": "best-approach",
+      "situation": "Your tool is built on the Agent SDK in Python. An engineer ran an analysis session that spent about 25 minutes reading a legacy billing module and mapping its dependencies, and the tool saved the session ID from the result message. The engineer now wants to explore two migration approaches, a strangler wrapper and an in-place rewrite. Each exploration should start from that analysis, neither should see the other's turns, and the original analysis session should stay unchanged for later questions. The explorations only read code and describe proposals; they do not edit files. Write the stem in this order: the analysis session, the two approaches and what the engineer wants, the fact that the explorations do not edit files, then the question. Do not use the words fork, branch, or copy in the stem.",
+      "tests": "Forking a session (`resume` with `fork_session=True`) creates a new session that starts with a copy of the original's history; each fork gets its own session ID and the original stays unchanged, so divergent approaches can be explored from a shared analysis baseline.",
+      "correct": [
+        {
+          "point": "Call `query()` with `resume` set to the saved session ID and `fork_session=True`, once for each approach, and continue each approach in the new session that this creates.",
+          "basis": [
+            "S01",
+            "S33",
+            "S40"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Call `query()` with `resume` set to the saved session ID for the first approach, and then again with the same ID for the second.",
+          "why_wrong": "Resuming adds to the existing session, so the second approach sees the first one's turns and the original analysis session changes.",
+          "kind": "knowledge",
+          "trap": "false-limitation",
+          "basis": [
+            "S33"
+          ]
+        },
+        {
+          "point": "Set `enable_file_checkpointing=True`, explore the first approach, then call `rewind_files()` to the end of the analysis and explore the second.",
+          "why_wrong": "File checkpointing restores files, not the conversation, so the second approach still sees the first one's turns.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S33",
+            "S40"
+          ]
+        },
+        {
+          "point": "Start a new session for each approach and have it repeat the analysis of the billing module before it explores its approach.",
+          "why_wrong": "It repeats about 25 minutes of analysis per approach, and the two runs are not guaranteed to start from the same analysis.",
+          "kind": "judgment",
+          "trap": "over-engineered",
+          "basis": []
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Work with sessions",
+          "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+        }
+      ],
+      "avoid": [
+        "Do not mention subagents, the Task tool, or the fork subagent type (G-1.3-c).",
+        "Use the Python names exactly as planned: `query()`, `resume`, `fork_session=True`, `enable_file_checkpointing=True`, `rewind_files()`.",
+        "Keep the angle separate from 1.7 items: this item tests exploring divergent approaches from a shared analysis baseline."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.3-007",
+      "domain": "d1",
+      "ts": "1.3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "symptom",
+      "ask": "most-effective",
+      "situation": "The tool defines an explorer subagent with `AgentDefinition`. The explorer answers engineers' questions about a codebase by reading and searching files; its job never requires changing anything. Over two weeks, in about 12% of sessions where engineers only asked questions, they found uncommitted changes in their working tree afterwards. Session logs show that the explorer made the changes, using the Edit tool and Bash commands such as `sed -i`, while it was tidying up code it had read. Write the stem in this order: the explorer and its job, what engineers found and how often, what the logs show, then the question. Do not say that the explorer has every tool or that its tools are unrestricted, and do not mention `tools` or `disallowedTools` outside the options.",
+      "tests": "An `AgentDefinition` that omits `tools` inherits every tool available to subagents. Restricting a subagent to the tools its role needs, for example `[\"Read\", \"Grep\", \"Glob\"]` for a read-only explorer, enforces the limit through configuration, which a prompt instruction cannot.",
+      "correct": [
+        {
+          "point": "Set `tools` to `[\"Read\", \"Grep\", \"Glob\"]` in the explorer's `AgentDefinition`, so that it can only read and search files.",
+          "basis": [
+            "S01",
+            "S32",
+            "S13"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Add a rule to the explorer's `prompt` that it must never modify files and should only suggest changes in its answers.",
+          "why_wrong": "A prompt rule can still be ignored in some runs, and the explorer keeps Edit and Bash, so the changes can recur.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Rewrite the explorer's `description` to state that it handles read-only questions about the codebase.",
+          "why_wrong": "The `description` tells the main agent when to use the explorer; it does not limit which tools the explorer can call.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S32"
+          ]
+        },
+        {
+          "point": "Add `Write` and `Edit` to `disallowedTools` in the explorer's `AgentDefinition`, so that it cannot edit files.",
+          "why_wrong": "The explorer keeps Bash, which it also used to change files with `sed -i`.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": [
+            "S13",
+            "S32"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Do not mention `allowedTools` anywhere (G-1.3-b).",
+        "Keep the angle separate from ccarf-og-1.3-004 (a vague `description` makes the coordinator pick the wrong subagent): here the right subagent is chosen but has tools its role does not need.",
+        "When 2.3 items are planned, do not reuse this angle (restricting one subagent's tools in its `AgentDefinition`)."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.1-006",
+      "domain": "d1",
+      "ts": "1.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "tradeoff",
+      "ask": "best-approach",
+      "situation": "The tool runs each engineer's task with `query()` and sets neither `max_turns` nor `max_budget_usd`, so each run ends when Claude finishes. Last month it handled 1,200 runs. Successful runs used between 3 and 41 turns and cost at most $6.80; about 8% of them, mostly legacy migrations, needed more than 25 turns. Four runs started from open-ended prompts such as 'clean up this repository' kept going for over three hours and cost more than $70 each before engineers stopped them by hand. The platform team now requires a hard limit on every run. Write the stem in this order: how the tool runs tasks today, last month's numbers for successful runs, the four long runs, the platform team's requirement, then the question. End with a neutral question such as 'Which approach best fits these results?'; do not restate the deciding condition (a hard limit that does not cut off long legitimate runs) in the question sentence.",
+      "tests": "Natural completion is the primary way the loop ends; a turn or budget cap is a safety net behind it, set above what legitimate runs need. A cap used as the main stopping rule cuts off long tasks before they finish, and no cap at all leaves runaway runs unbounded.",
+      "correct": [
+        {
+          "point": "Let runs keep ending when Claude finishes, and set `max_budget_usd` to about $10, above the most expensive successful run, as a safety limit.",
+          "basis": [
+            "S01",
+            "S31",
+            "S80"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Set `max_turns` to 25 so that most runs finish normally and runaway runs stop early.",
+          "why_wrong": "About 8% of successful runs needed more than 25 turns, so the cap would cut off legitimate migrations before they finish.",
+          "kind": "judgment",
+          "trap": "unreliable-proxy",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Keep running without limits, since the loop already ends on its own when Claude finishes the task.",
+          "why_wrong": "Four open-ended runs did not finish on their own for hours, and the platform team now requires a hard limit on every run.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": [
+            "S31"
+          ]
+        },
+        {
+          "point": "Instruct Claude in the system prompt to stop and summarize its progress when a task is not converging.",
+          "why_wrong": "A prompt instruction depends on Claude's judgment and can fail, so it cannot provide the hard limit the platform team requires.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: How the agent loop works",
+          "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+        }
+      ],
+      "avoid": [
+        "The correct option keeps a limit behind natural completion; do not make any option that does this look wrong (G-1.1-c).",
+        "Do not say that `query()` requires the developer to write the loop (G-1.1-b).",
+        "No option whose correctness depends on how `max_turns` counts the final turn, on budget headroom, or on subagent spend.",
+        "Keep away from 1.7: no resuming after `error_max_turns`, and no session IDs.",
+        "Keep the angle separate from ccarf-og-1.1-002 (a safety limit next to a phrase check): here the question is how to bound runs at all."
+      ]
+    },
+    {
+      "id": "ccarf-og-1.1-007",
+      "domain": "d1",
+      "ts": "1.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "direct",
+      "ask": "most-effective",
+      "situation": "The tool is built on the Agent SDK in Python. Its wrapper calls `query()` and reads every message until the stream ends. To show the answer, it keeps the text of the first `AssistantMessage` that contains a `TextBlock` and displays that text when the stream ends. Over one week, in about 45% of sessions, engineers saw an answer such as 'I'll start by finding where the retry settings are defined.' and nothing more. The session logs for those sessions show that Claude went on to read 10 to 20 files, ended with a full explanation, and that the run finished normally. Write the stem in this order: what the wrapper does, what engineers saw and how often, what the logs show, then the question. The wrapper's rule may be shown as it is (this is a direct item).",
+      "tests": "Assistant text is not a completion signal: Claude often writes text before it calls more tools. In the Agent SDK, the loop runs until Claude produces a response with no tool calls, and the `ResultMessage` marks the end of the loop; its `subtype` says whether the run succeeded, and its `result` field holds the final text.",
+      "correct": [
+        {
+          "point": "When the stream ends, check that the `ResultMessage` has the `subtype` \"success\" and display its `result` field.",
+          "basis": [
+            "S01",
+            "S31",
+            "S40"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Instruct Claude in the system prompt to write no text until it has the final answer.",
+          "why_wrong": "Text before tool calls is normal output; a prompt rule only makes it rarer, while the wrapper still treats the first text as the answer.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01",
+            "S31"
+          ]
+        },
+        {
+          "point": "Display the first text that contains a phrase such as 'In summary' or 'Here's how', instead of the first text of all.",
+          "why_wrong": "It still guesses completion from wording; the end of the loop and its final text are already reported in the `ResultMessage`.",
+          "kind": "judgment",
+          "trap": "unreliable-proxy",
+          "basis": [
+            "S01",
+            "S31"
+          ]
+        },
+        {
+          "point": "Display the content of the last `UserMessage` in the stream, which arrives just before the run ends.",
+          "why_wrong": "A `UserMessage` carries tool results sent back to Claude, such as file contents, not Claude's answer.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S31",
+            "S40"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: How the agent loop works",
+          "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+        },
+        {
+          "title": "Agent SDK: Python reference",
+          "url": "https://code.claude.com/docs/en/agent-sdk/python"
+        }
+      ],
+      "avoid": [
+        "No option whose correctness depends on `stop_reason` values, `AssistantMessage.stop_reason`, or `ResultMessage.stop_reason` (G-1.1-a).",
+        "Do not offer 'display the text of the last `AssistantMessage`' as a wrong option; it would be a second defensible answer.",
+        "No option whose correctness depends on how many content blocks one `AssistantMessage` carries, on partial messages (`include_partial_messages`, `StreamEvent`), or on `query()` raising after an error result.",
+        "Do not say that `query()` requires the developer to write the loop (G-1.1-b); here the SDK runs the loop, and only the wrapper reads the wrong message.",
+        "Keep away from 1.7: no resuming and no session IDs.",
+        "Keep the angle separate from ccarf-og-1.1-001 (a loop that ends whenever a response contains text): here the loop runs to the end, and the wrapper shows the wrong text."
+      ]
+    }
+  ]
+}

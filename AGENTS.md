@@ -29,6 +29,7 @@ Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の�
 - Claude Code は `app/<内容>`、Codex は `content/<内容>` というブランチで作業します。
 - `main` に直接コミットしません。`main` へのマージはユーザーが行います。
 - 1つのブランチでは1つの作業だけを行います（例：`content/import-ccdv-f`、`content/translate-ccdv-f-d2`）。
+  例外は CCAR-F の量産で、`app/ccar-f-batches` と `content/ccar-f-author` を長く使います（「3-1」）。
 
 ### 作業フォルダ（git worktree）
 
@@ -98,6 +99,10 @@ CCAR-F（試験ID `ccar-f`、略号 `og`）には、条件を満たす既存の�
 - 第三者の問題集・対策サイト・wiki（ライセンスが MIT 以外のものを含む）は、作問の材料にしません。参考にするのは作り方だけで、文章は持ち込みません。
 - 作業の分担：資料の取得・まとめ資料・出題計画・レビューは Claude Code、作問は Codex です。作問の決まりは `docs/ccar-f/authoring-guide.md`（共通の取り決め）に従います。
 - Claude Code は、レビューのために Codex の worktree を**読むだけ**です。レビューの結果は `docs/ccar-f/review/` に書きます。
+- 試作のあとの量産は、`docs/ccar-f/batches.md` の手順で、TS ごとのバッチに分けて進めます。
+  - Claude Code が指揮役になり、Codex を `./dev codex <指示書>` で起動します（ユーザーを介さずに受け渡す）。
+  - 計画・作問・判定は1問ずつコミットします。利用枠の上限で止まっても、続きから再開できるようにするためです。
+  - Codex は `content/ccar-f-author` で作業し、各バッチの最初に `app/ccar-f-batches` を取り込みます（ほかの `app/*` は取り込みません）。
 
 ### 使ってはいけないもの
 
@@ -123,7 +128,8 @@ docs/
     sources.md         公式資料の台帳
     notes/             まとめ資料（試験ガイドの Task Statement ごと）
     plan/              出題計画（シナリオごとの s1.json〜s6.json と、TS ごとの目標の targets.json）
-    review/            レビューの記録
+    batches.md         量産の手順（バッチ、Codex の起動、止まったときの再開）
+    review/            レビューの記録（判定の一覧は verdicts.json）
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）

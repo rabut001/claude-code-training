@@ -76,8 +76,8 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 1.1 Agentic loops | S30, S31, S52, S53, S58, S66, S80, S84 |
 | 1.2 Coordinator-subagent patterns | S30, S32, S80, S81 |
 | 1.3 Subagent invocation, context passing, spawning | S13, S21, S32, S33, S35, S40, S54, S81 |
-| 1.4 Enforcement and handoff patterns | S34, S35 |
-| 1.5 Agent SDK hooks | S20, S34, S40 |
+| 1.4 Enforcement and handoff patterns | S15, S34, S35, S54 |
+| 1.5 Agent SDK hooks | S15, S20, S34, S35, S40 |
 | 1.6 Task decomposition | S15, S80 |
 | 1.7 Session state, resumption, forking | S14, S16, S23, S33, S40 |
 | 2.1 Tool interfaces and descriptions | S36, S50, S51, S70, S82 |

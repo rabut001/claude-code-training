@@ -12,7 +12,7 @@
 | ccarf-og-1.2-004 | `symptom` | 合格 | 問題文は症状（欠落の割合、終わる順番、記録の欠け、エラーの扱いのばらつき）だけで、原因を書いていない |
 | ccarf-og-1.3-004 | `symptom` | 合格 | `description` の中身を出さず、「選ばれれば役目は果たせる」という観察から、選ぶときの情報を疑わせる |
 | ccarf-og-1.2-005 | `tradeoff` | 合格 | 時期で分ける・1つにまとめる、がどちらも一般には筋が通り、80%と24分/10分で決まる |
-| ccarf-og-1.3-005 | `tradeoff` | 直す（作風の確認で判明） | 正解が1つに決まらない。正解の前提（検索担当が5つのデータベース以外も調べられること）が問題文になく、a（一覧にプレプリントと学会の記録を足す）を退ける事実もない。原因は計画 |
+| ccarf-og-1.3-005 | `tradeoff` | 合格（3回目） | 1回目は正解が1つに決まらず（作風の確認で判明、原因は計画）、2回目は問題文の流れが不自然だった。計画を直して2回直し、3回目で合格 |
 | ccarf-og-3.1-001 | `knowledge` | 合格 | `@` の取り込みと、存在しない `include:` を見分ける正確な知識が要る |
 | ccarf-og-3.2-001 | `knowledge` | 合格 | `context: fork` と、`disable-model-invocation`・存在しない `output`・`/compact` の役目の違いを知っている必要がある |
 
@@ -204,6 +204,29 @@
   - 作問ガイドの「6」の1行を、原則で退ける誤りを除くように直した。
 - Codex への指示：`docs/tasks/codex-010-refix-ccar-f-pilot2.md`
 
-## 次の確認
+## 3回目（2026-12-08）：1.3-005 の問題文を書き直したもの
 
-- 1.3-005 の3回目のレビュー（codex-010 のあと）と、ユーザーの作風の確認。
+- レビューしたコミット：`content/ccar-f-pilot2` の `37d7d77`（codex-010）
+- 変わったのは 1.3-005 の問題文と、a・c の `note` だけ（取り出したファイルを2回目と比べて確かめた）。
+
+| 確認 | 結果 | メモ |
+|---|---|---|
+| 機械的な確認 | OK | `validate` OK。`check_ccar_f.py` はエラー0件・警告0件。問題文 86語、理由と解説の合計 96語 |
+| 正解を隠して解く | 正解（確信度 5） | a を「多くの種類の資料を一覧ではカバーできない」、b を「約16分で上限を超える」、c を「あいまいな指示で、基準も戦略を変える自由もない」で退けた。ほかにも正解と言える選択肢は0件 |
+| 選択肢だけ | 当たり（確信度 4） | 選択肢の文は変わっていないので、1回目の結果を使う |
+| 問題文の流れ | OK | いまの指示 → 観察した結果 → 編集者が見つけた資料 → 時間 → アクセス → 問い（ユーザーが示した流れ） |
+| 正解の前提が問題文にある | OK | 「Both the coordinator and search subagents have internet access.」と「diverse public internet sources」 |
+| 誤りを退けるもの | OK | a：「including preprints, conference talks, standards drafts, and patent filings」。b：「A run takes about 9 minutes, with 7 spent searching, and must finish within 15 minutes」。c：原則（S81「instilling good heuristics rather than rigid rules」、計画の `tests`） |
+| 型（`tradeoff`） | OK | |
+
+- 判定：合格（ユーザーの作風の確認待ち）
+- 2回目にあった「質の低い資料」と「品質の基準」の言葉の対応は、なくなった。
+
+### 作風の確認（ユーザー、2026-12-08）
+
+- 3回目の 1.3-005：OK。
+
+## 結果
+
+試作2の6問は、すべてレビューとユーザーの作風の確認を通った（1.3-005 は2回直した）。試作2は完了。
+
