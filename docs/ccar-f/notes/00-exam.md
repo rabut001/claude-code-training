@@ -3,7 +3,7 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
 
 ## 1. Exam format
@@ -42,7 +42,7 @@ Items may add details (policies, amounts, logs, rates), but must stay inside thi
 
 ### S1 — symptoms and the TS they point to
 
-Only the rows for batch b03 (1.4) are filled in.
+Only the rows for batch b03 (1.4) and the preparation of b04 (1.5) are filled in.
 
 | Symptom | TS |
 |---|---|
@@ -50,6 +50,8 @@ Only the rows for batch b03 (1.4) are filled in.
 | Prompt wording about a required step has been strengthened, and the step is still skipped now and then | 1.4 |
 | Human agents who receive escalations have to re-ask the customer for details | 1.4 (structured handoff summary) |
 | A message raising several issues gets only one of them resolved | 1.4 (decompose, investigate, synthesize) |
+| Refunds above a policy limit (for example $500) are sometimes processed although the prompt says to escalate them | 1.5 (`PreToolUse` hook that blocks the call and redirects to `escalate_to_human`; not the ordering angle of sample Q1) |
+| Tools backed by different systems return dates or statuses in different formats, and the agent misreads them | 1.5 (`PostToolUse` hook that normalizes the results) |
 
 ### S2 Code Generation with Claude Code — the fixed setting
 
@@ -111,12 +113,14 @@ Items may add details (subagents the tool defines, languages, repository size, s
 
 ### S4 — symptoms and the TS they point to
 
-Only the rows for batch b01 (1.3) are filled in.
+Only the rows for batch b01 (1.3) and the preparation of b04 (1.5) are filled in.
 
 | Symptom | TS |
 |---|---|
 | An engineer wants to try two approaches from the same long analysis, independently, and keep the analysis | 1.3 (fork the session; keep 1.7 items off this angle) |
 | A subagent meant only to read code changes files | 1.3 (restrict the subagent's `tools` in its `AgentDefinition`) |
+| A team rule about tool calls (for example, no writes to a protected path or no destructive commands) must always hold, and prompt instructions still miss it | 1.5 (`PreToolUse` hook that inspects `tool_input` and denies) |
+| MCP servers the team does not control return timestamps or status codes in different formats, and the agent mixes them up | 1.5 (`PostToolUse` hook that normalizes the results) |
 
 ## 3. Cross-domain principles
 
@@ -169,6 +173,9 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.4-b | 1.4 | EXTENDED | Hooks and prerequisite gates give deterministic compliance | A `PreToolUse` callback that throws or returns nothing lets the call proceed unless `onFailure: "block"`; a timeout blocks; `prompt` / `agent` hook handlers let a model decide [S34][S20][S15] | No | None needed (do not test it). No option whose correctness depends on `onFailure`, hook timeouts, or hook handler types |
 | G-1.4-c | 1.4 | EXTENDED | Enforcement by hooks and prerequisite gates | Also `canUseTool`, allow/deny/ask rules, permission modes, TypeScript-only `permission_policy`, `"ask"` / `"defer"` decisions, tool-handler error results [S35][S36][S20] | No | None needed (do not test them as the answer). Only as knowledge distractors whose behavior is verified in [S35] or [S36] |
 | G-1.4-d | 1.4 | EXTENDED | Tools named `get_customer`, `process_refund`, … | Custom MCP tools are `mcp__<server>__<tool>` in hook matchers and allow rules; a bare `"process_refund"` matcher matches nothing [S36][S20] | No, unless an option shows a literal matcher | None needed (do not test it). Bare names in prose; no literal matcher or rule string in options (if unavoidable, the full form with the server key named in the stem) |
+| G-1.5-b | 1.5 | EXTENDED | `PostToolUse` hooks transform tool results before the model processes them | `updatedToolOutput` replaces the output (built-in and MCP tools); older `updatedMCPToolOutput` (MCP only); `additionalContext` only appends; top-level `decision: "block"` leaves the original visible; the replacement must match the tool's output shape [S34][S20][S40] | No | None needed (do not test it). If a field name must appear, use `updatedToolOutput`; no distractor whose wrongness depends on `updatedMCPToolOutput`, the output-shape rule, or `additionalContext` vs replacement alone |
+| G-1.5-c | 1.5 | EXTENDED | Interception hooks block and redirect to alternative workflows (human escalation) | No redirect field or decision; `permissionDecision` is `allow` / `deny` / `ask` / `defer`; the deny reason is shown to Claude; human approval via hooks is a documented use [S34][S20][S40] | No | None needed (do not test the mechanism). Describe the answer as "block the call and route the case to human escalation"; no invented redirect field; no `"ask"` / `"defer"` as a wrong option (G-1.4-c) |
+| G-1.5-d | 1.5 | EXTENDED | — | `PostToolUse` runs after successful calls; failures go to `PostToolUseFailure` (`additionalContext` only); a failed or timed-out `PostToolUse` callback leaves Claude reading the original output; fires concurrently for parallel calls [S20][S34][S40] | No | None needed (do not test it). No items on normalizing error results or on a failing normalization hook |
 | G-3.1-a | 3.1 | CHANGED | `/memory` verifies which memory files are loaded | `/memory` lists memory file locations (including files that don't exist yet) and opens them; `/context all` shows the loaded files [S10][S12] | Possibly, for "how do you verify what loaded" | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
 | G-3.1-b | 3.1 | EXTENDED | — | Managed policy CLAUDE.md, `CLAUDE.local.md`, `AGENTS.md`, `claudeMdExcludes`, on-demand loading of subdirectory files [S10] | No | None needed (do not test it) |
 | G-3.2-a | 3.2 | CHANGED | `allowed-tools` restricts tool access during a skill | `allowed-tools` pre-approves tools without asking; `disallowed-tools` removes tools [S11] | Yes, for restricting a skill's tools | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
