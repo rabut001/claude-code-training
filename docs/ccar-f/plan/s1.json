@@ -319,6 +319,65 @@
         "No refund-limit block in the stem (that is 1.5); keep the trigger for escalation unspecified.",
         "Keep the angle separate from ccarf-og-1.4-006 (the agent acts on a case after escalating it)."
       ]
+    },
+    {
+      "id": "ccarf-og-1.4-003",
+      "domain": "d1",
+      "ts": "1.4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "direct",
+      "ask": "first-step",
+      "situation": "The agent's system prompt says: 'Identify the customer's issue, investigate it with your tools, resolve it, and then close the conversation.' Over the last month, 27% of conversations opened with a message that raised two or more issues (for example, a duplicate charge, a damaged item, and a wrong delivery address). In 71% of those, the agent fully and correctly resolved the first issue mentioned and closed the conversation without addressing the others, and 38% of these conversations were reopened by the customer within three days. Conversations that raise a single issue meet the team's resolution target. Write the stem in this order: the instruction (quote it as it is; this is a direct item), the share of multi-issue messages with the example, what the agent did in them and the reopen rate, the fact that single-issue conversations are fine, then the question. Ask for the most effective first step.",
+      "tests": "A multi-concern request is decomposed into distinct items, each item is investigated with the context the items share (the verified customer), and the agent gives one unified resolution. Here the instruction itself asks for a single issue, so the first step is to change the instruction, not to add machinery or a bigger model.",
+      "correct": [
+        {
+          "point": "Change the instruction so that the agent lists every distinct issue in the message, investigates each one, and closes only after one reply that resolves all of them.",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Put a classifier model in front of the agent that detects messages with several issues and routes them to a separate multi-issue workflow.",
+          "why_wrong": "As a first step it adds a new component, while the problem is visible in the instruction itself, which asks for a single issue.",
+          "kind": "judgment",
+          "trap": "over-engineered",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Move the agent to a larger model with a longer context window so that it keeps track of every issue in long messages.",
+          "why_wrong": "The agent resolved the first issue correctly and did what the instruction asked; a larger model would follow the same single-issue instruction.",
+          "kind": "judgment",
+          "trap": "more-capacity",
+          "basis": []
+        },
+        {
+          "point": "Before closing, have the agent ask whether there is anything else it can help with, and handle any issue the customer then raises.",
+          "why_wrong": "The customers already stated the other issues in their first message; this makes them repeat themselves instead of the agent handling every issue it was given.",
+          "kind": "judgment",
+          "trap": "shifts-burden",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Anthropic: Building agents with the Claude Agent SDK",
+          "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+        }
+      ],
+      "avoid": [
+        "Keep the angle separate from ccarf-og-1.4-005 (how the listed issues are investigated: shared context versus separate subagents). No option here about separate subagents or separate runs per issue, and no parallel-versus-sequential choice.",
+        "Do not reuse the angle of sample Q3: no option about escalation criteria, and do not give a first-contact resolution rate.",
+        "Do not reuse the angle of sample Q2: no option about tool descriptions.",
+        "Do not make the correct option enforce the issue list in code; handling several issues is judgment, and the instruction shown in the stem is the problem."
+      ]
     }
   ]
 }
