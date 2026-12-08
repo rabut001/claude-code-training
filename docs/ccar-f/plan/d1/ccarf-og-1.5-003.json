@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-1.5-003",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Finance policy says that no refund above $500 may be paid without a human agent's approval. Two weeks ago the team added an Agent SDK hook for `process_refund` that reads the refund amount and, when it is above $500, blocks with the reason 'Refunds above $500 need human approval. Escalate with escalate_to_human.' `process_refund` is also on the agent's allow list, so that refunds run without a permission prompt. Since then the hook's log shows that it fired on all 19 `process_refund` calls above $500 and returned the block each time, and in every one of those conversations the agent then called `escalate_to_human`. The payment system nevertheless shows that all 19 refunds were paid, each completed a few seconds before the hook's block was logged. Write the stem in this order: the policy, the hook and what it does, the allow list entry, what the hook's log and the agent's next call show, the payment records, then the question. Do not name the hook event or say whether the hook runs before or after the call; do not use the words 'before', 'after', 'too late', or 'PostToolUse' about the hook. The solver has to infer from the payment timing that the hook fires once the refund has already run. End with a question such as 'What is the most likely root cause?'",
+  "tests": "A check that must stop a policy-violating action has to intercept the outgoing call before it runs. A hook on the tool's result fires after the tool has completed, so whatever it returns only changes what the model reads; the refund has already taken effect. A hook's block applies before allow rules are consulted, so the allow list is not the cause.",
+  "correct": [
+    {
+      "point": "The hook is registered on the event that fires when `process_refund` returns its result, so the refund has already been issued when the block arrives.",
+      "basis": [
+        "S01",
+        "S20",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The agent does not act on the hook's block reason and keeps going with the refund instead of escalating the case to a human agent.",
+      "why_wrong": "The log shows the agent called `escalate_to_human` in every one of the 19 conversations; the payment was made at the original call.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The allow list entry for `process_refund` approves each call first, so the hook's block is recorded but never applied to the call.",
+      "why_wrong": "Hooks are the first step of permission evaluation, and a hook that blocks a call applies even when an allow rule matches.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S35"
+      ]
+    },
+    {
+      "point": "The hook reads the amount from the wrong field of the call, so some refunds above $500 pass its threshold check without being caught.",
+      "why_wrong": "The hook fired and returned the block on all 19 refunds above $500, so its amount check caught every one of them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: no identity verification or tool-order rule; the check here is about a refund amount and where it runs.",
+    "The correct option may describe the timing in prose ('fires when `process_refund` returns its result'); it may name `PostToolUse` only together with that description, and no other hook field names (`decision`, `updatedToolOutput`) appear in options.",
+    "Keep the angle separate from ccarf-og-1.5-005, which asks for hook event names for two needs; here the solver infers the timing from a symptom, and no option names `PreToolUse`.",
+    "No option whose correctness depends on hook failures, `onFailure`, or timeouts (G-1.4-b), on `\"ask\"` / `\"defer\"` (G-1.4-c), or on matcher spelling such as `mcp__<server>__<tool>` (G-1.4-d).",
+    "Do not write the allow list as a literal option name or rule string; say 'the agent's allow list'.",
+    "Call the tools by their bare names (G-1.4-d)."
+  ]
+}

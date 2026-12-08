@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-1.5-004",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Return policy allows a return within 30 days of delivery. `lookup_order` returns order records from two backend systems: the store's own order system and a marketplace partner's system for third-party sellers. The support team cannot change either system or the records they return. In store records the delivery time looks like `2026-11-03T14:20:00Z`; in marketplace records it looks like `1793715600`. Marketplace orders are 35% of return requests. A review of 1,500 return requests last month found that the agent misjudged whether the return was inside the 30-day window in 9.4% of marketplace orders and 0.3% of store orders. In the misjudged marketplace cases, the delivery date the agent gave the customer differed by days or months from the date in the record. Write the stem in this order: the return policy, the two backend systems behind `lookup_order` and the fact that the support team cannot change them, the two example values, the share of marketplace orders, the review result, what the agent said in the misjudged cases, then the question. Show the two example values without explaining them: do not say that one is a Unix timestamp, do not use the words 'format', 'convert', or 'normalize', and do not say that the agent works out the date itself. End with a question such as 'What change would most effectively address this?'",
+  "tests": "When tools return the same kind of value in different formats, a hook that intercepts each tool result and rewrites it into one format before the model processes it removes the conversion from the model. Instructions telling the model how to read each format leave the conversion to the model on every call.",
+  "correct": [
+    {
+      "point": "Add a hook that rewrites the delivery time in every `lookup_order` result into one calendar-date format before the agent reads the result.",
+      "basis": [
+        "S01",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add system prompt instructions that explain how to turn a 10-digit delivery value into a calendar date, with two worked examples.",
+      "why_wrong": "The agent would still convert the value itself on every marketplace order, so errors stay possible; the conversion can be done once in code.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Have the agent ask marketplace customers for their delivery date and use the date they give for the 30-day check.",
+      "why_wrong": "A customer's recollection is not the order record and may be wrong or self-serving, while the correct date is already in the tool result.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Route every return request for a marketplace order to `escalate_to_human`, so that a human agent checks the return window.",
+      "why_wrong": "Marketplace orders are 35% of returns and over 90% of them are judged correctly; escalating them all costs first-contact resolution.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ],
+  "avoid": [
+    "Do not offer 'ask the marketplace partner or the backend team to change their records' as an option; the stem says the support team cannot change them, and the item must not depend on hook versus fixing the source.",
+    "Do not offer a check or conversion inside the `lookup_order` tool's own handler as a wrong option; it is also programmatic.",
+    "No hook event or field names in the options (keep them for ccarf-og-1.5-005); if a field must be named, use `updatedToolOutput` only (G-1.5-b). No option whose wrongness depends on `additionalContext` versus replacement, on `updatedMCPToolOutput`, or on the output-shape rule (G-1.5-b).",
+    "No error results or a failing normalization hook in the stem or options (G-1.5-d).",
+    "Keep this a tool-result item, not an extraction-output item (4.3): the conversion is of `lookup_order` results before the agent reasons, not of the agent's own output.",
+    "Keep the angle separate from ccarf-og-1.5-007 (status codes from MCP servers in S4, where the mapping is already in the prompt): here the solver infers the cause from the error pattern.",
+    "Do not reuse sample Q2's angle: no option about the `lookup_order` tool description.",
+    "Call the tools by their bare names (G-1.4-d)."
+  ]
+}

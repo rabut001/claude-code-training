@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-1.5-001",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Finance policy says that no refund above $500 may be paid without a human agent's approval. The agent enforces this only through a line in its system prompt: 'Never call process_refund for more than $500. For larger amounts, call escalate_to_human instead.' Refunds of $500 or less make up 91% of refund requests, and the agent resolves them without help. A finance audit of last month's 1,400 refund requests above $500 found that the agent had called `process_refund` directly for 17 of them, usually when the customer pushed for an immediate refund. Write the stem in this order: the policy, the system prompt line (quote it as it is; this is a direct item), the share of small refunds that the agent resolves on its own, the audit result and what usually came before it, then the question. End with a question such as 'What change would most effectively address this?'",
+  "tests": "A business rule that must hold every time, here a refund limit, is enforced in code that intercepts the outgoing tool call: it checks the amount in the call, blocks refunds above the threshold before they run, and sends the case to the alternative workflow (human escalation). A prompt instruction gives only probabilistic compliance.",
+  "correct": [
+    {
+      "point": "Add a hook that checks the amount of each `process_refund` call before it runs, blocks calls above $500, and routes the case to `escalate_to_human`.",
+      "basis": [
+        "S01",
+        "S15",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the agent to a larger, more capable model so that it follows the $500 limit even when customers push for an immediate refund.",
+      "why_wrong": "A larger model still reads and weighs the rule, so compliance stays probabilistic; the limit has to hold on every call.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Run a nightly job that finds refunds above $500 paid that day and opens a case for a human agent to review and reverse them.",
+      "why_wrong": "It finds the refunds after the money has been paid, while the policy says none may be paid without approval; the call has to be stopped before it runs.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the agent call `escalate_to_human` for every refund request, whatever the amount, so that a human approves each refund before it is paid.",
+      "why_wrong": "Refunds of $500 or less are 91% of requests and are resolved correctly; escalating them all throws away first-contact resolution to fix a rule about large refunds.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: the rule here is a refund limit on the content of one call, not identity verification or the order of tool calls; no option about few-shot examples, stronger system-prompt wording, or a routing classifier.",
+    "Do not use the wording of sample Q1's correct answer ('programmatic prerequisite that blocks ... until ...') or a close variant; describe the correct option as a check on the amount of each call.",
+    "No hook event, field, or matcher names in the options (keep them for ccarf-og-1.5-005); do not describe how the routing to `escalate_to_human` is implemented, and do not invent a redirect field (G-1.5-c). No `\"ask\"` / `\"defer\"` option (G-1.4-c).",
+    "Do not offer 'lower the amount to $500 and let the refund go through' (that is ccarf-og-1.5-002), and no option about a check that runs after `process_refund` has returned (that is ccarf-og-1.5-003).",
+    "Do not offer a check inside the `process_refund` tool's own handler as a wrong option; it is also programmatic.",
+    "Do not offer 'remove `process_refund` from the agent's tools' or a `disallowedTools` option; it raises tool availability, the distractor of sample Q1.",
+    "Call the tools by their bare names (G-1.4-d)."
+  ]
+}
