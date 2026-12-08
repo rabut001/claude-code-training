@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-2.4-003",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "To help engineers understand a legacy billing system, the team built its own MCP server for the billing database. Its one tool, `run_query`, runs a read-only SQL query and returns the rows, and its description says exactly that. The database has about 600 tables with names such as `T_BLG_07` that do not say what they hold. The data team keeps a written description of every table and column and updates it with each migration; migrations add or rename tables most weeks. Over two weeks, for questions such as where a customer's discount history is stored, the agent made a median of 11 `run_query` calls that listed table names or pulled sample rows before the query that answered the question, and those calls took about 70% of the answer time. The probing queries all succeeded. Write the stem in this order: the server and its tool, the database and its table names, the data team's descriptions and how often tables change, the numbers, then the question. Do not say that the agent cannot see the descriptions or what data exists, and do not use the words 'catalog' or 'resource' in the stem (symptom pattern: the solver infers that the agent has no view of what data the database holds). End with 'What change would most effectively address this?'",
+  "tests": "MCP resources let a server share data that gives the model context, such as database schemas, each identified by a URI; the client lists the resources and reads the ones it needs. Exposing the schema with its table and column descriptions as resources lets the agent see what data exists and read the relevant definitions instead of discovering the tables through exploratory queries, and because the server serves the maintained descriptions, the view stays current as migrations change tables. A copy pasted into the prompt goes stale and must be kept up to date by hand; listing table names does not reveal what cryptic tables hold; saved past queries cover only questions already asked.",
+  "correct": [
+    {
+      "point": "Have the server expose the schema, with the data team's table and column descriptions, as MCP resources, so that the agent can see which tables exist and read the definitions it needs before it queries.",
+      "basis": [
+        "S01",
+        "S71",
+        "S19"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Paste the data team's descriptions of all 600 tables into the agent's system prompt, so that it knows the schema before its first query.",
+      "why_wrong": "Tables change most weeks, so the pasted copy goes stale unless someone keeps updating it by hand, while the server could serve the maintained descriptions itself.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01",
+        "S71"
+      ]
+    },
+    {
+      "point": "Extend the description of `run_query` to tell the agent to start every question with a query that lists all table names.",
+      "why_wrong": "The table names do not say what the tables hold, so the agent still has to pull sample rows to find the right one; the probing only starts one step earlier.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Save the final query of every answered question and expose the saved queries as MCP resources for later sessions to reuse.",
+      "why_wrong": "Saved queries cover only questions that were already asked; for a new question the agent still has no view of which tables exist or what they hold.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S71"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Resources",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/resources"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "G-2.4-i: never say or imply that resources cost no calls or load into the agent's context automatically; describe the effect as seeing which tables exist and reading the definitions needed. No `@` mentions, and nothing that depends on resource tool names (`ListMcpResourcesTool`, `ReadMcpResourceTool`), URI templates, subscriptions, `list_changed`, or annotations.",
+    "Do not offer a new tool that returns the table descriptions: it could be defended as a second answer. The resources term must also appear in the saved-queries distractor (review b08 rule), which is wrong because it covers only past questions.",
+    "Keep away from 2.1: the description of `run_query` is accurate, and the distractor that extends it adds a listing step rather than clarifying the tool. Keep away from 2.2: the probing queries succeed; no error responses for unknown tables.",
+    "No option on a larger model, a bigger context window, a turn limit, subagents, or `tool_choice`. No tool search or deferred loading (G-2.4-f, G-2.4-h).",
+    "Do not use the guide's wording 'content catalogs', 'exploratory tool calls', or 'visibility into available data' in the stem or options.",
+    "This is the only 2.4 item whose correct answer is resources; ccarf-og-2.4-005 uses resources only in a distractor."
+  ]
+}
