@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-3.4-001",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A checkout team asks Claude Code to replace payment provider A's SDK with provider B's. The two providers model refunds differently (A refunds against a charge ID; B refunds against a payment intent that can hold several partial captures), and their webhooks use different event names and retry rules. Calls to provider A sit in the checkout flow, the subscription renewals, and the admin refund tool, and the code that reacts to provider A's webhook events is spread across those areas; nobody has listed the call sites or the webhook handlers. A developer wants to start editing the checkout flow now and fix the other areas as their tests fail. Write the stem in this order: the request, how the two providers differ, where the calls and handlers are and that nobody has mapped them, the developer's wish, then the question. Do not say that the task is complex or that it needs a plan. End with 'What is the most effective way to start this task?'",
+  "tests": "A change whose approach is still open (two providers that model refunds and webhooks differently) and whose call sites are unmapped is a plan-mode task: Claude explores the code and proposes how each path maps to the new provider, the plan is reviewed and approved, and then the change is made. Editing first leaves the mapping to be found file by file, which means rework when the refund design is settled.",
+  "correct": [
+    {
+      "point": "Switch to plan mode so Claude explores the call sites and webhook handlers and proposes how each refund and webhook path maps to provider B; review and approve the plan, then have Claude make the changes.",
+      "basis": [
+        "S01",
+        "S22"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Work directly, starting with the checkout flow, and run the test suite after each file so failures show which code to change next.",
+      "why_wrong": "The tests show what broke, not how refunds against a charge ID should map to refunds against a payment intent with partial captures; that design is open, so files changed early must be redone once it is decided.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Switch to plan mode only for the refund code, and change the webhook handlers directly because each handler is a short function.",
+      "why_wrong": "The webhooks also differ (event names and retry rules) and nobody has listed which code reacts to them, so the webhook part has the same open mapping as the refunds; a handler being short does not make its approach clear.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Work directly with the most capable model available, so that Claude can work out the provider mapping while it edits.",
+      "why_wrong": "A stronger model still edits before the call sites are mapped and the approach is chosen; the problem is the order of the work (decide, then change), not the model's ability.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: incremental editing with a test run after each file is a good habit, but here the refund model differs between the providers and the handlers are unmapped, so the tests cannot make the design decision. Keep both facts in the stem.",
+    "The partial-plan option is wrong because of stated facts (webhooks also differ; handlers unmapped). Do not add facts that say the handlers are long or complex.",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene.",
+    "Not sample Q5: no monolith-to-microservices setting, no service boundaries and module dependencies wording, not its option set (plan mode / incremental direct execution / direct execution with comprehensive upfront instructions / start direct and switch only on surprise), and not the question 'Which approach should you take?'.",
+    "Not 3.4-003 (choosing between two integration designs): this item is a provider swap whose mapping is open. Not the combination item wording 'investigate, then execute the planned approach' as a named pattern; just say plan, review and approve, then make the changes."
+  ]
+}

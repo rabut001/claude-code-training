@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.4-002",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An alert reports that the payments service returns HTTP 500 when it renders a receipt for a customer whose saved card has no billing address. The stack trace ends in `formatBillingAddress()` in `src/payments/receipt.ts`, at the line that reads `postalCode` from the address, which is `null` for these cards. The function is 15 lines long and is called only by the receipt renderer. Elsewhere in the same file, an optional field that is missing is left off the receipt, and the file has a unit test file next to it. Every change the team makes goes through a pull request that a second developer reviews. A senior developer suggests switching to plan mode first because the code is in the payments service. Write the stem in this order: the alert, the stack trace and the null field, the function's size and its only caller, the file's convention and its tests, the pull request review, the senior developer's suggestion, then the question. The question is neutral: 'How should the developer handle this fix?' Do not restate in the question that the cause is known or that the change is small.",
+  "tests": "A single-file bug fix with a clear stack trace and an approach that is already known is a case for working directly: make the change, add a test, run the tests. Plan mode is for open approaches, several valid designs, or architectural impact; the importance of the code is not a reason to plan when there is nothing left to decide.",
+  "correct": [
+    {
+      "point": "Make the change directly: have Claude handle the missing address in `formatBillingAddress()` the same way the file handles other missing optional fields, add a unit test for a card without a billing address, and run the tests.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch to plan mode so Claude explores the payments service and proposes a plan, because changes to payment code should be reviewed before any file is edited.",
+      "why_wrong": "The trace, the one function, its only caller, and the file's convention already settle what to change, so a plan has nothing to decide; the change is reviewed anyway in the team's pull request. Importance of the code is not the test for plan mode; an open approach is.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Work directly, but first have Claude read every file under `src/payments/` so that it has the full context of the service before it edits.",
+      "why_wrong": "The stack trace points to one 15-line function with a single caller, so reading the whole service adds context the fix does not use.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Work directly, and have Claude rewrite `formatBillingAddress()` and the receipt renderer together so that every address field is checked in one new helper.",
+      "why_wrong": "The trace points to one missing check in one function, and the file already has a convention for missing optional fields; redesigning the renderer turns a known one-function fix into a larger change nobody asked for.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
+  ],
+  "avoid": [
+    "This is the batch's item where the option that looks best without the stem (plan mode for payment code, 'to be careful') is wrong because of stem facts: the clear trace, one 15-line function, a single caller, the file's own convention, and pull-request review. Keep all of these facts; they are what decides it.",
+    "Only option 1 uses plan mode; its reason is 'importance of the code' (and review already happens in the pull request). Option 2 (read the whole service) and option 3 (redesign the renderer) are wrong on scope, from the stem's facts (one 15-line function, one caller, an existing convention). No larger-model option in this item.",
+    "Do not mention a larger fix (other null fields, refactoring the receipt code). No hotfix, rollback, or incident-process options. Not the guide's 'date validation conditional' example wording.",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene.",
+    "Not sample Q5: no monolith-to-microservices setting, no service boundaries and module dependencies wording, not its option set (plan mode / incremental direct execution / direct execution with comprehensive upfront instructions / start direct and switch only on surprise), and not the question 'Which approach should you take?'."
+  ]
+}

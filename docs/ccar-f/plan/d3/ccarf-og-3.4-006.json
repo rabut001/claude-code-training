@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-3.4-006",
+  "scenario": "s4",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "A team's developer productivity tool, built with the Python Agent SDK, runs one `ClaudeSDKClient` session per change request. The team wants this flow: Claude first explores the repository and proposes a change plan without editing any files; the engineer reviews the plan in the tool, and the application handles the approval; after approval, Claude makes the planned edits in the same session, and file edits inside the working directory go through without asking the engineer again for each edit. Write the stem in this order: the tool and its session per request, then the three steps of the flow, then the question. Say only that the application handles the approval; do not say how the plan reaches the engineer. End with 'Which configuration best supports this flow?'",
+  "tests": "The Agent SDK's `plan` permission mode is for having Claude explore and produce a plan before a change; after the plan is reviewed, the session can be switched mid-session with `set_permission_mode()` to `acceptEdits`, which approves file edits inside the working directories. This is the guide's plan-then-execute combination in an SDK tool.",
+  "correct": [
+    {
+      "point": "Start the session with `permission_mode=\"plan\"` in `ClaudeAgentOptions`, and after the engineer approves the plan, call `set_permission_mode(\"acceptEdits\")` on the client so Claude makes the planned edits.",
+      "basis": [
+        "S35",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start the session with `permission_mode=\"acceptEdits\"`, and after the engineer approves the plan, call `set_permission_mode(\"plan\")` so Claude carries out the plan.",
+      "why_wrong": "The order is reversed: `acceptEdits` approves file edits during exploration, before the engineer has seen the plan, and `plan` is the mode for exploring and planning, not for carrying out the edits.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S35"
+      ]
+    },
+    {
+      "point": "Set `plan_mode=True` in `ClaudeAgentOptions` for the planning step, and set it to `False` after the engineer approves the plan.",
+      "why_wrong": "`ClaudeAgentOptions` has no `plan_mode` option; plan mode is the `plan` value of `permission_mode`.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S40"
+      ]
+    },
+    {
+      "point": "Run the whole session with `permission_mode=\"bypassPermissions\"` and tell Claude in the prompt to stop after writing the plan and wait for approval.",
+      "why_wrong": "With permission checks bypassed, nothing but the prompt keeps Claude from editing before the engineer approves; the flow needs a mode that plans first, not an instruction.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S35"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python.md"
+    }
+  ],
+  "avoid": [
+    "G-3.4-m: say the application handles the approval; nothing on the `can_use_tool` callback, what happens to an edit attempted in plan mode, `ExitPlanMode`, `useAutoModeDuringPlan`, `allowDangerouslySkipPermissions`, or the auto mode classifier. Do not write 'edits are blocked in plan mode' anywhere; say Claude explores and plans. No `Shift+Tab`, `/plan`, or Claude Code key presses.",
+    "Keep one session (the stem says the edits happen in the same session), so 'two separate sessions' is not an option. No subagent `permissionMode` option. Keep `plan_mode` as the only invented name.",
+    "This is the only SDK item in 3.4 and the only plan-then-execute (combination) item; do not also make 3.4-001 or 3.4-003 a combination item by name.",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene."
+  ]
+}
