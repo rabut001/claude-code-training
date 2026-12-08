@@ -1,0 +1,74 @@
+{
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "items": [
+    {
+      "id": "ccarf-og-1.1-001",
+      "domain": "d1",
+      "ts": "1.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "symptom",
+      "ask": "most-effective",
+      "situation": "Your team maintains the agent's loop. Over two weeks of production, about 6% of conversations (roughly 190 of 3,200) were marked closed right after the agent's last message promised an action, for example 'Let me look up order 4417 for you.', and the customer never got the result. The logs for these conversations show that Claude's last response contained that text followed by a complete `lookup_order` or `process_refund` call, and that no tool ran after it. In the other conversations, the agent's tool calls run and the agent continues with their results as expected. Write the stem in this order: the team maintains the agent's loop, the closed conversations and their numbers, what the logs show, the fact that other conversations work, then the question. Call the component 'the agent's loop' and do not say which layer runs it. Do not show `stop_reason` values in the stem, and do not say that the loop checks for text or why it ended; the solver has to infer the cause.",
+      "tests": "One response can hold text and a tool call together, so the presence of text does not mean that Claude has finished. The loop must decide from `stop_reason`: run the requested tools and continue while it is \"tool_use\", and end when it is \"end_turn\".",
+      "correct": [
+        {
+          "point": "Have the loop decide from `stop_reason`: when it is \"tool_use\", run the requested tools and send the results back; end only when it is \"end_turn\".",
+          "basis": [
+            "S01",
+            "S52",
+            "S53"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Instruct Claude in the system prompt never to write text to the customer in the same response as a tool call.",
+          "why_wrong": "Text followed by a tool call is normal output; a prompt rule only makes it rarer, and the loop still drops the tool call whenever it happens.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01",
+            "S52"
+          ]
+        },
+        {
+          "point": "Raise `max_tokens` so that Claude's responses are not cut off before the tool call.",
+          "why_wrong": "The logs show complete tool calls in those responses; nothing was cut off, so a larger output limit changes nothing.",
+          "kind": "judgment",
+          "trap": "more-capacity",
+          "basis": []
+        },
+        {
+          "point": "Have the loop scan the reply for phrases such as 'let me' or 'I'll check' and keep going whenever one appears.",
+          "why_wrong": "It still decides from natural-language wording, which varies; the structured `stop_reason` already says whether Claude asked for a tool.",
+          "kind": "judgment",
+          "trap": "unreliable-proxy",
+          "basis": [
+            "S01",
+            "S53"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude API: How tool use works",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+        },
+        {
+          "title": "Claude API: Handle tool calls",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+        }
+      ],
+      "avoid": [
+        "Do not reuse the angle of sample Q1: no identity-verification ordering, and no 12% figure.",
+        "No option whose correctness depends on `stop_reason` values other than \"tool_use\" and \"end_turn\", or on 'loop while \"tool_use\"' versus 'loop until \"end_turn\"' (G-1.1-a).",
+        "Do not say that the Agent SDK or `query()` requires the team to write this loop (G-1.1-b).",
+        "Do not test the ordering rules for `tool_result` blocks (G-1.1-d).",
+        "Keep the angle separate from ccarf-og-1.1-002 (the loop parses phrases in the reply): here the loop ends whenever a response contains text."
+      ]
+    }
+  ]
+}
