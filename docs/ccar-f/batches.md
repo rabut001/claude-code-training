@@ -74,8 +74,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccar-f-author` であることを確かめる。
 3. `git merge --no-edit app/ccar-f-batches` で、計画と指示書を取り込む。
 4. 指示書を読み、「状態」を `作業中` にする。
-   - **読むのは、指示書の「材料」に挙げたファイルだけ**です（作問ガイド、`notes/00-exam.md`、そのバッチのシナリオの `notes/scenarios/s<N>.md`、TS の `notes/ts/<TS>.md`、表にある問題の計画 `plan/<分野>/<問題ID>.json`）。ほかの TS やシナリオのファイル、フォルダ全体は読みません。利用枠を節約するためです。
-   - 一度読んだファイルは、変わっていなければ読み直しません。
+   - 指示書の「材料」に挙げたファイルを読みます（作問ガイド、`notes/00-exam.md`、そのバッチのシナリオの `notes/scenarios/s<N>.md`、TS の `notes/ts/<TS>.md`、表にある問題の計画 `plan/<分野>/<問題ID>.json`）。
 5. 指示書の表の順に、1問ずつ作る。
    - **すでにコミットされている問題は飛ばします**（止まったあとの再開）。直しの指示書では、レビューの記録で指摘された問題だけを直します。
    - 1問できたら確認を通し、**その1問だけをコミット**します（例：「CCAR-F b01：ccarf-og-1.2-006 を作る」）。
@@ -135,7 +134,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 | 1 | `ccarf-og-<TS>-<連番>` | `plan/d<N>/ccarf-og-<TS>-<連番>.json` | S? | `<pattern>` | ? | `<ask>` |
 
 - 置き場所：`data/questions/ccar-f/d<N>/`
-- 材料（これ以外は読まない）：表の計画、`authoring-guide.md`、`notes/00-exam.md`、`notes/scenarios/s?.md`（表のシナリオ）、`notes/ts/<TS>.md`
+- 材料：表の計画、`authoring-guide.md`、`notes/00-exam.md`、`notes/scenarios/s?.md`（表のシナリオ）、`notes/ts/<TS>.md`
 - （このバッチで特に気をつけること。なければ「なし」）
 
 ## 作業メモ（Codex が書く）
