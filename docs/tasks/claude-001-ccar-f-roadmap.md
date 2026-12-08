@@ -131,7 +131,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 - 進み具合は `./dev ccarf-status` で集計する（判定は `docs/ccar-f/review/verdicts.json`）。この表には、バッチの単位で書く
 - 分野ごとに、まとめ資料 → 差への方針（ユーザー）→ TS ごとのバッチ、の順に進める。TS×シナリオの配分は `plan/targets.json` の `allocation`
 - Codex の実行制限はユーザーが決める（2026-12-08）。ユーザーが Codex の実行ルール（`~/.codex/rules/`）で `./dev`・`git add`・`git commit`・`git merge` を許可した。`./dev codex` は何も足さず、ユーザーの設定のまま動く
-- Codex の利用枠を節約するため、まとめ資料を TS ごと（`notes/ts/<TS>.md`）・シナリオごと（`notes/scenarios/s<N>.md`）に、計画を1問1ファイル（`plan/<分野>/<問題ID>.json`）に分け、Codex は指示書の「材料」のファイルだけを読むことにした（2026-12-08、ユーザーの指示）。思考モードは high のまま（ユーザーの判断）
+- Codex の利用枠を節約するため、まとめ資料を TS ごと（`notes/ts/<TS>.md`）・シナリオごと（`notes/scenarios/s<N>.md`）に、計画を1問1ファイル（`plan/<分野>/<問題ID>.json`）に分け、指示書の「材料」で読むファイルを指定することにした（2026-12-08、ユーザーの指示。ほかのファイルを読むことは禁じない）。思考モードは high のまま（ユーザーの判断）
 
 | バッチ | TS | 問題 | 指示書 | 状態 | メモ |
 |---|---|---|---|---|---|
