@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-2.3-001",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "Two months ago, so that the agent would be ready for future projects, the team connected it to the MCP servers of the inventory, marketing, and warehouse departments. The agent now has 18 tools: `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`, and 14 others such as `adjust_stock_level`, `get_campaign_schedule`, and `assign_warehouse_shift`. None of the returns, billing, or account workflows uses any of the 14. Since the change, the share of returns and billing conversations with at least one tool call that did nothing for the customer rose from 4% to 15%; for example, when a customer asked why a discount was missing from an invoice, the agent called `get_campaign_schedule` instead of `lookup_order`. First-contact resolution fell from 83% to 77%. Write the stem in this order: the change and why it was made, the resulting tool set (name the four support tools and two or three of the added ones), the fact that no support workflow uses the added tools, the two numbers with the example, then the question. The change is visible in the stem (direct pattern). End with a question such as 'What is the most effective first step?'",
+  "tests": "Giving an agent many tools beyond its role degrades tool selection by adding decision complexity, and tools outside its specialization invite misuse. The fix is to give the agent only the tools its role needs: take the tools that no support workflow uses out of the agent's tool set. A bigger model, prompt rules that leave the tools in front of the model, or new agents built around tools nobody needs do not address the cause.",
+  "correct": [
+    {
+      "point": "Remove the 14 inventory, marketing, and warehouse tools from the support agent, so that it works with the tools its support role actually uses.",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the agent to a larger, more capable model so that it can choose reliably among all 18 tools.",
+      "why_wrong": "The errors come from the tool set, not from the model's capacity; the 14 extra tools still add choices on every turn that the support role never needs.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add a section to the system prompt that lists which tools support conversations use and tells the agent not to call the other departments' tools.",
+      "why_wrong": "The 14 tools stay in front of the model on every turn, and a prompt rule is followed only probabilistically; removing tools that the role never uses is simpler and certain.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Turn the agent into a coordinator with one subagent per department, each holding that department's tools, and keep the support tools with the coordinator.",
+      "why_wrong": "No support workflow uses the added tools, so building subagents around them adds machinery for capabilities the system does not need; as a first step, removing them addresses the cause directly.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "No per-request routing classifier that enables a tool subset (sample Q1's distractor), in any option or wording.",
+    "No option whose correctness depends on a tool-count threshold ('4-5 tools'); the stem may give the count of 18 but must not quote the guide's '18 instead of 4-5' (G-2.3-a).",
+    "Frame the problem as wrong or unnecessary tool calls, not as context size or loading cost; no tool search, deferred loading, `allowedTools`, permission rules, or hooks in any option (G-2.3-i, G-1.3-b, G-2.3-d).",
+    "Keep the four S1 tool names bare and unchanged. No `tool_choice`, no ordering of `get_customer` before other calls (1.4), and no tool descriptions as the fix (2.1).",
+    "Keep the angle separate from ccarf-og-2.3-006 (S4, where the extra tools are needed for other tasks and the answer is to distribute them): here no support workflow needs the added tools, so the answer is removal."
+  ]
+}
