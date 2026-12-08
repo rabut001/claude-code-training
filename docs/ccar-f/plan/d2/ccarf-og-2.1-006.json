@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-2.1-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "To help engineers understand legacy systems, the team connected its own MCP server, which has two tools: `search`, described as 'Searches documents.', which covers about 900 incident postmortems, and `find`, described as 'Finds documents by keyword.', which covers about 400 architecture decision records. In a week of logs, when engineers asked why a module had been designed a certain way, 31% of the agent's first calls went to `search`; when they asked what had gone wrong in past outages, 24% went to `find`. After a miss, the agent usually called the other tool as well, adding about 20 seconds to the answer. Write the stem in this order: the server and its two tools with their names and descriptions (quote both descriptions and say what each tool actually covers), the two misrouting rates, the extra calls, then the question. End with a question such as 'Which approach best addresses this?'",
+  "tests": "Generic tool names and vague descriptions cause misrouting between tools that do different jobs. Name each tool for what it does, with a specific (for example, resource-prefixed) name, and write a description that says what it covers, what it returns, and when to use the other tool. Keyword rules in the system prompt, calling every tool, or asking users to choose leave the interface ambiguous.",
+  "correct": [
+    {
+      "point": "Rename the two tools to specific names that say which collection each searches, and rewrite each description to say what it covers, what it returns, and when to use the other tool.",
+      "basis": [
+        "S01",
+        "S82",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a system prompt rule: when the question contains 'why' or 'decision', call `find`, and when it contains 'outage' or 'incident', call `search`.",
+      "why_wrong": "A rule keyed to words creates unintended tool associations (many questions contain 'why' without asking about design), and the tool names and descriptions stay as vague as before.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the agent call both tools for every question about past decisions or incidents and keep only the documents that are relevant.",
+      "why_wrong": "It doubles the calls and fills the context with documents from the wrong collection, while the agent still cannot tell what each tool is for.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S82"
+      ]
+    },
+    {
+      "point": "Ask engineers to say in each request whether they want postmortems or decision records, and pass that choice to the agent.",
+      "why_wrong": "It moves the routing decision to every engineer, while the tool interface that the model reads still does not say what each tool covers.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "Keep away from 2.4: no built-in Grep or Read in the stem or options, no `.mcp.json` or server scope, and no MCP resources; the confusion is between two tools on the team's own server.",
+    "No consolidation option (one tool with a collection parameter): it is legitimate in the docs and would be a second defensible answer (G-2.1-c).",
+    "No option whose correctness depends on prefix vs suffix naming, name character rules, the server key, or the `mcp__{server_name}__{tool_name}` form (G-2.1-d); the correct option may give example names, but must not turn on their exact form.",
+    "No option about tool search or `alwaysLoad` (G-2.1-e), and none about `tool_choice` or how many tools the agent has (2.3).",
+    "Do not use the guide's or docs' example names (`analyze_content`, `extract_web_results`, `asana_search`, `jira_search`).",
+    "Keep the angle separate from ccarf-og-2.1-003 (a new tool whose response duplicates an existing tool's data); here the tools do different jobs and only their names and descriptions fail to say so."
+  ]
+}
