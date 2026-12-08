@@ -189,6 +189,78 @@
         "Keep away from 1.7: no resuming after `error_max_turns`, and no session IDs.",
         "Keep the angle separate from ccarf-og-1.1-002 (a safety limit next to a phrase check): here the question is how to bound runs at all."
       ]
+    },
+    {
+      "id": "ccarf-og-1.1-007",
+      "domain": "d1",
+      "ts": "1.1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "direct",
+      "ask": "most-effective",
+      "situation": "The tool is built on the Agent SDK in Python. Its wrapper calls `query()` and reads every message until the stream ends. To show the answer, it keeps the text of the first `AssistantMessage` that contains a `TextBlock` and displays that text when the stream ends. Over one week, in about 45% of sessions, engineers saw an answer such as 'I'll start by finding where the retry settings are defined.' and nothing more. The session logs for those sessions show that Claude went on to read 10 to 20 files, ended with a full explanation, and that the run finished normally. Write the stem in this order: what the wrapper does, what engineers saw and how often, what the logs show, then the question. The wrapper's rule may be shown as it is (this is a direct item).",
+      "tests": "Assistant text is not a completion signal: Claude often writes text before it calls more tools. In the Agent SDK, the loop runs until Claude produces a response with no tool calls, and the `ResultMessage` marks the end of the loop; its `subtype` says whether the run succeeded, and its `result` field holds the final text.",
+      "correct": [
+        {
+          "point": "When the stream ends, check that the `ResultMessage` has the `subtype` \"success\" and display its `result` field.",
+          "basis": [
+            "S01",
+            "S31",
+            "S40"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Instruct Claude in the system prompt to write no text until it has the final answer.",
+          "why_wrong": "Text before tool calls is normal output; a prompt rule only makes it rarer, while the wrapper still treats the first text as the answer.",
+          "kind": "judgment",
+          "trap": "prompt-instead-of-enforcement",
+          "basis": [
+            "S01",
+            "S31"
+          ]
+        },
+        {
+          "point": "Display the first text that contains a phrase such as 'In summary' or 'Here's how', instead of the first text of all.",
+          "why_wrong": "It still guesses completion from wording; the end of the loop and its final text are already reported in the `ResultMessage`.",
+          "kind": "judgment",
+          "trap": "unreliable-proxy",
+          "basis": [
+            "S01",
+            "S31"
+          ]
+        },
+        {
+          "point": "Display the content of the last `UserMessage` in the stream, which arrives just before the run ends.",
+          "why_wrong": "A `UserMessage` carries tool results sent back to Claude, such as file contents, not Claude's answer.",
+          "kind": "knowledge",
+          "trap": "wrong-mechanism",
+          "basis": [
+            "S31",
+            "S40"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Agent SDK: How the agent loop works",
+          "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+        },
+        {
+          "title": "Agent SDK: Python reference",
+          "url": "https://code.claude.com/docs/en/agent-sdk/python"
+        }
+      ],
+      "avoid": [
+        "No option whose correctness depends on `stop_reason` values, `AssistantMessage.stop_reason`, or `ResultMessage.stop_reason` (G-1.1-a).",
+        "Do not offer 'display the text of the last `AssistantMessage`' as a wrong option; it would be a second defensible answer.",
+        "No option whose correctness depends on how many content blocks one `AssistantMessage` carries, on partial messages (`include_partial_messages`, `StreamEvent`), or on `query()` raising after an error result.",
+        "Do not say that `query()` requires the developer to write the loop (G-1.1-b); here the SDK runs the loop, and only the wrapper reads the wrong message.",
+        "Keep away from 1.7: no resuming and no session IDs.",
+        "Keep the angle separate from ccarf-og-1.1-001 (a loop that ends whenever a response contains text): here the loop runs to the end, and the wrapper shows the wrong text."
+      ]
     }
   ]
 }
