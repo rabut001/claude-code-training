@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.2-003",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s1",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b", "d"],
+  "en": {
+    "question": "TypeScript tools use `tool()` and run in-process through `createSdkMcpServer`. `get_customer` queries the customer service by email. For malformed addresses such as 'dana.lee@@example', the service rejects the request; the handler throws, and Claude reads 'Error: request failed (status 400)' while the conversation continues. Of 310 such rejections last week, 71% led to another call with the same address; 20% led to an account-not-found response. The team wants the agent to ask customers to check the address instead. Which TWO changes should it make to the `get_customer` handler?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have the server return a JSON-RPC error with code `-32602` instead of a tool result, so Claude learns that the supplied arguments were invalid.",
+        "note": "Backend input rejection belongs in a tool execution result; clients may not even forward protocol errors to Claude."
+      },
+      {
+        "id": "b",
+        "text": "Catch the rejection and return `isError: true` with text explaining that the email address is invalid and describing the format the customer should supply.",
+        "note": "An actionable tool error identifies the input to correct, helping the agent request a usable address rather than repeat it."
+      },
+      {
+        "id": "c",
+        "text": "Catch the rejection and return `isError: true` with the customer service's full error code and stack trace, giving Claude every technical detail of the failure.",
+        "note": "Raw technical details do not explain which input needs correction or what the customer should provide instead."
+      },
+      {
+        "id": "d",
+        "text": "Include the tool's own `errorCategory: \"validation\"` and `isRetryable: false` in the error result's content, indicating that repeating the same address will fail again.",
+        "note": "The tool's metadata distinguishes an invalid value from a temporary failure and indicates that unchanged retries cannot help."
+      },
+      {
+        "id": "e",
+        "text": "Catch the rejection and return `isError: true` with 'Operation failed', keeping the customer service's implementation details out of the result that Claude receives.",
+        "note": "A generic failure hides the address problem, leaving the agent without a basis for choosing its next action."
+      }
+    ],
+    "explanation": "Tool execution failures need actionable explanations and recovery metadata in their content; the error flag alone cannot guide the next action."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Agent SDK: Custom tools", "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"},
+    {"title": "MCP specification 2026-07-28: Tools", "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
