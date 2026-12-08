@@ -3,7 +3,7 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
 
 ## 1. Exam format
@@ -28,6 +28,28 @@ Each item belongs to one scenario, and its domain must be one of that scenario's
 | S4 Developer Productivity with Claude | D1, D2, D3 | 1.1, 1.3, 1.5, 1.6, 1.7, 2.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.4, 3.5 |
 | S5 Claude Code for Continuous Integration | D3, D4 | 3.1, 3.6, 4.1, 4.2, 4.4, 4.5, 4.6 |
 | S6 Structured Data Extraction | D4, D5 | 4.2, 4.3, 4.4, 4.5, 5.5 |
+
+### S1 Customer Support Resolution Agent — the fixed setting
+
+Facts the guide gives about this scenario, which every S1 item must stay consistent with [S01]:
+
+- You are building a customer support resolution agent with the Claude Agent SDK.
+- The agent handles high-ambiguity requests such as returns, billing disputes, and account issues.
+- It reaches the backend systems through custom MCP tools: `get_customer`, `lookup_order`, `process_refund`, and `escalate_to_human`.
+- The target is 80%+ first-contact resolution while knowing when to escalate.
+
+Items may add details (policies, amounts, logs, rates), but must stay inside this agent. Keep the four tool names as given above; call them by these bare names in prose (see G-1.4-d).
+
+### S1 — symptoms and the TS they point to
+
+Only the rows for batch b03 (1.4) are filled in.
+
+| Symptom | TS |
+|---|---|
+| The agent sometimes runs `lookup_order` or `process_refund` before `get_customer` has verified the customer | 1.4 (the angle of sample Q1 — do not reuse as is) |
+| Prompt wording about a required step has been strengthened, and the step is still skipped now and then | 1.4 |
+| Human agents who receive escalations have to re-ask the customer for details | 1.4 (structured handoff summary) |
+| A message raising several issues gets only one of them resolved | 1.4 (decompose, investigate, synthesize) |
 
 ### S2 Code Generation with Claude Code — the fixed setting
 
@@ -144,6 +166,9 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.3-a | 1.3 | CHANGED | The spawning tool is the **Task** tool | The tool is named **`Agent`** (still `Task` in the `system:init` list) [S32][S21] | Only when an option names the tool | **Name both** (decided 2026-12-07). When a stem or option names the tool, write "the Task tool (named `Agent` in current versions of the Agent SDK)" on first mention; after that, "the Task tool" is enough. When an `allowedTools` value is written, use `"Task"`, adding "(`"Agent"` in current versions)" where needed |
 | G-1.3-b | 1.3 | CHANGED | `allowedTools` must include `"Task"` for the coordinator to invoke subagents | `allowedTools` holds allow rules that auto-approve calls; unlisted tools remain available; availability is set by `tools` / `disallowedTools` [S35]. Launching a subagent does not itself prompt for permission [S21] | Possibly: adding the spawning tool to `allowedTools` may not be what makes a coordinator delegate | **Avoid the angle entirely** (decided 2026-12-07): no question or correct option in which including the spawning tool in `allowedTools` decides the answer |
 | G-1.3-c | 1.3 | EXTENDED | — | Fork subagent type, nested subagents, concurrency and spend limits [S32] | No | None needed (do not test it) |
+| G-1.4-b | 1.4 | EXTENDED | Hooks and prerequisite gates give deterministic compliance | A `PreToolUse` callback that throws or returns nothing lets the call proceed unless `onFailure: "block"`; a timeout blocks; `prompt` / `agent` hook handlers let a model decide [S34][S20][S15] | No | None needed (do not test it). No option whose correctness depends on `onFailure`, hook timeouts, or hook handler types |
+| G-1.4-c | 1.4 | EXTENDED | Enforcement by hooks and prerequisite gates | Also `canUseTool`, allow/deny/ask rules, permission modes, TypeScript-only `permission_policy`, `"ask"` / `"defer"` decisions, tool-handler error results [S35][S36][S20] | No | None needed (do not test them as the answer). Only as knowledge distractors whose behavior is verified in [S35] or [S36] |
+| G-1.4-d | 1.4 | EXTENDED | Tools named `get_customer`, `process_refund`, … | Custom MCP tools are `mcp__<server>__<tool>` in hook matchers and allow rules; a bare `"process_refund"` matcher matches nothing [S36][S20] | No, unless an option shows a literal matcher | None needed (do not test it). Bare names in prose; no literal matcher or rule string in options (if unavoidable, the full form with the server key named in the stem) |
 | G-3.1-a | 3.1 | CHANGED | `/memory` verifies which memory files are loaded | `/memory` lists memory file locations (including files that don't exist yet) and opens them; `/context all` shows the loaded files [S10][S12] | Possibly, for "how do you verify what loaded" | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
 | G-3.1-b | 3.1 | EXTENDED | — | Managed policy CLAUDE.md, `CLAUDE.local.md`, `AGENTS.md`, `claudeMdExcludes`, on-demand loading of subdirectory files [S10] | No | None needed (do not test it) |
 | G-3.2-a | 3.2 | CHANGED | `allowed-tools` restricts tool access during a skill | `allowed-tools` pre-approves tools without asking; `disallowed-tools` removes tools [S11] | Yes, for restricting a skill's tools | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
