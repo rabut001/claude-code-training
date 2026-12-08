@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-2.1-004",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The document analysis subagent has one tool, `review_document`, which takes a document ID and a free-text instruction and returns prose. The subagent uses it for three jobs: pulling out the figures that the synthesis subagent puts into comparison tables, summarizing a document, and checking whether a document supports a specific claim. The tool's description is five sentences long and names all three jobs, with an example instruction for each. Across the last 200 research runs, 26% of figure requests came back as a paragraph in which some figures were missing or had no unit, and 14% of claim checks came back as a summary without saying whether the claim was supported. The synthesis subagent needs each figure as a value, a unit, and a page number, and each claim check as a verdict with the supporting passage. Write the stem in this order: the tool and what it returns, the three jobs, the description, the failure rates, what the synthesis subagent needs, then the question. End with a neutral question such as 'Which approach best fits this situation?'; do not restate the deciding condition (the description already covers the three jobs, and one free-form tool returns the same kind of prose for jobs that need different outputs) in the question sentence.",
+  "tests": "A generic tool that does several different jobs with different inputs and outputs should be split into purpose-specific tools, each with a defined input/output contract. Better wording helps the model choose between tools, but it cannot give one free-form tool a defined output for each job; here the description already names the jobs, so the failures come from the tool's shape.",
+  "correct": [
+    {
+      "point": "Split the tool into three purpose-specific tools (figure extraction, summarizing, claim checking), each with its own inputs and its own output format, such as value, unit, and page for figures.",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Expand the tool's description with the input format for each job, more example instructions, and edge cases such as figures in tables or footnotes.",
+      "why_wrong": "The description already names the three jobs with examples; the tool still returns free-form prose for every job, so no wording gives figure requests or claim checks a defined output.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the synthesis subagent read the prose that it receives and pull out the figures and verdicts it needs before building its tables.",
+      "why_wrong": "It moves the work downstream without fixing it: figures that are missing or have no unit, and checks without a verdict, cannot be recovered from the prose.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the coordinator check each result's form and send the request back to the document analysis subagent whenever the form is wrong.",
+      "why_wrong": "The retry calls the same free-form tool again, so it adds turns and cost while the cause of the wrong form stays in place.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Keep the question sentence neutral; the deciding condition (the description already covers the jobs, and the tool's output is free-form for all of them) belongs only in the situation.",
+    "No consolidation option, and no option that keeps one tool with a `mode` or `action` parameter (G-2.1-c: 'split' and 'consolidate' must not be the two finalists without a deciding fact).",
+    "No option that moves jobs between subagents or changes which subagent has which tools (2.3), and no `outputSchema`, `structuredContent`, or `strict` in any option (G-2.1-e); describe the output formats in prose.",
+    "Use the item's own tool name; do not reuse the guide's examples `analyze_document`, `extract_data_points`, `summarize_content`, or `verify_claim_against_source`.",
+    "Keep the four S3 subagent roles as given; do not add a fifth subagent.",
+    "Keep the angle separate from ccarf-og-2.1-005 (checking descriptions with an evaluation) and from 1.2 items about decomposition."
+  ]
+}
