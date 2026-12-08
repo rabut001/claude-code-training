@@ -10,7 +10,7 @@
   "pattern": "symptom",
   "ask": "most-effective",
   "situation": "Two weeks ago the team added a fifth MCP tool, `get_account_details`, so that the agent could see the plan, invoices, and payment history in billing disputes. To save a call, its response also includes the customer's name, email, and account status, the same fields that `get_customer` returns. Since then, the agent has averaged 5.1 tool calls per billing dispute, up from 3.2. In 23% of billing disputes it called only `get_customer` and told the customer that it could not see their invoices, and in 17% of address-change requests it called `get_account_details`. When the team replayed 60 recorded billing disputes three times each, the first tool the agent called differed between runs for 38% of them. Write the stem in this order: the new tool, why it was added, and what its response contains, then the call counts, the two misroutings, the replay, and the question. Do not quote either tool's description, and do not call the names, descriptions, or responses similar, generic, or overlapping; the solver has to infer that the two tools do not present distinct purposes. End with a question such as 'What change would most effectively address this?'",
-  "tests": "When tools overlap in function or have a vague purpose, the model cannot tell which to use, and selection becomes inconsistent. The fix is to remove the functional overlap at the source: give each tool a clear, distinct purpose, a name that says what it returns, and a description that states its boundary ('for identity and contact details, use `get_customer`'). Prompt examples, a bigger model, or dropping the capability leave the overlap in place.",
+  "tests": "When tools overlap in function or have a vague purpose, the model cannot tell which to use, and selection becomes inconsistent. The fix is to remove the functional overlap at the source: give each tool a clear, distinct purpose, a name that says what it returns, and a description that states its boundary ('for identity and contact details, use `get_customer`'). Calling both tools every time, a bigger model, or dropping the capability leave the overlap in place.",
   "correct": [
     {
       "point": "Limit the new tool to billing data under a name that says so, and rewrite both descriptions so that each says what it returns and when to use the other tool instead.",
@@ -23,12 +23,13 @@
   ],
   "wrong": [
     {
-      "point": "Add examples of billing disputes and address changes to the system prompt, each showing which of the two tools the agent should call first.",
-      "why_wrong": "The two tool definitions still cover the same data, so selection stays ambiguous for requests that the examples do not match, and the examples cost tokens on every turn.",
+      "point": "Instruct the agent to call both `get_customer` and `get_account_details` at the start of every conversation, so that it always has both sets of data before it decides what to do.",
+      "why_wrong": "It hides the misrouting by paying for an extra call in every conversation, including address changes that never need billing data, and leaves two tools whose purposes still overlap.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
-        "S01"
+        "S01",
+        "S82"
       ]
     },
     {
@@ -66,6 +67,7 @@
     "No keyword rule in the system prompt as an option (that is ccarf-og-2.1-001's angle and ccarf-og-2.1-006's distractor).",
     "No option about `tool_choice` or the number of tools on the agent (2.3), and no hook or prerequisite gate (1.4, 1.5); do not make verification by `get_customer` part of the symptoms.",
     "No option whose correctness depends on prefix vs suffix naming or name character rules (G-2.1-d); 'a name that says so' is enough.",
-    "Keep the four tool names unchanged and in bare form (G-1.4-d); the stem must say the team added `get_account_details`."
+    "Keep the four tool names unchanged and in bare form (G-1.4-d); the stem must say the team added `get_account_details`.",
+    "No few-shot or prompt-example option: that is sample Q2's distractor, and this item is the closest of the batch to Q2."
   ]
 }
