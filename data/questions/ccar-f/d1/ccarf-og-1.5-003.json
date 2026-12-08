@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.5-003",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.5 Apply Agent SDK hooks for tool call interception and data normalization",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "Finance policy prohibits refunds above $500 without human approval. Two weeks ago, an Agent SDK hook was added for `process_refund`: it checks amounts and blocks with 'Refunds above $500 need human approval. Escalate with escalate_to_human.' The agent's allow list includes `process_refund` for execution without permission prompts. Logs show the hook fired and returned the block for all 19 over-limit calls; the agent then called `escalate_to_human` in every conversation. Nevertheless, payment records show all 19 refunds completed several seconds earlier than their logged blocks. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The agent ignores the hook's block reason and continues issuing refunds instead of following the instruction to send those cases to a human agent.",
+        "note": "The agent escalated every case, as instructed; payment records place the problem at the original refund call instead."
+      },
+      {
+        "id": "b",
+        "text": "The agent's allow list approves `process_refund` calls first, causing the hook's block to be logged without applying its decision to the approved call.",
+        "note": "Hooks run first in permission evaluation; an applicable allow rule does not override a hook's denial of execution."
+      },
+      {
+        "id": "c",
+        "text": "The hook reads amounts from the wrong field in refund calls, allowing some payments above $500 to pass the threshold check without being detected.",
+        "note": "The hook detected all 19 over-limit calls and returned the block each time, contradicting an unsuccessful amount check."
+      },
+      {
+        "id": "d",
+        "text": "The hook is registered for the event that fires when `process_refund` returns its result, so the payment is already complete when the block arrives.",
+        "note": "Checks on returned results cannot prevent the completed action; required enforcement must intercept the outgoing call before execution."
+      }
+    ],
+    "explanation": "Place policy enforcement before the tool executes; changing what the model reads from a completed call cannot reverse that call's effects."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Claude Code: Hooks reference", "url": "https://code.claude.com/docs/en/hooks"},
+    {"title": "Agent SDK: Permissions", "url": "https://code.claude.com/docs/en/agent-sdk/permissions"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
