@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-2.4-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Two weeks ago an engineer began trying out a new profiling MCP server, which they want to keep using in all of their repositories while they decide whether its results can be trusted. The configuration change that added the server was committed to the team's main repository together with a performance fix. Since then, the profiler's tools have also been available in teammates' runs of the tool: in 11 of 190 teammate sessions the agent called them, and two teammates asked in the team chat what the unfamiliar profiling figures in their answers meant. In the engineer's own runs the profiler works as intended. Write the stem in this order: the experimental server and how the engineer wants to use it, the committed change, what teammates' runs show with the numbers, the engineer's own runs, then the question. Do not name the file the engineer changed, and do not say that the configuration is shared with the team (symptom pattern: the solver infers that the server was added to the repository's shared configuration). End with 'What change should the engineer make?'",
+  "tests": "A server that one engineer is trying out belongs in that engineer's own `~/.claude.json` (user scope): it is personal and not committed, so it is available in all of the engineer's repositories and never reaches teammates. The project's `.mcp.json` is committed and shared, so a server added there reaches every checkout. Text in a tool's description does not take the server out of teammates' runs, asking every teammate to edit the shared file pushes the problem onto them, and personal servers are not read from a file in the repository.",
+  "correct": [
+    {
+      "point": "Move the profiler's entry out of the repository's `.mcp.json` into their own `~/.claude.json` (user scope), and keep `.mcp.json` for servers the whole team uses.",
+      "basis": [
+        "S01",
+        "S19"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the entry in `.mcp.json`, and start each profiler tool's description with 'Experimental: use only when the engineer evaluating this server asks for it.'",
+      "why_wrong": "Teammates still get the server, and the agent cannot tell who is running it; the text asks for the right behavior instead of keeping the server out of their runs.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Move the entry into a `.claude.json` file at the root of the main repository, which holds settings for the engineer's own runs.",
+      "why_wrong": "A file inside the main repository serves only that repository, while the engineer wants the server in all of their repositories; the personal configuration that spans projects is `~/.claude.json` in their home directory.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S19"
+      ]
+    },
+    {
+      "point": "Ask teammates to delete the profiler's entry from `.mcp.json` in their own checkouts until the evaluation ends.",
+      "why_wrong": "Every teammate, including new ones, must make and keep an uncommitted edit to a shared file, while the engineer can move the one personal entry.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01",
+        "S19"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "G-2.4-b: the correct option says \"their own `~/.claude.json` (user scope)\"; never offer local scope or `--scope local`, right or wrong; the stem keeps 'in all of their repositories' and nothing ties the profiler to one project; nothing that depends on the default scope of `claude mcp add`.",
+    "This is the only 2.4 item decided by scope alone. Sample Q4 (3.2) asks where to put a shared slash command; do not mirror its shape or wording ('available to every developer when they clone or pull'), and no slash commands, CLAUDE.md, or skills (3.1, 3.2).",
+    "G-2.4-e: no approval prompts, `disabledMcpjsonServers` or other toggles, precedence or same-name overrides, trust, plugins, or managed settings. G-2.4-f: no server that fails to connect. G-1.3-b: no `allowedTools` or permission rules.",
+    "No `${VAR}` option: whether a server loads when a variable is unset is a G-2.4-d detail. No option that puts the server in `.claude/settings.json` or `.claude/settings.local.json` (not confirmed in the sources), and no `mcpServers` in the tool's code (G-2.4-k).",
+    "The repository-root `.claude.json` option is a checked invented location: the sources store personal servers only in `~/.claude.json` in the home directory [S19]. Do not change it to `~/.claude.json` or to any other path.",
+    "Keep the angle separate from ccarf-og-2.4-004 (a personal server already in `~/.claude.json`, simultaneous availability) and ccarf-og-2.4-001 (a shared server with a token).",
+    "Review: no source says whether a `.claude.json` inside a repository is read, so the repository-root option is wrong only because it cannot reach the engineer's other repositories; never claim it is ignored."
+  ]
+}

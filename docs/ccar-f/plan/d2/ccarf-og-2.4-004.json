@@ -1,0 +1,75 @@
+{
+  "id": "ccarf-og-2.4-004",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "Engineers use the tool, and Claude Code, in their checkouts of the team's main repository, whose committed `.mcp.json` defines the team's issue tracker and CI servers. One engineer also has a personal MCP server that searches their own notes from past debugging sessions, kept in a directory on their machine; it is defined in their own `~/.claude.json` (user scope), and they use it in all of their repositories. The engineer believes the agent can use the servers of only one configuration file at a time, so before a task that needs their notes they rename `.mcp.json` in their checkout and restore it afterwards. Last month they did this for 23 runs; 9 of those tasks also needed to check a failing CI build or file a ticket, which the agent could not do, and once the renamed file was committed by mistake. The engineer now proposes moving the notes server into the repository's `.mcp.json`, so that every server is in the one file the agent loads. Write the stem in this order: the repository and its shared servers, the personal notes server and where it is defined, the engineer's belief and workaround, the numbers and the accidental commit, the proposal, then the question. State the belief as the engineer's belief, not as a fact. Do not say in the stem how the agent loads servers from the two files. End with 'How should you evaluate this proposal?'",
+  "tests": "The tools of all configured MCP servers are discovered when the servers connect and are available to the agent at the same time, each under its own name. A personal server in the engineer's own `~/.claude.json` and the team's servers in the repository's `.mcp.json` work side by side, so neither the renaming workaround nor the proposal is needed. Both rest on a false limitation, and moving a personal server into the committed `.mcp.json` would also give it to every teammate.",
+  "correct": [
+    {
+      "point": "Reject it: the agent can use the tools of every configured server at once, so the notes server can stay in the engineer's own `~/.claude.json` beside the team's servers in `.mcp.json`, with no renaming.",
+      "basis": [
+        "S01",
+        "S37",
+        "S19"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: the agent loads MCP servers from only one configuration file per run, so the notes server must be in `.mcp.json` to be used alongside the team's servers.",
+      "why_wrong": "Servers from every configured file are available to the agent together; moving the notes server into the committed file would also put a personal server in every teammate's runs.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01",
+        "S37",
+        "S19"
+      ]
+    },
+    {
+      "point": "Accept it, with the notes directory written as `${NOTES_DIR}` in the `.mcp.json` entry, so that no personal path is committed to the repository.",
+      "why_wrong": "`.mcp.json` is shared through the repository, so the personal server still reaches every teammate; the variable hides the path, not the server, and the move is not needed in the first place.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S01",
+        "S19"
+      ]
+    },
+    {
+      "point": "Reject it, keep the notes server in `~/.claude.json`, and run notes lookups in a separate session that has only that server, since a session can use one server's tools.",
+      "why_wrong": "One session can use the tools of all configured servers; a separate session would still keep the notes apart from the tracker and CI tools that those tasks also need.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01",
+        "S37"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: MCP",
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "G-2.4-b: never offer local scope or `--scope local`; the notes server is used across the engineer's repositories, so do not tie it to one project; nothing that depends on the default scope of `claude mcp add`.",
+    "G-2.4-e: the notes server and the team's servers have different names; no precedence, same-name definitions, approval prompts, trust, plugins, or managed settings. G-2.4-f: nothing about connection timing, `pending`, tool search, or a server that fails to connect.",
+    "G-2.4-k: no `mcpServers` in the tool's code, `settingSources`, `strictMcpConfig`, CLI commands, or the `mcp__<server>__<tool>` name format. G-1.3-b: no `allowedTools`.",
+    "G-2.4-d: the `${NOTES_DIR}` option must be wrong because `.mcp.json` is shared, never because of unset or empty variables or defaults; do not mention what happens for teammates who do not set it.",
+    "Do not reuse the guide's wording 'discovered at connection time and available simultaneously' in the options. Keep away from 2.3: no option that moves the notes tools to a subagent.",
+    "Keep the angle separate from ccarf-og-2.4-006 (where a personal experimental server belongs); here the personal server is already in the right place and the item turns on simultaneous availability."
+  ]
+}
