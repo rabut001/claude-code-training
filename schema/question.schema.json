@@ -11,6 +11,7 @@
     "id": { "type": "string", "description": "<試験の id_prefix>-<出典の略号>-<元のID>", "pattern": "^[a-z][a-z0-9]*-[a-z]{2}-[a-z0-9][a-z0-9.-]*$" },
     "exam": { "type": "string", "description": "data/exams/ にある試験の id", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
     "domain": { "type": "string", "pattern": "^d[0-9]+$" },
+    "scenario": { "type": "string", "description": "シナリオの id（s1 など）。試験ファイルに scenarios がある試験では必須、ない試験では書かない。domain はそのシナリオの主な分野にする（tools/validate.py で確認）", "pattern": "^s[0-9]+$" },
     "subdomain": { "type": ["string", "null"] },
     "type": { "enum": ["single", "multi"] },
     "select": { "type": "integer", "minimum": 1 },
@@ -66,16 +67,31 @@
       }
     },
     "source": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["repo", "commit", "path", "orig_id", "license"],
-      "properties": {
-        "repo": { "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
-        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-        "path": { "type": "string", "minLength": 1 },
-        "orig_id": { "type": "string", "minLength": 1 },
-        "license": { "const": "MIT" }
-      }
+      "oneOf": [
+        {
+          "description": "取り込んだ問題集の問題",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo", "commit", "path", "orig_id", "license"],
+          "properties": {
+            "repo": { "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "path": { "type": "string", "minLength": 1 },
+            "orig_id": { "type": "string", "minLength": 1 },
+            "license": { "const": "MIT" }
+          }
+        },
+        {
+          "description": "このアプリの作成者が書いた問題。ID は <試験の略号>-<出典の略号>-<TS>-<3桁の連番>。すべての選択肢に note が必要（tools/validate.py で確認）",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "license"],
+          "properties": {
+            "kind": { "const": "original" },
+            "license": { "const": "MIT" }
+          }
+        }
+      ]
     }
   },
   "$defs": {

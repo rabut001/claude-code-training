@@ -68,6 +68,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `id` | 文字列 | ✅ | 問題ID（「3. ID の決め方」）。**一度決めたら変えない** |
 | `exam` | 文字列 | ✅ | 試験の `id`（`ccdv-f` など）。`data/exams/` にあるもの |
 | `domain` | 文字列 | ✅ | 分野ID。`data/exams/<exam>.json` の `domains[].id` のどれか |
+| `scenario` | 文字列 | 試験による | シナリオID（`s1` など）。試験ファイルに `scenarios` がある試験では必須、ない試験では書かない。`domain` は、そのシナリオの主な分野（`scenarios[].domains`）のどれか（「4-2」） |
 | `subdomain` | 文字列 / null | ✅ | 分野の中の小項目（英語のまま）。なければ `null` |
 | `type` | 文字列 | ✅ | `single`（1つ選ぶ）/ `multi`（複数選ぶ） |
 | `select` | 整数 | ✅ | 選ぶ数。`single` なら `1`、`multi` なら `answer` の数と同じ（2以上） |
@@ -78,7 +79,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `ja` | オブジェクト | ✅ | 日本語訳（「2-2」） |
 | `supplement` | オブジェクト | 任意 | このアプリの作成者による補足（「2-4」）。補足がない問題では書かない |
 | `references` | 配列 | ✅ | 参考資料 `{ "title", "url" }`。url は `https://` で始める。なければ `[]` |
-| `source` | オブジェクト | ✅ | 出典（「2-3」） |
+| `source` | オブジェクト | ✅ | 出典（「2-3」）。自作の問題は形が違う |
 
 上の表にないフィールドは書かないでください（検証でエラーになります）。
 フィールドの並び順は、上の表の順にそろえます（`supplement` は `ja` のすぐ後ろ）。
@@ -95,6 +96,8 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `explanation` | 文字列 | ✅ | 問題全体の解説。なければ `""` |
 
 - `explanation` が `""` の場合は、**正解の選択肢すべてに `note` が必要**です（解説が何もない問題を作らないため）。
+- 自作の問題（「2-3」）では、**すべての選択肢に `note` が必要**です。誤りの選択肢にも、なぜ誤りなのかを書きます。
+- 自作の問題の `en` は、このアプリの作成者が書いた文章です。取り込んだ問題とは違い、レビューを通した修正をしてかまいません。
 - 文章は**プレーンテキスト**です。Markdown は使いません。ただし、コードや識別子をバッククォートで囲む書き方（`` `tool_use` ``）だけは使えます。アプリはバッククォートの部分を等幅フォントで表示します。
 - 改行は使いません（元データに改行があれば半角スペースに置き換えます）。
 
@@ -122,6 +125,19 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `path` | 元リポジトリ内のファイルパス |
 | `orig_id` | 元データでの ID |
 | `license` | `MIT` |
+
+**自作の問題**（このアプリの作成者が、公式資料をもとに書いた問題。CCAR-F）は、次の形にします。
+
+```json
+"source": { "kind": "original", "license": "MIT" }
+```
+
+| フィールド | 説明 |
+|---|---|
+| `kind` | `original` |
+| `license` | `MIT`（このアプリのライセンス） |
+
+試験ファイルの `sources[]` に、`kind` が `original` の出典があるときだけ使えます（「4」）。
 
 ### 2-4. `supplement`（このアプリの作成者による補足）
 
@@ -159,6 +175,12 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 
 bajor の元のIDは `ccarp-` で始まるので、その部分を取り除いてから付け直します。
 
+**自作の問題**は、`<試験の略号>-<出典の略号>-<TS>-<3桁の連番>` とします。TS は試験ガイドの Task Statement の番号（`1.2` など）で、先頭の数字は分野の番号と同じにします。連番は TS ごとに `001` から振ります。
+
+| 試験 | 出典 | TS | 問題ID |
+|---|---|---|---|
+| CCAR-F（`ccarf`） | 自作（`og`） | 1.2 の3問目 | `ccarf-og-1.2-003` |
+
 ## 4. 試験ファイル（`data/exams/<exam>.json`）
 
 | フィールド | 説明 |
@@ -171,7 +193,8 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 | `exam.pass_scaled` / `scale_min` / `scale_max` | 合格ライン（スケールスコア） |
 | `exam.pass_raw_estimate` | 正答率で見た合格の目安（`(720-100)/900`。公式の値ではない） |
 | `domains[]` | 分野。`id`、`name.en` / `name.ja`、`weight`（配分 %）、`mock_items`（模試での出題数。合計は `exam.questions` と同じ） |
-| `sources[]` | 出典。`abbr`、`repo`、`commit`、`license`、`questions`（取り込む問題数） |
+| `scenarios[]` | 任意。試験ガイドのシナリオ（「4-2」） |
+| `sources[]` | 出典。`abbr`、`repo`、`commit`、`license`、`questions`（取り込む問題数）。自作の問題の出典は `abbr`、`kind`（`original`）、`license`、`questions`（作る予定の問題数）で、`repo` と `commit` は書かない |
 
 ### 4-1. 試験ガイドの版（`edition`）
 
@@ -186,10 +209,37 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 |---|---|---|---|
 | CCDV-F（2026/12/06 以前） | `ccdv-f` | `ccdvf` | `{ "from": null, "until": "2026-12-06" }` |
 | CCDV-F（2026/12/07 以降）※例 | `ccdv-f-2612` | `ccdvf2612` | `{ "from": "2026-12-07", "until": null }` |
+| CCAR-F（試験ガイド v1.1。次の改訂は未定） | `ccar-f` | `ccarf` | `{ "from": null, "until": null }` |
 
 - アプリは `edition` から「2026/12/06 以前」「2026/12/07 以降」のような表示を作り、試験名に添えます。
   `until` がある試験には、範囲が変わること（過ぎたあとは旧版であること）を、その試験の画面に表示します。
-- 改訂の予定がない試験は `{ "from": null, "until": null }` にします。
+- 次の改訂の時期が発表されていない試験は `{ "from": null, "until": null }` にします。「改訂しない」という意味ではありません。
+  Claude の認定試験は、製品の変化に合わせて改訂されることを前提にします。改訂の時期が発表されたら、`until` に旧版が有効な最後の日を入れ、新しい版の試験を足します。
+
+### 4-2. シナリオ（`scenarios`）
+
+試験ガイドで、問題が「シナリオ」（本番の環境を想定した場面）ごとにまとまって出る試験（CCAR-F）だけが持ちます。
+
+```json
+"scenarios": [
+  {
+    "id": "s1",
+    "name": { "en": "Customer Support Resolution Agent", "ja": "カスタマーサポートの解決エージェント" },
+    "description": { "en": "An agent built with …", "ja": "Claude Agent SDK で作ったエージェントが…" },
+    "domains": ["d1", "d2", "d5"]
+  }
+]
+```
+
+| フィールド | 説明 |
+|---|---|
+| `id` | `s1`, `s2`, …（試験ガイドのシナリオの番号） |
+| `name` | シナリオの名前（英語は試験ガイドの名前） |
+| `description` | シナリオの説明。**試験ガイドの文を写さず**、このアプリの作成者の言葉で書く |
+| `domains` | そのシナリオの主な分野（試験ガイドの Primary domains）。`domains[].id` のどれか |
+
+- シナリオを持つ試験では、すべての問題に `scenario` が必要です。問題の `domain` は、そのシナリオの `domains` のどれかにします。
+- どのシナリオの主な分野にも入っていない分野があると、検証で警告が出ます。
 
 ## 5. 元データとの対応
 

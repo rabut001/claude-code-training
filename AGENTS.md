@@ -5,23 +5,24 @@
 
 ## 1. このリポジトリは何か
 
-Anthropic の Claude 認定試験（**CCDV-F** と **CCAR-P**）の練習問題を日本語に訳し、
+Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の練習問題を日本語に訳し、
 スマホの空き時間に解ける **PWA（静的Webアプリ）** として GitHub Pages で公開するプロジェクトです。
 
 - 本番の試験は英語なので、アプリでは英語の原文も表示できるようにします。
-- 問題の出典は、MIT ライセンスで公開されている2つの問題集**だけ**です（「3. 問題の出典」を参照）。
+- CCDV-F と CCAR-P の問題の出典は、MIT ライセンスで公開されている2つの問題集**だけ**です（「3. 問題の出典」を参照）。
+- CCAR-F の問題は、公式資料をもとに**このプロジェクトで自作**します（「3-1. 自作の問題」を参照）。
 
 ## 2. 分担（並行開発）
 
 | 担当 | 主な作業 | 編集してよい場所 |
 |---|---|---|
-| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境 | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tests/`、`.github/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt` |
-| **Codex** | 問題の取り込みと和訳 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
+| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。CCAR-F の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`（`authoring-guide.md` を除く） |
+| **Codex** | 問題の取り込みと和訳。CCAR-F の作問 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
 | **ユーザー** | 方針の決定、`main` へのマージ | すべて |
 
 - **担当外のファイルは編集しない**でください。必要なら `docs/tasks/` に依頼を書くか、ユーザーに相談します。
 - 次のファイルは**共通の取り決め**です。変える場合は、先にユーザーの承認を得てください。
-  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`schema/`、`data/exams/`
+  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`schema/`、`data/exams/`
 
 ### ブランチ
 
@@ -85,6 +86,19 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 - clone 先は `.cache/upstream/`（git の管理対象外）にします。
 - 問題の著作権表示は `NOTICE.md` にあります。出典を増やしたら `NOTICE.md` も更新が必要です。
 
+### 3-1. 自作の問題（CCAR-F）
+
+CCAR-F（試験ID `ccar-f`、略号 `og`）には、条件を満たす既存の問題集がないため、**公式資料をもとに英語の問題を自作**し、そのあとは他の試験と同じルールで和訳します。
+流れと進み具合は `docs/tasks/claude-001-ccar-f-roadmap.md` にまとめています。
+
+- 根拠にしてよいのは**公式資料だけ**です：試験ガイド（v1.1）、Anthropic の公式ドキュメント（Claude Code、Agent SDK、Claude API）、MCP の仕様、Anthropic のエンジニアリング記事。
+  使う資料は `docs/ccar-f/sources.md` の台帳に載せ、`.cache/ccar-f/sources/` に取得します。
+- 正解は**試験ガイドに合わせます**。現行のドキュメントとの違いは、書き換えずに `docs/ccar-f/notes/` に記録します。
+- 試験ガイドのサンプル問題は、作風を調べるためだけに使います。アプリには入れず、言い回しが似た問題も作りません。
+- 第三者の問題集・対策サイト・wiki（ライセンスが MIT 以外のものを含む）は、作問の材料にしません。参考にするのは作り方だけで、文章は持ち込みません。
+- 作業の分担：資料の取得・まとめ資料・出題計画・レビューは Claude Code、作問は Codex です。作問の決まりは `docs/ccar-f/authoring-guide.md`（共通の取り決め）に従います。
+- Claude Code は、レビューのために Codex の worktree を**読むだけ**です。レビューの結果は `docs/ccar-f/review/` に書きます。
+
 ### 使ってはいけないもの
 
 - **Udemy などの有料教材**：利用規約で複製・改変が禁止されています。
@@ -104,6 +118,12 @@ docs/
   translation-guide.md 和訳のルール（共通の取り決め）
   glossary.md          訳語の対応表（Codex が育てる）
   tasks/               作業指示書と作業メモ
+  ccar-f/              CCAR-F の自作の問題を作るための資料（「3-1」）
+    authoring-guide.md 作問の決まり（共通の取り決め）
+    sources.md         公式資料の台帳
+    notes/             まとめ資料（試験ガイドの Task Statement ごと）
+    plan/              出題計画（シナリオごと）
+    review/            レビューの記録
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）
@@ -112,6 +132,7 @@ tools/
   validate.py          データの検証
   build.py             data/ から app/data/ を生成
   import_*.py          元リポジトリからの取り込み
+  fetch_sources.py     CCAR-F の公式資料の取得（docs/ccar-f/sources.md の台帳から）
 tests/fixtures/        アプリ開発用のサンプル問題
 app/                   PWA 本体（app/data/ は生成物。手で編集しない）
 .github/workflows/     GitHub Pages への公開
@@ -156,6 +177,7 @@ Dockerfile、compose.yaml、dev、requirements-dev.txt   開発用コンテナ�
 - `app/data/` は生成物です。git で管理せず、GitHub Actions が公開のたびに作ります。
 - 問題の **ID は一度決めたら変えません**（アプリの学習記録のキーになっているため）。
 - 英語の原文（`en`）は**元の問題集のまま**にします。誤りを見つけても書き換えず、`docs/tasks/` に報告してください。
+  ただし、自作の問題（「3-1」）の `en` はこのプロジェクトで書いた文章なので、レビューを通して直してかまいません。
 - 原文の説明が足りない・紛らわしい問題には、`supplement`（このアプリの作成者による補足）を書けます。原文や和訳の中には補足を混ぜません。補足の文面は、ユーザーの確認を得てから書きます（`docs/data-format.md` の「2-4」）。
 - 和訳（`ja`）は `docs/translation-guide.md` に従います。
 - 本番の試験問題を思い出して書いたものや、他の問題集から持ってきた問題を混ぜてはいけません。
