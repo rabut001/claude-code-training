@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-1.2-003",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Editors reviewing reports on broad topics find that in about 25% of them, at least one section from the research outline contains only a sentence or two with no supporting sources. The coordinator's logs show the planned subtopics all assigned, the search and analysis subagents completing successfully (with few results for those sections), and the coordinator invoking synthesis once and passing its output straight to report generation.",
+  "tests": "The coordinator should evaluate the synthesis output for coverage gaps, re-delegate targeted queries to the search and analysis subagents, and re-invoke synthesis until coverage is sufficient, keeping this loop under its control.",
+  "correct": [
+    {
+      "point": "Have the coordinator check the synthesis output against the outline, send targeted follow-up queries for thin sections to the search and analysis subagents, and re-run synthesis until coverage is sufficient.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Let the synthesis subagent call the web search subagent directly whenever it notices a section without enough sources.",
+      "why_wrong": "It bypasses the coordinator, losing the observability, consistent error handling, and controlled information flow that routing through the coordinator provides.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the report generation subagent label thin sections with a note that limited information was available.",
+      "why_wrong": "It discloses the gap instead of closing it, although targeted follow-up research could fill those sections.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    },
+    {
+      "point": "Double the number of search subagents launched at the start of every broad-topic run.",
+      "why_wrong": "It raises cost on every run without targeting the specific sections that came back thin, and gaps found after synthesis would still never be followed up.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "The logs must show that the decomposition itself covered the outline, so that the answer is not 'the decomposition is too narrow' (sample Q7)."
+  ]
+}

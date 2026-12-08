@@ -23,7 +23,7 @@
 
 - TS ごとに、どのシナリオに何問置くかは `plan/targets.json` の `allocation` に決めてあります（計画が配分を超えると `check_ccar_f.py` がエラーにします）。シナリオごとの数は 23〜39問で、D4・D5 の問題はなるべく S6 に回しています。
 - 分野ごとに進めます。順番は D1 → D2 → D3 → D4 → D5 です。
-  1. Claude が、その分野のまとめ資料（`notes/d<N>.md`）を書く。
+  1. Claude が、その分野のまとめ資料（`notes/ts/<TS>.md`、必要ならシナリオの `notes/scenarios/s<N>.md`）を書く。
   2. ユーザーが、その分野のガイドと現行ドキュメントの差への方針を、まとめて決める（工程3）。
   3. TS ごとにバッチを回す（「3」）。Codex が作問している間に、Claude は次の TS の計画やレビュー、次の分野のまとめ資料を進める。
 - 型（`pattern`）の配分は、全体で `targets.json` の `patterns` に合わせます。`./dev ccarf-status` の前に `./dev py tools/check_ccar_f.py -q` で「型」の行を見て、足りない型を優先します。
@@ -74,6 +74,8 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccar-f-author` であることを確かめる。
 3. `git merge --no-edit app/ccar-f-batches` で、計画と指示書を取り込む。
 4. 指示書を読み、「状態」を `作業中` にする。
+   - **読むのは、指示書の「材料」に挙げたファイルだけ**です（作問ガイド、`notes/00-exam.md`、そのバッチのシナリオの `notes/scenarios/s<N>.md`、TS の `notes/ts/<TS>.md`、表にある問題の計画 `plan/<分野>/<問題ID>.json`）。ほかの TS やシナリオのファイル、フォルダ全体は読みません。利用枠を節約するためです。
+   - 一度読んだファイルは、変わっていなければ読み直しません。
 5. 指示書の表の順に、1問ずつ作る。
    - **すでにコミットされている問題は飛ばします**（止まったあとの再開）。直しの指示書では、レビューの記録で指摘された問題だけを直します。
    - 1問できたら確認を通し、**その1問だけをコミット**します（例：「CCAR-F b01：ccarf-og-1.2-006 を作る」）。
@@ -130,10 +132,10 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
 | 順 | 問題ID | 計画 | シナリオ | 型 | 難しさ | 問い方 |
 |---|---|---|---|---|---|---|
-| 1 | `ccarf-og-<TS>-<連番>` | `plan/<シナリオ>.json` | S? | `<pattern>` | ? | `<ask>` |
+| 1 | `ccarf-og-<TS>-<連番>` | `plan/d<N>/ccarf-og-<TS>-<連番>.json` | S? | `<pattern>` | ? | `<ask>` |
 
 - 置き場所：`data/questions/ccar-f/d<N>/`
-- 材料：計画と、まとめ資料（`notes/00-exam.md`、`notes/d<N>.md` の <TS>）
+- 材料（これ以外は読まない）：表の計画、`authoring-guide.md`、`notes/00-exam.md`、`notes/scenarios/s?.md`（表のシナリオ）、`notes/ts/<TS>.md`
 - （このバッチで特に気をつけること。なければ「なし」）
 
 ## 作業メモ（Codex が書く）

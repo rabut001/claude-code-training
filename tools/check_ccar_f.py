@@ -57,6 +57,8 @@ TRAPS = {
 ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "pattern", "ask", "situation", "tests",
              "correct", "wrong", "references", "avoid"}
 ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
+PLAN_FILE_KEYS = {"scenario", "verified"}       # 1問ずつのファイルにだけある項目（check_item の前に外す）
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CORRECT_KEYS = {"point", "basis"}
 WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
 WRONG_REQUIRED = WRONG_KEYS - {"trap"}
@@ -276,33 +278,34 @@ def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, so
 
 def load_plans(r: Report, plan_dir: Path, scenarios: set[str], targets: dict,
                sources: dict[str, tuple[str, str]]) -> dict[str, tuple[str, dict]]:
-    """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。"""
+    """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。計画は plan/<分野>/<問題ID>.json に1問ずつ置く。"""
     items: dict[str, tuple[str, dict]] = {}
     for path in sorted(plan_dir.glob("s*.json")):
-        where = path.name
-        plan = load_json(r, path)
-        if plan is None:
+        r.err(path.name, "計画は plan/<分野>/<問題ID>.json に1問ずつ置いてください（シナリオごとのファイルは使いません）")
+    for path in sorted(plan_dir.glob("*/*.json")):
+        where = f"{path.parent.name}/{path.name}"
+        it = load_json(r, path)
+        if it is None:
             continue
-        sc = path.stem
+        if not isinstance(it, dict):
+            r.err(where, "計画の1問はオブジェクトにしてください")
+            continue
+        iid, sc = it.get("id"), it.get("scenario")
+        if iid != path.stem:
+            r.err(where, f"id はファイル名と同じ {path.stem!r} にしてください")
+        if it.get("domain") != path.parent.name:
+            r.err(where, f"domain はフォルダ名と同じ {path.parent.name!r} にしてください")
+        if not isinstance(it.get("verified"), str) or not DATE_RE.match(it["verified"]):
+            r.err(where, "verified は YYYY-MM-DD の日付にしてください")
         if sc not in scenarios:
-            r.err(where, f"シナリオ {sc} は試験ファイルにありません")
-        if not isinstance(plan, dict) or plan.get("scenario") != sc:
-            r.err(where, f"scenario は {sc!r} にしてください（ファイル名と同じ）")
+            r.err(where, f"scenario {sc!r} は試験ファイルのシナリオではありません")
             continue
-        for k in sorted(plan.keys() - {"scenario", "verified", "items"}):
-            r.err(where, f"知らない項目 {k} があります")
-        if not isinstance(plan.get("items"), list):
-            r.err(where, "items は配列にしてください")
-            continue
-        for i, it in enumerate(plan["items"]):
-            iid = it.get("id") if isinstance(it, dict) else None
-            w = f"{where} {iid or f'items[{i}]'}"
-            check_item(r, w, it, sc, targets, sources)
-            if isinstance(iid, str):
-                if iid in items:
-                    r.err(w, f"id が重複しています（{items[iid][0]}.json にもあります）")
-                else:
-                    items[iid] = (sc, it)
+        check_item(r, where, {k: v for k, v in it.items() if k not in PLAN_FILE_KEYS}, sc, targets, sources)
+        if isinstance(iid, str):
+            if iid in items:
+                r.err(where, "id が重複しています（ほかの分野のフォルダにもあります）")
+            else:
+                items[iid] = (sc, it)
     return items
 
 

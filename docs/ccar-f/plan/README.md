@@ -1,6 +1,7 @@
 # CCAR-F 出題計画の作り方（Claude）
 
-出題計画（`s1.json`〜`s6.json`）を作るときに、Claude が1問ごとに確かめることです。
+出題計画（`<分野>/<問題ID>.json`、1問1ファイル）を作るときに、Claude が1問ごとに確かめることです。
+1問のファイルは、計画の項目（作問ガイドの「3」）に、`scenario`（`s1`〜`s6`）と `verified`（資料と突き合わせた日）を足したものです。ファイル名は `id`、フォルダ名は `domain` と同じにします。
 計画の項目の意味と、Codex が計画をどう読むかは、作問ガイド（`docs/ccar-f/authoring-guide.md`）の「3」にあります。
 数の目標は `targets.json`、確認ツールは `tools/check_ccar_f.py` です。
 
