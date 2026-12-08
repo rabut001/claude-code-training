@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-1.7-003",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The tool is built on the Agent SDK in Python and stores each investigation's session ID. Two weeks ago an engineer used it to analyze the permissions module of an internal admin app. The session read 36 files, mapped how roles are checked, and recorded three decisions the engineer made during the conversation, such as keeping the legacy role names for compatibility; those decisions are written down nowhere else. Since then, a restructuring has moved or rewritten 29 of the 36 files. The three decisions still stand, and the tool can list the changed files from version control. The engineer now wants the tool to propose how to add a new 'auditor' role. Write the stem in this order: the analysis two weeks ago and the decisions it recorded, the restructuring and how many of the analyzed files it changed, the fact that the decisions still stand and the list of changed files, then the question. End with a neutral question such as 'Which approach best fits this situation?'; do not restate the deciding condition (most of the session's file reads no longer match the code, while its decisions still hold) in the question sentence.",
+  "tests": "Resume a session when its prior context is mostly valid; when most of its tool results are stale, start a new session with an injected structured summary of what still holds (conclusions, decisions, files to re-check). A new session with a structured summary is more reliable than resuming with stale tool results, and a fresh start with no summary throws away what is still valid.",
+  "correct": [
+    {
+      "point": "Start a new session whose prompt gives a structured summary of the earlier analysis, the three decisions, and the list of changed files to read before proposing.",
+      "basis": [
+        "S01",
+        "S33",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Resume the session with `resume`, list the 29 changed files in the prompt, and ask it to re-analyze them before proposing the role.",
+      "why_wrong": "Most of the session's file reads no longer match the code, so it would work from a history that is mostly stale; telling a resumed session about changes suits a few changed files.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Start a new session with only the request for the auditor role, and let it explore the restructured module from the beginning.",
+      "why_wrong": "The three decisions still stand and exist only in the old session, so a fresh start without a summary loses them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    },
+    {
+      "point": "Resume the session with `resume` and ask for the proposal, since it already knows how roles are checked and which decisions were made.",
+      "why_wrong": "What it knows about how roles are checked comes from file reads that the restructuring has since made out of date.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Keep the question sentence neutral; the deciding condition (29 of 36 files changed, decisions still valid) belongs only in the situation.",
+    "Options must not turn on what exactly the summary contains (that is ccarf-og-1.7-006); the correct option names its parts only briefly.",
+    "No fork, no `continue_conversation`, and no Claude Code CLI scenes or session names (G-1.7-a).",
+    "No option about `SessionStart` hooks, compaction, or `/compact` (G-1.7-e), and none about moving transcripts or `session_store`.",
+    "Keep the angle separate from ccarf-og-1.7-001 (3 of 42 files changed, so resume and name the changes)."
+  ]
+}

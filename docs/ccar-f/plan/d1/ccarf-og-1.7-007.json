@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-1.7-007",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The tool is built on the Agent SDK in Python. Five weeks ago an engineer ran a baseline analysis of the notification service, which read `dispatcher.py` and the `ChannelRouter` class in it, and the tool saved the session ID. Last week the team split `dispatcher.py` into three modules and deleted `ChannelRouter`. Yesterday the engineer used the tool to explore two refactoring strategies; each exploration was started with `resume` set to the baseline's session ID and `fork_session=True`, and each prompt described only its strategy. Both explorations returned proposals built around `ChannelRouter` and the old `dispatcher.py`. Their logs show almost no tool calls: they answered from the analysis already in their history. They ran in a working copy that is up to date with last week's split, and they only read code and propose changes. Write the stem in this order: the baseline analysis and when it ran, last week's split, how the two explorations were started and what their prompts said, what they returned, what their logs show, the working copy, then the question. Do not use the words stale, outdated, or out of date; the solver has to infer from the dates that the baseline predates the split. End with a question such as 'What is the most likely root cause?'",
+  "tests": "A fork starts with a copy of the original session's history, including its tool results, so it inherits whatever in the baseline no longer matches the code. Before branching from a baseline analysis, check whether its file reads are still valid; the deciding factor is the baseline's age relative to the code changes, not the fork mechanics.",
+  "correct": [
+    {
+      "point": "Both explorations started from a copy of the baseline's history, whose file reads date from before the split, and nothing told them the code had changed.",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The model invented a `ChannelRouter` class while exploring the strategies, because the prompts did not show it the service's current code.",
+      "why_wrong": "`ChannelRouter` was real: the baseline read it five weeks ago, and the explorations reused that history rather than inventing it.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The explorations ran against a working copy that does not include last week's split, so the files they read still showed the old code.",
+      "why_wrong": "The working copy is up to date with the split, and the logs show the explorations barely read any files.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The first exploration added its turns to the baseline session, so the second exploration started from the first one's proposal.",
+      "why_wrong": "Forking leaves the original session's history unchanged, and the first exploration also built on `ChannelRouter`.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S33",
+        "S40"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ],
+  "avoid": [
+    "The deciding factor is the age of the baseline's file reads, not fork mechanics; keep the angle separate from ccarf-og-1.3-006 (fork vs resuming the same ID twice vs file checkpointing). No option about file checkpointing or forks sharing one session.",
+    "Use the Python names as planned: `resume`, `fork_session=True` (G-1.7-c). No `fork_session()` function, `/branch`, or `/fork`.",
+    "The explorations only read and propose; no option may imply that forks isolate file edits (G-1.7-d).",
+    "This is a root-cause item: no options that propose fixes. No option about compaction, `SessionStart` hooks, or the Edit tool re-reading files (G-1.7-e).",
+    "No Claude Code CLI scenes or session names (G-1.7-a).",
+    "Keep the angle separate from ccarf-og-1.7-001 (one resumed session told about a few changed files)."
+  ]
+}
