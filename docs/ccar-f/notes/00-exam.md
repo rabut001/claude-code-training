@@ -3,7 +3,7 @@
 CCAR-F のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程2）。
 TS ごとの内容は `d1.md`〜`d5.md` にあります。書き方の決まりは `d1.md` の冒頭と同じです。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
 
-- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）に必要な部分だけを書いた。ほかの部分は本番で書き足す
+- 状態：通し運転の範囲（S3 × D1、TS 1.2・1.3）と、試作2の範囲（S2 × D3、TS 3.1・3.2）、バッチ b01 の範囲（S4 の設定、1.3）、バッチ b03 の準備（S1 の設定、1.4）、バッチ b04 の準備（S1・S4 の症状、1.5）、バッチ b05 の準備（S3・S4 の症状、1.6）に必要な部分だけを書いた。ほかの部分は本番で書き足す
 - verified：2026-12-08
 
 ## 1. Exam format
@@ -86,7 +86,7 @@ Items may add details (topics, numbers, logs), but must not contradict these. Ke
 
 ### S3 — symptoms and the TS they point to
 
-Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when those TS are written.
+Only the rows for the pilot (1.2, 1.3) and the preparation of b05 (1.6) are filled in. Other rows are added when those TS are written.
 
 | Symptom | TS |
 |---|---|
@@ -100,6 +100,9 @@ Only the rows for the pilot (1.2, 1.3) are filled in. Other rows are added when 
 | Independent subagents are launched one per turn | 1.3 |
 | The coordinator has subagent definitions but picks the wrong one, or none (vague or overlapping `description`) | 1.3 (do not use `allowedTools` as the cause; G-1.3-b) |
 | Subagents follow a rigid script that does not fit the material | 1.3 |
+| Open-ended questions follow a research plan fixed at the start; a factor that early findings point to is never pursued | 1.6 (adaptive plan that generates subtasks from findings; not the gap-check loop or narrow decomposition of 1.2) |
+| A recurring, well-defined report type runs through the fully dynamic research loop; structure and cost vary between runs | 1.6 (fixed prompt chain) |
+| Draft reports are checked for several aspects in one step, and one aspect is regularly missed | 1.6 (a chain of focused passes; not a code review, and not the per-file/integration angle of sample Q12) |
 
 ### S4 Developer Productivity with Claude — the fixed setting
 
@@ -113,7 +116,7 @@ Items may add details (subagents the tool defines, languages, repository size, s
 
 ### S4 — symptoms and the TS they point to
 
-Only the rows for batch b01 (1.3) and the preparation of b04 (1.5) are filled in.
+Only the rows for batch b01 (1.3), the preparation of b04 (1.5), and the preparation of b05 (1.6) are filled in.
 
 | Symptom | TS |
 |---|---|
@@ -121,6 +124,9 @@ Only the rows for batch b01 (1.3) and the preparation of b04 (1.5) are filled in
 | A subagent meant only to read code changes files | 1.3 (restrict the subagent's `tools` in its `AgentDefinition`) |
 | A team rule about tool calls (for example, no writes to a protected path or no destructive commands) must always hold, and prompt instructions still miss it | 1.5 (`PreToolUse` hook that inspects `tool_input` and denies) |
 | MCP servers the team does not control return timestamps or status codes in different formats, and the agent mixes them up | 1.5 (`PostToolUse` hook that normalizes the results) |
+| Asked to add tests across an unfamiliar legacy codebase, the tool works file by file in directory order and spends its budget on low-impact code | 1.6 (map the structure, identify high-impact areas, then a prioritized plan) |
+| The tool keeps its original plan after discovering a dependency that changes what should come first | 1.6 (the plan adapts as dependencies are discovered) |
+| A repetitive, well-specified task runs as open-ended exploration and gives a different result structure each time | 1.6 (fixed sequence of steps; not `/batch` or the `Workflow` tool, G-1.6-c) |
 
 ## 3. Cross-domain principles
 
@@ -176,6 +182,9 @@ For CHANGED and INVERTED entries whose handling in questions needs a decision, t
 | G-1.5-b | 1.5 | EXTENDED | `PostToolUse` hooks transform tool results before the model processes them | `updatedToolOutput` replaces the output (built-in and MCP tools); older `updatedMCPToolOutput` (MCP only); `additionalContext` only appends; top-level `decision: "block"` leaves the original visible; the replacement must match the tool's output shape [S34][S20][S40] | No | None needed (do not test it). If a field name must appear, use `updatedToolOutput`; no distractor whose wrongness depends on `updatedMCPToolOutput`, the output-shape rule, or `additionalContext` vs replacement alone |
 | G-1.5-c | 1.5 | EXTENDED | Interception hooks block and redirect to alternative workflows (human escalation) | No redirect field or decision; `permissionDecision` is `allow` / `deny` / `ask` / `defer`; the deny reason is shown to Claude; human approval via hooks is a documented use [S34][S20][S40] | No | None needed (do not test the mechanism). Describe the answer as "block the call and route the case to human escalation"; no invented redirect field; no `"ask"` / `"defer"` as a wrong option (G-1.4-c) |
 | G-1.5-d | 1.5 | EXTENDED | — | `PostToolUse` runs after successful calls; failures go to `PostToolUseFailure` (`additionalContext` only); a failed or timed-out `PostToolUse` callback leaves Claude reading the original output; fires concurrently for parallel calls [S20][S34][S40] | No | None needed (do not test it). No items on normalizing error results or on a failing normalization hook |
+| G-1.6-a | 1.6 | EXTENDED | Two patterns: prompt chaining vs dynamic adaptive decomposition | Five workflows (prompt chaining with gates, routing, parallelization as sectioning/voting, orchestrator-workers, evaluator-optimizer) plus agents [S80][S81] | No | None needed (do not test the taxonomy). Use the guide's terms; no option whose correctness depends on naming routing, sectioning, voting, evaluator-optimizer, or gates |
+| G-1.6-b | 1.6 | EXTENDED | Per-file passes then an integration pass, as prompt chaining in sequential steps; chaining for multi-aspect reviews | In S80's terms, independent per-file passes are sectioning (parallelizable) and the integration pass a chain step; multi-consideration tasks under parallelization; patterns combine [S80] | Only if an option sets chaining against parallel sectioning, or makes sequential vs parallel passes decisive | None needed (do not test it). Never offer chaining and parallelization as competing options; no option wrong only because it runs independent passes in parallel |
+| G-1.6-c | 1.6 | EXTENDED | — | `/batch`, chained subagents, the `Workflow` tool ("dynamic workflows": a script orchestrating many subagents), `/deep-research`, task-tracking tools, plan mode and Explore/Plan subagents [S12][S13][S15][S21][S32][S22] | No | None needed (do not test them). Do not write "dynamic workflow" in items (say "dynamic decomposition" / "adaptive investigation plan"); none of these features as the answer; plan mode and Explore belong to 3.4 |
 | G-3.1-a | 3.1 | CHANGED | `/memory` verifies which memory files are loaded | `/memory` lists memory file locations (including files that don't exist yet) and opens them; `/context all` shows the loaded files [S10][S12] | Possibly, for "how do you verify what loaded" | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
 | G-3.1-b | 3.1 | EXTENDED | — | Managed policy CLAUDE.md, `CLAUDE.local.md`, `AGENTS.md`, `claudeMdExcludes`, on-demand loading of subdirectory files [S10] | No | None needed (do not test it) |
 | G-3.2-a | 3.2 | CHANGED | `allowed-tools` restricts tool access during a skill | `allowed-tools` pre-approves tools without asking; `disallowed-tools` removes tools [S11] | Yes, for restricting a skill's tools | **Undecided (user).** Proposal: avoid the angle. Not used in pilot 2 |
