@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-2.1-001",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Three months ago, after the agent had missed several customers' refund requests, the team added this line to the system prompt: 'If the customer mentions a refund, call `process_refund`.' The description of `process_refund` says that it issues a new refund for a delivered order, and that it is not for checking an existing refund or explaining the refund policy, because `lookup_order` already returns each order's refund status. A review of 600 recent conversations in which the customer used the word 'refund' found that 35% of those customers only asked where an earlier refund was or what the policy allows, and that the agent called `process_refund` in 41% of those conversations; 12 duplicate refunds had to be reversed by staff. Write the stem in this order: the line added to the system prompt and why, what the description of `process_refund` says, the review and its numbers, then the question. Quote the system prompt line and summarize the description, so that both are visible. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Keyword-sensitive instructions in the system prompt create unintended tool associations and can override a well-written tool description: the rule fires on the word, not on what the customer wants. The fix is to remove or reword the trigger so that it states the intent (issue a refund only when the customer asks for one), and let the tool descriptions carry the boundaries. Making the trigger more emphatic causes more overtriggering on current models.",
+  "correct": [
+    {
+      "point": "Replace the keyword line with an instruction based on intent (call `process_refund` only when the customer asks for a new refund), and leave status and policy questions to the tool descriptions.",
+      "basis": [
+        "S01",
+        "S61",
+        "S50"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Expand the description of `process_refund` with examples of status and policy questions that it must not handle, and with the edge cases of partial refunds.",
+      "why_wrong": "The description already draws that boundary; the system prompt line, which fires on the word 'refund', overrides it, so more description text leaves the cause in place.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Strengthen the line to 'CRITICAL: call `process_refund` ONLY when the customer mentions a refund and gives an order number', so that it fires less often.",
+      "why_wrong": "It still fires on words in the message rather than on what the customer wants, and aggressive wording makes current models overtrigger more.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    },
+    {
+      "point": "Have the agent ask the customer to confirm that they want a new refund before every `process_refund` call.",
+      "why_wrong": "It adds a question to every refund-related conversation and makes customers catch the agent's mistakes, while the keyword line still pushes the agent toward issuing refunds.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q2: no confusion between `get_customer` and `lookup_order`, no minimal descriptions as the cause, and no few-shot routing examples, keyword routing layer, or consolidated 'any identifier' tool as options.",
+    "No `PreToolUse` hook, prerequisite gate, or refund limit in the stem or options (those are 1.4 and 1.5); the problem is which tool the agent chooses, not enforcing a rule.",
+    "No option about `tool_choice` or removing `process_refund` from the agent (2.3).",
+    "Do not describe the system prompt line as 'keyword-sensitive' or as overriding the description in the stem; show the line and the description and let the solver see the conflict.",
+    "Keep the four tool names unchanged and in bare form (G-1.4-d); no new tools.",
+    "Keep the angle separate from the other 2.1 items: this is the only 2.1 item whose cause is a system prompt instruction."
+  ]
+}
