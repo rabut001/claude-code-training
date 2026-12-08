@@ -446,6 +446,74 @@
         "Call the tools by their bare names (G-1.4-d).",
         "Do not offer an option that keeps Rule 2 in code with an 'ask a human to approve' step; it would mix in other permission mechanisms (G-1.4-c)."
       ]
+    },
+    {
+      "id": "ccarf-og-1.4-005",
+      "domain": "d1",
+      "ts": "1.4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "pattern": "tradeoff",
+      "ask": "best-approach",
+      "situation": "About 30% of conversations open with a message that raises two or more issues, and the agent already lists the issues correctly in 95% of reviewed cases. It then handles the issues one at a time in the order raised, replying to the customer after each one. These conversations take a median of 14 minutes, against 5 minutes for single-issue conversations. A review of 400 of them found that in 58% at least two of the issues concerned the same order, and that in 11% a reply on one issue was later contradicted by what the agent found on another (for example, a refund issued for a damaged item that another issue in the same message asked to have replaced). Verifying the customer with `get_customer` requires the customer to answer security questions, which takes about 2 minutes each time. Write the stem in this order: the share of multi-issue messages and the correct listing, the current one-at-a-time handling, the two durations, the two review findings, the cost of each verification, then the question. Say that the listing is already correct so that the item is about how the listed issues are handled. End with a neutral question such as 'Which approach best fits these findings?'; do not restate the deciding condition (issues that share an order and a verified customer, and replies that contradict each other) in the question sentence.",
+      "tests": "After a multi-concern request is split into items, each item is investigated in parallel using the context the items share (the verified customer, the order data), and the findings are synthesized into one unified resolution. Isolated investigations repeat shared steps and miss how the issues interact; resolving and replying to items one by one lets one answer contradict another.",
+      "correct": [
+        {
+          "point": "Verify the customer once, investigate all the listed issues in parallel using that verified customer and the shared order data, then send one reply that resolves every issue.",
+          "basis": [
+            "S01",
+            "S54"
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "point": "Start one subagent per issue in parallel, each given only its issue's text and verifying the customer itself, and send each subagent's answer as a separate reply.",
+          "why_wrong": "Each subagent repeats the 2-minute verification and sees only its own issue, so issues about the same order still get separate answers that can conflict.",
+          "kind": "judgment",
+          "trap": "ignores-constraint",
+          "basis": [
+            "S01",
+            "S32"
+          ]
+        },
+        {
+          "point": "Keep handling the issues one at a time, but before each new reply have the agent re-read its earlier replies and send a correction when one conflicts.",
+          "why_wrong": "Corrections arrive after the customer has been given a wrong answer, and the conversations stay slow; the issues are still not resolved together.",
+          "kind": "judgment",
+          "trap": "solves-different-problem",
+          "basis": [
+            "S01"
+          ]
+        },
+        {
+          "point": "Ask the customer which issue is most urgent, resolve that one, and invite them to start a new conversation for each of the others.",
+          "why_wrong": "It pushes the work back to the customer, who must verify again in every new conversation, instead of resolving all the issues they already raised.",
+          "kind": "judgment",
+          "trap": "shifts-burden",
+          "basis": [
+            "S01"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Claude API: Parallel tool use",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+        },
+        {
+          "title": "Agent SDK: Subagents in the SDK",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+        }
+      ],
+      "avoid": [
+        "Keep the angle separate from ccarf-og-1.4-003 (the agent resolves only the first issue): here the issues are already listed correctly, and no option is about changing the instruction to list them.",
+        "Do not make any option wrong only because it runs steps in parallel or one after another; the deciding facts are the shared order and verified customer and the contradicting replies (compare G-1.6-b).",
+        "Do not use the terms workflow, routing, sectioning, or orchestrator-workers in the options (G-1.6-a).",
+        "No option about escalation criteria (sample Q3) or tool descriptions (sample Q2).",
+        "Do not mention `readOnlyHint`, `disable_parallel_tool_use`, or other parallel-execution settings; the item is about the design, not the mechanism."
+      ]
     }
   ]
 }
