@@ -33,13 +33,13 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S31 | Agent SDK: How the agent loop works | https://code.claude.com/docs/en/agent-sdk/agent-loop.md | Agent SDK | 1.1 |
 | S32 | Agent SDK: Subagents in the SDK | https://code.claude.com/docs/en/agent-sdk/subagents.md | Agent SDK | 1.2, 1.3, 2.3 |
 | S33 | Agent SDK: Work with sessions | https://code.claude.com/docs/en/agent-sdk/sessions.md | Agent SDK | 1.3, 1.7 |
-| S34 | Agent SDK: Hooks | https://code.claude.com/docs/en/agent-sdk/hooks.md | Agent SDK | 1.4, 1.5 |
+| S34 | Agent SDK: Hooks | https://code.claude.com/docs/en/agent-sdk/hooks.md | Agent SDK | 1.4, 1.5, 2.2 |
 | S35 | Agent SDK: Permissions | https://code.claude.com/docs/en/agent-sdk/permissions.md | Agent SDK | 1.3, 1.4 |
 | S36 | Agent SDK: Custom tools | https://code.claude.com/docs/en/agent-sdk/custom-tools.md | Agent SDK | 2.1, 2.2 |
 | S37 | Agent SDK: MCP | https://code.claude.com/docs/en/agent-sdk/mcp.md | Agent SDK | 2.4 |
 | S38 | Agent SDK: Claude Code features in the SDK | https://code.claude.com/docs/en/agent-sdk/claude-code-features.md | Agent SDK | 3.1, 3.2 |
 | S39 | Agent SDK: Structured outputs | https://code.claude.com/docs/en/agent-sdk/structured-outputs.md | Agent SDK | 4.3 |
-| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1 |
+| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1, 2.2 |
 | S50 | Claude API: Tool use overview | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md | Claude API | 2.1, 4.3 |
 | S51 | Claude API: Define tools | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md | Claude API | 2.1, 2.3, 4.3 |
 | S52 | Claude API: Handle tool calls | https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md | Claude API | 1.1, 2.2, 5.3 |
@@ -61,7 +61,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S70 | MCP specification 2026-07-28: Tools | https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md | MCP | 2.1, 2.2 |
 | S71 | MCP specification 2026-07-28: Resources | https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md | MCP | 2.4 |
 | S80 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.2, 1.6 |
-| S81 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.2, 1.3, 5.3, 5.6 |
+| S81 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.2, 1.3, 2.2, 5.3, 5.6 |
 | S82 | Anthropic: Writing effective tools for agents | https://www.anthropic.com/research/writing-tools-for-agents | 記事 | 2.1, 2.2, 2.3, 5.1 |
 | S83 | Anthropic: Effective context engineering for AI agents | https://www.anthropic.com/research/effective-context-engineering-for-ai-agents | 記事 | 5.1, 5.4 |
 | S84 | Anthropic: Building agents with the Claude Agent SDK | https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk | 記事 | 1.1, 4.4, 4.6 |
@@ -81,7 +81,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 1.6 Task decomposition | S15, S80 |
 | 1.7 Session state, resumption, forking | S14, S16, S23, S33, S40 |
 | 2.1 Tool interfaces and descriptions | S36, S40, S50, S51, S61, S70, S82 |
-| 2.2 Structured error responses | S36, S52, S70, S82 |
+| 2.2 Structured error responses | S34, S36, S40, S52, S70, S81, S82 |
 | 2.3 Tool distribution and tool choice | S32, S51, S82 |
 | 2.4 MCP servers in Claude Code and agents | S19, S37, S71 |
 | 2.5 Built-in tools | S21, S25 |
