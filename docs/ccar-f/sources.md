@@ -16,7 +16,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S10 | Claude Code: Manage Claude's memory | https://code.claude.com/docs/en/memory.md | Claude Code | 3.1, 3.3 |
 | S11 | Claude Code: Skills | https://code.claude.com/docs/en/skills.md | Claude Code | 3.2 |
 | S12 | Claude Code: Commands | https://code.claude.com/docs/en/commands.md | Claude Code | 3.1, 3.2, 5.4 |
-| S13 | Claude Code: Subagents | https://code.claude.com/docs/en/sub-agents.md | Claude Code | 1.3, 3.4, 5.4 |
+| S13 | Claude Code: Subagents | https://code.claude.com/docs/en/sub-agents.md | Claude Code | 1.3, 2.3, 3.4, 5.4 |
 | S14 | Claude Code: Common workflows | https://code.claude.com/docs/en/common-workflows.md | Claude Code | 1.7, 3.4, 3.5 |
 | S15 | Claude Code: Best practices | https://code.claude.com/docs/en/best-practices.md | Claude Code | 1.6, 3.4, 3.5, 4.6, 5.4 |
 | S16 | Claude Code: CLI reference | https://code.claude.com/docs/en/cli-reference.md | Claude Code | 1.7, 3.6 |
@@ -24,7 +24,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S18 | Claude Code: GitHub Actions | https://code.claude.com/docs/en/github-actions.md | Claude Code | 3.6 |
 | S19 | Claude Code: MCP | https://code.claude.com/docs/en/mcp.md | Claude Code | 2.4 |
 | S20 | Claude Code: Hooks reference | https://code.claude.com/docs/en/hooks.md | Claude Code | 1.5 |
-| S21 | Claude Code: Tools reference | https://code.claude.com/docs/en/tools-reference.md | Claude Code | 1.3, 2.5 |
+| S21 | Claude Code: Tools reference | https://code.claude.com/docs/en/tools-reference.md | Claude Code | 1.3, 2.3, 2.5 |
 | S22 | Claude Code: Permission modes | https://code.claude.com/docs/en/permission-modes.md | Claude Code | 3.4 |
 | S23 | Claude Code: Sessions | https://code.claude.com/docs/en/sessions.md | Claude Code | 1.7 |
 | S24 | Claude Code: Context window | https://code.claude.com/docs/en/context-window.md | Claude Code | 5.4 |
@@ -34,17 +34,17 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S32 | Agent SDK: Subagents in the SDK | https://code.claude.com/docs/en/agent-sdk/subagents.md | Agent SDK | 1.2, 1.3, 2.3 |
 | S33 | Agent SDK: Work with sessions | https://code.claude.com/docs/en/agent-sdk/sessions.md | Agent SDK | 1.3, 1.7 |
 | S34 | Agent SDK: Hooks | https://code.claude.com/docs/en/agent-sdk/hooks.md | Agent SDK | 1.4, 1.5, 2.2 |
-| S35 | Agent SDK: Permissions | https://code.claude.com/docs/en/agent-sdk/permissions.md | Agent SDK | 1.3, 1.4 |
-| S36 | Agent SDK: Custom tools | https://code.claude.com/docs/en/agent-sdk/custom-tools.md | Agent SDK | 2.1, 2.2 |
+| S35 | Agent SDK: Permissions | https://code.claude.com/docs/en/agent-sdk/permissions.md | Agent SDK | 1.3, 1.4, 2.3 |
+| S36 | Agent SDK: Custom tools | https://code.claude.com/docs/en/agent-sdk/custom-tools.md | Agent SDK | 2.1, 2.2, 2.3 |
 | S37 | Agent SDK: MCP | https://code.claude.com/docs/en/agent-sdk/mcp.md | Agent SDK | 2.4 |
 | S38 | Agent SDK: Claude Code features in the SDK | https://code.claude.com/docs/en/agent-sdk/claude-code-features.md | Agent SDK | 3.1, 3.2 |
 | S39 | Agent SDK: Structured outputs | https://code.claude.com/docs/en/agent-sdk/structured-outputs.md | Agent SDK | 4.3 |
-| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1, 2.2 |
-| S50 | Claude API: Tool use overview | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md | Claude API | 2.1, 4.3 |
+| S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1, 2.2, 2.3 |
+| S50 | Claude API: Tool use overview | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md | Claude API | 2.1, 2.3, 4.3 |
 | S51 | Claude API: Define tools | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md | Claude API | 2.1, 2.3, 4.3 |
 | S52 | Claude API: Handle tool calls | https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md | Claude API | 1.1, 2.2, 5.3 |
 | S53 | Claude API: How tool use works | https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md | Claude API | 1.1 |
-| S54 | Claude API: Parallel tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md | Claude API | 1.3 |
+| S54 | Claude API: Parallel tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md | Claude API | 1.3, 2.3 |
 | S55 | Claude API: Strict tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md | Claude API | 4.3 |
 | S56 | Claude API: Manage tool context | https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md | Claude API | 5.1 |
 | S57 | Claude API: Structured outputs | https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md | Claude API | 4.3, 4.4 |
@@ -61,7 +61,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S70 | MCP specification 2026-07-28: Tools | https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md | MCP | 2.1, 2.2 |
 | S71 | MCP specification 2026-07-28: Resources | https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md | MCP | 2.4 |
 | S80 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.2, 1.6 |
-| S81 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.2, 1.3, 2.2, 5.3, 5.6 |
+| S81 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.2, 1.3, 2.2, 2.3, 5.3, 5.6 |
 | S82 | Anthropic: Writing effective tools for agents | https://www.anthropic.com/research/writing-tools-for-agents | 記事 | 2.1, 2.2, 2.3, 5.1 |
 | S83 | Anthropic: Effective context engineering for AI agents | https://www.anthropic.com/research/effective-context-engineering-for-ai-agents | 記事 | 5.1, 5.4 |
 | S84 | Anthropic: Building agents with the Claude Agent SDK | https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk | 記事 | 1.1, 4.4, 4.6 |
@@ -82,7 +82,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 1.7 Session state, resumption, forking | S14, S16, S23, S33, S40 |
 | 2.1 Tool interfaces and descriptions | S36, S40, S50, S51, S61, S70, S82 |
 | 2.2 Structured error responses | S34, S36, S40, S52, S70, S81, S82 |
-| 2.3 Tool distribution and tool choice | S32, S51, S82 |
+| 2.3 Tool distribution and tool choice | S13, S21, S32, S35, S36, S40, S50, S51, S54, S81, S82 |
 | 2.4 MCP servers in Claude Code and agents | S19, S37, S71 |
 | 2.5 Built-in tools | S21, S25 |
 | 3.1 CLAUDE.md hierarchy | S10, S12, S38 |
