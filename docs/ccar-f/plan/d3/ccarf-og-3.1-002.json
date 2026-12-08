@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-3.1-002",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "Two developers work in the same repository and start Claude Code in its root directory. One developer's commit messages always end with a ticket reference such as `PAY-123`; the other's never do. The first developer did not ask for this, believes it comes from an instruction in one of her CLAUDE.md files, and does not remember whether she wrote it in her own `~/.claude/CLAUDE.md` or the team added it to the repository's root `CLAUDE.md`. Both files exist; there are no other instruction files, and no CLAUDE.md files in subdirectories. She wants to find where the instruction is written so that she can change or remove it. Write the stem in this order: the repository and where Claude Code starts, the two developers' commit messages, what she believes and does not remember, the files that exist, then the question. Do not say or imply that any command shows which files Claude Code loaded; the question is only about locating the text. End with 'What is the most effective first step?'",
+  "tests": "The `/memory` command lists the user-level and project-level memory files (CLAUDE.md among them) and opens a selected file in the editor, so the developer can see both files from the session and find where the instruction is written. The other options either look only inside the repository, generate a new file instead of finding an existing instruction, or rely on Claude's own account of its behavior.",
+  "correct": [
+    {
+      "point": "Run `/memory` in a session, which lists the user-level and project-level memory files, and open each file to find where the ticket-reference instruction is written.",
+      "basis": [
+        "S01",
+        "S10",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run `/init` in the repository so that Claude Code analyzes the project and produces a CLAUDE.md that shows the instructions currently in effect.",
+      "why_wrong": "`/init` generates a starter project CLAUDE.md. It does not list the developer's existing files or show where an instruction is written, and the new content would be added to a file the team shares.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10",
+        "S12"
+      ]
+    },
+    {
+      "point": "Search the repository with Grep for the ticket-reference wording and treat the files that match as the source of the instruction.",
+      "why_wrong": "The instruction may be in her `~/.claude/CLAUDE.md`, which is outside the repository, so a search of the repository could miss it entirely.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Ask Claude in the session which instruction made it add the ticket reference, and edit whichever file it names.",
+      "why_wrong": "Claude's account of why it did something is not a record of where text is written; the files themselves are the record, so the answer may name the wrong file.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    },
+    {
+      "title": "Claude Code: Commands",
+      "url": "https://code.claude.com/docs/en/commands.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-a (the alternative): this is the one item whose answer is `/memory`, as the way to list and open the user- and project-level memory files to find where an instruction lives. Never write or imply that `/memory` verifies, confirms, or shows which files loaded or were read. Every file the stem mentions exists.",
+    "No option and no explanation names `/context`, `/doctor`, `/status`, or `InstructionsLoaded`, right or wrong. `/init` is the other slash command and is wrong because it generates a file rather than locating text.",
+    "No auto memory (G-3.1-h): the stem does not say the developer taught Claude anything and no option mentions auto memory or toggling it; no `CLAUDE.local.md`; no `--bare` or settings.",
+    "G-3.1-e: the stem says Claude Code starts in the repository root and that no subdirectory CLAUDE.md files exist; do not describe load order or load timing.",
+    "Sample Q4 asks where a shared command goes; this item is a symptom of one developer's behavior and is about locating text, not placing a shared file."
+  ]
+}
