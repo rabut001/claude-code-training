@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.1-002",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "Your team maintains the agent's loop. It ends turns on text containing 'resolved' or 'anything else I can help with'; otherwise it executes requested tools and calls Claude again, sending 'Please continue.' if no tool was requested. A safety limit permits 25 iterations. Last week, 4% of conversations stopped mid-task: 'Before this is resolved, I need to check the order' accompanied an unexecuted `lookup_order` call. Another 2% reached the limit after final answers such as 'Your refund of $42 is on its way.' What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace phrase matching with `stop_reason` checks: run tools and continue on `\"tool_use\"`, end on `\"end_turn\"`, and retain the iteration limit as a safeguard.",
+        "note": "Structured stop signals identify tool requests and finished turns independently of wording; the iteration cap remains a secondary safeguard."
+      },
+      {
+        "id": "b",
+        "text": "Expand the list of closing phrases and ignore matches in replies containing 'need to' or 'let me', keeping the existing iteration limit.",
+        "note": "More phrases still leave unseen wording able to trigger premature termination or unnecessary continuation of a finished turn."
+      },
+      {
+        "id": "c",
+        "text": "Send each reply to a smaller model to classify it as finished or unfinished, and use that classification to decide whether the loop continues.",
+        "note": "A second model adds a probabilistic completion judgment when the response already provides a structured stop signal."
+      },
+      {
+        "id": "d",
+        "text": "Reduce the iteration limit from 25 to 8, keeping phrase matching so that conversations with unrecognized closing wording consume fewer requests before they stop.",
+        "note": "A lower cap shortens unnecessary continuation but does not fix conversations that phrase matching ends before requested tools execute."
+      }
+    ],
+    "explanation": "Drive normal termination from the response's structured stop signal, keeping iteration caps for safety rather than inferring completion from natural-language phrases."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
