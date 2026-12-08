@@ -22,10 +22,10 @@
   ],
   "wrong": [
     {
-      "point": "Add `paths` frontmatter with `src/**/*` to all four rule files, so that every convention loads only when Claude works in the source tree.",
-      "why_wrong": "The security and commit conventions must also apply to `scripts/` and documentation, which `src/**/*` does not match, and neither the API nor the migration rule is scoped to its own files.",
+      "point": "Add `paths` frontmatter to all four files: `src/api/**/*` to `api.md`, `**/*.sql` to `migrations.md`, and `**/*` to `security.md` and `commits.md`, so that every rule is scoped.",
+      "why_wrong": "A rule with `paths` loads only once Claude works with a matching file, so the security and commit conventions would be missing until then, although they must be in every session; without `paths` they load at launch.",
       "kind": "judgment",
-      "trap": "ignores-constraint",
+      "trap": "over-engineered",
       "basis": [
         "S10"
       ]
@@ -58,7 +58,7 @@
   ],
   "avoid": [
     "G-3.1-g: the stem says the four files are in `.claude/rules/` with no frontmatter, and the explanation says they load at launch. The answer is not 'split more' (3.1-005's answer): the split already exists. Keep away from 3.3-002 (frontmatter present but a wrong field) and 3.3-001 (a root `CLAUDE.md` block moved to a scoped rule).",
-    "Sound in principle, wrong for this stem: scoping all four rules with one `src/**/*` pattern (scoping is the right idea) fails because the stem says the security and commit rules also apply to `scripts/` and documentation, and the API and migration rules need their own patterns.",
+    "Sound in principle, wrong for this stem: scoping every rule file (scoping is the right idea for the API and migration rules) fails for `security.md` and `commits.md` because the stem says they must be in every session, and a rule with `paths` arrives only when Claude works with a matching file. Do not reuse 3.3-004's `src/**/*`-misses-`scripts/` reason here.",
     "Check the globs: `src/api/**/*` matches `src/api/orders/create.ts`; `**/*.sql` matches the migration files, and the stem says only migration files are `.sql`. No subdirectory CLAUDE.md option; skill only as a plain skill invoked by name, never with `paths` (G-3.3-g); no `allowed-tools`.",
     "G-3.3-d: the recursive discovery fact is used only inside the wrong option about subfolders, no nested `.claude/rules/` directories as a feature, no symlinks, no `~/.claude/rules/`. G-3.3-a: 'when Claude works with a matching file'; no 'only when editing'; no `/compact`. Say 'loads automatically', never 'enforces' or 'guarantees'."
   ]
