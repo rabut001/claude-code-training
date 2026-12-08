@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-2.3-003",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "Before a conversation reaches the agent, a triage step that calls the Claude API directly reads the customer's first message and calls one of three routing tools, `route_to_returns`, `route_to_billing`, or `route_to_accounts`, which start the matching workflow. Its requests use `tool_choice` `{\"type\": \"auto\"}`. The model and settings the step uses support forced tool choice (state this in one sentence, without naming a model or a thinking setting). Over two weeks, 5% of 20,000 first messages got a short text reply such as 'Thanks for reaching out, let me look into that' and no tool call; those conversations waited about three hours until a staff member routed them, and staff routed 96% of them from the first message alone. A teammate proposes adding this line to the triage system prompt: 'Always respond by calling exactly one routing tool; never reply with text.' Write the stem in this order: the triage step and its three tools, its current `tool_choice`, the support sentence, the numbers, the proposal (quote the line), then the question. The current setting is visible (direct pattern). End with 'How should you evaluate this proposal?'",
+  "tests": "With `tool_choice` `auto`, the model decides whether to call a tool, so it can answer in text; prompt wording makes a tool call more likely but does not require it. When a step's response must be a tool call but more than one tool can be right, set `tool_choice` to `{\"type\": \"any\"}`: the model must call one of the provided tools and still chooses which. Forcing one named tool is for a step where one particular tool must run.",
+  "correct": [
+    {
+      "point": "Reject it as the fix: a prompt line only makes a tool call more likely. Set the triage request's `tool_choice` to `{\"type\": \"any\"}`, so that the step must call one of the three routing tools and still picks which.",
+      "basis": [
+        "S01",
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it: a firm, explicit instruction that forbids text replies is enough to make the step call a routing tool for every message.",
+      "why_wrong": "Prompt wording steers the model but does not require a tool call; under `auto` the step can still reply in text, and the docs point to `tool_choice` when a call must happen.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    },
+    {
+      "point": "Adopt it, and also have the triage step send the request again whenever a response contains no tool call, so that a text reply gets a second chance.",
+      "why_wrong": "Repeating the request adds calls and delay and still leaves the outcome to chance, when a setting on the request itself can require a tool call.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    },
+    {
+      "point": "Reject it, and add a fourth routing tool for messages that fit none of the three workflows, so that the step always has a tool that matches.",
+      "why_wrong": "Staff routed almost all of these messages from the first message alone, so they were not unclear; and under `auto` the step may still answer in text instead of calling any tool.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ],
+  "avoid": [
+    "G-2.3-g: name no model and no thinking setting; state once that the model and settings the step uses support forced tool choice. No option built on strict tool use or structured outputs, no option whose wrongness is that forced tool use returns an error, and nothing that depends on model support.",
+    "G-2.3-h: the triage step calls the Claude API directly; never put `tool_choice` in `query()` options or an `AgentDefinition`, and no Agent SDK option for it.",
+    "No option whose correctness depends on writing `any` as a string or an object (G-2.3-e), and nothing about `disable_parallel_tool_use`, the missing preamble text, thinking, or prompt caching (G-2.3-f).",
+    "The triage step is separate from the support agent: keep the four S1 tool names unchanged and out of the triage step. No forcing of `get_customer` or any ordering of identity checks (1.4, sample Q1).",
+    "Do not reuse the guide's wording 'rather than returning conversational text' in the stem or options. This is one of only two 2.3 items on `tool_choice` (with ccarf-og-2.3-005); keep the angle on `any` for a step with several valid tools."
+  ]
+}
