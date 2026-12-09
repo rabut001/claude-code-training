@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-3.6-004",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A team's CI system runs a test-generation job on each pull request: it pipes the diff of the changed source files into `claude -p` in the repository checkout, and the prompt names only the changed files. The run loads the repository's root CLAUDE.md, which already documents the team's testing standards, which tests count as valuable, and the fixture factories; the suggested tests follow those standards. Even so, reviewers reject about a third of the suggested tests because the existing suite already covers those scenarios, for example a second test of the same discount rounding case that already sits in `tests/billing/`. Write the stem in this order: how the job runs and what it gives Claude, what the root CLAUDE.md already documents and that the tests follow it, the rejections and the example, then the question. The question is neutral: 'Which change should the team make?' Do not say in the question that the tests are duplicates or that CLAUDE.md is already complete.",
+  "tests": "Test generation avoids duplicate scenarios when the existing test files for the affected modules are in its context. Documenting standards in CLAUDE.md improves quality, but it does not tell Claude which scenarios the suite already covers.",
+  "correct": [
+    {
+      "point": "Give the run the existing test files for the modules the pull request changes, alongside the diff, and ask for tests only for scenarios those files do not already cover.",
+      "basis": [
+        "S01",
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Expand the root CLAUDE.md with more detail on the testing standards, valuable test criteria, and fixture factories.",
+      "why_wrong": "The CLAUDE.md already documents these and the suggested tests follow them; the rejected tests are well formed but repeat covered scenarios, which no standard can reveal without the existing tests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add 'do not suggest tests for scenarios the existing suite already covers' to the job's prompt.",
+      "why_wrong": "The run sees only the diff and the changed files, so it cannot know what the suite covers; the instruction asks for something the context does not support.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Limit each run to three suggested tests, so that reviewers have fewer duplicates to reject.",
+      "why_wrong": "Fewer suggestions still include repeats of covered scenarios, in the same proportion, and useful tests are cut along with them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows.md"
+    },
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    }
+  ],
+  "avoid": [
+    "This item has the option that looks best without the stem (document standards and fixtures in CLAUDE.md, the other 3.6 test-generation skill) wrong because of stem facts: the CLAUDE.md already documents them and the suggested tests follow them. Keep both facts.",
+    "G-3.6-k: the stem shows the run's context holds only the diff and the changed files; never say Claude cannot read files in a `-p` run; no permission option. The correct option provides the existing test files.",
+    "Not 3.6-002 (standards missing). Not pricing tiers or phone numbers (3.5); a billing rounding case is fine. No larger-model option.",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-3.6-006",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A team's review criteria are explicit and agreed: for example, skip formatting issues that the linter already reports, flag any database query inside a loop, and require an ADR link for new dependencies. The criteria live on a page in the company wiki. The CI system runs `claude -p` in the repository checkout for each pull request, and the run loads the repository's CLAUDE.md files; the CI runners cannot reach the internal wiki. The review comments keep flagging formatting issues and miss queries inside loops. The team wants the review job to apply the criteria on every run. Write the stem in this order: the criteria (with the examples), where they live, how the job runs and what it loads, that the runners cannot reach the wiki, the symptoms, the wish, then the question. End with 'What is the most effective change?'",
+  "tests": "CLAUDE.md is how CI-invoked Claude Code gets project context such as review criteria. Criteria that are explicit but kept somewhere the job does not load belong in the committed CLAUDE.md that the run loads. A JSON Schema shapes the output; it does not carry review criteria.",
+  "correct": [
+    {
+      "point": "Copy the review criteria into the repository's committed root CLAUDE.md, which the review run loads, and keep that file as the place the team maintains them.",
+      "basis": [
+        "S01",
+        "S18",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pass the review criteria in the `--json-schema` definition, as descriptions on the schema's fields, so the review applies them.",
+      "why_wrong": "`--json-schema` defines and validates the shape of the output; it is not where Claude Code reads project context such as review criteria.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "point": "Save the criteria as `.claude/review-criteria.md` in the repository, a file Claude Code loads automatically for review runs.",
+      "why_wrong": "Claude Code does not load a file by that name on its own; the files it loads automatically are the CLAUDE.md files and the rules in `.claude/rules/`.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Keep the criteria on the wiki and add 'follow the team's review criteria on the wiki' to the job's prompt.",
+      "why_wrong": "The CI runners cannot reach the wiki, so the run cannot read the criteria the prompt points to.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: GitHub Actions",
+      "url": "https://code.claude.com/docs/en/github-actions.md"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    },
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: pointing the prompt at an existing document is often fine, but the stem says the runners cannot reach the wiki. Keep that fact.",
+    "G-3.1-i/G-3.6-g: write 'runs `claude -p` in the repository checkout, and the run loads the repository's CLAUDE.md files'. Not 3.1-006 (conventions moved from the workflow prompt into CLAUDE.md): here they come from a wiki the job cannot reach, and no option offers the pipeline prompt as their home. The criteria are already explicit (otherwise 4.1). No `.claude/rules/` option, right or wrong, so that the `.claude/review-criteria.md` distractor stays clearly wrong; no `paths`, no user-level file, no `CLAUDE.local.md`.",
+    "`.claude/review-criteria.md` is the only invented behavior; do not invent flags.",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}

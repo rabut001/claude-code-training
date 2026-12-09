@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-3.6-001",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team's CI system runs `claude -p` on each pull request with a review prompt. A script then parses Claude's prose reply and posts each finding as an inline comment through the CI system's API, which needs a file path and line number for each comment. The prompt already asks Claude to write one finding per paragraph in a fixed layout (file, line, severity, message). About one run in eight, the script fails: a finding has no line number, or two findings are merged into one paragraph. The team has added several regular expressions to the script and the failures continue. Write the stem in this order: the review step, the posting script and what the API needs, the layout the prompt already asks for, the failures, the team's regular expressions, then the question. End with 'What change would most effectively address this?'",
+  "tests": "For machine-parseable findings in CI, `--output-format json` with `--json-schema` makes the run return JSON validated against the schema (file, line, severity, message), so the posting script reads fields instead of parsing prose. A layout requested in the prompt is not validated.",
+  "correct": [
+    {
+      "point": "Run the review with `--output-format json` and `--json-schema`, using a schema whose findings have file, line, severity, and message, and have the script post a comment for each finding in the validated output.",
+      "basis": [
+        "S01",
+        "S17",
+        "S16"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Change the prompt to tell Claude to reply only with a JSON array of findings with file, line, severity, and message, and have the script parse the reply as JSON.",
+      "why_wrong": "The prompt already asks for a fixed layout and about one run in eight still breaks it; a format requested in the prompt is not validated, while `--json-schema` returns output validated against the schema.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S17"
+      ]
+    },
+    {
+      "point": "Add `--output-format json` to the review command and have the script read the findings from the JSON that the run returns.",
+      "why_wrong": "Without `--json-schema`, the JSON output wraps the reply with the session ID and metadata, and the findings are still the prose text in its result; nothing checks them against a structure.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S17"
+      ]
+    },
+    {
+      "point": "Add a second `claude -p` call that rewrites the first reply as a table with one row per finding, and have the script parse the table.",
+      "why_wrong": "The second reply is again unvalidated text in a requested layout, so the same failures can occur in the table, and the pipeline now depends on two free-form replies.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    },
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: asking for JSON in the prompt often works, but the stem says the prompt already asks for a fixed layout and one run in eight breaks it. Keep that fact.",
+    "G-3.6-c/d: the correct option names both `--output-format json` and `--json-schema`. Do not mention `structured_output` presence checks, `stream-json`, the `format` keyword, retry limits, or `--json-schema` without `--output-format json`. Explanations say the output is 'validated against the schema', never 'guaranteed on every run'.",
+    "Not 4.2 (examples of the comment format for developers) and not 4.4 (findings that parse but point to wrong lines). The posting step is the pipeline's own script and the CI system's API; no GitHub Action or `mcp__github_inline_comment__...` tool.",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}
