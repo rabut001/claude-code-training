@@ -1,6 +1,6 @@
 # codex-030：CCAR-F 1.5-003 を直す（b04、作風の確認の指摘、1回目）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/ccar-f-author`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
@@ -28,4 +28,12 @@
 - 1回のコミットにします：`CCAR-F b04：ccarf-og-1.5-003 を直す（作風の確認の指摘）`。コミットの前に `./dev check` と `./dev py tools/check_ccar_f.py` を単独で実行して通します。
 
 ## 作業メモ（Codex が書く）
+
+- 実施日：2026-12-10。開始時は `content/ccar-f-author`、HEAD `56f8ee5`、作業ツリーはクリーン。codex-029 は完了し、b18 の6問がコミット済みで、前提を満たした。
+- `git merge --no-edit app/ccar-f-batches` で `cea7608` まで取り込んだ（マージコミット `2d6976a`）。取り込み後、main が HEAD の祖先であることも確認した。指示書、手順書、作問ガイド、試験全体・S1・TS 1.5 のまとめ資料、対象の計画と作風の確認の指摘を確認した。`.cache/ccar-f/sources/S01.txt` は取得済み。
+- 修正は1問。`ccarf-og-1.5-003` の `en.question` の最後から2文目だけを、`Nevertheless, payment records show all 19 refunds completed, each block logged right after its refund completed.` に変更した。数秒の遅れを示す表現をなくし、各ブロックが対応する返金完了の直後に記録されたと読めるようにした。フックのイベント名、`too late`、`PostToolUse` は問題文に追加していない。
+- 選択肢、`note`、`explanation`、`answer`、参考資料は修正文と矛盾しないため変更なし。`ja.status` は `todo` のまま、`ja` は変更していない。計画への追加の申し送り・判断保留はない。Claude Code に作風の指摘への対応の再レビューを依頼する。
+- `./dev validate`、`./dev py tools/check_ccar_f.py`、`./dev check` をそれぞれ単独で実行し、すべて成功。107テスト合格、実データの検証・ビルド成功。`git diff --check` も成功。テスト中の意図的なビルド中止は正常なテスト出力。
+- 残った警告：`check_ccar_f.py` はエラー0・既存の1.1-003の問題文103語の警告1件。validate/check は量産途中の123/180問の警告1件。今回の修正による新規警告なし。
+- 再開位置：なし。取り込み以外の変更は対象問題の英文1文と、この指示書の状態・作業メモだけ。指定のコミット名で1回にまとめる。push はしない。
 
