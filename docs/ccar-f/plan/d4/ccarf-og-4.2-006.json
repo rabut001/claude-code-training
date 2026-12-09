@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-4.2-006",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The pipeline sends each supplier invoice to Claude through the Claude API with the `extract_invoice` tool and reads the record from the tool call. All records pass schema validation. A year ago, with field instructions alone, dates and amounts came back in mixed formats; the team then added four worked examples to the extraction prompt, and formats became consistent. All four examples come from the two largest suppliers, whose invoices put the due date and total in a header table. The company now buys from about 180 suppliers, and more join every month. Invoices that put the total in a footer, or the due date in a sentence ('payment due within 30 days of delivery, by 14 March'), often come back with `total` or `due_date` null, although the values are on the invoice. Write the stem in this order: how the pipeline extracts invoices, that records pass validation, what happened with instructions alone and after the four examples, where the examples come from and their layout, the supplier count and growth, the failing layouts with the quoted sentence and that the values are present, then the question. End with 'What should the team do?'",
+  "tests": "Examples help the model generalize when they are diverse and canonical; examples drawn from one layout anchor extraction to that layout. Replace them with a few varied examples covering the layouts that differ in where key fields appear, rather than one per supplier or no examples.",
+  "correct": [
+    {
+      "point": "Replace the four examples with a few varied ones: a header-table invoice, one with the total in a footer, and one giving the due date in a sentence.",
+      "basis": [
+        "S01",
+        "S61",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add one worked example for each supplier, so that every invoice layout the pipeline receives has a matching example in the extraction prompt.",
+      "why_wrong": "With about 180 suppliers and more each month, one example per supplier cannot keep up, and new suppliers' layouts still have no match.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Remove the four examples and rely on detailed field instructions, so that extraction is not tied to the two largest suppliers' layouts.",
+      "why_wrong": "Field instructions alone produced inconsistent date and amount formats before the examples were added.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Keep the four examples and add a rule for each failing layout to the prompt, stating where each supplier puts its total and due date.",
+      "why_wrong": "Per-supplier location rules grow with every new supplier and do not help with layouts not yet listed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: removing the examples and adding one per supplier are both reasonable in general; the stem decides (instructions alone failed a year ago; about 180 suppliers and growing). Keep both facts. Removing the examples is the option that looks best without the stem.",
+    "Say 'a few varied examples' and name the layouts; never give a number for the new set (G-4.2-c). The 'four' describes the existing set only.",
+    "No option on making fields required or on a null-means-missing check (4.3, 4.4).",
+    "S6 framing (scenarios/s6.md, ts/4.2.md): one background sentence, 'the pipeline sends each document to Claude through the Claude API with an extraction tool whose input schema is the record's JSON schema, and reads the record from the tool call'; records pass schema validation (the shape is not the problem). The correct option adds examples to the extraction prompt. No option, right or wrong, names `tool_choice`, `strict`, `output_config.format`, `output_format`, a model, or thinking settings; no retry or validation-feedback option (4.4), no batch option (4.5), no confidence scores or human review routing (5.5). G-4.2-c: say 'a few examples' or name the cases; never a count such as 3-5 or 5-8, and no option right or wrong by count. G-4.2-d: an example may carry a short reason; no option asks the model to write out step-by-step reasoning or adds a reasoning field. No 'unclear' or 'other' enum value, right or wrong. The value is present in the document whenever a field comes back empty or wrong. Document types: invoices, contracts, research papers only; tool names `extract_invoice`, `extract_contract`, `extract_paper`. Do not use phone-number normalization (3.5-001) or timestamps (1.5-004)."
+  ]
+}
