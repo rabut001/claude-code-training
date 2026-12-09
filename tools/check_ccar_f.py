@@ -727,6 +727,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     root = args.root.resolve()
     qroot = (args.questions or root / "data" / "questions").resolve()
+    if args.questions and not qroot.is_dir():
+        # コンテナからはリポジトリの中しか見えない。外のフォルダを渡すと0問として黙って通ってしまうので止める
+        raise SystemExit(f"問題フォルダがありません: {args.questions}（./dev から使うときは、リポジトリの中のフォルダを渡してください）")
     if args.blind:
         ids = [i.strip() for i in args.ids.split(",")] if args.ids else None
         done = blind(root, qroot, args.blind, ids, args.seed)

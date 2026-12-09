@@ -492,5 +492,14 @@ class Status(Base):
         self.assertError(self.status()[0], "verdict は")
 
 
+
+class Main(unittest.TestCase):
+    def test_missing_questions_folder_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit) as cm:
+                check_ccar_f.main(["--questions", str(Path(d) / "nowhere")])
+            self.assertIn("問題フォルダがありません", str(cm.exception.code))
+
+
 if __name__ == "__main__":
     unittest.main()
