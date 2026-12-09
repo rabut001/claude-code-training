@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-3.5-005",
+  "scenario": "s4",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Engineers use Claude Code interactively on the repository of their team's developer productivity tool, which is built with the Agent SDK. One engineer is replacing the parser for the tool's legacy project configuration files. Before asking for the code, the engineer wrote 14 tests that give legacy configuration inputs and the expected parsed results, including nested sections and comments. Claude implemented the parser and reported it done. The engineer ran the tests: 3 of the 14 fail, all involving nested sections. The engineer replied only 'it still doesn't work, please fix it'; Claude changed how comments are stripped and reported it done again, and the same 3 tests still fail. Write the stem in this order: how the engineers use Claude Code, the task, the 14 tests written first (with what they contain), Claude's first result, the 3 failures, the engineer's reply and Claude's second change, then the question. Do not state why Claude changed the comment handling. End with 'What change would most effectively address this?'",
+  "tests": "Test-driven iteration works by feeding the failures back: the failing tests' names and their expected versus actual results tell Claude exactly what is wrong. A reply such as 'it still doesn't work' carries no information, so the next change is a guess.",
+  "correct": [
+    {
+      "point": "Give Claude the output of the three failing tests, with their names and the expected and actual parsed results for the nested sections, and ask it to fix the parser until all 14 tests pass.",
+      "basis": [
+        "S01",
+        "S14",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Allow Claude to update the three failing tests to match what the parser now produces, so that the whole suite passes.",
+      "why_wrong": "The tests state the expected parsed results; changing them to match the code hides the nested-section failures instead of fixing the parser.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Give Claude a few concrete pairs of a legacy configuration input and its expected parsed result, so that it understands the format better.",
+      "why_wrong": "The 14 tests already give legacy inputs and their expected parsed results, including nested sections; what Claude lacks is which of them fail and how, which the test output shows.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Write a longer explanation of the legacy configuration format, covering nested sections and comments, and ask Claude to rewrite the parser from it.",
+      "why_wrong": "The tests already state the expected behavior precisely; a prose description is less exact than the failing tests' output and makes Claude start over instead of fixing the three failures.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: giving input/output examples is the right fix when prose is read inconsistently, but here the 14 tests already contain inputs and expected results, including nested sections. Keep 'including nested sections and comments' in the description of the tests.",
+    "G-3.5-c: the correct option shares the failing tests' output; never make 'Claude runs the suite' versus 'the engineer pastes the output' the deciding contrast, and do not say Claude cannot run the tests. G-3.5-h: only one failed correction appears; no `/clear` or new-session option and no counting of corrections.",
+    "S4 (decided 2026-12-09): engineers use Claude Code interactively on the tool's repository; no SDK option; not the tool verifying its own output (G-3.5-j). Do not reuse 3.4-005's plug-in loader.",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}

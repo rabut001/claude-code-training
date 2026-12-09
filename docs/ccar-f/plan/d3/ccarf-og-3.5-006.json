@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-3.5-006",
+  "scenario": "s4",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "Engineers use Claude Code interactively on the repository of their team's developer productivity tool, which is built with the Agent SDK. They need the tool to retry its outbound notifications to a chat service's incoming webhook when delivery fails. None of them has built webhook retries before. They want Claude to bring up the design questions they may not have thought of, such as which failures to retry, how many times, how to avoid duplicate messages, and what to do when the service is down for an hour, before it writes any retry code. Write the stem in this order: how the engineers use Claude Code, the task, their inexperience, what they want Claude to raise before writing code, then the question. End with 'What is the most effective way to get this?'",
+  "tests": "The interview pattern is a request in the prompt: the developer asks Claude to interview them about the considerations before implementing. Claude Code has no dedicated interview command or setting, and Claude is not guaranteed to stop and ask on its own.",
+  "correct": [
+    {
+      "point": "Ask Claude in the prompt to interview them about the retry design, covering which failures to retry, limits, duplicates, and long outages, and to write no code until the questions are answered.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the `/interview` command before describing the task, so Claude Code switches into a mode that asks design questions first.",
+      "why_wrong": "Claude Code has no `/interview` command; the interview is a request the developer makes in the prompt.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S12",
+        "S15"
+      ]
+    },
+    {
+      "point": "Set `askBeforeImplementing` to `true` in the project's `.claude/settings.json`, so Claude asks design questions before writing code.",
+      "why_wrong": "There is no `askBeforeImplementing` setting; asking for questions before implementation is done in the prompt.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Describe the task briefly and rely on Claude to ask about anything that is unclear before it writes the retry code.",
+      "why_wrong": "Claude is not guaranteed to stop and ask; a session can keep working with its own assumptions unless the prompt asks for questions first.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Claude Code: Commands",
+      "url": "https://code.claude.com/docs/en/commands.md"
+    },
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
+  ],
+  "avoid": [
+    "G-3.5-i: the 'rely on Claude' option is wrong because asking is not guaranteed; never write 'Claude never asks on its own' or name auto mode or a permission mode. G-3.5-f: no `AskUserQuestion`, its fields or timeout, spec file, or fresh session. `/interview` and `askBeforeImplementing` are the only invented names (both listed as nonexistent in `notes/ts/3.5.md`); do not invent others.",
+    "S4 (decided 2026-12-09): engineers use Claude Code interactively on the tool's repository; not the SDK tool itself asking questions, no `canUseTool` (G-3.5-j). Not 3.5-003 (caching in S2): different domain, and this item turns on how the interview is requested.",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}
