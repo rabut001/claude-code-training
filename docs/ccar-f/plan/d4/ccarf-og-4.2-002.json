@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-4.2-002",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts findings as comments. The prompt's criteria are explicit; one says 'Report SQL injection risks: queries built by string formatting from values that can come from a request.' The reporting service builds many queries with string formatting from table and column names defined in an internal enum, which no request can change. These queries are flagged in some pull requests and not in others, and developers dismiss every such flag. Queries built from request parameters are flagged correctly. New report types, each with its own enum, are added every sprint. Two proposals are on the table: add a few examples to the prompt, or append a list of the enum-built queries currently in the repository with an instruction not to flag them. Write the stem in this order: how the review runs, that the criteria are explicit (quote the injection criterion), the enum-built queries and why no request can change them, the inconsistent flags and the dismissals, that request-parameter queries are handled correctly, the new report types each sprint, the two proposals in one sentence, then the question. End with 'What should the team do?'",
+  "tests": "Few-shot examples that distinguish acceptable code patterns from genuine issues reduce false positives while letting the model generalize judgment to new cases, rather than matching only the cases listed.",
+  "correct": [
+    {
+      "point": "Add a few targeted examples: a query formatted from an enum value, marked not reported because no request can reach it, beside a similar query built from a request parameter, reported.",
+      "basis": [
+        "S01",
+        "S61",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Append the enum-built queries now in the repository to the prompt, with an instruction not to flag any of the listed queries in future reviews.",
+      "why_wrong": "New report types with their own enums arrive every sprint; a list of today's queries does not show the distinction that separates them from injection risks.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Add 'Be conservative with SQL injection findings and report one only when you are highly confident it is exploitable' to the injection criterion.",
+      "why_wrong": "It does not show which formatted queries are acceptable, so enum-built queries can still be flagged, and real injection risks may fall below the unstated bar.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    },
+    {
+      "point": "Remove the SQL injection criterion from the review prompt and leave injection risks to the developers who review each pull request.",
+      "why_wrong": "Request-parameter queries are flagged correctly; removing the criterion loses those accurate findings to fix a problem limited to enum-built queries.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Prompting Claude Opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: listing today's enum-built queries is practical and targeted; the stem fact that new report types with their own enums arrive every sprint rules it out. Keep that fact. This is the option that looks best without the stem. Argue it as 4.1-006 does (the list states no rule and misses new variants), but do not use error handling or the number 40.",
+    "Do not offer 'rewrite the injection criterion more precisely' in any option: 4.2 items do not offer explicit criteria as wrong (4.1 boundary).",
+    "No linter, parameterized-query library, or code change option.",
+    "S5 framing (ts/4.1.md, ts/4.2.md): one background sentence, 'the review step runs `claude -p` with the team's review prompt' and posts findings as pull request comments; every option edits that same review prompt; no CLI flags, API parameters, `--json-schema`, schema, parser, system-versus-user placement, model names or settings, CLAUDE.md, or `--bare`. 4.1 boundary: the stem shows the prompt already has explicit criteria; no option, right or wrong, is 'write explicit criteria' or 'define the severity levels'. G-4.1-b: a confidence-instruction option is rejected because it does not define what to report and can drop real issues, never because it 'does not improve precision'. Not the 4.1 items' topics (comment accuracy, performance suggestions, severity levels with path traversal or null checks, naming/import/result objects, error handling and log-and-rethrow), not 3.6-001's file/line/severity/message parser, not test generation. No passes, independent instances, or consensus (4.6), no validation or retries (4.4). Not Q1-Q3, Q10-Q12."
+  ]
+}
