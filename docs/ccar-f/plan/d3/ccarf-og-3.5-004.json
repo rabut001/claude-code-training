@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-3.5-004",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer asked Claude Code to update the order-import module, and the result has three problems. The validation step checks the shipping address before the customer ID, so an order with a bad customer ID reports an address error. The validation step throws a generic `Error`, although the team's convention is a `ValidationError`. The module's retry wrapper retries every failure except a `ValidationError`, so invalid orders are now retried five times. Changing the error type changes what the retry wrapper does, and the order of the checks decides which error is thrown. Write the stem in this order: the request, the three problems, how they depend on each other, then the question. The question is neutral: 'How should the developer give these issues to Claude?' Do not say in the question that the issues are related.",
+  "tests": "When fixes interact (they touch the same code path, or one changes what another must do), all the issues go into one detailed message that says how they relate, so Claude makes one consistent change. Fixing them one at a time is for independent issues.",
+  "correct": [
+    {
+      "point": "Describe all three problems in one detailed message, including that the retry wrapper depends on the error type and that the check order decides which error is thrown, and ask Claude to fix them together.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the problems to Claude one at a time, starting with the check order, and confirm each fix works before sending the next one.",
+      "why_wrong": "The fixes depend on each other: the error type changes what the retry wrapper does, and the check order decides which error is thrown. Each fix made without the others in view can be undone or changed by the next.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Put the three problems in one message as a numbered list of separate tasks, without describing how they affect each other.",
+      "why_wrong": "Listing them together without the dependencies lets Claude fix each one in isolation; the relation between the error type, the retry wrapper, and the check order is what produces one consistent change.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Tell Claude that the order-import module still has problems and ask it to review and fix the module however it sees fit.",
+      "why_wrong": "The developer already knows the three problems and how they interact; leaving them out makes Claude rediscover them and may produce fixes the team did not ask for.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows.md"
+    }
+  ],
+  "avoid": [
+    "This item has the option that looks best without the stem (fix one at a time and check each, the 'small, testable increments' habit) wrong because of stem facts: the error type changes the retry wrapper's behavior and the check order decides which error is thrown. Keep both dependency sentences.",
+    "G-3.5-g: say 'in one detailed message' and 'one at a time'; never 'in parallel'. No parallel sessions, worktrees, or subagents. The single message comes after a first attempt with known issues, never as 'comprehensive upfront instructions' (Q5).",
+    "Explanations use the guide's reasoning and do not cite documentation for the single-versus-sequential rule (no current page states it). The reference is for incremental refactoring only.",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}
