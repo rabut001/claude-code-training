@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-4.2-001",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts its findings as one summary comment that developers read. The prompt's criteria are explicit, and its format section says each finding must give the location as file and line, the issue, a severity from the team's defined levels, and a concrete suggested fix. The team has rewritten the format section twice in the last month, and it is now three paragraphs long. Findings still vary: about a third give a function name instead of a line, and many end with 'consider refactoring' instead of a fix. Developers want every finding in the same complete form, with a fix they can apply. Write the stem in this order: how the review runs and who reads the comment, that the criteria are explicit, what the format section asks for, the two rewrites and its length, the two kinds of variation (with the numbers and the quoted phrase), the wish, then the question. End with 'What change to the review prompt would most effectively address this?'",
+  "tests": "Few-shot examples are the most effective way to get consistently formatted, actionable output when detailed instructions alone produce inconsistent results: show complete findings in the exact format (location, issue, severity, suggested fix).",
+  "correct": [
+    {
+      "point": "Add a few example findings to the prompt, each in the exact format: a file and line, the issue, its severity, and a concrete fix written as the change to make.",
+      "basis": [
+        "S01",
+        "S61",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the format section a third time, defining each of the four parts in more detail and explaining what counts as a concrete suggested fix.",
+      "why_wrong": "Two rewrites of the description have already failed to make the findings consistent; more description is the approach that has run out.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add 'IMPORTANT: Every finding MUST include a line number and a concrete fix' at the top of the review prompt.",
+      "why_wrong": "Emphasis repeats what the format section already requires and shows nothing about what a complete finding looks like.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    },
+    {
+      "point": "Drop the suggested fix from the format and ask only for the location and the issue, so each finding has fewer parts to get right.",
+      "why_wrong": "Developers want a fix they can apply in every finding; removing the part does not meet that need.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    }
+  ],
+  "avoid": [
+    "Stem facts that rule out distractors: the two rewrites and the three-paragraph length (rules out 'rewrite again'); developers want a fix in every finding (rules out 'drop the fix'). Keep both.",
+    "The output is read by developers in one summary comment; no parser, posting script, or schema fails (3.6-001). Do not reuse 3.6-001's wording 'file, line, severity, and message'.",
+    "The correct option may say 'few-shot' only in the explanation. Do not give a number of examples.",
+    "S5 framing (ts/4.1.md, ts/4.2.md): one background sentence, 'the review step runs `claude -p` with the team's review prompt' and posts findings as pull request comments; every option edits that same review prompt; no CLI flags, API parameters, `--json-schema`, schema, parser, system-versus-user placement, model names or settings, CLAUDE.md, or `--bare`. 4.1 boundary: the stem shows the prompt already has explicit criteria; no option, right or wrong, is 'write explicit criteria' or 'define the severity levels'. G-4.1-b: a confidence-instruction option is rejected because it does not define what to report and can drop real issues, never because it 'does not improve precision'. Not the 4.1 items' topics (comment accuracy, performance suggestions, severity levels with path traversal or null checks, naming/import/result objects, error handling and log-and-rethrow), not 3.6-001's file/line/severity/message parser, not test generation. No passes, independent instances, or consensus (4.6), no validation or retries (4.4). Not Q1-Q3, Q10-Q12."
+  ]
+}
