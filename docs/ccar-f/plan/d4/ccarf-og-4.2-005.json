@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-4.2-005",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The pipeline sends each supplier invoice to Claude through the Claude API with the `extract_invoice` tool, whose input schema gives each line item a `category` from goods, service, shipping, fee, and tax, and reads the record from the tool call. All records pass schema validation. The extraction prompt defines each category in a sentence. Accounts payable reports that some lines are categorized differently across similar invoices: a fuel surcharge is shipping on 55% of invoices and fee on the rest, and installation billed with equipment is sometimes goods and sometimes service. Suppliers describe these lines in many ways ('fuel adj.', 'FSC', 'energy surcharge'), and new suppliers are added every week. Accounts payable needs the same category for the same kind of line. Write the stem in this order: how the pipeline extracts invoices and the category enum, that records pass validation, the one-sentence definitions, the two inconsistent cases with the number, the varied wording and new suppliers, the need, then the question. End with 'What change would most effectively address this?'",
+  "tests": "For ambiguous cases, a few targeted examples showing the chosen category and a short reason why it fits rather than the plausible alternative give consistent handling and let the model generalize to new wordings.",
+  "correct": [
+    {
+      "point": "Add a few targeted examples of the borderline lines, such as a fuel surcharge and installation billed with equipment, each with its category and a short reason it fits.",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a mapping step after extraction that rewrites the category of any line whose description matches a list of known surcharge and installation phrases.",
+      "why_wrong": "Suppliers word these lines in many ways and new suppliers arrive weekly, so a phrase list keeps missing lines the model categorized inconsistently.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Add an instruction to the extraction prompt to choose categories consistently across invoices and to think carefully about borderline lines.",
+      "why_wrong": "It asks for consistency without showing how a borderline line should be categorized, so the same two choices remain open.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Return every category that could apply to a borderline line, so that accounts payable staff choose the correct one when they process each invoice.",
+      "why_wrong": "It moves the decision to accounts payable staff on every invoice instead of making the extraction consistent.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    }
+  ],
+  "avoid": [
+    "Stem fact that rules out the mapping step: the varied wording and new suppliers every week. Keep it.",
+    "The short reason belongs to the example in the prompt; no option adds a reasoning field or asks the model to explain its categorization in the output (G-4.2-d). No 'other' or 'unclear' category, right or wrong.",
+    "Do not offer 'rewrite the category definitions' as a wrong option (4.1 boundary); the definitions exist and stay.",
+    "S6 framing (scenarios/s6.md, ts/4.2.md): one background sentence, 'the pipeline sends each document to Claude through the Claude API with an extraction tool whose input schema is the record's JSON schema, and reads the record from the tool call'; records pass schema validation (the shape is not the problem). The correct option adds examples to the extraction prompt. No option, right or wrong, names `tool_choice`, `strict`, `output_config.format`, `output_format`, a model, or thinking settings; no retry or validation-feedback option (4.4), no batch option (4.5), no confidence scores or human review routing (5.5). G-4.2-c: say 'a few examples' or name the cases; never a count such as 3-5 or 5-8, and no option right or wrong by count. G-4.2-d: an example may carry a short reason; no option asks the model to write out step-by-step reasoning or adds a reasoning field. No 'unclear' or 'other' enum value, right or wrong. The value is present in the document whenever a field comes back empty or wrong. Document types: invoices, contracts, research papers only; tool names `extract_invoice`, `extract_contract`, `extract_paper`. Do not use phone-number normalization (3.5-001) or timestamps (1.5-004)."
+  ]
+}
