@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.1-005",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s3",
+  "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b", "e"],
+  "en": {
+    "question": "The document analysis subagent calls the Claude API directly with a client tool, `read_document`, executed by your code. About 6% of documents are password-protected PDFs that make the tool raise an exception. The loop stops on any tool exception, returning no analysis to the coordinator, even for documents already read. The team wants Claude to learn which document failed and why, continue analyzing the others, and note the gap in its findings. Which TWO actions should the loop take when a `read_document` call fails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Return the error in a message whose role is `tool`, identifying the failed call and including a description that says the document is password-protected.",
+        "note": "The API accepts `user` and `assistant` roles; tool results belong in a `user` message, not a `tool` message."
+      },
+      {
+        "id": "b",
+        "text": "Add a `user` message containing a `tool_result` with the failed call's `tool_use_id`, `is_error: true`, and `content` explaining that the document is password-protected.",
+        "note": "Every tool call needs a corresponding result; marking failure and describing it lets Claude reason about the missing evidence."
+      },
+      {
+        "id": "c",
+        "text": "Add a `user` message containing a text block that describes the failed document and its password protection, replacing that call's `tool_result` with this description.",
+        "note": "Describing the failure in text does not supply the required `tool_result` linked to the call's `tool_use_id`."
+      },
+      {
+        "id": "d",
+        "text": "Return a `tool_result` with the failed call's `tool_use_id`, empty `content`, and no error flag, allowing Claude to continue with the remaining documents in the request.",
+        "note": "An unflagged empty result hides the failure as an empty document, preventing Claude from accurately reporting the evidence gap."
+      },
+      {
+        "id": "e",
+        "text": "Append Claude's response unchanged to the conversation history as an `assistant` message, retaining its `tool_use` block for the `read_document` call that raised the exception.",
+        "note": "Retaining the assistant's tool request preserves the conversation that the result answers, so later requests carry the complete interaction."
+      }
+    ],
+    "explanation": "Preserve tool requests and return explicit error results for failed calls so that the model can continue from accurate evidence and acknowledge gaps."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

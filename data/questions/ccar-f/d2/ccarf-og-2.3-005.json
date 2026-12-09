@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.3-005",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.3 Distribute tools appropriately across agents and configure tool choice",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "The document analysis subagent's intake loop calls the Claude API directly. `extract_source_details` returns title, authors, date, and DOI; `get_citation_count` and `check_retraction_status` require a DOI. Intake should extract first, enrich as needed, then finish with text. Currently, `tool_choice` is `auto`; the system prompt already requires extraction first. The model and settings support forced tool choice. Of 3,000 documents, 11% began with enrichment using a DOI guessed from the title; 40% of guesses identified another paper. How should intake configure `tool_choice`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `tool_choice` to `tool` with name `extract_source_details` on every intake request, ensuring that the requirement to extract details cannot be skipped during the document's processing.",
+        "note": "Forcing extraction on every request repeats that tool, preventing enrichment calls and the final summary from being selected."
+      },
+      {
+        "id": "b",
+        "text": "Set `tool_choice` to `any` on the first intake request, then `auto` on follow-up requests, requiring an initial tool call before the document's remaining processing proceeds.",
+        "note": "Any requires a tool call but leaves the choice open, so enrichment can still precede extraction with a guessed DOI."
+      },
+      {
+        "id": "c",
+        "text": "Set `tool_choice` to `tool` with name `extract_source_details` on the first intake request, then `auto` on follow-up requests so the step can enrich and finish normally.",
+        "note": "Forced selection establishes the required first step; subsequent requests need normal tool selection to continue the workflow and finish."
+      },
+      {
+        "id": "d",
+        "text": "Set `tool_choice` to `auto` on every intake request, repeating the instruction to call `extract_source_details` first in each user message to reinforce the existing system prompt.",
+        "note": "Restating an instruction strengthens guidance but does not require the extraction call, as the existing prompt failures already show."
+      }
+    ],
+    "explanation": "Tool choice applies to each request: force a required initial tool, then restore normal selection for later steps and completion."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Claude API: Define tools", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.5-001",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.5 Apply Agent SDK hooks for tool call interception and data normalization",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "Finance policy prohibits refunds above $500 without human approval. The agent enforces this only through its system prompt: 'Never call process_refund for more than $500. For larger amounts, call escalate_to_human instead.' Refunds of $500 or less account for 91% of requests, which the agent resolves without help. An audit of last month's 1,400 requests above $500 found 17 direct `process_refund` calls, usually when customers pressed for an immediate refund. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move the agent to a larger model that can follow the refund limit more reliably, including when customers press for immediate payment.",
+        "note": "A larger model still interprets the rule, so its compliance remains probabilistic rather than guaranteed on every call."
+      },
+      {
+        "id": "b",
+        "text": "Run a nightly job that finds payments above $500 and opens cases for human agents to review those refunds and reverse inappropriate payments.",
+        "note": "Nightly review finds payments already made, while finance requires human approval before any refund above the limit."
+      },
+      {
+        "id": "c",
+        "text": "Add a hook that inspects each `process_refund` amount before execution, blocks calls above $500, and routes those cases to `escalate_to_human`.",
+        "note": "Rules requiring guaranteed compliance belong in code that intercepts the action, checks its arguments, and blocks policy violations."
+      },
+      {
+        "id": "d",
+        "text": "Have the agent call `escalate_to_human` for every refund request, regardless of amount, so a person approves each payment before the agent issues it.",
+        "note": "Escalating every request unnecessarily transfers the 91% of smaller refunds that the agent already resolves without help."
+      }
+    ],
+    "explanation": "Enforce mandatory limits at the outgoing call, preserving autonomous handling of permitted amounts and sending exceptions through the required approval workflow."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Agent SDK: Hooks", "url": "https://code.claude.com/docs/en/agent-sdk/hooks"},
+    {"title": "Claude Code: Best practices", "url": "https://code.claude.com/docs/en/best-practices"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

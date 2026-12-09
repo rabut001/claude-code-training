@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.2-004",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The web search subagent's `search_news`, a team-built MCP tool calling a news archive's API, returns an error saying \"Search failed\" on any failure. Logs from 300 runs show rate limits lasting about 60 seconds after over 10 searches/minute, and rejected syntax, including wildcards inside quoted phrases. The subagent resubmitted identical rejected queries four times on average, exhausting its turn budget in 9% of runs. After rate limits, it abandoned the archive as unavailable in 23% of runs, though searches would succeed a minute later. What is the most effective first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have `search_news` return its own `errorCategory` and `isRetryable` inside error results, describing the rate-limit wait of about 60 seconds or the rejected query syntax to change.",
+        "note": "The tool should distinguish transient limits from invalid queries and supply recovery guidance rather than making the subagent guess."
+      },
+      {
+        "id": "b",
+        "text": "Add prompt guidance that an error following many quick searches probably means a rate limit, whereas an error at another time means the subagent should rewrite its query.",
+        "note": "Timing is an unreliable substitute for the known cause, and the subagent still lacks details about the rejected syntax."
+      },
+      {
+        "id": "c",
+        "text": "Have `search_news` repeat every failed request with increasing waits before reporting a failure, returning the same message only after its own attempts to obtain results have failed.",
+        "note": "Identical queries with unsupported syntax fail repeatedly; waiting adds delay and the eventual message still provides no corrective guidance."
+      },
+      {
+        "id": "d",
+        "text": "Tell the subagent to switch to a general web search tool for the remainder of the run after any `search_news` error, allowing research to continue using another source.",
+        "note": "Abandoning the archive discards searches that a short wait or corrected query could recover, without clarifying either failure."
+      }
+    ],
+    "explanation": "Error content should distinguish causes and explain the appropriate next action, allowing agents to recover from temporary limits and correct invalid inputs."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

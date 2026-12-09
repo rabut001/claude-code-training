@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-3.6-001",
+  "exam": "ccar-f",
+  "domain": "d3",
+  "scenario": "s5",
+  "subdomain": "3.6 Integrate Claude Code into CI/CD pipelines",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "The CI system reviews each pull request with `claude -p`. A script parses the prose reply and posts inline comments through the CI system's API, which requires a file path and line number. The prompt already requests one finding per paragraph with file, line, severity, and message. About one run in eight, a finding lacks a line number or two findings share a paragraph. The team has added several regular expressions, but failures continue. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Change the prompt to request only a JSON array of findings containing file, line, severity, and message, and have the script parse that reply as JSON.",
+        "note": "The requested layout already fails in one run in eight; requesting JSON in prose adds no schema validation."
+      },
+      {
+        "id": "b",
+        "text": "Add `--output-format json` to the `claude -p` review command, and have the script read each finding from the JSON response to obtain its file, line, severity, and message.",
+        "note": "JSON output alone wraps the prose in `result` with metadata; it does not validate the findings' structure."
+      },
+      {
+        "id": "c",
+        "text": "Run `claude -p` with `--output-format json` and `--json-schema` defining findings with file, line, severity, and message, and have the script post each finding from the validated output.",
+        "note": "Output validated against the schema lets the posting script consume defined fields rather than infer findings from paragraph layout."
+      },
+      {
+        "id": "d",
+        "text": "Add a second `claude -p` call to rewrite the review reply as a table with one row per finding, and have the script parse each row for comments.",
+        "note": "The table remains unvalidated text in a requested layout, adding another reply that can break the parser."
+      }
+    ],
+    "explanation": "For automated comment posting, use findings validated against the schema so the script reads explicit fields instead of interpreting free-form text."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    },
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

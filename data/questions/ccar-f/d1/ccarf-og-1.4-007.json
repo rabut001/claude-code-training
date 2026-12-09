@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-1.4-007",
+  "exam": "ccar-f",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.4 Implement multi-step workflows with enforcement and handoff patterns",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a", "d"],
+  "en": {
+    "question": "The team will enforce in code that `process_refund` runs only for a customer whom `get_customer` has marked as verified in the same session. `get_customer` returns JSON containing `customer_id` and a `verified` field set to true or false. The implementation must use the Agent SDK's own features without changing the backend tools behind the four MCP tools. Which TWO pieces together implement this check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a `PostToolUse` hook for `get_customer` to read `tool_response` and record the session's `customer_id` when the returned `verified` field is true.",
+        "note": "The result hook can record successful verification explicitly, providing session state that a later prerequisite check can inspect."
+      },
+      {
+        "id": "b",
+        "text": "Add `process_refund` to `disallowedTools` so that the SDK makes it available during the session only for customers whom `get_customer` has marked as verified.",
+        "note": "Static deny rules cannot depend on earlier calls; denying the tool removes it rather than implementing conditional availability."
+      },
+      {
+        "id": "c",
+        "text": "Use a `Stop` hook to check whether the session has a recorded verified customer ID and cancel the refund if none was recorded.",
+        "note": "This event runs when the agent finishes responding, after the refund call; it cannot prevent that tool execution."
+      },
+      {
+        "id": "d",
+        "text": "Use a `PreToolUse` hook for `process_refund` to return `permissionDecision: \"deny\"` with a `permissionDecisionReason` when the session has no recorded verified ID.",
+        "note": "The prerequisite hook denies the call before execution, enforcing the rule and explaining the missing verification to the model."
+      },
+      {
+        "id": "e",
+        "text": "Use a `UserPromptSubmit` hook to append a reminder to each customer message telling the agent to verify the customer with `get_customer` before issuing refunds.",
+        "note": "Adding context supplies another instruction for the model to follow; it does not block an unauthorized tool call."
+      }
+    ],
+    "explanation": "Record the prerequisite's successful result in session state, then consult that state before allowing the dependent tool to execute."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

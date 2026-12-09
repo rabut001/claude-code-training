@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-3.3-002",
+  "exam": "ccar-f",
+  "domain": "d3",
+  "scenario": "s2",
+  "subdomain": "3.3 Apply path-specific rules for conditional convention loading",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "Two committed files in `.claude/rules/` have frontmatter starting with these lines: `api.md`: `paths: [\"src/api/**/*\"]`; `stories.md`: `globs: [\"**/*.stories.tsx\"]`. Developers start Claude Code from the repository root. Backend work changes Python files under `services/`, where no file ends in `.stories.tsx`. In 20 sampled backend sessions, Claude applied Storybook conventions to Python changes in all 20. API conventions appeared only in the 6 sessions where Claude also worked in `src/api/`. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every rule in `.claude/rules/` loads at launch regardless of its frontmatter, so the `paths` list and the `globs` list both leave the rules in every session.",
+        "note": "The API conventions appeared only when Claude worked in `src/api/`, contradicting the claim that both rules load at launch."
+      },
+      {
+        "id": "b",
+        "text": "Claude Code could not parse the inline list in `stories.md` as YAML, so it discarded that frontmatter and loaded the Storybook rule without any path scoping.",
+        "note": "The API rule uses the same inline list style and behaves conditionally, so list syntax does not explain the difference."
+      },
+      {
+        "id": "c",
+        "text": "The `**/*.stories.tsx` pattern is broad enough to match the Python files under `services/`, so ordinary backend work activates the Storybook rule through its file pattern.",
+        "note": "No file under `services/` ends in `.stories.tsx`, so this pattern cannot match the Python files in those sessions."
+      },
+      {
+        "id": "d",
+        "text": "Claude Code ignores the `globs` field in the rule's frontmatter, so `stories.md` has no recognized path scoping and loads at launch in every session.",
+        "note": "Only `paths` is read for rule scoping; an unrecognized frontmatter field leaves the rule loading at launch like an unscoped rule."
+      }
+    ],
+    "explanation": "Conditional loading requires `paths` frontmatter; a pattern written under another field does not restrict which sessions receive the rule."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

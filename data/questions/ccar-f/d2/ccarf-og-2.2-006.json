@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.2-006",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "`load_document`, a team-built MCP tool, fetches the document analysis subagent's roughly 20 assigned documents, chosen as main sources by the coordinator. Four daily index rebuilds interrupt its store for 20–60 seconds; its error content says `errorCategory: \"transient\"`, `isRetryable: true`, and \"Document store unavailable; retry after 30 seconds\". Restricted folders produce `errorCategory: \"permission\"`, `isRetryable: false` for 2% of calls. The subagent's prompt requires stopping and reporting errors immediately; coordinator reassignment repeats all analysis, adding seven minutes in 11% of runs. A teammate proposes skipping failed documents, noting them as unavailable, and continuing. How should you evaluate this proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adopt it as proposed: the subagent can continue analyzing the other assigned documents and acknowledge each unavailable source, avoiding the delay caused by stopping its work and having the assignment performed again.",
+        "note": "Skipping immediately discards main sources recoverable after a brief wait, even though the tool explicitly identifies those failures."
+      },
+      {
+        "id": "b",
+        "text": "Reject it and retain immediate error reporting: the coordinator has the wider research context and should decide how to handle each failed document, rather than leaving recovery decisions with the document analysis subagent.",
+        "note": "Sending recoverable failures upward replaces a short local wait with a costly repetition of work that already succeeded."
+      },
+      {
+        "id": "c",
+        "text": "Reject it and retry each failed document locally after a pause regardless of the returned flag, giving every source another opportunity to become available before the subagent records it as missing from its assignment.",
+        "note": "Restricted folders remain inaccessible; retrying calls marked nonretryable wastes time without increasing coverage of the assigned document list."
+      },
+      {
+        "id": "d",
+        "text": "Revise it: retry failures marked retryable locally after the suggested wait within a limit; skip persistent or nonretryable failures, listing each document and reason in the subagent's returned output.",
+        "note": "Use the tool's guidance for local recovery, and return unresolved documents with reasons rather than silently losing assigned sources."
+      }
+    ],
+    "explanation": "Subagents should recover locally when a tool says retrying can help, then return unresolved failures without spending calls on permanent restrictions."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

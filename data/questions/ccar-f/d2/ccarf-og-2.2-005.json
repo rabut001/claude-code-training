@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-2.2-005",
+  "exam": "ccar-f",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "The web search subagent uses team-built MCP tool `search_journals` across 20 publishers, with full-text subscriptions covering 17. The other three refuse every full-text request but offer public abstracts and metadata. The tool reports refusals as \"Temporary problem fetching the article. Please try again.\" Last month, three to five repetitions per refusal consumed 18% of calls before articles were silently dropped. Abstracts from those publishers feature in 30% of reports; the team requires reports to identify sources used only in part. Which approach best fits this situation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the three publishers from the sources covered by `search_journals`, so the subagent spends its calls on publishers whose articles the team's subscriptions allow it to obtain in full.",
+        "note": "Removing those publishers avoids refusals but also discards their available abstracts, which contribute to many of the reports."
+      },
+      {
+        "id": "b",
+        "text": "Return the article's abstract in place of refused full text, marking the request successful without exposing the refusal, so that the subagent receives usable text and can continue its research.",
+        "note": "Hiding the substitution prevents the subagent from identifying sources available only as abstracts, as the reports must do."
+      },
+      {
+        "id": "c",
+        "text": "Return `search_journals`'s own `errorCategory: \"permission\"` and `isRetryable: false` in the error content, explaining that the subscription excludes full text but the abstract is available.",
+        "note": "An access refusal should stop unchanged retries while identifying available material, preserving both useful sources and visibility of limitations."
+      },
+      {
+        "id": "d",
+        "text": "Return `search_journals`'s own `errorCategory: \"permission\"` and `isRetryable: false` in its error content with the message 'Access denied', so the subagent stops repeating refused requests.",
+        "note": "The fields stop retries but omit the available abstracts, so useful articles can still be dropped from the research."
+      }
+    ],
+    "explanation": "Report access restrictions explicitly with recovery guidance so agents can use available material without concealing which requested content remains inaccessible."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
