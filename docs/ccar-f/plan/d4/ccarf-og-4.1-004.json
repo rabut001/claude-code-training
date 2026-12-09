@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-4.1-004",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. A merge check blocks the pull request when any finding is marked critical. The prompt says: 'Assign each finding a severity: critical, major, or minor. Think carefully before you assign a severity.' Developers complain that the same issue is classified differently: a request handler that passes an unvalidated query parameter into a file path was critical in one pull request and minor in another, and a missing null check was critical twice and minor once. The team wants the same kind of issue to get the same severity every time. Write the stem in this order: how the review runs, the merge check, the prompt's severity lines (both sentences), the two inconsistent examples, the wish, then the question. End with 'What change to the review prompt would most effectively address this?'",
+  "tests": "Define explicit severity criteria with a concrete code example for each level, so classification is consistent. Undefined levels, more levels, or an instruction to think carefully leave the boundaries open.",
+  "correct": [
+    {
+      "point": "Define each severity level by its consequence, such as critical for exploitable or data-losing defects, major for incorrect behavior in reachable cases, and minor for maintainability, and include a concrete code example for each level.",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a fourth level, blocker, above critical so that the severity criteria are more fine-grained and the most serious findings stand out from the rest.",
+      "why_wrong": "More level names without definitions leave each boundary as open as before, so the same issue can still land on different levels.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Ask Claude to be consistent and to consider the impact of each issue carefully before deciding on its severity.",
+      "why_wrong": "The prompt already asks Claude to think carefully, and the results stayed inconsistent; 'be consistent' does not say where one level ends and the next begins.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Let developers change the severity of each finding in the comment thread, and have the merge check read the corrected severity instead of the reviewer's.",
+      "why_wrong": "It moves the classification work to developers on every pull request and leaves the reviewer's inconsistent severities unchanged.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Never call the code examples 'few-shot examples' and never give a count of examples (G-3.5-b, 4.2). The examples anchor each definition; do not show them in the options as code blocks.",
+    "No option on the findings' schema or a severity field in `--json-schema` (3.6-001, 4.3). Do not mention JSON output.",
+    "Stem fact that rules out a distractor: the prompt already says 'Think carefully before you assign a severity.' Keep it.",
+    "'Severity criteria' appears in the fourth-level option as well as being the subject of the correct option; keep it there so the guide's term is not only in the correct option.",
+    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+  ]
+}
