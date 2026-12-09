@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-3.6-005",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A team's CI system runs a two-step job on failing builds. Step one runs `claude -p` with `--output-format json` to generate a fix, and the script saves the run's `session_id`. Step two reviews the fix with `claude -p --resume \"$session_id\"`, giving the full diff and the team's written review checklist in the prompt. Over a month, the review step approved 47 of 50 fixes. A later human audit, using the same checklist, found problems in 12 of the approved fixes, mostly edge cases the fixes did not handle. Write the stem in this order: the two steps and how step two is invoked, what step two's prompt contains, the approval rate, the audit's result, then the question. Do not say that the review shares the generation's context. End with 'What is the most likely root cause?'",
+  "tests": "A review that continues the session that generated the code carries the reasoning that produced it, and is less effective at finding its problems than an independent review instance. In a `-p` pipeline, `--resume` continues the earlier conversation; a separate `claude -p` invocation starts a new one.",
+  "correct": [
+    {
+      "point": "The review continues the generation run's session, so it judges the fixes with the same reasoning that produced them instead of reviewing them independently.",
+      "basis": [
+        "S01",
+        "S17",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The review prompt lacks explicit criteria, so the review step applies its own lenient standard to the fixes.",
+      "why_wrong": "The prompt includes the team's written checklist, the same one the human audit used, so missing criteria do not explain the gap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "The review step does not see the changes, because the resumed session holds only the conversation and not the generated diff.",
+      "why_wrong": "The review prompt includes the full diff; the step sees the changes, and the resumed session also holds the conversation that produced them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Resuming with `--resume` drops the earlier conversation, so the review step does not know what each fix was meant to do.",
+      "why_wrong": "`--resume` with a session ID continues that conversation; the review step has the generation's history, which is the problem, not a loss of it.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S17"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: missing criteria often explain a lenient review, but the stem says the prompt includes the written checklist the audit used. Keep that fact. Keep 'the full diff' in the prompt too.",
+    "G-3.6-h/i: this is the only session-isolation item. No option on self-review instructions, extended thinking, or a reviewer subagent inside the generation run (4.6). No session names; use the ID captured from the JSON output (G-1.7-a). Do not describe how to rewrite the job in the options (root-cause item).",
+    "No `--continue` option. The `--resume` knowledge distractor states the opposite of the documented behavior; keep it as the only knowledge distractor.",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}
