@@ -1,0 +1,69 @@
+{
+  "id": "ccarf-og-3.6-002",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team's CI system runs a test-generation job on each pull request: it runs `claude -p` in the repository checkout, and the run loads the repository's CLAUDE.md files. The root CLAUDE.md contains only the build and test commands. Reviewers reject most of the suggested tests for the inventory service: many test simple getters and setters, and many build their own test objects inline although the repository has fixture factories in `tests/factories/`. The team agreed in meetings that it values tests of business rules and edge cases, uses the factories for test data, and does not want tests of trivial accessors, but none of this is written down. Write the stem in this order: the job and what it loads, what the root CLAUDE.md contains, what reviewers reject and why, what the team agreed and that it is not written down, then the question. Do not say that CLAUDE.md should hold the standards. End with 'What change would most effectively address this?'",
+  "tests": "CI-invoked Claude Code gets its project context from CLAUDE.md. Documenting the testing standards, what counts as a valuable test, and the available fixtures there improves test generation and reduces low-value tests.",
+  "correct": [
+    {
+      "point": "Write the team's testing standards in the root CLAUDE.md: which tests it values (business rules and edge cases), that trivial accessors are not tested, and that test data comes from the fixture factories in `tests/factories/`.",
+      "basis": [
+        "S01",
+        "S18",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'write meaningful, high-quality tests and avoid low-value ones' to the job's prompt.",
+      "why_wrong": "The words do not say what the team counts as meaningful or that fixture factories exist, so the run still has to guess the agreed standards.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add a coverage target of 90% for changed lines to the job's prompt, so that the suggested tests exercise more of the code.",
+      "why_wrong": "A coverage target rewards more tests, including tests of trivial accessors, and says nothing about the factories; it pushes toward the low-value tests reviewers reject.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Keep the job as it is and have reviewers delete the getter tests and rewrite the inline test objects before merging.",
+      "why_wrong": "This moves the cost of the missing standards onto reviewers on every pull request; the run still never learns what the team values.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: GitHub Actions",
+      "url": "https://code.claude.com/docs/en/github-actions.md"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-i/G-3.6-g: write 'runs `claude -p` in the repository checkout, and the run loads the repository's CLAUDE.md files'. The wrong options are judged by stem facts (vague words, a coverage target, reviewers' effort), never by 'the pipeline cannot pass context'. Never 'CLAUDE.md is the only way'.",
+    "Not 3.1-006 (conventions moved from the workflow prompt into CLAUDE.md) and not 3.1-005 (splitting a long CLAUDE.md): here the standards are written nowhere. No level or layout choice (no `.claude/rules/`, no user-level file). No 'provide existing test files' option (3.6-004 owns it). Not 4.1 (wording of review criteria) or 4.2 (examples). Not pricing tiers or phone numbers (3.5).",
+    "No larger-model option.",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}
