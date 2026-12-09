@@ -58,6 +58,9 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S65 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 5.1 |
 | S66 | Claude API: Working with messages | https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md | Claude API | 1.1, 4.1, 5.1 |
 | S67 | Claude API: Citations | https://platform.claude.com/docs/en/build-with-claude/citations.md | Claude API | 5.6 |
+| S68 | Claude API: Prompting Claude Opus 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md | Claude API | 4.1 |
+| S69 | Claude API: Prompting Claude Sonnet 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md | Claude API | 4.1 |
+| S72 | Claude API: Prompting Claude Opus 4.8 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md | Claude API | 4.1 |
 | S70 | MCP specification 2026-07-28: Tools | https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md | MCP | 2.1, 2.2, 2.4 |
 | S71 | MCP specification 2026-07-28: Resources | https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md | MCP | 2.4 |
 | S80 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.2, 1.6 |
@@ -91,7 +94,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 3.4 Plan mode vs direct execution | S11, S12, S13, S14, S15, S16, S20, S21, S22, S24, S25, S31, S35, S40 |
 | 3.5 Iterative refinement | S10, S12, S14, S15, S16, S17, S20, S21, S22, S33, S35, S40, S61, S63, S84 |
 | 3.6 CI/CD | S10, S12, S14, S15, S16, S17, S18, S22, S23, S39 |
-| 4.1 Explicit criteria | S10, S12, S15, S16, S17, S60, S61, S62, S64, S66, S83 |
+| 4.1 Explicit criteria | S10, S12, S15, S16, S17, S60, S61, S62, S64, S66, S68, S69, S72, S83 |
 | 4.2 Few-shot prompting | S60, S61, S62, S63 |
 | 4.3 Structured output with tool use and JSON schemas | S39, S50, S51, S55, S57, S63 |
 | 4.4 Validation, retry, feedback loops | S57, S62, S64, S84 |
