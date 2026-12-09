@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-4.1-002",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. The step passes the diff and the full contents of each changed file. The prompt said 'Review this change and report any issues.' A month ago, after complaints about noise, the team added 'Only report findings you are highly confident about.' Since then the average number of comments per pull request fell from about 14 to about 9, but developers still dismiss most of them: they flag variable naming and the hand-written retry wrapper that the payments module uses on purpose. Last week a SQL injection in a new endpoint was not reported and was found later by a security audit; before the change, the review had flagged two similar injections in earlier pull requests. Write the stem in this order: how the review runs and what it receives, the original prompt line, the added line and why, the drop in comment count, what the remaining comments flag, the missed injection and the earlier catches, then the question. Do not state the cause. End with 'What is the most likely root cause?'",
+  "tests": "A confidence instruction moves a bar instead of defining categories: Claude can be confident about real but unwanted observations (style, a module's deliberate pattern), so those stay, while real issues below the unstated bar can drop. The fix direction is report and skip categories.",
+  "correct": [
+    {
+      "point": "The prompt never defines which kinds of issues to report and which to skip, so the added line raised a confidence bar instead of excluding the unwanted kinds of findings, and dropped a real issue below that bar.",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The review sees only the changed lines without their surrounding code, so it cannot tell whether a pattern such as the retry wrapper is deliberate or a defect.",
+      "why_wrong": "The step passes the full contents of each changed file, not only the changed lines.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "The model running the review step lacks the capability to detect injection vulnerabilities reliably, so a larger model is needed for the security part of the review.",
+      "why_wrong": "The same review flagged two similar injections before the line was added, so detection capability does not explain the miss.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Claude ignores the added confidence line in the review prompt, so the review keeps reporting the same kinds and amount of findings as before the change.",
+      "why_wrong": "Comments per pull request fell from about 14 to about 9 after the line was added, so the instruction was followed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting Claude Opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem gives only facts and numbers; it never says the prompt lacks categories, and does not use the words 'category', 'criteria', or 'skip'.",
+    "All three distractors are ruled out by stem facts (full file contents; earlier catches; the drop from 14 to 9). Keep each fact.",
+    "G-4.1-b: the correct option and the explanation must not say the confidence line 'does not improve precision'; the comment count did fall. The explanation may cite [S72] for 'precision typically rises, but measured recall can fall' only in the sense that a stricter bar drops real findings.",
+    "'A larger model' only in prose, with no model names.",
+    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+  ]
+}
