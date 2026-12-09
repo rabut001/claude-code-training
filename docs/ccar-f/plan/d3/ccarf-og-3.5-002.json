@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-3.5-002",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A product owner has written the pricing rules for bulk orders in full: four quantity tiers with exact boundaries (1–49, 50–199, 200–999, 1,000 and more), how a loyalty discount stacks with each tier, rounding to the cent, and a requirement that a quote for an order of 5,000 lines returns within 200 milliseconds. The rules are final and signed off. A developer plans to ask Claude Code to implement the pricing module from the document and then read through the result to check that it looks right. Write the stem in this order: the written rules (tiers, stacking, rounding, the performance requirement), that they are final, the developer's plan, then the question. The question is neutral: 'How should the developer use Claude Code for this module?' Do not say in the question that the rules are complete or measurable.",
+  "tests": "When the expected behavior is fully specified, writing the test suite first (expected behavior, boundary cases, and the performance requirement) gives Claude a pass/fail check, and the failures guide each next change. Reading the result to see if it 'looks right' leaves the developer as the test suite.",
+  "correct": [
+    {
+      "point": "Have Claude first write tests from the document for each tier, the tier boundaries, discount stacking, rounding, and the 200-millisecond quote for 5,000 lines; then have it implement the module and fix it until the tests pass.",
+      "basis": [
+        "S01",
+        "S15",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Ask Claude to interview the developer about pricing edge cases and failure behavior before it implements the module, so that nothing is overlooked.",
+      "why_wrong": "The product owner's document already fixes every tier, boundary, stacking rule, rounding, and the speed requirement, and the rules are final; an interview would ask questions that are already answered, while the module still lacks a pass/fail check.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have Claude implement the module from the document first, then write tests that confirm the finished module's results for each tier.",
+      "why_wrong": "Tests written from the finished code describe what the code does, not what the document requires, so a misread boundary is confirmed instead of caught; the tests come first so that failures guide the implementation.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    },
+    {
+      "point": "Have Claude implement the module from the document and tell it to keep going until the pricing looks right, without writing tests.",
+      "why_wrong": "Without a check that passes or fails, 'looks right' is only Claude's impression, and the 200-millisecond requirement cannot be judged by reading the code.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "This is the batch's item where the option that looks best without the stem (have Claude interview the developer first, 'so nothing is overlooked') is wrong because of stem facts: every tier, boundary, stacking rule, rounding, and the speed requirement are written, and the rules are final and signed off. Keep all of these facts.",
+    "G-3.5-c: the correct option has Claude write the tests and fix until they pass; never make 'Claude runs the tests' versus 'the developer shares the output' the contrast. The performance requirement is a measurable bound stated in the stem. No option says Claude cannot run tests.",
+    "Not 3.4: the rules are decided, so there is no open design; no plan-mode option. Not 4.x: no production prompt or pipeline. No examples option (3.5-001 owns examples).",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}
