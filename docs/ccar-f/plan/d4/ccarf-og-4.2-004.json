@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-4.2-004",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The pipeline sends each contract to Claude through the Claude API with the `extract_contract` tool, whose input schema is the contract record, and reads the record from the tool call. Every response is a tool call, and all records pass schema validation. `notice_period_days` is nullable because about 15% of contracts have no notice period. The extraction prompt defines each field precisely and includes one worked example: a master services agreement whose first page has a key-terms table listing the notice period, with the extracted record. Contracts that have a key-terms table get `notice_period_days` right 98% of the time. Contracts that state it only in a sentence of the termination clause ('either party may terminate on sixty days' written notice') get null in 70% of cases, although the value is there. In those same contracts, `governing_law`, stated on the last page, is extracted correctly. Write the stem in this order: how the pipeline extracts contracts, that every response is a validated tool call, why the field is nullable, the prompt's definitions and its one example (describe it neutrally), the two results with numbers and the quoted clause, that the value is present, the governing-law fact, then the question. Do not state the cause. End with 'What is the most likely root cause?'",
+  "tests": "Examples demonstrate extraction for the formats they cover; when the only example shows the value in a table, values stated in narrative clauses are often missed. Few-shot examples covering varied formats (narrative versus tables) reduce empty extraction of present fields.",
+  "correct": [
+    {
+      "point": "The prompt's only example shows the notice period read from a key-terms table, so the model has no demonstration of extracting it from a sentence in a termination clause.",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The contracts are too long for the request, so the termination clauses in later sections are cut off before the model reads them.",
+      "why_wrong": "`governing_law`, stated on the last page of the same contracts, is extracted correctly, so the model reads to the end.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The field definitions in the prompt are ambiguous, so the model cannot tell which number in a contract is the notice period.",
+      "why_wrong": "Contracts with a key-terms table get the field right 98% of the time under the same definitions.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The model sometimes answers in prose instead of calling the extraction tool, and the pipeline records those responses as null fields.",
+      "why_wrong": "Every response is a tool call and all records pass schema validation.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem describes the one example neutrally (what it is and what it shows) and never says it is the problem; do not use the words 'example covers', 'only format', or 'narrative' in the stem except in the quoted clause.",
+    "All three distractors are ruled out by stem facts (governing law on the last page; 98% with tables; every response a validated tool call). Keep each fact.",
+    "Do not offer 'make the field required' (it is nullable for a stated reason) or a confidence score. Do not name `tool_choice` in the prose-response distractor.",
+    "S6 framing (scenarios/s6.md, ts/4.2.md): one background sentence, 'the pipeline sends each document to Claude through the Claude API with an extraction tool whose input schema is the record's JSON schema, and reads the record from the tool call'; records pass schema validation (the shape is not the problem). The correct option adds examples to the extraction prompt. No option, right or wrong, names `tool_choice`, `strict`, `output_config.format`, `output_format`, a model, or thinking settings; no retry or validation-feedback option (4.4), no batch option (4.5), no confidence scores or human review routing (5.5). G-4.2-c: say 'a few examples' or name the cases; never a count such as 3-5 or 5-8, and no option right or wrong by count. G-4.2-d: an example may carry a short reason; no option asks the model to write out step-by-step reasoning or adds a reasoning field. No 'unclear' or 'other' enum value, right or wrong. The value is present in the document whenever a field comes back empty or wrong. Document types: invoices, contracts, research papers only; tool names `extract_invoice`, `extract_contract`, `extract_paper`. Do not use phone-number normalization (3.5-001) or timestamps (1.5-004)."
+  ]
+}
