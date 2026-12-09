@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-3.5-001",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A developer asks Claude Code to write a function that normalizes customer phone numbers coming from three source systems into one stored format. The developer described the rules in a paragraph of prose. Two converters Claude generated from that paragraph, in two attempts, agree on plain ten-digit numbers but differ on numbers that carry an extension (`x204`, `ext. 204`) and on numbers that start with a country code (`+1`, `001`). The developer reworded the paragraph more carefully, and the next attempt produced a third behavior for those same numbers. Write the stem in this order: the task, the prose description, what the two converters agree and differ on (with the sample formats), the reworded attempt, then the question. Do not say that the description is ambiguous or that examples would help. End with 'What change would most effectively address this?'",
+  "tests": "When a prose description of a transformation is read inconsistently, a few concrete input/output examples state the expected mapping exactly, and they must include the cases that were misread (here, extensions and country codes). Rewording the prose again keeps the same ambiguity.",
+  "correct": [
+    {
+      "point": "Give Claude a few concrete pairs of an input number and the expected stored output, including a number with an extension and a number with a country code, and have it regenerate the function from them.",
+      "basis": [
+        "S01",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the paragraph again, spelling out in full sentences how extensions and country codes must be handled, and have Claude regenerate the function.",
+      "why_wrong": "The developer already reworded the description once, and the next attempt read those same numbers a third way; another prose version leaves the same room for interpretation that example pairs remove.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S63"
+      ]
+    },
+    {
+      "point": "Give Claude three concrete pairs of a plain ten-digit input number and its expected stored output, and have it regenerate the function from them.",
+      "why_wrong": "The attempts already agree on plain ten-digit numbers; examples that leave out extensions and country codes do not settle the cases that were read differently.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    },
+    {
+      "point": "Have Claude generate the function twice more and keep whichever version handles extensions and country codes the way the developer prefers.",
+      "why_wrong": "Picking among guesses never states the expected mapping, so the next change to the function can drift again; the missing piece is a precise statement of the expected outputs.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: 'write a clearer description' is reasonable advice, but the stem says a reworded description already produced a third behavior. Keep that fact. 'Give examples' is the right idea, but the plain-number examples are wrong because the attempts already agree on plain numbers; keep that fact too.",
+    "G-3.5-a/b: the correct option says 'a few' pairs; no option is right or wrong because of a count; never '3–5'. The wrong examples option says three pairs only to show that the content (not the count) is wrong; its note must say the examples miss the misread cases, not that three is too few or too many. No explanation says the Claude Code docs call examples the most effective; it may cite the general prompting guidance.",
+    "No larger-model option. No test-driven option in this item (3.5-002 and 3.5-005 own tests).",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}
