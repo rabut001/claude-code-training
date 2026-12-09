@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-4.1-003",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts findings in three categories: correctness, security, and performance suggestions. Over two months, developers dismissed 74% of performance suggestions, mostly micro-optimizations in code that runs once at startup. Correctness and security findings used to be acted on about 90% of the time, but that rate has fallen to about 55% as developers began dismissing the bot's comments without reading them. The team still wants performance feedback later: a slow endpoint caused an outage last quarter. The tech lead wants to restore trust quickly. Write the stem in this order: how the review runs and its three categories, the performance dismissal rate and why, the earlier and current rates for correctness and security and the reason, why the team still wants performance feedback, the lead's wish, then the question. End with 'What should the team do?'",
+  "tests": "High false-positive categories undermine trust in accurate categories; temporarily disable the noisy category while its criteria are improved and tested, keeping the accurate categories on, and turn it back on when its findings are reliable.",
+  "correct": [
+    {
+      "point": "Temporarily stop reporting performance suggestions, keep correctness and security on, and rewrite the performance criteria and test them on past pull requests before turning that category back on.",
+      "basis": [
+        "S01",
+        "S64",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Temporarily pause the whole automated review until the prompt has been reworked, so that developers stop receiving comments they have learned to dismiss.",
+      "why_wrong": "It also removes the correctness and security findings, which are still accurate; only the noisy category is causing the loss of trust.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Permanently remove the performance category from the review prompt and keep reporting only correctness and security findings on every pull request.",
+      "why_wrong": "The team still wants performance feedback after an outage caused by a slow endpoint; the category should come back once its criteria are reliable.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Keep all three categories on, label performance suggestions as optional in each comment, and ask developers to dismiss the ones that do not apply.",
+      "why_wrong": "Developers keep receiving mostly wrong comments and keep learning to ignore the bot, including its accurate correctness and security findings.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    },
+    {
+      "title": "Claude API: Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: pausing everything and removing the category permanently are both reasonable in general; the stem decides (correctness and security are accurate; the team wants performance feedback back). Keep both facts. The 'remove permanently' option is the one that looks best without the stem.",
+    "'Temporarily' appears in both the correct option and the pause-everything option; do not drop it from either.",
+    "How the category is stopped (removed from the prompt or filtered by the posting script) is not decisive; do not contrast the two. No docs citation for the trust claim (G-4.1-c); explanations use the guide's reasoning.",
+    "Do not describe the new performance criteria in detail, and do not use database queries inside loops as an example (3.6-006).",
+    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+  ]
+}
