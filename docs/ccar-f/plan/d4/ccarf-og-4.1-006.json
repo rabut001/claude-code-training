@@ -1,0 +1,75 @@
+{
+  "id": "ccarf-og-4.1-006",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. One line says 'Flag error-handling problems.' Developers dismiss about 60% of the error-handling findings. Almost all dismissed ones flag catch blocks that log the error and rethrow it, which is the project's convention. The findings developers acted on described exceptions that were caught and silently discarded, and an error path that left a half-written record in the database. New services are added to the repository every few weeks by different teams. Two proposals are on the table: one rewrites the error-handling line as a definition; the other appends to the prompt the exact code lines of the 40 error-handling findings developers dismissed last month, with an instruction not to report them. Write the stem in this order: how the review runs, the error-handling line, the dismissal rate and what the dismissed findings flag (with the convention), what the acted-on findings described, the fact about new services, the two proposals in one sentence, then the question. End with 'What should the team do?'",
+  "tests": "Explicit criteria are categories with a definition the reviewer can apply to code it has not seen (report swallowed exceptions and error paths that leave inconsistent state; skip log-and-rethrow, the project's convention), not a list of literal dismissed patterns, which is brittle and misses new variants.",
+  "correct": [
+    {
+      "point": "Rewrite the line as a definition: report caught exceptions that are discarded without logging or rethrowing, and error paths that leave data or resources inconsistent; skip catch blocks that log and rethrow.",
+      "basis": [
+        "S01",
+        "S83",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Append the exact code lines of the 40 dismissed error-handling findings from last month, and instruct Claude not to report those lines or code like them.",
+      "why_wrong": "New services written by other teams keep adding new variants of the convention that no listed line covers; the list never states the rule that separates acceptable handling from defects.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Add 'Report an error-handling problem only when you are highly confident that it is a genuine defect' after the error-handling line.",
+      "why_wrong": "It does not say that log-and-rethrow is acceptable; Claude can be confident that such a block re-raises errors, and real defects may fall below the unstated bar.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    },
+    {
+      "point": "Run the error-handling part of the review on a larger model, which can tell the project's error-handling convention apart from genuine defects without further instructions.",
+      "why_wrong": "The convention is a team choice that is not stated anywhere in the prompt; any model still has to guess what the team counts as a problem.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: the list of dismissed lines looks practical and targeted; the stem fact about new services by different teams rules it out. Keep that fact. This is the option that looks best without the stem.",
+    "Do not call the dismissed lines 'examples' or 'few-shot' (4.2), and do not argue with generalization from examples; argue that the list states no rule and misses new variants.",
+    "Do not offer 'temporarily disable the error-handling category' in any option: the acted-on findings show the category is useful, and the trust angle belongs to 4.1-003.",
+    "'A larger model' only in prose, with no model names or settings.",
+    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+  ]
+}
