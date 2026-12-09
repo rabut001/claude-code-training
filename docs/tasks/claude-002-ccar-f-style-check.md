@@ -1,6 +1,6 @@
 # claude-002：CCAR-F の作風の確認（ユーザーと一緒に見る）
 
-- 状態：完了（2026-12-09 時点の `pending` 42問。このあとのバッチで増えた問題は、別のセッションで同じ手順で見る）
+- 状態：2回目は未着手（1回目は完了：2026-12-09 時点の `pending` 42問。2回目は下の「2回目に見る問題」）
 - 担当：Claude Code（別のセッション）とユーザー
 - 作業フォルダ：`~/repos/claude-code-training.claude`（ブランチ `app/ccar-f-batches`。ブランチは切り替えない）
 - 記録する場所：`docs/ccar-f/review/style-check.md`（このファイルだけを編集・コミットする）
@@ -73,6 +73,15 @@
 | 35 | ccarf-og-2.5-002 | b11 |
 
 - 始める前に、`verdicts.json` で `"user": "pending"` の問題がこの35問と同じかを確かめます。増えていたら、その問題は表の最後に足して見ます。
+
+### 2回目に見る問題（2026-12-10 に追加）
+
+1回目のあとに `pending` になった問題です。見る時点で `./dev py tools/check_ccar_f.py --status` の「ユーザー 作風の確認」に出ている問題が、この表より増えていれば、それも見ます（作問は並行して進んでいます）。
+
+| 順 | 問題ID | バッチ | 確認してほしい点 |
+|---|---|---|---|
+| 43 | ccarf-og-1.5-003 | b04 | 1回目の ng を直した（codex-030、`b04.md` の最後）。最後から2文目 "Nevertheless, payment records show all 19 refunds completed, each block logged right after its refund completed." が、指摘のとおりに読めるか |
+| 44 | ccarf-og-4.1-002 | b18 | 無作為。分野4の最初のバッチで、G-4.1-b（ユーザーが決定）を使った `symptom` の問題。確信度の指示を退ける理由の書き方 |
 
 ## 3. 1問ずつの進め方
 
