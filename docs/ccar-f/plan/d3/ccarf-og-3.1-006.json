@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-3.1-006",
+  "scenario": "s5",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The CI review job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; the root `CLAUDE.md` holds only build commands. The team's code conventions (naming, error handling, test layout; about 30 lines) are written into the review prompt kept in the pipeline's workflow file, which the platform team maintains. Developers' local Claude Code sessions do not follow these conventions, so 11 of the last 30 pull requests drew review comments on code that Claude Code had written locally. The team wants local sessions and CI reviews to follow the same version of the conventions, and wants changes to them reviewed in pull requests like code. Write the stem in this order: the job and the files it loads, where the conventions are, the 11 of 30 observation, the team's wishes, then the question. State the wishes as plain facts about the team; the question sentence must stay neutral and must not repeat them. End with 'Which approach should the team take?'",
+  "tests": "Conventions that every session and every automated run should follow belong in the committed project-level CLAUDE.md, which both developers' sessions and the CI job load. That gives one copy that changes through pull requests. A copy kept in the pipeline's prompt, or in developers' or runners' user-level files, works for part of the audience but leaves a second copy that drifts and is not shared through version control.",
+  "correct": [
+    {
+      "point": "Move the conventions into the committed root `CLAUDE.md`, and reduce the pipeline's review prompt to the review task itself.",
+      "basis": [
+        "S01",
+        "S10",
+        "S17"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the conventions in the pipeline's review prompt, and ask each developer to copy them into their own `~/.claude/CLAUDE.md` so local sessions follow them too.",
+      "why_wrong": "It leaves two copies to keep in step, user-level files are not shared through version control, and each developer must remember to update theirs.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    },
+    {
+      "point": "Keep the conventions in the pipeline's review prompt and also copy them into the root `CLAUDE.md`, so that both the CI job and local sessions have them.",
+      "why_wrong": "Two copies in two places, one maintained by the platform team and one by developers, will drift, so the sessions and the reviews stop following the same version.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Put the conventions in a skill in `.claude/skills/` and have the pipeline's prompt and developers invoke it before reviewing or writing code.",
+      "why_wrong": "Conventions that must always apply belong in always-loaded CLAUDE.md; a skill's content loads when invoked, so any session that does not call it misses the conventions.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S10",
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    },
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff pattern: the question sentence is neutral and does not restate the deciding condition (one version shared by local sessions and CI, reviewed in pull requests); that condition is a fact in the stem's body. Pasting conventions into the pipeline's prompt is a sound answer when only CI needs them, which is why it is a real alternative here.",
+    "G-3.1-i: the stem says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files. No `--bare`, `settingSources`, `--setting-sources`, or `--append-system-prompt` as an option; describe the review prompt in the workflow file in plain words. No CI flags, output formats, or false-positive prompt design (3.6, 4.1).",
+    "3.6's angle is adding CI context to CLAUDE.md from nothing; here the conventions already exist elsewhere and the question is which copy is the single source. Do not make it a CI pipeline design item.",
+    "G-3.2-e: the skill distractor is written as a skill in `.claude/skills/`, never `.claude/commands/`; no commands-versus-skills comparison. Keep away from 3.1-004 (symptom: user-level conventions on a laptop) and 3.1-005 (splitting a file into `.claude/rules/`).",
+    "No `/memory`, `/context`, or other inspection command; no auto memory; no `CLAUDE.local.md`; do not say that CLAUDE.md is enforced (it is context, not enforcement)."
+  ]
+}

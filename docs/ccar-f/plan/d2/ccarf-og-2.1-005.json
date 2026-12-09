@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-2.1-005",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "The web search subagent has two tools: `search_web` for general web pages and news, and `search_papers` for a scholarly index. When a research task needed the original study behind a news story, the subagent used `search_web` in about 30% of cases and cited press coverage instead of the paper. The team rewrote both descriptions: each now says what it covers, what it does not, and when to use the other tool, and lists four example queries. A teammate proposes to check the change by sending the eight example queries from the two descriptions to the subagent and confirming that each one reaches the tool whose description lists it; all eight did, and the teammate wants to close the issue. Write the stem in this order: the two tools, the earlier misrouting and its rate, the rewrite, the teammate's check and its result, then the question. Make it visible in the stem that the test queries are the ones written into the descriptions. End with a question such as 'How should you evaluate this proposal?'",
+  "tests": "Tool selection should be tested with realistic, ambiguous requests that sit near the boundary between tools, checking which tool the agent calls. Example queries written into the descriptions are clear-cut by design, so passing them says little about the requests that were misrouted. Measuring the actual tool calls on realistic tasks shows whether description changes worked; a model's rating of the descriptions or the quality of a few final reports does not.",
+  "correct": [
+    {
+      "point": "It is not enough: the examples were written to match the descriptions. Test with realistic requests from past research runs, including ones that sit between the two tools, and check which tool each one calls.",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: every example query reached the tool whose description lists it, which shows that the new descriptions now separate the two tools.",
+      "why_wrong": "The examples sit squarely inside each tool's scope; they do not test requests like the misrouted ones, which needed a paper behind a news story.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Replace it: ask Claude to read both new descriptions and rate how clearly they separate the tools, and close the issue if both ratings are high.",
+      "why_wrong": "A rating of the text does not show what the subagent calls; only running realistic tasks and reading the tool calls measures selection.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S82"
+      ]
+    },
+    {
+      "point": "Replace it: run three research topics end to end and compare the quality of their final reports with reports from before the change.",
+      "why_wrong": "Report quality depends on many steps and does not show which search tool each request used, and three topics include few requests near the tools' boundary.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Do not let any option question the rewrite itself; the descriptions now meet the guide's checklist, and the item is only about how to verify the change.",
+    "No production monitoring option that could be defended as an equally good check; keep the wrong options to accepting the example check, a model rating, and comparing final reports.",
+    "No option about `tool_choice`, removing one of the tools, or the coordinator's tools (2.3), and none about subagent `description` fields (1.3).",
+    "No `input_examples` (G-2.1-b) in the stem or options; the example queries are part of each description.",
+    "Keep the four S3 subagent roles as given.",
+    "Keep the angle separate from ccarf-og-2.1-004 (splitting a generic tool) and ccarf-og-2.1-006 (renaming generic tools)."
+  ]
+}

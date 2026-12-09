@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-2.5-004",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. The file `config/shards.yaml` lists 24 shard entries; a shard's number is its position in the list. The file was generated once from a template by a script that no longer exists, and the team now maintains it by hand. Every entry is the same four lines of text (`- region: eu-west`, `pool: standard`, `max_connections: 50`, `timeout_s: 30`), so the `max_connections` line and all the lines around it repeat identically 24 times. The deployment service that reads the file accepts only those four keys in an entry. An engineer asks the agent to raise `max_connections` to 80 for shards 7 and 19 only. The agent has already read the file in this session. Write the stem in this order: the agent's tools, the file and how shard numbers are given, its origin, the identical entries, the reading service's constraint, the request, the fact that the agent has read the file, then the question. State the tool set as a plain list without saying how the tools were made available. Show the four lines of one entry. Do not say in the stem that Edit fails or why; the deciding conditions are the identical entries and the fact that only two of 24 change (tradeoff pattern). The question sentence must be neutral and must not restate those conditions: end with 'Which approach should the agent take to make this change?'",
+  "tests": "Edit is the tool for targeted changes, but it needs anchor text that appears exactly once. When the text to change and everything around it repeat identically, there is no unique anchor, and when only some occurrences must change, replacing every occurrence is wrong. The guide's reliable fallback is to Read the full file and Write the modified content back. Write replaces the whole file with what it is given, so writing only the changed entries would drop the others, and making the entries unique by adding keys changes the file's format, which the reading service does not accept.",
+  "correct": [
+    {
+      "point": "Read the whole file, then Write it back with `max_connections: 80` in the 7th and 19th entries and every other line unchanged.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use Edit with `old_string` `max_connections: 50`, `new_string` `max_connections: 80`, and `replace_all: true`, since the line is the same in every entry.",
+      "why_wrong": "`replace_all` changes every occurrence, so all 24 shards would get 80 while only shards 7 and 19 should.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S21",
+        "S40"
+      ]
+    },
+    {
+      "point": "Read the file, then Write only the 7th and 19th entries with the new value, so that the other 22 entries are left as they are.",
+      "why_wrong": "Write overwrites the file with exactly the content provided, so the file would keep only two entries and the shards' positions would be lost.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S21",
+        "S40"
+      ]
+    },
+    {
+      "point": "Add a `shard` key with each entry's number to all 24 entries so that each has unique text, then use Edit on the two entries.",
+      "why_wrong": "The reading service accepts only the four existing keys, so the added key would break the deployment; the change must keep the file's format.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    }
+  ],
+  "avoid": [
+    "G-2.5-d: this is the only 2.5 item that turns on the Read + Write fallback. Never offer 'add more surrounding context to `old_string`' or an Edit on a longer `old_string` taken from the current file, right or wrong (the `shard`-key option changes the file's format first, and is wrong for that reason only); `replace_all` only as the distractor above; no Bash in-place edit (`sed -i`, `awk`, `yq`) or script option. The explanation must not say current docs prefer a longer anchor.",
+    "The correct option is the guide's fallback in its own words: read the full file, then write it back. Do not reuse the guide's phrases 'reliable file modifications' or 'cannot find unique anchor text' in the stem or options.",
+    "G-2.5-f and G-2.5-g: `shards.yaml` is a short ordinary file that one Read returns whole, and the stem says the agent has already read it; nothing about size limits, paging, read-before-edit, or model behavior.",
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`.",
+    "Do not offer regenerating the file from its template (the script no longer exists, and that is not a tool choice). Keep away from ccarf-og-2.5-003 (a unique anchor exists there, so Edit is right)."
+  ]
+}

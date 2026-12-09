@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-3.2-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The team's developer tool, built with the Agent SDK, generates boilerplate, adds tests, and runs dependency upgrades across the team's services. It runs from a checkout of the repository and loads the repository's CLAUDE.md files and project skills. The committed root `CLAUDE.md` has two sections: 30 lines of naming and error-handling conventions, and a 70-line procedure for dependency upgrades (ordering of services, lockfile checks, rollback steps). Over the last 200 runs, every run touched code that the conventions cover, and 5 runs were dependency upgrades. In several of the other runs, the tool brought up lockfile checks and rollback steps that nobody asked for. The team wants the file reorganized and does not want to lose either section. Write the stem in this order: the tool and what it loads, the two sections and their sizes, the 200-run counts, the unrequested upgrade steps, the wish, then the question. The question sentence is neutral: it must not say which section is needed by every run or which is rare, and must not mention loading on demand or context cost. End with 'Which change should the team make?'",
+  "tests": "Universal standards that every run needs belong in the always-loaded CLAUDE.md; a multi-step procedure for one occasional task belongs in a skill in `.claude/skills/`, whose body loads only when it is used. Moving both sections to skills leaves the conventions to load only when a skill is invoked or judged relevant, so runs can miss them; keeping both in CLAUDE.md, or in places that load at launch, keeps the upgrade procedure in every run.",
+  "correct": [
+    {
+      "point": "Keep the 30 lines of conventions in the root `CLAUDE.md` and move the 70-line upgrade procedure into a skill in the repository's `.claude/skills/`.",
+      "basis": [
+        "S01",
+        "S10",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move both sections into separate skills in `.claude/skills/`, so that the root `CLAUDE.md` is empty and nothing loads until it is needed.",
+      "why_wrong": "A skill loads only when invoked or judged relevant, so runs could miss the conventions that every one of the 200 runs needed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Keep both sections in the root `CLAUDE.md`, but move the upgrade procedure into `docs/upgrades.md` and import it with `@docs/upgrades.md`.",
+      "why_wrong": "An imported file is expanded into context when CLAUDE.md loads, so every run still receives the 70 lines and the unrequested upgrade steps continue.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the upgrade procedure into a file in the repository's `.claude/rules/`, with no further settings, so that it is loaded only when upgrades come up.",
+      "why_wrong": "A rule file without `paths` frontmatter loads at launch like CLAUDE.md, so every run still receives the upgrade procedure.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff pattern: both 'move to skills' and 'keep in CLAUDE.md' are right for some content; the deciding condition (the 200-run counts) is in the stem. The question sentence stays neutral and does not restate it (said in `situation`). No token or context-cost figures.",
+    "G-3.2-j: the stem says the tool loads the repository's CLAUDE.md files and project skills; no `settingSources`, `skills` option, or `--bare`. G-3.1-g: no claim that `.claude/rules/` files are loaded less; the rules distractor rests only on a rule without `paths` loading at launch, and `paths` is never offered as an option (3.3, sample Q6's option set).",
+    "G-3.2-i: frame by frequency and scope, not by cost. Not a hook (1.5) and no 'must always hold' wording. No `/memory`, `/context`, or `CLAUDE.local.md` (G-3.1-a, G-3.1-d). Keep away from 3.1-001 (`@` imports to give packages different standards) and 3.1-005 (splitting for editing conflicts); here the imports and rules options fail because they still load at launch.",
+    "G-3.2-e: skills only, no commands paths. No `allowed-tools`, `argument-hint`, `context: fork`, `allowedTools`."
+  ]
+}

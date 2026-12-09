@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-2.2-006",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "The document analysis subagent reads documents with `load_document`, one of the team's own MCP tools, which fetches them from the team's document store. Each assignment is a list of about 20 documents that the coordinator picked as the main sources for one part of the report. About four times a day the store is unavailable for 20 to 60 seconds while it rebuilds its index; `load_document` then returns an error result whose content gives `errorCategory: \"transient\"`, `isRetryable: true`, and 'Document store unavailable; retry after 30 seconds'. About 2% of calls ask for documents in restricted folders that the team cannot open; for those it returns `errorCategory: \"permission\"` and `isRetryable: false`. The subagent's prompt tells it to stop and report any tool error to the coordinator at once. This happens in 11% of runs, and each time the coordinator sends the whole assignment to a new subagent, which analyzes every document again and adds about 7 minutes. A teammate proposes changing the prompt so that, when `load_document` fails, the subagent skips that document, notes it as unavailable, and goes on with the rest. Write the stem in this order: the tool and the assignments, the two kinds of failure and what the tool returns for each (show the fields), the current prompt rule and its cost, the proposal, then the question 'How should you evaluate this proposal?'. Keep the question sentence neutral; do not restate the deciding conditions (outages clear within a minute, the tool marks them retryable, the documents are the main sources, restricted folders never open) in it.",
+  "tests": "A subagent should recover locally from transient failures that the tool marks as retryable — retry after the suggested wait, a limited number of times — and treat as unresolved only what still fails or is not retryable, and pass those on with the reason in what it returns. Skipping on the first failure throws away sources that a short wait would recover; reporting every failure upward makes a cheap local recovery into an expensive re-run; retrying everything wastes calls on failures the tool says cannot succeed. The tool's retryability metadata is what lets the subagent tell these apart.",
+  "correct": [
+    {
+      "point": "Adopt it only in part: retry a failure marked retryable after the wait the tool gives, a limited number of times, and pass over a document only when it still fails or is not retryable, listing it with the reason in what the subagent returns.",
+      "basis": [
+        "S01",
+        "S81",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as proposed: the subagent keeps working on the other documents and records each gap instead of hiding it, which is better than stopping the whole assignment.",
+      "why_wrong": "The outages clear within a minute and the tool says to retry, so skipping on the first failure drops main sources that a short wait would have recovered.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Reject it and keep reporting each failure to the coordinator at once, because the coordinator sees the whole research task and is better placed to decide how to recover.",
+      "why_wrong": "These failures can be resolved inside the subagent by waiting; sending each one upward turns a 30-second wait into a full re-run of the assignment that costs about 7 minutes.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Reject it and have the subagent retry every failed `load_document` call after a pause, whatever the error, before giving up on a document, so that fewer documents are missed.",
+      "why_wrong": "Requests for restricted folders are marked not retryable and fail every time, so retrying them only wastes calls and time; the tool's flag already says which failures are worth retrying.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Keep the item on the subagent's own decision (recover locally vs pass the failure on); no option about what the coordinator's message should contain or how the coordinator should re-plan (5.3, sample Q8). Do not use Q8's wording ('structured error context', 'partial results', 'what was attempted', 'alternative approaches', 'terminates the entire workflow').",
+    "No timeout as the failing event (sample Q8); the failure is the document store being briefly unavailable.",
+    "`load_document` is the team's own MCP tool; the failures come from the document store, not the MCP server process (G-2.2-d). No server-tool error blocks (G-2.2-f).",
+    "No option with a specific retry count or backoff schedule, `strict: true`, or a JSON-RPC protocol error (G-2.2-f).",
+    "Show `errorCategory` and `isRetryable` as fields of the tool's own error content, spelled this way (never `retriable`), and no option that depends on spelling or on which content field carries them (G-2.2-c).",
+    "Keep the angle separate from the other 2.2 items: this is the only item in which the tool's error response is already structured and the question is what the subagent does with it.",
+    "The correct option must not end at a log that nobody reads: unresolved failures go back with the subagent's output (guide 2.2: propagate only errors that cannot be resolved locally), but in plain words, not Q8's wording."
+  ]
+}

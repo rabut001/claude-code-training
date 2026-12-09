@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-1.6-003",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Before a report is released, the coordinator sends the report writing subagent's draft, together with the sources it cites, to a review step: one model call with this prompt: 'Review this draft. Confirm that each cited source supports the sentence that cites it, that each figure matches the figure in its source, and that every required section is present. List all problems.' The draft and its sources fit well within the context window. Editors audited 200 released reports and compared what they found with what the review step had flagged. Of the problems in those reports, the review step had flagged 97% of missing sections and 84% of citations that did not support their sentence, but only 36% of figures that differed from their source (for example, 2.4 million in a report where the source says 4.2 million). Write the stem in this order: the review step with its prompt (quote it as it is; this is a direct item), the context fact, the audit and the three detection rates with the example, then the question. End with a question such as 'What change would most effectively address this?'",
+  "tests": "A review with several predictable aspects is split into focused passes, one per aspect, because a single call that must attend to every aspect at once gives each of them less attention; each focused pass is an easier task. Emphasis in a combined prompt or a bigger context window does not fix attention dilution.",
+  "correct": [
+    {
+      "point": "Split the review into three focused passes, each with its own prompt for one aspect (citation support, figures against sources, required sections), and release a draft only after all three are clear.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a sentence to the review prompt telling the model to pay particular attention to figures and to compare every number with its source carefully.",
+      "why_wrong": "The single call still has to attend to all three aspects at once; telling it to be careful does not give the figure check a focused pass of its own.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    },
+    {
+      "point": "Run the review step on a model with a larger context window, so that the draft and all of its sources have more room in one call.",
+      "why_wrong": "The draft and sources already fit well; the misses come from one call dividing its attention across aspects, which more context does not fix.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01",
+        "S83"
+      ]
+    },
+    {
+      "point": "Remove the section check from the review prompt, since it is already caught almost every time, so the call has fewer things to look for.",
+      "why_wrong": "Missing sections still occur and must still be caught, and the remaining call still divides its attention between citations and figures.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle or wording of sample Q12: this is not a code review, there are no files and no per-file or cross-file integration passes, and do not describe the symptoms as uneven depth or contradictory findings; use the three detection rates.",
+    "Do not make sequential versus parallel passes decide anything, and do not set prompt chaining against parallel passes (G-1.6-b). The correct option must not say whether the three passes run one after another or at the same time.",
+    "Do not use the terms 'voting', 'sectioning', 'evaluator-optimizer', or 'gate' (G-1.6-a); no option that runs the same combined review several times and merges the results.",
+    "No option about an independent reviewer instance or self-review (the review step is already a separate call; that angle belongs to 4.6), and no option about structured claim-to-source mappings (5.6).",
+    "Keep the angle separate from ccarf-og-1.6-004 (which stages of an investigation run as a fixed sequence): here the problem is one call that checks three aspects at once."
+  ]
+}

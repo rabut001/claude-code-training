@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-3.3-006",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A team split its long `CLAUDE.md` into four committed files in the repository's `.claude/rules/`: `api.md`, `migrations.md`, `security.md`, and `commits.md`. None of the four has any frontmatter. Developers start Claude Code from the repository root, and in every session, including documentation-only sessions, Claude follows the conventions from all four files. The team wants the API conventions to apply when Claude works with files under `src/api/` and the migration conventions when it works with the `.sql` migration files, and wants neither in other sessions. The security and commit conventions apply to all work, including `scripts/` and documentation, and must stay in every session. Write the stem in this order: the four files and their lack of frontmatter, how Claude Code is started, what Claude does in sessions, the two wishes, the two files that stay, then the question. End with 'What change would most effectively achieve this?'",
+  "tests": "A rule file in `.claude/rules/` with no `paths` frontmatter loads at launch like `.claude/CLAUDE.md`, wherever the file sits in the folder; rule files are found in subfolders too. Adding `paths` globs to only the rules that concern particular files makes those load when Claude works with a matching file; the rules every session needs stay unscoped.",
+  "correct": [
+    {
+      "point": "Add `paths` frontmatter with `src/api/**/*` to `api.md` and `**/*.sql` to `migrations.md`, and leave `security.md` and `commits.md` unchanged.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add `paths` frontmatter to all four files: `src/api/**/*` to `api.md`, `**/*.sql` to `migrations.md`, and `**/*` to `security.md` and `commits.md`, so that every rule is scoped.",
+      "why_wrong": "A rule with `paths` loads only once Claude works with a matching file, so the security and commit conventions would be missing until then, although they must be in every session; without `paths` they load at launch.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move `api.md` into `.claude/rules/api/` and `migrations.md` into `.claude/rules/migrations/`, so that folder names mark where each rule applies.",
+      "why_wrong": "Rule files are discovered in subfolders, and a rule without `paths` loads at launch wherever it sits, so folder names do not scope loading.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Turn the API and migration conventions into two skills in `.claude/skills/` that developers invoke by name when they work on those files.",
+      "why_wrong": "A skill loads when someone invokes it or when Claude judges it relevant, but the conventions must apply automatically when Claude works with the matching files.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "G-3.1-g: the stem says the four files are in `.claude/rules/` with no frontmatter, and the explanation says they load at launch. The answer is not 'split more' (3.1-005's answer): the split already exists. Keep away from 3.3-002 (frontmatter present but a wrong field) and 3.3-001 (a root `CLAUDE.md` block moved to a scoped rule).",
+    "Sound in principle, wrong for this stem: scoping every rule file (scoping is the right idea for the API and migration rules) fails for `security.md` and `commits.md` because the stem says they must be in every session, and a rule with `paths` arrives only when Claude works with a matching file. Do not reuse 3.3-004's `src/**/*`-misses-`scripts/` reason here.",
+    "Check the globs: `src/api/**/*` matches `src/api/orders/create.ts`; `**/*.sql` matches the migration files, and the stem says only migration files are `.sql`. No subdirectory CLAUDE.md option; skill only as a plain skill invoked by name, never with `paths` (G-3.3-g); no `allowed-tools`.",
+    "G-3.3-d: the recursive discovery fact is used only inside the wrong option about subfolders, no nested `.claude/rules/` directories as a feature, no symlinks, no `~/.claude/rules/`. G-3.3-a: 'when Claude works with a matching file'; no 'only when editing'; no `/compact`. Say 'loads automatically', never 'enforces' or 'guarantees'."
+  ]
+}

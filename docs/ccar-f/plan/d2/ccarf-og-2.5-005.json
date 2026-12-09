@@ -1,0 +1,74 @@
+{
+  "id": "ccarf-og-2.5-005",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. For questions about the team's small services, which have 30 to 50 source files each, the agent reads every file of the service before answering, and its answers have been accurate. An engineer now asks how a chargeback travels from the webhook endpoint `POST /webhooks/chargebacks` to the ledger in the payments monolith, which has about 2,300 source files, many times what fits in the agent's context window. The monolith's file, module, and function names follow an old internal scheme of abbreviations (such as `dsp`, `adj`, and `gl`); apart from the route path, no file name or identifier contains the word 'chargeback'. Write the stem in this order: the agent's tools, how the agent answers for small services and how well, the engineer's question, the monolith's size, its naming scheme, then the question. State the tool set as a plain list without saying how the tools were made available. The deciding conditions are the monolith's size and its naming (tradeoff pattern); state them as facts about the monolith, and do not restate them in the question sentence. End with 'Which approach should the agent take to answer this question?'",
+  "tests": "In a large codebase the agent builds understanding incrementally: it searches file contents for an entry point (here, the route string), Reads that file, and follows its imports with further Reads to trace the flow, instead of reading all files up front. Reading everything works only while a codebase fits in context; otherwise it fills the context with irrelevant code. Glob finds files by name, which fails when names do not use the business term, and a keyword search that stops at the matching files misses the parts of the flow reached only through imports.",
+  "correct": [
+    {
+      "point": "Use Grep to find where `/webhooks/chargebacks` is defined, Read that handler, then Read the modules it imports, step by step, until the flow reaches the ledger.",
+      "basis": [
+        "S01",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Read every source file in the monolith first, as the agent does for the small services, so that the answer draws on the whole codebase.",
+      "why_wrong": "This works for 30 to 50 files, but 2,300 files are many times the context window; the agent would fill it with irrelevant code long before covering the flow.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01",
+        "S83",
+        "S25"
+      ]
+    },
+    {
+      "point": "Use Glob with the pattern `**/*chargeback*` to collect the files that handle chargebacks, then Read each of them before answering.",
+      "why_wrong": "Glob matches file names, and no file in the monolith is named with the word 'chargeback', so the pattern finds none of the files on the flow.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    },
+    {
+      "point": "Use Grep to list every file that contains the word 'chargeback', then Read those files and answer from what they show.",
+      "why_wrong": "Only the route path uses the word, so the search stops at the entry point; the rest of the flow, under abbreviated names, is reached only by following imports.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ],
+  "avoid": [
+    "Keep away from 1.6 (ccarf-og-1.6-005 and 1.6-006): this is answering one question about a flow, not planning or prioritizing a multi-step task; no options on mapping the whole structure, ranking modules, or a test plan.",
+    "Keep away from 5.4 and 3.4: no scratchpad files, subagents for exploration, `/compact`, plan mode, or the Explore subagent in stem or options. P7: do not add a bigger-model or larger-context option either (keep the four options as tool sequences).",
+    "G-2.5-h: no LSP, code intelligence, or indexed search option; no MCP search tool (2.4).",
+    "G-2.5-e: nothing about `.gitignore`, ripgrep syntax, case sensitivity, output modes, or Glob's 100-result cap; the Glob and keyword options must be refuted by the naming scheme only.",
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`; no option about `grep` or `find` through Bash.",
+    "Do not reuse the guide's phrases 'follow imports and trace flows' or 'rather than reading all files upfront', or the article's 'drowning in exhaustive but potentially irrelevant information', in the stem or options."
+  ]
+}

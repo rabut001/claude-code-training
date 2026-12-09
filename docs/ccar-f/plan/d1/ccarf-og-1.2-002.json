@@ -1,0 +1,56 @@
+{
+  "id": "ccarf-og-1.2-002",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "For broad topics the coordinator starts three instances of the web search subagent in parallel to save time. Each instance receives the same assignment: the full topic plus 'find the most relevant sources'. On a sample of 50 runs, about 70% of the sources returned by one instance were also returned by another, and the search stage used roughly three times the tokens of a single instance. The final reports are otherwise acceptable.",
+  "tests": "The coordinator should partition the research so that each subagent gets a distinct scope with explicit boundaries (plus an objective and an output format), instead of handing every subagent the same open-ended task.",
+  "correct": [
+    {
+      "point": "Have the coordinator split the topic into distinct subtopics or source types and give each search instance its own objective, explicit boundaries, and expected output format.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the synthesis subagent remove duplicate sources and findings before it combines the results.",
+      "why_wrong": "It cleans up the output, but the duplicated searching and its token cost still happen; the overlap comes from the identical assignments.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Run a single web search instance for broad topics instead of three.",
+      "why_wrong": "It removes the overlap by giving up the parallel search the design relies on for broad topics, rather than dividing the work.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Give the search instances a shared list of visited URLs so that each one skips sources another instance has already opened.",
+      "why_wrong": "The instances would still pursue the same lines of inquiry, only through different URLs, because each is still asked to cover the whole topic.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Do not make the coordinator's assignments look obviously identical in wording that gives the answer away; describe them as the stem situation does.",
+    "Do not use a root-cause question about missing coverage (sample Q7)."
+  ]
+}

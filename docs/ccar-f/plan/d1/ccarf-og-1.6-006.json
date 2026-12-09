@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-1.6-006",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "Engineers start test-coverage runs at the end of the day and review the results the next morning. The tool's instructions for these runs say: 'List the modules and the imports between them, rank the modules by risk using the incident reports in docs/incidents/, and write a test plan in that order. Then work through the plan from top to bottom until the cost limit is reached.' On the billing service, the plan put the shared `money` package ninth of eleven modules. While writing tests for invoicing, ranked first, the tool found that invoicing, tax calculation, and refunds all reach the untested rounding functions in `money` through a pricing plug-in loaded from configuration, which the import list had not shown. Its log records this finding, then continues with tax calculation as planned. The cost limit was reached after the sixth module, so `money` received no tests, and engineers found that several new invoicing tests assert rounding results that are themselves wrong. Write the stem in this order: how runs are started and reviewed, the instructions (quote them as they are; this is a direct item), the plan's ranking of `money`, the discovery and why the import list missed it, what the log shows next, the outcome, then the question. End with a question such as 'What is the most effective first step?'",
+  "tests": "A prioritized plan for an open-ended task adapts as dependencies are discovered: when a finding changes what should come first, the plan is re-ranked (here, the shared component that the high-priority modules depend on moves up). A plan made once, however carefully, cannot foresee every dependency.",
+  "correct": [
+    {
+      "point": "Change the instructions so that, when the tool discovers a dependency that changes what should come first, it re-ranks the remaining plan before continuing, which here would move `money` ahead of tax calculation.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a static analysis step that builds the service's complete dependency graph before planning, so that the first plan already puts shared code in the right place.",
+      "why_wrong": "The dependency ran through a plug-in loaded from configuration and showed up only while testing; any plan made at the start still has to be revised when work reveals something new.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Raise the cost limit for these runs so that the tool reaches every module in its plan, including `money`, before the run ends.",
+      "why_wrong": "`money` would still be tested ninth, after invoicing tests that already assert its unverified rounding; the order is the problem, not where the run stops.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the tool pause and ask an engineer to approve a new plan whenever it discovers a dependency that its first plan did not include.",
+      "why_wrong": "Runs are unattended overnight, so a pause stalls the run until morning; the tool can re-rank with the same risk criteria it already uses.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Do not quote or closely paraphrase the exam guide's example task or its recipe wording ('a prioritized plan that adapts as dependencies are discovered'); describe the correct option in other words.",
+    "Keep the angle separate from ccarf-og-1.6-005 (the tool starts writing tests without mapping or ranking anything): here the plan and ranking exist and are reasonable, and the item turns on revising them after a discovery.",
+    "Keep the angle separate from ccarf-og-1.6-001 (S3 research plan that does not add steps for a new lead): here the issue is the order of a known plan, not a missing subtask.",
+    "Do not make plan mode, the Explore or Plan subagents, `/batch`, the `Workflow` tool, or task-tracking tools (`TaskCreate`, `TodoWrite`) part of any option (G-1.6-c).",
+    "Do not use turn limits, `max_turns`, session resumption, or `error_max_turns` (1.7); the run limit is a cost limit."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "ccarf-og-1.3-004",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Many requests attach PDF reports. In about 30% of runs with attachments, the coordinator sends the attached reports to the web search subagent instead of document analysis. Web search cannot open attachments and returns web results, so the report lacks the page-numbered extracts that document analysis produces. Both subagents are defined with `AgentDefinition`, and each does its own job well when it is chosen. The stem must not quote or describe the subagents' `description` values; the solver infers that the selection signal is the problem.",
+  "tests": "The coordinator chooses which subagent to invoke from each `AgentDefinition`'s `description`, so each description must state clearly and specifically when to use that agent.",
+  "correct": [
+    {
+      "point": "Rewrite each subagent's `description` in its `AgentDefinition` to state when to use it, such as attached documents for document analysis and open web questions for search.",
+      "basis": [
+        "S01",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the document analysis subagent's `prompt` to stress that it is responsible for every attached PDF report in a request.",
+      "why_wrong": "`prompt` is the subagent's own system prompt, read only after it is chosen; the coordinator chooses from `description`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "Add the `Read` tool to the web search subagent's `tools`, so it can open attached PDF reports when the coordinator chooses it.",
+      "why_wrong": "Web search would still be chosen for documents and would not produce the page-numbered extracts that document analysis provides.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Switch the coordinator to a larger model, so it reasons more carefully about which subagent fits each incoming request.",
+      "why_wrong": "A larger model still chooses from the same descriptions; the selection signal, not reasoning capacity, needs fixing.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    }
+  ],
+  "avoid": [
+    "Do not make `allowedTools`, or including the spawning tool in it, part of any option or the cause (G-1.3-b).",
+    "Do not show the description values in the stem; that would make it a direct item and close to sample Q2 (tool descriptions)."
+  ]
+}

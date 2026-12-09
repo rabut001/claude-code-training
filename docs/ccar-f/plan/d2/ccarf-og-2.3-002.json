@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-2.3-002",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Customers often ask when their warranty ends or whether a replacement for a damaged item has shipped, and none of the four tools returns that information. So that the agent could answer these questions, the team added a fifth MCP tool of its own, `query_orders_db`, which runs any SQL statement the agent writes against the order database. In a sample of 500 conversations in which the agent used `query_orders_db`, 86% of the statements read the warranty end date or the replacement status of one order. The rest caused problems: in 9 conversations the agent changed an order's status to 'refunded' with an UPDATE statement instead of calling `process_refund`, so the refund service never checked those refunds, and in 14 conversations it read internal columns such as supplier cost and fraud-review notes and quoted them to the customer. Write the stem in this order: the questions the four tools cannot answer, the tool the team added and what it can do, the share of statements that served the actual need, the two kinds of problem with their counts, then the question. The tool's unlimited reach is visible in the stem (direct pattern). End with a question such as 'What change would most effectively address this?'",
+  "tests": "A generic tool gives an agent everything the tool can reach, so the agent uses it outside the need it was added for. Replace the generic tool with a constrained tool built for the actual need, one that accepts only the inputs that need requires (a validated order number) and returns only the fields the role uses, so that misuse is impossible rather than discouraged. Limiting only writes, describing the allowed use in text, or taking the capability away entirely each leave part of the problem in place.",
+  "correct": [
+    {
+      "point": "Replace `query_orders_db` with a read-only tool that accepts only a validated order number and returns just that order's warranty end date and replacement status.",
+      "basis": [
+        "S01",
+        "S81",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep `query_orders_db`, but run it under a database account that can only read, so that the agent can no longer change orders directly.",
+      "why_wrong": "It stops the UPDATE statements, but the agent can still read any table, including supplier cost and fraud-review notes; the tool's reach is still far wider than the need for two fields of one order.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    },
+    {
+      "point": "Rewrite the description of `query_orders_db` to say that it may only read the warranty end date and replacement status, and must never change records.",
+      "why_wrong": "The tool can still run any statement, and the description is only guidance the model may not follow; the limit belongs in what the tool accepts, not in its text.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Remove `query_orders_db` and have the agent call `escalate_to_human` whenever a customer asks about a warranty or a replacement.",
+      "why_wrong": "These are frequent, simple questions; sending them all to human agents lowers first-contact resolution when a narrow tool could answer them safely.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "`query_orders_db` is the team's own custom MCP tool; no `PreToolUse` hook on the SQL text, permission rule, or `allowedTools` in any option (G-2.3-d, G-1.3-b, 1.5).",
+    "No option that adds fields to `lookup_order`'s response: it would be a second defensible way to cover the need. Keep the four S1 tool names bare and unchanged.",
+    "Do not tie the reads to identity checks or to looking orders up by a customer's name (sample Q1, 1.4); the read problem is internal columns quoted to customers.",
+    "Do not use the guide's example names (`fetch_url`, `load_document`); the correct option may suggest its own tool name but must not turn on it.",
+    "No escalation-criteria angle (sample Q3, 5.2): the escalation option is a distractor only. No `tool_choice` and no tool-count angle (other 2.3 items)."
+  ]
+}

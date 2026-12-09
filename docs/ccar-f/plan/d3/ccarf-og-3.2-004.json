@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-3.2-004",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "The team's project skill /fix-issue is in `.claude/skills/fix-issue/SKILL.md`. Its text uses `$ARGUMENTS` as the tracker issue number (digits only, for example `4821`), and its frontmatter has only `description`. Developers type /fix-issue followed by the number, but several of them keep forgetting what the skill expects and open `SKILL.md` to check; one typed a full ticket URL last week. The team wants developers to see what to type as soon as they start the skill, without leaving the terminal. Write the stem in this order: the skill and its frontmatter, how developers use it, the forgetting, the wish, then the question. Do not say what happens when no argument is given; nothing in the stem or options may depend on that. Do not name the correct field in the stem. End with 'What change would most effectively address this?'",
+  "tests": "The `argument-hint` frontmatter field of a skill is a hint shown while the developer types the command, such as `[issue-number]`, to indicate the expected arguments. The field name must match exactly, hyphen included; a differently spelled field is ignored without an error, and the field has no effect when written outside a skill's frontmatter.",
+  "correct": [
+    {
+      "point": "Add `argument-hint: [issue-number]` to the skill's frontmatter, so the expected argument is shown to developers as they start typing /fix-issue.",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a line to the skill's text telling Claude to reply with the expected usage, `/fix-issue <issue-number>`, whenever `$ARGUMENTS` is not a plain number.",
+      "why_wrong": "The usage appears only after the skill has run with the wrong input, not while developers start typing it, which is when the team wants them to see what to type.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Add `argument-hint: [issue-number]` as a line in the repository's root `CLAUDE.md`, so the expected argument is shown to developers as they start typing /fix-issue.",
+      "why_wrong": "`argument-hint` is a frontmatter field of a skill; in CLAUDE.md it is just text for Claude and nothing is shown while a developer types the command.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "point": "Document the expected issue number in the team wiki and link the page from the repository README, so developers can look it up before they run the skill.",
+      "why_wrong": "It sends developers out of the terminal to look it up, which the team wants to avoid, and the page can drift from the skill.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    }
+  ],
+  "avoid": [
+    "G-3.2-b (the proposal): this is the one `argument-hint` item. The need is that developers see what to type when they start the skill; never say the field prompts, asks, or collects missing values, in the stem, options, or explanation; nothing depends on what happens when an argument is missing. The explanation says the hint is shown to the developer and does not enforce anything.",
+    "G-3.2-a: no `allowed-tools` or `disallowed-tools`, and nothing about limiting a skill's tools. G-3.2-c: no `arguments`, `description` as an answer, `disable-model-invocation`, or other fields.",
+    "The explanation must not discuss using the field outside Claude Code (the claude.ai upload and Skills API restriction); the location distractor rests on frontmatter being a skill's file header.",
+    "G-3.2-e: skills only; no commands paths. Not Q4's angle: nothing here asks where a shared skill goes."
+  ]
+}

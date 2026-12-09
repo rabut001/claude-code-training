@@ -1,0 +1,59 @@
+{
+  "id": "ccarf-og-3.6-003",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team's CI system runs a `claude -p` review on the whole pull request after every new commit and posts each finding as an inline comment. The pipeline saves each run's findings as JSON. On a pull request with six commits, developers saw the same five findings posted again after every commit, although they had fixed two of them after the second commit; each run words the same finding a little differently. Developers have started muting the review bot. They want each new run to show only problems that are new or still not fixed. Write the stem in this order: the review step and the saved findings, what developers saw (repeats, fixed findings, rewording), the muting, what they want, then the question. End with 'What change would most effectively address this?'",
+  "tests": "When a review re-runs after new commits, the prior findings belong in the new run's context, with an instruction to report only new or still-unaddressed issues. This avoids duplicate comments and keeps track of what was fixed.",
+  "correct": [
+    {
+      "point": "Pass the previous run's saved findings into the new review's context and instruct Claude to report only issues that are new or still not addressed, then post just those.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the posting script skip any finding whose text exactly matches a comment already on the pull request.",
+      "why_wrong": "Each run words the same finding a little differently, so exact matching lets the repeats through; and a script cannot tell whether a reworded finding was fixed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Run each re-review only on the files changed by the newest commit, so findings in earlier files are not posted again.",
+      "why_wrong": "The developers want to know which earlier findings are still not fixed; a run that sees only the newest commit's files cannot report on them, and a new commit can affect code reviewed before.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Keep posting every finding on each run and ask developers to resolve the duplicate comments themselves.",
+      "why_wrong": "This is what made developers mute the bot; it moves the duplicate problem onto them instead of telling the run what was already reported.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    }
+  ],
+  "avoid": [
+    "This item has the option that looks best without the stem (de-duplicate in the posting script) wrong because of a stem fact: each run words the same finding differently, and two findings were fixed. Keep both facts.",
+    "G-3.6-j: the correct option passes the prior findings and asks for only new or still-unaddressed issues. No 'skip pull requests Claude already commented on' and no 'resume the earlier review session' (`--resume`, `--continue`) option, right or wrong. Explanations use the guide's reasoning and cite no documentation for the method; the reference is for `-p` runs only.",
+    "Not Q12 (per-file passes) and not 4.6. No line-number validation (4.4).",
+    "Every invocation is written `claude -p ...`; no run stalls or waits for input, and `-p` itself is not the deciding fact (Q10 off-limits: no hang, no `CLAUDE_HEADLESS`, stdin redirect, or `--batch`). G-3.1-i/G-3.6-g (decided): a stem that depends on CLAUDE.md says the job runs `claude -p` in the repository checkout and loads the repository's CLAUDE.md files; no `--bare`, `CLAUDE_CODE_SIMPLE`, `--setting-sources`, `--append-system-prompt`, or `--system-prompt` anywhere. No environment variable names. No GitHub Action inputs or Code Review product (generic 'the CI system'). No permission flags, `--max-turns`, plan mode, skills, hooks, MCP configuration, or the Batches API. Not Q11/Q12 settings."
+  ]
+}

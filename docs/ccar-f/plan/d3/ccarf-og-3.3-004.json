@@ -1,0 +1,73 @@
+{
+  "id": "ccarf-og-3.3-004",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A team's committed root `CLAUDE.md` has two sections. The first is 25 lines of naming and error-handling conventions that apply to all code: the app in `src/`, scripts in `scripts/`, and serverless functions in `functions/`. The second is 45 lines of Storybook conventions for the `*.stories.tsx` files that sit next to components in about 30 folders; a new component folder appears every sprint. Only frontend sessions touch story files. The team wants both sets of conventions to apply automatically, with no developer typing a command or naming a skill, and wants the story conventions out of all other sessions. Claude Code is started from the repository root. Write the stem in this order: the two sections and what each covers, where the story files are, which sessions touch them, the wish, then the question. Make the layout and the wish plain facts. End with 'Which TWO changes meet these needs?'",
+  "tests": "Conventions every session needs stay in the always-loaded CLAUDE.md. Conventions for one file type, wherever those files sit, move into a rule file in `.claude/rules/` with a `paths` glob for that type, so they load when Claude works with a matching file. A skill or a prompt line that relies on Claude's choice is not automatic, a rule without `paths` loads at launch, and a pattern limited to `src/` leaves `scripts/` and `functions/` without the universal conventions.",
+  "correct": [
+    {
+      "point": "Keep the 25 lines of naming and error-handling conventions in the root `CLAUDE.md`, where they load in every session.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the 45 story lines into a rule file in the repository's `.claude/rules/` with `paths` set to `**/*.stories.tsx`.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the 25 naming and error-handling lines into a second rule file with `paths` set to `src/**/*`, so that all conventions live in `.claude/rules/`.",
+      "why_wrong": "Those conventions must also apply to `scripts/` and `functions/`, which the `src/**/*` pattern does not match, so work there would miss them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the 45 story lines into a skill in `.claude/skills/` that developers invoke by name when they work on story files.",
+      "why_wrong": "A skill loads when someone invokes it or when Claude judges it relevant, but the team wants the conventions applied with nobody naming anything.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Replace the 45 story lines with one root `CLAUDE.md` line: read `docs/stories.md` before changing any story file.",
+      "why_wrong": "It leaves Claude to notice the line and to follow it, instead of the conventions arriving automatically with the matching file, and the team asked for automatic application.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory.md"
+    }
+  ],
+  "avoid": [
+    "Multiple-response: exactly 2 correct and 3 wrong (5 options), each correct option independently true. Sound in principle, wrong for this stem: scoping the universal conventions with a `src/**/*` rule is wrong only because the stem says the conventions also apply to `scripts/` and `functions/`.",
+    "G-3.3-g: the skill appears only as a plain skill in `.claude/skills/` invoked by name; never as the correct option; no skill `paths`; the reason it fails is that the stem requires automatic application, never 'skills cannot load by path'. Not `.claude/commands/` (G-3.2-e); no `allowed-tools`.",
+    "No option says a rule 'enforces' or 'guarantees' anything (G-3.3-h); no 'only when editing' (G-3.3-a); no `~/.claude/rules/`, nested rules folders, or symlinks (G-3.3-d); no subdirectory CLAUDE.md option here (3.3-005); no `/compact`.",
+    "Not sample Q6's option set or setting: Q6 has glob rules / root CLAUDE.md with headers per area / skills per code type / CLAUDE.md in each subdirectory, over React, API handlers, database models, and tests. This item is a keep-versus-move split of two sections with Storybook files. Keep the 5 options to similar length; the correct options must not be the longest."
+  ]
+}

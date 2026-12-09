@@ -1,0 +1,74 @@
+{
+  "id": "ccarf-og-2.4-005",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The team is adding two integrations to the tool. First, the agent should read Jira tickets, add comments, and move tickets between statuses; the team's Jira uses only stock fields and workflows, and an existing MCP server for Jira (community or vendor-provided) already offers all three operations. Second, the agent should start releases through the team's in-house release process, which registers the release in the team's own service registry, collects sign-offs from the owning teams in a fixed order, and then starts the deployment; no existing MCP server knows the registry or the sign-off steps. One engineer proposes building a single custom MCP server for both integrations, so that the team controls every tool's name and description. Another proposes using existing servers only, so that the team has no server code to maintain. Write the stem in this order: the Jira integration and what an existing server covers, the release integration and what no existing server covers, the two proposals with their reasons, then the question. Keep the question sentence neutral (for example 'Which approach best fits these two integrations?'); do not restate in it which integration an existing server covers.",
+  "tests": "For a standard integration such as Jira, an existing MCP server already exposes the operations the agent needs, so connecting it avoids building and maintaining duplicate code; a custom server is justified for a workflow that belongs to the team, such as an in-house release process with its own registry and sign-off steps that no existing server covers. Each proposal is right for one of the two integrations. Resources give the agent content to read; actions such as registering a release or collecting sign-offs are tools.",
+  "correct": [
+    {
+      "point": "Connect the existing Jira MCP server for the ticket operations, and build a custom MCP server only for the in-house release process.",
+      "basis": [
+        "S01",
+        "S37",
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Build one custom MCP server for both Jira and the release process, so that the team controls the name and description of every tool.",
+      "why_wrong": "An existing server already covers all three Jira operations, so rebuilding them duplicates work and adds code to maintain; control over descriptions does not need a new server.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S37"
+      ]
+    },
+    {
+      "point": "Use existing servers only: the Jira server, plus a general CI/CD server whose pipeline-trigger tool the agent calls to start releases.",
+      "why_wrong": "A generic pipeline trigger knows nothing of the team's service registry or the ordered sign-offs, so releases would skip steps of the in-house process.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Connect the existing Jira server, and have a small server expose the release process's steps as MCP resources that the agent reads and then follows.",
+      "why_wrong": "Resources give the agent content to read; registering a release, collecting sign-offs, and starting the deployment are actions, which a server exposes as tools.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S71",
+        "S70"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: MCP",
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ],
+  "avoid": [
+    "G-2.4-j: say 'an existing MCP server for Jira (community or vendor-provided)'; nothing about community vs official servers, the Anthropic Directory, trust, or a security review of a third-party server. Hosting or deploying MCP servers is out of scope: 'deployment' in the stem is the team's software release, and no option is about where a server runs.",
+    "Tradeoff: the question sentence stays neutral; the deciding facts (an existing server covers the Jira operations; none covers the registry or sign-offs) are only in the situation.",
+    "Do not use the guide's wording 'standard integrations', 'team-specific workflows', or 'custom implementations' in the stem or options.",
+    "No option that drives the release process through Bash commands or scripts: it could be defended as a smaller change. No option about rewriting the Jira server's tool descriptions (2.1, ccarf-og-2.4-002).",
+    "Name no SDK mechanism for the custom server (`createSdkMcpServer`, `create_sdk_mcp_server`, `@tool`, `mcpServers`) and nothing about `.mcp.json` or server scope (G-2.4-k). G-1.3-b: no `allowedTools`.",
+    "Resources appear only in a distractor here; the resources angle belongs to ccarf-og-2.4-003. G-2.4-i: the distractor's wrongness is that releases are actions, not anything about how resources are loaded."
+  ]
+}

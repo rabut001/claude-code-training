@@ -1,0 +1,72 @@
+{
+  "id": "ccarf-og-1.6-004",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "Each investigation request runs in one loop in which the coordinator decides every step: which searches and document analyses to run in each round, when to stop researching, and then how to finish. Finishing is the same for every investigation: synthesize all findings, write the report in the house structure, check that each citation supports its sentence, and check the formatting; the coordinator's instructions already describe these stages and say to run both checks. A review of 120 investigations from the last quarter found that in 46% of the reports editors rated best, the central finding came from subtasks the coordinator added after an early round to pursue a lead in that round's results; these subtasks were specific to each question. In the finishing stages, the citation check never ran in 11% of runs and the report departed from the house structure in 19%. A teammate proposes replacing the loop with a fixed sequence of steps defined in code (a set list of searches and analyses, then synthesis, writing, and the two checks) so that every run is consistent. Write the stem in this order: the current design, the finishing stages and the existing instructions, the review finding about the best reports, the finishing-stage failures, the proposal and its reason, then the question. End with a neutral question such as 'How should you evaluate this proposal?'; do not restate the deciding condition (the research rounds depend on what each round finds while the finishing stages never change) in the question sentence, and do not describe the proposal as rigid or partial in the stem.",
+  "tests": "Choose the decomposition pattern by how predictable each part of the work is, and combine patterns within one request: research whose next subtasks depend on intermediate findings keeps adaptive decomposition, while finishing stages that are the same every time run as a fixed sequence of steps, which makes them consistent.",
+  "correct": [
+    {
+      "point": "Adopt it only for the finishing stages: keep the coordinator's adaptive planning for the research rounds, then run synthesis, writing, and both checks as a fixed sequence once research ends.",
+      "basis": [
+        "S01",
+        "S80",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as proposed, because a fixed list of searches and analyses gives every investigation the same steps, the same cost, and the same report quality.",
+      "why_wrong": "Nearly half of the best reports depended on subtasks added to pursue leads found mid-run; a list fixed in advance cannot add them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    },
+    {
+      "point": "Reject it, and rewrite the coordinator's instructions to state more firmly that every run must end with synthesis, writing, and both checks in the house order.",
+      "why_wrong": "The instructions already say this; finishing stages that never change are better fixed as steps than re-planned by the coordinator on each run.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    },
+    {
+      "point": "Adopt it as proposed, and update the fixed list of searches every quarter with the kinds of subtasks the coordinator added in past runs.",
+      "why_wrong": "The added subtasks were specific to each question, so past leads do not predict the next investigation's; research steps have to come from that run's findings.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S81"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Keep the angle separate from ccarf-og-1.6-001 (a plan written at the start misses a lead; the fix is to re-plan after each round) and ccarf-og-1.6-002 (a whole recurring request type that is predictable): here one request has a path-dependent part and a fixed part, and the item turns on giving each part its own pattern.",
+    "Keep the angle separate from ccarf-og-1.6-003: no option splits the citation and formatting checks into per-aspect passes, and do not report detection rates for the checks.",
+    "No option about a gap check after synthesis or follow-up searches when results are thin (ccarf-og-1.2-003), about the number of subagents (ccarf-og-1.2-007), or about which subagents the coordinator selects (ccarf-og-1.2-001).",
+    "Do not use the terms 'routing', 'orchestrator-workers', 'workflow' as a pattern name, or 'gate' (G-1.6-a), and do not write 'dynamic workflow' or name `/batch`, the `Workflow` tool, or task-tracking tools (G-1.6-c). Do not mention S81's citation agent.",
+    "Do not reuse the angle of sample Q7 (decomposition too narrow) or sample Q1 (enforcing a prerequisite before an action)."
+  ]
+}

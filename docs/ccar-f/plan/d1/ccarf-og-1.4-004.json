@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-1.4-004",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "The agent's system prompt holds two ordering rules. Rule 1: call `process_refund` only for a customer whom `get_customer` has verified. Audits find it broken in about 0.2% of refund conversations, and the compliance team requires that no refund ever be paid to an unverified customer. Rule 2: call `lookup_order` before `escalate_to_human`, so that the human agent sees the order status. The support policy owner lists exceptions to Rule 2: the customer explicitly asks for a person, the problem is account access with no order involved, or the customer reports a safety issue with a product. Last month 11% of escalations skipped `lookup_order`, and a review found that almost all of these fit one of the exceptions. A teammate proposes replacing both rules with programmatic checks: one that blocks `process_refund` for any customer whom `get_customer` has not verified, and one that blocks `escalate_to_human` until `lookup_order` has been called. Write the stem in this order: Rule 1 with its audit rate and the compliance requirement, Rule 2 with its purpose and its exceptions, last month's skips and the review, the teammate's proposal, then the question. End with a neutral question such as 'How should you evaluate this proposal?'; do not restate the deciding condition (Rule 2 has exceptions that need judgment, Rule 1 has none) in the question sentence, and do not call either rule a preference or a guarantee in the stem.",
+  "tests": "Programmatic enforcement is for rules that must hold every time with no exceptions, such as verification before a refund, because prompt instructions have a non-zero failure rate. A rule whose exceptions depend on judging the conversation stays in the prompt, where the model can weigh them; a hard gate on it blocks the legitimate exceptions.",
+  "correct": [
+    {
+      "point": "Adopt the check for Rule 1, but keep Rule 2 as a prompt instruction that states its exceptions, because deciding when they apply needs judgment.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt both checks, because rules enforced in code hold on every call, while rules in a prompt can be missed.",
+      "why_wrong": "Rule 2 has legitimate exceptions that cover about 11% of escalations; a hard check would stop customers who ask for a person or have no order from being escalated.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Adopt both checks, and let the escalation check pass when the customer's messages contain words such as 'person', 'account', or 'safety'.",
+      "why_wrong": "Whether an exception applies depends on reading the conversation; a keyword list will block some legitimate escalations and wave through others.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Reject the proposal: Rule 1 is already followed in 99.8% of refund conversations, so keep both rules in the prompt and monitor the rate.",
+      "why_wrong": "Compliance requires zero refunds to unverified customers, and prompt instructions alone have a non-zero failure rate; Rule 1 belongs in code.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: the stem shows no symptom of skipped verification leading to wrong refunds, and no option is a routing classifier or few-shot examples. Rule 1's audit rate is background; the item is decided by Rule 2's exceptions.",
+    "Do not reuse the angle of sample Q3: no option about escalation criteria or examples, and no first-contact resolution rate.",
+    "No hook event, field, or matcher names in the options; no option whose correctness depends on `onFailure`, hook timeouts, or hook handler types (G-1.4-b), or on `canUseTool`, permission modes, or `\"ask\"` / `\"defer\"` (G-1.4-c).",
+    "Call the tools by their bare names (G-1.4-d).",
+    "Do not offer an option that keeps Rule 2 in code with an 'ask a human to approve' step; it would mix in other permission mechanisms (G-1.4-c).",
+    "Do not use the wording of sample Q1's correct answer ('until get_customer has returned a verified customer ID') or a close variant ('after/until `get_customer` returns a verified customer ID'); describe the condition in other words, such as 'a customer whom `get_customer` has verified'."
+  ]
+}

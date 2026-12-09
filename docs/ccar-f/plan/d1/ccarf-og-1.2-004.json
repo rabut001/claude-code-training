@@ -1,0 +1,55 @@
+{
+  "id": "ccarf-og-1.2-004",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Over the last month, about 15% of draft reports omit the document analysis findings, although document analysis finished without errors in those runs. In each of those runs, synthesis completed before document analysis did. The coordinator's log for a run records only that it launched web search and document analysis and, later, that it received a finished draft; nothing records what synthesis received or when it started. When document analysis fails, the failure is sometimes retried by the web search subagent and sometimes ignored. The stem may show these observations, but must not say that subagents pass results to each other or start synthesis themselves: the solver infers that from the log and the timing.",
+  "tests": "All communication between subagents should go through the coordinator. Routing it there gives observability, consistent error handling, and controlled information flow, including control over when synthesis runs.",
+  "correct": [
+    {
+      "point": "Have web search and document analysis return their results and errors only to the coordinator, which invokes synthesis after both have returned.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to the synthesis subagent's prompt to confirm that document analysis findings are present before it writes a draft.",
+      "why_wrong": "An instruction to synthesis does not give anyone control over when synthesis starts; drafts would still be written before the findings arrive.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": []
+    },
+    {
+      "point": "Write every message the subagents exchange to a shared log, so engineers can trace which findings synthesis received in each run.",
+      "why_wrong": "Tracing shows the problem but leaves the subagents deciding when synthesis starts, so drafts would still miss findings.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Give the synthesis subagent the document analysis tools, so it can analyze the attached documents itself when those findings are missing.",
+      "why_wrong": "It gives synthesis a second role instead of fixing who controls the flow between subagents.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Do not use a timeout or retries with backoff as the failure (the angle of sample Q8, TS 5.3).",
+    "Do not make a subagent's prompt or tools the cause; the cause is who controls the flow between subagents."
+  ]
+}

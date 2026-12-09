@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-1.3-003",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Users can attach constraints to a request, such as 'only peer-reviewed sources published after 2022' or 'exclude vendor white papers'. The coordinator reads these correctly and lists them in its plan, but about 40% of the sources the web search and document analysis subagents return violate them. The coordinator spawns each subagent with a prompt containing only its subtopic, for example 'Research grid-scale battery costs.' Constraints differ from request to request.",
+  "tests": "A subagent knows only its own system prompt and the spawning call's prompt; request-specific constraints must be written into each spawning prompt. Persistent configuration (CLAUDE.md) and the coordinator's own system prompt do not carry per-request context to subagents.",
+  "correct": [
+    {
+      "point": "Have the coordinator include the request's constraints explicitly in the prompt of every subagent it spawns, alongside the subtopic.",
+      "basis": [
+        "S01",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to the coordinator's system prompt to always enforce the user's source constraints.",
+      "why_wrong": "The coordinator already understands the constraints; the subagents never receive the coordinator's system prompt, so the instruction does not reach the agents that pick the sources.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "Write the constraints into the project's CLAUDE.md file, which subagents load when they start.",
+      "why_wrong": "CLAUDE.md holds persistent instructions shared by every session, while these constraints change from request to request.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10",
+        "S32"
+      ]
+    },
+    {
+      "point": "Have the report generation subagent remove any finding whose source violates the request's constraints.",
+      "why_wrong": "It filters too late: the search and analysis effort is wasted, and sections can end up with too few valid sources.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Keep the setting in the Agent SDK; do not depend on Claude Code-only subagent fields such as `omitClaudeMd`.",
+    "Do not make `allowedTools` part of any option (G-1.3-b)."
+  ]
+}

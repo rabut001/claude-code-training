@@ -1,0 +1,56 @@
+{
+  "id": "ccarf-og-1.2-005",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The team is adding a request type: the regulatory history of one approved drug. Its outline has a single section, an approval timeline. Each report must cite regulatory filings, peer-reviewed trial publications, and press coverage. In test runs of similar requests where each search instance searched every source type, about 80% of the returned sources were press articles, and filings and trial publications were often missing. Runs must finish within 10 minutes; one search instance covering all three source types took 24 minutes in testing. The coordinator will run three search instances in parallel. Present this as a design decision before launch, not as a production failure.",
+  "tests": "Scope can be partitioned across subagents by distinct subtopics or by source types. Choose the dimension that gives each subagent a distinct scope that serves the request's requirements.",
+  "correct": [
+    {
+      "point": "Assign each search instance one source type (regulatory filings, trial publications, or press coverage), with its own scope boundaries and output format.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Assign each search instance one period of the approval timeline, with every instance searching all three source types for its period.",
+      "why_wrong": "Each instance would still search every source type, so press coverage would keep crowding out filings and trial publications.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Use a single search instance for this request type, because the topic is narrow and parallel instances would only overlap.",
+      "why_wrong": "One instance covering all three source types took 24 minutes in testing, beyond the 10-minute limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Give all three instances the full topic, and have the coordinator keep the findings of whichever instance cites the most sources.",
+      "why_wrong": "Every instance would search everything, so the kept findings would still be dominated by press coverage.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Do not frame it as duplicated results across instances (the angle of ccarf-og-1.2-002).",
+    "Do not show a production failure; this is a design decision. The 80% figure comes from test runs."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-3.5-003",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "A developer who has never built caching asks Claude Code to add caching to the product catalog API, which today reads every request from the database. Prices and stock levels are changed several times a day through an admin tool, and the API runs as three instances behind a load balancer. The developer has not decided how fresh the data must be, what should happen when the cache is unavailable, or which endpoints to cache, and says they are not sure what else they should be deciding. Write the stem in this order: the developer's experience and request, how the catalog changes, how the API is deployed, what the developer has not decided and their uncertainty, then the question. Do not name the interview pattern in the stem. End with 'What is the most effective first step?'",
+  "tests": "In an unfamiliar domain the developer may not know which design questions matter (invalidation, staleness, failure behavior, scope). Asking Claude to interview them before implementing brings those questions out, and the answers become the specification.",
+  "correct": [
+    {
+      "point": "Ask Claude to interview the developer about the caching decisions, such as how stale prices may be, how changes from the admin tool reach the cache, what happens when the cache is down, and which endpoints to cover, before it writes any code.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Ask Claude to implement caching with sensible defaults, such as a fixed five-minute expiry on every endpoint, and review the change afterwards.",
+      "why_wrong": "Prices and stock change several times a day through the admin tool and the API runs as three instances, so defaults decide freshness and invalidation without anyone choosing them; the problems appear after the code is written.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Write one long prompt that lists every caching requirement the developer can think of, and ask Claude to implement it in one pass.",
+      "why_wrong": "The developer has never built caching and says they do not know what else to decide; a list of what they can think of leaves out exactly the considerations they have not anticipated.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Ask Claude to write tests for the caching layer first and then implement it until the tests pass.",
+      "why_wrong": "The tests would need the expected freshness, invalidation, and failure behavior, which the developer has not decided; tests can check decisions, but they cannot make them.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: writing tests first is the right technique when behavior is decided, but the stem says freshness, failure behavior, and scope are undecided. Keep those facts. The long-prompt option is wrong because the developer says they do not know what else to decide; keep that sentence.",
+    "Not sample Q5's option C wording ('comprehensive upfront instructions'): phrase the long prompt as 'every caching requirement the developer can think of'.",
+    "G-3.5-e/f/i: the correct option has the developer ask for the interview; no `AskUserQuestion`, spec file, or fresh session. Do not offer 'rely on Claude to ask' here (3.5-006 owns it). No larger-model option.",
+    "G-3.5-d/f/h: no `/goal`, `Stop` hook, `/verify`, `/code-review`, `/clear`, `/rewind`, `Esc`, `/compact`, new or fresh session, `AskUserQuestion` by name, `SPEC.md`, or spec-file option, right or wrong; no stem that counts failed corrections. No plan-mode option (3.4). No `-p`, CI, scheduled, or unattended scene (3.6). No CLAUDE.md placement as the answer (3.1). No system prompt, production pipeline, schema, automatic retries, XML tags, or 'few-shot' wording (D4)."
+  ]
+}

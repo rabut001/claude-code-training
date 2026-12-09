@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-1.3-002",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "For comparison requests (for example, two technologies across cost, adoption, and regulation), the coordinator needs searches on several independent subtopics plus an analysis of documents the user attached. The logs show the coordinator making one Task tool call per response: it spawns one subagent, waits for its result, and only then spawns the next. None of these subagents uses another's output. Comparison requests take a median of 14 minutes, most of it spent waiting on subagents one at a time.",
+  "tests": "Independent subagents should be spawned in parallel by emitting multiple Task tool calls in a single coordinator response, rather than one per turn.",
+  "correct": [
+    {
+      "point": "Have the coordinator emit the Task tool calls for all of the independent subtopics and the document analysis in a single response, so that the subagents run in parallel.",
+      "basis": [
+        "S01",
+        "S54",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Merge the subtopics into one assignment for a single web search subagent so that the coordinator makes fewer Task tool calls.",
+      "why_wrong": "It reduces the number of calls but moves the same work into one subagent that handles the subtopics one after another, so the work stays serial.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Lower `maxTurns` in each subagent's `AgentDefinition` so that every subagent finishes sooner.",
+      "why_wrong": "`maxTurns` caps how much work each subagent may do, which risks incomplete research; the delay comes from running independent subagents one at a time.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32",
+        "S40"
+      ]
+    },
+    {
+      "point": "Switch the coordinator to a faster model so that it decides on the next subagent more quickly.",
+      "why_wrong": "The time is spent waiting on subagents that run one at a time, not on the coordinator's own reasoning.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Parallel tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Name the tool on first mention as 'the Task tool (named `Agent` in current versions of the Agent SDK)' (G-1.3-a).",
+    "Do not depend on whether subagents run in the background by default (G-1.2-b).",
+    "Do not make `allowedTools` part of any option (G-1.3-b)."
+  ]
+}

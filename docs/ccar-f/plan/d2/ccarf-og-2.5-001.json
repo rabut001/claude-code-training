@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-2.5-001",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The agent's tools are Read, Write, Edit, Bash, Grep, and Glob. In a TypeScript repository of about 1,600 files, an engineer asked the agent to list every call site of `applyDiscount`, defined in `pricing/applyDiscount.ts`, before renaming it to `applyPromotion`. The agent reported three files: `pricing/applyDiscount.test.ts`, `promotions/applyDiscountRules.ts`, and `checkout/applyDiscountButton.tsx`. The engineer then found that `promotions/applyDiscountRules.ts` only defines rule data and never calls the function. After the rename, the type check failed in 11 other files, including `pricing/cartTotals.ts` and `checkout/summary.ts`; each of them imports `applyDiscount` from `pricing/applyDiscount` and calls it by that name. Write the stem in this order: the agent's tools, the repository and the request, the three reported files, the file that never calls the function, the failures after the rename, then the question. State the tool set as a plain list without saying how the tools were made available. Do not say which tools the agent called or how it searched; the reader must infer from the reported file names (all contain the function's name, one of them has no call) and the missed files (named otherwise, calling the function directly) that the agent matched file paths instead of searching file contents (symptom pattern). End with 'What is the most likely root cause?'",
+  "tests": "Finding all callers of a function is a search of file contents, which is Grep's job: the function's name appears inside the calling files, whatever those files are called. Glob matches file paths, so a pattern built from the function's name returns only files whose names contain it, including files that never call it, and misses callers named anything else. The stem's evidence rules out the other explanations: the missed callers use the original name and import it directly, so no wrapper hides them, and the reported and missed files are spread across directories and file types.",
+  "correct": [
+    {
+      "point": "The agent located call sites with a Glob pattern built from the function's name, which matches file paths, instead of searching file contents for `applyDiscount`.",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The agent searched file contents with Grep, but only inside the `pricing/` directory where the function is defined.",
+      "why_wrong": "Two reported files lie outside `pricing/` while `pricing/cartTotals.ts` was missed, and a content search would not report `applyDiscountRules.ts`, which never calls the function.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    },
+    {
+      "point": "The missed files reach the function through a wrapper module that exports it under another name, so a Grep for `applyDiscount` could not find them.",
+      "why_wrong": "Each missed file imports `applyDiscount` from `pricing/applyDiscount` and calls it by that name, so a content search for the name would have found them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The agent's Glob pattern matched only `.ts` files, so callers written in `.tsx` component files were left out of its list.",
+      "why_wrong": "A `.tsx` file is among the reported ones and the missed callers include `.ts` files; the file extension does not separate found from missed files, the file names do.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "G-2.5-a: state the tool set in the stem without saying how it was made available; nothing about default tool sets, operating systems, `--tools`, or `allowedTools`; no option about `grep` or `find` run through Bash; explanations must not claim Grep and Glob are always present.",
+    "G-2.5-e: no explanation built on `.gitignore`, ignored or generated paths, ripgrep syntax, case sensitivity of patterns, output modes, Grep's `type` filter, or Glob's 100-result cap. The `.ts`-only option must be refuted by the stem's file names, not by Glob details.",
+    "G-2.5-h: no LSP, code intelligence, or indexed search option; the type checker appears only as the observed failure after the rename, never as a way to find callers.",
+    "Keep away from ccarf-og-2.5-006 (callers hidden behind wrapper modules): here the wrapper explanation is a distractor that the stem's facts rule out. Keep away from 2.4 (an MCP code-search tool versus Grep): no MCP tool in this item.",
+    "Do not quote the guide's phrase 'finding all callers of a function' in the stem or options; describe the engineer's request in the item's own words."
+  ]
+}

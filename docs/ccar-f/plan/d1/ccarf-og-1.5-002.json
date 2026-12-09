@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-1.5-002",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "Finance policy says that when a customer asks for a refund of more than $500, no money may be paid on that request until a human agent has approved it. The team is adding a hook that checks each `process_refund` call before it runs; in the current design, a call above $500 is blocked and the case goes to `escalate_to_human`. Last quarter, human agents approved the full amount for 61% of escalated refund requests, approved a smaller amount for 13%, and refused 26%, mostly because the item had not been returned. Customers wait a median of 22 hours for that decision. A teammate proposes that, for a call above $500, the hook instead lower the amount in the call to $500 and let it run, so that the customer receives money at once; the agent would then call `escalate_to_human` for the rest. Write the stem in this order: the policy, the current hook design, last quarter's outcomes, the waiting time, the teammate's proposal and its reason, then the question. End with a neutral question such as 'How should you evaluate this proposal?'; do not restate the deciding condition (the policy covers the whole request, and about a quarter of these requests are refused outright) in the question sentence, and do not call the proposal 'silent', 'unapproved', or a 'rewrite' in the stem.",
+  "tests": "An interception hook that finds a policy-violating call blocks it and redirects the case to the alternative workflow (human escalation); it does not quietly change the action into a different one. Lowering the amount pays out a refund nobody approved, here on requests that a human often refuses entirely.",
+  "correct": [
+    {
+      "point": "Reject the change: keep blocking calls above $500 and routing the case to `escalate_to_human`, because a $500 payment is made before anyone approves the request.",
+      "basis": [
+        "S01",
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt the proposal: no single payment exceeds $500, customers get money without the 22-hour wait, and a human still decides the rest.",
+      "why_wrong": "The policy covers the whole request, not each payment, and 26% of these requests are refused outright, so $500 would often be paid where nothing was due.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Adopt the proposal only for customers with no earlier refunds on their account, and keep blocking over-limit calls for everyone else.",
+      "why_wrong": "Most refusals are for items not returned, which a clean refund history does not predict, and the policy still requires approval before any payment.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Drop the hook and describe the partial-refund procedure in the system prompt, so that the agent can judge when an immediate $500 payment is fair.",
+      "why_wrong": "The approval rule must hold on every request; a prompt instruction leaves it to the model's judgment, with a non-zero failure rate.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: no identity verification or tool-order rule, and no option about few-shot examples, stronger prompt wording, or a routing classifier.",
+    "No hook event or field names in the stem or options (no `updatedInput`, `permissionDecision`); describe the proposal as lowering the amount in the call. Do not invent a redirect field (G-1.5-c), and no `\"ask\"` / `\"defer\"` option (G-1.4-c).",
+    "Keep the angle separate from ccarf-og-1.5-001 (whether to enforce the limit in code at all): here the hook is already decided, and the item is about what the hook does with an over-limit call.",
+    "No option that reduces the 22-hour wait in another way (for example, prioritizing over-limit escalations); it would solve a different problem and could be read as a second answer.",
+    "Do not use the wording of sample Q1's correct answer or a close variant.",
+    "Call the tools by their bare names (G-1.4-d)."
+  ]
+}

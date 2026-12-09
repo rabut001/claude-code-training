@@ -1,0 +1,83 @@
+{
+  "id": "ccarf-og-2.1-007",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "select-n",
+  "situation": "The tool is built on the Agent SDK in Python. The team defines two custom tools with the `@tool` decorator and serves them with `create_sdk_mcp_server`: `get_code_owners`, which returns the code-owner rules for a file path, and `get_service_owner`, defined as `@tool(\"get_service_owner\", \"Gets owner.\", {\"service_name\": str})`, which returns the team that owns a deployed service, looked up by its service catalog name such as `payments-api`. In a week of logs, 27% of questions about who must review a change to a directory went to `get_service_owner`, and 18% of its calls passed a file path or a repository name as `service_name` and found nothing. Write the stem in this order: how the tools are defined and served, what each tool returns, the definition of `get_service_owner` as code, the two log findings, then the question. Ask which TWO changes to the definition of `get_service_owner` put the missing information where Claude reads it when choosing and calling the tool.",
+  "tests": "In the Agent SDK, Claude decides when to call a custom tool from its description (the second argument of `@tool`), and reads per-field descriptions written with `Annotated[type, \"...\"]` in the input schema. When-to-use guidance and the boundary with a similar tool go in the description; the expected input format goes in the field description. `ToolAnnotations` hints such as `readOnlyHint` describe behavior (read-only tools can run in parallel), `title` is a human-readable display title, and `@tool` takes only a name, a description, an input schema, and annotations.",
+  "correct": [
+    {
+      "point": "Rewrite the description argument of `@tool` to say that it returns the team owning a deployed service from the catalog, and that ownership of a file or directory comes from `get_code_owners`.",
+      "basis": [
+        "S36",
+        "S40",
+        "S51"
+      ]
+    },
+    {
+      "point": "Describe the field in the input schema with `Annotated[str, \"...\"]`, saying it takes a service catalog name such as `payments-api`, not a file path or repository name.",
+      "basis": [
+        "S36",
+        "S40",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pass `annotations=ToolAnnotations(readOnlyHint=True)` so that Claude treats `get_service_owner` as a catalog lookup and keeps path questions for the other tool.",
+      "why_wrong": "`readOnlyHint` says the tool does not modify its environment and lets it run in parallel with other read-only tools; it says nothing about which questions the tool answers.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S36",
+        "S40"
+      ]
+    },
+    {
+      "point": "Pass `annotations=ToolAnnotations(title=...)` with a sentence saying to use the tool for deployed services and `get_code_owners` for paths.",
+      "why_wrong": "`title` is a human-readable title for display; guidance on when to use the tool belongs in the description, which Claude reads to decide when to call it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S40",
+        "S70",
+        "S36"
+      ]
+    },
+    {
+      "point": "Add a `when_to_use` keyword argument to `@tool` that lists the questions the tool answers and those that belong to `get_code_owners`.",
+      "why_wrong": "`@tool` takes only a name, a description, an input schema, and optional annotations; there is no `when_to_use` parameter.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S40",
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Agent SDK: Python reference",
+      "url": "https://code.claude.com/docs/en/agent-sdk/python"
+    }
+  ],
+  "avoid": [
+    "Use only the names in this plan: `@tool`, `create_sdk_mcp_server`, `Annotated`, `ToolAnnotations`, `readOnlyHint`, `title`, and the invented-but-checked `when_to_use` (it does not exist in [S40] or [S51]). Do not add other fields or parameters.",
+    "No `input_examples` (G-2.1-b), `strict`, `outputSchema`, tool search, or `alwaysLoad` (G-2.1-e) in the stem or options.",
+    "No option about the error or empty result that `get_service_owner` returns when nothing is found (2.2), and none about built-in Grep or MCP server configuration (2.4).",
+    "No option about `tool_choice`, `allowed_tools`, or removing one of the tools (2.3); no hook (1.5).",
+    "Keep the literal tool names bare in prose; no `mcp__...__get_service_owner` form (G-1.4-d, G-2.1-d).",
+    "Keep the angle separate from ccarf-og-2.1-002 (an S1 symptom item about input formats asked as a root cause); this item tests where each piece of information goes in an SDK tool definition."
+  ]
+}

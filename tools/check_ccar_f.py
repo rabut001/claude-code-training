@@ -9,6 +9,13 @@
     ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
     ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
 
+量産（docs/ccar-f/batches.md）で使う機能:
+    ./dev ccarf-status                              # Codex のブランチの問題を取り出して --status を実行する
+    ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --status
+        TS ごとの進み具合（計画・作問・判定）と、次にやることを表示する。
+        判定は docs/ccar-f/review/verdicts.json から読み、レビューしたときの問題ファイルの
+        sha256 と今のファイルを比べて、直したか・合格のあとで変わったかを見分ける
+
 レビュー（docs/ccar-f/review/README.md）で使う機能:
     ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --blind .cache/ccar-f/review/<バッチ> [--ids <ID>,...]
         正解を隠した問題用紙（sheet.md、options-only.md）と、採点用の鍵（key.json）を作る
@@ -20,6 +27,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import re
@@ -49,6 +57,8 @@ TRAPS = {
 ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "pattern", "ask", "situation", "tests",
              "correct", "wrong", "references", "avoid"}
 ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
+PLAN_FILE_KEYS = {"scenario", "verified"}       # 1問ずつのファイルにだけある項目（check_item の前に外す）
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CORRECT_KEYS = {"point", "basis"}
 WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
 WRONG_REQUIRED = WRONG_KEYS - {"trap"}
@@ -62,10 +72,21 @@ NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
 EXPLANATION_WORDS = 30                      # 解説の語数の上限
 FEEDBACK_WORDS = 110                        # 4択の問題の理由と解説の合計の上限（目安は 80〜100語）
 FEEDBACK_PER_EXTRA_OPTION = 15              # 選択肢が5つ以上のとき、1つにつき足す語数
+ALLOWED_TOOLS = re.compile(r"(?<![A-Za-z_])(allowedTools|allowed_tools)")
 TASK_TOOL_FIRST = re.compile(r"Task tool \(named `Agent` in current versions of the Agent SDK\)")
 LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
 SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
+
+# レビューの判定（docs/ccar-f/review/verdicts.json）
+VERDICTS = {"pass", "fix", "drop"}
+USER_CHECKS = {"pending", "ok", "ng"}
+VERDICT_KEYS = {"verdict", "round", "sha256", "batch", "user", "note"}
+VERDICT_REQUIRED = {"verdict", "round", "batch"}
+# 問題ごとの状態（--status）。表の列の順
+STATES = ("planned", "unreviewed", "fixing", "rereview", "passed")
+STATE_LABELS = {"planned": "未作問", "unreviewed": "未レビュー", "fixing": "直す待ち",
+                "rereview": "再レビュー", "passed": "合格"}
 
 
 @dataclass
@@ -257,47 +278,68 @@ def check_item(r: Report, where: str, it: dict, scenario: str, targets: dict, so
 
 def load_plans(r: Report, plan_dir: Path, scenarios: set[str], targets: dict,
                sources: dict[str, tuple[str, str]]) -> dict[str, tuple[str, dict]]:
-    """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。"""
+    """計画をすべて読み、{問題ID: (シナリオ, 計画の1問)} を返す。計画は plan/<分野>/<問題ID>.json に1問ずつ置く。"""
     items: dict[str, tuple[str, dict]] = {}
     for path in sorted(plan_dir.glob("s*.json")):
-        where = path.name
-        plan = load_json(r, path)
-        if plan is None:
+        r.err(path.name, "計画は plan/<分野>/<問題ID>.json に1問ずつ置いてください（シナリオごとのファイルは使いません）")
+    for path in sorted(plan_dir.glob("*/*.json")):
+        where = f"{path.parent.name}/{path.name}"
+        it = load_json(r, path)
+        if it is None:
             continue
-        sc = path.stem
+        if not isinstance(it, dict):
+            r.err(where, "計画の1問はオブジェクトにしてください")
+            continue
+        iid, sc = it.get("id"), it.get("scenario")
+        if iid != path.stem:
+            r.err(where, f"id はファイル名と同じ {path.stem!r} にしてください")
+        if it.get("domain") != path.parent.name:
+            r.err(where, f"domain はフォルダ名と同じ {path.parent.name!r} にしてください")
+        if not isinstance(it.get("verified"), str) or not DATE_RE.match(it["verified"]):
+            r.err(where, "verified は YYYY-MM-DD の日付にしてください")
         if sc not in scenarios:
-            r.err(where, f"シナリオ {sc} は試験ファイルにありません")
-        if not isinstance(plan, dict) or plan.get("scenario") != sc:
-            r.err(where, f"scenario は {sc!r} にしてください（ファイル名と同じ）")
+            r.err(where, f"scenario {sc!r} は試験ファイルのシナリオではありません")
             continue
-        for k in sorted(plan.keys() - {"scenario", "verified", "items"}):
-            r.err(where, f"知らない項目 {k} があります")
-        if not isinstance(plan.get("items"), list):
-            r.err(where, "items は配列にしてください")
-            continue
-        for i, it in enumerate(plan["items"]):
-            iid = it.get("id") if isinstance(it, dict) else None
-            w = f"{where} {iid or f'items[{i}]'}"
-            check_item(r, w, it, sc, targets, sources)
-            if isinstance(iid, str):
-                if iid in items:
-                    r.err(w, f"id が重複しています（{items[iid][0]}.json にもあります）")
-                else:
-                    items[iid] = (sc, it)
+        check_item(r, where, {k: v for k, v in it.items() if k not in PLAN_FILE_KEYS}, sc, targets, sources)
+        if isinstance(iid, str):
+            if iid in items:
+                r.err(where, "id が重複しています（ほかの分野のフォルダにもあります）")
+            else:
+                items[iid] = (sc, it)
     return items
 
 
-def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -> None:
+def check_allocation(r: Report, targets: dict) -> None:
+    """TS ごとのシナリオへの配分（targets.json の allocation）が、置けるシナリオと問題数に合うか。"""
+    for ts, info in targets["task_statements"].items():
+        alloc = info.get("allocation")
+        if alloc is None:
+            continue
+        where = f"targets.json {ts}"
+        if not isinstance(alloc, dict) or not all(isinstance(n, int) and n > 0 for n in alloc.values()):
+            r.err(where, "allocation は {シナリオ: 問題数（1以上）} にしてください")
+            continue
+        for sc in sorted(set(alloc) - set(info["scenarios"])):
+            r.err(where, f"allocation の {sc} は、この TS を置けるシナリオではありません")
+        if sum(alloc.values()) != info["items"]:
+            r.err(where, f"allocation の合計（{sum(alloc.values())}）が問題数（{info['items']}）と違います")
+
+
+def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict, dropped: set[str] = frozenset()) -> None:
     by_ts = Counter(it.get("ts") for _, it in items.values())
+    by_ts_sc = Counter((it.get("ts"), sc) for sc, it in items.values())
     for ts, info in targets["task_statements"].items():
         if by_ts[ts] > info["items"]:
             r.err("計画", f"TS {ts} の問題が目標（{info['items']}問）より多い（{by_ts[ts]}問）")
+        for sc, n in (info.get("allocation") or {}).items():
+            if by_ts_sc[(ts, sc)] > n:
+                r.err("計画", f"TS {ts} の {sc} の問題が配分（{n}問）より多い（{by_ts_sc[(ts, sc)]}問）")
     by_pattern = Counter(it.get("pattern") for _, it in items.values())
     for pat, n in targets.get("patterns", {}).items():
         if by_pattern[pat] > n:
             r.warn("計画", f"型 {pat} の問題が目安（{n}問）より多い（{by_pattern[pat]}問）。ほかの型が足りなくなります")
     seqs = defaultdict(list)
-    for iid in items:
+    for iid in set(items) | set(dropped):  # 捨てた問題の ID は使い回さないので、連番に含める
         m = ID_RE.match(iid)
         if m:
             seqs[f"{m.group(1)}.{m.group(2)}"].append(int(m.group(3)))
@@ -372,7 +414,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
         r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
     # ガイドと現行ドキュメントの差の方針（00-exam.md の「5」）
     for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
-        if "allowedTools" in text or "allowed_tools" in text:
+        if ALLOWED_TOOLS.search(text):  # disallowedTools / disallowed_tools は別の設定なので数えない
             r.warn(w, f"{field} に allowedTools が出ています（G-1.3-b：この切り口は使わない）")
     seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
     first = next((t for t in seq if "Task tool" in t), None)
@@ -392,8 +434,9 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
 
 
 def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], targets: dict,
-                    sources: dict[str, tuple[str, str]], samples: dict) -> set[str]:
-    written: set[str] = set()
+                    sources: dict[str, tuple[str, str]], samples: dict) -> dict[str, str]:
+    """問題を計画と突き合わせ、{作問済みの問題ID: ファイルの sha256} を返す。"""
+    written: dict[str, str] = {}
     longest: list[bool] = []
     for path in sorted(qdir.glob("*/*.json")):
         q = load_json(r, path)
@@ -403,7 +446,7 @@ def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], t
         if iid not in items:
             r.err(str(path.relative_to(qdir.parent)), f"問題 {iid} は出題計画にありません")
             continue
-        written.add(iid)
+        written[iid] = file_sha256(path)
         sc, it = items[iid]
         res = check_question(r, path, q, sc, it, targets, sources, samples)
         if res is not None:
@@ -413,18 +456,137 @@ def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], t
     return written
 
 
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------- 判定
+
+def load_verdicts(r: Report, path: Path, items: dict[str, tuple[str, dict]]) -> dict[str, dict]:
+    """レビューの判定（{問題ID: {verdict, round, sha256, batch, user?, note?}}）を読んで確かめる。"""
+    if not path.is_file():
+        return {}
+    data = load_json(r, path)
+    where = "review/verdicts.json"
+    if not isinstance(data, dict):
+        if data is not None:
+            r.err(where, "{問題ID: 判定} のオブジェクトにしてください")
+        return {}
+    out = {}
+    for iid, v in data.items():
+        w = f"{where} {iid}"
+        if iid.startswith("_"):  # _comment など
+            continue
+        if not ID_RE.match(iid) or not isinstance(v, dict):
+            r.err(w, "問題ID と、判定のオブジェクトにしてください")
+            continue
+        for k in sorted(VERDICT_REQUIRED - v.keys()):
+            r.err(w, f"{k} がありません")
+        for k in sorted(v.keys() - VERDICT_KEYS):
+            r.err(w, f"知らない項目 {k} があります")
+        verdict = v.get("verdict")
+        if verdict not in VERDICTS:
+            r.err(w, f"verdict は {', '.join(sorted(VERDICTS))} のどれかにしてください")
+        if not isinstance(v.get("round"), int) or v.get("round") < 1:
+            r.err(w, "round は1以上の整数にしてください")
+        if verdict in ("pass", "fix") and not re.fullmatch(r"[0-9a-f]{64}", str(v.get("sha256", ""))):
+            r.err(w, "合格と直すには、レビューした問題ファイルの sha256 を書いてください")
+        if "user" in v and v["user"] not in USER_CHECKS:
+            r.err(w, f"user は {', '.join(sorted(USER_CHECKS))} のどれかにしてください")
+        if verdict == "drop" and iid in items:
+            r.err(w, "捨てた問題が計画に残っています（計画から外し、新しい連番で作り直してください）")
+        if verdict in ("pass", "fix") and iid not in items:
+            r.err(w, "計画にない問題の判定です")
+        out[iid] = v
+    return out
+
+
+def question_state(iid: str, written: dict[str, str], verdicts: dict[str, dict]) -> str:
+    if iid not in written:
+        return "planned"
+    v = verdicts.get(iid)
+    if v is None or v.get("verdict") not in ("pass", "fix"):
+        return "unreviewed"
+    if v.get("sha256") != written[iid]:
+        return "rereview"  # 直したあと、または合格のあとで変わった
+    return "passed" if v["verdict"] == "pass" else "fixing"
+
+
+def ts_of(iid: str) -> str:
+    m = ID_RE.match(iid)
+    return f"{m.group(1)}.{m.group(2)}" if m else "?"
+
+
+def short(iid: str) -> str:
+    return iid.removeprefix("ccarf-og-")
+
+
+def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts: dict[str, dict],
+           targets: dict) -> str:
+    """TS ごとの進み具合と、次にやることを表にする。"""
+    states = {iid: question_state(iid, written, verdicts) for iid in items}
+    dropped = {iid for iid, v in verdicts.items() if v.get("verdict") == "drop" and iid not in items}
+    by_ts: dict[str, Counter] = defaultdict(Counter)
+    for iid, st in states.items():
+        by_ts[ts_of(iid)][st] += 1
+    for iid in dropped:
+        by_ts[ts_of(iid)]["dropped"] += 1
+    head = "TS    目標  計画  " + "  ".join(STATE_LABELS[s] for s in STATES) + "  捨てた"
+    lines = [head]
+    tot = Counter()
+    for ts, info in targets["task_statements"].items():
+        c = by_ts.get(ts, Counter())
+        planned = sum(c[s] for s in STATES)
+        tot["target"] += info["items"]
+        tot["plan"] += planned
+        tot.update(c)
+        if not planned and not c["dropped"]:
+            continue
+        cells = "  ".join(f"{c[s]:>{len(STATE_LABELS[s]) * 2}}" for s in STATES)
+        lines.append(f"{ts:<4}  {info['items']:>4}  {planned:>4}  {cells}  {c['dropped']:>6}")
+    cells = "  ".join(f"{tot[s]:>{len(STATE_LABELS[s]) * 2}}" for s in STATES)
+    lines.append(f"{'計':<4}  {tot['target']:>4}  {tot['plan']:>4}  {cells}  {tot['dropped']:>6}")
+
+    def ids(state: str) -> list[str]:
+        return sorted(short(i) for i, s in states.items() if s == state)
+
+    def fmt(xs: list[str]) -> str:
+        return f"{len(xs)}問（{', '.join(xs)}）" if xs else "なし"
+
+    user = sorted(short(i) for i, v in verdicts.items()
+                  if v.get("user") == "pending" and states.get(i) == "passed")
+    short_ts = [f"{ts} {sum(by_ts.get(ts, Counter())[s] for s in STATES)}/{info['items']}"
+                for ts, info in targets["task_statements"].items()
+                if sum(by_ts.get(ts, Counter())[s] for s in STATES) < info["items"]]
+    lines += [
+        "",
+        "次にやること",
+        f"- Codex 作問：{fmt(ids('planned'))}",
+        f"- Codex 直し：{fmt(ids('fixing'))}",
+        f"- Claude レビュー：{fmt(ids('unreviewed'))}",
+        f"- Claude 再レビュー：{fmt(ids('rereview'))}",
+        f"- Claude 計画：計画が目標に足りない TS {len(short_ts)}個"
+        + (f"（{'、'.join(short_ts[:6])}{' …' if len(short_ts) > 6 else ''}）" if short_ts else ""),
+        f"- ユーザー 作風の確認：{fmt(user)}",
+    ]
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- 集計
 
-def summarize(items: dict[str, tuple[str, dict]], written: set[str], targets: dict) -> str:
-    lines = ["シナリオ  計画  作問済み  複数選ぶ"]
+def summarize(items: dict[str, tuple[str, dict]], written: dict[str, str], targets: dict) -> str:
+    alloc = Counter()
+    for info in targets["task_statements"].values():
+        alloc.update(info.get("allocation") or {})
+    lines = ["シナリオ  計画  配分  作問済み  複数選ぶ"]
     by_sc = defaultdict(list)
     for iid, (sc, it) in items.items():
         by_sc[sc].append((iid, it))
-    for sc in sorted(by_sc):
-        its = by_sc[sc]
-        lines.append(f"{sc:<8}  {len(its):>4}  {sum(i in written for i, _ in its):>8}  "
+    for sc in sorted(set(by_sc) | set(alloc)):
+        its = by_sc.get(sc, [])
+        lines.append(f"{sc:<8}  {len(its):>4}  {alloc[sc] or '-':>4}  {sum(i in written for i, _ in its):>8}  "
                      f"{sum(it.get('type') == 'multi' for _, it in its):>8}")
-    lines.append(f"{'計':<8}  {len(items):>4}  {len(written):>8}  "
+    lines.append(f"{'計':<8}  {len(items):>4}  {sum(alloc.values()) or '-':>4}  {len(written):>8}  "
                  f"{sum(it.get('type') == 'multi' for _, it in items.values()):>8}   （目標 {targets['total']}問）")
     by_dom = Counter(it.get("domain") for _, it in items.values())
     lines.append("分野: " + "、".join(f"{d} {by_dom[d]}/{n}" for d, n in targets["domains"].items()))
@@ -436,7 +598,7 @@ def summarize(items: dict[str, tuple[str, dict]], written: set[str], targets: di
     return "\n".join(lines)
 
 
-def run(root: Path, questions_root: Path, samples_path: Path | None) -> tuple[Report, str]:
+def run(root: Path, questions_root: Path, samples_path: Path | None, *, with_status: bool = False) -> tuple[Report, str]:
     r = Report()
     targets = load_json(r, root / "docs" / "ccar-f" / "plan" / "targets.json")
     exam = load_json(r, root / "data" / "exams" / f"{EXAM}.json")
@@ -447,11 +609,16 @@ def run(root: Path, questions_root: Path, samples_path: Path | None) -> tuple[Re
         r.err("docs/ccar-f/sources.md", "資料の台帳を読めません")
     scenarios = {s["id"] for s in exam.get("scenarios", [])}
     items = load_plans(r, root / "docs" / "ccar-f" / "plan", scenarios, targets, sources)
-    check_counts(r, items, targets)
+    check_allocation(r, targets)
+    verdicts = load_verdicts(r, root / "docs" / "ccar-f" / "review" / "verdicts.json", items)
+    dropped = {iid for iid, v in verdicts.items() if v.get("verdict") == "drop"}
+    check_counts(r, items, targets, dropped)
     samples = load_samples(samples_path)
     if samples_path is not None and not samples:
         r.warn("公式サンプル", f"{samples_path} を読めないので、言い回しの重なりは確かめていません")
     written = check_questions(r, questions_root / EXAM, items, targets, sources, samples)
+    if with_status:
+        return r, status(items, written, verdicts, targets)
     return r, summarize(items, written, targets)
 
 
@@ -555,6 +722,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ids", help="--blind で使う問題ID（カンマ区切り。既定: すべて）")
     ap.add_argument("--seed", default="ccar-f", help="--blind で選択肢を並べ替えるときの種")
     ap.add_argument("--grade", type=Path, metavar="DIR", help="DIR の answers.json を key.json と照らして採点する")
+    ap.add_argument("--status", action="store_true", help="TS ごとの進み具合と次にやることを表示する（警告は件数だけ）")
+    ap.add_argument("--sha", metavar="ID", help="問題フォルダにある問題 ID のファイルの sha256 を表示する（判定の記録用）")
     args = ap.parse_args(argv)
     root = args.root.resolve()
     qroot = (args.questions or root / "data" / "questions").resolve()
@@ -566,11 +735,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.grade:
         print("\n".join(grade(args.grade)))
         return 0
+    if args.sha:
+        found = []
+        for i in [x.strip() for x in args.sha.split(",")]:
+            paths = sorted((qroot / EXAM).glob(f"*/{i}.json"))
+            if not paths:
+                raise SystemExit(f"問題が見つかりません: {i}")
+            found.append(f"{i}  {file_sha256(paths[0])}")
+        print("\n".join(found))
+        return 0
     samples = args.samples or root / ".cache" / "ccar-f" / "sources" / "S01.txt"
-    r, summary = run(root, qroot, samples)
+    r, summary = run(root, qroot, samples, with_status=args.status)
     for e in r.errors:
         print(f"エラー  {e}")
-    if not args.quiet:
+    if not args.quiet and not args.status:
         for w in r.warnings:
             print(f"警告    {w}")
     if summary:

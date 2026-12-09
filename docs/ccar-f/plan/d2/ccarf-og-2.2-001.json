@@ -1,0 +1,74 @@
+{
+  "id": "ccarf-og-2.2-001",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "`process_refund` sends each request to the company's refund service, which decides whether the refund is allowed: it checks the delivery date against the 30-day return window, whether the item was sold as final sale, and whether the order was already refunded. When the service refuses a request for any of these reasons, `process_refund` returns an error result whose only text is 'Refund rejected: 409 Conflict'; the text is the same whatever the reason. Over four weeks the service refused 610 requests. In 62% of those conversations the agent called `process_refund` again for the same order, and in 48% it told the customer that a technical problem had occurred and asked them to try again later; a third of those customers contacted support again within three days. Write the stem in this order: what the refund service checks, what `process_refund` returns when the service refuses (quote the text and say it is the same for every reason), the numbers, then the question. The error text is shown, so the place to fix is visible (direct pattern), but do not use the words 'business', 'category', or 'retryable' in the stem. End with a question such as 'What change would most effectively address this?'",
+  "tests": "A policy refusal is a business error: retrying the same call cannot succeed, and the customer needs to hear why. The tool knows the reason, so its error result should carry structured metadata of its own — a business category, `isRetryable: false`, and a customer-friendly explanation of the policy that applied — so the agent stops retrying and explains the refusal instead of reporting a technical problem. A generic error lets the agent neither choose the right recovery nor communicate appropriately.",
+  "correct": [
+    {
+      "point": "Have `process_refund` return, in its error result, its own fields marking the refusal as a business error with `isRetryable: false`, plus a customer-friendly explanation of which policy applied (for example, delivered 41 days ago, past the 30-day window).",
+      "basis": [
+        "S01",
+        "S52",
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a line to the system prompt saying that a '409 Conflict' from `process_refund` is a refusal that must not be retried, and that the agent should apologize and say the refund cannot be issued.",
+      "why_wrong": "It may stop the retries, but the text is the same for all three reasons, so the agent still cannot tell the customer why; the tool knows the reason and should return it instead of leaving the agent to decode a status line.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    },
+    {
+      "point": "Return the tool's own `errorCategory: \"business\"` and `isRetryable: false` with the 409 status code, and leave it to the agent to explain the refusal to the customer.",
+      "why_wrong": "The flags stop the repeated calls, but the refusal still does not say which policy applied, so the agent cannot give the customer an accurate explanation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    },
+    {
+      "point": "Instruct the agent to call `escalate_to_human` whenever `process_refund` returns an error, so that a human agent can explain the outcome to the customer.",
+      "why_wrong": "These refusals need only an explanation, not a human; sending all of them to staff hurts first-contact resolution while the tool still withholds the reason that the agent could have given.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "avoid": [
+    "The refusal comes from the refund service after the call has run; no `PreToolUse` hook, prerequisite gate, $500 limit, or blocking of the call before it runs in the stem or options (1.4, 1.5).",
+    "Present the metadata as `process_refund`'s own fields inside its error result (in prose), never as MCP protocol fields, SDK options, or `tool_result` fields; spell `isRetryable` (never `retriable`), and no option whose correctness depends on spelling or on which content field carries the fields (G-2.2-c).",
+    "No JSON-RPC protocol error, `strict: true`, specific retry count, or MCP server process failure in any option (G-2.2-d, G-2.2-f).",
+    "Do not reuse the wording of the guide's skills list ('customer-friendly explanations for business rule violations so the agent can communicate appropriately') as an option; describe the change in the item's own words.",
+    "Keep the four S1 tool names bare and unchanged; no new tools. No escalation-criteria angle (sample Q3, 5.2): the escalation option is a distractor only.",
+    "Keep the angle separate from the other 2.2 items: this is the only one about a policy refusal and the customer-facing explanation.",
+    "Review b08: the structured fields must not appear only in the correct option. One distractor uses `errorCategory` / `isRetryable` correctly but without the policy explanation."
+  ]
+}

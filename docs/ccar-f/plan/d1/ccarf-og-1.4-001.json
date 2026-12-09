@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-1.4-001",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Company policy says a refund must never be paid to an account that has not been verified. Six weeks ago the team added a programmatic prerequisite for `process_refund` that is based on `get_customer`. Since then, every refund in the logs has been preceded by a `get_customer` call in the same conversation. A finance audit of last month's 9,800 refunds still found 21 paid to the wrong account. In all 21, `get_customer` had returned either no matching customer or several candidate accounts, and the agent had then continued with the candidate it judged most likely. No misdirected refund was found in conversations where `get_customer` returned a single verified customer. Write the stem in this order: the policy, the prerequisite added six weeks ago, what the logs show since then, the audit result, what `get_customer` returned in the 21 cases and what the agent did next, the clean result for single verified matches, then the question. Describe the prerequisite only as 'based on `get_customer`' or 'tied to `get_customer`'; do not say whether it checks that the tool was called or what it returned, and do not use the word 'verified' when describing the check; the solver has to infer that the check opens as soon as `get_customer` has been called. Do not say that the agent used a name the customer gave. End with a neutral question such as 'What change would most effectively address this?'",
+  "tests": "A prerequisite gate must open on the prerequisite's result, not on the fact that the step ran: the guide's gate blocks `process_refund` for any customer whom `get_customer` has not verified. A gate keyed to the call lets failed or ambiguous lookups through, and a rule that must always hold stays in code rather than in the prompt.",
+  "correct": [
+    {
+      "point": "Change the prerequisite so that `process_refund` is allowed only when `get_customer` has identified exactly one customer and marked that customer as verified in the conversation.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a system prompt instruction to stop and ask the customer for more identifying details whenever `get_customer` returns no match or several matches.",
+      "why_wrong": "The policy must hold every time, and prompt instructions have a non-zero failure rate; the check that should guarantee it still opens on any `get_customer` call.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Change `get_customer` to return only the single best-matching account instead of a list of candidates.",
+      "why_wrong": "It hides the ambiguity instead of resolving it; the 21 wrong refunds are exactly cases where the most likely candidate was the wrong account.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Run a daily job that compares each refund's account with the `get_customer` results and flags mismatches for the finance team to reverse.",
+      "why_wrong": "It finds wrong refunds after the money has gone out, while the policy says such a refund must never be paid; the call has to be blocked before it runs.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the angle of sample Q1: `get_customer` is called in every case here, the agent never skips it, and no option is about prompt wording versus enforcement for a skipped step. No 12% figure, no customer's stated name, and no routing classifier or few-shot option.",
+    "Do not reuse the angle of sample Q2: no option about `get_customer` or `lookup_order` tool descriptions.",
+    "No hook event, field, or matcher names in the options (keep the implementation for ccarf-og-1.4-007); no option whose correctness depends on `onFailure`, hook timeouts, or hook handler types (G-1.4-b), or on `canUseTool`, permission modes, or `\"ask\"` / `\"defer\"` (G-1.4-c).",
+    "Call the tools by their bare names (G-1.4-d).",
+    "Do not use the wording of sample Q1's correct answer ('until get_customer has returned a verified customer ID') or a close variant ('after/until `get_customer` returns a verified customer ID'); describe the condition in other words, such as 'a customer whom `get_customer` has verified'."
+  ]
+}

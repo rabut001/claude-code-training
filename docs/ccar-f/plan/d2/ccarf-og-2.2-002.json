@@ -1,0 +1,71 @@
+{
+  "id": "ccarf-og-2.2-002",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "`lookup_order` gets a customer's orders from the order service. A review of 400 conversations in which the agent told the customer that no orders could be found on their account showed that in 58 of them the customer then sent a confirmation for an order that does exist in the order service. In all 58, `lookup_order` had returned an empty list of orders, not marked as an error, and the agent's next steps matched what it does for a customer with no orders. 52 of the 58 conversations happened during three periods when the order service's own monitoring showed slow responses. When support staff ran `lookup_order` again later for those customers, it returned their orders. For customers who really have no orders, `lookup_order` returns the same empty list. Write the stem in this order: what `lookup_order` does, the review and its numbers, what `lookup_order` returned, the timing of the slow periods, the later lookups, the no-order case, then the question 'What is the most likely root cause?'. Do not say in the stem that the tool turns a failed or timed-out request into an empty list, and do not use the words 'timeout', 'error result', or 'access failure'; the solver must infer the cause from the facts (symptom pattern).",
+  "tests": "An access failure must not look like a valid empty result. If the tool reports a failed call to its backend as a successful empty list, the agent has no way to tell it from a successful query with no matches, so it correctly acts on what it received and tells customers their orders do not exist. The failure belongs in an error result (transient, retryable); a real 'no orders' answer stays an empty success.",
+  "correct": [
+    {
+      "point": "When its request to the order service does not succeed, `lookup_order` reports a normal empty list instead of a failure, so the agent cannot tell it from a customer with no orders.",
+      "basis": [
+        "S01",
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The system prompt does not tell the agent to call `lookup_order` a second time before it tells a customer that no orders were found.",
+      "why_wrong": "The agent acted correctly on what looked like a valid answer; nothing in the result told it this lookup had failed, and repeating every empty lookup would also re-query the customers who really have no orders.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The order service does not have enough capacity for busy periods, so it is too slow to answer some of the agent's lookups.",
+      "why_wrong": "Slow periods are ordinary transient conditions of a backend; customers are misinformed because the failed lookups reach the agent as valid empty answers, and fewer slow periods would only make that rarer.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The description of `lookup_order` does not say what an empty list of orders means, so the agent misreads the empty results it receives.",
+      "why_wrong": "The agent read the empty list as 'no orders', which is what an empty list means; the result itself was wrong, so better wording about it changes nothing.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01",
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Symptom pattern: the stem gives the observations only; it must not say that `lookup_order` converts a failed or slow request into an empty list.",
+    "Do not reuse the wording of sample Q8's distractor ('an empty result set marked as successful') in the stem or options; this item is about a tool in S1, not a subagent's timeout reaching a coordinator (5.3).",
+    "No option on retry counts, `strict: true`, JSON-RPC protocol errors, or the MCP server process failing (G-2.2-d, G-2.2-f).",
+    "No option about verifying the customer before the lookup or about hooks (1.4, 1.5), and none about input formats of `lookup_order` (2.1).",
+    "Keep the four S1 tool names bare and unchanged; no new tools.",
+    "Keep the angle separate from the other 2.2 items: this is the only item about an access failure that looks like an empty result."
+  ]
+}

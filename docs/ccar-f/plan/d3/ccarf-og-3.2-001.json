@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-3.2-001",
+  "scenario": "s2",
+  "verified": "2026-12-08",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "The team's project skill /dep-audit, in .claude/skills/dep-audit/SKILL.md, reads every package manifest and lockfile in the repository and reports outdated or vulnerable dependencies. Its instructions are a complete procedure that needs nothing from the conversation. Developers usually run it in the middle of a feature session. Afterwards the session holds the contents of about 60 files the skill read, Claude's later answers about the feature drift, and auto-compaction starts sooner. Developers rely on the detailed feature discussion earlier in the session and want only the audit's findings added to it. The stem must not name `context: fork` or mention a subagent.",
+  "tests": "Setting `context: fork` in a skill's frontmatter runs the skill in an isolated subagent context, so its verbose work stays out of the main conversation and only the result returns.",
+  "correct": [
+    {
+      "point": "Add `context: fork` to the skill's frontmatter, so the audit runs in a separate subagent context and only its findings return to the session.",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add `disable-model-invocation: true` to the skill's frontmatter, so the audit's content loads only when a developer runs /dep-audit.",
+      "why_wrong": "It only stops Claude from invoking the skill on its own; when developers run it, the audit still reads every file inside the session.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Add `output: summary` to the skill's frontmatter, so Claude Code keeps only the audit's final summary in the conversation.",
+      "why_wrong": "There is no `output` field; Claude Code ignores unknown frontmatter fields, so the audit would still fill the session.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    },
+    {
+      "point": "Ask developers to run /compact after each audit, so the contents of the files the skill read are summarized out of the session.",
+      "why_wrong": "Compaction summarizes the whole session, so the detailed feature discussion developers rely on is condensed along with the audit.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills.md"
+    }
+  ],
+  "avoid": [
+    "Do not ask where to put a team-shared command or skill (the angle of sample Q4).",
+    "Do not use `allowed-tools` or `argument-hint` in any option (G-3.2-a, G-3.2-b)."
+  ]
+}

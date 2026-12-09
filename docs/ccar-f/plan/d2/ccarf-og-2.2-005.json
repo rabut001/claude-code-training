@@ -1,0 +1,74 @@
+{
+  "id": "ccarf-og-2.2-005",
+  "scenario": "s3",
+  "verified": "2026-12-08",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The web search subagent uses `search_journals`, one of the team's own MCP tools, to search 20 journal publishers and fetch an article's abstract or full text. The team's subscriptions cover full text from 17 publishers. The other 3 publishers' services refuse every full-text request from the team's account, but serve abstracts and metadata to anyone. When a full-text request is refused, `search_journals` returns an error result with the text 'Temporary problem fetching the article. Please try again.' Last month the subagent sent each refused request again three to five times, which took 18% of its tool calls, and then dropped the article without mentioning it. Abstracts from the three publishers are cited in about 30% of the team's reports, and the team wants every report to say which sources it could use only in part. Write the stem in this order: the tool and the subscriptions, what the three publishers refuse and what they still serve, what `search_journals` returns on a refusal (quote it), what the subagent did and the numbers, the use of the three publishers' abstracts and what the team wants, then the question. End with a neutral question such as 'Which approach best fits this situation?'; do not restate the deciding conditions (the abstracts are still useful, the refusal never changes, and reports must mention sources used only in part) in the question sentence, and do not use the words 'permission', 'category', or 'retryable' in the stem.",
+  "tests": "An access refusal is a permission error: repeating the call cannot succeed, but other routes may still work. The tool knows that the request was refused, so its error result should say so in its own metadata (a permission category, `isRetryable: false`) with a description of what is still possible (the abstract), letting the subagent stop retrying, use what it can, and note the gap. Removing the source loses material that is still available; hiding the refusal behind a substitute result loses the signal the subagent needs to report the gap.",
+  "correct": [
+    {
+      "point": "Have `search_journals` report a refused full-text request with its own `errorCategory: \"permission\"` and `isRetryable: false`, and a description saying the subscription does not cover full text but the abstract can be fetched.",
+      "basis": [
+        "S01",
+        "S52",
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the three publishers from `search_journals`, so that the subagent never requests articles that the team's account cannot get.",
+      "why_wrong": "It ends the wasted calls but also removes the abstracts and metadata that the three publishers still serve and that about 30% of reports cite.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "When a publisher refuses the full text, have `search_journals` return the article's abstract in its place as a successful result, so the subagent always receives usable text.",
+      "why_wrong": "The refusal is hidden: the subagent cannot tell that it has only the abstract, so it cannot say in the report which sources it used only in part.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S01",
+        "S36"
+      ]
+    },
+    {
+      "point": "Return `search_journals`'s own `errorCategory: \"permission\"` and `isRetryable: false` with the message 'Access denied', so that the subagent stops repeating refused requests.",
+      "why_wrong": "The repetitions stop, but the result does not say the abstract is available, so the subagent still drops those articles that 30% of reports draw on.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ],
+  "avoid": [
+    "Keep the question sentence neutral; the deciding conditions (abstracts are still served and cited, the refusal never changes, reports must name sources used only in part) belong only in the situation.",
+    "`search_journals` is the team's own MCP tool, not the Claude API's server-side web search tool (G-2.2-f). The refusal comes from the publishers' services; no item about the MCP server process failing (G-2.2-d).",
+    "Present `errorCategory` and `isRetryable` as the tool's own fields inside its error result, never as MCP, SDK, or `tool_result` fields; spell `isRetryable` (never `retriable`), and no option that depends on spelling or on which content field carries them (G-2.2-c).",
+    "No option with a specific retry count, `strict: true`, or a JSON-RPC protocol error; no option about buying subscriptions or giving the tool another account (over-privileged access is not the angle).",
+    "Keep away from sample Q8 and 5.3: no timeout, no coordinator in the stem or options, and no question about how the gap is reported to the coordinator; the item ends at what the tool returns.",
+    "Keep the angle separate from ccarf-og-2.2-004 (one generic message for two kinds of failure) and from 2.2-006 (the subagent's own retry decision): this is the only item about an access refusal and what the tool should say is still available.",
+    "Review b08: the structured fields must not appear only in the correct option. One distractor gives the right category and flag but leaves out what is still available."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-3.4-004",
+  "scenario": "s2",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A developer is redesigning how a monorepo initializes its feature-flag client. The task has phases: find how code across the repository reads flags, design the new initialization, then change the code. For the first phase, the developer asked Claude, in the main conversation, to open every file that imports the flag client and note how it reads flags. Claude has opened about 300 files so far across 12 packages and has found at least four different ways of reading flags. The session now answers slowly, and its latest summary of the first packages differs from what it reported about them earlier. The design phase has not started. Write the stem in this order: the redesign and its phases, how the developer ran the first phase, what Claude has read and found so far, the symptoms, that the design has not started, then the question. Describe the symptoms as slowness and drift; do not say the context window is full or overflowing, and give no token figures. End with 'What change would most effectively address this?'",
+  "tests": "Verbose discovery in a multi-phase task belongs in the Explore subagent, which searches and reads in its own context window and returns a summary; the main conversation keeps the findings for the design and change phases instead of carrying every file read. Explore is for finding and understanding code, not for changing it.",
+  "correct": [
+    {
+      "point": "Have Claude hand the mapping to the Explore subagent, which reads the files in its own context window and returns a summary of the ways code reads flags, and then design the new initialization in the main conversation from that summary.",
+      "basis": [
+        "S01",
+        "S13",
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the session to a model with a larger context window and have Claude continue reading the remaining files in the main conversation.",
+      "why_wrong": "A larger window still keeps every file read in the main conversation for the design and change phases; the problem is where the discovery output lives, not how much fits.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S14"
+      ]
+    },
+    {
+      "point": "Have the Explore subagent map how each package reads flags and also switch each file to the new initialization as it goes.",
+      "why_wrong": "The Explore subagent searches and analyzes code and has no file-editing tools, and the new initialization has not been designed yet.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S13"
+      ]
+    },
+    {
+      "point": "Start again and have Claude read only the files in the two largest packages, then assume the other packages read flags the same way.",
+      "why_wrong": "Claude has already found at least four different ways of reading flags across the packages, so a sample from two packages would miss patterns the design must cover.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Claude Code: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: sampling a few packages is a reasonable way to cut reading, but the stem says Claude has already found at least four ways of reading flags. Keep that fact.",
+    "G-3.4-h: this is the only Explore item in 3.4. Tie it to a multi-phase task with verbose discovery. No plan mode option at all (do not say or imply plan mode uses Explore), no Plan subagent. G-3.4-i: nothing on thoroughness levels, model, skipped CLAUDE.md, or overriding/removing Explore; do not call Explore read-only or say it cannot run commands (say it has no file-editing tools). G-3.4-j: no 'overflow', 'exhaustion', or token numbers in the stem; no option saying subagents are cheaper or always faster.",
+    "Not 5.4: no `/compact`, scratchpad file, summary injected between phases, or restart-with-summary option. Not 2.5: no Grep/Glob/Read tool-choice option. Not 3.2-001 (forked skill).",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene."
+  ]
+}

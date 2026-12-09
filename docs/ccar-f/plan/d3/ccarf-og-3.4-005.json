@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-3.4-005",
+  "scenario": "s4",
+  "verified": "2026-12-09",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Engineers use Claude Code interactively on the repository of their team's developer productivity tool, which is built with the Agent SDK. The tool loads plug-ins by scanning a `plugins/` folder at startup. The team decided to replace this with registered plug-ins; the design note lists two possible designs, registering every plug-in when the tool starts or loading each one when it is first used, and does not choose between them. The command-line interface, the test-runner integration, and the report generator all depend on the loader. A developer asked Claude to start converting the loader directly and to update each dependent module as it broke. After a day, Claude had converted the loader and the command-line interface using registration at startup, and the tests passed after each step. Then, on reaching the report generator, Claude found that it loads plug-ins only for some report types, so it needs loading on first use; the finished loader and command-line changes now have to be redone. The changes made so far are consistent with each other. Write the stem in this order: how the engineers use Claude Code, the current loader, the decision and the two open designs, the dependents, how the developer started, what happened over the day, the discovery at the report generator, then the question. Do not state the cause. End with 'What is the most likely root cause of the rework?'",
+  "tests": "A change with two open designs and dependents whose needs were not known is a plan-mode task. Starting with edits let a design be chosen by default and found wrong only when a later dependent was reached; exploring the dependents and settling the design in plan mode first, then making the change, avoids that rework.",
+  "correct": [
+    {
+      "point": "The work began with edits although the design was still open and the dependents' needs were unknown; exploring the dependents and choosing the design in plan mode first would have surfaced the report generator's need before any file changed.",
+      "basis": [
+        "S01",
+        "S22"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Over a long session Claude lost track of the chosen design, so its later changes no longer matched its earlier ones.",
+      "why_wrong": "The stem says the changes made so far are consistent with each other; the rework comes from a requirement in the report generator that nobody had checked, not from drift.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Claude did not know the plug-in registration library the team uses well enough, so it chose the wrong registration calls.",
+      "why_wrong": "The converted loader and command-line interface passed their tests; the calls worked, and the problem is that the chosen design does not fit a dependent found later.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "The developer's request did not name the three modules that depend on the loader, so Claude found them one at a time.",
+      "why_wrong": "The names were not the missing fact: knowing them would not have shown that the report generator loads plug-ins only for some report types. That need appears only when the dependents' code is explored before the design is chosen, which the work skipped.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
+  ],
+  "avoid": [
+    "Sound in principle, wrong for this stem: 'long sessions drift' is often the cause of inconsistent changes, but the stem says the changes are consistent with each other. Keep that fact. The SDK-API option is wrong because the tests passed after each step; keep that fact too. The registration-library option is wrong because the tests passed after each step; keep that fact too. Do not call it an Agent SDK API. The 'did not name the modules' option is wrong because names do not reveal the report generator's need; keep 'loads plug-ins only for some report types' as a fact found in its code.",
+    "G-3.4-e: the correct option says the work should have started with exploration and a plan; no option or explanation says the developer could not switch to plan mode later or that the mode cannot change mid-session. Do not offer 'switch to plan mode only when the surprise appeared' as an option.",
+    "S4: the stem is engineers using Claude Code interactively on the tool's repository; no SDK `permission_mode` option here (3.4-006 owns it). No subagent or parallel-conversion option (1.3). Not 1.6-005/006 (the tool adapting its own plan).",
+    "G-3.4-c/d/f: say 'switch to plan mode' and 'make the change directly' / 'work directly'; plan mode researches and proposes a plan with no edits until the plan is approved; no key presses, no 'direct execution mode', no 'read-only', 'cannot run commands', 'guarantees' or 'safe' as a fact. G-3.4-e: no option or explanation says plan mode can only be chosen at the start or cannot be entered later. G-3.4-h/l: no Plan subagent, `/batch`, `/ultraplan`, `/compact`, scratchpad, manifest, session fork, or forked skill; no `-p` or CI scene.",
+    "Not sample Q5: no monolith-to-microservices setting, no service boundaries and module dependencies wording, not its option set (plan mode / incremental direct execution / direct execution with comprehensive upfront instructions / start direct and switch only on surprise), and not the question 'Which approach should you take?'."
+  ]
+}

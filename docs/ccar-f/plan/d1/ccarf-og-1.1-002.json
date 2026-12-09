@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-1.1-002",
+  "scenario": "s1",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Your team maintains the agent's loop. After each response from Claude, the loop checks the reply text: if it contains 'resolved' or 'anything else I can help with', the loop ends the turn and waits for the customer; otherwise it runs any tool that Claude requested and calls Claude again, sending 'Please continue.' when no tool was requested. A safety limit stops the loop after 25 iterations. In last week's production logs, 4% of conversations stopped mid-task: for example, Claude wrote 'Before this is resolved, I need to check the order.' together with a `lookup_order` call, and the call never ran. Another 2% ran to the 25-iteration limit after Claude had already given its final answer in other words, such as 'Your refund of $42 is on its way.' Write the stem in this order: the loop's current check and its safety limit, the two observations with their numbers, then the question. The phrase check may be shown as it is (this is a direct item). Call the component 'the agent's loop' and do not say which layer runs it.",
+  "tests": "Parsing natural-language phrases to decide when the loop ends is an anti-pattern: the phrases can appear mid-task and be missing at the end. The structured `stop_reason` is the signal: continue while it is \"tool_use\", end when it is \"end_turn\".",
+  "correct": [
+    {
+      "point": "Replace the phrase check with a check of `stop_reason`: run the requested tools and continue while it is \"tool_use\", and end the turn when it is \"end_turn\".",
+      "basis": [
+        "S01",
+        "S53",
+        "S58"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Extend the phrase list with more closing expressions, and ignore matches in replies that also contain 'need to' or 'let me'.",
+      "why_wrong": "It still decides from wording, so new phrasings will keep ending turns too early or too late; the structured stop signal stays unused.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Send each reply to a second, smaller model that classifies it as finished or not finished, and end the turn on 'finished'.",
+      "why_wrong": "It adds a model that guesses from the same text, while every response already carries `stop_reason`, which says whether Claude asked for a tool.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S53"
+      ]
+    },
+    {
+      "point": "Lower the safety limit from 25 to 8 iterations so that conversations that miss the phrase stop sooner.",
+      "why_wrong": "It only shortens the runaway conversations and does nothing about turns that end mid-task; an iteration limit says nothing about whether Claude has finished.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "No option whose correctness depends on `stop_reason` values other than \"tool_use\" and \"end_turn\" (G-1.1-a). In particular, no option with an end-of-reply marker or `stop_sequences`.",
+    "Do not say that the Agent SDK or `query()` requires the team to write this loop (G-1.1-b).",
+    "The correct option replaces only the phrase check; do not make it remove the safety limit, and do not make keeping a limit behind `stop_reason` look wrong (G-1.1-c).",
+    "Keep the angle separate from ccarf-og-1.1-001 (the loop ends whenever a response contains text): here the loop matches specific phrases, and the check is visible in the stem."
+  ]
+}

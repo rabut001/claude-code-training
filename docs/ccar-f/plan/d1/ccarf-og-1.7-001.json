@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-1.7-001",
+  "scenario": "s4",
+  "verified": "2026-12-08",
+  "domain": "d1",
+  "ts": "1.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The tool is built on the Agent SDK in Python and stores each investigation's session ID from the result message. Yesterday an engineer ran an investigation that read 42 files of a legacy order-export service over about 30 minutes and ended with a three-step plan for adding a CSV export. Overnight, teammates merged a change to 3 of those files (`exporter.py`, `formats.py`, and `config_loader.py`); the other 39 files are unchanged, and the tool can read the merge's diff from version control. This morning the tool resumed the session with `resume` and the prompt 'Implement step 1 of your plan.' The generated code calls `load_export_config(path)`, which the merge changed to `load_export_config(path, profile)`, and the engineer's test run fails. Write the stem in this order: the investigation, the merge and which files it touched (with the fact that the tool can read its diff), the resume prompt (quote it as it is; this is a direct item), the failure, then the question. End with a question such as 'What change would most effectively address this?'",
+  "tests": "When resuming a session after code changes, tell the resumed session which previously analyzed files changed (and how) and ask it to re-analyze those files; its earlier tool results show the files as they were when read. Targeted re-analysis keeps the still-valid context instead of requiring full re-exploration.",
+  "correct": [
+    {
+      "point": "When resuming, tell the session which three files the merge changed, include the diff, and ask it to re-read those files before it implements step 1.",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start a new session that explores the whole order-export service again before implementing step 1, so the plan rests on current code.",
+      "why_wrong": "39 of the 42 files are unchanged, so repeating the 30-minute exploration throws away valid context; only the three changed files need re-analysis.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add to the resume prompt: 'The code may have changed since your analysis, so double-check anything you rely on.'",
+      "why_wrong": "It does not say which files changed, so the session has to guess what to re-check; the tool already knows the three changed files and can name them.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Keep the resume prompt as it is, and ask the engineer to compare each generated step with the merge before running the tests.",
+      "why_wrong": "It moves the check to the engineer and still lets the session write code against file contents that the merge has changed.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ],
+  "avoid": [
+    "Do not offer 'start a new session with a structured summary' as a wrong option; it would be arguable here, and it is the angle of ccarf-og-1.7-003 (most files changed).",
+    "No fork, no `continue_conversation`, and no Claude Code CLI scenes (`claude --resume`, `claude -n`, `/rename`) or session names (G-1.7-a); the tool resumes by session ID.",
+    "No option about `SessionStart` hooks, the Edit tool re-reading changed files, or compaction (G-1.7-e).",
+    "Keep the angle separate from ccarf-og-1.7-007 (forks that inherit an old baseline): here one resumed session is told about a few changed files."
+  ]
+}
