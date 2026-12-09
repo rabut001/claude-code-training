@@ -1,0 +1,75 @@
+{
+  "id": "ccarf-og-4.1-001",
+  "scenario": "s5",
+  "verified": "2026-12-09",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. One line of the prompt says 'Check that docstrings and code comments are accurate.' The prompt already begins 'IMPORTANT: Avoid false positives.' Over the last month, developers dismissed about 80% of the comment-related findings: most point out tense, wording, or slightly dated phrasing that does not mislead anyone. The few they acted on described comments whose claims did not match the code, such as a docstring saying a function returns `None` when the key is missing although the function raises an error. The team wants findings of that second kind and not the first. Write the stem in this order: how the review runs, the comment line of the prompt, the existing 'IMPORTANT' line, the dismissal numbers and what the dismissed findings are, the kind developers acted on (with the example), the wish, then the question. End with 'What change to the review prompt would most effectively address this?'",
+  "tests": "Explicit criteria over vague instructions: replace 'check that comments are accurate' with the condition under which a comment finding is reported (the comment's claimed behavior contradicts what the code actually does). Emphasis and a confidence bar do not define which discrepancies count.",
+  "correct": [
+    {
+      "point": "Replace the comment line with a criterion: report a docstring or comment only when the behavior it describes contradicts what the code actually does (for example, what it returns, raises, or changes), and do not report wording, tense, or style in comments that are still correct.",
+      "basis": [
+        "S01",
+        "S61",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'Be conservative: only report comment problems you are highly confident about' after the comment line, and keep the rest of the review prompt unchanged.",
+      "why_wrong": "It does not say which comment problems count; Claude can be confident that a phrase is dated, so the wording findings remain, and real mismatches below the unstated bar may be dropped.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    },
+    {
+      "point": "Strengthen the opening line to 'CRITICAL: You MUST NOT report false positives about comments under any circumstances' so the reviewer treats comment accuracy findings more carefully.",
+      "why_wrong": "The prompt already opens with such a warning and the findings did not change; emphasis does not define what a false positive is.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    },
+    {
+      "point": "Limit the review to the three comment findings per pull request that are most likely to mislead a reader about the code's behavior.",
+      "why_wrong": "A cap reduces the number of comments without defining which kinds to report; the three kept can still be wording findings, and a fourth real mismatch is lost.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Claude API: Prompting Claude Opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md"
+    }
+  ],
+  "avoid": [
+    "This is the guide's own example (comment accuracy); use it only here, in our own wording. Do not quote the guide's phrases 'flag comments only when claimed behavior contradicts actual code behavior' or 'check that comments are accurate' verbatim in the correct option; the stem's quoted prompt line above is our wording.",
+    "Stem fact that rules out a distractor: the prompt already opens with 'IMPORTANT: Avoid false positives.' Keep it, so the emphasis option is wrong because of the stem.",
+    "Guide terms: 'behavior' and 'contradict' must not appear only in the correct option; the cap option mentions the code's behavior. Keep the correct option the same length as the others (no extra reason clause).",
+    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+  ]
+}
