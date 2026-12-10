@@ -82,6 +82,12 @@
 |---|---|---|---|
 | 43 | ccarf-og-1.5-003 | b04 | 1回目の ng を直した（codex-030、`b04.md` の最後）。最後から2文目 "Nevertheless, payment records show all 19 refunds completed, each block logged right after its refund completed." が、指摘のとおりに読めるか |
 | 44 | ccarf-og-4.1-002 | b18 | 無作為。分野4の最初のバッチで、G-4.1-b（ユーザーが決定）を使った `symptom` の問題。確信度の指示を退ける理由の書き方 |
+| 45 | ccarf-og-4.2-004 | b19 | 無作為。few-shot の例で、文書にある値が null になる問題 |
+| 46 | ccarf-og-4.3-006 | b20 | 無作為。日付の順序と通貨の正規化をプロンプトのルールで行う `tradeoff` の問題 |
+| 47 | ccarf-og-4.4-001 | b21 | 問題文が詰まっている（"varying messages prevent grouping category/message/outcome records by trigger"）。読みにくければ ng |
+| 48 | ccarf-og-4.4-002 | b21 | 無作為。問題文が詰まっている（"a script requires PR files and changed-hunk lines"、"6% fail: `src/auth/session.py:212` versus changed lines 40–75"）。読みにくければ ng |
+| 49 | ccarf-og-4.5-002 | b22 | 無作為。バッチではチームのツールを途中で実行できない（G-4.5-d、ユーザーが決定） |
+| 50 | ccarf-og-4.6-006 | b23 | 無作為。2つ選ぶ問題。独立したレビューと統合の実行 |
 
 ## 3. 1問ずつの進め方
 
