@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-4.3-002",
+  "exam": "ccar-f",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.3 Enforce structured output using tool use and JSON schemas",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The mixed intake receives documents of unknown type. Each Claude API request offers `extract_invoice`, `extract_contract`, and `extract_paper`, with `tool_choice` set to `{\"type\": \"auto\"}`. In 3% of responses, only a summary or question about fields appears, with no tool call or record. Whenever a tool is called, the choice is correct. Invoices account for 70% of documents. The model and settings the pipeline uses support forced tool choice. Which change to the extraction request would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `tool_choice` to `{\"type\": \"any\"}` so each response calls one of the three extraction tools, while the model chooses which schema to use.",
+        "note": "The any setting requires a tool call while preserving the model's choice among extraction schemas for documents arriving with unknown types."
+      },
+      {
+        "id": "b",
+        "text": "Set `tool_choice` to `{\"type\": \"tool\", \"name\": \"extract_invoice\"}` so each response produces a record using the schema appropriate for the majority of incoming documents.",
+        "note": "Types arrive unknown: forcing invoices misuses their schema for contracts and papers, despite correct selection whenever a tool is called."
+      },
+      {
+        "id": "c",
+        "text": "Set `tool_choice` to `{\"type\": \"auto\", \"disable_parallel_tool_use\": true}` so each response makes exactly one extraction call rather than returning a summary or question.",
+        "note": "Disabling parallel use permits at most one call; under auto, the observed text-only responses remain possible."
+      },
+      {
+        "id": "d",
+        "text": "Add an initial request asking Claude to identify the document type, then send an extraction request offering only the tool corresponding to that type.",
+        "note": "Selection already works whenever tools are called; a separate classification request adds calls without requiring an extraction call."
+      }
+    ],
+    "explanation": "Require a call without fixing its identity when the request offers multiple extraction schemas and the document type is unknown."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
