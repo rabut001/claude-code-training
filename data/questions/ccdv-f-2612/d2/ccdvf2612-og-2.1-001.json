@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.1-001",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.1 Messages API Mechanics",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "An invoice-matching agent uses the Messages API with two client tools, `get_invoice` and `get_vendor`. When Claude requests both, the application executes them in parallel. During nightly maintenance, the vendor registry often times out for several minutes; the follow-up request then includes only the `get_invoice` result. Each such request returns HTTP 400 with `error.type: invalid_request_error`, leaving 4% of nightly invoices unmatched. What change would most effectively fix these failures?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the `get_vendor` `tool_use` block from the assistant message before resubmitting it, so that the request contains only the call with an available result.",
+        "note": "Removing the call changes the assistant content and hides the lookup failure instead of reporting it to Claude."
+      },
+      {
+        "id": "b",
+        "text": "Include a `tool_result` for `get_vendor` with its `tool_use_id`, timeout details, and `is_error: true`, so that Claude receives both results and can continue.",
+        "note": "Every tool call needs a matching result in the next user message; report failed calls explicitly with `is_error: true`."
+      },
+      {
+        "id": "c",
+        "text": "Set `disable_parallel_tool_use` to true in `tool_choice`, so that Claude requests one tool per turn and the application returns each result separately.",
+        "note": "A timed-out vendor call would still lack a result; serializing calls does not fix the omission."
+      },
+      {
+        "id": "d",
+        "text": "Keep retrying `get_vendor` until the registry responds before sending either result, so that Claude receives successful outputs for both calls together.",
+        "note": "Waiting for the registry stalls the agent for minutes when an explicit error result would let it continue."
+      }
+    ],
+    "explanation": "Preserve the assistant message and return a result for each tool call, including failures, rather than leaving the tool exchange incomplete."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
