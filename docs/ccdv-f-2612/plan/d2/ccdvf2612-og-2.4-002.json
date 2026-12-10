@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-2.4-002",
+  "setting": "doc-review",
+  "material": "error-log",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A contract-review service sends each contract to Claude and shows the review to the customer. Its error handler catches exceptions from the SDK: for 5xx statuses it resends the request to a configured fallback model, and for 4xx statuses it shows an error page. The error dashboard shows 0.2% of requests with a 5xx, all served by the fallback model. Customers report that about 3% of reviews are a single sentence saying the review could not be completed. Request logs for those reviews show HTTP 200, about 30 output tokens, and a `max_tokens` of 4,000. Write the stem in this order: the service, the error handler's two branches, the dashboard, the customer reports, the request logs, then the question. Do not mention `stop_reason`, refusals, or safety classifiers in the stem. End with a question such as 'What change would most effectively handle these reviews?'",
+  "tests": "A refusal is a successful HTTP 200 response with `stop_reason: \"refusal\"`, so exception handlers and error-rate monitoring never see it. Detect it by branching on `stop_reason`, retry on a different (fallback) model because the same model usually refuses again, and count refusals as their own signal.",
+  "correct": [
+    {
+      "point": "Check each response's `stop_reason`, and when it is `refusal`, resend the request to the fallback model and record it as a refusal in monitoring.",
+      "basis": [
+        "S03",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Resend the request to the same model up to three times whenever the review text is shorter than 50 words, so that a short review gets another attempt.",
+      "why_wrong": "The same model usually declines again, and text length is an unreliable signal; branch on the stop reason and use the fallback model.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S03"
+      ]
+    },
+    {
+      "point": "Raise `max_tokens` to 8,000, so that long contracts have enough room for a complete review instead of being cut short.",
+      "why_wrong": "The short reviews use about 30 of 4,000 tokens, so the output limit is not what stops them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Extend the handler so that 4xx exceptions are also resent to the fallback model, so that rejected reviews get a second attempt like 5xx errors do.",
+      "why_wrong": "These responses are HTTP 200, so no exception is raised and the handler never runs for them.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S03"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Do not name the cause in the stem (no `stop_reason`, no 'refusal', no 'declined', no 'safety').",
+    "No server-side `fallbacks` parameter or SDK middleware names in options; the correct option describes the behavior.",
+    "No streaming in the stem (v1.1 Q1)."
+  ]
+}

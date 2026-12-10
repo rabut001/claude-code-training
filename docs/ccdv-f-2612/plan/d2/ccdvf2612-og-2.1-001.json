@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-2.1-001",
+  "setting": "fintech-ops",
+  "material": "request",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An invoice-matching agent built on the Messages API defines two client tools, `get_invoice` and `get_vendor`. When Claude calls both in one turn, the application runs them in parallel. The vendor registry often times out for several minutes during its nightly maintenance; when that happens, the code builds the follow-up request with the `tool_result` block for `get_invoice` only. Every such follow-up request fails with a 400 `invalid_request_error`, and the invoice is left unmatched; about 4% of nightly invoices fail this way. Write the stem in this order: the agent and its two tools, the parallel calls, the registry timeouts and what the code sends, the 400 errors and the 4%, then the question. Do not quote an API error message. End with a question such as 'What change would most effectively fix these failures?'",
+  "tests": "Every `tool_use` block in the assistant turn needs a matching `tool_result` block in the next user message, even when the tool failed; a failed call is reported with `is_error: true` so that Claude can continue (for example, retry later or explain). The assistant content is returned unchanged.",
+  "correct": [
+    {
+      "point": "Send a `tool_result` block for the timed-out `get_vendor` call too, with its `tool_use_id`, the timeout message as content, and `is_error` set to true, so that Claude can decide how to continue.",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the `get_vendor` `tool_use` block from the assistant message before sending the follow-up request, so that the request contains only the call that has a result.",
+      "why_wrong": "The assistant content must be returned unchanged, and removing the call hides the failed lookup from Claude; report the failure with `is_error` instead.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S73",
+        "S50"
+      ]
+    },
+    {
+      "point": "Set `disable_parallel_tool_use` to true in `tool_choice`, so that Claude calls one tool per turn and each result is sent on its own.",
+      "why_wrong": "A timed-out `get_vendor` call would still leave a `tool_use` with no result; the failure comes from omitting results, not from parallel calls.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S71",
+        "S73"
+      ]
+    },
+    {
+      "point": "Retry `get_vendor` in the application until the registry responds, and send the follow-up request only when both results are available.",
+      "why_wrong": "The registry is down for several minutes at a time, so the agent stalls; reporting the failure with `is_error` lets Claude continue now.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Do not use the text-before-`tool_result` ordering defect; this item is about a missing result for a failed call.",
+    "No `role: \"tool\"` option.",
+    "Do not name the rule (one result per call) in the stem; show what the code sends."
+  ]
+}

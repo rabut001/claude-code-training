@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.4-003",
+  "setting": "health-notes",
+  "material": "error-log",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A hospital's documentation tool uploads discharge summaries through the Files API and references each `file_id` in a `document` block to produce a structured handover note. Most departments export PDF files; the cardiology department exports Word (.docx) files containing only text, each under 300 KB. Requests for the PDFs succeed. Every request that references a cardiology file, including files uploaded in the same minute as working PDFs, fails with a 400 `invalid_request_error`. Write the stem in this order: the tool and how it sends files, the two export formats with the size and text-only facts, the results, then the question. Do not quote the error message. End with a question such as 'What change would most effectively make the cardiology files work?'",
+  "tests": "The `document` block supports PDF and plain text; for types it does not support, such as .docx and .xlsx, convert the files to plain text and include the content directly in the message. A missing or expired file gives 404, not 400. The Files API is out of beta; the old beta header does not change which file types a block accepts.",
+  "correct": [
+    {
+      "point": "Convert each .docx file to plain text before sending it, and include that text directly in the request instead of the uploaded Word file.",
+      "basis": [
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Re-upload the cardiology files right before each request, so that the `file_id` it references cannot have expired or been deleted in the meantime.",
+      "why_wrong": "A missing or expired file gives 404, and PDFs uploaded at the same time work, so the file's age is not the cause.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S54"
+      ]
+    },
+    {
+      "point": "Add the `files-api-2025-04-14` beta header to the requests, so that the API accepts every file type that the Files API can store.",
+      "why_wrong": "The beta header only keeps the old beta response shapes; it does not change which file types a `document` block accepts.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S54"
+      ]
+    },
+    {
+      "point": "Split each Word file into several smaller files before uploading, so that each part stays within the size the `document` block accepts.",
+      "why_wrong": "The files are under 300 KB, far below any size limit, so size is not what the API rejects.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Files API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+    }
+  ],
+  "avoid": [
+    "The beta header appears only as a wrong option (G-2.4-c: no item whose answer is adding it).",
+    "No patient data in the stem beyond the document type; no diagnosis or treatment content.",
+    "Do not say in the stem that the document block does not support .docx."
+  ]
+}

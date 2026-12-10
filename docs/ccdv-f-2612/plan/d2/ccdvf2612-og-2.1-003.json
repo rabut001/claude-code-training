@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.1-003",
+  "setting": "saas-feature",
+  "material": "requirement",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A project-management SaaS product has two Claude features on the same model. A 'Summarize thread' button returns a summary while the user waits, today in about 6 seconds. A weekly digest email for each of 80,000 workspaces is generated starting Saturday at 18:00 and emailed on Monday at 07:00; the digests account for 70% of the product's API spend. Each digest request is a short shared instruction followed by that workspace's own week of activity. Finance asks for at least a one-third cut in total API spend without changing the model or the prompts. Write the stem in this order: the two features with their timing, the digests' share of spend and what each digest request contains, the finance requirement, then the question. Give the timing facts as plain facts; do not say which feature can wait. End with a question such as 'Which approach best meets the requirement?'",
+  "tests": "Choosing between realtime and batch: the Message Batches API costs 50% of standard prices and returns results within 24 hours (most within 1 hour), so it fits work whose deadline allows a day, not work a user waits on. Moving 70% of spend to half price cuts total spend by 35%. Prompt caching only discounts a repeated prefix.",
+  "correct": [
+    {
+      "point": "Keep the button on realtime Messages API calls and generate the weekly digests through the Message Batches API, which bills at half price and returns results within 24 hours.",
+      "basis": [
+        "S61",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move both features to the Message Batches API, so that all requests are billed at half price and the cut in spend is as large as possible.",
+      "why_wrong": "Batch results can take up to 24 hours, which breaks a button that users wait on.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Switch both features to a smaller, cheaper model tier, so that every request is billed at a lower per-token rate.",
+      "why_wrong": "Finance asked for the cut without changing the model.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Enable prompt caching on the digest requests, so that the input tokens they share are read from the cache at a lower rate.",
+      "why_wrong": "Only the short shared instruction repeats; most of each digest request is the workspace's own activity, so caching saves little.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the v1.0 Q1 framing (overnight document processing where cost is the only concern); the decision here is which of two features can use batches.",
+    "Do not use the v1.1 Q2 breakpoint layout; caching appears only as one wrong option and without breakpoint placement.",
+    "Keep the numbers so that the correct option meets 'at least one third' (70% x 50% = 35%) and no other option meets all the requirements."
+  ]
+}

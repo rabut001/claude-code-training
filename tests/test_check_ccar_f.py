@@ -511,6 +511,79 @@ class Status(Base):
 
 
 
+class Ccdvf2612(unittest.TestCase):
+    """--exam ccdv-f-2612：シナリオの代わりに現場（setting）と材料（material）がある。"""
+
+    PID = "ccdvf2612-og-2.1-001"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        for rel in ("docs/ccdv-f-2612/sources.md", "docs/ccdv-f-2612/plan", "data/exams/ccdv-f-2612.json"):
+            src, dst = ROOT / rel, self.tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        self.qroot = self.tmp / "questions"
+        self.qroot.mkdir()
+        self.path = self.tmp / "docs/ccdv-f-2612/plan/d2" / f"{self.PID}.json"
+
+    def run_check(self):
+        return check_ccar_f.run(self.tmp, self.qroot, None, exam="ccdv-f-2612")
+
+    def edit(self, **kw):
+        it = json.loads(self.path.read_text(encoding="utf-8"))
+        it.update(kw)
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        return it
+
+    def copy_as(self, it, n, **kw):
+        iid = f"ccdvf2612-og-2.1-{n:03d}"
+        (self.path.parent / f"{iid}.json").write_text(json.dumps(dict(it, id=iid, **kw)), encoding="utf-8")
+
+    def test_repository_plan_has_no_errors(self):
+        r, summary = self.run_check()
+        self.assertEqual(r.errors, [])
+        self.assertIn("材料: ", summary)
+
+    def test_setting_must_be_in_targets(self):
+        self.edit(setting="hospital")
+        self.assertTrue(any("setting 'hospital'" in e for e in self.run_check()[0].errors))
+
+    def test_material_is_required(self):
+        it = json.loads(self.path.read_text(encoding="utf-8"))
+        del it["material"]
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        self.assertTrue(any("material None" in e for e in self.run_check()[0].errors))
+
+    def test_id_prefix(self):
+        self.edit(id="ccarf-og-2.1-001")
+        self.assertTrue(any("ccdvf2612-og-<TS>" in e for e in self.run_check()[0].errors))
+
+    def test_same_setting_three_times_in_a_skill_warns(self):
+        it = self.edit()
+        self.copy_as(it, 901)
+        self.copy_as(it, 902)
+        r = self.run_check()[0]
+        self.assertTrue(any(f"現場 {it['setting']} を 3 問" in w for w in r.warnings), r.warnings)
+
+    def test_question_must_not_have_scenario(self):
+        q = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        q.update(id=self.PID, domain="d2", scenario="s1")
+        (self.qroot / "ccdv-f-2612" / "d2").mkdir(parents=True)
+        (self.qroot / "ccdv-f-2612" / "d2" / f"{self.PID}.json").write_text(json.dumps(q), encoding="utf-8")
+        self.assertTrue(any("scenario を書きません" in e for e in self.run_check()[0].errors))
+
+    def test_samples_of_guide_v1_1(self):
+        text = ("7. Sample Questions\nIntro.\n\nSample 1 · Domain 2 — Applications\n\nA developer integrates a stream.\n"
+                "\nSample 2 · Domain 5 — Models\n\nA document-review service sends requests.\n"
+                "\nAnswer key and rationale\n\nSample 1: B. Because.\n")
+        path = self.tmp / "guide.txt"
+        path.write_text(text, encoding="utf-8")
+        samples = check_ccar_f.load_samples(path)
+        self.assertEqual(sorted(samples), ["Q1", "Q2"])
+        self.assertIn(("a", "document", "review", "service", "sends", "requests"), samples["Q2"])
+
+
 class Main(unittest.TestCase):
     def test_missing_questions_folder_stops(self):
         with tempfile.TemporaryDirectory() as d:

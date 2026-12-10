@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.1-002",
+  "setting": "data-pipeline",
+  "material": "code",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A retailer's nightly job enriches 40,000 product records with generated descriptions through the Message Batches API; the team moved it from realtime calls to batches for the 50% discount, and the budget no longer allows realtime calls for this job. The code builds one request per record with a freshly generated UUID as `custom_id`, does not store the UUIDs, and after the batch ends writes the Nth line of the results file back to the Nth record. A spot check of 500 records found 31 descriptions attached to the wrong product. Write the stem in this order: the job and why it uses batches, how the code builds requests and writes results back, the spot check, then the question. Describe the code in prose or a short quoted excerpt. End with a question such as 'What change would most effectively fix the mismatches?'",
+  "tests": "Batch results can be returned in any order and are matched to requests by `custom_id`, which the caller sets (1-64 characters). Each result line carries `custom_id` and a `result` whose type is succeeded, errored, canceled or expired.",
+  "correct": [
+    {
+      "point": "Set each request's `custom_id` to the product's record ID and write each result back by its `custom_id`, handling errored and expired results separately.",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Submit the records in batches of 1,000 instead of one batch, so that each smaller batch returns its results in the order the requests were submitted.",
+      "why_wrong": "Batch results can come back in any order regardless of batch size; only `custom_id` ties a result to its request.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Sort the result lines by the `request_index` field before writing them back, so that each line lines up with its position in the submitted request list.",
+      "why_wrong": "Result lines carry `custom_id` and `result`; there is no request index field to sort by.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Send each record as a separate realtime Messages API request, so that each response returns directly to the call that produced it.",
+      "why_wrong": "It fixes the matching but gives up the batch discount that the job's budget depends on.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Do not frame the item as choosing batches for non-urgent work (v1.0 Q1); the job already uses batches.",
+    "Do not mention that results can arrive in any order in the stem.",
+    "Use only `custom_id`, `result`, and the four result types as real field names; `request_index` is the only invented name and appears in one wrong option."
+  ]
+}
