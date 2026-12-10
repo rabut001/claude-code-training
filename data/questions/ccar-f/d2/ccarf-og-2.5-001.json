@@ -39,7 +39,31 @@
     "explanation": "Choose content search for references within code; path matching finds names, which do not establish whether a file calls a function."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "エージェントのツールはRead、Write、Edit、Bash、Grep、Globです。1,600ファイルのTypeScriptリポジトリで、`pricing/applyDiscount.ts` の `applyDiscount` を `applyPromotion` に変える前に呼び出し箇所を求めました。報告は `pricing/applyDiscount.test.ts`、`promotions/applyDiscountRules.ts`、`checkout/applyDiscountButton.tsx` でしたが、`applyDiscountRules.ts` はルールのデータを定義するだけで呼び出しません。改名後、`pricing/cartTotals.ts` や `checkout/summary.ts` など他の11ファイルで型チェックが失敗しました。すべて `pricing/applyDiscount` から `applyDiscount` を直接インポートし、その名前で呼んでいます。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "Grepでファイル内容の `applyDiscount` を検索したが、定義のある `pricing/` ディレクトリに範囲を限定した",
+        "note": "`pricing/` 外の報告と、その内側の呼び出し元の見逃しは、そのディレクトリ限定の検索と矛盾します。"
+      },
+      {
+        "id": "b",
+        "text": "Globで `applyDiscount` を含むパスを照合し、ファイル内を検索せず、一致する名前を呼び出し箇所と扱った",
+        "note": "Globは内容でなくパスを照合します。無関係なルールファイルと、名前の異なる呼び出し元の見逃しを両方説明できます。"
+      },
+      {
+        "id": "c",
+        "text": "見逃した呼び出し元は別名を付けるモジュール経由で関数を使い、Grepが呼び出すファイルの `applyDiscount` に一致しなかった",
+        "note": "見逃したファイルはすべて直接インポートして `applyDiscount` として呼ぶため、別名で隠れてはいません。"
+      },
+      {
+        "id": "d",
+        "text": "Globを `.ts` 限定のパターンで使い、残りの呼び出し箇所を含む `.tsx` のコンポーネントを除外した",
+        "note": "報告には `.tsx` があり、見逃しには `.ts` があります。拡張子では説明できません。"
+      }
+    ],
+    "explanation": "コード内の参照には内容検索を選びます。パスの照合は名前を見つけるだけで、関数を呼ぶファイルかどうかは確認できません。"
   },
   "references": [
     {

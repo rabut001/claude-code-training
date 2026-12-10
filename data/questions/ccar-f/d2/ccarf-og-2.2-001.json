@@ -39,7 +39,31 @@
     "explanation": "Error responses should identify why an action was refused and whether repeating it can help, enabling accurate explanations and appropriate recovery."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "`process_refund` の背後の返金サービスは、配達日から30日の返品期間、返品不可の制限、過去の返金をチェックします。拒否時、`process_refund` は理由によらず「Refund rejected: 409 Conflict」だけの同じエラーを返します。4週間で610件を拒否し、その会話の62%でエージェントが同じ注文に再度呼び出し、48%で技術的な問題と説明して後での再試行を勧めました。これらの顧客の3分の1が3日以内にサポートへ再連絡しました。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "この409を拒否として扱い、再試行を禁じ、返金できないことを謝るようシステムプロンプトにルールを追加する",
+        "note": "呼び出しの繰り返しは止められるかもしれませんが、同じメッセージではどの方針が該当するかを説明できません。"
+      },
+      {
+        "id": "b",
+        "text": "エラー結果内にツール独自の `errorCategory: \"business\"` と `isRetryable: false` を返し、拒否した具体的な方針の平易な説明を添える",
+        "note": "方針による拒否に必要なのは説明であり再試行ではありません。ツールは理由と復旧の指針を両方提供するべきです。"
+      },
+      {
+        "id": "c",
+        "text": "ツール独自の `errorCategory: \"business\"` と `isRetryable: false` を409ステータスとともに返し、顧客への拒否の説明はエージェントに任せる",
+        "note": "これらのフィールドで同じ再試行は止められますが、該当方針がなく、拒否を正確に説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "`process_refund` のすべてのエラーで `escalate_to_human` を呼び、担当者に拒否を調べて結果を顧客へ直接説明させる",
+        "note": "通常の方針説明はエージェントで対応でき、すべての拒否のエスカレーションは不必要に担当者へ会話を移します。"
+      }
+    ],
+    "explanation": "エラー応答は拒否の理由と繰り返しの有効性を示し、正確な説明と適切な復旧を可能にするべきです。"
   },
   "references": [
     {

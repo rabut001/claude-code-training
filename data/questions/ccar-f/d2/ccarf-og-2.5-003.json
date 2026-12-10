@@ -39,7 +39,31 @@
     "explanation": "Use Edit for a localized change when its target text occurs once; reserve Write for new files or replacing complete file contents."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "エージェントのツールはRead、Write、Edit、Bash、Grep、Globです。生成役は `src/services/ledger.ts` を作り、既存の `src/services/index.ts` に登録します。索引には `export * from './<name>';` 形式の42行があり、各行は1回ずつです。新サービスは最終行の `export * from './webhooks';` の後に置きます。このセッションで索引は読み取り済みです。エンジニアは `index.ts` に、内容を `export * from './ledger';` だけとしてWriteする案を出しています。どう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "採用する。Writeは既存の行の後に指定内容を追加するので、42エクスポートを残し末尾に新しいものを置けるため",
+        "note": "Writeは既存ファイルを指定内容で置き換えるため、42エクスポートは残らず消えます。"
+      },
+      {
+        "id": "b",
+        "text": "却下し、Editの行番号入力を43にして `new_string` に新エクスポートを入れ、既存テキストとの照合なしで登録を挿入する",
+        "note": "Editに行番号入力はありません。`old_string` でファイルの文章と照合して変更場所を見つけます。"
+      },
+      {
+        "id": "c",
+        "text": "却下し、索引全体をReadして42行をすべて再現し、ledgerのエクスポートを加えた内容でWriteする",
+        "note": "機能はしますが、一意の最終行を使って狭いEditができるのに、ファイル全体を書き直します。"
+      },
+      {
+        "id": "d",
+        "text": "却下する。Writeは上書きするので、Editの `old_string` を `export * from './webhooks';`、`new_string` をその行と続く `export * from './ledger';` にする",
+        "note": "Editは一意に一致する文章を変えて他のエクスポートを保ちます。Writeは1登録の追記ではなく全体を置き換えます。"
+      }
+    ],
+    "explanation": "対象の文章が1回現れる局所的な変更にはEditを使い、Writeは新規ファイルや内容全体の置き換えに使います。"
   },
   "references": [
     {

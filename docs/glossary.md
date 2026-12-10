@@ -254,3 +254,6 @@
 | fallback | フォールバック | |
 | hunk | ハンク | 差分のまとまり |
 | docstring | 英語のまま | |
+| architecture decision record | アーキテクチャ決定記録 | 略語ADRは英語のまま |
+| incident postmortem | 障害事後分析 | |
+| chargeback | チャージバック | |

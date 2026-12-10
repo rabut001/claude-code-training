@@ -36,7 +36,33 @@
     ],
     "explanation": "Use any when a workflow step must invoke a tool but the model still needs to choose which tool fits."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "トリアージはClaude APIを直接呼び、`route_to_returns`、`route_to_billing`、`route_to_accounts` でワークフローを開始します。`tool_choice` は `auto` で、モデルと設定はツール選択の強制に対応します。2週間の最初のメッセージ20,000件の5%はツール呼び出しのない文章を返され、担当者の振り分けを3時間待ちました。担当者は96%を最初のメッセージだけで振り分けました。同僚は「必ずちょうど1つの振り分けツールを呼び、文章では決して返答しない」を追加することを提案しています。どう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "採用する。システムプロンプトで文章を明示的に禁止すればツールが必須になるので、設定は維持できる",
+        "note": "明示的な文面は振る舞いを誘導しますが、呼び出しを必須にしません。autoでは文章だけの応答も可能です。"
+      },
+      {
+        "id": "b",
+        "text": "採用し、ツールのない応答ではリクエストを再送して、使える判断を指示が生成する機会を増やす",
+        "note": "リクエストで直接必須にできるのに、繰り返しで遅延を増やし、ツール使用も偶然に委ねたままです。"
+      },
+      {
+        "id": "c",
+        "text": "却下し、`tool_choice` を `tool` にして最頻のワークフローのツールを指定し、各最初のメッセージがワークフローを呼ぶようにする",
+        "note": "最頻の経路を強制すると全メッセージがそこに向かい、返品、請求、アカウントの必要な選択を失います。"
+      },
+      {
+        "id": "d",
+        "text": "解決策としては却下し、`tool_choice` を `any` にして呼び出しを必須としつつ、顧客のメッセージに合う経路をトリアージに選ばせる",
+        "note": "設定は有効な経路の選択を保って使用を必須にできますが、プロンプトは確率的な誘導に留まります。"
+      }
+    ],
+    "explanation": "ワークフローでツールの呼び出しが必須だが、どれが合うかの選択はモデルに必要な場合、anyを使います。"
+  },
   "references": [
     {"title": "Claude API: Define tools", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"},
     {"title": "Claude API: Tool use overview", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"}

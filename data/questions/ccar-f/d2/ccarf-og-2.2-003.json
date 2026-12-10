@@ -41,7 +41,38 @@
     ],
     "explanation": "Tool execution failures need actionable explanations and recovery metadata in their content; the error flag alone cannot guide the next action."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "TypeScriptのツールは `tool()` を使い、`createSdkMcpServer` によって同じプロセス内で実行されます。`get_customer` はメールアドレスで顧客サービスに照会します。「dana.lee@@example」のような不正なアドレスはサービスが拒否し、ハンドラーが例外を投げ、Claudeが「Error: request failed (status 400)」を読んで会話は続きます。先週の310件の拒否のうち71%で同じアドレスを再度呼び、20%でアカウントなしと答えました。チームは顧客にアドレスの確認を求めてほしいと考えています。`get_customer` ハンドラーに加えるべき変更を2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "ツール結果の代わりにコード `-32602` のJSON-RPCエラーを返し、引数が無効だったとClaudeに知らせる",
+        "note": "バックエンドによる入力の拒否はツール実行の結果に含めます。プロトコルエラーはクライアントがClaudeに転送しないこともあります。"
+      },
+      {
+        "id": "b",
+        "text": "拒否を捕捉して `isError: true` と、メールアドレスが無効であることや顧客が指定すべき形式を説明する文章を返す",
+        "note": "行動につながるツールエラーは修正する入力を特定し、繰り返す代わりに使えるアドレスを求める助けになります。"
+      },
+      {
+        "id": "c",
+        "text": "拒否を捕捉して `isError: true` と、顧客サービスの完全なエラーコードやスタックトレースを返し、技術的詳細をすべて渡す",
+        "note": "生の技術的詳細では、どの入力を修正し、代わりに何を顧客が提供すべきかを説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "エラー結果の内容にツール独自の `errorCategory: \"validation\"` と `isRetryable: false` を含め、同じアドレスでは再び失敗すると示す",
+        "note": "ツールのメタデータで無効な値と一時的な失敗を区別し、変更なしの再試行は役立たないと示せます。"
+      },
+      {
+        "id": "e",
+        "text": "拒否を捕捉して `isError: true` と「操作失敗」を返し、Claudeが受け取る結果から顧客サービスの実装詳細を除く",
+        "note": "汎用の失敗はアドレスの問題を隠し、次の行動を選ぶ根拠を与えません。"
+      }
+    ],
+    "explanation": "ツール実行の失敗には、行動につながる説明と復旧のメタデータを結果の内容に含める必要があります。エラーフラグだけでは次の行動を導けません。"
+  },
   "references": [
     {"title": "Agent SDK: Custom tools", "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"},
     {"title": "MCP specification 2026-07-28: Tools", "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"}

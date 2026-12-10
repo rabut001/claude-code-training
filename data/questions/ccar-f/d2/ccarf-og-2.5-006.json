@@ -39,7 +39,31 @@
     "explanation": "When modules expose a function through other names, inspect their interfaces and search for those names to locate the indirect users."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "エージェントのツールはRead、Write、Edit、Bash、Grep、Globです。`money/format.ts` の `formatPrice` に丸めのバグがあります。修正の出荷前に、担当者が画面を確認できるよう、直接・間接に使う全ファイルを求めました。1,400ファイルで `formatPrice` をGrepすると、定義、直接の呼び出し元4個、それを公開する2モジュールの計7個が一致しました。`pricing/index.ts` は別名で再エクスポートし、`ui/currency.ts` はそれを呼ぶヘルパー関数を公開します。次に何をすべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "各パッケージのソースとテストで `formatPrice` を別々にGrepし、最初の検索が直接参照を漏らしていないか確認する",
+        "note": "最初の検索はリポジトリ全体を対象にしており、同じ名前を繰り返しても別名経由の呼び出しは見つかりません。"
+      },
+      {
+        "id": "b",
+        "text": "`pricing/index.ts` と `ui/currency.ts` をReadし、再エクスポート名と呼び出すヘルパーをすべて特定して、各名前をリポジトリでGrepする",
+        "note": "再エクスポートやヘルパーの名前は、元の名前の検索から間接の呼び出し元を隠します。モジュールを調べると追加の検索対象が分かります。"
+      },
+      {
+        "id": "c",
+        "text": "Globの `**/*Price*` と `**/*Amount*` で価格関連らしいファイルを集め、各ファイルをReadして画面が金額を表示するか判断する",
+        "note": "ファイル名や価格の表示では、どちらかのモジュール経由でこの関数を使うかは確認できません。"
+      },
+      {
+        "id": "d",
+        "text": "直接の呼び出し元4個と、それを公開する両モジュールを報告し、担当チームにパッケージ内の追加の呼び出し元を探してもらう",
+        "note": "依頼は間接の利用側も含みます。調査を続けられるのに残りを引き継ぐと一覧が未完成になります。"
+      }
+    ],
+    "explanation": "別名で関数を公開するモジュールがあるときは、インターフェースを調べ、その名前を検索して間接的な利用側を見つけます。"
   },
   "references": [
     {

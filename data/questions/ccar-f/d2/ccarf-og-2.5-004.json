@@ -39,7 +39,31 @@
     "explanation": "When only selected repeated blocks must change, read the complete file and write the complete updated contents, preserving the required format."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "エージェントのツールはRead、Write、Edit、Bash、Grep、Globです。`config/shards.yaml` は位置で番号付けした24シャードを列挙しています。今は存在しないスクリプトでテンプレートから一度生成され、手動で保守しています。各項目は同じ4行、`- region: eu-west`、`pool: standard`、`max_connections: 50`、`timeout_s: 30` で、周辺行も繰り返します。デプロイサービスはこの4キーだけを受け付けます。依頼は7番目と19番目だけを `max_connections: 80` にすることです。このセッションでファイルは読み取り済みです。どう変更すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ファイル全体を読み、7番目と19番目だけを `max_connections: 80` にし、他の行はすべて変えず全内容をWriteする",
+        "note": "繰り返しで一意に照合できないとき、ReadとWriteの組み合わせなら、選んだ項目だけを変えて全ファイルを保持できます。"
+      },
+      {
+        "id": "b",
+        "text": "Editで `old_string` を `max_connections: 50`、`new_string` を `max_connections: 80`、`replace_all: true` として設定を更新する",
+        "note": "全出現箇所の置き換えでは、指定された7番目と19番目だけでなく24個すべてを変えます。"
+      },
+      {
+        "id": "c",
+        "text": "ファイルを読み、他の22項目は残ると考えて、`max_connections: 80` にした7番目と19番目だけをWriteする",
+        "note": "Writeは全体を置き換えるため、2項目だけなら他の22項目を消し、位置による番号付けを壊します。"
+      },
+      {
+        "id": "d",
+        "text": "24項目それぞれに番号付きの `shard` キーを加え、新キーで特定する2項目をEditで更新する",
+        "note": "サービスは既存の4キーだけを受け付けます。`shard` を加えると拒否される形式になります。"
+      }
+    ],
+    "explanation": "繰り返すブロックの一部だけを変える場合、全ファイルを読み、必要な形式を保って更新した全内容を書き込みます。"
   },
   "references": [
     {

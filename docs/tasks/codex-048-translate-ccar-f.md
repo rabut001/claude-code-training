@@ -112,9 +112,9 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 |---|---|---|---|---|---|
 | 1 | d1 | 完了 | 49 | `0bb7087` | 全問draft、指定3検証・原本照合成功。CI 2問に補足 |
 | 2 | d3 | 完了 | 36 | `80ad1c0` | 全問draft、指定3検証・原本照合成功。CI 8問、Plan mode 4問に補足 |
-| 3 | d4 | 完了 | 36 | 「CCAR-F d4 を和訳（36問）」 | 全問draft、指定3検証・原本照合成功。CI 12問、few-shot 1問に補足 |
-| 4 | d2 | 作業中 | 32 | | |
-| 5 | d5 | 未着手 | 27 | | |
+| 3 | d4 | 完了 | 36 | `04fcbb6` | 全問draft、指定3検証・原本照合成功。CI 12問、few-shot 1問に補足 |
+| 4 | d2 | 完了 | 32 | 「CCAR-F d2 を和訳（32問）」 | 全問draft、指定3検証・原本照合成功。CI 4問に補足 |
+| 5 | d5 | 作業中 | 27 | | |
 
 ### 共通の確認方法
 
@@ -148,8 +148,16 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 - 補足の候補（未追加）：ISO 8601、ISO 4217（ともに `ccarf-og-4.3-006`）。規格番号だけでは表す形式が分かりにくいため記録。原文の明らかな誤りは見つからなかった。
 - glossaryにenum、fallback、hunk、docstringを追加。
 
+### d2（2026-12-10）
+
+- 32問（single 29、multi 3）の問題文・全選択肢・全理由・全解説を和訳し、draftにした。4問ずつ保存した。CCAR-Fは計153問draft。
+- `./dev check` 成功（108テスト、検証、ビルド）、`./dev validate --strict-counts` 成功、`./dev py tools/check_ccar_f.py` はエラー0件・既存の警告1件。全588問との照合、数値・識別子の確認、`git diff --check` も成功。
+- 用語の補足：CI 4問（`ccarf-og-2.3-006`、`ccarf-og-2.4-001`、`ccarf-og-2.4-004`、`ccarf-og-2.4-005`）、ほか12用語は0問。
+- 補足の候補（未追加）：DOI（`ccarf-og-2.3-005`）。略語だけでは意味が分かりにくいため記録。原文の明らかな誤りは見つからなかった。
+- glossaryにarchitecture decision record、incident postmortem、chargebackを追加。
+
 ### 再開位置（随時更新）
 
-- 訳済み問数：{"d1": 49, "d3": 36, "d4": 36, "d2": 0, "d5": 0}。各分野の `ja.status` が `todo` の先頭から再開する。
+- 訳済み問数：{"d1": 49, "d3": 36, "d4": 36, "d2": 32, "d5": 0}。各分野の `ja.status` が `todo` の先頭から再開する。
 - 原本：`.cache/ccarf-translate-original/data/questions/`（開始時HEAD `35830c5`、全588問）。照合：`./dev py .cache/ccarf_translate.py audit`。
 - 翻訳は数問ずつ保存。分野完了後に指定の3検証と原本照合を通し、分野単位でコミットする。

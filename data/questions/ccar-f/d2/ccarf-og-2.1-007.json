@@ -45,7 +45,36 @@
     "explanation": "Put tool purpose and boundaries in the description, and input expectations in field descriptions; behavioral hints and display metadata serve different roles."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "チームはPythonのAgent SDKで `@tool` を使ってツールを定義し、`create_sdk_mcp_server` で提供します。`get_code_owners` はファイルパスの担当ルールを返し、`get_service_owner` はカタログ名からデプロイ済みサービスの担当チームを調べます。定義は `@tool(\"get_service_owner\", \"Gets owner.\", {\"service_name\": str})` です。1週間で、ディレクトリのレビュー担当への質問の27%が `get_service_owner` に向かい、その呼び出しの18%は `service_name` にパスやリポジトリ名を渡して該当なしでした。選択・呼び出し時にClaudeが読む場所へ不足情報を置く定義変更を2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "`annotations=ToolAnnotations(readOnlyHint=True)` を渡し、カタログ照会と認識させ、ファイルパスの担当への質問を他のツールに送る",
+        "note": "このヒントは副作用を説明して読み取り専用呼び出しの並列化を可能にするもので、どの担当の質問に答えるかを指定しません。"
+      },
+      {
+        "id": "b",
+        "text": "`@tool` のdescription引数を書き直し、デプロイ済みサービスの担当照会だと示して、ファイルやディレクトリの担当への質問は `get_code_owners` に向ける",
+        "note": "Claudeは選択にdescriptionを読みます。目的と境界を示すと、サービスの担当とファイルの担当を区別できます。"
+      },
+      {
+        "id": "c",
+        "text": "`annotations=ToolAnnotations(title=...)` に、デプロイ済みサービスにはこのツール、ファイルやディレクトリには `get_code_owners` を使う指針を渡す",
+        "note": "titleは人向けの表示ラベルです。選択の指針はこの注釈フィールドでなくdescriptionに置きます。"
+      },
+      {
+        "id": "d",
+        "text": "どの担当の質問に答え、どれを `get_code_owners` に送るかを説明する `when_to_use` キーワード引数を `@tool` に追加する",
+        "note": "デコレーターが受け取るのは名前、説明、入力スキーマ、任意の注釈で、`when_to_use` という引数はありません。"
+      },
+      {
+        "id": "e",
+        "text": "入力スキーマで `Annotated[str, \"...\"]` を使って `service_name` を説明し、パスやリポジトリ名ではなく `payments-api` のようなカタログ名を指定する",
+        "note": "フィールドの説明で、Claudeが引数の指定方法を読む場所に、受け付ける識別子を明示できます。"
+      }
+    ],
+    "explanation": "目的と境界はdescriptionに、入力の期待値はフィールドの説明に置きます。動作のヒントと表示メタデータは別の役割です。"
   },
   "references": [
     {
