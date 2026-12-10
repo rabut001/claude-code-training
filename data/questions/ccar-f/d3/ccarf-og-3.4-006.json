@@ -37,7 +37,31 @@
     "explanation": "Change the session's permission mode after plan approval, preserving the investigation while moving from planning to automatic approval of file edits."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "PythonのAgent SDKを使ったツールは、変更依頼ごとに1つの `ClaudeSDKClient` セッションを実行します。Claudeは最初にリポジトリを調べ、ファイルを編集せず変更計画を提案する必要があります。その後エンジニアがツール内で計画をレビューし、アプリケーションが承認を処理します。承認後、Claudeは同じセッションで計画した編集を行い、作業ディレクトリ内のファイル編集は、その都度エンジニアに承認を求めず進める必要があります。この流れに最も適した設定はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`ClaudeAgentOptions(permission_mode=\"plan\")` で開始し、計画の承認後に既存クライアントの `set_permission_mode(\"acceptEdits\")` を呼び出して、計画した変更を行わせる",
+        "note": "調査と計画には `plan` を使い、その後、同じセッションを `acceptEdits` に切り替えて作業ディレクトリ内のファイル編集を承認します。"
+      },
+      {
+        "id": "b",
+        "text": "`ClaudeAgentOptions(permission_mode=\"acceptEdits\")` で開始し、計画の承認後に既存クライアントの `set_permission_mode(\"plan\")` を呼び出して、計画した変更を行わせる",
+        "note": "役割が逆です。`acceptEdits` は最初からファイル編集を承認し、後の `plan` は調査と計画用です。"
+      },
+      {
+        "id": "c",
+        "text": "`ClaudeAgentOptions(plan_mode=True)` で開始し、計画の承認後に `plan_mode=False` を設定して、同じクライアントセッション内で計画した変更を行わせる",
+        "note": "`ClaudeAgentOptions` に `plan_mode` オプションはありません。計画は `permission_mode` の値 `plan` で選びます。"
+      },
+      {
+        "id": "d",
+        "text": "セッション全体を `ClaudeAgentOptions(permission_mode=\"bypassPermissions\")` で開始し、計画を提案して承認を待ち、その後計画した変更を行うようClaudeに指示する",
+        "note": "これでは全体を通じて権限チェックを迂回します。一時停止を求めても、エンジニアの承認前の計画段階を設定したことにはなりません。"
+      }
+    ],
+    "explanation": "計画の承認後にセッションの権限モードを変更し、調査を保持したまま、計画からファイル編集の自動承認へ移ります。"
   },
   "references": [
     {

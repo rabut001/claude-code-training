@@ -37,7 +37,31 @@
     "explanation": "Rules without `paths` load at launch; scoped rules load when Claude works with a matching file, so scope only file-specific conventions."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "チームは `CLAUDE.md` を、コミット済みの `.claude/rules/` の `api.md`、`migrations.md`、`security.md`、`commits.md` の4ファイルに分け、フロントマターは付けませんでした。開発者はリポジトリのルートからClaude Codeを開始し、文書だけの作業も含め、毎回4つすべてに従っています。API規約は `src/api/` に、移行規約は移行にしかない `.sql` ファイルに、呼び出しなしで自動読み込みし、無関係なセッションからは外したいと考えています。セキュリティとコミットの規約は `scripts/` や文書を含む全作業に適用し、開始時から使える必要があります。最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`api.md` に `src/api/**/*`、`migrations.md` に `**/*.sql` を指定する `paths` フロントマターを追加し、`security.md` と `commits.md` はフロントマターなしで開始時に読み込ませる",
+        "note": "特定ファイルに結び付く規約には適用範囲を指定し、共通規約は指定なしにして、共通の指示をセッション開始時から使えるようにします。"
+      },
+      {
+        "id": "b",
+        "text": "4ファイルすべてに `paths` フロントマターを追加し、`api.md` は `src/api/**/*`、`migrations.md` は `**/*.sql`、`security.md` と `commits.md` は `**/*` として、すべてのルールにパターンを付ける",
+        "note": "`**/*` でもClaudeが一致するファイルを扱うまで待つため、開始時から必要な指示が遅れます。"
+      },
+      {
+        "id": "c",
+        "text": "`api.md` を `.claude/rules/api/`、`migrations.md` を `.claude/rules/migrations/` に移し、内容は変えずフォルダー名で各ルールをコード領域に対応付ける",
+        "note": "ルールファイルはサブフォルダー内でも見つかります。`paths` がなければ、フォルダー名では開始時の読み込みを防げません。"
+      },
+      {
+        "id": "d",
+        "text": "APIと移行のルールを `.claude/skills/` の2つのスキルに変え、開発者がそのタスクで名前を指定して呼び出すようにし、セキュリティとコミットのルールは変えない",
+        "note": "これらのスキルは呼び出しか関連性の判断に依存しますが、チームは誰も何も呼び出さずに規約を自動読み込みしたいと考えています。"
+      }
+    ],
+    "explanation": "`paths` のないルールは開始時に、範囲を指定したルールはClaudeが一致するファイルを扱うときに読み込まれるため、ファイル固有の規約だけに適用範囲を指定します。"
   },
   "references": [
     {

@@ -246,3 +246,7 @@
 | strangler wrapper | ストラングラー方式のラッパー | |
 | in-place rewrite | 既存箇所での書き直し | |
 | line coverage | 行カバレッジ | |
+| monorepo | モノレポ | |
+| frontmatter | フロントマター | |
+| factory | ファクトリー | テストデータ生成の文脈 |
+| accessor | アクセサー | |

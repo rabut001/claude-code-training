@@ -37,7 +37,31 @@
     "explanation": "Conditional loading requires `paths` frontmatter; a pattern written under another field does not restrict which sessions receive the rule."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "`.claude/rules/` のコミット済みファイル2つのフロントマターは、`api.md` が `paths: [\"src/api/**/*\"]`、`stories.md` が `globs: [\"**/*.stories.tsx\"]` の行で始まります。開発者はリポジトリのルートからClaude Codeを開始します。バックエンドの作業は `services/` 配下のPythonファイルを変更し、そこに `.stories.tsx` で終わるファイルはありません。抽出したバックエンドの20セッションすべてで、ClaudeはPythonの変更にStorybookの規約を適用していました。APIの規約は、Claudeが `src/api/` も扱った6セッションにだけ現れました。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`.claude/rules/` のすべてのルールはフロントマターにかかわらず開始時に読み込まれるため、`paths` と `globs` のどちらの一覧でもルールはすべてのセッションに残る",
+        "note": "APIの規約はClaudeが `src/api/` を扱うときだけ現れており、両方が開始時に読み込まれるという主張と矛盾します。"
+      },
+      {
+        "id": "b",
+        "text": "Claude Codeが `stories.md` のインラインの一覧をYAMLとして解析できず、フロントマターを捨てて、パスによる適用範囲なしにStorybookのルールを読み込んだ",
+        "note": "APIのルールも同じインラインの一覧形式で、条件付きで動作しているため、一覧の構文では違いを説明できません。"
+      },
+      {
+        "id": "c",
+        "text": "`**/*.stories.tsx` のパターンは `services/` のPythonファイルにも一致するほど広いため、通常のバックエンド作業でStorybookのルールが有効になる",
+        "note": "`services/` のどのファイルも `.stories.tsx` で終わらないため、このパターンはそれらのセッションのPythonファイルには一致しません。"
+      },
+      {
+        "id": "d",
+        "text": "Claude Codeがルールのフロントマターの `globs` を無視するため、`stories.md` に認識されるパスの適用範囲がなく、毎回開始時に読み込まれる",
+        "note": "ルールの適用範囲として読み取るのは `paths` だけです。認識しないフロントマターフィールドでは、適用範囲のないルールと同様に開始時に読み込まれます。"
+      }
+    ],
+    "explanation": "条件付きの読み込みにはフロントマターの `paths` が必要です。別フィールドに書いたパターンでは、どのセッションがルールを受け取るかを制限できません。"
   },
   "references": [
     {

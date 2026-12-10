@@ -37,7 +37,35 @@
     "explanation": "For automated comment posting, use findings validated against the schema so the script reads explicit fields instead of interpreting free-form text."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "CIシステムは各プルリクエストを `claude -p` でレビューします。スクリプトが文章の返答を解析し、ファイルパスと行番号が必須のCIシステムのAPIでインラインコメントを投稿します。プロンプトはすでに、ファイル、行、重大度、メッセージを含む指摘を段落ごとに1件ずつ求めています。約8回に1回、行番号のない指摘や、1段落に2件の指摘が生じます。正規表現をいくつも追加しましたが、失敗は続いています。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "プロンプトを、ファイル、行、重大度、メッセージを含む指摘のJSON配列だけを求めるよう変更し、スクリプトで返答をJSONとして解析する",
+        "note": "要求した配置ですでに8回に1回失敗しています。文章でJSONを求めてもスキーマ検証は加わりません。"
+      },
+      {
+        "id": "b",
+        "text": "`claude -p` のレビューコマンドに `--output-format json` を追加し、スクリプトがJSON応答から各指摘のファイル、行、重大度、メッセージを読み取る",
+        "note": "JSON出力だけでは文章をメタデータとともに `result` に包むだけで、指摘の構造を検証しません。"
+      },
+      {
+        "id": "c",
+        "text": "ファイル、行、重大度、メッセージを持つ指摘を定義した `--json-schema` と `--output-format json` で `claude -p` を実行し、検証済み出力から各指摘を投稿する",
+        "note": "スキーマに対して検証した出力なら、投稿スクリプトは段落配置から指摘を推測せず、定義されたフィールドを利用できます。"
+      },
+      {
+        "id": "d",
+        "text": "2回目の `claude -p` でレビューの返答を指摘ごとに1行の表に書き直し、スクリプトで各行を解析してコメントにする",
+        "note": "表も要求した配置の未検証テキストであり、パーサーを壊し得る返答をもう1つ追加することになります。"
+      }
+    ],
+    "explanation": "自動コメント投稿ではスキーマ検証済みの指摘を使い、スクリプトが自由な文章を解釈せず、明示的なフィールドを読むようにします。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
   },
   "references": [
     {
