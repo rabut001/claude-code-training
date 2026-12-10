@@ -49,3 +49,15 @@
 | 2026-12-09 | ccarf-og-3.6-002 | b17 | ok | | 2026-12-09 |
 | 2026-12-10 | ccarf-og-1.5-003 | b04 | ok | | 2026-12-10 |
 | 2026-12-10 | ccarf-og-4.1-002 | b18 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.2-004 | b19 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.3-006 | b20 | ng | 問題文の1文目で、請求書から項目を取り出しているのが Claude（LLM）だと明記する（例：`Claude extracts only `invoice_date`, `amount`, and `currency` from each invoice; every record passes schema validation.`、88語）。いまの "The invoice path extracts" では、読み取りが LLM の作業だとわからず、ツールやスクリプトで対応する案（b）のほうが妥当に見える。LLM の作業だと明確になれば、ほかはこのままでよい | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.4-001 | b21 | ng | 問題文の "A sample spans many constructs; varying messages prevent grouping category/message/outcome records by trigger." を "Sampled dismissals span many constructs, and varying messages prevent grouping them by what triggered them." に差し替える（語数は同じ15語）。記録の項目（category、message、outcome）は、ほかの文から読み取れるので並べなくてよい。ほかはこのままでよい | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.4-002 | b21 | ng | 問題文が電報のように詰まっていて読みにくい（"a script requires PR files and changed-hunk lines"、"6% fail: ... versus ..."、"The goal: ..."）。どの選択肢の決め手にもならない「プロンプトでもう指示している」と、目標の文（「ほとんどが本物の問題」から読み取れる）を削り、残りを普通の文にする。次の案のように書き直す（91語）："The review step runs `claude -p` with the team's review prompt and returns structured findings (file, line, severity, message) that the pipeline's script posts as inline comments. Before posting, the script rejects findings whose line is outside the pull request's changed hunks. About 6% are rejected, such as line 212 of `src/auth/session.py`, whose changes span lines 40–75. Most describe real problems but cite the wrong line, sometimes in another hunk. Rerunning the whole review gave similar rejection rates. What should the team do with the rejected findings?" 選択肢・note・解説はこのままでよい | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.5-002 | b22 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-4.6-006 | b23 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.1-003 | b24 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.2-003 | b25 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.3-003 | b26 | ng | 立て直せる見込みが問題文に示されていないので、a（失敗の情報を渡して立て直すか、抜けを記録して進む）と b（見つからなかったとして進む）のどちらが妥当か決めにくく、b のほうが余計な処理がなくて妥当に見える。同じ情報源へのやり直しの成功率は書かず（d が正解に近づき、「ずっとつながらない」と食い違うため）、別の情報源で補えることが多いと示す。案："In 15% of runs, one source stays unreachable for the remaining run, though other sources often cover its topic. The other tasks succeed, but users get no report."（87語から95語）。ほかはこのままでよい | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.4-003 | b27 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.5-004 | b28 | ok | | 2026-12-10 |
+| 2026-12-10 | ccarf-og-5.6-003 | b29 | ok | | 2026-12-10 |
