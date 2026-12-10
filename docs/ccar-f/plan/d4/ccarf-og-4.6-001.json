@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-4.6-001",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A CI job uses `claude -p` to update call sites when a library releases a major version, usually changing two to five files. The run ends with: 'Before finishing, review your changes against the checklist below and fix anything that fails.' The checklist is explicit. Almost every change passes this self-review, but human reviewers keep finding defects in the job's own choices, such as a replacement call that silently changes retry behavior, or a null check the job removed as unnecessary. The self-review had marked these items as checked. Write the stem in this order: the job, the end-of-run self-review and the explicit checklist, the defects humans find, that the self-review had marked them as checked, then the question. End with 'Which change would most effectively catch these defects before a pull request is opened?'",
+  "tests": "Self-review limitations: a model that keeps its generation context is less likely to question its own decisions; an independent review instance without the generator's reasoning context is more effective than self-review instructions.",
+  "correct": [
+    {
+      "point": "Add a separate `claude -p` run that receives only the diff, the library's migration notes, and the checklist, and open the pull request only if its review passes.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make the self-review checklist longer and more specific, adding items for retry behavior, timeouts, and removed null checks, and keep it at the end of the same run.",
+      "why_wrong": "The checklist is already explicit and the self-review marked these items as checked; the same run judges them through the reasoning that made the choices.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": []
+    },
+    {
+      "point": "Tell the generation run to reason at greater length about each change before its self-review, so that it examines its own choices more carefully.",
+      "why_wrong": "More reasoning in the same run still starts from the decisions it is checking; the defects are choices the run already justified to itself.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": []
+    },
+    {
+      "point": "Have the job write an explanation of every choice it made into the pull request description, so that human reviewers can check the reasoning faster.",
+      "why_wrong": "It leaves catching the defects to human review, which is what the team wants to avoid before the pull request is opened.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that rule out the distractors: the checklist is already explicit; the self-review marked the defects as checked. Keep both.",
+    "The 'longer checklist' option is the one that looks best without the stem. Do not write 'the same session' as the cause; this is not 3.6-005. No failing-build fixes.",
+    "The explanation may cite S15 for a fresh reviewer that has not seen the generator's reasoning; it does not say self-checks are useless in general.",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

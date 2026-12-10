@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-4.6-002",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A CI job implements small, well-specified tickets with `claude -p`, and a separate `claude -p` review run checks each change. The review run receives the diff and the ticket's acceptance criteria. Last quarter it caught real defects in about one change in eight, many of them in choices the generation run had explained confidently. Developers complain that about one comment in five flags a choice the generation run made on purpose. A teammate proposes adding the generation run's plan and its explanation of each choice to the review run's input. Write the stem in this order: the two runs and what the review run receives, its value last quarter including the confidently explained choices, the developers' complaint, the proposal, then the question. End with 'How should the team assess this proposal?'",
+  "tests": "Independent review instances work because they do not share the generator's reasoning context; passing the generator's plan and explanations weakens the review. Deliberate choices that are requirements belong in what the change must do.",
+  "correct": [
+    {
+      "point": "Reject it: the generator's reasoning would lead the reviewer to judge the change through it; state the deliberate choices that are requirements in the ticket or review criteria instead.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: with the plan and the explanations, the review run understands why each choice was made and stops flagging choices that were deliberate.",
+      "why_wrong": "Many defects the reviewer caught were in choices the generator explained confidently; reading those explanations makes the reviewer likely to accept them too.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": []
+    },
+    {
+      "point": "Accept it in part: pass the generation run's plan but not its explanations, so the reviewer knows the intended approach without being swayed by the arguments.",
+      "why_wrong": "The plan is still the generator's reasoning; the reviewer would check the change against the generator's intentions instead of the ticket.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": []
+    },
+    {
+      "point": "Reject it, and keep the review unchanged: developers can dismiss the comments about deliberate choices, which costs little compared with the defects caught.",
+      "why_wrong": "It leaves the developers to absorb one comment in five indefinitely instead of stating the deliberate requirements where the reviewer can check them.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Stem fact that rules out the 'accept' options: many caught defects were in confidently explained choices. Keep it, and the one-in-five complaint that rules out 'keep unchanged'.",
+    "No root-cause ask about a shared session (3.6-005). The correct option must not say the reviewer should see nothing but the diff; it receives the ticket's criteria.",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

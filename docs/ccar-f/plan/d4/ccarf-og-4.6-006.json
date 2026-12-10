@@ -1,0 +1,69 @@
+{
+  "id": "ccarf-og-4.6-006",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A CI job uses `claude -p` to rename a configuration key across several services, keeping a fallback for the old key, and reviews its own change at the end of the same run. Human reviewers found two kinds of defects: a decision the job had justified to itself, keeping the fallback forever, and a mismatch between files, where one service writes the new key while another still reads the old one. Present the five changes as the options. Write the stem in this order: the job and its end-of-run self-review, the two kinds of defects with their examples, then the question. End with 'Which TWO changes would most effectively catch these defects before merge?'",
+  "tests": "Combining two 4.6 facts: an independent review run without the generator's context catches choices the generator justified to itself; a separate integration run catches mismatches between files.",
+  "correct": [
+    {
+      "point": "Add a separate `claude -p` review run that receives the diff and the task description but not the generation run's conversation.",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Add an integration run that receives all changed files and checks only how they interact, such as which services write and read each key.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the generation job on a larger model, so that it makes fewer questionable decisions and fewer mismatches between services.",
+      "why_wrong": "A larger model still reviews its own decisions in the same run, and nothing checks how the changed files interact.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Have the job write each decision and its reason into the pull request description for the human reviewers to verify.",
+      "why_wrong": "It leaves catching the defects to the human reviewers, who found them only after the change was submitted.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    },
+    {
+      "point": "Add rules to the job's prompt to remove fallbacks after one release and to update every service that reads a renamed key.",
+      "why_wrong": "The rules cover only the two examples found, and the same run still judges its own other decisions and cross-file effects.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "The two correct options each match one defect kind; keep the two examples in the stem. No per-file split as an answer (Q12). No 'longer checklist' or 'more reasoning' option (item 1's option set).",
+    "This is the only 'larger model' option in b23 (for the generation job, not a review pass), in prose without a model name.",
+    "Not Q12's option set: no single review pass over all files on a larger model or larger context window, no consensus between runs, no 'split the pull request'.",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
