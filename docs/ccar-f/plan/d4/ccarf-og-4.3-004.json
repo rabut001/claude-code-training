@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-4.3-004",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The contract path defines `extract_contract`, and its schema marks `renewal_date`, `governing_law`, and `liability_cap` as required strings. The contract management system shows renewal dates and liability caps for contracts that contain neither: an audit of 200 records found that 40% of the contracts state no renewal date and 25% state no liability cap, yet every record has values for both, often plausible dates or round amounts. The extraction prompt already says 'Extract only what the contract states.' Write the stem in this order: the tool and the three required fields, the audit with numbers and what the invented values look like, the instruction already in the prompt, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Optional (nullable) schema fields prevent fabrication when source documents may not contain the information: a required field pushes the model to produce a value even when none exists.",
+  "correct": [
+    {
+      "point": "Make `renewal_date` and `liability_cap` nullable in the schema, so that the model can return null when a contract does not state them.",
+      "basis": [
+        "S01",
+        "S39"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the fields required and add 'If a value is not stated, do not guess; leave your best estimate clearly marked' to the extraction prompt.",
+      "why_wrong": "The prompt already says to extract only what the contract states; a required field still demands a value for every contract, so estimates keep appearing.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Reject any record whose renewal date or liability cap cannot be found in the contract text by a string search, and send it again until both values are found.",
+      "why_wrong": "Many contracts genuinely lack these terms, so resending cannot find a value that does not exist and only invites another invented one.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Move the contract path to a larger model, which is better at telling apart terms a contract states from terms it only implies.",
+      "why_wrong": "The schema still requires a value for every contract; a stronger model given a required field with no source value must still fill it.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Structured outputs",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    }
+  ],
+  "avoid": [
+    "Stem facts: 40% and 25% of contracts genuinely lack the terms; the prompt already says 'Extract only what the contract states'. Keep both.",
+    "`governing_law` stays required in the correct option (every contract in the audit has one); do not discuss it otherwise. No sentinel value ('N/A', '1900-01-01') or default option, right or wrong. No field-count or schema-complexity facts.",
+    "Explanations may cite [S39] for making fields optional without naming the Agent SDK; they do not cite documentation for 'required fields cause fabrication' (guide-only). 'A larger model' in prose only, no model names.",
+    "The values are absent from the documents (not present, unlike 4.2-004); use renewal date and liability cap, not `notice_period_days`.",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}
