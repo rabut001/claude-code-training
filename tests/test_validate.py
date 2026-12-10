@@ -2,7 +2,9 @@
 
     python3 -m unittest discover -s tests
 """
+import contextlib
 import copy
+import io
 import json
 import shutil
 import sys
@@ -24,6 +26,10 @@ ORIGINAL = "ccar-f/d1/ccarf-og-1.3-900.json"
 
 class Base(unittest.TestCase):
     def setUp(self):
+        # ツールが書く集計の表示（「ビルドを中止しました」など）で、テストの結果が読みにくくならないように隠す
+        quiet = contextlib.redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.qdir = self.tmp / "questions"
