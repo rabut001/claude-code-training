@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.5-002",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Four months ago a review of each document type showed every invoice field above target, so invoices whose fields all meet their calibrated thresholds now skip review. Reviewers see only low-confidence invoice fields. After several weeks of payments, accounts payable found that invoices in a new e-invoicing format, used by some suppliers, were extracted with the discount in the wrong field, every value reported with high confidence. The review queue's correction rate did not change during those weeks. Do not say that nobody measures the records that skip review. Write the stem in this order: the earlier review and what skips review now, what reviewers see, the discovery by accounts payable, the unchanged correction rate, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Stratified random sampling of high-confidence extractions that skip review measures ongoing error rates and detects novel error patterns.",
+  "correct": [
+    {
+      "point": "Each week, have reviewers check a random sample of records that skipped review, drawn separately for each document type, and track each type's error rate.",
+      "basis": [
+        "S01",
+        "S81",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send every invoice from the suppliers that adopted the new e-invoicing format to review, so their discounts are checked before payment.",
+      "why_wrong": "It covers only the error already found; the next new pattern among records that skip review would again go unnoticed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Lower the invoice field thresholds so that more invoice fields go to the review queue before they reach accounts payable.",
+      "why_wrong": "The wrong discounts were reported with high confidence, and nothing still measures the records that skip review.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Each week, have reviewers check the records that skipped review whose confidence was closest to the thresholds.",
+      "why_wrong": "This error was reported with high confidence, so records near the threshold would not have shown it; the check is not random.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: the errors carried high confidence (rules out lower thresholds and near-threshold checks), the correction rate did not change (the queue cannot show it), a new format appeared (rules out fixing only the known case).",
+    "Never examples (4.2), a sample before a batch (4.5-005), an LLM grader, or a classifier.",
+    "S6 framing for 5.5 (scenarios/s6.md, ts/5.5.md): the structured extraction pipeline for invoices, contracts, and research papers, with a small human review team working a queue after extraction and validation. Confidence is a number from 0 to 1 the model reports for each field inside the extraction tool's input; never a 1-10 score (Q3), log probabilities, a separate confidence request, a reasoning field, model names, or effort settings. Every item that routes on confidence says thresholds were set from a labeled validation set, or is about setting them (G-5.5-c, G-4.6-f, G-5.2-d). Sampling is checked by the reviewers, never an LLM grader (G-5.5-e). No option, right or wrong, drops or nulls low-confidence values, posts everything, adds a second run or verification pass (4.6-005), retries (4.4), adds a flag (4.4), adds examples (4.2), changes `strict`, nullability or enums (4.3), trains a classifier, uses sentiment, or escalates (5.2). Guide samples Q3 and Q11 are off-limits. Explanations never say confidence scores are useless or reliable on their own; they say self-reported confidence routes review only after it is calibrated against known values. They never cite S64's 'Avoid if possible' for human grading, and never cite a register source for per-segment accuracy, stratified sampling, or calibration (those are the guide's). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
