@@ -13,7 +13,7 @@
     "a"
   ],
   "en": {
-    "question": "The pipeline calls the Claude API; invoice and contract paths use extraction tools. The older paper path lists record fields and requests 'only a JSON object' in its system prompt, then parses response text for the literature database. One in 20 responses fails: some start 'Here is the extracted record:'; some long papers end mid-object. Adding 'Do not include any text outside the JSON object' has left the failure rate unchanged. What change would most effectively address this?",
+    "question": "The pipeline calls the Claude API; invoice and contract paths use extraction tools. The older paper path lists record fields and requests 'only a JSON object' in its system prompt, then parses response text for the literature database. One in 20 responses fails: some start 'Here is the extracted record:'; some contain paper titles with unescaped quotation marks, making the JSON invalid. Adding 'Do not include any text outside the JSON object' has left the failure rate unchanged. What change would most effectively address this?",
     "options": [
       {
         "id": "a",
@@ -27,8 +27,8 @@
       },
       {
         "id": "c",
-        "text": "Add a repair step that strips text before the first brace and closes unbalanced braces before parsing the response as JSON.",
-        "note": "Closing braces cannot recover missing content from the papers' incomplete records; repair leaves the text-parsing dependency intact."
+        "text": "Add a repair step that strips text before the first brace and escapes stray quotation marks before parsing the response as JSON.",
+        "note": "Guessing which quotation marks are stray can corrupt titles, while the pipeline still depends on parsing free text."
       },
       {
         "id": "d",
