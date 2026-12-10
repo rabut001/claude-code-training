@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.4-005",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.4 Integration Resilience",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A retailer's support chat streams answers through the Python SDK. With `max_retries=4`, its stream-reading `try` block catches only the SDK's error class for overloaded (529) responses and displays 'Please try again'. At evening peaks, 2% of answers stop mid-sentence and customers instead see a generic server error. Logs show HTTP 200 initially, then `overloaded_error`, with no retries. Non-streamed order lookups in the same service recover from overload. Customers must keep seeing answers during generation. What change would most effectively handle these failures?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise `max_retries` from 4 to 10 while retaining the existing exception handler, so that overloaded chat requests receive more automatic recovery attempts during evening peaks.",
+        "note": "The SDK does not retry errors received inside a stream, so increasing its retry count cannot recover these answers."
+      },
+      {
+        "id": "b",
+        "text": "Send chat answers without streaming and let the SDK handle overload retries, so that chat requests benefit from the same recovery behavior as order lookups.",
+        "note": "Non-streaming requests receive automatic retries, but customers would lose the required experience of seeing answers during generation."
+      },
+      {
+        "id": "c",
+        "text": "Catch stream-reading errors, inspect their type, and re-issue overload failures with bounded backoff while preserving displayed text, so that interrupted answers can recover without abandoning streaming.",
+        "note": "After HTTP 200, overload arrives inside the stream; recovery requires application handling by error type with bounded retries."
+      },
+      {
+        "id": "d",
+        "text": "Configure a fallback model for chat requests while retaining the existing exception handler, so that another model can complete answers when the primary model becomes overloaded.",
+        "note": "Fallback targets refusals; configuring it does not catch the overload exceptions that currently escape the stream-reading handler."
+      }
+    ],
+    "explanation": "Distinguish failures during stream consumption from failed HTTP responses; automatic request retries and status-specific handlers do not cover the same recovery path."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
