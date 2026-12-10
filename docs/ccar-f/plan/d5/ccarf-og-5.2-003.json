@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.2-003",
+  "scenario": "s1",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Many customers identify themselves by phone number. In about 6% of conversations, `get_customer` returns two or more accounts registered to that number, such as a household's separate accounts or an old closed account, and no other tool tells them apart. A check already allows `process_refund` only after `get_customer` has identified a single verified account. In those conversations the agent went on with one of the accounts; many ended with the refund blocked and the case escalated, or with the customer saying the orders read back were not theirs. Human agents resolved most of them by asking for the account email. Write the stem in this order: phone numbers, the multiple matches, the existing refund check, what the agent did and how those conversations ended, how humans resolved them, then the question. End with 'What change would most effectively address this?'",
+  "tests": "When a tool returns multiple matches, ask the customer for additional identifiers instead of selecting one by heuristics.",
+  "correct": [
+    {
+      "point": "Instruct the agent, when `get_customer` returns more than one account, to ask the customer in its reply for another identifier such as the account email, and look the customer up again.",
+      "basis": [
+        "S01",
+        "S61",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the agent continue with the matching account that has the most recent order, since that is usually the one the customer is calling about.",
+      "why_wrong": "It still picks an account by guesswork; customers were already told about orders that were not theirs.",
+      "kind": "judgment",
+      "trap": "guesses-instead-of-asking",
+      "basis": []
+    },
+    {
+      "point": "Change `get_customer` to return only its single best match for a phone number, so the agent never has to choose between accounts.",
+      "why_wrong": "The tool would make the same guess silently and hide that the number matches several accounts.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Have the agent escalate every conversation in which `get_customer` returns more than one account, so a human verifies the customer.",
+      "why_wrong": "Human agents resolved these by asking for the account email, which the agent can ask for itself.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md"
+    }
+  ],
+  "avoid": [
+    "The refund check (1.4-001's answer) is background only; no option loosens or changes it. Do not name the cause in the stem.",
+    "Never a name-only lookup (Q1), never `AskUserQuestion`. The explanation may cite S61 and S63 for asking instead of guessing.",
+    "S1 framing (scenarios/s1.md, ts/5.2.md): a customer support agent built with the Agent SDK, with MCP tools `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`. Escalation is 'the agent calls `escalate_to_human`'; asking the customer is 'asks in its reply'; escalation rules are system-prompt instructions. Never `AskUserQuestion`, `canUseTool`, permission modes, hooks, refund limits, turn or iteration caps, or confirmation before irreversible actions as a deciding factor, and no option, right or wrong, asks the customer to confirm before every refund. Guide samples Q3 and Q1 are off-limits: no first-contact resolution rate, no 'escalates straightforward cases while handling complex ones', no damage-replacement-with-photo example, no trained classifier, no sentiment-analysis tool, no name-only lookup, no correct option worded like 'explicit escalation criteria with few-shot examples'. At most one Q3 distractor idea per item. Explanations never claim a register source says self-reported confidence is poorly calibrated or that sentiment does not track complexity (those are the guide's claims), never say confidence scores are useless (G-4.6-f, 5.5). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
