@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-4.4-005",
+  "exam": "ccar-f",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.4 Implement validation, retry, and feedback loops for extraction quality",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "The invoice path checks in code whether line amounts sum to the total. Mismatches trigger up to two retries containing the original invoice, failed record, and specific error. After retries, 3% of invoices pass, but an audit finds altered line amounts or totals that no longer match the printed invoices. Suppliers' own figures disagree: some contain arithmetic errors; others print a discount below the total, outside the line items. Accounts payable needs these discrepancies flagged to query suppliers. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extract the printed total as `stated_total` and the sum of extracted line amounts as `calculated_total`; preserve both values and flag discrepancies instead of retrying to make them agree.",
+        "note": "Keeping the stated and calculated totals separate exposes source discrepancies without changing extracted values to satisfy a consistency check."
+      },
+      {
+        "id": "b",
+        "text": "Add 'Make sure the line items add up to the invoice total' to the extraction prompt, aiming to produce consistent records on the first attempt.",
+        "note": "Suppliers' figures disagree, so enforcing agreement encourages the same value changes the audit found after retries."
+      },
+      {
+        "id": "c",
+        "text": "Raise the retry limit so the model has more attempts to reconcile each invoice's line amounts with its total before the pipeline accepts the record.",
+        "note": "Retries already change printed values; more attempts to reconcile them risk hiding more source discrepancies."
+      },
+      {
+        "id": "d",
+        "text": "Remove the sum check and accept records as initially extracted, avoiding the retries that currently push the model to change the line amounts or totals.",
+        "note": "Removing the check also removes the discrepancy signal accounts payable explicitly needs for querying suppliers."
+      }
+    ],
+    "explanation": "Preserve `stated_total` alongside `calculated_total` and flag differences, so inconsistent source arithmetic remains visible rather than being silently reconciled during extraction."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
