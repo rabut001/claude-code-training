@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-4.4-002",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Same CI background sentence as the other S5 items. Before posting, the pipeline's script checks each finding against the pull request's diff: the file must be in the pull request and the line must be inside a changed hunk; findings that fail are not posted. The review prompt already says to cite only changed lines. About 6% of findings fail the check, for example 'line 212 of `src/auth/session.py`' when the changed hunks of that file are lines 40-75. Reviewing a sample, the team finds that most rejected findings describe real problems in the changed code but cite a wrong line, and that the right line is sometimes in a different hunk from the nearest one. Rerunning the whole review for affected pull requests returned a new set of findings with a similar rejection rate. The team wants to keep the real problems without posting comments on wrong lines. Write the stem in this order: the background sentence, the script's check, the prompt line already there, the rate with the example, what the sample shows, the rerun result, the goal, then the question. End with 'What should the team do with the findings that fail the check?'",
+  "tests": "Retry with error feedback for structured findings: send a follow-up that includes the source (the diff), the failed output (the rejected findings), and the specific validation errors, so the model can correct them; a check no schema expresses (a line inside a changed hunk).",
+  "correct": [
+    {
+      "point": "Send the rejected findings to a follow-up review run together with the diff and the specific error for each (for example 'line 212 is outside the changed hunks 40-75'), and post the corrected findings that pass the check.",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Drop the findings that fail the check and post only the ones that pass, so that no comment ever appears on a wrong line.",
+      "why_wrong": "The sample shows most rejected findings describe real problems in the changed code; dropping them loses those problems to avoid a line-number error.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Move each rejected finding to the nearest changed line in the same file and post it there, so that every finding is kept and passes the check.",
+      "why_wrong": "The right line is sometimes in a different hunk, so the nearest changed line is a guess that would post comments on wrong lines.",
+      "kind": "judgment",
+      "trap": "guesses-instead-of-asking",
+      "basis": []
+    },
+    {
+      "point": "Rerun the whole review for any pull request with a rejected finding, and post the new run's findings in place of the first run's.",
+      "why_wrong": "A rerun gets no information about what was wrong; the team already saw a similar rejection rate, and the earlier valid findings may change.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "Anthropic: Building agents with the Claude Agent SDK",
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: dropping invalid findings is a reasonable default in general; the stem facts (most rejected findings are real, the right line may be in another hunk, reruns failed similarly) decide. Keep all three facts. The 'drop' option is the one that looks best without the stem.",
+    "Describe the follow-up by its content only ('a follow-up review run that receives ...'); no flags, no `--resume`, no `--continue`, no session ids. No option adds a stronger prompt line (the prompt already says it).",
+    "No schema failures of findings and no `--json-schema` (3.6). Not 3.6-005.",
+    "The explanation may cite S52 for specific, instructive error messages and S84 for explaining which rules failed and why.",
+    "S5 framing for 4.4 (ts/4.4.md, scenarios/s5.md): one background sentence: 'The review step runs `claude -p` with the team's review prompt and returns structured findings (file, line, severity, message) that the pipeline's script posts as inline comments.' No flags anywhere (`--json-schema`, `--output-format`, `--resume`, `--bare`, `--allowedTools`); no option changes how the step runs; no session resumption or continuation (3.6-005). No stem shows findings that fail their schema. Not 4.1 (rewriting criteria, disabling a category, 'be conservative', confidence or severity thresholds), not 4.2 (examples), not 4.6 (a second independent reviewer, multi-pass), not 5.5 (confidence routing). No coverage step plus downstream filter (G-4.1-b). Explanations cite no documentation for `detected_pattern` (G-4.4-h)."
+  ]
+}
