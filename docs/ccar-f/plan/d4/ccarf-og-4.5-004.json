@@ -1,0 +1,69 @@
+{
+  "id": "ccarf-og-4.5-004",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Each night the pipeline submits the day's contracts as one batch, with each contract's ID as its `custom_id`. Last night's batch of 4,000 requests ended with 3,880 `succeeded`, 70 `errored`, and 50 `expired`. Of the errored requests, 25 returned `invalid_request_error` with 'prompt is too long'; these contracts had been submitted together with all their schedules. The other 45 were internal server errors. Today the team's practice is to resubmit the whole batch the next night. Write the stem in this order: the nightly batch and `custom_id`, last night's counts, the two kinds of errors with the oversized contracts, the current practice, then the question. End with 'What should the team do with last night's results?'",
+  "tests": "Handling batch failures: resubmit only the failed requests, identified by custom_id, with changes where needed (split oversized documents into chunks that fit), rather than resubmitting the whole batch.",
+  "correct": [
+    {
+      "point": "Resubmit only the 120 failed requests by `custom_id`: the expired and server-error ones unchanged, and each oversized contract split into chunks that fit, each with its own `custom_id`.",
+      "basis": [
+        "S01",
+        "S59",
+        "S65"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep resubmitting the whole batch the next night, so that every contract is processed again in a single run and results stay together.",
+      "why_wrong": "It reprocesses 3,880 contracts that already succeeded, and the 25 oversized contracts fail again because nothing about them changes.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Resubmit all 120 failed requests unchanged by `custom_id` in the next night's batch, since most of the failures were temporary.",
+      "why_wrong": "The 25 contracts that returned 'prompt is too long' will fail the same way unless they are split.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Resubmit the failed requests by `custom_id`, raising `max_tokens` for the 25 oversized contracts so that their responses have room to complete.",
+      "why_wrong": "'prompt is too long' means the input exceeds the context window; `max_tokens` limits the output and does not shorten the input.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S65"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    }
+  ],
+  "avoid": [
+    "The oversized contracts fail with 'prompt is too long' (input), never truncated output (G-4.4-e). No referenced-document problem (4.4-004), no validation follow-up (4.4).",
+    "The correct option may say the chunk results are combined into one record; it does not describe how. No option sends the oversized contracts synchronously.",
+    "The explanation may cite S59 for result types and `custom_id`, and S65 for 'prompt is too long'.",
+    "S6 framing (scenarios/s6.md, ts/4.5.md): the team's pipeline code calls the Claude API; a batch request is the same extraction request (system prompt, document, extraction tool, record read from the tool call's input) with the document's ID as `custom_id` (for example `inv-2026-04-0183`, `ctr-88213`, `paper-5521`; a chunk `ctr-88213-part2`). One batch holds at most 100,000 requests. Records from batch results go through the same validation, retry path (4.4), and review queue (5.5) as synchronous ones, as background only. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, model names, server tools, or 'batch requests cannot carry tools' (G-4.5-i, G-4.5-d). No truncated output (G-4.4-e). G-4.3-a and G-4.4-b stay in force: no `strict`, no schema violations. Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
