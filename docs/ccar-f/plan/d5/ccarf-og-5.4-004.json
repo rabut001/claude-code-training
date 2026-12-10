@@ -1,0 +1,56 @@
+{
+  "id": "ccarf-og-5.4-004",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Research runs take 2 to 4 hours and include 30 to 60 search and analysis tasks across several phases. In about 6% of runs, the worker process that runs the research is restarted by host maintenance or a deployment. Today the application then starts the coordinator again with the original request, which re-runs every task, so users wait the full time again and pay for the repeated searches. Write the stem in this order: the runs and tasks, the restarts, what happens today and its cost, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Structured state persistence for crash recovery: each agent exports state to a known location, and the coordinator loads a manifest on resume and injects it into agent prompts.",
+  "correct": [
+    {
+      "point": "Have each subagent save its task's state and findings to a known location, keep a manifest of all tasks, and on restart have the coordinator load it, skip finished tasks, and pass saved state to the agents it restarts.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep restarting from the original request, but run more search and analysis instances in parallel so that a repeated run finishes sooner.",
+      "why_wrong": "Every finished task is still repeated and paid for again; only the wait gets shorter.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Have the coordinator keep track in its own context of which tasks have finished, so that it can continue from there after a restart.",
+      "why_wrong": "The coordinator's context ends with the restarted process, so nothing it tracked there is available afterward.",
+      "kind": "judgment",
+      "trap": "false-limitation",
+      "basis": []
+    },
+    {
+      "point": "Have the report generation subagent save each finished report to the team's storage, so that a completed report is never lost.",
+      "why_wrong": "Restarts happen mid-run, before any report exists, so saving the final report keeps none of the finished tasks.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "The state is the team's own files and manifest. Never SDK session resume, `continue_conversation`, `SessionStore`, subagent resume, or checkpoints by name, right or wrong (G-5.4-e). The event is the process stopping, never a failing tool or subagent (5.3).",
+    "S3 framing for 5.4 (scenarios/s3.md, ts/5.4.md): the multi-agent research system; a long run explores many sources, never code. A crash is the process that runs the research stopping (host restart or deployment), never a subagent's API error, turn limit, budget cap, or tool failure (5.3, G-5.3-c). Never SDK session resume, `continue_conversation`, `resume`, `SessionStore`, subagent resume, forks, file checkpointing, or external storage with references, right or wrong (G-5.4-d, G-5.4-e). Guide samples Q8 (timeouts) and Q7, Q9 settings are off-limits. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

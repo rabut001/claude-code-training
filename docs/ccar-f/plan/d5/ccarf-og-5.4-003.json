@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-5.4-003",
+  "scenario": "s2",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer and Claude are partway through designing a change to refund rounding in a large monorepo. The main conversation holds the design discussion, two decisions already made, and the open questions. The next need is one specific question: which tests across 40 packages exercise refund rounding. Answering it means searching and reading hundreds of files, but the design needs only the list of tests grouped by package. Write the stem in this order: the design in progress and what the conversation holds, the specific question, its size and what the design needs from it, then the question. End with 'What is the best way to get this answer?'",
+  "tests": "Subagent delegation isolates verbose exploration output while the main agent keeps coordinating; spawn subagents for specific investigation questions.",
+  "correct": [
+    {
+      "point": "Ask Claude to give the question to a subagent that returns only the tests grouped by package, and continue the design in the main conversation.",
+      "basis": [
+        "S01",
+        "S13",
+        "S14",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude search and read the files in the main conversation, since it already knows the refund code from the design discussion.",
+      "why_wrong": "Hundreds of file reads would fill the design conversation with content it does not need, when only the grouped list is wanted.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": []
+    },
+    {
+      "point": "Have Claude run the search in the main conversation, and then run `/compact` to shrink the session before continuing the design.",
+      "why_wrong": "Compacting summarizes the design discussion and decisions along with the search output, instead of keeping that output out in the first place.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Hand the rest of the work, including the remaining design decisions, to a subagent so the main conversation stays small.",
+      "why_wrong": "The design decisions belong in the main conversation, which holds the discussion and must keep coordinating the work.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Claude Code: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows.md"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    }
+  ],
+  "avoid": [
+    "The stem's volume (hundreds of files) and narrow need (a grouped list) decide it; searching in the main conversation is right only for a quick, targeted lookup. The reason is keeping verbose output out of the design conversation; never that subagents are cheaper, faster, or prevent running out of context.",
+    "Never Explore by name (3.4-004), plan mode, a fork, parallel sessions, or a tool sequence (2.5-005).",
+    "S2 framing for 5.4 (scenarios/s2.md, ts/5.4.md): a developer using Claude Code to explore a large codebase. Notes are an ordinary file Claude writes and reads; never auto memory, CLAUDE.md, or a subagent's `memory` field as options. A subagent is 'a subagent' Claude starts for one question; never Explore by name, forks, `/subtask`, or fork mode. Never `/context`, `/rewind`, `/autocompact`, `/btw`, auto-compaction thresholds, a larger window or model, or a claim that the context window overflowed or is about to. Explanations never say subagents exist to keep the context window from running out (G-5.4-c, G-3.4-j). Guide sample Q5 (monolith split, plan mode) and Q12's 'larger context window' wording are off-limits. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

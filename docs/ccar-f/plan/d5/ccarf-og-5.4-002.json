@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-5.4-002",
+  "scenario": "s2",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A developer is several hours into exploring how a payments monorepo handles refunds in one Claude Code session. Claude ran full test suites and broad searches along the way, so most of the session now holds test logs and search listings that will not be needed again. The developer wants to keep exploring in this same session and must keep the refund call graph found so far and three open questions. Write the stem in this order: the exploration, what fills the session, what must be kept, then the question. End with 'Which action best meets this need?'",
+  "tests": "/compact reduces context usage when it fills with verbose discovery output, and it can take focus instructions for what the summary keeps.",
+  "correct": [
+    {
+      "point": "Run `/compact` with focus instructions that name the refund call graph and the three open questions, so the summary keeps them.",
+      "basis": [
+        "S01",
+        "S12",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run `/clear` so that the session continues without the old test logs and search listings but keeps the findings.",
+      "why_wrong": "`/clear` starts a new conversation with empty context, so the call graph and open questions are gone too.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Open `/memory` and delete the test logs and search listings from the session, leaving the rest of the conversation in place.",
+      "why_wrong": "`/memory` edits memory files such as CLAUDE.md; it does not remove output from the conversation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Run `/prune` to drop the tool output from the session while keeping the rest of the conversation word for word.",
+      "why_wrong": "Claude Code has no `/prune` command.",
+      "kind": "knowledge",
+      "trap": "nonexistent-feature",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Commands",
+      "url": "https://code.claude.com/docs/en/commands.md"
+    },
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window.md"
+    }
+  ],
+  "avoid": [
+    "Never `/rewind`, `/autocompact`, `/context` (G-3.1-a), `/btw`, auto-compaction thresholds, or a claim that the context is about to overflow. Not 3.2-001 (which uses `/compact` as a wrong option in another setting).",
+    "S2 framing for 5.4 (scenarios/s2.md, ts/5.4.md): a developer using Claude Code to explore a large codebase. Notes are an ordinary file Claude writes and reads; never auto memory, CLAUDE.md, or a subagent's `memory` field as options. A subagent is 'a subagent' Claude starts for one question; never Explore by name, forks, `/subtask`, or fork mode. Never `/context`, `/rewind`, `/autocompact`, `/btw`, auto-compaction thresholds, a larger window or model, or a claim that the context window overflowed or is about to. Explanations never say subagents exist to keep the context window from running out (G-5.4-c, G-3.4-j). Guide sample Q5 (monolith split, plan mode) and Q12's 'larger context window' wording are off-limits. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
