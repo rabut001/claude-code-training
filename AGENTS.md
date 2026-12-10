@@ -9,27 +9,27 @@ Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の�
 スマホの空き時間に解ける **PWA（静的Webアプリ）** として GitHub Pages で公開するプロジェクトです。
 
 - 本番の試験は英語なので、アプリでは英語の原文も表示できるようにします。
-- CCDV-F と CCAR-P の問題の出典は、MIT ライセンスで公開されている2つの問題集**だけ**です（「3. 問題の出典」を参照）。
-- CCAR-F の問題は、公式資料をもとに**このプロジェクトで自作**します（「3-1. 自作の問題」を参照）。
+- CCDV-F と CCAR-P（2026/12/06 以前の試験ガイド）の問題の出典は、MIT ライセンスで公開されている2つの問題集**だけ**です（「3. 問題の出典」を参照）。
+- CCAR-F と CCDV-F（2026/12/07 以降の試験ガイド）の問題は、公式資料をもとに**このプロジェクトで自作**します（「3-1. 自作の問題」を参照）。
 
 ## 2. 分担（並行開発）
 
 | 担当 | 主な作業 | 編集してよい場所 |
 |---|---|---|
-| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。CCAR-F の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`（`authoring-guide.md` を除く） |
-| **Codex** | 問題の取り込みと和訳。CCAR-F の作問 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
+| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題（「3-1」）の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`・`docs/ccdv-f-2612/`（`authoring-guide.md` を除く） |
+| **Codex** | 問題の取り込みと和訳。自作の問題の作問 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
 | **ユーザー** | 方針の決定、`main` へのマージ | すべて |
 
 - **担当外のファイルは編集しない**でください。必要なら `docs/tasks/` に依頼を書くか、ユーザーに相談します。
 - 次のファイルは**共通の取り決め**です。変える場合は、先にユーザーの承認を得てください。
-  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`schema/`、`data/exams/`
+  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`docs/ccdv-f-2612/authoring-guide.md`、`schema/`、`data/exams/`
 
 ### ブランチ
 
 - Claude Code は `app/<内容>`、Codex は `content/<内容>` というブランチで作業します。
 - `main` に直接コミットしません。`main` へのマージはユーザーが行います。
 - 1つのブランチでは1つの作業だけを行います（例：`content/import-ccdv-f`、`content/translate-ccdv-f-d2`）。
-  例外は CCAR-F の量産で、`app/ccar-f-batches` と `content/ccar-f-author` を長く使います（「3-1」）。
+  例外は自作の問題の量産で、試験ごとに `app/<試験ID>-batches` と `content/<試験ID>-author` を長く使います（「3-1」）。
 
 ### 作業フォルダ（git worktree）
 
@@ -81,28 +81,35 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 | CCAR-P（`ccar-p`） | 2026/12/06 以前 | [bajor/claude-architect-professional-quiz](https://github.com/bajor/claude-architect-professional-quiz) | `05b068db2529b69ea76a2104dae0fd4c197d4d98` | 228 | MIT | `bj` |
 
 - 試験ガイドが改訂されたら、**版ごとに別の試験**として扱います（試験IDも問題データも別。`docs/data-format.md` の「4-1」）。
-  いまある試験の ID と問題 ID は変えません。新しい版の出典は、ユーザーが決めてからこの表に足します。
+  いまある試験の ID と問題 ID は変えません。新しい版の出典は、ユーザーが決めてからこの表（自作の場合は「3-1」の表）に足します。
 
 - 取り込むときは、必ず上の commit を使ってください（`git checkout <commit>`）。
 - clone 先は `.cache/upstream/`（git の管理対象外）にします。
 - 問題の著作権表示は `NOTICE.md` にあります。出典を増やしたら `NOTICE.md` も更新が必要です。
 
-### 3-1. 自作の問題（CCAR-F）
+### 3-1. 自作の問題（CCAR-F、CCDV-F 2026/12/07 以降）
 
-CCAR-F（試験ID `ccar-f`、略号 `og`）には、条件を満たす既存の問題集がないため、**公式資料をもとに英語の問題を自作**し、そのあとは他の試験と同じルールで和訳します。
-流れと進み具合は `docs/tasks/claude-001-ccar-f-roadmap.md` にまとめています。
+次の試験には、条件を満たす既存の問題集がないため、**公式資料をもとに英語の問題を自作**し、そのあとは他の試験と同じルールで和訳します。
 
-- 根拠にしてよいのは**公式資料だけ**です：試験ガイド（v1.1）、Anthropic の公式ドキュメント（Claude Code、Agent SDK、Claude API）、MCP の仕様、Anthropic のエンジニアリング記事。
-  使う資料は `docs/ccar-f/sources.md` の台帳に載せ、`.cache/ccar-f/sources/` に取得します。
-- 正解は**試験ガイドに合わせます**。現行のドキュメントとの違いは、書き換えずに `docs/ccar-f/notes/` に記録します。
+| 試験（試験ID） | 対応する試験ガイド | 問題数 | IDの略号 | 資料のフォルダ | 流れと進み具合 |
+|---|---|---|---|---|---|
+| CCAR-F（`ccar-f`） | v1.1（次の改訂は未定） | 180 | `og` | `docs/ccar-f/` | `docs/tasks/claude-001-ccar-f-roadmap.md` |
+| CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 180 | `og` | `docs/ccdv-f-2612/` | `docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
+
+以下の `<資料のフォルダ>` は、上の表の「資料のフォルダ」です。
+
+- 根拠にしてよいのは**公式資料だけ**です：その試験の試験ガイド（上の表の版）、Anthropic の公式ドキュメント（Claude Code、Agent SDK、Claude API）、MCP の仕様、Anthropic のエンジニアリング記事。
+  使う資料は `<資料のフォルダ>/sources.md` の台帳に載せ、`.cache/<試験ID>/sources/` に取得します。
+- 正解は**試験ガイドに合わせます**。現行のドキュメントとの違いは、書き換えずに `<資料のフォルダ>/notes/` に記録します。
 - 試験ガイドのサンプル問題は、作風を調べるためだけに使います。アプリには入れず、言い回しが似た問題も作りません。
 - 第三者の問題集・対策サイト・wiki（ライセンスが MIT 以外のものを含む）は、作問の材料にしません。参考にするのは作り方だけで、文章は持ち込みません。
-- 作業の分担：資料の取得・まとめ資料・出題計画・レビューは Claude Code、作問は Codex です。作問の決まりは `docs/ccar-f/authoring-guide.md`（共通の取り決め）に従います。
-- Claude Code は、レビューのために Codex の worktree を**読むだけ**です。レビューの結果は `docs/ccar-f/review/` に書きます。
-- 試作のあとの量産は、`docs/ccar-f/batches.md` の手順で、TS ごとのバッチに分けて進めます。
+  古い版の試験の問題（取り込んだ問題集）も、新しい版の作問の材料にしません。
+- 作業の分担：資料の取得・まとめ資料・出題計画・レビューは Claude Code、作問は Codex です。作問の決まりは `<資料のフォルダ>/authoring-guide.md`（共通の取り決め）に従います。
+- Claude Code は、レビューのために Codex の worktree を**読むだけ**です。レビューの結果は `<資料のフォルダ>/review/` に書きます。
+- 試作のあとの量産は、`docs/ccar-f/batches.md` の手順で、TS（またはスキル）ごとのバッチに分けて進めます。
   - Claude Code が指揮役になり、Codex を `./dev codex <指示書>` で起動します（ユーザーを介さずに受け渡す）。
   - 計画・作問・判定は1問ずつコミットします。利用枠の上限で止まっても、続きから再開できるようにするためです。
-  - Codex は `content/ccar-f-author` で作業し、各バッチの最初に `app/ccar-f-batches` を取り込みます（ほかの `app/*` は取り込みません）。
+  - Codex は `content/<試験ID>-author` で作業し、各バッチの最初に `app/<試験ID>-batches` を取り込みます（ほかの `app/*` は取り込みません）。
 
 ### 使ってはいけないもの
 
@@ -130,6 +137,7 @@ docs/
     plan/              出題計画（1問1ファイルの <分野>/<問題ID>.json と、TS ごとの目標の targets.json）
     batches.md         量産の手順（バッチ、Codex の起動、止まったときの再開）
     review/            レビューの記録（判定の一覧は verdicts.json）
+  ccdv-f-2612/         CCDV-F（2026/12/07 以降）の自作の問題を作るための資料（「3-1」）。ccar-f/ と同じ構成（シナリオの資料はない）
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）

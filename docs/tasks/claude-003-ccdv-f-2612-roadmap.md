@@ -1,0 +1,133 @@
+# claude-003：CCDV-F（2026/12/07 以降）の英語問題を作る（資料の取得からレビュー完了まで）
+
+- 状態：作業中（工程0。取り決めの変更はユーザーが承認した。`main` へのマージ待ち）
+- 担当：Claude Code（この表の更新）。各工程の担当は「2. 工程」の表のとおり
+- ブランチ：`app/ccdv-f-2612-setup`（工程0とこの指示書）。各工程は、それぞれのブランチで行う
+- 範囲：公式資料を取得してから、**英語の問題180問のレビューが終わるまで**。和訳は範囲の外（「6. この後」）
+
+CCDV-F の試験ガイドは 2026/12/07 から v1.1 に改訂されました。古い版の問題集（Breeganzo）は v1.0 向けで、新しい版に合う MIT ライセンスの問題集はありません。
+そこで、CCAR-F（`claude-001`）と同じ方法で、**公式資料をもとに自分たちで英語の問題を作り**、そのあとは今までと同じルールで和訳します。
+古い版の試験（`ccdv-f`、180問）はそのまま残します（`docs/data-format.md` の「4-1」）。
+
+## 1. 決めたこと
+
+### 決定済み（ユーザーとの相談。2026-12-10）
+
+| 項目 | 決めたこと |
+|---|---|
+| 進める順番 | CCDV-F（2026/12/07 以降）を先に作り、CCAR-P（2026/12/07 以降）はそのあと。CCDV-F は CCAR-F と範囲が重なり、正解を公式ドキュメントで裏付けやすいため |
+| 進め方 | CCAR-F と同じ流れ（取り決め → 資料 → まとめ資料 → 差への方針 → 計画 → 試作 → 作風の確認 → 量産 → レビュー）。CCAR-F で決めたこと（使う資料・使わない資料、担当、レビューの方法、問題の型、長さの目安、計画の確認）は引き継ぐ |
+| シナリオ | **持たせない**。新しいガイドには固定のシナリオがなく、1問ごとに独立した状況が書かれる形式のため。問題データに `scenario` は書かず、試験ファイルにも `scenarios` を書かない |
+| ばらつきの作り方 | シナリオの代わりに、計画の中で **スキル × 材料 × 現場** の3つの軸で配分する（「3」）。材料と現場は計画の項目で、問題データには持たせない |
+
+### 工程0で決めたこと（ユーザーが承認。2026-12-11）
+
+| 項目 | 案 |
+|---|---|
+| 正にする資料 | 公式の試験ガイド **v1.1**（2026/12/07 から有効）。正解はガイドに合わせる。現行ドキュメントとの差は記録し、答えが変わりうる差（CHANGED／INVERTED）の扱いはユーザーが決める |
+| 試験ID | `ccdv-f-2612`、問題IDの略号は `ccdvf2612`、`edition` は `{ "from": "2026-12-07", "until": null }`（`data/exams/ccdv-f-2612.json`） |
+| 模試の問題数 | 本番と同じ **70問**（採点される60問と、採点されない10問を合わせた数）を、分野の配分で割る：D1 12・D2 14・D3 6・D4 7・D5 8・D6 10・D7 6・D8 7 |
+| 作る問題数 | **180問**（採点される60問の3倍）。分野ごとに D1 31・D2 36・D3 14・D4 18・D5 22・D6 27・D7 14・D8 18（配分 × 180 を四捨五入） |
+| 問題ID | `ccdvf2612-og-<スキルの番号>-<3桁の連番>`（例：`ccdvf2612-og-2.1-001`）。ガイドのスキルには番号がないので、分野ごとにガイドに載っている順で番号を振る（「2-1」） |
+| 資料の置き場所 | `docs/ccdv-f-2612/`（`docs/ccar-f/` と同じ構成。ただし `notes/scenarios/` は作らない）。公式資料は `.cache/ccdv-f-2612/sources/` に取得する |
+| ツール | `tools/check_ccar_f.py` と `tools/fetch_sources.py` を、試験を指定して使えるように直す（工程1・4で行う。名前を変えるかどうかもそのときに決める） |
+| 試作 | 分野を1つに絞って、6問くらいを1回だけ作る（D2 か D5。ガイドのサンプル問題と比べやすいため） |
+| 公開 | CCAR-F と同じく、**問題はレビューが終わるまで `main` にマージしない**。`data/exams/ccdv-f-2612.json` は問題が0問のまま `main` に入れてよい（アプリに空の試験が出るのは構わない） |
+| ブランチ | 量産では、`app/ccdv-f-2612-batches`（Claude）と `content/ccdv-f-2612-author`（Codex）を長く使う |
+
+## 2. 試験ガイドの要点（v1.1）
+
+- 出典：Claude Certified Developer – Foundations Exam Guide, Version 1.1, Effective December 7, 2026（`https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf`）
+- 70問（採点は60問）、120分、合格はスケールスコア 720（100〜1,000）、受験料 $125
+- 問題の形式：シナリオ形式の多肢選択。選ぶ数は問題ごとに書かれる
+- 分野は8つ、スキルは24個。スキルごとの配分は書かれていない（v1.0 にはあった）
+
+### 2-1. スキルの番号
+
+ガイドのスキルには番号がないため、分野ごとに、ガイドに載っている順で番号を振ります。問題IDとまとめ資料はこの番号を使います。**一度決めたら変えません。**
+
+| 番号 | スキル | 動詞（主な型の目安） |
+|---|---|---|
+| 1.1 | Architecture and Runtime Selection | Evaluating（tradeoff） |
+| 1.2 | Agent SDK Construction and Hooks | Building and correcting |
+| 1.3 | Agent Pattern Diagnosis | Analyzing（symptom） |
+| 2.1 | Messages API Mechanics | Applying |
+| 2.2 | Application Boundary and Surface Behavior | Evaluating（tradeoff） |
+| 2.3 | Configuration and SDLC Integration | Determining |
+| 2.4 | Integration Resilience | Analyzing（symptom） |
+| 3.1 | Claude Code Operation | Operating |
+| 3.2 | Claude Code Customization and Extension | Analyzing … to choose |
+| 4.1 | Evaluation Design | Constructing |
+| 4.2 | Failure-Mode Diagnosis | Analyzing（symptom） |
+| 5.1 | Generation Mechanics and Model Options | Applying |
+| 5.2 | Model Tier Selection and Release Planning | Evaluating（tradeoff） |
+| 5.3 | Cost Diagnosis and Optimization | Analyzing（symptom） |
+| 6.1 | Context Management for Long-Running Sessions | Analyzing（symptom） |
+| 6.2 | Prompt Revision | Revising |
+| 6.3 | Structured Output and Defensive Parsing | Applying |
+| 6.4 | Grounding and Source Citation | Constructing |
+| 7.1 | Prompt Injection and Jailbreak Defense | Analyzing（symptom） |
+| 7.2 | Deterministic Guardrails and Least Privilege | Applying |
+| 7.3 | API Key and Credential Handling | Handling |
+| 8.1 | Tool Design and Response Shaping | Implementing |
+| 8.2 | MCP Server Development and Integration | Building |
+| 8.3 | Capability Mechanism Selection | Evaluating（tradeoff） |
+
+### 2-2. 古い版（v1.0）との違い
+
+- 分野の配分：D2 33.1%→20%、D3 3.1%→8%、D4 2.6%→10%、D6 11.0%→15% など。分野の名前は D8 が「Tools and MCPs」→「Tools and MCP」に変わっただけ
+- スキル：知識の領域を名詞で書く形から、何をする力かを動詞で書く形に変わった。一般的なソフトウェア開発のスキル（Understanding Requirements、Systems Life Cycle、Software Engineering Foundations、Technical Fundamentals）と、フレームワーク（Strands、LangGraph、PydanticAI）がなくなった。Managed Agents、Files API、エラーの種類ごとの扱い、LLM-as-judge を人のラベルで調整すること、資料に基づく回答と出典の付け方、ワークスペース単位の API キー、Rules ファイルなどが加わった
+- サンプル問題（3問）：v1.0 は要件に合う機能を選ぶ問題で、誤りの選択肢は明らかに誤りだった。v1.1 は3問とも、症状と実装の詳しい情報（イベントの扱い、使用量のデータ、トレースとツールの説明）から原因を見つけて直す問題で、誤りの選択肢はどれも本物の技術。CCAR-F の `symptom` の型に近い
+- サンプル問題は、作風を調べるためだけに使う。アプリには入れず、言い回しが似た問題も作らない（AGENTS.md の「3-1」）
+
+## 3. ばらつきの作り方（スキル × 材料 × 現場）
+
+CCAR-F では「シナリオ × 分野」で問題の状況をばらけさせました。新しいガイドには固定のシナリオがないため、次の3つの軸で配分します。一覧と配分は、工程4で `docs/ccdv-f-2612/plan/` に作ります。
+
+| 軸 | 中身 | もとにするもの |
+|---|---|---|
+| スキル | 24個（「2-1」）。CCAR-F の TS にあたる。動詞から問題の型の配分を決める | ガイドの「Detailed objectives by domain」 |
+| 材料 | 問題文で見せるもの。トレース、エラーの出力、連携のコード、設定ファイル（CLAUDE.md、settings.json）、使用量とコストのデータ、評価の結果、プロンプト、ツールのスキーマなど。**1つのスキルの中で材料が重ならないように**する | スキルの説明に書かれている材料 |
+| 現場 | アプリの種類。8個くらいの一覧を作る（サポートのチャット、文書のレビュー、コード生成のエージェント、データの抽出、CI のパイプラインなど） | ガイドの「Intended Audience」の業界と働く環境、サンプル問題の場面 |
+
+- 現場は計画の中だけで使い、問題データの項目にはしない。問題文は1問ごとに完結させる
+- 確認ツールで、1つの現場や材料に問題が偏っていないかを確かめる
+
+## 4. 工程
+
+CCAR-F（`claude-001` の「2」）と同じです。違うところだけ書きます。
+
+| # | 工程 | 担当 | CCAR-F との違い |
+|---|---|---|---|
+| 0 | 取り決めの変更 | Claude（承認はユーザー） | `AGENTS.md`、`docs/data-format.md`、`data/exams/ccdv-f-2612.json`、アプリのテスト。検証ツールは今の作りのままで使える |
+| 1 | 資料の取得 | Claude | 台帳は `docs/ccdv-f-2612/sources.md`。CCAR-F の台帳と重なる資料は、番号を振り直して写す |
+| 2 | まとめ資料 | Claude | シナリオごとの資料はない。スキルの説明が1段落しかないので、覚えること・理解することは資料から書き起こす |
+| 3 | 差への方針 | ユーザー | 同じ |
+| 4 | 出題計画 | Claude | シナリオの代わりに、材料と現場を計画に書く。作問ガイドは `docs/ccdv-f-2612/authoring-guide.md`（CCAR-F のものをもとにする） |
+| 5・6 | 試作と作風の確認 | Codex／ユーザー | 1回だけ（6問くらい） |
+| 7・8 | 作問とレビュー | Codex／Claude | 同じ（スキルごとのバッチ） |
+
+## 5. 進み具合
+
+| # | 工程 | 状態 | ブランチ | 終わった日 | メモ |
+|---|---|---|---|---|---|
+| 0 | 取り決めの変更 | 作業中 | `app/ccdv-f-2612-setup` | | ユーザーが承認した（2026-12-11）。`main` へのマージ待ち |
+| 1 | 資料の取得 | 未着手 | | | |
+| 2 | まとめ資料 | 未着手 | | | |
+| 3 | 差への方針 | 未着手 | | | |
+| 4 | 出題計画 | 未着手 | | | |
+| 5 | 作問の試作 | 未着手 | | | |
+| 6 | 作風の確認 | 未着手 | | | |
+| 7 | 作問 | 未着手 | | | |
+| 8 | レビュー | 未着手 | | | |
+
+## 6. この後（この指示書の範囲の外）
+
+- 和訳（Codex。今までと同じ流れ）
+- レビューが終わった問題を `main` にマージして公開する（ユーザー）。そのときに、ライセンス表示（`NOTICE.md`、`README.md`）を、CCDV-F（2026/12/07 以降）の英文が自作であることに合わせて直す
+- CCAR-P（2026/12/07 以降）を、同じ方法で作る
+
+## 作業メモ
+
+- 2026-12-11：工程0の案（模試70問、180問と分野ごとの数、スキルの番号、資料の置き場所、空の試験を `main` に入れること など）をユーザーが承認した。`app/ccdv-f-2612-setup` にコミットした
+- 2026-12-10：この指示書を作った。新旧の試験ガイドは `.cache/docs/2612/`（統合用フォルダ。git の管理対象外）に取得してある。工程1で、この worktree の `.cache/` に取得し直す
