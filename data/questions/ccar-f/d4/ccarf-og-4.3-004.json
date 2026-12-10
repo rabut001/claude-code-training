@@ -39,7 +39,31 @@
     "explanation": "Design the schema to represent missing source information explicitly, so a document without a term can yield null rather than an invented value."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "`extract_contract` のスキーマは `renewal_date`、`governing_law`、`liability_cap` に文字列を必須としています。契約記録200件の監査では、契約の40%に更新日がなく、25%に責任上限額がありませんでした。それでも全記録に両方があり、多くはもっともらしい日付や切りのよい金額でした。抽出プロンプトにはすでに「契約に書かれたことだけを抽出してください」とあります。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "スキーマで `renewal_date` と `liability_cap` をnull許容にし、値の記載がなければnullを認め、`governing_law` は必須のままにする",
+        "note": "null許容のフィールドなら、必須文字列を埋めるため値を捏造せず、情報がないことを表せます。"
+      },
+      {
+        "id": "b",
+        "text": "フィールドを必須に保ち、「値がなければ推測せず、最良の推定値だと明示してください」という指示を追加する",
+        "note": "プロンプトはすでに明記された条項に抽出を限定しています。文字列を必須にすると、契約にないときも値を要求します。"
+      },
+      {
+        "id": "c",
+        "text": "文字列検索で更新日や責任上限額が見つからない記録を拒否し、両方が見つかるまで再送する",
+        "note": "監査で契約の40%と25%に実際にないと確認されています。再送しても存在しない条項は見つかりません。"
+      },
+      {
+        "id": "d",
+        "text": "契約抽出を大きいモデルに移し、契約に明記された条項と文言が示唆するだけの条項をより正確に区別できるようにする",
+        "note": "大きいモデルでも、監査で欠落が確認された条項の値をスキーマが要求することは変わりません。"
+      }
+    ],
+    "explanation": "元の情報の欠落を明示的に表せるスキーマを設計し、条項のない文書から架空の値でなくnullを返せるようにします。"
   },
   "references": [
     {

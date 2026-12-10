@@ -39,7 +39,31 @@
     "explanation": "Require a call without fixing its identity when the request offers multiple extraction schemas and the document type is unknown."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "混在する受け付けには、種類が不明な文書が届きます。各Claude APIリクエストは `extract_invoice`、`extract_contract`、`extract_paper` を提供し、`tool_choice` を `{\"type\": \"auto\"}` に設定しています。応答の3%は要約やフィールドへの質問だけで、ツール呼び出しも記録もありません。ツールを呼ぶ場合、選択は常に正しいものです。文書の70%は請求書です。使用するモデルと設定はツール選択の強制に対応しています。抽出リクエストへの最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`tool_choice` を `{\"type\": \"any\"}` に設定し、モデルに使うスキーマを選ばせながら、各応答で3つの抽出ツールのいずれかを呼ばせる",
+        "note": "anyの設定はツール呼び出しを必須としつつ、種類不明の文書について抽出スキーマをモデルが選べるようにします。"
+      },
+      {
+        "id": "b",
+        "text": "`tool_choice` を `{\"type\": \"tool\", \"name\": \"extract_invoice\"}` に設定し、届く文書の大半に適したスキーマで毎回記録を作る",
+        "note": "届く種類は不明です。呼び出した場合の選択は正しいのに、請求書を強制すると契約や論文にそのスキーマを誤用します。"
+      },
+      {
+        "id": "c",
+        "text": "`tool_choice` を `{\"type\": \"auto\", \"disable_parallel_tool_use\": true}` に設定し、要約や質問ではなく毎回ちょうど1つ抽出を呼ばせる",
+        "note": "並列使用の無効化で呼び出しは最大1つになりますが、autoでは観測された文章だけの応答も可能なままです。"
+      },
+      {
+        "id": "d",
+        "text": "最初にClaudeへ文書種別の判定を依頼し、次にその種類に対応するツールだけを提供する抽出リクエストを送る",
+        "note": "ツールを呼ぶ場合の選択はすでに機能しています。分類リクエストを別にしても、抽出の呼び出しを必須にせず、呼び出しが増えるだけです。"
+      }
+    ],
+    "explanation": "複数の抽出スキーマを提供し、文書の種類が不明な場合は、ツールを固定せずに呼び出しを必須にします。"
   },
   "references": [
     {

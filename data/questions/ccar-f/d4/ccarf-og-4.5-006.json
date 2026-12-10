@@ -36,7 +36,33 @@
     ],
     "explanation": "Preserve document identity through submission, result handling, and downstream writes by matching `custom_id`, rather than inferring identity from result position or extracted business numbers."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "月次の請求書の再処理でMessage Batches APIを使うようになりました。バッチ終了後、スクリプトは最初の結果を最初に送った請求書に、2つ目を2番目にという順で書き込みます。移行後、買掛金システムの記録の約1%が誤った請求書に結び付いています。請求書番号は仕入先間で重複します。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "各請求書の一意な文書IDをリクエストの `custom_id` にし、その `custom_id` を使ってすべての結果と後続の書き込みを対応する請求書に照合する",
+        "note": "バッチ結果はどの順でも届き、位置では識別できないため、対応付けには安定したリクエスト識別子を使います。"
+      },
+      {
+        "id": "b",
+        "text": "各抽出記録に請求書番号をコピーさせ、スクリプトが結果を同じ番号の請求書と照合してから後続に書き込む",
+        "note": "このアーカイブでは仕入先間で番号が重複するため、請求書番号では意図した請求書を一意に識別できません。"
+      },
+      {
+        "id": "c",
+        "text": "バッチの全リクエストが終わるまで照合を待ち、完全な結果一式を元の送信順に従って請求書に割り当てる",
+        "note": "スクリプトはすでに完了後に書き込んでいます。待ってもバッチの結果順が送信順と一致するわけではありません。"
+      },
+      {
+        "id": "d",
+        "text": "各請求書を別々のバッチで送り、各バッチの1つの結果を、そのバッチに対応する請求書に書き込む",
+        "note": "リクエスト識別子ですでに解決できる照合の問題に対し、請求書ごとのバッチは不要な送信を増やします。"
+      }
+    ],
+    "explanation": "結果の位置や抽出した業務番号から識別を推測せず、`custom_id` で照合して、送信、結果処理、後続の書き込みを通じて文書の識別を保ちます。"
+  },
   "references": [
     {
       "title": "Claude API: Batch processing",

@@ -36,7 +36,37 @@
     ],
     "explanation": "Schedule batch work around the full processing window and deadline requirements, rather than treating historically fast runs as a promised completion time."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "CIスクリプトは、毎晩のビルドが01:00頃に終わると、モジュール監査の約300リクエストをMessage Batches APIに送信し、09:00の朝会向けに結果を投稿します。6週間はすべて1時間以内に終了していましたが、今月は3バッチが13:00過ぎに終わり、朝会に結果が間に合いませんでした。その日も件数は変わらず、全リクエストが `succeeded` を返し、スクリプトはバッチ終了後すぐ投稿しました。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "予定が典型的な完了時間に依存しているが、バッチ処理はレイテンシの保証なしに最大24時間かかり、使える8時間を超える",
+        "note": "固定の期限には処理時間枠全体での計画が必要です。過去の完了時間ではレイテンシの上限を確立できません。"
+      },
+      {
+        "id": "b",
+        "text": "その日はMessage Batches APIのサイズ上限を超え、処理が別グループに分かれたため完了が遅くなった",
+        "note": "リクエスト数は変わらず、300件はAPIの件数上限を大幅に下回っています。"
+      },
+      {
+        "id": "c",
+        "text": "結果がリクエストと異なる順番で届き、スクリプトが対応する結果を待たないとモジュール監査レポートを投稿できなかった",
+        "note": "スクリプトはバッチ終了直後に投稿しており、結果の順序ではバッチ自体の完了の遅れを説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "一部のリクエストが失敗結果を返してバッチ内で再試行が必要となり、全再試行の処理が終わるまでバッチが開いたままだった",
+        "note": "遅れた日は全リクエストが `succeeded` を返しており、想定された失敗結果はありません。"
+      }
+    ],
+    "explanation": "過去の速い実行を約束された完了時刻とみなさず、処理時間枠全体と期限要件に合わせてバッチ作業を予定します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
   "references": [
     {
       "title": "Claude API: Batch processing",
