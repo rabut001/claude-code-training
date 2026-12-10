@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.5-005",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "For research papers, two curators can check about 300 fields a day. Today every paper from a journal new to the database goes to review in full, and the queue is five days behind. Field thresholds were set from a labeled validation set. The extraction already flags a paper as contradictory or ambiguous on a field, for example when the abstract and methods give different sample sizes. An audit found that most wrong values reaching the literature database came from flagged papers whose values were reported with high confidence. Write the stem in this order: the curators' capacity, the current rule and the backlog, the thresholds, the existing flag, the audit, then the question. End with 'Which routing rule would most effectively use the curators' time?'",
+  "tests": "Route extractions with low field confidence or ambiguous or contradictory source documents to limited human review capacity.",
+  "correct": [
+    {
+      "point": "Send to review the fields below their thresholds and every paper flagged as contradictory or ambiguous, whatever its confidence, instead of whole papers from new journals.",
+      "basis": [
+        "S01",
+        "S62",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send to review only the fields that fall below their thresholds, and let all other fields go straight to the database.",
+      "why_wrong": "Most wrong values came from flagged papers whose values were reported with high confidence, so they would skip review.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Keep reviewing every paper from new journals in full, and add the flagged papers to the same review queue.",
+      "why_wrong": "The queue is already five days behind with two curators, so adding papers without removing any makes it worse.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Lower every field threshold so that more fields from all papers are checked by the curators before entering the database.",
+      "why_wrong": "It adds fields to a queue that is already behind, and the flagged papers' errors carried high confidence.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: the curators' capacity and the backlog, and the audit showing errors in flagged papers with high confidence. Keep both.",
+    "Never 4.4-006's contract example, adding the flag (4.4), dropping flagged papers, or sampling as the routing rule (item 2).",
+    "S6 framing for 5.5 (scenarios/s6.md, ts/5.5.md): the structured extraction pipeline for invoices, contracts, and research papers, with a small human review team working a queue after extraction and validation. Confidence is a number from 0 to 1 the model reports for each field inside the extraction tool's input; never a 1-10 score (Q3), log probabilities, a separate confidence request, a reasoning field, model names, or effort settings. Every item that routes on confidence says thresholds were set from a labeled validation set, or is about setting them (G-5.5-c, G-4.6-f, G-5.2-d). Sampling is checked by the reviewers, never an LLM grader (G-5.5-e). No option, right or wrong, drops or nulls low-confidence values, posts everything, adds a second run or verification pass (4.6-005), retries (4.4), adds a flag (4.4), adds examples (4.2), changes `strict`, nullability or enums (4.3), trains a classifier, uses sentiment, or escalates (5.2). Guide samples Q3 and Q11 are off-limits. Explanations never say confidence scores are useless or reliable on their own; they say self-reported confidence routes review only after it is calibrated against known values. They never cite S64's 'Avoid if possible' for human grading, and never cite a register source for per-segment accuracy, stratified sampling, or calibration (those are the guide's). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
