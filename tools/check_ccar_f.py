@@ -50,6 +50,7 @@ class Exam:
     prefix: str                    # 問題IDの頭（<prefix>-og-<TS>-<連番>）
     axes: tuple[str, ...]          # 計画の1問のファイルにある、状況の軸の項目（最初のものでまとめて集計する）
     ccar_f_policies: bool = False  # CCAR-F の差の方針（G-1.3-a・b）を問題で確かめる
+    no_invented_names: bool = False  # 誤りの選択肢に存在しない名前を作らない（CCDV-F 2612 の作問ガイドの「3-2」）
 
     @property
     def id_re(self) -> re.Pattern:
@@ -62,7 +63,7 @@ class Exam:
 
 EXAMS = {
     "ccar-f": Exam("ccar-f", "ccarf", ("scenario",), ccar_f_policies=True),
-    "ccdv-f-2612": Exam("ccdv-f-2612", "ccdvf2612", ("setting", "material")),
+    "ccdv-f-2612": Exam("ccdv-f-2612", "ccdvf2612", ("setting", "material"), no_invented_names=True),
 }
 AXIS_LABELS = {"scenario": "シナリオ", "setting": "現場", "material": "材料"}
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
@@ -298,6 +299,8 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
             r.err(w, "kind は judgment か knowledge にしてください")
         if "trap" in x and x["trap"] not in TRAPS:
             r.err(w, f"trap {x['trap']!r} は作問ガイドの「5」の一覧にありません")
+        if exam.no_invented_names and x.get("trap") == "nonexistent-feature":
+            r.warn(w, "この試験では、存在しない名前の誤り（nonexistent-feature）を使いません（作問ガイドの「3-2」）")
         check_basis(r, w, x.get("basis", []), sources, required=x.get("kind") == "knowledge")
     if "references" in it:
         check_references(r, where, it["references"], sources)

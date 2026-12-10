@@ -566,6 +566,12 @@ class Ccdvf2612(unittest.TestCase):
         r = self.run_check()[0]
         self.assertTrue(any(f"現場 {it['setting']} を 3 問" in w for w in r.warnings), r.warnings)
 
+    def test_invented_name_warns(self):
+        it = json.loads(self.path.read_text(encoding="utf-8"))
+        it["wrong"][0]["trap"] = "nonexistent-feature"
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        self.assertTrue(any("nonexistent-feature" in w for w in self.run_check()[0].warnings))
+
     def test_question_must_not_have_scenario(self):
         q = json.loads(FIXTURE.read_text(encoding="utf-8"))
         q.update(id=self.PID, domain="d2", scenario="s1")
