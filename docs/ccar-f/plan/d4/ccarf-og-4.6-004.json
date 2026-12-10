@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-4.6-004",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The review step runs one `claude -p` per changed file and then a final `claude -p` run that receives every changed file in full with the same general review prompt. The review criteria are explicit, and the per-file runs agree with each other. The final run's comments repeat many per-file comments in other words, and in some files contradict them, flagging code a per-file run accepted. It rarely comments on how the files interact. Write the stem in this order: the per-file runs and the final run with what it receives and its prompt, the explicit criteria and consistent per-file runs, what the final run's comments do, that it rarely covers interactions, then the question. End with 'What is the most likely root cause?'",
+  "tests": "The integration pass must be scoped to cross-file data flow; a final pass that re-reviews every file's local code in one long context recreates the attention dilution the split was meant to avoid.",
+  "correct": [
+    {
+      "point": "The final run is not limited to how the files interact, so it reviews every file's local code again in one long context, the diluted review the split was meant to avoid.",
+      "basis": [
+        "S01",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The review criteria are too vague, so the final run and the per-file runs apply different standards to the same code and disagree about it.",
+      "why_wrong": "The criteria are explicit and the per-file runs agree with each other under them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The per-file runs lack context about the rest of the pull request, so the final run has to correct the comments they get wrong.",
+      "why_wrong": "The final run repeats and contradicts local comments rather than adding cross-file ones; the per-file runs are consistent and need no correcting.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The final run reads the files in a different order from the per-file runs, so it reaches different conclusions about the same code.",
+      "why_wrong": "Order does not explain why the final run rarely covers interactions; its prompt asks for a general review of everything.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    }
+  ],
+  "avoid": [
+    "Do not state the cause in the stem: never say the final run's prompt lacks a scope; say only that it uses 'the same general review prompt' and receives every file in full.",
+    "Not Q12 (the split already exists). No 'larger model' option here (used once in item 6).",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
