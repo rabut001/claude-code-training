@@ -59,8 +59,8 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
    ```
 
    Bash の `run_in_background` で起動すると、終わったときに通知が来ます。待つ間は、次の計画かレビューを進めます。
-3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題ファイルの sha256 を書く（`./dev py tools/check_ccar_f.py --questions <取り出したフォルダ> --sha <ID>`）。
-4. **直しを頼む**：「直す」の問題があれば、修正の指示書（`codex-<番号>-ccar-f-<バッチ>-fix<回>.md`）を出して Codex を起動する。Codex が直すと sha256 が変わり、`./dev ccarf-status` に「再レビュー」と出る。
+3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題の sha256 を書く（`./dev py tools/check_ccar_f.py --questions <取り出したフォルダ> --sha <ID>`。`ja` と `supplement` は除いて計算する）。
+4. **直しを頼む**：「直す」の問題があれば、修正の指示書（`codex-<番号>-ccar-f-<バッチ>-fix<回>.md`）を出して Codex を起動する。Codex が `en` などを直すと sha256 が変わり（和訳では変わらない）、`./dev ccarf-status` に「再レビュー」と出る。
 5. **ユーザーに見てもらう問題を選ぶ**：最初の2バッチは全問、それ以降は合格した問題の約1割（無作為）と判断が割れた問題を、`verdicts.json` で `"user": "pending"` にする。作業は止めずに続け、溜まったところでまとめて見てもらう。ユーザーが了承したら `"ok"`、指摘があれば `"ng"` にして直しに回す。
 
 ### Codex の手順

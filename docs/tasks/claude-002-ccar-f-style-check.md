@@ -110,7 +110,7 @@
 
 1. 材料を読む。
    - 問題：`~/repos/claude-code-training.codex/data/questions/ccar-f/<分野>/<問題ID>.json`（Codex の作業フォルダ。**読むだけ**）。
-   - その問題の sha256 が `verdicts.json` の `sha256` と同じかを確かめる（`./dev py tools/check_ccar_f.py --questions ../claude-code-training.codex/data/questions --sha <問題ID>`。コンテナから見えない場合は `sha256sum`）。違えば、レビューのあとで変わっているので、ユーザーにそう伝えて飛ばす。
+   - その問題の sha256 が `verdicts.json` の `sha256` と同じかを確かめる（`./dev py tools/check_ccar_f.py --questions <問題フォルダ> --sha <問題ID>`。コンテナからは Codex の作業フォルダが見えないので、Linux 側の `python3 tools/check_ccar_f.py` で実行する。`ja` と `supplement` を除いて計算するので、`sha256sum` とは一致しない）。違えば、レビューのあとで変わっているので、ユーザーにそう伝えて飛ばす。
    - レビューの記録：`docs/ccar-f/review/<バッチ>.md` のその問題の節。
    - 計画：`docs/ccar-f/plan/<分野>/<問題ID>.json`。
    - 似かよりを見る問題（B）は、比べる相手の問題も読む。

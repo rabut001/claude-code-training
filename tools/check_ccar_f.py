@@ -13,8 +13,9 @@
     ./dev ccarf-status                              # Codex のブランチの問題を取り出して --status を実行する
     ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --status
         TS ごとの進み具合（計画・作問・判定）と、次にやることを表示する。
-        判定は docs/ccar-f/review/verdicts.json から読み、レビューしたときの問題ファイルの
-        sha256 と今のファイルを比べて、直したか・合格のあとで変わったかを見分ける
+        判定は docs/ccar-f/review/verdicts.json から読み、レビューしたときの問題の sha256 と
+        今の問題を比べて、直したか・合格のあとで変わったかを見分ける。sha256 は、レビューの
+        対象ではない ja（和訳）と supplement（補足）を除いて計算する（review_sha256）
 
 レビュー（docs/ccar-f/review/README.md）で使う機能:
     ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --blind .cache/ccar-f/review/<バッチ> [--ids <ID>,...]
@@ -435,7 +436,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
 
 def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], targets: dict,
                     sources: dict[str, tuple[str, str]], samples: dict) -> dict[str, str]:
-    """問題を計画と突き合わせ、{作問済みの問題ID: ファイルの sha256} を返す。"""
+    """問題を計画と突き合わせ、{作問済みの問題ID: レビューの対象の sha256} を返す。"""
     written: dict[str, str] = {}
     longest: list[bool] = []
     for path in sorted(qdir.glob("*/*.json")):
@@ -446,7 +447,7 @@ def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], t
         if iid not in items:
             r.err(str(path.relative_to(qdir.parent)), f"問題 {iid} は出題計画にありません")
             continue
-        written[iid] = file_sha256(path)
+        written[iid] = review_sha256(q)
         sc, it = items[iid]
         res = check_question(r, path, q, sc, it, targets, sources, samples)
         if res is not None:
@@ -456,8 +457,15 @@ def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], t
     return written
 
 
-def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+# レビューの対象ではないキー。和訳や用語の補足を足しても、合格した問題が「再レビュー」にならないようにする
+NOT_REVIEWED = ("ja", "supplement")
+
+
+def review_sha256(q: dict) -> str:
+    """問題から ja と supplement を除き、キーの順番と空白によらない形にした sha256（verdicts.json の sha256）。"""
+    body = {k: v for k, v in q.items() if k not in NOT_REVIEWED}
+    text = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------- 判定
@@ -490,7 +498,7 @@ def load_verdicts(r: Report, path: Path, items: dict[str, tuple[str, dict]]) -> 
         if not isinstance(v.get("round"), int) or v.get("round") < 1:
             r.err(w, "round は1以上の整数にしてください")
         if verdict in ("pass", "fix") and not re.fullmatch(r"[0-9a-f]{64}", str(v.get("sha256", ""))):
-            r.err(w, "合格と直すには、レビューした問題ファイルの sha256 を書いてください")
+            r.err(w, "合格と直すには、レビューした問題の sha256（--sha で表示）を書いてください")
         if "user" in v and v["user"] not in USER_CHECKS:
             r.err(w, f"user は {', '.join(sorted(USER_CHECKS))} のどれかにしてください")
         if verdict == "drop" and iid in items:
@@ -723,7 +731,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", default="ccar-f", help="--blind で選択肢を並べ替えるときの種")
     ap.add_argument("--grade", type=Path, metavar="DIR", help="DIR の answers.json を key.json と照らして採点する")
     ap.add_argument("--status", action="store_true", help="TS ごとの進み具合と次にやることを表示する（警告は件数だけ）")
-    ap.add_argument("--sha", metavar="ID", help="問題フォルダにある問題 ID のファイルの sha256 を表示する（判定の記録用）")
+    ap.add_argument("--sha", metavar="ID", help="問題フォルダにある問題 ID の、レビューの対象の sha256 を表示する（判定の記録用。ja と supplement は除く）")
     args = ap.parse_args(argv)
     root = args.root.resolve()
     qroot = (args.questions or root / "data" / "questions").resolve()
@@ -744,7 +752,7 @@ def main(argv: list[str] | None = None) -> int:
             paths = sorted((qroot / EXAM).glob(f"*/{i}.json"))
             if not paths:
                 raise SystemExit(f"問題が見つかりません: {i}")
-            found.append(f"{i}  {file_sha256(paths[0])}")
+            found.append(f"{i}  {review_sha256(json.loads(paths[0].read_text(encoding='utf-8')))}")
         print("\n".join(found))
         return 0
     samples = args.samples or root / ".cache" / "ccar-f" / "sources" / "S01.txt"
