@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.4-007",
+  "setting": "fintech-ops",
+  "material": "code",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A fintech company's statement-review service uploads each customer statement PDF through the Files API with `expires_in_seconds` set to 7 days, stores the `file_id`, and references it in a `document` block for the first review. A quarterly re-review job, added this year, reads the stored `file_id`s about 90 days later; every one of its requests fails before inference. The original PDFs stay in the company's encrypted document store. The data-protection policy requires that customer files held by outside providers be deleted within 30 days. Write the stem in this order: the service and its upload settings, the stored `file_id`, the quarterly job and its failures, where the originals are, the 30-day policy, then the question. Do not say that the files have expired. End with a question such as 'Which approach best makes the re-review work within the policy?'",
+  "tests": "Files persist until deleted or until `expires_at`; a request that references an expired file fails before inference. Keeping files longer is one fix, re-uploading from the company's own store when needed is another; the retention requirement decides between them.",
+  "correct": [
+    {
+      "point": "Have the quarterly job upload each PDF again from the document store, with an expiry that covers only the job, and reference the new `file_id`.",
+      "basis": [
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Upload statements without `expires_in_seconds`, so that every `file_id` stays valid until the service deletes it after the quarterly re-review.",
+      "why_wrong": "The files would stay with the provider for about 90 days, beyond the policy's 30-day limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S54"
+      ]
+    },
+    {
+      "point": "Set `expires_in_seconds` to cover 100 days, so that each `file_id` is still valid when the quarterly job reads it.",
+      "why_wrong": "The job would work, but customer files would stay with the provider far longer than the 30 days the policy allows.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S54"
+      ]
+    },
+    {
+      "point": "Retry the failed re-review requests with exponential backoff, so that temporary Files API problems during the quarterly run do not stop the job.",
+      "why_wrong": "Every request fails because the referenced files no longer exist; retrying fails the same way.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54",
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Files API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+    }
+  ],
+  "avoid": [
+    "Do not say 'expired' or 'expires_at' in the stem; show the 7-day setting and the 90-day gap.",
+    "No beta-header option (G-2.4-c) and no option rejected only by a status code number (authoring guide, section 3-2).",
+    "Do not reuse the 2.4-003 set-up (an unsupported .docx format)."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.4-006",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A data team's nightly enrichment job sends 50,000 product records to the Messages API. Its retry configuration applies one policy to every failed request: up to five retries with exponential backoff from 2 to 60 seconds. Last night 0.4% of requests failed with HTTP 400 `invalid_request_error` (records with malformed image data) and 1.1% with HTTP 529 `overloaded_error`. Every 400 record still failed after five retries, the 529 records nearly all succeeded on a later attempt, and the job ran two hours longer than usual. The team wants failures that cannot succeed to stop costing time, while keeping recovery from temporary ones. Write the stem in this order: the job and its retry configuration (quote or summarize the setting), the two error figures and what happened to each, the extra two hours, the team's goal, then the question. End with a question such as 'Which change to the retry policy best meets this goal?'",
+  "tests": "Retry only transient failures (429, 500, 529, timeouts, connection errors) with backoff and a limit; a 400 `invalid_request_error` means the request itself is wrong and fails the same way again, so it goes to correction, not to retries.",
+  "correct": [
+    {
+      "point": "Retry only temporary failures such as 529 with backoff and a limit, and send 400 failures straight to a review queue without retries.",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep one policy for all errors but cut it to two retries with a 10-second maximum delay, so that failing records cost less time each night.",
+      "why_wrong": "The 400 records would still be retried uselessly, and the shorter backoff weakens recovery from overload.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S56"
+      ]
+    },
+    {
+      "point": "Send every request that fails twice to a configured fallback model, so that records that keep failing on one model get another chance.",
+      "why_wrong": "A malformed request fails on any model, and a fallback model is meant for refusals, not for errors.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S03",
+        "S56"
+      ]
+    },
+    {
+      "point": "Lower the job's concurrency by half, so that fewer requests are in flight and the API returns fewer errors of either kind.",
+      "why_wrong": "Lower concurrency may reduce overload errors, but the malformed records return 400 regardless of load.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "avoid": [
+    "Do not reuse the 2.4-001 set-up (ramp-limit 429s and `retry-after`); no 429 in this item.",
+    "No Message Batches option (it would make the item about cost and timing).",
+    "Do not quote an API error message."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-2.4-009",
+  "setting": "ci-automation",
+  "material": "error-log",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A software company's CI pipeline calls the Messages API to review each pull request. Since 14:00 on the 26th, every review call has returned HTTP 429 with `error.type: rate_limit_error`; the response has no `retry-after` header, and its body includes `error.details.error_code` set to `enforced_spend_limit_reached`. The pipeline's wrapper treats every 429 as a rate limit: it waits with exponential backoff up to 10 minutes and retries without a limit, so 300 pull requests are now queued behind reviews that never finish. Request volume today is the same as on previous days. Write the stem in this order: the pipeline, the errors since 14:00 with the missing header and the error code (quote the field and value, not the message text), the wrapper's behavior, the queued pull requests, the unchanged volume, then the question. Do not quote the error message text. End with a question such as 'What change would most effectively handle this situation?'",
+  "tests": "A 429 with `enforced_spend_limit_reached` (and no `retry-after`) means the organization reached its spend cap; retries cannot succeed until access resumes or the limit is raised. Code should tell it apart from a rate limit by the error code, stop retrying, and alert someone who can raise the limit, while ordinary rate-limit 429s keep their backoff.",
+  "correct": [
+    {
+      "point": "Branch on `error.details.error_code`: for `enforced_spend_limit_reached`, stop retrying, let reviews fail fast, and alert the account owner to raise the limit; keep backoff for other 429s.",
+      "basis": [
+        "S57",
+        "S56"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Read the `retry-after` header on every 429 and wait exactly that long before each retry, so that the pipeline stops guessing with backoff.",
+      "why_wrong": "These responses carry no `retry-after`, and no wait helps until the spending limit is raised or access resumes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S57"
+      ]
+    },
+    {
+      "point": "Spread the pipeline's review requests evenly across the day and ramp up slowly, so that bursts no longer exceed the per-minute limits.",
+      "why_wrong": "Volume is unchanged and the error code names the spending limit, so smoothing traffic changes nothing.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S57"
+      ]
+    },
+    {
+      "point": "Send the queued reviews to a fallback model, so that pull requests are reviewed while the primary model's limit recovers.",
+      "why_wrong": "The spending limit applies to the organization's API usage, not to one model, so other models fail the same way.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S57",
+        "S03"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    }
+  ],
+  "avoid": [
+    "Do not quote the error message text; the error code field is part of the material.",
+    "Do not reuse the 2.4-001 set-up (ramp-limit 429s during a burst).",
+    "No option whose correctness depends on a tier's dollar amount."
+  ]
+}

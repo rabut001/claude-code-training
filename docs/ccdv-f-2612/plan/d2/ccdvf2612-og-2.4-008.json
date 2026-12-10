@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.4-008",
+  "setting": "knowledge-assistant",
+  "material": "request",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A consulting firm's research assistant writes a briefing for each client project with a non-streaming Messages API call (`max_tokens` 3,000) and publishes the response text to the project wiki automatically. Partners report that some briefings end mid-sentence. In a sample of 40 stored responses, the 6 that end mid-sentence all have `stop_reason` `max_tokens` and `usage.output_tokens` of 3,000; the others have `end_turn`. The firm requires that only complete briefings be published and that long projects still get a full briefing. Write the stem in this order: the assistant and how it publishes, the reports, the sample and the two groups of fields (quote the fields), the requirement, then the question. End with a question such as 'Which change best meets the requirement?'",
+  "tests": "A response that stops at `max_tokens` is a successful but truncated response, not an error: code must read `stop_reason` before using the content, and then raise the limit or continue the response; resending the same request reproduces the same stop.",
+  "correct": [
+    {
+      "point": "Check `stop_reason` before publishing; when it is `max_tokens`, hold the briefing and continue the response with a follow-up request (or raise the limit) until it ends with `end_turn`.",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Resend any request whose briefing ends mid-sentence, up to three times, and publish the first response that ends with a full stop.",
+      "why_wrong": "The same request stops at the same limit again, and a full stop is an unreliable sign that the briefing is complete.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Add an instruction to the system prompt to keep every briefing under 2,000 words, so that responses finish before reaching `max_tokens`.",
+      "why_wrong": "This shortens long projects' briefings, which the firm requires to be complete, and still does not check how responses end.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Treat responses that end with `max_tokens` as API errors and route them to the service's error handler, which retries with exponential backoff.",
+      "why_wrong": "A `max_tokens` stop is a successful response, not a transient error; backoff and retry reproduce the same truncation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S52",
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Not the v1.1 sample Q1 set-up (a streaming handler); this is a non-streaming request.",
+    "Not the CCDV-P sample Q1 set-up (one retry path mixing several stop conditions after a model update).",
+    "No continuation detail that depends on the model (G-2.1-c); the correct option may say 'continue the response with a follow-up request' without the message layout."
+  ]
+}
