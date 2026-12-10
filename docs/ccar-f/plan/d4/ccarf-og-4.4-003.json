@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-4.4-003",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The invoice path validates each record in code after extraction: for every line, quantity times unit price must equal the line amount, and `due_date` must not be earlier than `invoice_date`. When a check fails, the retry path sends the original extraction request again, with the same document and prompt, up to two times. 70% of retried invoices fail the same check again. In a sample of failing records, the line amount has been placed in `unit_price`, or the two dates are swapped; the invoices print quantity, unit price, line amount, and both dates clearly. The extraction prompt already defines unit price, quantity, line amount, invoice date, and due date. Last month the team raised the limit from one retry to two, and the share of invoices that still failed barely changed. Write the stem in this order: the checks in code, what the retry path sends and its limit, the repeat-failure rate, what the sample shows and that the invoices print the values, the prompt's definitions, the limit change and its result, then the question. End with 'What change to the retry path would most effectively address this?'",
+  "tests": "Retry with error feedback: a follow-up that includes the original document, the failed extraction, and the specific validation errors lets the model correct what was wrong; resending the same request repeats the same reading.",
+  "correct": [
+    {
+      "point": "On a failed check, send a follow-up that includes the original invoice, the record that failed, and the specific errors, such as which line's quantity times unit price did not equal its amount.",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the retry limit from two to five, so that each failing invoice gets more attempts to produce a record that passes the checks.",
+      "why_wrong": "Raising the limit from one to two barely changed the failure share; more identical requests give the model nothing new to correct.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Add 'The previous record was invalid. Extract the invoice again carefully.' to the retry request, before the original document and prompt.",
+      "why_wrong": "A generic message does not say which check failed or which values were wrong, so the model cannot tell what to change.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Expand the extraction prompt's definitions of unit price, line amount, invoice date, and due date with more detail for every request.",
+      "why_wrong": "The prompt already defines these fields and the failures are in particular records; the retry still does not tell the model what it got wrong.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "Anthropic: Building agents with the Claude Agent SDK",
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+    }
+  ],
+  "avoid": [
+    "Stem facts that rule out distractors: the retry limit was already raised with little change; the prompt already defines the fields; the invoices print the values (so the information is present, not item 4's case). Keep all three.",
+    "Do not state the cause in the stem beyond describing what the retry sends; never write 'the retry has no error information'. No mention of a schema, strict, or types: the failing checks are arithmetic and cross-field rules (G-4.4-b).",
+    "The correct option names all three parts (document, failed record, specific errors) and is not right or wrong because of the message shape (G-4.4-c).",
+    "S6 framing (scenarios/s6.md, ts/4.4.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the tool call's input, and the pipeline validates each record in its own code. G-4.4-b (decided by the user, 2026-12-10): retry stems show only failures found by checks in code that a JSON schema does not express (a value in the wrong field or at the wrong level, cross-field rules, line amounts against quantity x unit price); never invalid JSON, a missing required field, a wrong type, or a string-format error. G-4.3-a (decided): `strict`, `tool_choice`, `output_config.format`, prefill, the Agent SDK, `parse()`, and Claude Code appear nowhere; no option compares strict with non-strict tool use; never 'guarantees' or 'most reliable'. G-4.4-e: no truncated output, refusal, `max_tokens`, or `stop_reason`. G-4.4-c: no option is right or wrong because of the message shape (new request versus `tool_result` with `is_error`); 'limit the number of retries' is never wrong. No nullable or schema-change option (4.3-004), no date-order or currency conventions (4.3-006), no few-shot examples (4.2), no batches (4.5), no confidence scores or review routing as an option (5.5). Explanations never cite S55 or S57 for 'no retries needed' (G-4.4-b) and cite no documentation for the limits of retry, `calculated_total`, or `conflict_detected`."
+  ]
+}
