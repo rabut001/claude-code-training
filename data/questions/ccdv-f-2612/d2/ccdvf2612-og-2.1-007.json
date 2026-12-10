@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.1-007",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.1 Messages API Mechanics",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A company's HR assistant sends employee questions to the Messages API with unchanged tools. Its system prompt starts with 'Current date and time:' and a timestamp to the second, followed by a 22,000-token employee handbook. `cache_control` marks the last system block, at the handbook's end. Across 3,000 daily questions arriving every few seconds, usage shows about 22,000 `cache_creation_input_tokens` and 0 `cache_read_input_tokens` on nearly every request. The assistant needs the current date for leave and payroll deadlines. What change would most effectively enable cache reads?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set the handbook block's cache `ttl` to `1h`, so that cached handbook entries remain available long enough to serve employee questions throughout the working day.",
+        "note": "Requests arrive seconds apart; extending the lifetime does not make their different timestamp prefixes match a cached entry."
+      },
+      {
+        "id": "b",
+        "text": "Move the date and time line into the user message after the handbook breakpoint, so that the cached prefix stays identical while Claude still receives the date.",
+        "note": "Cache reads require an identical prefix through the breakpoint; placing changing content afterward preserves both reuse and current information."
+      },
+      {
+        "id": "c",
+        "text": "Replace the explicit breakpoint with automatic caching through a top-level `cache_control` field, so that the API selects a reusable prefix without the team managing block boundaries.",
+        "note": "Automatic caching still includes the changing timestamp in the prefix, so choosing breakpoints automatically does not fix matching."
+      },
+      {
+        "id": "d",
+        "text": "Remove the date and time line entirely, so that each request begins with identical tool definitions and handbook content that can be read from the cache.",
+        "note": "Removing the date would permit reuse but leave the assistant without the current information needed for deadline questions."
+      }
+    ],
+    "explanation": "Keep shared content before the cache breakpoint and changing content after it, so prefix matching works without removing information the application needs."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
