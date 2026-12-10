@@ -9,7 +9,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "The extraction pipeline calls the Claude API for each document. The invoice and contract paths already use extraction tools and read each record from the tool call. The research-paper path was built first and works differently: its system prompt says 'Respond with only a JSON object with these fields', lists the fields of the paper record, and the code parses the response text as JSON before loading it into the literature database. About 1 in 20 responses fails to load: some begin with a sentence such as 'Here is the extracted record:', and some long papers end mid-object. The team has already added 'Do not include any text outside the JSON object' to the prompt, with no change in the failure rate. Write the stem in this order: the pipeline, that the invoice and contract paths use extraction tools, how the paper path asks for JSON and parses the text, the failure rate and the two kinds of failure (quote the preamble), the instruction already added and its result, then the question. End with 'What change would most effectively address this?'",
+  "situation": "The extraction pipeline calls the Claude API for each document. The invoice and contract paths already use extraction tools and read each record from the tool call. The research-paper path was built first and works differently: its system prompt says 'Respond with only a JSON object with these fields', lists the fields of the paper record, and the code parses the response text as JSON before loading it into the literature database. About 1 in 20 responses fails to load: some begin with a sentence such as 'Here is the extracted record:', and some contain a paper title with an unescaped quotation mark, so the text is not valid JSON. The team has already added 'Do not include any text outside the JSON object' to the prompt, with no change in the failure rate. Write the stem in this order: the pipeline, that the invoice and contract paths use extraction tools, how the paper path asks for JSON and parses the text, the failure rate and the two kinds of failure (quote the preamble; the second is an unescaped quotation mark in a title, never a response that stops mid-object or is cut off), the instruction already added and its result, then the question. End with 'What change would most effectively address this?'",
   "tests": "Tool use with a JSON schema: define an extraction tool whose input_schema is the record's JSON schema and read the record from the tool_use block's input, instead of asking for JSON in the prompt and parsing response text.",
   "correct": [
     {
@@ -30,8 +30,8 @@
       "basis": []
     },
     {
-      "point": "Add a repair step that strips any text before the first brace and closes unbalanced braces before parsing the response as JSON.",
-      "why_wrong": "Closing the braces of a cut-off object yields a record with missing fields, and the step patches the symptoms of parsing free text instead of removing them.",
+      "point": "Add a repair step that strips any text before the first brace and escapes stray quotation marks before parsing the response as JSON.",
+      "why_wrong": "The step has to guess which quotation marks are stray, so it can corrupt titles, and the pipeline still depends on parsing free text.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -59,6 +59,7 @@
     }
   ],
   "avoid": [
+    "b20 review: do not describe a response that ends mid-object, is truncated, or is cut off. That is an output-length cutoff, which tool use does not fix (S57: a max_tokens cutoff can produce output that does not match the schema). Both failures must be ones that reading the record from a tool call removes: a preamble, and invalid JSON from an unescaped quotation mark.",
     "Stem fact that rules out the stronger instruction: the team already added an instruction against text outside the JSON. Keep it.",
     "Not 3.6-001's option set (a JSON-only prompt, `--output-format json` alone, a second call to reformat); no Claude Code. Do not offer a retry on parse failure (4.4) or JSON examples (4.2).",
     "The explanation may say that tool use removes the parse failures and that 'a tool schema enforces the shape' [S53]; it does not say tool input always has the right types and every required field, and does not use 'guarantees' or 'most reliable' (G-4.3-a).",
