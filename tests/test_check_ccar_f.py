@@ -437,7 +437,8 @@ class Status(Base):
         self.vpath.write_text(json.dumps(v), encoding="utf-8")
 
     def sha(self):
-        return check_ccar_f.file_sha256(self.qroot / "ccar-f" / "d1" / f"{QID}.json")
+        path = self.qroot / "ccar-f" / "d1" / f"{QID}.json"
+        return check_ccar_f.review_sha256(json.loads(path.read_text(encoding="utf-8")))
 
     def status(self):
         r, text = check_ccar_f.run(self.tmp, self.qroot, None, with_status=True)
@@ -468,10 +469,27 @@ class Status(Base):
         self.assertIn("ユーザー 作風の確認：1問（1.3-002）", text)
         self.assertRegex(text, r"\n1\.3 .* 1 +0\n")  # 合格 1、捨てた 0
 
+    def test_translation_keeps_pass(self):
+        # 和訳（ja）と補足（supplement）はレビューの対象ではないので、足しても再レビューにならない
+        q = self.question()
+        self.save_question(q)
+        self.save_verdicts({QID: {"verdict": "pass", "round": 1, "sha256": self.sha(), "batch": "t"}})
+        q["ja"] = {"status": "draft", "question": "訳した問題文です。",
+                   "options": [{"id": o["id"], "text": "訳", "note": "訳です。"} for o in q["en"]["options"]],
+                   "explanation": "訳した解説です。"}
+        q["supplement"] = {"ja": "補足です。", "en": "A supplement."}
+        self.save_question(q)
+        text = self.status()[1]
+        self.assertNotIn("再レビュー：1問", text)
+        self.assertRegex(text, r"\n1\.3 .* 1 +0\n")  # 合格 1、捨てた 0
+        q["en"]["question"] += " Changed."
+        self.save_question(q)
+        self.assertIn("Claude 再レビュー：1問（1.3-002）", self.status()[1])
+
     def test_pass_needs_sha(self):
         self.save_question(self.question())
         self.save_verdicts({QID: {"verdict": "pass", "round": 1, "batch": "t"}})
-        self.assertError(self.status()[0], "sha256 を書いてください")
+        self.assertError(self.status()[0], "sha256（--sha で表示）を書いてください")
 
     def test_dropped_must_leave_plan(self):
         self.save_verdicts({QID: {"verdict": "drop", "round": 3, "batch": "t"}})
