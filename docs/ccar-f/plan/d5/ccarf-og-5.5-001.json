@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-5.5-001",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "The pipeline extracts invoices (about 72% of volume), contracts (20%), and research papers (8%). For three months the review team has checked and corrected every record, so the corrections are on file. Overall field accuracy is 97% against a 95% target, and the field thresholds were set from a labeled validation set. A team member proposes to stop reviewing every record whose fields all meet their thresholds, citing the 97%. Give no figures for each document type or field. Write the stem in this order: the three document types and volumes, three months of full review, the overall accuracy and target, the thresholds, the proposal, then the question. End with 'How should the team assess this proposal?'",
+  "tests": "Aggregate accuracy can mask poor performance on specific document types or fields; validate accuracy by document type and field segment before reducing human review.",
+  "correct": [
+    {
+      "point": "Not yet: first use the review corrections to measure accuracy for each document type and each field, and stop review only where every field meets the target.",
+      "basis": [
+        "S01",
+        "S64"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it, since 97% overall is above the 95% target and the thresholds were already set from a labeled validation set.",
+      "why_wrong": "An overall figure can hide a document type or field well below target, especially one with little volume such as papers.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Adopt it after confirming that overall accuracy stays at 97% or above for another three months of full review.",
+      "why_wrong": "A longer run gives a better estimate of the same overall figure, which still hides how each type and field performs.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Adopt it for invoices only, since they make up most of the volume and drive most of the overall accuracy.",
+      "why_wrong": "Volume says nothing about accuracy; no figure shows that invoice fields meet the target on their own.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "The deciding fact is that only the overall figure is known. Do not give per-type or per-field figures in the stem. The 'invoices only' option could turn out right in practice; its flaw is that no evidence supports it.",
+    "Never a sampling option (item 2) or a threshold change (item 3).",
+    "S6 framing for 5.5 (scenarios/s6.md, ts/5.5.md): the structured extraction pipeline for invoices, contracts, and research papers, with a small human review team working a queue after extraction and validation. Confidence is a number from 0 to 1 the model reports for each field inside the extraction tool's input; never a 1-10 score (Q3), log probabilities, a separate confidence request, a reasoning field, model names, or effort settings. Every item that routes on confidence says thresholds were set from a labeled validation set, or is about setting them (G-5.5-c, G-4.6-f, G-5.2-d). Sampling is checked by the reviewers, never an LLM grader (G-5.5-e). No option, right or wrong, drops or nulls low-confidence values, posts everything, adds a second run or verification pass (4.6-005), retries (4.4), adds a flag (4.4), adds examples (4.2), changes `strict`, nullability or enums (4.3), trains a classifier, uses sentiment, or escalates (5.2). Guide samples Q3 and Q11 are off-limits. Explanations never say confidence scores are useless or reliable on their own; they say self-reported confidence routes review only after it is calibrated against known values. They never cite S64's 'Avoid if possible' for human grading, and never cite a register source for per-segment accuracy, stratified sampling, or calibration (those are the guide's). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
