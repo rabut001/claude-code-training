@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.1-002",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.1 Messages API Mechanics",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A retailer's nightly pipeline generates descriptions for 40,000 products through the Message Batches API. It moved from realtime calls for the 50% discount; the budget now requires that discount. The code assigns each request a fresh UUID as `custom_id` without storing it, then writes the Nth result line to the Nth product record. A spot check finds 31 of 500 descriptions attached to the wrong product. What change would most effectively fix the mismatches?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Submit batches of 1,000 products instead of one large batch, so that each smaller batch returns results in the same order as its requests.",
+        "note": "Smaller batches still return results in any order; reducing batch size provides no ordering guarantee."
+      },
+      {
+        "id": "b",
+        "text": "Sort each batch's result lines by `request_index` before updating records, so that descriptions align with the corresponding positions in the submitted product list.",
+        "note": "Batch result lines contain `custom_id` and `result`, with no `request_index` field available for sorting."
+      },
+      {
+        "id": "c",
+        "text": "Use product record IDs as `custom_id` and match results by that value, handling errored and expired results separately, so that descriptions reach the corresponding products.",
+        "note": "Use the caller-assigned `custom_id` to associate each result with its source record, independently of the result's position."
+      },
+      {
+        "id": "d",
+        "text": "Send each product through a separate realtime Messages API call, so that its description returns directly to the application call associated with that record.",
+        "note": "Realtime calls associate responses correctly but surrender the batch discount required by this pipeline's budget."
+      }
+    ],
+    "explanation": "Preserve a usable record identifier in `custom_id` and join on it; batch result order is independent of the submitted request order."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
