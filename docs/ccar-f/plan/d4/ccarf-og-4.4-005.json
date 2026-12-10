@@ -1,0 +1,58 @@
+{
+  "id": "ccarf-og-4.4-005",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The invoice path checks in code that the line amounts sum to the invoice total. On a mismatch, it sends a follow-up with the original invoice, the failed record, and the specific error, up to two times. After the retries, 3% of invoices pass the check, but an audit finds that their records no longer match the printed invoices: a line amount or the total has been changed so that they agree. On these invoices the supplier's own figures do not add up, for example an arithmetic error by the supplier, or a discount printed below the total that is not among the line items. Accounts payable needs to know when an invoice's own figures disagree, so it can query the supplier. Write the stem in this order: the sum check, the retry with its three parts, the 3% that pass after retries and what the audit finds, that the suppliers' own figures do not add up with the two examples, what accounts payable needs, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Self-correction validation flows: extract a calculated_total alongside the stated_total and flag discrepancies, instead of pushing the model to make values agree when the source itself is inconsistent.",
+  "correct": [
+    {
+      "point": "Extract the printed total as `stated_total` and the sum of the extracted line items as `calculated_total`, keep both as found, and flag records where they differ instead of retrying.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'Make sure the line items add up to the invoice total' to the extraction prompt, so that records agree on the first attempt.",
+      "why_wrong": "The suppliers' own figures do not add up, so the instruction pushes the model to change values to agree, as the retries already do.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Raise the retry limit so the model has more attempts to reconcile the line items with the total before a record is accepted.",
+      "why_wrong": "The retries already end with altered values; more attempts make more records agree with each other instead of with the invoice.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Remove the sum check and accept each record as extracted, so the model is never pushed to change line amounts or totals.",
+      "why_wrong": "It stops the altered values but also loses the signal accounts payable needs about invoices whose figures disagree.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "The prompt-instruction option is the one that looks best without the stem; the stem fact (the suppliers' own figures do not add up) rules it out. Keep it.",
+    "The retry in the stem already includes the three parts (item 3's answer), so this item is not about the retry's content. No option 'compute the sum in code from the line items and compare' (right or wrong) and no option that overwrites the total in code (G-4.4-g). No strict or schema option (4.3-003). No review-and-refine call or LLM judge.",
+    "No routing option; 'accounts payable queries the supplier' is the stem's purpose, not an option (5.5).",
+    "The explanation uses the guide's field names and reasoning and cites no documentation for them.",
+    "S6 framing (scenarios/s6.md, ts/4.4.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the tool call's input, and the pipeline validates each record in its own code. G-4.4-b (decided by the user, 2026-12-10): retry stems show only failures found by checks in code that a JSON schema does not express (a value in the wrong field or at the wrong level, cross-field rules, line amounts against quantity x unit price); never invalid JSON, a missing required field, a wrong type, or a string-format error. G-4.3-a (decided): `strict`, `tool_choice`, `output_config.format`, prefill, the Agent SDK, `parse()`, and Claude Code appear nowhere; no option compares strict with non-strict tool use; never 'guarantees' or 'most reliable'. G-4.4-e: no truncated output, refusal, `max_tokens`, or `stop_reason`. G-4.4-c: no option is right or wrong because of the message shape (new request versus `tool_result` with `is_error`); 'limit the number of retries' is never wrong. No nullable or schema-change option (4.3-004), no date-order or currency conventions (4.3-006), no few-shot examples (4.2), no batches (4.5), no confidence scores or review routing as an option (5.5). Explanations never cite S55 or S57 for 'no retries needed' (G-4.4-b) and cite no documentation for the limits of retry, `calculated_total`, or `conflict_detected`."
+  ]
+}
