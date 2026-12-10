@@ -116,8 +116,8 @@ CCAR-F（試験ID `ccar-f`、略号 `og`）には、条件を満たす既存の�
 ```
 AGENTS.md              正本（このファイル）
 CLAUDE.md              @AGENTS.md の1行だけ
-LICENSE                このアプリの MIT ライセンス（コード・ドキュメント・和訳・補足）
-NOTICE.md              このアプリと元の問題集の著作権表示とライセンス文
+LICENSE                このアプリの MIT ライセンス（コード・ドキュメント・CCAR-F の英文・和訳・補足）
+NOTICE.md              このアプリと元の問題集の著作権表示とライセンス文（CCAR-F は自作で、このアプリのライセンス）
 docs/
   data-format.md       問題データの仕様（共通の取り決め）
   translation-guide.md 和訳のルール（共通の取り決め）
