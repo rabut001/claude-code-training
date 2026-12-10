@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.1-009",
+  "setting": "health-notes",
+  "material": "usage-data",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A hospital's documentation tool drafts discharge summaries with the Messages API: a clinician clicks 'Draft' and waits on the page. The application sends a non-streaming request and shows the draft when the whole response has arrived. Latency data shows the first output token is generated about 1.5 seconds after the request, but the complete response takes 35 to 50 seconds because drafts run 1,500 to 2,500 words. 30% of clinicians leave the page before the draft appears. The clinical lead requires full-length drafts from the current model, which passed the department's quality review. Write the stem in this order: the tool and how the clinician waits, the non-streaming request, the latency figures, the 30%, the clinical lead's requirement, then the question. Do not say that showing text earlier would help. End with a question such as 'Which approach best addresses the drop-off within these requirements?'",
+  "tests": "Streaming delivers text as it is generated, so a waiting user sees output within seconds without changing the model, the prompt, or the length of the result; it shortens the wait before something appears, not the total generation time. Faster tiers, shorter outputs, and batches each trade away something this requirement keeps.",
+  "correct": [
+    {
+      "point": "Send the request with streaming and display the text as it arrives, so that clinicians see the summary being written within seconds of clicking 'Draft'.",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch the drafting requests to a smaller, faster model tier, so that the complete summary is generated in a fraction of the current time.",
+      "why_wrong": "A faster tier could shorten generation, but the clinical lead requires the model that passed quality review.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Lower `max_tokens` so that each draft finishes in under 15 seconds, and let clinicians request the rest of the summary when they need it.",
+      "why_wrong": "Drafts would be cut short, while the clinical lead requires full-length drafts.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Submit drafts through the Message Batches API and notify the clinician when each draft is ready, so that no one has to wait on the page.",
+      "why_wrong": "Batch results can take hours, which does not suit a clinician who needs the draft during the discharge.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+    }
+  ],
+  "avoid": [
+    "Not the v1.1 sample Q1 set-up (a streaming handler that ends at the first `content_block_stop`); this item is about whether to stream, not about reading the stream.",
+    "Do not name a model; no patient details beyond the document type.",
+    "Do not reuse the 2.1-003 set-up (choosing batches for work that can wait)."
+  ]
+}
