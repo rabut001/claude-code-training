@@ -10,7 +10,7 @@
   "tags": [],
   "answer": ["c"],
   "en": {
-    "question": "A retailer's nightly pipeline generates descriptions for 40,000 products through the Message Batches API. It moved from realtime calls for the 50% discount; the budget now requires that discount. The code assigns each request a fresh UUID as `custom_id` without storing it, then writes the Nth result line to the Nth product record. A spot check finds 31 of 500 descriptions attached to the wrong product. What change would most effectively fix the mismatches?",
+    "question": "A retailer's nightly pipeline generates descriptions for 40,000 products through the Message Batches API. It moved from realtime calls for the 50% discount; the budget now requires that discount. The code assigns each request a fresh UUID as `custom_id` without storing it. After the batch has ended, it reads the results file and writes the Nth result line to the Nth product record. A spot check finds 31 of 500 descriptions attached to the wrong product. What change would most effectively fix the mismatches?",
     "options": [
       {
         "id": "a",
@@ -19,8 +19,8 @@
       },
       {
         "id": "b",
-        "text": "Sort each batch's result lines by `request_index` before updating records, so that descriptions align with the corresponding positions in the submitted product list.",
-        "note": "Batch result lines contain `custom_id` and `result`, with no `request_index` field available for sorting."
+        "text": "Wait until the batch's `processing_status` is `ended` before reading its results, so that each result line reaches its final position before being matched to a product record.",
+        "note": "The job already reads results after the batch ends; completion does not make result order match request order."
       },
       {
         "id": "c",
@@ -33,7 +33,7 @@
         "note": "Realtime calls associate responses correctly but surrender the batch discount required by this pipeline's budget."
       }
     ],
-    "explanation": "Preserve a usable record identifier in `custom_id` and join on it; batch result order is independent of the submitted request order."
+    "explanation": "Match batch results to requests by the caller-assigned `custom_id`, since even a completed batch can return results in a different order from the requests."
   },
   "ja": {
     "status": "todo"
