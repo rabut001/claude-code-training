@@ -1,0 +1,70 @@
+{
+  "id": "ccarf-og-4.5-002",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The team's weekly security audit runs `claude -p` on each module: as it works, Claude reads further files of the module and runs the module's tests through Claude Code's tools, then writes a report. The team has decided to move the audit to the Message Batches API, with the pipeline's script sending one request per module. The audit starts on Saturday at 06:00 and the reports are needed by Sunday at 06:00. Write the stem in this order: how the audit works today, the decision to move it to batches with one request per module, the start time and deadline, then the question. End with 'How should the script build each module's batch request?'",
+  "tests": "The batch API cannot execute the caller's tools mid-request and return results, so a batch request must already contain what Claude needs: the script gathers each module's source and test results and puts them in the request.",
+  "correct": [
+    {
+      "point": "Have the script collect each module's source files and run its tests first, and put the files and test results in that module's request along with the audit prompt.",
+      "basis": [
+        "S01",
+        "S53",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the current audit prompt with the module's path, and let Claude read the files and run the tests with its tools while the batch is processed.",
+      "why_wrong": "A batch request cannot run the team's tools and return their results mid-request; a call to a tool the team executes ends the response.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01",
+        "S53"
+      ]
+    },
+    {
+      "point": "Send only each module's file list in the first batch, and send the files Claude asks for in follow-up batches until every module's audit is complete.",
+      "why_wrong": "Each round can take up to 24 hours, and the reports are needed 24 hours after the audit starts, so a second round can miss the deadline.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Submit each module as its own batch, one after another, so that each module's tool calls complete before the next module's batch starts.",
+      "why_wrong": "Splitting into separate batches does not let a request execute the team's tools mid-request; the limit is per request, not per batch.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md"
+    }
+  ],
+  "avoid": [
+    "Not Q11: the stem states the decision as made; no proposal, no 'how should you evaluate', no pre-merge check, no option to keep real-time calls. The correct option does not mention staying on `claude -p`.",
+    "Tools are only those the team's own code executes (file reading, test runs). Never server tools, MCP connectors, code execution on Anthropic's side, or 'batch requests cannot include tools' (G-4.5-d). The explanation says 'tools your own code executes' and may cite S53 (each client tool call is a round trip) and S59.",
+    "The follow-up-batches option is wrong because of the stem's 24-hour window, not because it cannot work. Keep the start time and deadline exactly 24 hours apart.",
+    "S5 framing for 4.5 (ts/4.5.md, scenarios/s5.md): the batch side is the pipeline's script calling the Message Batches API with the prompt and content in each request; Claude Code has no batch mode, so no `claude -p` flag or `/batch` appears. No flags at all. G-4.5-d (decided by the user, 2026-12-10): the tool-calling limit is tested only in item 2, only with tools the team's own code executes; no server tools, MCP connectors, or 'batch requests cannot include tools'. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, or model names (G-4.5-i). Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

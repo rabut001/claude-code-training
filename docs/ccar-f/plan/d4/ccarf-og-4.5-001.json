@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-4.5-001",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A nightly audit job in the team's CI starts after the nightly build ends at about 01:00. Its script sends one request per module, about 300 requests, to the Message Batches API and posts the results to the team channel for the 09:00 stand-up. For six weeks every batch ended within an hour. On three days this month the batch ended after 13:00, and the stand-up had no results. On those days every request returned `succeeded`, and the number of requests had not changed. The script posts as soon as the batch ends. Write the stem in this order: the job and its schedule, the six good weeks, the three late days, the facts about those days, then the question. End with 'What is the most likely root cause?'",
+  "tests": "Batch processing can take up to 24 hours with no latency guarantee; a schedule that relies on typical completion times can miss a fixed deadline.",
+  "correct": [
+    {
+      "point": "The schedule relies on how quickly batches usually finish, but batch processing can take up to 24 hours with no guaranteed latency, so eight hours is not assured.",
+      "basis": [
+        "S01",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The batches on those days exceeded a size limit of the Message Batches API, so processing was split and took longer than usual.",
+      "why_wrong": "The number of requests had not changed from the weeks when batches ended within an hour, and 300 requests is far below the limits.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Results came back in a different order from the requests, so the script waited until the matching results arrived before it could post.",
+      "why_wrong": "The script posts as soon as the batch ends; the order of results does not change when a batch ends.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Some requests failed and were retried inside the batch, so the batch stayed open until every retry had finished.",
+      "why_wrong": "Every request on those days returned `succeeded`; nothing failed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Do not state the cause in the stem (no 'no guarantee', no '24 hours'). Keep the three stem facts that rule out the distractors: unchanged request count, every request `succeeded`, the script posts when the batch ends.",
+    "The ordering distractor is a wrong root cause here, not Q11's 'keep real-time calls to avoid ordering issues'. No pre-merge check anywhere.",
+    "The explanation may say most batches finish within an hour [S59] only together with 'not guaranteed'.",
+    "S5 framing for 4.5 (ts/4.5.md, scenarios/s5.md): the batch side is the pipeline's script calling the Message Batches API with the prompt and content in each request; Claude Code has no batch mode, so no `claude -p` flag or `/batch` appears. No flags at all. G-4.5-d (decided by the user, 2026-12-10): the tool-calling limit is tested only in item 2, only with tools the team's own code executes; no server tools, MCP connectors, or 'batch requests cannot include tools'. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, or model names (G-4.5-i). Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

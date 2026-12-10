@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-4.5-005",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "After a change to the paper record's schema, the team wrote a new extraction prompt and submitted the whole backlog of 60,000 papers as one batch. 14% of the records failed the pipeline's checks. Each round of corrections means changing the prompt, submitting the failed papers in another batch, and waiting up to a day; after two rounds, 9% still fail. Next month the team will reprocess the invoice archive after a similar schema change. Write the stem in this order: the schema change and the backlog submitted as one batch, the 14% failure rate, what each round of corrections costs, the result after two rounds, the coming invoice reprocessing, then the question. End with 'What should the team do first for the invoice reprocessing?'",
+  "tests": "Prompt refinement on a sample set before batch-processing large volumes, to maximize first-pass success and avoid costly resubmission rounds.",
+  "correct": [
+    {
+      "point": "Run the new invoice prompt on a representative sample of invoices covering each supplier layout, and refine it until first-pass results pass the checks, before submitting the archive.",
+      "basis": [
+        "S01",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Submit the archive as soon as the new prompt is written, and rely on the retry path to correct the records that fail the checks.",
+      "why_wrong": "This repeats the paper backlog: each round of corrections took another batch and up to a day, and failures remained after two rounds.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    },
+    {
+      "point": "Split the archive into many smaller batches submitted over several days, so that each batch's failures can be corrected before the next is sent.",
+      "why_wrong": "The first batches still run on an untested prompt at scale, and splitting does not by itself improve the prompt.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Process the archive with synchronous requests instead of a batch, so that failures show up within minutes rather than after a day.",
+      "why_wrong": "Every invoice is still processed with an untested prompt, and the archive gives up the batch discount for faster feedback.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "The deciding fact is the order (sample before volume), not which prompt technique fixes failures: no few-shot, criteria, or schema option (4.2, 4.1, 4.3). No 'dry run one request' option (G-4.5-h). No stratified sampling or confidence (5.5).",
+    "Do not name the prompt problem in the stem. 60,000 requests is within one batch's 100,000 limit.",
+    "The explanation may cite S60 for testing prompts against representative cases.",
+    "S6 framing (scenarios/s6.md, ts/4.5.md): the team's pipeline code calls the Claude API; a batch request is the same extraction request (system prompt, document, extraction tool, record read from the tool call's input) with the document's ID as `custom_id` (for example `inv-2026-04-0183`, `ctr-88213`, `paper-5521`; a chunk `ctr-88213-part2`). One batch holds at most 100,000 requests. Records from batch results go through the same validation, retry path (4.4), and review queue (5.5) as synchronous ones, as background only. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, model names, server tools, or 'batch requests cannot carry tools' (G-4.5-i, G-4.5-d). No truncated output (G-4.4-e). G-4.3-a and G-4.4-b stay in force: no `strict`, no schema violations. Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
