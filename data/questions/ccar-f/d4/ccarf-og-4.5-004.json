@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-4.5-004",
+  "exam": "ccar-f",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.5 Design efficient batch processing strategies",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "Each night, the pipeline batches that day's contracts, using each document ID as its `custom_id`. Last night's 4,000 requests ended with 3,880 `succeeded`, 70 `errored`, and 50 `expired`. Among the errors, 25 returned `invalid_request_error` saying \"prompt is too long\" for contracts submitted with all their schedules. The other 45 were internal server errors. The team currently resubmits the whole batch the following night. What should the team do with last night's results?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resubmit only the 120 failures by `custom_id`, leaving expired and server-error requests unchanged and splitting oversized contracts into chunks that fit, each identified by its own `custom_id`.",
+        "note": "Retry only failures, preserving their identity and fixing invalid requests first; oversized inputs need smaller chunks, while transient failures can be resubmitted unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Resubmit the whole batch the following night, keeping every contract in the same run so that all contracts receive a fresh extraction and their results stay together.",
+        "note": "This repeats 3,880 successful extractions and leaves the 25 oversized inputs unchanged, so their input errors remain."
+      },
+      {
+        "id": "c",
+        "text": "Resubmit all 120 failures unchanged by `custom_id` in the following night's batch, since most failures were temporary and another attempt should recover the remaining contract records.",
+        "note": "The 25 inputs rejected as too long will fail again unless their size is reduced."
+      },
+      {
+        "id": "d",
+        "text": "Resubmit the failures by `custom_id`, increasing `max_tokens` for the 25 oversized contracts so that their responses have more room to finish when the requests run again.",
+        "note": "The error concerns input length; `max_tokens` limits output and cannot shorten those 25 contracts."
+      }
+    ],
+    "explanation": "Recover failed batch requests by identifier and failure type, retaining successful work and modifying inputs whose errors cannot be resolved by another identical attempt."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

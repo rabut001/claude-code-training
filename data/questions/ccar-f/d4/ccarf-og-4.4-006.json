@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-4.4-006",
+  "exam": "ccar-f",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.4 Implement validation, retry, and feedback loops for extraction quality",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "Some contracts state a 24-month term but give an end date three years after the start. Extracted records carry one value, with no indication of disagreement. Legal learned of one such contract only after a missed renewal deadline. Audits found the month count wrong in some contracts and the end date wrong in others. Flagged records already enter legal's review queue. What change to the contract extraction would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a `conflict_detected` boolean, set to true when the contract contradicts itself, and record both conflicting values so the extracted record preserves the inconsistency.",
+        "note": "A dedicated conflict marker with both values makes source contradictions explicit instead of silently choosing one version."
+      },
+      {
+        "id": "b",
+        "text": "Take the end date from the clause explicitly stating a date for every contract, ignoring conflicting month counts elsewhere so records follow a consistent precedence rule.",
+        "note": "Audits found end dates wrong as well as month counts, so fixed precedence can choose the wrong value."
+      },
+      {
+        "id": "c",
+        "text": "Reject a contract when its term and end date disagree, return it to the uploading team, and produce no extracted record until a consistent document is supplied.",
+        "note": "Rejecting the whole record loses usable terms; uploading the same contradictory contract again does not resolve it."
+      },
+      {
+        "id": "d",
+        "text": "Compare term length with the end date in code and repeat extraction until the values agree, accepting a record only when the consistency check passes.",
+        "note": "The source itself conflicts; retrying until values agree conceals that conflict by selecting one version."
+      }
+    ],
+    "explanation": "Use `conflict_detected` to expose contradictions within a source document, retaining the competing values rather than presenting a silently resolved record."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
