@@ -1,0 +1,75 @@
+{
+  "id": "ccarf-og-4.4-004",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "select-n",
+  "situation": "The contract path validates each record in code and, on a failure, sends a follow-up with the original contract, the failed record, and the specific errors, up to two times. The team reviews last month's records that still failed after the retries, to decide which kinds of failure to keep retrying and which to stop retrying and flag. Present the five failures as the options; the stem lists nothing. Write the stem in this order: the checks and the retry with its three parts, the review of records that still failed and its purpose, then the question. End with 'Which TWO of these failures is a retry with error feedback most likely to fix?'",
+  "tests": "The limits of retry: retries with error feedback fix failures whose correct value is in the document (wrong field placement, swapped values), and are ineffective when the information is absent from the source, for example when it exists only in an external document that was not provided.",
+  "correct": [
+    {
+      "point": "`end_date` is earlier than `start_date`, because the two dates from the term clause, which states both, were placed in each other's fields.",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "`governing_law` holds the country where the supplier is incorporated, taken from the parties clause, while the contract's governing-law clause names a different jurisdiction.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "`payment_terms` fails its check because the contract says payment is due 'as set out in the Master Services Agreement', which the pipeline does not receive.",
+      "why_wrong": "The terms exist only in a document that was not provided; another attempt can only guess or leave them out.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01",
+        "S50"
+      ]
+    },
+    {
+      "point": "`liability_cap` fails its check because the contract defines the cap in Schedule 3, and the file the pipeline received ends before the schedules.",
+      "why_wrong": "The cap is not in the document the pipeline has; error feedback cannot make the model find a value that is absent.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "`notice_period_days` fails its check because the contract says notice follows 'the parties' standard terms', which no document in the pipeline contains.",
+      "why_wrong": "The value is defined outside every document the pipeline handles, so retries cannot supply it.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md"
+    }
+  ],
+  "avoid": [
+    "The two correct options are values present in the contract but placed wrongly (G-4.4-b: failures no schema expresses). The three wrong options are absent from the document in three different ways; vary the wording so that 'not provided' is not repeated word for word.",
+    "Not 4.3-004 (required fields filled with invented values; nullable fields): no option changes the schema. No fetching of the referenced documents (they are not available to the pipeline).",
+    "No failure is a schema violation, truncation, or a refusal. No date-order or currency conventions.",
+    "The explanation uses the guide's reasoning (retries are ineffective when the information is absent from the source) and may cite S50 for the risk that a model guesses values it was not given; no model names.",
+    "S6 framing (scenarios/s6.md, ts/4.4.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the tool call's input, and the pipeline validates each record in its own code. G-4.4-b (decided by the user, 2026-12-10): retry stems show only failures found by checks in code that a JSON schema does not express (a value in the wrong field or at the wrong level, cross-field rules, line amounts against quantity x unit price); never invalid JSON, a missing required field, a wrong type, or a string-format error. G-4.3-a (decided): `strict`, `tool_choice`, `output_config.format`, prefill, the Agent SDK, `parse()`, and Claude Code appear nowhere; no option compares strict with non-strict tool use; never 'guarantees' or 'most reliable'. G-4.4-e: no truncated output, refusal, `max_tokens`, or `stop_reason`. G-4.4-c: no option is right or wrong because of the message shape (new request versus `tool_result` with `is_error`); 'limit the number of retries' is never wrong. No nullable or schema-change option (4.3-004), no date-order or currency conventions (4.3-006), no few-shot examples (4.2), no batches (4.5), no confidence scores or review routing as an option (5.5). Explanations never cite S55 or S57 for 'no retries needed' (G-4.4-b) and cite no documentation for the limits of retry, `calculated_total`, or `conflict_detected`."
+  ]
+}
