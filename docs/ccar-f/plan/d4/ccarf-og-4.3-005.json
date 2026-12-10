@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-4.3-005",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "The contract path's schema has a `contract_type` field with the enum values services, supply, licence, and lease, and a free-text `summary` field. The extraction prompt defines each type in a sentence. Reviewers find two problems. Data-processing agreements and joint-venture agreements always come back as services or supply, although their summaries correctly describe them as a data-processing agreement or a joint venture. Amendment-only documents that do not say what the underlying contract is come back as services in one run and licence in another. Contracts that clearly match one of the four types are classified correctly. Write the stem in this order: the enum and the summary field, the one-sentence definitions, the two problems (with what the summaries say), that clear cases are correct, then the question. Do not state the cause; do not use the words 'other', 'unclear', or 'fit'. End with 'What is the most likely root cause?'",
+  "tests": "Enum design: when the enum has no value for categories outside its list and no value for documents whose category cannot be determined, the model must pick the nearest member. Add \"other\" with a detail string, and \"unclear\" for ambiguous cases.",
+  "correct": [
+    {
+      "point": "The `contract_type` enum offers no value for agreements outside the four types or for documents whose type cannot be determined, so the model must choose one of the four.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The model misreads data-processing and joint-venture agreements, because their terms resemble those of service and supply contracts.",
+      "why_wrong": "The summaries describe those agreements correctly, so the model understood the documents; it only lacked a type to put them in.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The one-sentence type definitions in the extraction prompt overlap, so the model cannot tell services from supply or licence.",
+      "why_wrong": "Contracts that clearly match one of the four types are classified correctly under the same definitions.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The free-text `summary` field competes with `contract_type` for the model's attention, so the type is chosen less carefully than the summary is written.",
+      "why_wrong": "Clear cases get the right type alongside their summaries, so the summary field does not explain failures limited to agreements outside the four types and undeterminable amendments.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem gives facts only. It does not say the enum lacks a value, and does not use 'other', 'unclear', or 'fit'.",
+    "All three distractors are ruled out by stem facts (correct summaries; clear cases correct, twice). Keep them.",
+    "Not 4.2-005's angle (borderline lines categorized inconsistently): here the values belong to no category, or the type cannot be determined. No few-shot option. Enum members differ by more than capitalization (G-4.3-d).",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}

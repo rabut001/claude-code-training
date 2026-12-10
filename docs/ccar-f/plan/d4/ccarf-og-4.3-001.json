@@ -1,0 +1,67 @@
+{
+  "id": "ccarf-og-4.3-001",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The extraction pipeline calls the Claude API for each document. The invoice and contract paths already use extraction tools and read each record from the tool call. The research-paper path was built first and works differently: its system prompt says 'Respond with only a JSON object with these fields', lists the fields of the paper record, and the code parses the response text as JSON before loading it into the literature database. About 1 in 20 responses fails to load: some begin with a sentence such as 'Here is the extracted record:', and some long papers end mid-object. The team has already added 'Do not include any text outside the JSON object' to the prompt, with no change in the failure rate. Write the stem in this order: the pipeline, that the invoice and contract paths use extraction tools, how the paper path asks for JSON and parses the text, the failure rate and the two kinds of failure (quote the preamble), the instruction already added and its result, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Tool use with a JSON schema: define an extraction tool whose input_schema is the record's JSON schema and read the record from the tool_use block's input, instead of asking for JSON in the prompt and parsing response text.",
+  "correct": [
+    {
+      "point": "Define an `extract_paper` tool whose `input_schema` is the paper record's JSON schema, and read each record from the `input` of the `tool_use` block in the response.",
+      "basis": [
+        "S01",
+        "S53",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Strengthen the system prompt with 'Your entire response must be a single valid JSON object, starting with { and ending with }.'",
+      "why_wrong": "The team already added a similar instruction with no change; the response is still free text that the code must parse.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Add a repair step that strips any text before the first brace and closes unbalanced braces before parsing the response as JSON.",
+      "why_wrong": "Closing the braces of a cut-off object yields a record with missing fields, and the step patches the symptoms of parsing free text instead of removing them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S53"
+      ]
+    },
+    {
+      "point": "Ask for the record in a fenced JSON code block, and have the code extract the block's contents with a regular expression before parsing.",
+      "why_wrong": "It is still free text parsed with a regular expression; when a decision is extracted from output with a regex, it should have been a tool call.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S53"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    }
+  ],
+  "avoid": [
+    "Stem fact that rules out the stronger instruction: the team already added an instruction against text outside the JSON. Keep it.",
+    "Not 3.6-001's option set (a JSON-only prompt, `--output-format json` alone, a second call to reformat); no Claude Code. Do not offer a retry on parse failure (4.4) or JSON examples (4.2).",
+    "The explanation may say that tool use removes the parse failures and that 'a tool schema enforces the shape' [S53]; it does not say tool input always has the right types and every required field, and does not use 'guarantees' or 'most reliable' (G-4.3-a).",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}

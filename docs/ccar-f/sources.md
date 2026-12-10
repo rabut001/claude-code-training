@@ -19,8 +19,8 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S13 | Claude Code: Subagents | https://code.claude.com/docs/en/sub-agents.md | Claude Code | 1.3, 2.3, 2.5, 3.1, 3.2, 3.3, 3.4, 5.4 |
 | S14 | Claude Code: Common workflows | https://code.claude.com/docs/en/common-workflows.md | Claude Code | 1.7, 3.4, 3.5, 3.6 |
 | S15 | Claude Code: Best practices | https://code.claude.com/docs/en/best-practices.md | Claude Code | 1.6, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1, 4.6, 5.4 |
-| S16 | Claude Code: CLI reference | https://code.claude.com/docs/en/cli-reference.md | Claude Code | 1.7, 2.5, 3.1, 3.2, 3.4, 3.5, 3.6, 4.1, 4.2 |
-| S17 | Claude Code: Run Claude Code programmatically (headless) | https://code.claude.com/docs/en/headless.md | Claude Code | 3.1, 3.2, 3.5, 3.6, 4.1, 4.2 |
+| S16 | Claude Code: CLI reference | https://code.claude.com/docs/en/cli-reference.md | Claude Code | 1.7, 2.5, 3.1, 3.2, 3.4, 3.5, 3.6, 4.1, 4.2, 4.3 |
+| S17 | Claude Code: Run Claude Code programmatically (headless) | https://code.claude.com/docs/en/headless.md | Claude Code | 3.1, 3.2, 3.5, 3.6, 4.1, 4.2, 4.3 |
 | S18 | Claude Code: GitHub Actions | https://code.claude.com/docs/en/github-actions.md | Claude Code | 3.2, 3.6 |
 | S19 | Claude Code: MCP | https://code.claude.com/docs/en/mcp.md | Claude Code | 2.4, 3.2 |
 | S20 | Claude Code: Hooks reference | https://code.claude.com/docs/en/hooks.md | Claude Code | 1.5, 3.3, 3.4, 3.5 |
@@ -43,20 +43,20 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | S50 | Claude API: Tool use overview | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md | Claude API | 2.1, 2.3, 4.3 |
 | S51 | Claude API: Define tools | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md | Claude API | 2.1, 2.3, 4.2, 4.3 |
 | S52 | Claude API: Handle tool calls | https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md | Claude API | 1.1, 2.2, 5.3 |
-| S53 | Claude API: How tool use works | https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md | Claude API | 1.1, 4.2 |
-| S54 | Claude API: Parallel tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md | Claude API | 1.3, 2.3 |
+| S53 | Claude API: How tool use works | https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md | Claude API | 1.1, 4.2, 4.3 |
+| S54 | Claude API: Parallel tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md | Claude API | 1.3, 2.3, 4.3 |
 | S55 | Claude API: Strict tool use | https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md | Claude API | 4.2, 4.3 |
 | S56 | Claude API: Manage tool context | https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md | Claude API | 5.1 |
 | S57 | Claude API: Structured outputs | https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md | Claude API | 4.2, 4.3, 4.4 |
 | S58 | Claude API: Handling stop reasons | https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md | Claude API | 1.1 |
 | S59 | Claude API: Batch processing | https://platform.claude.com/docs/en/build-with-claude/batch-processing.md | Claude API | 4.5 |
 | S60 | Claude API: Prompt engineering overview | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md | Claude API | 4.1, 4.2 |
-| S61 | Claude API: Prompting best practices | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md | Claude API | 2.1, 3.5, 4.1, 4.2, 5.1 |
-| S62 | Claude API: Reduce hallucinations | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md | Claude API | 4.1, 4.2, 4.4, 5.6 |
+| S61 | Claude API: Prompting best practices | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md | Claude API | 2.1, 3.5, 4.1, 4.2, 4.3, 5.1 |
+| S62 | Claude API: Reduce hallucinations | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md | Claude API | 4.1, 4.2, 4.3, 4.4, 5.6 |
 | S63 | Claude API: Increase output consistency | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md | Claude API | 3.5, 4.2, 4.3 |
 | S64 | Claude API: Define success criteria and build evaluations | https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md | Claude API | 4.1, 4.4, 5.5 |
 | S65 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 5.1 |
-| S66 | Claude API: Working with messages | https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md | Claude API | 1.1, 4.1, 4.2, 5.1 |
+| S66 | Claude API: Working with messages | https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md | Claude API | 1.1, 4.1, 4.2, 4.3, 5.1 |
 | S67 | Claude API: Citations | https://platform.claude.com/docs/en/build-with-claude/citations.md | Claude API | 5.6 |
 | S68 | Claude API: Prompting Claude Opus 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md | Claude API | 4.1, 4.2 |
 | S69 | Claude API: Prompting Claude Sonnet 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md | Claude API | 4.1, 4.2 |
@@ -96,7 +96,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 3.6 CI/CD | S10, S12, S14, S15, S16, S17, S18, S22, S23, S39 |
 | 4.1 Explicit criteria | S10, S12, S15, S16, S17, S60, S61, S62, S64, S66, S68, S69, S72, S83 |
 | 4.2 Few-shot prompting | S16, S17, S39, S51, S53, S55, S57, S60, S61, S62, S63, S66, S68, S69, S72, S80, S83 |
-| 4.3 Structured output with tool use and JSON schemas | S39, S50, S51, S55, S57, S63 |
+| 4.3 Structured output with tool use and JSON schemas | S16, S17, S39, S50, S51, S53, S54, S55, S57, S61, S62, S63, S66 |
 | 4.4 Validation, retry, feedback loops | S57, S62, S64, S84 |
 | 4.5 Batch processing | S59 |
 | 4.6 Multi-instance and multi-pass review | S15, S84 |

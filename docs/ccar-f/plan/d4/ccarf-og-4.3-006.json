@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-4.3-006",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The invoice path extracts `invoice_date`, `amount`, and `currency`, and every record passes schema validation. Accounts payable finds two problems. Invoices from European suppliers write dates such as 03/04/2026, and some records store them as 4 March and others as 3 April. Canadian suppliers print amounts with '$', and those records store the currency as USD. Each invoice shows the supplier's address. The extraction prompt says nothing about date order or currency codes. Two proposals are on the table: state normalization rules in the extraction prompt, or add a code step after extraction that detects each date's format from the extracted string and converts it. Write the stem in this order: the fields and that records pass validation, the two problems with the example date, that each invoice shows the supplier's address, that the prompt has no rules on dates or currencies, the two proposals in one sentence, then the question. End with 'What should the team do?'",
+  "tests": "Include format normalization rules in the extraction prompt alongside the strict output schema: conventions that cannot be read from a value itself (day-first dates, '$' from Canadian suppliers) need rules that use the document's context, and the output format (ISO 8601, ISO 4217) should be stated.",
+  "correct": [
+    {
+      "point": "Add normalization rules to the extraction prompt: read date order and currency from the supplier's country on the invoice, and output ISO 8601 dates and ISO 4217 currency codes.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a code step after extraction that detects each date's format from the extracted string and converts it, and maps '$' to a currency by amount range.",
+      "why_wrong": "A date such as 03/04/2026 is valid in both orders, so the string alone cannot reveal it; the supplier's country, which decides it, is in the document, not in the extracted value.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Add a validation step that resends any record with a suspicious date or currency to Claude with the error, until the record passes the check.",
+      "why_wrong": "The records already pass validation, and no check on the extracted value can tell which order or currency was meant without a rule.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Leave extraction unchanged and ask accounts payable to correct the dates and currencies of European and Canadian invoices when they process them.",
+      "why_wrong": "It moves a recurring correction onto accounts payable for every affected invoice instead of extracting the values in one convention.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff: a post-extraction conversion step is reasonable in general; the stem facts decide (03/04/2026 is valid in both orders; the supplier's address is on the invoice, not in the record). Keep both. This is the option that looks best without the stem.",
+    "No few-shot or example option (4.2-006), no JSON Schema `format` or `pattern` option, no retry loop beyond the one distractor (records already pass validation). The resend distractor must not name a retry limit or 4.4's error-feedback pattern in detail.",
+    "Explanations do not cite documentation for normalization rules (guide-only).",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-4.3-002",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "The mixed intake path receives documents whose type is not known on arrival. Each request to the Claude API carries all three extraction tools (`extract_invoice`, `extract_contract`, `extract_paper`) with `tool_choice` set to `{\"type\": \"auto\"}`. About 3% of responses contain only text, such as a summary of the document or a question about which fields to fill, and no tool call, so no record is produced. Whenever a tool is called, it is the right one for the document. About 70% of documents are invoices. The model and settings the pipeline uses support forced tool choice. Write the stem in this order: the intake path and the unknown type, the request's tools and `tool_choice`, the text-only responses with the rate and two examples, that the tool chosen is always right, the share of invoices, the support sentence, then the question. End with 'Which change to the extraction request would most effectively address this?'",
+  "tests": "`tool_choice` options: `auto` lets the model reply with text; `{\"type\": \"any\"}` requires a call to one of the provided tools while letting the model choose which; forcing a named tool fits only when the type is known; `disable_parallel_tool_use` limits calls to at most one, and `none` prevents tool use.",
+  "correct": [
+    {
+      "point": "Set `tool_choice` to `{\"type\": \"any\"}`, so that every response calls one of the three extraction tools while the model still chooses which one fits the document.",
+      "basis": [
+        "S01",
+        "S51",
+        "S50"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `tool_choice` to `{\"type\": \"tool\", \"name\": \"extract_invoice\"}`, since most documents are invoices, so that every response produces a record.",
+      "why_wrong": "Forcing the invoice tool makes every contract and paper go through the invoice schema; the type is unknown, and the model already picks the right tool when it calls one.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Keep `{\"type\": \"auto\"}` and add `\"disable_parallel_tool_use\": true` to `tool_choice`, so that each response makes exactly one extraction call.",
+      "why_wrong": "That setting allows at most one tool call per response; it does not require a call, so text-only responses remain possible.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    },
+    {
+      "point": "Add a first request that asks Claude to name the document type, then send a second request offering only the tool for that type.",
+      "why_wrong": "It doubles the requests to solve a problem that is not tool choice: the model already picks the right tool; what is missing is a requirement to call one.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md"
+    }
+  ],
+  "avoid": [
+    "Not 2.3-003 (routing tools in S1, 'resend when no tool is called'): the deciding facts here are several extraction schemas and an unknown type. Do not offer resending or a firmer prompt line as the main distractors.",
+    "Keep the facts that the chosen tool is always right (rules out the classification step) and that 70% are invoices (makes the forced-invoice option tempting). The forced-invoice option is wrong because the type is unknown, never because forced tool use errors (G-2.3-g).",
+    "`disable_parallel_tool_use` is a real field (S50); it is a wrong-role distractor, not a nonexistent one. Do not invent a `tool_choice` type in this item.",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}
