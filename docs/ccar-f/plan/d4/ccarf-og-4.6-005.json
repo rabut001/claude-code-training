@@ -1,0 +1,63 @@
+{
+  "id": "ccarf-og-4.6-005",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "The review step posts every finding as a comment. The review criteria are explicit. A sample shows that about 18% of comments are wrong, while some real bugs it finds are subtle. The team has one senior reviewer with limited time, and a set of past findings that senior engineers labeled as valid or not. The team wants fewer wrong comments without losing real bugs. Write the stem in this order: posting every finding, the explicit criteria, the sample, the senior reviewer and the labeled past findings, the goal, then the question. End with 'Which approach best meets this goal?'",
+  "tests": "Verification passes where the model self-reports confidence alongside each finding to enable calibrated review routing: route low-confidence findings to human review using a cut-off checked against labeled data, never drop them.",
+  "correct": [
+    {
+      "point": "Add a verification run that rechecks each finding against the cited code and reports a confidence; post high-confidence findings and send the rest to the senior reviewer, with the cut-off set using the labeled past findings.",
+      "basis": [
+        "S01",
+        "S72",
+        "S64"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'Only report findings you are highly confident about' to the review prompt, so that the review step posts fewer findings that turn out to be wrong.",
+      "why_wrong": "It does not define what to report or skip, and the review can silently drop subtle real bugs with the wrong ones.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Have the review report a confidence for each finding, and drop every finding below a confidence of 7 out of 10 without posting it.",
+      "why_wrong": "The cut-off is not checked against the labeled findings, and dropped findings include real bugs that no one sees.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Keep posting every finding, and ask developers to dismiss the wrong comments, since the senior reviewer has too little time to check findings.",
+      "why_wrong": "It leaves about one comment in five wrong for developers to sort out, instead of using the labeled findings to focus the senior reviewer on the uncertain ones.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting Claude Opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "G-4.6-f (decided by the user, 2026-12-10): the correct option routes, never drops, and sets the cut-off with the labeled past findings. The 'highly confident' prompt line is wrong for G-4.1-b's reason (it does not define what to report and can drop real issues), never 'it does not improve precision'. The unchecked fixed cut-off is wrong like Q3's raw self-reported confidence.",
+    "Never 'report every issue, including uncertain ones' (S72's coverage instruction) in any option (G-4.1-b). No consensus between runs (Q12). No field-level extraction confidence or stratified sampling (5.5).",
+    "The explanation may cite S72 for confidence alongside each finding and a separate verification step, and S64 for checking a judgment against labeled cases.",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
