@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.4-004",
+  "setting": "ops-agent",
+  "material": "code",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An IT operations agent streams its responses so that on-call engineers can read its reasoning as it is written. It has a client tool `restart_service` whose input has `service` and `region`. The stream handler reads each `content_block_delta` event; for `input_json_delta` events it calls `json.loads` on that event's `partial_json` and stores the result as the tool input. About 40% of tool calls fail with a JSON decode error in the handler; when a call does not fail, the stored input sometimes holds only `service`. Text output is always shown correctly. Engineers want the streamed text to stay. Write the stem in this order: the agent and why it streams, the tool and its input, what the handler does with each `input_json_delta` (describe or quote two lines of code), the 40% and the partial inputs, that text is fine, the requirement to keep streaming, then the question. Do not say that the deltas are fragments of one JSON string. End with a question such as 'What change would most effectively fix the tool calls?'",
+  "tests": "In a stream, a `tool_use` block's input arrives as partial JSON strings in `input_json_delta` events; the handler must concatenate them and parse the result once the block's `content_block_stop` arrives (or let the SDK accumulate the final message).",
+  "correct": [
+    {
+      "point": "Concatenate the `partial_json` strings for each tool block and parse the joined string once that block's `content_block_stop` event arrives, keeping text deltas streaming as they do now.",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `strict: true` on the `restart_service` tool, so that the input Claude generates always matches the tool's schema before the handler parses it.",
+      "why_wrong": "Strict tool use validates the complete input; each event still carries only part of that input, so parsing every event fails the same way.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S70",
+        "S51"
+      ]
+    },
+    {
+      "point": "Wrap the `json.loads` call in a handler that skips any event it cannot parse and keeps the last input that parsed successfully.",
+      "why_wrong": "Skipping fragments hides the errors but stores whatever piece last parsed, which is how inputs with only `service` appear.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Send requests without streaming, so that each response arrives as one complete message with the full tool input already parsed.",
+      "why_wrong": "This would avoid the parsing defect but stop engineers from reading the agent's output as it is written, which they want to keep.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+    }
+  ],
+  "avoid": [
+    "Not the v1.1 sample Q1 defect (ending at the first `content_block_stop`, unread stop reason).",
+    "Do not quote a full Python traceback; a short description of the decode error is enough.",
+    "No option with an invented event or field name (authoring guide, section 3-2)."
+  ]
+}
