@@ -28,6 +28,35 @@ jobs:
         run: python3 tools/validate.py
       - name: Build app data
         run: python3 tools/build.py
+      # Cloudflare Web Analytics の計測タグを、公開する index.html にだけ差し込む。
+      # トークンはリポジトリの変数（Settings → Secrets and variables → Actions → Variables の
+      # Repository variables）の CF_WEB_ANALYTICS_TOKEN に置く。変数が無ければこの手順は飛ばし、計測なしで公開する
+      # （ローカルでの確認や CI、フォークしたリポジトリからは計測を送らない）。
+      # "spa": false … 問題を解く画面が戻るボタンの確認のために履歴を足すので、それを閲覧として数えないようにする。
+      - name: Add Cloudflare Web Analytics
+        if: vars.CF_WEB_ANALYTICS_TOKEN != ''
+        env:
+          CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, sys
+
+          token = os.environ["CF_WEB_ANALYTICS_TOKEN"].strip()
+          if not re.fullmatch(r"[0-9A-Za-z]+", token):
+              sys.exit("CF_WEB_ANALYTICS_TOKEN の形式が正しくありません（英数字だけのはずです）")
+          path = pathlib.Path("app/index.html")
+          html = path.read_text(encoding="utf-8")
+          if html.count("</body>") != 1:
+              sys.exit("app/index.html に </body> が1つだけあるはずです")
+          tag = (
+              "<!-- Cloudflare Web Analytics --><script type='module' "
+              "src='https://static.cloudflareinsights.com/beacon.min.js' "
+              f"data-cf-beacon='{{\"token\": \"{token}\", \"spa\": false}}'></script>"
+              "<!-- End Cloudflare Web Analytics -->"
+          )
+          path.write_text(html.replace("</body>", f"{tag}\n</body>"), encoding="utf-8")
+          print("Cloudflare Web Analytics の計測タグを app/index.html に追加しました")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
