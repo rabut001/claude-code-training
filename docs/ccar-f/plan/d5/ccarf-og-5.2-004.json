@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-5.2-004",
+  "scenario": "s1",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "The team is writing the system-prompt rule that tells the agent when to stop working a case itself and call `escalate_to_human`. A review of abandoned conversations found that in about 11% the agent spent many turns repeating lookups or re-offering a resolution the customer had declined, on cases where nothing it could do would move the case forward, such as a lost parcel for which only the carrier claims team can open a claim. Write the stem in this order: the rule being written, the review finding with the lost-parcel example, then the question. End with 'Which rule best tells the agent when to escalate?'",
+  "tests": "Escalation triggers include the inability to make meaningful progress; self-reported confidence and case complexity are unreliable proxies.",
+  "correct": [
+    {
+      "point": "Escalate when the agent cannot make meaningful progress, that is, when the steps and tools available to it can no longer move the case forward.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Escalate when the agent's self-reported confidence in its next step falls below 6 out of 10, since a low score shows the case is beyond it.",
+      "why_wrong": "An unchecked self-reported score does not reliably reflect whether the agent can move the case forward.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Escalate when a case involves several orders or several issues, since the complex cases are the ones that need a human agent.",
+      "why_wrong": "Complexity is not the trigger; the agent handles many complex cases, and simple ones like the lost parcel can be beyond its tools.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Escalate as soon as any tool call returns an error, since an error shows the agent cannot complete the case by itself.",
+      "why_wrong": "Many tool errors are temporary or fixable by the agent; one error does not mean the case cannot move forward.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: Building agents with the Claude Agent SDK",
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+    }
+  ],
+  "avoid": [
+    "Never a fixed turn or iteration count (G-5.2-a), sentiment (item 1 uses frustration), or a classifier. The confidence distractor is Q3's only idea in this item; its explanation argues from the guide, never that a register source calls confidence uncalibrated.",
+    "Not 4.6-005 or G-4.6-f: no calibration with labeled data appears.",
+    "S1 framing (scenarios/s1.md, ts/5.2.md): a customer support agent built with the Agent SDK, with MCP tools `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`. Escalation is 'the agent calls `escalate_to_human`'; asking the customer is 'asks in its reply'; escalation rules are system-prompt instructions. Never `AskUserQuestion`, `canUseTool`, permission modes, hooks, refund limits, turn or iteration caps, or confirmation before irreversible actions as a deciding factor, and no option, right or wrong, asks the customer to confirm before every refund. Guide samples Q3 and Q1 are off-limits: no first-contact resolution rate, no 'escalates straightforward cases while handling complex ones', no damage-replacement-with-photo example, no trained classifier, no sentiment-analysis tool, no name-only lookup, no correct option worded like 'explicit escalation criteria with few-shot examples'. At most one Q3 distractor idea per item. Explanations never claim a register source says self-reported confidence is poorly calibrated or that sentiment does not track complexity (those are the guide's claims), never say confidence scores are useless (G-4.6-f, 5.5). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
