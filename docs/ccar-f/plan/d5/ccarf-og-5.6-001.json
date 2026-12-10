@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-5.6-001",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The coordinator passes the synthesis subagent every finding with its claim, excerpt, and source. For each topic, the synthesis output gives a few paragraphs that combine the findings, followed by a list of the sources used for that topic. The report generation subagent attaches citations to sentences from that list. Clients rely on the combined analysis, so reports must combine findings across sources. An editors' audit of 30 reports finds that about 18% of cited sentences cite a source that does not contain the claim, that sentences combining two findings cite only one of them, and that checking a sentence means rereading every source for its topic. Do not name the cause. Write the stem in this order: what synthesis receives, what its output looks like, how report generation cites, why findings must be combined, the audit, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Structured claim-source mappings must be preserved through synthesis; when findings are combined, the synthesis output keeps which sources support each claim.",
+  "correct": [
+    {
+      "point": "Have the synthesis output keep, for each claim, the sources and excerpts of the findings it rests on, combining them when a claim merges findings, and have report generation cite from that.",
+      "basis": [
+        "S01",
+        "S81",
+        "S62"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to the synthesis subagent's prompt to keep every paragraph it writes faithful to the sources listed for that topic.",
+      "why_wrong": "The paragraphs may be faithful; the problem is that the output no longer records which source supports which claim.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Replace the source lists for each topic with a single list at the end of the report of every source the research consulted.",
+      "why_wrong": "A single list separates claims from their sources even further, so checking a sentence becomes harder.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Have the synthesis subagent pass each finding through unchanged, without combining findings, so every sentence keeps its own source.",
+      "why_wrong": "Clients rely on the combined analysis, so reports must combine findings across sources.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: synthesis received every finding with its source (rules out more input, 1.3-001), reports must combine findings (rules out passing findings through), the topic-level lists. Keep all three.",
+    "Never a citation step after synthesis (G-5.6-b), tools (2.3-004), a review pass (1.6-003), the citations feature (G-5.6-c), or a stronger model.",
+    "S3 framing for 5.6 (scenarios/s3.md, ts/5.6.md): the multi-agent research system; findings use the team's own format (claim, excerpt, source, and whatever the item adds), described in prose. Never the Claude API citations feature, `search_result` blocks, an Agent tool `citations` field, or `output_config.format`, right or wrong (G-5.6-c). Never a citation step after synthesis or storing findings externally and passing references, right or wrong (G-5.6-b, G-1.2-a). Conflicts are between equally credible official sources; no escalation to a person (5.2). Every source was reached; never source counts, gaps, or a general note (5.3-004). Guide samples Q9 (fact checks during synthesis, `verify_fact`, batching, caching), Q7 and Q8 are off-limits. Explanations never cite S81's source-quality heuristics to justify picking one of two credible values (G-5.6-d), never cite S61's prose sample to justify or reject a format (G-5.6-g), never cite S68, and never cite a page that is not in the register. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
