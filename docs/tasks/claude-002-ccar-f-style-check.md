@@ -95,6 +95,17 @@
 | 55 | ccarf-og-5.5-004 | b28 | 無作為。記録ごとの確信度を項目ごとの確信度にする |
 | 56 | ccarf-og-5.6-003 | b29 | 無作為。所見に発表日とデータの収集期間を持たせる |
 
+### 3回目に見る問題（2026-12-10 に追加）
+
+2回目で ng になり、codex-047 で直した問題です。どれもユーザーが示した文面のとおりに直しました（`b20.md`・`b21.md`・`b26.md` の最後）。
+
+| 順 | 問題ID | バッチ | 確認してほしい点 |
+|---|---|---|---|
+| 57 | ccarf-og-4.3-006 | b20 | 1文目が "Claude extracts only `invoice_date`, `amount`, and `currency` from each invoice; every record passes schema validation." になった |
+| 58 | ccarf-og-4.4-001 | b21 | "Sampled dismissals span many constructs, and varying messages prevent grouping them by what triggered them." に差し替えた |
+| 59 | ccarf-og-4.4-002 | b21 | 問題文全体をユーザーの案（91語）にした。問いは "What should the team do with the rejected findings?" |
+| 60 | ccarf-og-5.3-003 | b26 | "..., though other sources often cover its topic. The other tasks succeed, but users get no report." にした |
+
 ## 3. 1問ずつの進め方
 
 1. 材料を読む。
