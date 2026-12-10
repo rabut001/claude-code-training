@@ -181,3 +181,30 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 - Plan mode（4問）：`ccarf-og-3.4-001`、`ccarf-og-3.4-002`、`ccarf-og-3.4-003`、`ccarf-og-3.4-005`
 - few-shot（1問）：`ccarf-og-4.2-001`
 - temperature、top_p、p95、p99、OCR、SKU、I/O、base64、extended thinking、Headless mode：該当なし（それぞれ0問）。
+
+### 追加6用語の補足（2026-12-10、ユーザー承認済み・完了）
+
+- チャットで6用語の説明案を提示し、ユーザーから「いずれも提案いただいたものでOKです。補足として追加してください」と承認を受けた。提示した日本語の本文をそのまま使い、見出しをプレーンテキストの用語ラベルにした。同じ内容の英訳も追加した。出典リンクはこのメモに記録し、問題のreferencesや原文には変更を加えていない。
+- CCAR-Fの全180問で、jaの問題文・選択肢・理由・解説に対象用語があるかを確認し、該当する5問のsupplementだけを追加・更新した。補足自身や出典の用語から対象を増やしていない。ISO 8601とISO 4217は1問の補足にまとめ、ADRの問題にあったCIの補足は日英とも一字一句そのまま残した。
+- 用語は延べ6件、問題は5問。分野別はd1・d2・d3・d4・d5が各1問。補足のあるCCAR-Fの問題は31問から35問になった。
+- 開始時HEADは `9d12d83`、`git merge main` は `Already up to date.`。変更前の全588問を `.cache/ccarf-extra6-original/questions/` に保存した。`.cache/ccarf_extra6.py verify` で、対象5問のsupplement以外が不変、対象外583問はバイト単位で不変、既存のCIの補足が保持されていることを照合した。追加した日英の説明は `.cache/ccarf-extra6-terms.json`、対象一覧は `.cache/ccarf-extra6-report.json` に保存（管理対象外）。
+- `./dev check` 成功（108テスト、検証、ビルド）、`./dev validate --strict-counts` 成功、`./dev py tools/check_ccar_f.py` はエラー0件・既存の `ccarf-og-1.1-003` の103語の警告1件。`git diff --check` も成功。3試験588問はすべてdraftのまま、問題文・選択肢・理由・解説・原文・正解・IDは変更していない。
+- 各分野の「補足の候補（未追加）」と、最終確認にある候補の記述は、翻訳完了時点の記録。今回その6用語はすべて対応した。pushとmainへのマージは行っていない。
+
+| 用語 | 問題ID |
+|---|---|
+| ストラングラー方式のラッパー | `ccarf-og-1.3-006` |
+| ADR | `ccarf-og-3.6-006` |
+| ISO 8601 | `ccarf-og-4.3-006` |
+| ISO 4217 | `ccarf-og-4.3-006` |
+| DOI | `ccarf-og-2.3-005` |
+| lost in the middle | `ccarf-og-5.1-004` |
+
+説明を確認した資料（チャットで説明案を提示した際に参照）：
+
+- ストラングラー方式のラッパー：[Microsoft — Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig)
+- ADR：[AWS — Architectural decision record process](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html)
+- ISO 8601：[ISO — Date and time format](https://www.iso.org/iso-8601-date-and-time-format.html)
+- ISO 4217：[ISO — Currency codes](https://www.iso.org/iso-4217-currency-codes.html)
+- DOI：[DOI Foundation — What is a DOI?](https://www.doi.org/the-identifier/what-is-a-doi/)
+- lost in the middle：[Liu et al. — Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
