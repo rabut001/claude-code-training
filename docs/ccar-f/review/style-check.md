@@ -50,3 +50,4 @@
 | 2026-12-10 | ccarf-og-1.5-003 | b04 | ok | | 2026-12-10 |
 | 2026-12-10 | ccarf-og-4.1-002 | b18 | ok | | 2026-12-10 |
 | 2026-12-10 | ccarf-og-4.2-004 | b19 | ok | | |
+| 2026-12-10 | ccarf-og-4.3-006 | b20 | ng | 問題文の1文目で、請求書から項目を取り出しているのが Claude（LLM）だと明記する（例：`Claude extracts only `invoice_date`, `amount`, and `currency` from each invoice; every record passes schema validation.`、88語）。いまの "The invoice path extracts" では、読み取りが LLM の作業だとわからず、ツールやスクリプトで対応する案（b）のほうが妥当に見える。LLM の作業だと明確になれば、ほかはこのままでよい | |
