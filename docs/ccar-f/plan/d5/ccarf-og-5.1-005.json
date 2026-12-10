@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-5.1-005",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "For each document, the document analysis subagent returns long extracted passages followed by its step-by-step reasoning, about 6,000 tokens per document. Runs analyze 15 to 25 documents. To keep cost and latency predictable, the team caps the synthesis subagent's input at 60,000 tokens, so the coordinator cuts the outputs to fit, and reports omit findings from documents whose outputs were cut. The team wants to keep the cap. Write the stem in this order: what the document analysis subagent returns and its size, the number of documents, the cap and its reason, the cuts and missing findings, that the team keeps the cap, then the question. End with 'Which approach best addresses this?'",
+  "tests": "When downstream agents have limited context budgets, modify upstream agents to return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning chains.",
+  "correct": [
+    {
+      "point": "Change the document analysis subagent to return structured data for each document: key facts with citations to document and page, and a relevance score, without passages or reasoning.",
+      "basis": [
+        "S01",
+        "S32",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the coordinator rewrite each document's output as a short prose summary before passing it to the synthesis subagent.",
+      "why_wrong": "Prose summaries condense figures and citations into vague statements, and the coordinator does extra work on content the upstream agent could return compactly.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Raise the synthesis subagent's input cap so that every document's full output fits without being cut.",
+      "why_wrong": "The team set the cap to keep cost and latency predictable and wants to keep it.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Keep the outputs as they are, but move the reasoning to the end of each output so that cutting removes the reasoning first.",
+      "why_wrong": "The passages alone still exceed the cap for larger runs, so later documents are still cut.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "The cap is the team's own, stated with its reason; never a model's context window. Check the arithmetic: 15 to 25 documents at 6,000 tokens is 90,000 to 150,000 tokens against a 60,000 cap, so even passages without reasoning exceed it.",
+    "Never filesystem references (G-1.2-a), splitting synthesis, splitting the document tool (2.1-004), or lost attribution as the deciding fact (5.6).",
+    "S3 framing (scenarios/s3.md): a coordinator delegates to subagents that search the web, analyze documents, synthesize findings, and generate reports. Background: the coordinator already passes complete findings with source URL, document name, and page (1.3-001). Any input limit is the team's own, stated with its reason, never a model's context window. No filesystem references (G-1.2-a), no splitting synthesis into several calls, no coverage re-delegation (1.2-003), no larger window. G-5.1 (ts/5.1.md): never 'compaction', `/compact`, a threshold or setting, context editing, the memory tool, prompt caching, tool search, hooks, `response_format`, message threads, model names, or window sizes in any option; explanations never claim current docs state 'lost in the middle', never argue a context window will overflow, and never present compaction tuning, context editing, or the memory tool as wrong. G-5.1-d (decided by the user, 2026-12-10): no item tests passing the complete history. Guide sample questions Q1-Q3 and Q7-Q9 (S1, S3) are not reused. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
