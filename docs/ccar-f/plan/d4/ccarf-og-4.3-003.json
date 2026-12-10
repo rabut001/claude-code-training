@@ -1,0 +1,68 @@
+{
+  "id": "ccarf-og-4.3-003",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "The invoice path defines `extract_invoice` with `strict: true`, and every record the pipeline receives matches the schema. Accounts payable reports two problems: in about 4% of invoices the line item amounts do not add up to the stated total, and in about 2% the invoice date appears in `due_date` and the due date in `invoice_date`. A team member proposes tightening the schema: mark every line item field as required, and write in each date field's description which date it holds, expecting strict mode to reject such records. Write the stem in this order: the strict tool and that every record matches the schema, the two problems with numbers, the proposal and its expectation, then the question. End with 'How should the team assess this proposal?'",
+  "tests": "Strict JSON schemas via tool use eliminate syntax and structural errors but do not prevent semantic errors: amounts that do not sum to the total and values in the wrong fields satisfy the schema, so those checks belong in code.",
+  "correct": [
+    {
+      "point": "Reject it: the schema constrains the structure and types of each field, so records whose amounts do not sum or whose dates are swapped still match; check these in code after extraction.",
+      "basis": [
+        "S01",
+        "S55",
+        "S57"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: with `strict: true` and every line item field required, the API rejects any record whose line item amounts do not add up to the stated total.",
+      "why_wrong": "Required fields make each amount present; nothing in the schema relates the amounts to the total, so a mismatched record still matches.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S55",
+        "S57"
+      ]
+    },
+    {
+      "point": "Accept it: with `strict: true`, the field descriptions become constraints, so a due date placed in `invoice_date` no longer matches the schema.",
+      "why_wrong": "Strict mode constrains structure and types; a description guides the model but is not a constraint, and a swapped date has the right type for either field.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57"
+      ]
+    },
+    {
+      "point": "Reject it: the mismatches show that strict mode is not actually applied to the tool, so the team should first confirm that `strict: true` reaches the request.",
+      "why_wrong": "Every record matches the schema; the mismatched records are schema-valid, so they do not indicate that strict mode is missing.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Strict tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md"
+    }
+  ],
+  "avoid": [
+    "This is the only item where `strict: true` appears (in the stem). No option compares strict with non-strict, and no option names `output_config.format` (G-4.3-a).",
+    "Do not name `calculated_total`, `conflict_detected`, or a retry loop (4.4); the correct option says only 'check these in code after extraction'.",
+    "Do not use `minimum`, `maximum`, `pattern`, or `format` anywhere: S57 lists `minimum` among constraints the API does not support in strict mode, which would give a second reason to reject the proposal. The proposal uses only `required` and field descriptions.",
+    "S6 framing (scenarios/s6.md, ts/4.3.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the `tool_use` block's `input`. G-4.3-a (decided by the user, 2026-12-10): never ask which approach 'guarantees' schema compliance or is 'the most reliable'; `output_config.format`, `output_format`, prefill, the Agent SDK, and Claude Code appear nowhere; no option compares strict with non-strict tool use; `strict: true` appears only in the stem of 4.3-003. G-4.3-b / G-2.3-g (decided): `tool_choice` only in 4.3-002, with one sentence saying the model and settings the pipeline uses support forced tool choice; no model names or thinking settings; no option is right or wrong because forced tool use errors; no `extract_metadata`. Write `tool_choice` values as objects (G-2.3-e). API request parameter names are not verified as nonexistent (the Messages API reference is not in the register): no invented request parameter or tool property as a distractor. No few-shot or example options (4.2), no retry or validation-feedback loop and no `calculated_total` / `conflict_detected` (4.4), no batches (4.5), no confidence scores or human review routing (5.5). Explanations do not cite documentation for fabrication, `\"other\"` + detail, `\"unclear\"`, or normalization rules (guide-only)."
+  ]
+}
