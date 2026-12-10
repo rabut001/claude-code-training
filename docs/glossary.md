@@ -257,3 +257,12 @@
 | architecture decision record | アーキテクチャ決定記録 | 略語ADRは英語のまま |
 | incident postmortem | 障害事後分析 | |
 | chargeback | チャージバック | |
+| call graph / call chain | 呼び出しグラフ / 呼び出しの連鎖 | |
+| manifest | 構成一覧 | 保存した作業状態などの一覧 |
+| stratified random sampling | 層化無作為抽出 | |
+| lost in the middle | 英語のまま | |
+| notice period | 通知期間 | |
+| governing law | 準拠法 | |
+| liability cap | 責任上限額 | |
+| payment intent | 決済インテント | |
+| partial capture | 部分売上確定 | |

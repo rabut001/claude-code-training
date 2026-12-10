@@ -1,6 +1,6 @@
 # codex-048：CCAR-F の全180問を和訳する
 
-- 状態：作業中
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/translate-ccar-f`（作成済み。`main` の `53efd73`（CCAR-F の180問のマージ後）から作り、この指示書だけをコミットしてある）
 - 作業フォルダ：`~/repos/claude-code-training.codex`（Codex 用の worktree）
@@ -113,8 +113,8 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 | 1 | d1 | 完了 | 49 | `0bb7087` | 全問draft、指定3検証・原本照合成功。CI 2問に補足 |
 | 2 | d3 | 完了 | 36 | `80ad1c0` | 全問draft、指定3検証・原本照合成功。CI 8問、Plan mode 4問に補足 |
 | 3 | d4 | 完了 | 36 | `04fcbb6` | 全問draft、指定3検証・原本照合成功。CI 12問、few-shot 1問に補足 |
-| 4 | d2 | 完了 | 32 | 「CCAR-F d2 を和訳（32問）」 | 全問draft、指定3検証・原本照合成功。CI 4問に補足 |
-| 5 | d5 | 作業中 | 27 | | |
+| 4 | d2 | 完了 | 32 | `269922c` | 全問draft、指定3検証・原本照合成功。CI 4問に補足 |
+| 5 | d5 | 完了 | 27 | 本コミット「CCAR-F d5 を和訳（27問）」 | 全問draft、指定3検証・原本照合成功。用語の補足対象なし |
 
 ### 共通の確認方法
 
@@ -156,8 +156,28 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 - 補足の候補（未追加）：DOI（`ccarf-og-2.3-005`）。略語だけでは意味が分かりにくいため記録。原文の明らかな誤りは見つからなかった。
 - glossaryにarchitecture decision record、incident postmortem、chargebackを追加。
 
-### 再開位置（随時更新）
+### d5（2026-12-10）
 
-- 訳済み問数：{"d1": 49, "d3": 36, "d4": 36, "d2": 32, "d5": 0}。各分野の `ja.status` が `todo` の先頭から再開する。
-- 原本：`.cache/ccarf-translate-original/data/questions/`（開始時HEAD `35830c5`、全588問）。照合：`./dev py .cache/ccarf_translate.py audit`。
-- 翻訳は数問ずつ保存。分野完了後に指定の3検証と原本照合を通し、分野単位でコミットする。
+- 27問（single 25、multi 2）の問題文・全選択肢・全理由・全解説を和訳し、draftにした。4問程度ずつ保存した。CCAR-F全180問がdraftになった。
+- `./dev check` 成功（108テスト、検証、ビルド）、`./dev validate --strict-counts` 成功、`./dev py tools/check_ccar_f.py` はエラー0件・既存の警告1件。全588問との照合、数値・識別子の確認、`git diff --check` も成功。
+- 用語の補足：13用語すべて0問。
+- 補足の候補（未追加）：lost in the middle（`ccarf-og-5.1-004`）。現象名だけでは意味が分かりにくいため記録。原文の明らかな誤りは見つからなかった。
+- glossaryにcall graph／call chain、manifest、stratified random sampling、lost in the middleを追加。全分野の見直しでnotice period、governing law、liability cap、payment intent、partial captureも追加した。
+
+### 最終確認
+
+- CCAR-F全180問（single 165、multi 15）がdraft。3試験の全588問が訳済みで、reviewedは付けていない。複数選択15問はすべて「2つ選んでください。（2つ選択）」で、selectと一致する。
+- CCAR-Fの全問題文、全735選択肢、全735理由、全180解説を和訳。選択肢は句点なし、理由はです・ます調で句点あり。シナリオ説明は追加していない。
+- 全588問の原本と照合し、CCAR-Fのja・supplement以外は不変、CCDV-F180問とCCAR-P228問はバイト単位で不変。問題ID、原文、正解、scenario、subdomain、tagsなどを変更していない。担当外の管理ファイルも変更していない。
+- `.cache/ccarf_quality.py` による数値・識別子の欠落候補は2問のみ。`ccarf-og-1.6-003` の2.4／4.2 millionを240万／420万、`ccarf-og-5.4-001` の1.1-million-lineを110万行と訳した同値の換算で、欠落ではない。バッククォートの内容・出現回数は全フィールドで一致する。
+- `.cache/ccarf_balance.py` で原文に対する訳文の文字数比を正解・誤答別に確認し、比率差の大きい9問も見直した。識別子・設定式を英語のまま保つための長さの差はあるが、正解だけへの追加説明や誤答の条件の省略は見つからなかった。
+- 補足は31問（CI 26問、Plan mode 4問、few-shot 1問）。承認済み13用語のCCDV-Fの日英説明の連結だけで構成され、該当する訳文のある問題にだけ付いている。他の用語の補足は書いていない。追加候補は各分野のメモに記録した。
+- 各分野の終了時に指定3検証を実行し、すべてエラー0件。CCAR-Fチェックの警告は既存の `ccarf-og-1.1-003`（103語）の1件だけ。レビュー記録は変更していない。
+- d1 → d3 → d4 → d2 → d5の順で、分野ごとに1コミット。pushとmainへのマージは行わず、ユーザーの確認・マージに引き渡す。翻訳の再開は不要。
+
+### 用語 → 問題 ID（全体）
+
+- CI（26問）：`ccarf-og-1.5-007`、`ccarf-og-1.6-007`、`ccarf-og-2.3-006`、`ccarf-og-2.4-001`、`ccarf-og-2.4-004`、`ccarf-og-2.4-005`、`ccarf-og-3.1-005`、`ccarf-og-3.1-006`、`ccarf-og-3.6-001`、`ccarf-og-3.6-002`、`ccarf-og-3.6-003`、`ccarf-og-3.6-004`、`ccarf-og-3.6-005`、`ccarf-og-3.6-006`、`ccarf-og-4.1-001`、`ccarf-og-4.1-002`、`ccarf-og-4.1-003`、`ccarf-og-4.1-004`、`ccarf-og-4.1-005`、`ccarf-og-4.1-006`、`ccarf-og-4.2-002`、`ccarf-og-4.4-001`、`ccarf-og-4.5-001`、`ccarf-og-4.6-001`、`ccarf-og-4.6-002`、`ccarf-og-4.6-006`
+- Plan mode（4問）：`ccarf-og-3.4-001`、`ccarf-og-3.4-002`、`ccarf-og-3.4-003`、`ccarf-og-3.4-005`
+- few-shot（1問）：`ccarf-og-4.2-001`
+- temperature、top_p、p95、p99、OCR、SKU、I/O、base64、extended thinking、Headless mode：該当なし（それぞれ0問）。
