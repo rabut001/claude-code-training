@@ -1,0 +1,59 @@
+{
+  "id": "ccarf-og-4.5-003",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "Each contract must be in the contract database within 36 hours of arriving. The team plans to collect arriving contracts and submit them to the Message Batches API at a fixed interval. A batch can take up to 24 hours to process, and validating and loading its records takes up to 2 hours after it ends. Most batches so far have ended within an hour. Write the stem in this order: the 36-hour requirement, the plan to submit at a fixed interval, the 24-hour processing window, the 2 hours of validation and loading, the typical completion time, then the question. End with 'What is the longest submission interval that keeps every contract within 36 hours?' Each option states an interval and its reasoning in one sentence.",
+  "tests": "Calculating batch submission frequency from an SLA: the worst case is the wait until the next submission plus the full 24-hour processing window plus downstream work, so the interval is the SLA minus 24 hours minus the downstream time.",
+  "correct": [
+    {
+      "point": "Every 10 hours: a contract that arrives just after a submission waits 10 hours, then up to 24 hours of processing and 2 hours of loading.",
+      "basis": [
+        "S01",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Every 12 hours: a contract that arrives just after a submission waits 12 hours, then up to 24 hours of processing before the 36 hours end.",
+      "why_wrong": "It leaves out the 2 hours of validation and loading after the batch ends, so the worst case is 38 hours.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Every 33 hours: batches usually end within an hour, so a contract waits at most 33 hours, then about an hour of processing and 2 of loading.",
+      "why_wrong": "The typical hour is not a bound; a batch can take up to 24 hours, so the worst case is 59 hours.",
+      "kind": "knowledge",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Every 24 hours: submitting once a day matches the 24-hour processing window, so each batch ends before the next one is submitted.",
+      "why_wrong": "A contract arriving just after a submission can wait 24 hours, plus 24 of processing and 2 of loading: 50 hours.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Our numbers (36 and 2), never the guide's 30 and 4. Say 'keeps every contract within 36 hours', never 'guarantees' (G-4.5-f). No expiry facts in the stem or options.",
+    "All four options have the same sentence shape (interval, colon, worst-case reasoning) and similar length. Keep the arithmetic in the options correct as stated: 10+24+2=36, 12+24=36 (missing 2), 33+1+2=36 (typical), 24+24+2=50.",
+    "S6 framing (scenarios/s6.md, ts/4.5.md): the team's pipeline code calls the Claude API; a batch request is the same extraction request (system prompt, document, extraction tool, record read from the tool call's input) with the document's ID as `custom_id` (for example `inv-2026-04-0183`, `ctr-88213`, `paper-5521`; a chunk `ctr-88213-part2`). One batch holds at most 100,000 requests. Records from batch results go through the same validation, retry path (4.4), and review queue (5.5) as synchronous ones, as background only. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, model names, server tools, or 'batch requests cannot carry tools' (G-4.5-i, G-4.5-d). No truncated output (G-4.4-e). G-4.3-a and G-4.4-b stay in force: no `strict`, no schema violations. Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
