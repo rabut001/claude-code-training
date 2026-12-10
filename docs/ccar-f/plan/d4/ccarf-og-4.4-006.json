@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-4.4-006",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Some contracts contradict themselves: for example, the term clause says 'a term of 24 months' while the schedule gives an end date three years after the start date. Each record carries one of the two values, with nothing showing that the contract disagrees with itself. The legal team learned of one such contract only when a renewal deadline was missed. An audit of these contracts found that the wrong value is sometimes the month count and sometimes the end date. Records the pipeline flags already go to the legal team's review queue. Write the stem in this order: the contradiction with the example, what each record carries, the missed deadline, the audit result, that flagged records go to the legal team's queue, then the question. End with 'What change to the contract extraction would most effectively address this?'",
+  "tests": "Self-correction validation flows: add a conflict_detected boolean (with the conflicting values) that the model sets when the source document is inconsistent, so the record shows the conflict instead of silently picking one value.",
+  "correct": [
+    {
+      "point": "Add a `conflict_detected` field that the model sets to true, with both conflicting values recorded, when the contract states inconsistent values for the same term.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Instruct the model to always take the end date from the clause that states the date, and to ignore month counts elsewhere in the contract.",
+      "why_wrong": "The audit found that the wrong value is sometimes the end date, so a fixed rule picks the wrong value for those contracts and still hides the conflict.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Reject contracts whose term and end date disagree, and return them to the team that uploaded them instead of extracting a record.",
+      "why_wrong": "The other terms of these contracts are lost, and the inconsistency is in the signed contract itself, which uploading again does not change.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    },
+    {
+      "point": "Add a check in code that compares the term with the end date and retries the extraction until the record's values are consistent.",
+      "why_wrong": "The source is inconsistent, so a retry can only make the record consistent by choosing one value, hiding the conflict again.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "The fixed-clause option is the one that looks best without the stem; the audit fact (sometimes the end date is wrong) rules it out. Keep it.",
+    "Routing flagged records to the legal team's queue is stem background only, never an option (5.5). Not a multi-source synthesis (5.6): the conflict is inside one contract.",
+    "No nullable or schema option (4.3-004), no `calculated_total` (item 5). The explanation uses the guide's field name and reasoning and cites no documentation for it.",
+    "S6 framing (scenarios/s6.md, ts/4.4.md): the team's pipeline code calls the Claude API; extraction tools `extract_invoice`, `extract_contract`, `extract_paper`; documents are invoices, contracts, research papers only; the record is read from the tool call's input, and the pipeline validates each record in its own code. G-4.4-b (decided by the user, 2026-12-10): retry stems show only failures found by checks in code that a JSON schema does not express (a value in the wrong field or at the wrong level, cross-field rules, line amounts against quantity x unit price); never invalid JSON, a missing required field, a wrong type, or a string-format error. G-4.3-a (decided): `strict`, `tool_choice`, `output_config.format`, prefill, the Agent SDK, `parse()`, and Claude Code appear nowhere; no option compares strict with non-strict tool use; never 'guarantees' or 'most reliable'. G-4.4-e: no truncated output, refusal, `max_tokens`, or `stop_reason`. G-4.4-c: no option is right or wrong because of the message shape (new request versus `tool_result` with `is_error`); 'limit the number of retries' is never wrong. No nullable or schema-change option (4.3-004), no date-order or currency conventions (4.3-006), no few-shot examples (4.2), no batches (4.5), no confidence scores or review routing as an option (5.5). Explanations never cite S55 or S57 for 'no retries needed' (G-4.4-b) and cite no documentation for the limits of retry, `calculated_total`, or `conflict_detected`."
+  ]
+}
