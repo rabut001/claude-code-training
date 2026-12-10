@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.4-007",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.4 Integration Resilience",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "A fintech statement-review service uploads customer PDFs through the Files API with `expires_in_seconds` set to 7 days. It stores each `file_id` and references it in a `document` block for the initial review. A new quarterly job reads those IDs about 90 days later; every request fails before inference. Original PDFs remain in the company's encrypted document store. Its data-protection policy requires customer files held by outside providers to be deleted within 30 days. Which approach best makes the quarterly review work within the policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Omit `expires_in_seconds` when uploading statements and delete them after the quarterly review, so that stored file references remain usable throughout the service's review cycle.",
+        "note": "Retaining files until the quarterly review keeps them with the provider for about 90 days, exceeding the policy."
+      },
+      {
+        "id": "b",
+        "text": "Set `expires_in_seconds` to cover 100 days when uploading statements, so that the quarterly job can reuse each stored reference with time to spare.",
+        "note": "Keeping customer files with the provider for 100 days violates the explicit 30-day retention requirement for outside providers."
+      },
+      {
+        "id": "c",
+        "text": "Retry failed quarterly requests with bounded exponential backoff while retaining the stored file references, so that temporary Files API problems do not interrupt the review.",
+        "note": "The seven-day files are no longer available after about 90 days; unchanged references will fail again despite backoff."
+      },
+      {
+        "id": "d",
+        "text": "Upload each PDF again from the document store for the quarterly job, with expiry covering only that job, so that reviews use new, briefly retained file references.",
+        "note": "Re-uploading restores an available file reference when needed without requiring the provider to retain customer documents between quarterly reviews."
+      }
+    ],
+    "explanation": "Separate durable storage from temporary API availability: retain originals internally and upload short-lived copies when each review needs them."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Files API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
