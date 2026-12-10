@@ -11,7 +11,7 @@
   "pattern": "knowledge",
   "ask": "most-effective",
   "situation": "A hospital's documentation tool uploads discharge summaries through the Files API and references each `file_id` in a `document` block to produce a structured handover note. Most departments export PDF files; the cardiology department exports Word (.docx) files containing only text, each under 300 KB. Requests for the PDFs succeed. Every request that references a cardiology file, including files uploaded in the same minute as working PDFs, fails with a 400 `invalid_request_error`. Write the stem in this order: the tool and how it sends files, the two export formats with the size and text-only facts, the results, then the question. Do not quote the error message. End with a question such as 'What change would most effectively make the cardiology files work?'",
-  "tests": "The `document` block supports PDF and plain text; for types it does not support, such as .docx and .xlsx, convert the files to plain text and include the content directly in the message. A missing or expired file gives 404, not 400. The Files API is out of beta; the old beta header does not change which file types a block accepts.",
+  "tests": "The `document` block supports PDF and plain text; for types it does not support, such as .docx and .xlsx, convert the files to plain text and include the content directly in the message. How the file reaches the API (a `file_id` or the file's bytes) does not change which formats the block accepts.",
   "correct": [
     {
       "point": "Convert each .docx file to plain text before sending it, and include that text directly in the request instead of the uploaded Word file.",
@@ -23,16 +23,16 @@
   "wrong": [
     {
       "point": "Re-upload the cardiology files right before each request, so that the `file_id` it references cannot have expired or been deleted in the meantime.",
-      "why_wrong": "A missing or expired file gives 404, and PDFs uploaded at the same time work, so the file's age is not the cause.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "why_wrong": "Cardiology files uploaded in the same minute as working PDFs fail too, so the age of the upload is not the cause.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
       "basis": [
         "S54"
       ]
     },
     {
-      "point": "Add the `files-api-2025-04-14` beta header to the requests, so that the API accepts every file type that the Files API can store.",
-      "why_wrong": "The beta header only keeps the old beta response shapes; it does not change which file types a `document` block accepts.",
+      "point": "Send each Word file's bytes directly in the `document` block as a base64 source instead of a `file_id`, so that the API reads the file itself rather than the stored upload.",
+      "why_wrong": "How the file is delivered does not matter; the `document` block does not accept the .docx format either way.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -56,7 +56,7 @@
     }
   ],
   "avoid": [
-    "The beta header appears only as a wrong option (G-2.4-c: no item whose answer is adding it).",
+    "No beta header option, and no option that is rejected only by knowing which status code a different failure would return (authoring guide, section 3-2).",
     "No patient data in the stem beyond the document type; no diagnosis or treatment content.",
     "Do not say in the stem that the document block does not support .docx."
   ]

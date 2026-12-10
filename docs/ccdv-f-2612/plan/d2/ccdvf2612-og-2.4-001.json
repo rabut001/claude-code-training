@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Every Sunday at 02:00, a job re-summarizes 20,000 internal documents for a company knowledge assistant. It starts 64 workers that send requests as fast as they can, taking the organization's traffic on that model from about 30 requests per minute to about 1,200. Within the first two minutes, 38% of requests return a 429 `rate_limit_error` with a `retry-after` header of 20 to 40 seconds. The job's own wrapper retries each failure immediately, twice, then marks the document as failed. The Console's usage page shows the organization's per-minute input and output tokens during the job well below its rate limits. Write the stem in this order: the job and how it sends requests, the jump in requests per minute, the 429 errors with `retry-after`, the wrapper's retries, the usage page, then the question. Do not show `error.details.error_code` or the text of the error message, and do not use the words 'ramp' or 'burst'. End with a question such as 'What change would most effectively stop these failures?'",
+  "situation": "Every Sunday at 02:00, a job re-summarizes 20,000 internal documents for a company knowledge assistant. It starts 64 workers that send requests as fast as they can, taking the organization's traffic on that model from about 30 requests per minute to about 1,200. Within the first two minutes, 38% of requests return a 429 `rate_limit_error` with a `retry-after` header of 20 to 40 seconds. The job's own wrapper retries each failure immediately, twice, then marks the document as failed. The Console shows that the organization's rate limit on that model is 4,000 requests per minute, and that its input and output tokens per minute during the job stay well below their limits. Write the stem in this order: the job and how it sends requests, the jump in requests per minute, the 429 errors with `retry-after`, the wrapper's retries, the limits and usage in the Console (state the 4,000 requests per minute limit as a number, so that requests per minute are visibly below the limit too), then the question. Do not show `error.details.error_code` or the text of the error message, and do not use the words 'ramp' or 'burst'. End with a question such as 'What change would most effectively stop these failures?'",
   "tests": "A sharp increase in usage can return 429 `rate_limit_error` even under the per-minute rate limits (ramp limits), and limits can be enforced over intervals shorter than a minute. Wait at least `retry-after` before retrying, start bulk jobs at a low rate, spread requests evenly, and increase gradually. Limits are set at the organization level.",
   "correct": [
     {
@@ -24,7 +24,7 @@
   "wrong": [
     {
       "point": "Ask Anthropic for a higher rate limit tier, so that the organization's per-minute limits leave room for the job's peak traffic.",
-      "why_wrong": "Usage during the job stays well below the current per-minute limits, so a higher limit does not address the sudden jump from 30 to 1,200 requests per minute.",
+      "why_wrong": "Requests and tokens per minute both stay below the current limits, so a higher limit does not address the sudden jump from 30 to 1,200 requests per minute.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [

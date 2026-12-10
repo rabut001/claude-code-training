@@ -65,7 +65,7 @@ These run through the guide's skill descriptions and the rationales of its three
 
 ## 4. The guide's sample questions
 
-The 3 sample questions in the guide v1.1 [S01] show the style, but **must not be copied or closely paraphrased**. The table records only the skill and angle of each, so that plans and reviews can avoid the same angle. The 3 sample questions of the old guide (v1.0) are recorded too; do not reuse their angles either.
+The 3 sample questions in the guide v1.1 [S01] show the style, but **must not be copied or closely paraphrased**. The table records only the skill and angle of each, so that plans and reviews can avoid the same angle. The 3 sample questions of the old guide (v1.0) and the 3 of the CCDV-P (Professional) exam guide v1.0 (effective November 2026; official PDF supplied by the user, kept in the integration folder's `.cache/docs/2612/`) are recorded too; do not reuse their angles either. The CCDV-P guide is used only for this comparison, not as a source for facts.
 
 | Sample | Skill | Angle (our summary) |
 |---|---|---|
@@ -75,8 +75,13 @@ The 3 sample questions in the guide v1.1 [S01] show the style, but **must not be
 | v1.0 Q1 | (old D2) | 10,000 non-urgent documents overnight, cost first; use the Message Batches API |
 | v1.0 Q2 | (old D7) | Hidden instructions in a summarized web page; treat page content as untrusted, separate it from instructions, guardrails/hooks |
 | v1.0 Q3 | (old D8) | An internal REST API needed by several applications; build an MCP server |
+| CCDV-P Q1 | (P D2) | One fallback retry path mixes three stop conditions (rate limits, output-length stops, declined requests) after a model update; cost spike. Fix: branch on the stop condition |
+| CCDV-P Q2 | (P D5) | Pairwise LLM-as-judge release gate passes every prompt; low agreement with humans and position bias. First step: randomize order, re-measure agreement, withhold gating |
+| CCDV-P Q3 | (P D7) | Support agent with CRM and email tools exfiltrates data via hidden instructions in a ticket despite a system prompt rule. Fix: recipient allowlist or approval, scope CRM access |
 
-**Do not reuse:** the v1.1 Q1 defect as a whole (first `content_block_stop` treated as terminal **and** stop reason never read, in a support web app); the v1.1 Q2 layout (system prompt + tools, then per-customer policy, then question, with one breakpoint at the end); the v1.1 Q3 order-status tool and its name-instead-of-ID failure. Single facts from these (for example, that `message_stop` is the terminal event) may appear in other angles.
+**Do not reuse:** the v1.1 Q1 defect as a whole (first `content_block_stop` treated as terminal **and** stop reason never read, in a support web app); the v1.1 Q2 layout (system prompt + tools, then per-customer policy, then question, with one breakpoint at the end); the v1.1 Q3 order-status tool and its name-instead-of-ID failure. Also do not reuse the three CCDV-P set-ups as a whole (one retry path for several failure classes after a model update; a pairwise judge gate with position bias; ticket injection through CRM and email tools). Single facts from these (for example, that `message_stop` is the terminal event) may appear in other angles.
+
+The CCDV-P samples also show the level of detail: they name no identifiers and get their difficulty from separating causes. The CCDV-F v1.1 samples use identifiers, but the answer follows from understanding the mechanism. Neither turns on remembering a name or a value (authoring guide, section 3-2; the user's decision, 2026-12-11).
 
 ## 5. Item style (from the v1.1 samples)
 
