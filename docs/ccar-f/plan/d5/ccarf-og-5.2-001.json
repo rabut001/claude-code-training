@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-5.2-001",
+  "scenario": "s1",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The agent's system prompt says: 'Before escalating, investigate the issue with your tools and offer a resolution. Call escalate_to_human only if the customer declines it.' In 120 conversations last month the customer explicitly asked for a person, for example 'Let me talk to a human.' In most of them the agent first ran lookups and offered a resolution; customers repeated the request a median of two more times, and 18% left before reaching anyone. When customers were frustrated but did not ask for a person, the agent resolved most straightforward issues and satisfaction was high. Write the stem in this order: the quoted prompt line, the explicit requests and what happened, the frustrated customers who did not ask, then the question. End with 'What change to the system prompt would most effectively address this?'",
+  "tests": "Escalation triggers: honor an explicit customer request for a human immediately without first attempting investigation; for frustrated customers who have not asked, acknowledge the frustration and offer resolution.",
+  "correct": [
+    {
+      "point": "Escalate with `escalate_to_human` at once when a customer explicitly asks for a person, without investigating first; keep acknowledging and offering resolution to frustrated customers who have not asked.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Escalate every conversation in which the customer sounds frustrated, whether or not they have asked for a person, so upset customers reach a human sooner.",
+      "why_wrong": "Frustrated customers who did not ask for a person had their straightforward issues resolved with high satisfaction; frustration is not the trigger here.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Keep investigating before escalating, but have the agent run its lookups in parallel so that customers who ask for a person wait less.",
+      "why_wrong": "It still delays an explicit request for a person; customers repeated the request and many left before reaching anyone.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "When a customer asks for a person, have the agent ask why, and escalate only if the reason is on a list of approved escalation reasons.",
+      "why_wrong": "It gatekeeps an explicit request for a person, which should be honored as soon as it is made.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: Building agents with the Claude Agent SDK",
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: explicit requests were repeated and 18% left; frustrated customers who did not ask were resolved well. Keep both.",
+    "Never 'offer once and escalate if the customer repeats the request' as a wrong option for an explicit demand (it is the guide's skill for frustration; G-5.2-b). No keyword check or hook (1.4-004, 1.5).",
+    "S1 framing (scenarios/s1.md, ts/5.2.md): a customer support agent built with the Agent SDK, with MCP tools `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`. Escalation is 'the agent calls `escalate_to_human`'; asking the customer is 'asks in its reply'; escalation rules are system-prompt instructions. Never `AskUserQuestion`, `canUseTool`, permission modes, hooks, refund limits, turn or iteration caps, or confirmation before irreversible actions as a deciding factor, and no option, right or wrong, asks the customer to confirm before every refund. Guide samples Q3 and Q1 are off-limits: no first-contact resolution rate, no 'escalates straightforward cases while handling complex ones', no damage-replacement-with-photo example, no trained classifier, no sentiment-analysis tool, no name-only lookup, no correct option worded like 'explicit escalation criteria with few-shot examples'. At most one Q3 distractor idea per item. Explanations never claim a register source says self-reported confidence is poorly calibrated or that sentiment does not track complexity (those are the guide's claims), never say confidence scores are useless (G-4.6-f, 5.5). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
