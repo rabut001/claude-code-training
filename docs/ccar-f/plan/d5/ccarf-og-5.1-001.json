@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.1-001",
+  "scenario": "s1",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Billing disputes with the support agent often run long, with a median of 34 turns. Once a conversation grows long, the agent's older turns are replaced with a summary so it can continue. A review of long disputes finds that about 9% of final replies state a different amount or date from what was established earlier, for example refunding $80.00 for a disputed $84.30 charge. Some offers contradict what the customer asked for early on, such as store credit after the customer asked for a refund to the original card. Short conversations are unaffected. Write the stem in this order: the long disputes, the summarizing of older turns, the review finding with the amount example, the contradicted request, that short conversations are fine, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Progressive summarization loses transactional facts (amounts, dates, customer expectations); extract them into a persistent case facts block included in each request, outside the summarized history.",
+  "correct": [
+    {
+      "point": "Extract amounts, dates, order numbers, and the customer's stated wishes into a case facts block that is updated as they are established and included with every request, outside the summary.",
+      "basis": [
+        "S01",
+        "S31",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to double-check every amount and date against the conversation before replying, so the agent catches its own mistakes.",
+      "why_wrong": "After the older turns are summarized, the exact amounts and the customer's early request are no longer there to check against.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Have the agent call `get_customer` and `lookup_order` again at the start of every turn, so it always works from current records.",
+      "why_wrong": "The customer's stated wishes and the amounts agreed in the conversation are not in those records, and the repeated tool output adds to the context.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Have the agent ask the customer to confirm the amount and date before every refund, so that any wrong value is corrected by the customer.",
+      "why_wrong": "It shifts the agent's memory problem onto the customer and does not keep the customer's early request available.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: short conversations are unaffected; errors appear after older turns are summarized. Do not state the cause in the stem.",
+    "Never a summary-instruction option, verbatim history, a larger window, or an escalation handoff (1.4-002). Not item 3's multi-issue setting.",
+    "S1 framing (scenarios/s1.md): a customer support agent built with the Agent SDK, with MCP tools `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`. A long conversation is described only as 'once a conversation grows long, the agent's older turns are replaced with a summary so it can continue'. Case facts are 'included with every request'. G-5.1 (ts/5.1.md): never 'compaction', `/compact`, a threshold or setting, context editing, the memory tool, prompt caching, tool search, hooks, `response_format`, message threads, model names, or window sizes in any option; explanations never claim current docs state 'lost in the middle', never argue a context window will overflow, and never present compaction tuning, context editing, or the memory tool as wrong. G-5.1-d (decided by the user, 2026-12-10): no item tests passing the complete history. Guide sample questions Q1-Q3 and Q7-Q9 (S1, S3) are not reused. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
