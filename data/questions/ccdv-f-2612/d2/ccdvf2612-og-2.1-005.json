@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.1-005",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.1 Messages API Mechanics",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A platform team's code-migration agent uses the Messages API with client tools `read_file` and `run_tests`, with thinking enabled. Last week's release reduced input tokens by replacing each assistant `thinking` block's text with a one-line summary before submitting tool results; the rest of the message stays unchanged. Since then, every request carrying tool results returns HTTP 400 with `error.type: invalid_request_error`, while each task's first request succeeds. Yesterday, the agent completed 0 of 140 migration tasks. What change would most effectively restore the agent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove summarization and resend the assistant message exactly as returned, so that tool results accompany intact `thinking` blocks and the API handles older thinking.",
+        "note": "Tool-use turns require complete, unmodified thinking blocks; the API filters older thinking and bills only input thinking shown to Claude."
+      },
+      {
+        "id": "b",
+        "text": "Move the summaries into a `text` block after the `tool_result` blocks, so that Claude receives compact reasoning alongside the tool outputs in the next user message.",
+        "note": "A text summary does not replace the original thinking blocks required in the assistant message during tool use."
+      },
+      {
+        "id": "c",
+        "text": "Lower `effort` and continue summarizing each `thinking` block before submitting tool results, so that shorter reasoning reduces the input tokens needed for each migration task.",
+        "note": "The failure comes from editing thinking blocks, so reducing their length leaves the invalid request construction unchanged."
+      },
+      {
+        "id": "d",
+        "text": "Retry each failed request up to five times with exponential backoff, so that temporary API failures have time to clear before the migration task is abandoned.",
+        "note": "An invalid request needs correction; retrying the same altered blocks does not resolve a deterministic validation failure."
+      }
+    ],
+    "explanation": "Preserve the API's thinking blocks throughout a tool-use turn rather than rewriting them to optimize tokens; let the API manage older thinking."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
