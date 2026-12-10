@@ -1,0 +1,61 @@
+{
+  "id": "ccarf-og-4.5-006",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The monthly reprocessing of invoices now runs through the Message Batches API. When the batch ends, the script writes the n-th result to the n-th invoice it submitted. Since the move, about 1% of records in the accounts payable system are attached to the wrong invoice. Invoice numbers repeat across suppliers. Write the stem in this order: the monthly reprocessing through batches, how the script matches results, the wrong attachments, the repeated invoice numbers, then the question. End with 'What change would most effectively address this?'",
+  "tests": "custom_id fields correlate batch requests and responses; results can come back in any order, so they must be matched by custom_id rather than position.",
+  "correct": [
+    {
+      "point": "Give each request the invoice's document ID as its `custom_id`, and match every result to its invoice by that `custom_id` instead of by position.",
+      "basis": [
+        "S01",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude copy the invoice number into each record, and have the script match each result to the invoice with that number.",
+      "why_wrong": "Invoice numbers repeat across suppliers, so the number cannot identify one invoice.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Wait until every request in the batch has finished before matching, so that the results are complete when they are written in submission order.",
+      "why_wrong": "The script already writes after the batch ends; batch results can be in any order, so position still does not identify the request.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Submit each invoice as its own batch, so that every batch returns exactly one result that belongs to that invoice.",
+      "why_wrong": "It turns one batch into thousands to avoid a matching problem that `custom_id` already solves.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Do not state in the stem that results come back out of order. Not Q11's 'keep real-time calls to avoid ordering issues': no option returns to synchronous calls.",
+    "The explanation cites S59 for unordered results and `custom_id`.",
+    "S6 framing (scenarios/s6.md, ts/4.5.md): the team's pipeline code calls the Claude API; a batch request is the same extraction request (system prompt, document, extraction tool, record read from the tool call's input) with the document's ID as `custom_id` (for example `inv-2026-04-0183`, `ctr-88213`, `paper-5521`; a chunk `ctr-88213-part2`). One batch holds at most 100,000 requests. Records from batch results go through the same validation, retry path (4.4), and review queue (5.5) as synchronous ones, as background only. G-4.5-b/f: never present 'most batches finish within an hour' as a bound; never claim batches always finish within 24 hours; never 'guarantees'. No prompt caching, fast mode, service tiers, prices, model names, server tools, or 'batch requests cannot carry tools' (G-4.5-i, G-4.5-d). No truncated output (G-4.4-e). G-4.3-a and G-4.4-b stay in force: no `strict`, no schema violations. Guide sample Q11 is off-limits (ts/4.5.md): no pair of a blocking pre-merge check and an overnight report, no technical debt report, no manager's or teammate's proposal to move workflows to batches for the discount, no 'how should you evaluate this proposal' about moving to batches, and no option about status polling, result ordering as a reason to stay synchronous, or falling back to real-time calls on timeout. Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
