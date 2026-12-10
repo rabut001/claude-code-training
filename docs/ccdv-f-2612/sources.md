@@ -5,7 +5,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 
 - 取得：`./dev py tools/fetch_sources.py --exam ccdv-f-2612`。この表の資料を `.cache/ccdv-f-2612/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccdv-f-2612/sources/manifest.json` に記録します（git の管理対象外）。
   公式ドキュメントは Markdown 版を、試験ガイドは PDF とそのテキストを、記事は HTML から取り出した本文を保存します。
-- 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。空いている番号（S02〜S09、S33、S34）から使います。
+- 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。空いている番号（S04〜S09、S33、S34）から使います。
 - 正解の根拠は**試験ガイド（S01）が最優先**です。現行のドキュメントとの違いは `notes/` の「Guide vs current docs」に記録します。
 - 古い版の試験ガイド（v1.0）と、古い版の問題集（Breeganzo）は根拠にしません。v1.0 は、範囲の違いを調べるときに見るだけです（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-2」）。
 - スキルの番号は `docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-1」です。
@@ -15,6 +15,8 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | 番号 | 資料 | URL | 種類 | 主なスキル |
 |---|---|---|---|---|
 | S01 | Claude Certified Developer – Foundations Exam Guide v1.1（2026/12/07 から有効） | https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf | 試験ガイド | すべて |
+| S02 | Claude API: Handle errors | https://platform.claude.com/docs/en/api/handle-errors.md | Claude API | 2.4 |
+| S03 | Claude API: Refusals and fallback | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md | Claude API | 2.4 |
 | S10 | Claude Code: Manage Claude's memory | https://code.claude.com/docs/en/memory.md | Claude Code | 2.2, 2.3, 3.1, 3.2 |
 | S11 | Claude Code: Skills | https://code.claude.com/docs/en/skills.md | Claude Code | 3.2, 8.3 |
 | S12 | Claude Code: Commands | https://code.claude.com/docs/en/commands.md | Claude Code | 3.1, 3.2 |
@@ -117,7 +119,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | 2.1 Messages API Mechanics | S50, S51, S52, S53, S58, S60, S61, S70, S71, S73 |
 | 2.2 Application Boundary and Surface Behavior | S10, S22, S41, S47, S48, S49, S50, S70, S74 |
 | 2.3 Configuration and SDLC Integration | S10, S16, S20, S26, S27, S67, S68 |
-| 2.4 Integration Resilience | S51, S52, S54, S56, S57 |
+| 2.4 Integration Resilience | S02, S03, S51, S52, S54, S56, S57 |
 | 3.1 Claude Code Operation | S10, S12, S16, S17, S19, S20, S21, S22, S30, S31 |
 | 3.2 Claude Code Customization and Extension | S10, S11, S12, S13, S14, S15, S23, S24, S25, S26, S30 |
 | 4.1 Evaluation Design | S74, S75, S92 |

@@ -1,0 +1,106 @@
+# CCDV-F（2026/12/07 以降）まとめ資料：試験全体
+
+CCDV-F（試験ID `ccdv-f-2612`）のまとめ資料のうち、分野をまたぐ内容です（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の工程2）。
+スキルごとの内容は `ts/<スキル>.md` にあります。書き方の決まりは `README.md` にあります。日本語で書くのは、この冒頭の説明だけで、それ以外はすべて英語です（根拠は `[S01]` などの資料の番号）。
+
+- 状態：試作の範囲（D2 のスキル 2.1・2.4）に必要な部分を書いた。「6」の差の一覧は、書いたスキルの分だけ
+- verified：2026-12-11
+
+## 1. Exam format
+
+From the exam guide v1.1, effective December 7, 2026 [S01]:
+
+- 70 items, of which 60 are scored and 10 are unscored; unscored items are not identified. Scenario-based multiple-choice items; each item states how many responses to select.
+- 120 minutes. Scaled score 100–1,000; passing score 720. The score report also gives percent correct by domain.
+- Domains and weights: D1 17%, D2 20%, D3 8%, D4 10%, D5 12%, D6 15%, D7 8%, D8 10%.
+- Items are written against the 24 skills in section 5 of the guide. **There is no fixed scenario bank** (unlike CCAR-F): each item carries its own situation.
+
+## 2. Skills
+
+The guide lists skills by name only. Our numbers (roadmap, section 2-1) are by order within each domain and are used in item IDs and file names.
+
+| Skill | Title | Guide's verb | Main pattern (planning hint) |
+|---|---|---|---|
+| 1.1 | Architecture and Runtime Selection | Evaluating | tradeoff |
+| 1.2 | Agent SDK Construction and Hooks | Building and correcting | direct / symptom |
+| 1.3 | Agent Pattern Diagnosis | Analyzing | symptom |
+| 2.1 | Messages API Mechanics | Applying | direct / knowledge |
+| 2.2 | Application Boundary and Surface Behavior | Evaluating | tradeoff |
+| 2.3 | Configuration and SDLC Integration | Determining | direct / knowledge |
+| 2.4 | Integration Resilience | Analyzing | symptom |
+| 3.1 | Claude Code Operation | Operating | direct / knowledge |
+| 3.2 | Claude Code Customization and Extension | Analyzing … to choose | tradeoff |
+| 4.1 | Evaluation Design | Constructing | direct |
+| 4.2 | Failure-Mode Diagnosis | Analyzing | symptom |
+| 5.1 | Generation Mechanics and Model Options | Applying | direct / knowledge |
+| 5.2 | Model Tier Selection and Release Planning | Evaluating | tradeoff |
+| 5.3 | Cost Diagnosis and Optimization | Analyzing | symptom |
+| 6.1 | Context Management for Long-Running Sessions | Analyzing | symptom |
+| 6.2 | Prompt Revision | Revising | direct / symptom |
+| 6.3 | Structured Output and Defensive Parsing | Applying | direct |
+| 6.4 | Grounding and Source Citation | Constructing | direct |
+| 7.1 | Prompt Injection and Jailbreak Defense | Analyzing | symptom |
+| 7.2 | Deterministic Guardrails and Least Privilege | Applying | direct |
+| 7.3 | API Key and Credential Handling | Handling | direct / knowledge |
+| 8.1 | Tool Design and Response Shaping | Implementing | direct / symptom |
+| 8.2 | MCP Server Development and Integration | Building | direct / knowledge |
+| 8.3 | Capability Mechanism Selection | Evaluating | tradeoff |
+
+The pattern column is a starting point for the plan (step 4), not a rule. "symptom" items show an artifact and an observed failure and ask for the fix; "tradeoff" items give competing constraints and ask for the best fit; "direct" items ask for the correct construction; "knowledge" items turn on an exact fact.
+
+## 3. Cross-domain principles
+
+These run through the guide's skill descriptions and the rationales of its three sample questions. Use them to decide which answer is best, and to design wrong options that a competent developer could plausibly choose.
+
+| # | Principle | Basis |
+|---|---|---|
+| P1 | **Fix the cause, not the symptom.** The right change removes the defect that produced the failure. A change that only makes the failure rarer (a larger limit, a longer lifetime, more retries) is wrong when the cause is identifiable. | [S01] 4.2 ("a recovery that addresses the cause rather than the symptom"); samples 1, 2 |
+| P2 | **Detect, do not mask.** A failure that is reported as success is worse than a visible failure. Do not hide a defect by changing the mode of operation (for example, dropping streaming) or by retrying until it looks right. | [S01] sample 1 (C, D) |
+| P3 | **Classify before you react.** Deterministic conditions (a stop at the output limit, an invalid request) are not transient failures; only transient failures (rate limits, overload, timeouts) are retried, with backoff and a limit. | [S01] 2.4, sample 1 (D) |
+| P4 | **Put guidance where the model reads it at the decision point.** Tool behavior belongs in the tool's description and schema; a general system-prompt rule is weaker. | [S01] 8.1, sample 3 (A) |
+| P5 | **Respect the stated constraint.** When the question says "without changing the model's behavior", "at least cost", or "within the timeline", an option that violates it is wrong even if it helps the main goal. | [S01] sample 2 (C, D); 5.2 ("binding constraints") |
+| P6 | **Do not widen the surface to cover a missing input.** Adding a broader tool, a broader permission, or a more lenient parser to make a failure disappear creates new risks and hides the missing-input case. | [S01] sample 3 (D); 7.2, 7.3 |
+| P7 | **Enforce in code what must always happen.** Required or forbidden actions are enforced deterministically (hooks, permissions, validation), not left to the model's discretion or a prompt instruction. | [S01] 1.2, 7.2 |
+| P8 | **Measure, then keep it measured.** Quality and cost changes are checked against data (usage data, golden sets, regression evaluations, human labels), and the expected impact is quantified. | [S01] 4.1, 5.2, 5.3, 6.2 |
+
+## 4. The guide's sample questions
+
+The 3 sample questions in the guide v1.1 [S01] show the style, but **must not be copied or closely paraphrased**. The table records only the skill and angle of each, so that plans and reviews can avoid the same angle. The 3 sample questions of the old guide (v1.0) are recorded too; do not reuse their angles either.
+
+| Sample | Skill | Angle (our summary) |
+|---|---|---|
+| v1.1 Q1 | 2.4 (D2) | Streaming handler treats the first `content_block_stop` as the end and never reads the stop reason; long answers end mid-sentence. Fix: treat `message_stop` as terminal and read the stop reason from `message_delta` |
+| v1.1 Q2 | 5.3 (D5) | One cache breakpoint placed after the user's question; almost no cache reads. Fix: layered breakpoints by change cadence (static prefix, then per-customer document) |
+| v1.1 Q3 | 8.1 (D8) | `get_order_status(order_id)` is called with the customer's name; description reads "Looks up an order." Fix: rewrite the description and parameter guidance, ask when missing, return a structured error naming the expected format |
+| v1.0 Q1 | (old D2) | 10,000 non-urgent documents overnight, cost first; use the Message Batches API |
+| v1.0 Q2 | (old D7) | Hidden instructions in a summarized web page; treat page content as untrusted, separate it from instructions, guardrails/hooks |
+| v1.0 Q3 | (old D8) | An internal REST API needed by several applications; build an MCP server |
+
+**Do not reuse:** the v1.1 Q1 defect as a whole (first `content_block_stop` treated as terminal **and** stop reason never read, in a support web app); the v1.1 Q2 layout (system prompt + tools, then per-customer policy, then question, with one breakpoint at the end); the v1.1 Q3 order-status tool and its name-instead-of-ID failure. Single facts from these (for example, that `message_stop` is the terminal event) may appear in other angles.
+
+## 5. Item style (from the v1.1 samples)
+
+This section records what the samples do, for the authoring guide (step 4). [S01]
+
+- **Stem:** one developer or team, one concrete system, the implementation detail that matters (what the handler does with which event, where the breakpoint is, what the description says), and the observed symptom in production terms ("users report…", "usage data shows…", "traces show…"). The stem does not name the defect.
+- **Question:** a superlative with a criterion: "most directly fixes the defect", "largest cost reduction without changing the model's behavior", "most reliably corrects the behavior".
+- **Options:** four options of similar length (about 25–35 words), each a real technique with a "so that …" clause giving its intended effect. Wrong options are plausible: each helps something nearby (reduces frequency, helps a different cost driver, forces a call) but not the stated cause or constraint.
+- **Rationale:** the answer first, then one clause per wrong option saying why it fails (often "reduces how often but does not detect", "cannot help entries that are never matched", "changes behavior").
+- Compared with v1.0, the stems carry more implementation detail and the wrong options are no longer obviously wrong (roadmap, section 2-2).
+
+## 6. Guide vs current docs
+
+Differences between the exam guide and the current documentation, collected from the skill files (`ts/<skill>.md`). **The exam answer follows the guide.**
+For CHANGED and INVERTED entries whose handling in questions needs a decision, the user decides the policy (step 3 of the roadmap). The entries for skills 2.1 and 2.4 were decided on 2026-12-11. The decisions are also recorded in Japanese in the roadmap.
+
+Tags: EXTENDED (the docs add detail the guide does not mention; the guide's statements stay true), CHANGED (the docs say something different), INVERTED (the docs say the opposite), GUIDE-ONLY (no direct statement in the docs).
+
+| ID | Skill | Tag | Guide | Current docs | Answer changes? | Policy |
+|---|---|---|---|---|---|---|
+| G-2.1-a | 2.1 | EXTENDED | "realtime and batch processing" | Batch: 50% of standard prices, most batches within 1 hour, results within 24 hours, `custom_id` to match results [S61] | No | None needed |
+| G-2.1-b | 2.1 | EXTENDED | Stop reasons as part of Messages API mechanics | Seven `stop_reason` values, including `pause_turn`, `refusal`, `model_context_window_exceeded` [S52] | No, if an item does not hinge on a value the guide's audience would not be expected to know | **Decided 2026-12-11.** Prefer `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `refusal`; use the others only with the needed facts stated in the stem |
+| G-2.1-c | 2.1 | EXTENDED (model-dependent) | No model differences in mechanics | Thinking defaults, accepted `thinking` types, sampling parameters, minimum cacheable length, mid-conversation `system` messages, and image limits vary by model [S58][S60][S50][S53] | Possibly, if an answer depends on one model's behavior | **Decided 2026-12-11.** No answer depends on a model-specific default or limit unless the stem names the model and states the fact |
+| G-2.1-d | 2.1 | CHANGED (current models) | Prefill not mentioned | Claude 4.6 and later reject a prefilled final assistant message with 400; use structured outputs, system-prompt instructions, or `output_config.format` [S50][S56] | Yes, for an item whose answer is "prefill the response" | **Decided 2026-12-11.** Prefill is never a correct answer; as a wrong option only when the stem names a current model |
+| G-2.4-a | 2.4 | EXTENDED | Error classes: rate limits, overloaded, invalid request, timeout | Also 401/402/403/404/409/413/500; spend-cap 429 (no `retry-after`, `error_code` `enforced_spend_limit_reached`), ramp-limit 429 (`ramp_limit_exceeded`); `x-should-retry` header; `timeout_error` can come with status 500 [S56][S57] | No | **Decided 2026-12-11.** Items may use these details when the stem gives the needed facts |
+| G-2.4-b | 2.4 | EXTENDED | Retry and fallback logic | `refusal` is an HTTP 200 with `stop_reason: "refusal"`; fallback retries on a different model (server-side `fallbacks`, beta; SDK middleware; manual) [S03] | No | **Decided 2026-12-11.** Fallback items must say whether the failure is an error or a refusal |
+| G-2.4-c | 2.4 | EXTENDED | Multi-format ingestion through the Files API | Files API is out of beta (no beta header needed); `file_id` in `document`, `image`, `container_upload` blocks; files are workspace-scoped [S54] | No | **Decided 2026-12-11.** No item whose answer is "add the `files-api-2025-04-14` beta header" |
