@@ -1,6 +1,6 @@
 # claude-002：CCAR-F の作風の確認（ユーザーと一緒に見る）
 
-- 状態：2回目は未着手（1回目は完了：2026-12-09 時点の `pending` 42問。2回目は下の「2回目に見る問題」）
+- 状態：完了（2026-12-10。1回目：2026-12-09 時点の `pending` 42問。2回目：下の「2回目に見る問題」14問。3回目：2回目の ng を直した4問。`verdicts.json` に `pending` は残っていない）
 - 担当：Claude Code（別のセッション）とユーザー
 - 作業フォルダ：`~/repos/claude-code-training.claude`（ブランチ `app/ccar-f-batches`。ブランチは切り替えない）
 - 記録する場所：`docs/ccar-f/review/style-check.md`（このファイルだけを編集・コミットする）

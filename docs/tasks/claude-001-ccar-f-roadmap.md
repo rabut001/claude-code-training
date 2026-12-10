@@ -1,6 +1,6 @@
 # claude-001：CCAR-F の英語問題を作る（資料の取得からレビュー完了まで）
 
-- 状態：作業中
+- 状態：完了（2026-12-10。英語の問題180問のレビューと、ユーザーの作風の確認が終わった。範囲の外の和訳も済み、`main` にマージされた）
 - 担当：Claude Code（この表の更新）。各工程の担当は「2. 工程」の表のとおり
 - ブランチ：`app/ccar-f-roadmap`（この指示書）。各工程は、それぞれのブランチで行う
 - 範囲：公式資料を取得してから、**英語の問題180問のレビューが終わるまで**。和訳と、アプリでのシナリオ表示は範囲の外（「6. この後」）
@@ -59,31 +59,31 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 
 | # | 工程 | 状態 | ブランチ | 終わった日 | メモ |
 |---|---|---|---|---|---|
-| 0 | 取り決めの変更 | 作業中 | `app/ccar-f-setup` | | 仮の取り決めをコミット済み（`1b39e8f`）。ユーザーの承認待ち。`authoring-guide.md` は工程4の前に書く |
+| 0 | 取り決めの変更 | 完了 | `app/ccar-f-setup` | 2026-12-08 | ユーザーが承認し、`main` にマージした（`c8a5d87`）。`authoring-guide.md` は工程4で作った |
 | 1 | 資料の取得 | 完了 | `app/ccar-f-notes` | 2026-12-07 | 53件を台帳に載せ、すべて取得した。「ガイドのみ」は 5.2 だけ |
-| 2 | まとめ資料 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（00-exam.md の一部、1.2・1.3）を作成済み（`c71fe89`） |
-| 3 | 差への方針 | 作業中 | `app/ccar-f-notes` | | 通し運転の範囲（G-1.3-a・G-1.3-b）は決定済み（`d30f17c`、G-1.3-b は `ee77cb0` で変更）。残りの TS は本番で |
-| 4 | 出題計画 | 作業中 | `app/ccar-f-plan` | | 作問ガイド、TS ごとの目標（`targets.json`）、確認ツールを作成。計画は通し運転の6問だけ（`39299a6`） |
-| 5 | 作問の試作 | 未着手 | | | |
-| 6 | 作風の確認 | 未着手 | | | |
-| 7 | 作問 | 未着手 | | | 「シナリオごと」の表で管理 |
-| 8 | レビュー | 未着手 | | | 「シナリオごと」の表で管理 |
+| 2 | まとめ資料 | 完了 | `app/ccar-f-notes`、`app/ccar-f-batches` | 2026-12-10 | `00-exam.md`、シナリオ6個（`scenarios/`）、TS 30個（`ts/`）。量産では、分野ごとにバッチの前に書いた |
+| 3 | 差への方針 | 完了 | `app/ccar-f-notes`、`app/ccar-f-batches` | 2026-12-10 | 分野1〜5の方針を、下の「ガイドと現行ドキュメントの差への方針」の表に記録した |
+| 4 | 出題計画 | 完了 | `app/ccar-f-plan`、`app/ccar-f-batches` | 2026-12-10 | 180問分（`plan/<分野>/<問題ID>.json`）。TS ごとの数は目標どおり |
+| 5 | 作問の試作 | 完了 | `content/ccar-f-pilot`、`content/ccar-f-pilot2` | 2026-12-08 | 「S1 で約12問」の予定を、通し運転の6問と試作2の6問に変えた（下の表） |
+| 6 | 作風の確認 | 完了 | | 2026-12-10 | 試作の12問のあと、量産の問題から選んだ問題もユーザーが確認した（`claude-002`、`docs/ccar-f/review/style-check.md`） |
+| 7 | 作問 | 完了 | `content/ccar-f-author` | 2026-12-10 | 量産のバッチ b01〜b29（下の「量産」の表） |
+| 8 | レビュー | 完了 | `app/ccar-f-batches` | 2026-12-10 | 180問すべて合格、捨てた問題はなし。直してから合格したのは16問 |
 
 状態は `未着手` → `作業中` → `完了` と更新します。
 
 ### シナリオごと（工程5・7・8）
 
-数は、工程4で計画を作ったときに埋めます。
+数は 2026-12-10 時点です（`data/questions/ccar-f/` の `scenario` と `docs/ccar-f/review/verdicts.json` で集計）。「直す」は、レビューか作風の確認で直してから合格した問題の数です。
 
 | シナリオ | 主な分野 | 計画 | 作問済み | 合格 | 直す | 捨てた | 作問のブランチ | 状態 |
 |---|---|---|---|---|---|---|---|---|
-| S1 Customer Support Resolution Agent | D1・D2・D5 | | | | | | | 未着手 |
-| S2 Code Generation with Claude Code | D3・D5 | | | | | | | 未着手 |
-| S3 Multi-Agent Research System | D1・D2・D5 | | | | | | | 未着手 |
-| S4 Developer Productivity with Claude | D2・D3・D1 | | | | | | | 未着手 |
-| S5 Claude Code for Continuous Integration | D3・D4 | | | | | | | 未着手 |
-| S6 Structured Data Extraction | D4・D5 | | | | | | | 未着手 |
-| **計** | | **180** | | | | | | |
+| S1 Customer Support Resolution Agent | D1・D2・D5 | 31 | 31 | 31 | 6 | 0 | `content/ccar-f-author` | 完了 |
+| S2 Code Generation with Claude Code | D3・D5 | 24 | 24 | 24 | 0 | 0 | `content/ccar-f-pilot2`、`content/ccar-f-author` | 完了 |
+| S3 Multi-Agent Research System | D1・D2・D5 | 37 | 37 | 37 | 5 | 0 | `content/ccar-f-pilot`、`content/ccar-f-pilot2`、`content/ccar-f-author` | 完了 |
+| S4 Developer Productivity with Claude | D2・D3・D1 | 39 | 39 | 39 | 0 | 0 | `content/ccar-f-author` | 完了 |
+| S5 Claude Code for Continuous Integration | D3・D4 | 26 | 26 | 26 | 2 | 0 | `content/ccar-f-author` | 完了 |
+| S6 Structured Data Extraction | D4・D5 | 23 | 23 | 23 | 3 | 0 | `content/ccar-f-author` | 完了 |
+| **計** | | **180** | **180** | **180** | **16** | **0** | | |
 
 ### 通し運転（範囲を絞った試行）
 
@@ -264,17 +264,19 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 
 ## 5. 決まっていないこと
 
-- 自作の問題の `source` の形と ID の略号（案：`ccarf-og-1.4-003`）。工程0で決める
 - アプリの模試をシナリオ単位（6つから4つ、各約15問）にするかどうか（範囲の外。「6. この後」）
-- ガイドと現行ドキュメントの差のうち、分野3の3つ（G-3.1-a `/memory`、G-3.2-a `allowed-tools`、G-3.2-b `argument-hint`）の方針（案：その切り口は使わない）。分野3の本番の計画を作る前に決める
+
+決まったこと：自作の問題の `source` の形（`{ "kind": "original", "license": "MIT" }`）と ID の略号（`ccarf-og-1.4-003`）は工程0で決めた（`docs/data-format.md` の「2-3」）。分野3の3つの差（G-3.1-a・G-3.2-a・G-3.2-b）の方針は、「分野3、本番」の表のとおり。
 
 ## 6. この後（この指示書の範囲の外）
 
-- 和訳（Codex。今までと同じ流れ。`docs/translation-guide.md`）
-- アプリでシナリオを表示する（Claude）
-- レビューが終わった問題を `main` にマージして公開する（ユーザー）
+- 和訳（Codex。今までと同じ流れ。`docs/translation-guide.md`）：完了。codex-048 で180問を訳し、codex-049 で選択肢の密度をそろえた。2026-12-10 にユーザーが確認し、180問を `reviewed` にした
+- レビューが終わった問題を `main` にマージして公開する（ユーザー）：2026-12-10 に `main` にマージした。ライセンス表示（`NOTICE.md`、`README.md`）も、CCAR-F の英文が自作であることに合わせて直した
+- アプリでシナリオを表示する（Claude）：未着手。いまのアプリは `scenario` を使っていない
 
 ## 作業メモ
+
+- 2026-12-10：この指示書の範囲（英語の問題180問のレビューまで）が終わったので、状態を「完了」にし、「3. 進み具合」の表を最後の状態にそろえた。180問すべて合格、捨てた問題はなし。シナリオごとの数は S1 31・S2 24・S3 37・S4 39・S5 26・S6 23。和訳と `main` へのマージも済んだ。残りはアプリでのシナリオの表示と、模試をシナリオ単位にするかどうか（「5」「6」）
 
 - 2026-12-08：試作2（型ごとに2問、計6問）が完了した。1.3-005 は作風の確認で欠陥が見つかり、2回直した。そこから、計画を作るときの確認として次の3つを `docs/ccar-f/plan/README.md` にまとめた（ユーザーが承認）。
   - 正解が成り立つ前提が `situation` にあるか。
