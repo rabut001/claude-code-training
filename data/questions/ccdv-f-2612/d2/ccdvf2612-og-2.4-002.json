@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.4-002",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.4 Integration Resilience",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A contract-review service sends contracts to Claude and displays reviews to customers. Its SDK exception handler resends 5xx requests to a configured fallback model and shows an error page for 4xx requests. The dashboard reports 0.2% 5xx responses, all handled by the fallback. Customers report that about 3% of reviews contain only one sentence saying the review could not be completed. Logs for these reviews show HTTP 200 and about 30 output tokens, with `max_tokens` set to 4,000. What change would most effectively handle these reviews?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retry reviews shorter than 50 words on the same model up to three times, so that an unexpectedly short response gets further chances to produce a complete review.",
+        "note": "Length is an unreliable signal, and resending a refused request to the same model usually produces another refusal."
+      },
+      {
+        "id": "b",
+        "text": "Check each response's `stop_reason`, send `refusal` responses to the fallback model, and count them separately in monitoring, so that these successful HTTP responses receive appropriate handling.",
+        "note": "Refusals arrive as HTTP 200; detect their stop reason explicitly and use another model rather than an exception-based recovery path."
+      },
+      {
+        "id": "c",
+        "text": "Raise `max_tokens` from 4,000 to 8,000 for contract-review requests, so that longer contracts have more output capacity available and their reviews can reach completion before the limit.",
+        "note": "These reviews use only about 30 of 4,000 output tokens, so the configured limit is not stopping them."
+      },
+      {
+        "id": "d",
+        "text": "Extend the exception handler to send 4xx requests to the fallback model too, so that both client and server errors receive a second attempt before customers see failure.",
+        "note": "The affected requests return HTTP 200, which does not trigger either exception branch in the handler."
+      }
+    ],
+    "explanation": "HTTP success does not guarantee a usable answer; inspect the response's stop reason to distinguish refusals and apply the appropriate fallback behavior."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
