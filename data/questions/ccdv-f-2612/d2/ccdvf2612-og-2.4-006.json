@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-2.4-006",
+  "exam": "ccdv-f-2612",
+  "domain": "d2",
+  "subdomain": "2.4 Integration Resilience",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A nightly enrichment job sends 50,000 product records to the Messages API. Its retry policy applies to every failure: five retries with exponential backoff from 2 to 60 seconds. Last night, 0.4% of requests returned HTTP 400 with `error.type: invalid_request_error` for malformed image data; all still failed after five retries. Another 1.1% returned HTTP 529 with `error.type: overloaded_error`; nearly all later succeeded. The job ran two hours longer than usual. The team wants to stop wasting time on failures that cannot recover while retaining recovery from temporary failures. Which retry policy best meets this goal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep a shared policy for every failure but reduce it to two retries with a 10-second maximum delay, so that repeated failures consume less processing time.",
+        "note": "Malformed requests still receive useless retries, while fewer attempts and shorter delays weaken recovery from temporary overload."
+      },
+      {
+        "id": "b",
+        "text": "Retry temporary failures such as 529 with bounded exponential backoff, and send 400 failures directly to a correction queue, so that invalid records stop delaying recovery work.",
+        "note": "Classify failures before retrying: temporary overload can recover, but malformed requests require correction rather than another unchanged attempt."
+      },
+      {
+        "id": "c",
+        "text": "Route requests that fail twice to a configured fallback model, so that another model can process records that the first model repeatedly fails to handle.",
+        "note": "A different model cannot repair malformed image data; fallback for refusals does not replace classification of these API errors."
+      },
+      {
+        "id": "d",
+        "text": "Halve the job's concurrency while retaining the shared retry policy, so that fewer requests compete for capacity and errors become less frequent across the job.",
+        "note": "Lower concurrency may reduce overload, but malformed records still fail and waste the same five retries per record."
+      }
+    ],
+    "explanation": "Spend retry time on failures that can recover without changing the request; route deterministic input failures to correction instead."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
