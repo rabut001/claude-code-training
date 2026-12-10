@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""CCAR-F の公式資料を取得する（台帳: docs/ccar-f/sources.md）。
+"""自作の問題の公式資料を取得する（台帳: docs/<資料のフォルダ>/sources.md。AGENTS.md「3-1」）。
 
 使い方（開発用コンテナ経由。AGENTS.md「5. 開発環境とコマンド」）:
-    ./dev py tools/fetch_sources.py              # 台帳のすべての資料
-    ./dev py tools/fetch_sources.py S10 S32      # 番号を指定する
+    ./dev py tools/fetch_sources.py                           # CCAR-F の台帳のすべての資料
+    ./dev py tools/fetch_sources.py S10 S32                   # 番号を指定する
+    ./dev py tools/fetch_sources.py --exam ccdv-f-2612        # 試験を指定する（既定は ccar-f）
 
-保存先は .cache/ccar-f/sources/（git の管理対象外）。
+保存先は .cache/<試験ID>/sources/（git の管理対象外）。
 - Markdown（公式ドキュメント）は <番号>.md
 - PDF（試験ガイド）は <番号>.pdf と、pdftotext で取り出した <番号>.txt
 - HTML（記事）は <番号>.html と、本文を取り出した <番号>.txt
@@ -26,8 +27,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REGISTER = ROOT / "docs" / "ccar-f" / "sources.md"
-OUT = ROOT / ".cache" / "ccar-f" / "sources"
+EXAMS = ("ccar-f", "ccdv-f-2612")  # 台帳を持つ試験（資料のフォルダは docs/<試験ID>/）
 ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 USER_AGENT = "Mozilla/5.0 (compatible; source-fetcher/1.0)"
 
@@ -114,47 +114,49 @@ def kind_of(url: str, ctype: str, body: bytes) -> str:
     return "html"
 
 
-def save(sid: str, url: str, body: bytes, ctype: str) -> list[str]:
+def save(out: Path, sid: str, url: str, body: bytes, ctype: str) -> list[str]:
     kind = kind_of(url, ctype, body)
     files = []
     if kind == "md":
-        (OUT / f"{sid}.md").write_bytes(body)
+        (out / f"{sid}.md").write_bytes(body)
         files.append(f"{sid}.md")
     elif kind == "pdf":
-        (OUT / f"{sid}.pdf").write_bytes(body)
+        (out / f"{sid}.pdf").write_bytes(body)
         files.append(f"{sid}.pdf")
-        subprocess.run(["pdftotext", "-layout", str(OUT / f"{sid}.pdf"), str(OUT / f"{sid}.txt")], check=True)
+        subprocess.run(["pdftotext", "-layout", str(out / f"{sid}.pdf"), str(out / f"{sid}.txt")], check=True)
         files.append(f"{sid}.txt")
     else:
-        (OUT / f"{sid}.html").write_bytes(body)
+        (out / f"{sid}.html").write_bytes(body)
         p = TextExtractor()
         p.feed(body.decode("utf-8", errors="replace"))
-        (OUT / f"{sid}.txt").write_text(p.text(), encoding="utf-8")
+        (out / f"{sid}.txt").write_text(p.text(), encoding="utf-8")
         files += [f"{sid}.html", f"{sid}.txt"]
     return files
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="CCAR-F の公式資料を取得する")
+    ap = argparse.ArgumentParser(description="自作の問題の公式資料を取得する")
     ap.add_argument("ids", nargs="*", help="取得する資料の番号（省略するとすべて）")
+    ap.add_argument("--exam", choices=EXAMS, default="ccar-f", help="試験ID（既定は ccar-f）")
     args = ap.parse_args(argv)
 
-    rows = read_register(REGISTER)
+    out = ROOT / ".cache" / args.exam / "sources"
+    rows = read_register(ROOT / "docs" / args.exam / "sources.md")
     if args.ids:
         unknown = set(args.ids) - {r["id"] for r in rows}
         if unknown:
             raise SystemExit(f"台帳にない番号です: {', '.join(sorted(unknown))}")
         rows = [r for r in rows if r["id"] in args.ids]
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    manifest_path = OUT / "manifest.json"
+    out.mkdir(parents=True, exist_ok=True)
+    manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
 
     failed, changed = [], []
     for r in rows:
         try:
             body, ctype, final = fetch(r["url"])
-            files = save(r["id"], r["url"], body, ctype)
+            files = save(out, r["id"], r["url"], body, ctype)
         except Exception as e:  # 1つ失敗しても残りは取得する
             failed.append(r["id"])
             print(f"  ✗ {r['id']} {r['url']}: {e}")
@@ -173,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {r['id']} {status:5} {len(body):>8,} bytes  {', '.join(files)}")
 
     manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(rows) - len(failed)} / {len(rows)} 件を取得しました → {OUT.relative_to(ROOT)}")
+    print(f"{len(rows) - len(failed)} / {len(rows)} 件を取得しました → {out.relative_to(ROOT)}")
     if changed:
         print(f"前回から内容が変わった資料: {', '.join(changed)}")
     if failed:

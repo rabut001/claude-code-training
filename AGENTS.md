@@ -146,7 +146,7 @@ tools/
   validate.py          データの検証
   build.py             data/ から app/data/ を生成
   import_*.py          元リポジトリからの取り込み
-  fetch_sources.py     CCAR-F の公式資料の取得（docs/ccar-f/sources.md の台帳から）
+  fetch_sources.py     自作の問題の公式資料の取得（docs/<資料のフォルダ>/sources.md の台帳から。--exam で試験を指定）
   check_ccar_f.py      CCAR-F の出題計画と自作の問題の確認、進み具合の集計
 tests/fixtures/        アプリ開発用のサンプル問題
 app/                   PWA 本体（app/data/ は生成物。手で編集しない）
