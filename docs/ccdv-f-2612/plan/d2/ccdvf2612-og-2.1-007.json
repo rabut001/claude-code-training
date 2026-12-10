@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.1-007",
+  "setting": "knowledge-assistant",
+  "material": "usage-data",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company's internal HR assistant sends each employee question to the Messages API with the same tool definitions and a system prompt that begins with the line 'Current date and time:' followed by a timestamp to the second, and then a 22,000-token employee handbook. The team put `cache_control` on the last system block, at the end of the handbook. Over a working day of about 3,000 questions, arriving every few seconds, usage data shows `cache_creation_input_tokens` of about 22,000 on nearly every request and `cache_read_input_tokens` of 0. The assistant needs the current date to answer questions about leave and payroll deadlines. Write the stem in this order: the assistant and the order of its system prompt, where the breakpoint is, the usage figures and how often questions arrive, the need for the current date, then the question. Do not say that the timestamp breaks the cache. End with a question such as 'What change would most effectively make the cache work?'",
+  "tests": "A cache read needs a prefix identical up to the breakpoint, in the order tools, system, messages. Content that changes on every request, such as a timestamp, must come after the cached part (for example in the user message) so that the handbook prefix stays the same across requests.",
+  "correct": [
+    {
+      "point": "Move the date and time line from the start of the system prompt to a place after the breakpoint, such as the user message, and keep `cache_control` at the end of the handbook.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set the cache `ttl` to `1h` on the handbook block, so that the cached entry survives the gaps between employee questions.",
+      "why_wrong": "Questions arrive every few seconds, so the entry is not expiring; each request writes a new entry because its prefix differs.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S60"
+      ]
+    },
+    {
+      "point": "Replace the explicit breakpoint with automatic caching using one top-level `cache_control` field, so that the system decides where the cached prefix ends.",
+      "why_wrong": "Automatic caching still caches up to the last cacheable block, and that prefix still begins with the changing timestamp.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S60"
+      ]
+    },
+    {
+      "point": "Remove the date and time line from the system prompt, so that every request sends an identical handbook prefix.",
+      "why_wrong": "The prefix would match, but the assistant needs the current date to answer deadline questions.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Not the v1.1 sample Q2 layout (a breakpoint after the user question, two breakpoints for content that changes at different rates) and no cost-reduction framing; the symptom is that the cache is never read.",
+    "No option about the minimum cacheable length (model-dependent, G-2.1-c).",
+    "Do not reuse the documentation's example with a timestamp in the last block; here the timestamp is at the start of the system prompt."
+  ]
+}
