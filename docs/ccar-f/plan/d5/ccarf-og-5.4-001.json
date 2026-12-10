@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.4-001",
+  "scenario": "s2",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A developer has spent a working day in one Claude Code session mapping the legacy billing area of a 1.1-million-line monorepo, asking more than 30 related questions that build on each other. Early answers named specific classes and files, such as `InvoiceLedgerWriter` and `refund/rounding.py`. In the last few hours, answers refer to 'the usual repository and service layers', two answers about the same rounding path contradict each other, and the developer keeps pasting earlier answers back in. Do not name the cause, and do not mention compaction or the size of the context window. Write the stem in this order: the session and the questions, the early answers, the recent answers, then the question. End with 'What change would most effectively address this?'",
+  "tests": "In extended exploration sessions, context degrades and answers drift to generic patterns; scratchpad files persist key findings across the session so later questions are answered from them.",
+  "correct": [
+    {
+      "point": "Have Claude keep a notes file of key findings, such as classes, files, call chains, and open questions, as it discovers them, and read it before answering each later question.",
+      "basis": [
+        "S01",
+        "S83",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tell Claude to always name the specific classes and files it found, rather than describing general patterns, when it answers questions about the billing code.",
+      "why_wrong": "Claude no longer reliably has those earlier specifics in view, so an instruction to name them does not bring them back.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Have Claude re-read every file it has opened so far before answering each new question, so its answers rest on the source again.",
+      "why_wrong": "Re-reading the whole day's files before each question piles more raw content into the same long session instead of keeping the conclusions.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Start a new Claude Code session for each question, so every answer begins from a clean session without the earlier exploration.",
+      "why_wrong": "The questions build on each other, so each new session would lose the findings the next question depends on.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window.md"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: the questions build on each other (rules out new sessions), early answers were specific and later ones generic or contradictory. Keep both.",
+    "Never a larger window or model (3.4-004), `/compact`, `/clear`, auto memory, CLAUDE.md, or a fresh session with a summary (1.7).",
+    "S2 framing for 5.4 (scenarios/s2.md, ts/5.4.md): a developer using Claude Code to explore a large codebase. Notes are an ordinary file Claude writes and reads; never auto memory, CLAUDE.md, or a subagent's `memory` field as options. A subagent is 'a subagent' Claude starts for one question; never Explore by name, forks, `/subtask`, or fork mode. Never `/context`, `/rewind`, `/autocompact`, `/btw`, auto-compaction thresholds, a larger window or model, or a claim that the context window overflowed or is about to. Explanations never say subagents exist to keep the context window from running out (G-5.4-c, G-3.4-j). Guide sample Q5 (monolith split, plan mode) and Q12's 'larger context window' wording are off-limits. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
