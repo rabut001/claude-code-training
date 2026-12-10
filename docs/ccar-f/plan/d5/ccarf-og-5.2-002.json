@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-5.2-002",
+  "scenario": "s1",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "The store's price policy refunds the difference when the store's own price for an item drops within 14 days of purchase. It says nothing about other retailers' prices; the pricing team decides competitor price matches case by case. About 8% of price conversations ask the agent to match a competitor's lower price, and the agent has handled them inconsistently, granting some by applying the own-site rule and refusing others. A teammate proposes adding: 'When a request is not covered by policy, politely decline it.' Write the stem in this order: the own-site policy, its silence on competitors and who decides them, the share of competitor requests and the inconsistent handling, the proposal, then the question. End with 'How should the team assess this proposal?'",
+  "tests": "Escalate when policy is ambiguous or silent on the customer's specific request (for example competitor price matching when policy covers only own-site adjustments), rather than refusing or improvising.",
+  "correct": [
+    {
+      "point": "Reject it: escalate requests the policy does not address, such as competitor price matches, with `escalate_to_human`, and keep resolving own-site price adjustments.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it: declining every request outside policy makes the agent's answers consistent and keeps it from inventing exceptions.",
+      "why_wrong": "It makes the agent decide competitor matches by refusing them, a decision the pricing team keeps for itself case by case.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Accept it with one change: let the agent grant competitor matches within 5% of the store's price and decline the rest.",
+      "why_wrong": "The agent would be inventing a policy for a decision the pricing team makes case by case.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": []
+    },
+    {
+      "point": "Reject it, and escalate every price conversation to a human, so that competitor requests and own-site adjustments are handled the same way.",
+      "why_wrong": "Own-site adjustments are covered by policy and the agent can resolve them; only the gap needs a human.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "The deciding fact is that the pricing team decides competitor matches. Keep it, and the own-site rule the agent can apply. The 'accept' option is the one that looks best without the stem.",
+    "No first-contact resolution rate, no 'complex cases', no criteria-with-examples option (Q3).",
+    "S1 framing (scenarios/s1.md, ts/5.2.md): a customer support agent built with the Agent SDK, with MCP tools `get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`. Escalation is 'the agent calls `escalate_to_human`'; asking the customer is 'asks in its reply'; escalation rules are system-prompt instructions. Never `AskUserQuestion`, `canUseTool`, permission modes, hooks, refund limits, turn or iteration caps, or confirmation before irreversible actions as a deciding factor, and no option, right or wrong, asks the customer to confirm before every refund. Guide samples Q3 and Q1 are off-limits: no first-contact resolution rate, no 'escalates straightforward cases while handling complex ones', no damage-replacement-with-photo example, no trained classifier, no sentiment-analysis tool, no name-only lookup, no correct option worded like 'explicit escalation criteria with few-shot examples'. At most one Q3 distractor idea per item. Explanations never claim a register source says self-reported confidence is poorly calibrated or that sentiment does not track complexity (those are the guide's claims), never say confidence scores are useless (G-4.6-f, 5.5). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
