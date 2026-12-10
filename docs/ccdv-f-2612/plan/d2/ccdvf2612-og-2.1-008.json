@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-2.1-008",
+  "setting": "ops-agent",
+  "material": "trace",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An IT operations agent built on the Messages API has three client tools: `get_change_window`, `get_service_status`, and `create_change_request`. Team policy requires that, for every new change request from an engineer, the agent's first action is to call `get_change_window` for the affected service, because changes outside the window must be refused. The system prompt states this rule. Requests set `thinking` to disabled to keep latency low. Traces from the past week show that for 9% of new change requests, the first response calls `get_service_status` or answers in text without calling `get_change_window`. Write the stem in this order: the agent and its three tools, the policy and the system prompt rule, the thinking setting, the traces and the 9%, then the question. End with a question such as 'Which change best enforces the policy?'",
+  "tests": "To guarantee a particular tool call, set `tool_choice` to type `tool` with that tool's name on the request where the call is required. Type `any` forces some tool call but not which one, and a prompt rule or the order of tools is guidance, not enforcement.",
+  "correct": [
+    {
+      "point": "On the first request for each new change request, set `tool_choice` to type `tool` with the name `get_change_window`, and use the default choice on the requests that follow.",
+      "basis": [
+        "S71",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `tool_choice` to type `any` on the first request for each new change request, so that Claude must call a tool before it answers.",
+      "why_wrong": "Type `any` forces a tool call but lets Claude choose `get_service_status`, as the traces already show.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S71",
+        "S72"
+      ]
+    },
+    {
+      "point": "Move `get_change_window` to the top of the `tools` array and repeat the policy in its description, so that Claude considers it before the other tools.",
+      "why_wrong": "Tool order and description wording influence the choice but do not require the call.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S71"
+      ]
+    },
+    {
+      "point": "Set `disable_parallel_tool_use` to true, so that Claude makes one tool call per turn and checks the change window before any other tool.",
+      "why_wrong": "This limits how many tools are called in a turn; it does not decide which tool is called first.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S71"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "Keep the statement that thinking is disabled; forced `tool_choice` is not supported with manual extended thinking, and the item must not depend on that.",
+    "No hook or SDK permission option; this agent calls the Messages API directly.",
+    "Do not reuse the 2.1-001 tool-result set-up."
+  ]
+}
