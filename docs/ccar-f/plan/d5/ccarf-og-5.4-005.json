@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.4-005",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Runs have two phases. First, search and analysis subagents survey many sources. Then the coordinator starts one deep-dive subagent for each of 4 to 6 subtopics chosen from the survey, and editors agree the choices are right. In the deep dives, about 40% of the sources retrieved were already analyzed in the survey, some deep dives report as open questions that the survey settled with sources, and many miss the specific lead, such as a named regulation, that made their subtopic stand out. Runs take longer than planned. Do not say what the deep-dive prompts contain. Write the stem in this order: the two phases and the subtopic choices, the three findings about the deep dives, the run time, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Summarize key findings from one phase before spawning subagents for the next phase, injecting the summary into their initial context.",
+  "correct": [
+    {
+      "point": "At the end of the survey, have the coordinator summarize key findings, the sources already analyzed, and each subtopic's lead and open questions, and include the relevant part in each deep-dive prompt.",
+      "basis": [
+        "S01",
+        "S81",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Include in each deep-dive subagent's prompt the full transcripts of all the survey subagents, including every page they read.",
+      "why_wrong": "Each deep dive would wade through the whole survey's raw output to find the few points relevant to its subtopic.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Tell the deep-dive subagents in their prompts not to repeat research that was already done during the survey phase.",
+      "why_wrong": "The deep-dive subagents cannot see the survey, so they cannot tell which research was already done.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Have the coordinator carry out the deep dives itself, so that it keeps the whole survey in view while it researches each subtopic.",
+      "why_wrong": "The coordinator's own context would fill with the deep dives' detailed exploration, and the subtopics would no longer run separately.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "The deciding facts: re-analyzed sources, settled questions reported as open, missed leads, while the subtopic choices are right (rules out changing which subtopics are chosen). Keep all of them.",
+    "Never constraints in the prompt (1.3-003), plan adaptation (1.6-001), synthesis input (1.3-001, 5.1), forks, or external storage with references (G-1.2-a).",
+    "S3 framing for 5.4 (scenarios/s3.md, ts/5.4.md): the multi-agent research system; a long run explores many sources, never code. A crash is the process that runs the research stopping (host restart or deployment), never a subagent's API error, turn limit, budget cap, or tool failure (5.3, G-5.3-c). Never SDK session resume, `continue_conversation`, `resume`, `SessionStore`, subagent resume, forks, file checkpointing, or external storage with references, right or wrong (G-5.4-d, G-5.4-e). Guide samples Q8 (timeouts) and Q7, Q9 settings are off-limits. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
