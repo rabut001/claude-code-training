@@ -57,3 +57,4 @@
 | 2026-12-10 | ccarf-og-4.6-006 | b23 | ok | | |
 | 2026-12-10 | ccarf-og-5.1-003 | b24 | ok | | |
 | 2026-12-10 | ccarf-og-5.2-003 | b25 | ok | | |
+| 2026-12-10 | ccarf-og-5.3-003 | b26 | ng | 立て直せる見込みが問題文に示されていないので、a（失敗の情報を渡して立て直すか、抜けを記録して進む）と b（見つからなかったとして進む）のどちらが妥当か決めにくく、b のほうが余計な処理がなくて妥当に見える。同じ情報源へのやり直しの成功率は書かず（d が正解に近づき、「ずっとつながらない」と食い違うため）、別の情報源で補えることが多いと示す。案："In 15% of runs, one source stays unreachable for the remaining run, though other sources often cover its topic. The other tasks succeed, but users get no report."（87語から95語）。ほかはこのままでよい | |
