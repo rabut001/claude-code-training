@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-2.4-005",
+  "setting": "support-chat",
+  "material": "code",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A retailer's support chat streams answers to customers through the Python SDK. The client is created with `max_retries=4`, and the code that reads the stream sits in a `try` block that catches only the SDK's error class for overloaded responses (status 529) and shows 'Please try again'. During evening peaks, about 2% of answers stop mid-sentence and the page shows a generic server error instead; the logs for these answers show an HTTP 200 at the start, an `overloaded_error` partway through, and no retry attempts. Non-streamed calls in the same service (order lookups) recover from overload without errors. Write the stem in this order: the chat and how it streams, the client and the `try` block, the 2% and what customers see, the log entries, the non-streamed calls that recover, then the question. Do not say that the SDK does not retry stream errors. End with a question such as 'What change would most effectively handle these failures?'",
+  "tests": "After a stream starts, the API has already returned HTTP 200, so an overload arrives as an error event inside the stream; the SDK does not retry it, and it does not arrive as the status-specific error class. The application must catch errors raised while reading the stream, check the error type, and re-issue (or continue) the request with backoff.",
+  "correct": [
+    {
+      "point": "Catch errors raised while the stream is read, check the error's type instead of its status, and re-issue the request with backoff and a retry limit, keeping the text already shown.",
+      "basis": [
+        "S56",
+        "S02",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise `max_retries` from 4 to 10, so that the SDK keeps retrying overloaded responses for longer during the evening peaks.",
+      "why_wrong": "The SDK does not retry errors that arrive inside a stream, so a higher retry count never applies to these failures.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S56"
+      ]
+    },
+    {
+      "point": "Send chat answers without streaming, so that overloaded requests receive the SDK's automatic retries like the order lookups do.",
+      "why_wrong": "Retries would apply, but customers would stop seeing answers appear as they are written in a chat where they wait.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S56",
+        "S51"
+      ]
+    },
+    {
+      "point": "Configure a fallback model, so that requests whose answers stop partway are sent to a different model instead of the overloaded one.",
+      "why_wrong": "Fallback models answer refusals; this is a transient overload, which the code must catch and retry with backoff.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S03",
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer depend on SDK class names; describe the caught class as 'the SDK's error class for overloaded (529) responses' and keep class names out of the options.",
+    "Not the v1.1 sample Q1 set-up (first `content_block_stop`, unread stop reason).",
+    "No continuation-request detail that depends on the model (G-2.1-c)."
+  ]
+}
