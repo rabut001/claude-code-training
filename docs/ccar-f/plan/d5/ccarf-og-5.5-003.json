@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.5-003",
+  "scenario": "s6",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "For contracts, the model reports a confidence from 0 to 1 for each field. One threshold, 0.85, applies to every field; it was chosen because values above it looked right in a spot check. Fields below it go to review. Reviewers find wrong `notice_period_days` values above 0.85 reaching the contract system, while most `party_name` values they check below 0.85 are already correct. Write the stem in this order: the confidence per field, the single threshold and how it was chosen, what goes to review, the two findings, then the question. End with 'Which approach best sets the review thresholds?'",
+  "tests": "Field-level confidence scores must be calibrated using labeled validation sets before they route review; one unchecked threshold misroutes fields.",
+  "correct": [
+    {
+      "point": "Run extraction on a labeled validation set of contracts, compare each field's confidence with whether its value was correct, and set a threshold for each field accordingly.",
+      "basis": [
+        "S01",
+        "S64"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the single threshold to 0.95 for every field, so that more uncertain values go to review before reaching the contract system.",
+      "why_wrong": "The new bar is still unchecked and shared; party names that are already correct would fill the queue.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "State in the extraction prompt that a confidence of 0.85 must mean the value is correct at least 85% of the time.",
+      "why_wrong": "Asking for calibrated scores does not make them calibrated; what a score means has to be measured against known values.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Set each field's threshold from the corrections that reviewers made in the review queue over the last month.",
+      "why_wrong": "The queue holds only values below 0.85, so its corrections cannot show how accurate values above 0.85 are.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md"
+    }
+  ],
+  "avoid": [
+    "Never route versus drop, a verification run, or 'the model's self-reported confidence is unreliable' as a reason (4.6-005, G-5.2-d). Not item 4: this item already has field-level confidence; its deciding factor is how thresholds are set.",
+    "S6 framing for 5.5 (scenarios/s6.md, ts/5.5.md): the structured extraction pipeline for invoices, contracts, and research papers, with a small human review team working a queue after extraction and validation. Confidence is a number from 0 to 1 the model reports for each field inside the extraction tool's input; never a 1-10 score (Q3), log probabilities, a separate confidence request, a reasoning field, model names, or effort settings. Every item that routes on confidence says thresholds were set from a labeled validation set, or is about setting them (G-5.5-c, G-4.6-f, G-5.2-d). Sampling is checked by the reviewers, never an LLM grader (G-5.5-e). No option, right or wrong, drops or nulls low-confidence values, posts everything, adds a second run or verification pass (4.6-005), retries (4.4), adds a flag (4.4), adds examples (4.2), changes `strict`, nullability or enums (4.3), trains a classifier, uses sentiment, or escalates (5.2). Guide samples Q3 and Q11 are off-limits. Explanations never say confidence scores are useless or reliable on their own; they say self-reported confidence routes review only after it is calibrated against known values. They never cite S64's 'Avoid if possible' for human grading, and never cite a register source for per-segment accuracy, stratified sampling, or calibration (those are the guide's). Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
