@@ -1,0 +1,60 @@
+{
+  "id": "ccarf-og-5.6-003",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "The web search and document analysis subagents return findings with claim, excerpt, and source, but without dates, and the coordinator passes them all to synthesis. Conflicts between credible sources are already marked. Editors find that reports mark as 'sources disagree' figures for the same measure from different years, such as a 2019 survey finding that 31% of firms used a technology and a 2024 survey finding 47%. Another report states a 2018 figure as the current level, although a 2025 figure from the same agency was among the findings. The team is adding to the findings format. Write the stem in this order: the findings format, the existing conflict marking, the two editor findings, what the team is adding, then the question. End with 'Which addition best addresses this?'",
+  "tests": "Require subagents to include publication or data collection dates in structured outputs, so temporal differences are not misread as contradictions.",
+  "correct": [
+    {
+      "point": "For each finding, the source's publication date and the period in which its data was collected, so synthesis can tell change over time from disagreement.",
+      "basis": [
+        "S01",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "For each finding, the date and time the subagent retrieved the source, so synthesis can tell how current each finding is.",
+      "why_wrong": "When a source was retrieved says nothing about when its data applies; a 2019 survey retrieved today is still 2019 data.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "A rule in the synthesis prompt to mark any two different figures for the same measure as conflicting, so no disagreement is hidden.",
+      "why_wrong": "Figures from different years are not a disagreement; marking them as conflicting is the error editors found.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "A rule that synthesis keeps only the figure from the most recently published source for each measure.",
+      "why_wrong": "It discards the trend between years, and a recently published source can still report old data.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Never `tool_choice` or intake (2.3-005), a cap or input order (5.1), verification tools (Q9), or 'search only recent sources' together with the most-recent rule.",
+    "S3 framing for 5.6 (scenarios/s3.md, ts/5.6.md): the multi-agent research system; findings use the team's own format (claim, excerpt, source, and whatever the item adds), described in prose. Never the Claude API citations feature, `search_result` blocks, an Agent tool `citations` field, or `output_config.format`, right or wrong (G-5.6-c). Never a citation step after synthesis or storing findings externally and passing references, right or wrong (G-5.6-b, G-1.2-a). Conflicts are between equally credible official sources; no escalation to a person (5.2). Every source was reached; never source counts, gaps, or a general note (5.3-004). Guide samples Q9 (fact checks during synthesis, `verify_fact`, batching, caching), Q7 and Q8 are off-limits. Explanations never cite S81's source-quality heuristics to justify picking one of two credible values (G-5.6-d), never cite S61's prose sample to justify or reject a format (G-5.6-g), never cite S68, and never cite a page that is not in the register. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
