@@ -70,7 +70,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
 1. `cd ~/repos/claude-code-training.codex`、`git status` で未コミットの変更がないかを見る。
    - **同じ指示書の前回の実行が残した変更**（その指示書の作業メモに「再開位置」などとして書いてあるもの）は、止まる理由にしません。指示書の「前提」にある「変更がないこと」は最初の実行のための条件で、再開のときは作業メモの再開位置から続けます。
-   - 作業メモにない未コミットの変更があるときだけ、何も変えずに止めて、そう書きます。worktree の直下にある未追跡の `.codex/`（Codex の実行ルールの設定。ユーザーが置いたもの）は、変更に数えません。
+   - 作業メモにない未コミットの変更があるときだけ、何も変えずに止めて、そう書きます。
    - 前の実行が途中で止まって、**コミットされていない問題ファイル**が残っていたら、それは書きかけです。新しいファイルなら削除し、コミット済みのファイルの書きかけの直しなら、指示書と計画に沿って書き直します（`git restore` は実行ルールで許可されていないので使いません）。
 2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccdv-f-2612-author` であることを確かめる。
 3. `git merge --no-edit app/ccdv-f-2612-batches` で、計画と指示書を取り込む。
@@ -101,7 +101,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 - 作業フォルダ：`../claude-code-training.codex`（`CODEX_WORKTREE` で変えられる）
 - 実行制限：**ユーザーの Codex の設定のまま**です。`./dev codex` は実行制限のオプションを何も足しません。Claude は Codex の設定を作ったり書き換えたりしません。
   - 既定の実行制限（workspace-write）では、Codex は自分の worktree の git 領域（`.git/worktrees/claude-code-training.codex/`）に書き込めず、Docker も使えません（CCAR-F の b01 で確認。`docs/ccar-f/review/b01.md`）。
-  - そこでユーザーが、Codex の実行ルールで、必要なコマンドだけを制限の外で動かせるようにしています。ルールは、全体の `~/.codex/rules/default.rules`（`./dev …`、`git add`、`git commit`、`git merge` など）と、Codex の worktree の `.codex/rules/default.rules`（git の管理対象外。`git switch`、`git checkout`、`git fetch`、`git pull`、`docker compose` など）の2か所にあります（2026-12-11 に確認）。
+  - そこでユーザーが、Codex の実行ルールで、必要なコマンドだけを制限の外で動かせるようにしています。ルールは、全体の `~/.codex/rules/default.rules`（`./dev …`、`git add`、`git commit`、`git merge` など）と、リポジトリの `.codex/rules/default.rules`（`main` で管理。`git switch`、`git fetch`、`git pull`、`git merge`、`docker compose`、`./dev` など）の2か所にあります（2026-12-11 に確認。リポジトリの分は、ユーザーが worktree の未追跡のファイルから `main` に移した）。
   - ルールにないコマンド（`git restore`、`git reset`、`git stash` など）は失敗します。Codex の手順は、これらを使わずに済むように書きます。新しく必要になったら、ユーザーに頼みます。Claude は Codex の設定を作ったり書き換えたりしません。
 - 記録：`.cache/ccdv-f-2612/codex/<指示書の名前>-<日時>.log`（全体）と `.last.md`（最後の返事）
 - 終了コードは `codex exec` のもの。0 以外なら、ログの末尾を見て理由（利用枠、エラー）を確かめる

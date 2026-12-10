@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.1-005",
+  "setting": "coding-agent",
+  "material": "error-log",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A platform team runs a code-migration agent built directly on the Messages API, with client tools `read_file` and `run_tests` and thinking enabled. To reduce input tokens, a release last week changed the tool loop: before sending tool results, it replaces the text of each `thinking` block in the assistant message with a one-line summary and keeps the rest of the message unchanged. Since that release, every request that carries tool results returns HTTP 400 with `error.type: invalid_request_error`, while the first request of each task still succeeds. Yesterday the agent completed 0 of 140 migration tasks. Write the stem in this order: the agent, its tools and thinking, the release and what it changes, the 400 errors and which requests succeed, the 0 of 140, then the question. Do not quote an API error message, and do not say that thinking blocks must be returned unchanged. End with a question such as 'What change would most effectively restore the agent?'",
+  "tests": "Within a tool-use turn, the thinking blocks of the assistant message must be passed back complete and unmodified with the tool results; edited blocks are rejected with a 400 error. Pruning old thinking is not needed: the API filters prior-turn thinking blocks and bills input only for the blocks it shows to Claude.",
+  "correct": [
+    {
+      "point": "Send the assistant message back with every `thinking` block exactly as the API returned it, and drop the summarizing step, leaving older thinking for the API to filter and bill.",
+      "basis": [
+        "S58"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the summaries but move them into a `text` block placed after the `tool_result` blocks, so that Claude still sees its earlier reasoning in a compact form.",
+      "why_wrong": "The assistant message would still carry altered or missing thinking blocks; a text summary does not replace the blocks the tool-use turn requires.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S58",
+        "S73"
+      ]
+    },
+    {
+      "point": "Lower `effort` so that thinking blocks are shorter, and keep replacing them with summaries to save the remaining input tokens.",
+      "why_wrong": "The requests fail because the blocks are edited, not because they are long; shorter blocks that are still replaced are rejected the same way.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S58"
+      ]
+    },
+    {
+      "point": "Retry each failed request with exponential backoff up to five times before marking the migration task as failed.",
+      "why_wrong": "A 400 `invalid_request_error` reports a problem in the request itself; resending the same edited request fails every time.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    }
+  ],
+  "avoid": [
+    "No option that turns thinking off for the tool-result requests only (toggling mid-turn silently disables thinking instead of failing, which makes the option arguable).",
+    "No `tool_choice` option and no prefill.",
+    "Do not name a model; the rule here does not depend on the model."
+  ]
+}

@@ -23,6 +23,23 @@
 - 「You」「Your team」などの主語は、自然に省略してよい（「あなたのチームは」と直訳しなくてよい）。
 - 「(Select 2)」「Which two…」は「（2つ選択）」「正しいものを2つ選んでください」とする。
 
+### 2-1. 目的を表す「so that」
+
+選択肢の「（やり方）, so that（ねらい）」は、**「〜ように」**で訳します。「そうすれば」で2文に分けたり、「〜するために」としたりはしません。
+公式の日本語版の試験ガイド（CCDV-F v1.1、CCDV-P、CCAR-P の12/7版）のサンプル問題の訳し方に合わせた決まりです（ユーザーが決定。2026-12-11）。
+
+| 場合 | 型 | 例 |
+|---|---|---|
+| ねらいが短い（ふつうはこちら） | ねらいを前に置く：「〜ように、〜する」 | *Raise `max_tokens` so that longer reviews can finish.* → 長いレビューも最後まで出力できるように、`max_tokens` を上げる |
+| やり方が長く、ねらいを前に置くと読みにくい | ねらいを後に置く：「〜し、〜ようにする」 | *Check each response's `stop_reason`, send `refusal` responses to the fallback model, and count them separately in monitoring, so that these responses receive appropriate handling.* → 応答ごとに `stop_reason` を確かめ、`refusal` の応答は予備のモデルに送って監視では別に数え、これらの応答が適切に扱われるようにする |
+
+- どちらの型にするかは、選択肢ごとに読みやすさで決めてよい。ただし、**正解の選択肢だけを違う型にして目立たせない**（「1」の長さのバランスと同じ考え）。
+- 「so that」を使っていない選択肢に、「〜ように」を足さない。
+- すでに和訳した問題は、この決まりのために訳し直さない。
+
+公式の日本語版のガイドの訳語（「停止理由」「出力上限」など）も参考にしてよいが、訳語は `docs/glossary.md` に合わせる。ガイドのサンプル問題の訳文は、アプリに持ち込まない。
+（日本語版のガイドの PDF は git で管理していません。ユーザーが入手して、統合用のフォルダの `.cache/docs/2612/` に置いています。）
+
 ## 3. 英語のまま残すもの
 
 - API・パラメータ・フィールド・値：`tool_use`、`tool_result`、`stop_reason`、`max_tokens`、`tool_choice`、`system`、`end_turn` など

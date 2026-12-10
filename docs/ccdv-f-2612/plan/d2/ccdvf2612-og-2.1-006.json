@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-2.1-006",
+  "setting": "doc-review",
+  "material": "prompt",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A legal team's contract-review service sends each contract to the Messages API and passes the response to a parser that loads it into a clause database. The system prompt ends: 'Respond only with JSON matching this schema' followed by the schema (clause type, page, risk level). About 2% of responses fail to parse: most begin with a sentence such as 'Here is the extracted data:' before the JSON, and a few use field names that are not in the schema. Those responses end with `end_turn` and use well under `max_tokens`. The team needs every response to match the schema so that the parser never has to guess. Write the stem in this order: the service and the parser, the quoted end of the system prompt (summarize the schema), the 2% and the two kinds of failure, the stop reason, the requirement, then the question. End with a question such as 'Which approach best meets this requirement?'",
+  "tests": "When code depends on a response shape, use structured outputs (`output_config.format` with a JSON schema), which constrains generation to the schema, rather than asking for JSON in the prompt. A prompt instruction, examples, or after-the-fact repair cannot guarantee the shape.",
+  "correct": [
+    {
+      "point": "Pass the schema in `output_config.format` with `type: \"json_schema\"`, so that generation is constrained to the schema, and keep checking the stop reason for refusals or truncation.",
+      "basis": [
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add three complete example responses to the system prompt and a final line stating that any text outside the JSON object will be discarded.",
+      "why_wrong": "Examples and stronger wording make the format more likely but do not guarantee it; structured outputs enforce the schema.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Have the parser strip any text before the first opening brace and rename unknown fields to the closest schema field before loading the clauses.",
+      "why_wrong": "Repair code guesses at the intended fields, which is what the team wants to avoid; the output shape should be enforced at generation.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Define a `record_clauses` tool whose input schema is the clause schema, set `strict: true` on it, and leave `tool_choice` at its default.",
+      "why_wrong": "Strict tool use validates the input only when the tool is called; with the default `auto` choice, Claude can still answer in text instead.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S70",
+        "S71"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "No prefill option (G-2.1-d).",
+    "No `temperature` option (G-2.1-c: sampling parameters differ by model).",
+    "No `response_format` or `json_mode` option; they do not exist in the Messages API and invented names are not used (authoring guide, section 3-2).",
+    "The strict-tool option is wrong only because `tool_choice` stays `auto`; keep that detail in the option text so that the option can be rejected."
+  ]
+}

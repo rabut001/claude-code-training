@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-2.1-004",
+  "setting": "support-chat",
+  "material": "code",
+  "verified": "2026-12-11",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An online retailer's support chat calls the Messages API from a short Python handler. For each customer message, the handler builds `messages` from the incoming request body, which holds only that customer message; the system prompt and tool definitions are the same on every call. Customers report that the assistant asks again for an order number they gave earlier in the chat; transcripts show this in about 20% of chats longer than three turns. The responses end with `end_turn` and use under 600 of the 2,000 `max_tokens`. Write the stem in this order: the chat and what the handler puts in `messages` (describe it as code that builds the list from the incoming request body, which holds only the current customer message), the customer reports and the 20%, the stop reason and token figures, then the question. Do not say that earlier turns are missing or why. End with a question such as 'What change would most effectively fix this behavior?'",
+  "tests": "The Messages API keeps no state between requests: each request must carry the conversation so far. To continue a chat, the application appends each response's `content` as an `assistant` message and then the next `user` message, and sends the whole list.",
+  "correct": [
+    {
+      "point": "Store each chat's messages in the application and send them with every request: the earlier customer messages, each response's `content` as an `assistant` message, and then the new customer message.",
+      "basis": [
+        "S50"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Enable prompt caching on the system prompt and tool definitions, so that the context from earlier turns of the chat is kept between requests.",
+      "why_wrong": "Caching reuses a prefix that each request already contains; it does not add earlier turns that the request never sends.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S60",
+        "S50"
+      ]
+    },
+    {
+      "point": "Add a system prompt instruction telling the assistant to keep track of order numbers and other details the customer has already given in the chat.",
+      "why_wrong": "The model sees only what the request contains; an instruction cannot supply details from turns that were never sent.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S50"
+      ]
+    },
+    {
+      "point": "Raise `max_tokens` from 2,000 to 8,000 and move to a model with a larger context window, so that longer chats fit in each request.",
+      "why_wrong": "Responses end with `end_turn` well under the limit; the requests are short because earlier turns are not sent, not because they do not fit.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S50",
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Working with messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "avoid": [
+    "Do not use the words 'stateless', 'history' or 'memory' in the stem.",
+    "No option with a session or conversation ID field; the Messages API has none, and invented fields are not used (authoring guide, section 3-2).",
+    "Do not frame the item as context-window overflow."
+  ]
+}
