@@ -1,0 +1,64 @@
+{
+  "id": "ccarf-og-4.6-003",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The review step runs one `claude -p` per changed file; each run receives that file's diff and full contents. Developers act on most comments, and the depth of review is similar across files. Recent incidents after merge came from interactions between files changed in the same pull request: a field renamed in the API serializer was still read under its old name by the client module, and no comment mentioned it. Write the stem in this order: the per-file runs and what each receives, that comments are acted on and depth is even, the incidents with the example, that no comment mentioned it, then the question. End with 'What change to the review step would most effectively address this?'",
+  "tests": "Multi-pass review: per-file local passes plus a separate cross-file integration pass that examines how the changed files interact.",
+  "correct": [
+    {
+      "point": "Add a separate integration run that receives the whole diff and checks only how the changed files interact, such as data passed between them and changed names or signatures and their users.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'Also consider how this file interacts with the other files in the pull request' to the prompt of each per-file run.",
+      "why_wrong": "Each per-file run receives only its own file, so it cannot see the other files it is told to consider.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Give every per-file run the full contents of all changed files, so each run can check its own file against the rest of the pull request.",
+      "why_wrong": "Every run then reviews a long context of mostly other files, which dilutes its focus and produces duplicate comments across runs.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Keep the review step as it is, and ask developers to check cross-file effects themselves before they approve a pull request.",
+      "why_wrong": "The incidents show those interactions pass human approval; the request leaves the gap to the same reviewers.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Not Q12: the per-file runs already exist and work (comments acted on, even depth); the stem never shows a single review of many files or inconsistent depth.",
+    "One example only (the renamed field) to keep the stem short. The 'tell each run to consider other files' option is the one that looks best without the stem; the stem fact that each run receives only its own file rules it out.",
+    "The explanation may cite S80 and S83 for focused calls and S65 for long contexts; it never says a context window cannot hold the files.",
+    "S5 framing for 4.6 (ts/4.6.md, scenarios/s5.md): every run is a `claude -p` run with its own prompt and input; a second instance is 'a separate `claude -p` run that receives only <what it receives>, not the generation run's conversation, plan, or notes'; independence is described by what a run receives. No flags, session IDs, `--resume`, `--fork-session`, subagents, forks, review products (`/code-review`, Code Review, `/simplify`, `/verify`), thinking settings, `budget_tokens`, or model names; 'a larger model' in prose at most once across b23 (item 6 only). Guide sample Q12 is off-limits: no single review of many files restructured into per-file plus integration passes, no inconsistent depth across files as the symptom, no consensus between runs as an option. Not 3.6-005 (a shared session as root cause). Explanations never say self-checks or extended thinking are useless, never say a context window cannot hold the files, never claim hidden reasoning does or does not carry over (G-4.6-b, c). Not 4.1 (rewriting criteria, disabling a category), not 4.4 (`detected_pattern`, retry of findings), not 4.5 (batches). Style (b21 review): write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand such as 'file:line'; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
