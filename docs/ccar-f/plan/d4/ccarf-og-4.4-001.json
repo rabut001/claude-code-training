@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-4.4-001",
+  "scenario": "s5",
+  "verified": "2026-12-10",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The CI pipeline reviews each pull request; the review step runs `claude -p` with the team's review prompt and returns structured findings (file, line, severity, message) that the pipeline's script posts as inline comments. The CI system records, for each posted comment, whether developers resolved it with a code change or dismissed it. Over the last quarter 38% of findings were dismissed, most of them in the 'correctness' category. Reading a sample, the team sees that dismissed correctness findings are about many different things, and that the message for the same kind of issue is worded differently on every run, so the dismissal records (category, message, outcome) cannot be grouped by what triggered them. A one-month trial that asked developers to type a reason when dismissing got a reason for 12% of dismissals. The team wants to find out which kinds of code the review keeps flagging wrongly. Write the stem in this order: the pipeline and the background sentence, what the CI system records, the dismissal rate and category, what the sample shows and why the records cannot be grouped, the trial and its result, the goal, then the question. End with 'What change would most effectively let the team find this out?'",
+  "tests": "Feedback loop design: add a detected_pattern field to each structured finding, naming the code construct that triggered it, so that dismissals can be analyzed systematically per pattern.",
+  "correct": [
+    {
+      "point": "Have the review prompt add a `detected_pattern` field to each finding that names the code construct that triggered it, store it with the dismissal outcome, and count dismissals per pattern.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Require developers to choose or type a reason before they can dismiss a comment, and analyze the reasons collected each month.",
+      "why_wrong": "The trial showed developers rarely give reasons, and a reason describes why the comment was rejected, not which construct the review flagged; the finding itself should carry that.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    },
+    {
+      "point": "Run Claude each week over that week's dismissed comments and have it write a summary of the common themes for the team to read.",
+      "why_wrong": "A free-text summary of differently worded messages changes from week to week and cannot be counted or compared; nothing in the findings records what triggered them.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Group the dismissal records by file path and severity, and look for the directories and severities with the highest dismissal rates.",
+      "why_wrong": "File path and severity say where and how serious, not which code construct triggered the finding, so the analysis still cannot show what the review flags wrongly.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    },
+    {
+      "title": "Anthropic: Building agents with the Claude Agent SDK",
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk"
+    }
+  ],
+  "avoid": [
+    "Stem fact that rules out the developer-reason option: the trial got reasons for only 12% of dismissals. Keep it.",
+    "The correct option may say 'the review prompt asks for' the field; it never names the flag or schema mechanism. Whether pattern values come from a fixed list is not decisive and is not mentioned.",
+    "No option rewrites the correctness criteria, disables the category, adds confidence scores, or adds examples (4.1, 5.5, 4.2). Not 4.1-003 (a category mostly dismissed and developers ignoring accurate comments).",
+    "The explanation uses the guide's reasoning (tracking which constructs trigger findings enables systematic analysis of dismissal patterns); it may cite S64 for measurable criteria and S84 for examining failures, never for `detected_pattern`.",
+    "S5 framing for 4.4 (ts/4.4.md, scenarios/s5.md): one background sentence: 'The review step runs `claude -p` with the team's review prompt and returns structured findings (file, line, severity, message) that the pipeline's script posts as inline comments.' No flags anywhere (`--json-schema`, `--output-format`, `--resume`, `--bare`, `--allowedTools`); no option changes how the step runs; no session resumption or continuation (3.6-005). No stem shows findings that fail their schema. Not 4.1 (rewriting criteria, disabling a category, 'be conservative', confidence or severity thresholds), not 4.2 (examples), not 4.6 (a second independent reviewer, multi-pass), not 5.5 (confidence routing). No coverage step plus downstream filter (G-4.1-b). Explanations cite no documentation for `detected_pattern` (G-4.4-h)."
+  ]
+}
