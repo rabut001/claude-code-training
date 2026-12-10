@@ -36,7 +36,33 @@
     ],
     "explanation": "Enforce mandatory limits at the outgoing call, preserving autonomous handling of permitted amounts and sending exceptions through the required approval workflow."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "財務方針では、人の承認なしに500ドルを超える返金を行うことを禁じています。エージェントはシステムプロンプトの「500ドルを超えるprocess_refundは決して呼び出さないでください。それより多い金額では、代わりにescalate_to_humanを呼び出してください」という指示だけでこれを守っています。500ドル以下の返金は依頼の91%を占め、エージェントが支援なしで解決しています。先月の500ドルを超える依頼1,400件を監査したところ、17件で直接の `process_refund` 呼び出しが見つかり、通常は顧客が即時の返金を強く求めたときに起きていました。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "エージェントを大きいモデルに移し、顧客が即時の支払いを強く求める場合も含めて、返金の上限により確実に従えるようにする",
+        "note": "大きいモデルでもルールを解釈することは変わらず、すべての呼び出しでの遵守は保証されず確率的なままです。"
+      },
+      {
+        "id": "b",
+        "text": "500ドルを超える支払いを探すジョブを毎晩実行し、人の担当者が返金を確認して不適切な支払いを取り消すためのケースを作成する",
+        "note": "夜間の確認ではすでに行われた支払いが見つかりますが、財務方針は上限を超える返金の前に人の承認を求めています。"
+      },
+      {
+        "id": "c",
+        "text": "各 `process_refund` の金額を実行前に調べるフックを追加し、500ドルを超える呼び出しをブロックして、そのケースを `escalate_to_human` に送る",
+        "note": "遵守の保証が必要なルールは、操作を実行前に捕捉して引数を調べ、方針違反をブロックするコードに置くべきです。"
+      },
+      {
+        "id": "d",
+        "text": "金額にかかわらず、すべての返金依頼で `escalate_to_human` を呼び出し、エージェントが返金する前に人が各支払いを承認するようにする",
+        "note": "すべてをエスカレーションすると、エージェントが支援なしで解決できている少額返金の91%まで不必要に人に移してしまいます。"
+      }
+    ],
+    "explanation": "実行しようとする呼び出しの時点で必須の上限を強制し、許可された金額は自律的に処理しながら、例外は必要な承認ワークフローへ送ります。"
+  },
   "references": [
     {"title": "Agent SDK: Hooks", "url": "https://code.claude.com/docs/en/agent-sdk/hooks"},
     {"title": "Claude Code: Best practices", "url": "https://code.claude.com/docs/en/best-practices"}

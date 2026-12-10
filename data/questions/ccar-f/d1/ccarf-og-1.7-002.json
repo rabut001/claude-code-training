@@ -39,7 +39,31 @@
     "explanation": "Use a persisted session ID with `resume` when a follow-up must restore one specific investigation among several sessions in the same directory."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "8人のエンジニアが共有サーバー上の1つのリポジトリのチェックアウトからPythonのAgent SDKを使ったツールを利用し、毎日複数の調査を開始しています。各調査では回答前に20〜40ファイルを読み、ツールはデータベースに調査の記録を保持します。新しい「追加質問」ボタンでは、同じリポジトリで他の調査が実行された後でも、その記録に対応する調査を継続し、以前のファイルの読み取りと結論を保持する必要があります。この要件を最もよく満たす方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "追加質問の `query()` を毎回 `continue_conversation=True` で開始し、アプリケーションがIDを保存・指定せずにSDKが調査セッションに戻るようにする",
+        "note": "これはディレクトリの最新セッションを継続するため、この記録ではなく別のエンジニアの調査かもしれません。"
+      },
+      {
+        "id": "b",
+        "text": "各調査の `ResultMessage` の `session_id` を記録に保存し、追加質問の `query()` を開始する際に、保存したIDを `session_id` オプションとして渡す",
+        "note": "`session_id` オプションは新しいセッションのIDを指定するもので、既存セッションの会話履歴を復元しません。"
+      },
+      {
+        "id": "c",
+        "text": "各調査の `ResultMessage` の `session_id` を記録に保存し、追加質問の `query()` を開始する際に `resume` オプションを保存したIDに設定する",
+        "note": "調査ごとにセッションIDを管理すると、間に他のセッションがあっても、その調査の履歴をアプリケーションで復元できます。"
+      },
+      {
+        "id": "d",
+        "text": "各調査の最終的な `result` のテキストを記録に保存し、追加質問の `query()` を、その文章をプロンプトに含む新しいセッションとして開始する",
+        "note": "最終回答は結論を保持しますが、ボタンで保持する必要がある以前のファイルの読み取りが抜け落ちます。"
+      }
+    ],
+    "explanation": "同じディレクトリの複数セッションから特定の調査を復元して追加質問をする必要がある場合は、永続化したセッションIDを `resume` とともに使います。"
   },
   "references": [
     {

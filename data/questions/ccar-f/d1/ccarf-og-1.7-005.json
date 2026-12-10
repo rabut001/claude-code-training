@@ -39,7 +39,31 @@
     "explanation": "A limit ends the run without erasing its session history; save the error result's session ID and resume after handling the exception."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "PythonのAgent SDKを使ったツールは、`max_turns=30` の単発の `query()` でコードベースを調査します。約7%が `error_max_turns` で終わり、通常は25分間ファイルを読んだ後です。ラッパーは `success` のときだけ回答を表示し、メッセージループを囲む例外ハンドラーが「実行失敗」を記録して実行を破棄します。同僚は、この失敗の後に新しいセッションで `max_turns=60` として同じプロンプトを再実行することを提案しています。チームは、ファイルの読み取りを繰り返さずに再実行を完了させたいと考えています。この提案をどう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "採用する。`error_max_turns` で終わった実行は再開可能なセッションIDを提供できず、調査を完了するには上限を増やしてやり直す必要があるため",
+        "note": "エラー結果も `session_id` を持つため、ターン上限に達しても既存の調査に戻れます。"
+      },
+      {
+        "id": "b",
+        "text": "修正する。ループ内の `ResultMessage` から `session_id` を取得し、例外を捕捉した後、`resume` をそのIDに設定し `max_turns=60` で `query()` を呼び出す",
+        "note": "単発の呼び出しが例外を発生させる前にIDを取得してから、上限を増やして再開し、蓄積した調査を保持します。"
+      },
+      {
+        "id": "c",
+        "text": "修正する。`error_max_turns` の結果の `result` フィールドから途中の分析を取り出し、調査の再実行時に新しいセッションのプロンプトに含める",
+        "note": "`result` に回答の文章が含まれるのは `success` のときだけで、エラー結果はその途中の分析を提供しません。"
+      },
+      {
+        "id": "d",
+        "text": "却下する。調査が上限に達したとエンジニアに通知し、同じコードベースに対する、範囲を狭めたプロンプトで別の調査を始めるよう求める",
+        "note": "復旧作業をエンジニアに移し、停止したセッションがすでに保持しているファイルの読み取りも捨ててしまいます。"
+      }
+    ],
+    "explanation": "上限で実行は終わってもセッション履歴は消えません。エラー結果のセッションIDを保存し、例外を処理してから再開します。"
   },
   "references": [
     {

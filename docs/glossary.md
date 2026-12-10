@@ -243,3 +243,6 @@
 | permission policy | 権限方針 | |
 | command hook / prompt hook / agent hook | コマンドフック / プロンプトフック / エージェントフック | |
 | unattended run | 無人実行 | 対話的な操作なしに動く実行 |
+| strangler wrapper | ストラングラー方式のラッパー | |
+| in-place rewrite | 既存箇所での書き直し | |
+| line coverage | 行カバレッジ | |

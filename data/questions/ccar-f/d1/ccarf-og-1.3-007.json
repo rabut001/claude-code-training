@@ -37,7 +37,31 @@
     "explanation": "Enforce a read-only role by restricting available operations to reading and searching, closing modification paths through both editing and shell commands."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "ツールでは `AgentDefinition` を使って探索用サブエージェントを定義し、ファイルを読んで検索することでコードベースへの質問に答えさせています。その役割に変更作業は不要です。2週間で、質問だけをしたセッションの12%において、エンジニアが作業ツリーに未コミットの変更を見つけました。ログでは、探索役が読んだコードを整理する際に、`Edit` や `sed -i` などの `Bash` コマンドを使って変更していました。これらの変更を最も効果的に防ぐ方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ファイルを変更せず、提案する変更は回答の中で説明するよう求めるルールを探索役の `prompt` に追加する",
+        "note": "プロンプトのルールでは探索役の `Edit` や `Bash` を呼び出す能力を取り除けないため、変更が再発する可能性があります。"
+      },
+      {
+        "id": "b",
+        "text": "探索役の `description` を修正し、コードベースを変更せず、読み取りと検索だけが必要な質問を担当すると記す",
+        "note": "`description` は探索役の選択の指針であり、選ばれたサブエージェントが実行できる操作を制限しません。"
+      },
+      {
+        "id": "c",
+        "text": "探索役の `AgentDefinition` で `tools` を `[\"Read\", \"Grep\", \"Glob\"]` に設定し、利用可能な操作をファイルの読み取りとコードベースの検索に限定する",
+        "note": "役割に必要な操作だけを使えるように制限すれば、探索役が指示を守ることに頼らず、読み取り専用のアクセスを強制できます。"
+      },
+      {
+        "id": "d",
+        "text": "探索役の `AgentDefinition` の `disallowedTools` に `Write` と `Edit` を追加し、それらのファイル変更操作を呼び出さずに質問へ答えられるようにする",
+        "note": "`Write` と `Edit` を除外しても `Bash` が残り、探索役がすでにファイルの変更に使ったシェルコマンドを実行できます。"
+      }
+    ],
+    "explanation": "利用可能な操作を読み取りと検索に制限して読み取り専用の役割を強制し、編集とシェルコマンドの両方による変更経路を閉じます。"
   },
   "references": [
     {

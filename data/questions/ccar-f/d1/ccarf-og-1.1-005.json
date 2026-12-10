@@ -41,7 +41,38 @@
     ],
     "explanation": "Preserve tool requests and return explicit error results for failed calls so that the model can continue from accurate evidence and acknowledge gaps."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "文書分析サブエージェントはClaude APIを直接呼び出し、コードが実行するクライアント側ツール `read_document` を使っています。文書の約6%はパスワードで保護されたPDFで、ツールが例外を発生させます。ループはツールの例外があると停止し、すでに読み込んだ文書についても調整役に分析を返しません。チームは、どの文書がなぜ失敗したかをClaudeが把握し、残りの文書の分析を続け、調査結果に不足を明記することを望んでいます。`read_document` の呼び出しが失敗したときにループが取るべき行動を2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "ロールが `tool` のメッセージでエラーを返し、失敗した呼び出しを特定して、文書がパスワードで保護されているという説明を含める",
+        "note": "APIが受け付けるロールは `user` と `assistant` です。ツールの結果は `tool` メッセージではなく `user` メッセージに含めます。"
+      },
+      {
+        "id": "b",
+        "text": "失敗した呼び出しの `tool_use_id`、`is_error: true`、文書がパスワードで保護されていることを説明する `content` を持つ `tool_result` を含めた `user` メッセージを追加する",
+        "note": "すべてのツール呼び出しには対応する結果が必要です。失敗を示して説明することで、Claudeは欠けている根拠について判断できます。"
+      },
+      {
+        "id": "c",
+        "text": "失敗した文書とパスワード保護について説明するテキストブロックを含めた `user` メッセージを追加し、その呼び出しの `tool_result` をこの説明に置き換える",
+        "note": "文章で失敗を説明しても、呼び出しの `tool_use_id` に結び付いた必須の `tool_result` は提供されません。"
+      },
+      {
+        "id": "d",
+        "text": "失敗した呼び出しの `tool_use_id` と空の `content` を持ち、エラーフラグのない `tool_result` を返し、リクエストの残りの文書についてClaudeが処理を続けられるようにする",
+        "note": "フラグのない空の結果は失敗を空の文書として隠してしまい、Claudeが根拠の不足を正確に報告できなくなります。"
+      },
+      {
+        "id": "e",
+        "text": "Claudeの応答を変更せず `assistant` メッセージとして会話履歴に追加し、例外を発生させた `read_document` 呼び出しの `tool_use` ブロックを保持する",
+        "note": "アシスタントのツール要求を保持すると、その結果が応じる会話が維持され、後続のリクエストに完全なやり取りを含められます。"
+      }
+    ],
+    "explanation": "ツールの要求を保持し、失敗した呼び出しには明示的なエラー結果を返すことで、モデルが正確な根拠に基づいて処理を続け、不足を認識できるようにします。"
+  },
   "references": [
     {
       "title": "Claude API: Handle tool calls",

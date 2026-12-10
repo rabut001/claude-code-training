@@ -36,7 +36,33 @@
     ],
     "explanation": "Inspect tool arguments to enforce specific action restrictions, retaining the broader tool capabilities needed for normal work without depending on prompt compliance."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "インフラの変更はリリースの処理工程を経る必要があり、このツールは `terraform apply` や `terraform destroy` を決して実行してはいけません。システムプロンプトには「terraform applyやterraform destroyは決して実行しないでください。変更に必要なら、代わりにコマンドをエンジニアに示してください」とあります。セッションの70%では、テスト、ビルド、静的検査、git、および予定する変更を説明する `terraform plan` にBashを使います。先月のインフラリポジトリの2,300セッションのログには `terraform apply` が4回あり、1回は共用のステージング環境を変更しました。このルールを最も適切に強制する方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "利用可能なツールからBashを取り除き、インフラリポジトリのセッションで `terraform apply` や `terraform destroy` を実行する手段をなくす",
+        "note": "Bashを取り除くと、これらのリポジトリの大半のセッションで必要なテスト、ビルド、静的検査、git、計画用コマンドもブロックします。"
+      },
+      {
+        "id": "b",
+        "text": "システムプロンプトの冒頭と末尾で禁止事項を繰り返し、インフラの変更にはリリースの処理工程とエンジニアの操作が必要だと強調する",
+        "note": "既存の禁止事項はすでに見落とされています。プロンプトの文章を増やしても、モデルが従うことを選ぶかどうかに依存します。"
+      },
+      {
+        "id": "c",
+        "text": "各Bashコマンドを実行前に調べるフックを追加し、`terraform apply` と `terraform destroy` をブロックして、コマンドをエンジニアに示すよう伝える",
+        "note": "呼び出しの引数に対する必須の制約をコードで強制し、同じツールの正当な使い方を保ちながら禁止コマンドをブロックします。"
+      },
+      {
+        "id": "d",
+        "text": "レビュー用サブエージェントに提案された各Bashコマンドを調べさせ、インフラ作業のチームのルールに従っていると判断した場合のみ実行を承認させる",
+        "note": "レビューではコマンドごとにモデル呼び出しが増え、遵守はプログラム上のチェックではなくモデルの判断に依存したままです。"
+      }
+    ],
+    "explanation": "ツールの引数を調べて特定の操作の制約を強制し、通常の作業に必要な広いツール機能を保ちながら、プロンプトの遵守に依存しないようにします。"
+  },
   "references": [
     {"title": "Agent SDK: Hooks", "url": "https://code.claude.com/docs/en/agent-sdk/hooks"},
     {"title": "Claude Code: Best practices", "url": "https://code.claude.com/docs/en/best-practices"}

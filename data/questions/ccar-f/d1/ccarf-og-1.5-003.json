@@ -36,7 +36,33 @@
     ],
     "explanation": "Place policy enforcement before the tool executes; changing what the model reads from a completed call cannot reverse that call's effects."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "財務方針は、人の承認なしに500ドルを超える返金を行うことを禁じています。2週間前、`process_refund` 用のAgent SDKフックを追加しました。金額を調べ、「500ドルを超える返金には人の承認が必要です。escalate_to_humanでエスカレーションしてください」とブロックします。エージェントの許可リストには `process_refund` が含まれ、権限確認なしに実行できます。ログでは、上限超過の19件すべてでフックが発火してブロックを返し、その後すべての会話でエージェントが `escalate_to_human` を呼び出していました。それでも支払い記録には19件すべての返金完了があり、各ブロックは返金完了の直後に記録されています。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "エージェントがフックのブロック理由を無視し、人の担当者に回す指示に従わず返金を続けている",
+        "note": "エージェントは指示どおりすべてのケースをエスカレーションしています。支払い記録が示す問題は元の返金呼び出しです。"
+      },
+      {
+        "id": "b",
+        "text": "エージェントの許可リストが先に `process_refund` を承認するため、フックのブロックは記録されても承認済みの呼び出しに判断が適用されない",
+        "note": "権限評価ではフックが先に実行されます。該当する許可ルールで、フックによる実行の拒否を上書きすることはありません。"
+      },
+      {
+        "id": "c",
+        "text": "フックが返金呼び出しの金額を誤ったフィールドから読み、一部の500ドル超の支払いが検知されずにしきい値チェックを通過する",
+        "note": "フックは上限超過の19件すべてを検知して毎回ブロックを返しており、金額チェックの失敗とは矛盾します。"
+      },
+      {
+        "id": "d",
+        "text": "フックが `process_refund` の結果が返ったときに発火するイベントに登録されており、ブロックが届いた時点では支払いが完了している",
+        "note": "返された結果のチェックでは完了済みの操作を防げません。必須の強制処理は、実行前の呼び出しを捕捉する必要があります。"
+      }
+    ],
+    "explanation": "方針の強制はツール実行前に置きます。完了した呼び出しからモデルが読む内容を変えても、その呼び出しの影響を元に戻すことはできません。"
+  },
   "references": [
     {"title": "Claude Code: Hooks reference", "url": "https://code.claude.com/docs/en/hooks"},
     {"title": "Agent SDK: Permissions", "url": "https://code.claude.com/docs/en/agent-sdk/permissions"}

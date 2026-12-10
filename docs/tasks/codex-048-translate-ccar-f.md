@@ -1,6 +1,6 @@
 # codex-048：CCAR-F の全180問を和訳する
 
-- 状態：未着手
+- 状態：作業中
 - 担当：Codex
 - ブランチ：`content/translate-ccar-f`（作成済み。`main` の `53efd73`（CCAR-F の180問のマージ後）から作り、この指示書だけをコミットしてある）
 - 作業フォルダ：`~/repos/claude-code-training.codex`（Codex 用の worktree）
@@ -110,8 +110,30 @@ CCAR-F の5分野の `ja` を埋め、`ja.status` を `draft` にします。**�
 
 | 順 | 分野 | 状態 | 問題数 | コミット | メモ |
 |---|---|---|---|---|---|
-| 1 | d1 | 未着手 | 49 | | |
-| 2 | d3 | 未着手 | 36 | | |
+| 1 | d1 | 完了 | 49 | 「CCAR-F d1 を和訳（49問）」 | 全問draft、指定3検証・原本照合成功。CI 2問に補足 |
+| 2 | d3 | 作業中 | 36 | | |
 | 3 | d4 | 未着手 | 36 | | |
 | 4 | d2 | 未着手 | 32 | | |
 | 5 | d5 | 未着手 | 27 | | |
+
+### 共通の確認方法
+
+- 開始時HEADは `35830c5`。`git merge main` は `Already up to date.`。指示書の開始時履歴の記述より進んでおり、レビューsha256からjaとsupplementを除く変更も取り込み済みだった。
+- 変更前の全588問を `.cache/ccarf-translate-original/data/questions/` に保存した。`.cache/ccarf_translate.py audit` で、訳した問題のja・supplement以外の不変、他試験と未着手問題のバイト単位の不変、選択肢ID・順序、全理由・解説の存在、複数選択の文末、バッククォートの内容、13用語の対象と補足文面を確認する。
+- 承認済み13用語の日英の定義は `.cache/bulk-term-definitions.json` を使い、13用語すべてがCCDV-Fのsupplementの文面と一致することを確認した。補足の対象判定には問題文・選択肢・理由・解説を含め、補足自身は含めない。
+- 数値と識別子の欠落候補・文末表記は `.cache/ccarf_quality.py` で確認する。作業用のスクリプトと訳文の小分けファイルは `.cache/` に保存（管理対象外）。
+
+### d1（2026-12-10）
+
+- 49問（single 43、multi 6）の問題文・全選択肢・全理由・全解説を和訳し、draftにした。4問程度ずつファイルに保存し、再開位置を更新した。
+- `./dev check` 成功（108テスト、検証、ビルド）、`./dev validate --strict-counts` 成功、`./dev py tools/check_ccar_f.py` はエラー0件・既存の103語の警告1件。全588問との原本照合、`git diff --check` も成功。
+- 数値・識別子の欠落は見つからなかった。機械確認が挙げた `ccarf-og-1.6-003` の2.4 million／4.2 millionは240万／420万と訳しており同値。
+- 用語の補足：CI 2問（`ccarf-og-1.5-007`、`ccarf-og-1.6-007`）、ほか12用語は0問。
+- 補足の候補（未追加）：ストラングラー方式のラッパー（`ccarf-og-1.3-006`）。移行方式の名称だけでは意味が分かりにくいため記録。承認済み13用語以外の補足は書いていない。原文の明らかな誤りは見つからなかった。
+- glossaryにstrangler wrapper、in-place rewrite、line coverageを追加。担当外のファイルは変更していない。pushとmainへのマージは行っていない。
+
+### 再開位置（随時更新）
+
+- 訳済み問数：{"d1": 49, "d3": 0, "d4": 0, "d2": 0, "d5": 0}。各分野の `ja.status` が `todo` の先頭から再開する。
+- 原本：`.cache/ccarf-translate-original/data/questions/`（開始時HEAD `35830c5`、全588問）。照合：`./dev py .cache/ccarf_translate.py audit`。
+- 翻訳は数問ずつ保存。分野完了後に指定の3検証と原本照合を通し、分野単位でコミットする。

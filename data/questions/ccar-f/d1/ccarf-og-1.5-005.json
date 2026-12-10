@@ -41,7 +41,38 @@
     ],
     "explanation": "Use call interception for constraints on actions and result interception for data transformations that must precede the model's reasoning over tool output."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "チームは2つの要件にAgent SDKのフックを使います。エージェントは500ドルを超える `process_refund` をブロックして `escalate_to_human` に送り、それ以下の返金は通常どおり進める必要があります。`lookup_order` はチームが変更できない2つのバックエンドを読み、一方は `12999` のような整数のセント額、もう一方は `\"129.99\"` のようなドル額の文字列を返します。エージェントが顧客に誤った注文合計額を伝えていたため、すべての金額をドルで読み取らせたいと考えています。組み合わせてこれらの要件を満たすフックを2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "`process_refund` の `PreToolUse` フックで `tool_input` の金額を調べ、500ドルを超えていれば `permissionDecision: \"deny\"` と、`escalate_to_human` に進むよう指示する `permissionDecisionReason` を返す",
+        "note": "引数に依存するルールをコールバック内で強制し、禁止された呼び出しを実行前に拒否するとともに、必要な代替ワークフローをモデルに説明します。"
+      },
+      {
+        "id": "b",
+        "text": "500ドルを超える `process_refund` 呼び出しをmatcherで選ぶ `PreToolUse` フックを使い、コールバックが受け取るすべての呼び出しに `permissionDecision: \"deny\"` を返す",
+        "note": "matcherが選ぶのは引数の値ではなくツール名なので、金額はコールバック自身が調べる必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "`lookup_order` の `PostToolUse` フックで、ツールの結果のすべての注文金額をドルに変換し、変換済みの結果を `updatedToolOutput` でエージェントに返す",
+        "note": "モデルが推論に使う前に、結果を捕捉する時点で正規化し、異なる形式の値を一貫した単位に置き換えます。"
+      },
+      {
+        "id": "d",
+        "text": "`lookup_order` の `PreToolUse` フックで注文金額をドルに変換し、変換した値を `updatedInput` で返して、各バックエンドから一貫した合計額を得られるようにする",
+        "note": "このイベントで見えるのは送信する引数であり、ドルへの変換が必要な戻り値の注文金額ではありません。"
+      },
+      {
+        "id": "e",
+        "text": "`Stop` フックでエージェントの最終返答の注文金額をセントからドルに変換し、応答が終わる時点で変換を完了する",
+        "note": "このイベントの時点では、エージェントはすでに生の値を使って推論し、会話中に合計額を伝えています。"
+      }
+    ],
+    "explanation": "操作の制約には呼び出しの実行前の捕捉を使い、モデルがツール出力から推論する前に必要なデータ変換には結果の捕捉を使います。"
+  },
   "references": [
     {"title": "Agent SDK: Hooks", "url": "https://code.claude.com/docs/en/agent-sdk/hooks"},
     {"title": "Agent SDK: Python reference", "url": "https://code.claude.com/docs/en/agent-sdk/python"}

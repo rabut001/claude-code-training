@@ -36,7 +36,33 @@
     ],
     "explanation": "Distinguish intermediate assistant text from the SDK's completion result, and present the successful result's final answer after the run has finished."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "PythonのAgent SDKラッパーは、`query()` のすべてのメッセージを処理しています。`TextBlock` を含む最初の `AssistantMessage` のテキストを保存し、ストリームの終了後に表示します。先週はセッションの約45%で、エンジニアには「まず再試行の設定がどこで定義されているかを探します」のような文章しか表示されませんでした。ログでは、その後Claudeが10〜20個のファイルを読み、完全な説明を生成して正常に終了していました。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "最終回答まで文章を書かないようClaudeにシステムプロンプトで指示し、ラッパーが最初に取得したテキストを引き続き表示する",
+        "note": "プロンプトで途中の文章を抑えても、Claudeが進捗を書いたときにラッパーが誤って選ぶルールは残ります。"
+      },
+      {
+        "id": "b",
+        "text": "ラッパーで `ResultMessage` を取得し、`subtype` が `\"success\"` であることを確認して、ストリームの終了時に `result` フィールドを表示する",
+        "note": "SDKは結果メッセージで完了を報告します。成功を確認して最終テキストを読み取れば、進捗を回答と取り違えずに済みます。"
+      },
+      {
+        "id": "c",
+        "text": "ラッパーを変更して、「まとめると」や「仕組みは次のとおりです」を含む最初のテキストを取得し、ストリームの終了後に表示する",
+        "note": "締めくくりの表現には幅があり、その後にツールを使う前にも現れるため、言い回しは信頼できる完了シグナルにはなりません。"
+      },
+      {
+        "id": "d",
+        "text": "ラッパーでストリーム中の最後の `UserMessage` の内容を取得し、ストリームの終了後に回答として表示する",
+        "note": "`UserMessage` が運ぶのは、ファイルの内容などClaudeに返すツールの結果であり、Claudeが生成した説明ではありません。"
+      }
+    ],
+    "explanation": "アシスタントの途中の文章とSDKの完了結果を区別し、実行の終了後に成功結果の最終回答を提示します。"
+  },
   "references": [
     {
       "title": "Agent SDK: How the agent loop works",

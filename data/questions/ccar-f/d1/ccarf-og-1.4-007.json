@@ -41,7 +41,38 @@
     ],
     "explanation": "Record the prerequisite's successful result in session state, then consult that state before allowing the dependent tool to execute."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "チームは、同じセッションで `get_customer` が確認済みとした顧客にのみ `process_refund` を実行できるよう、コードで強制する予定です。`get_customer` は `customer_id` と、trueまたはfalseに設定された `verified` フィールドを含むJSONを返します。実装では、4つのMCPツールの背後にあるバックエンドツールを変更せず、Agent SDK自体の機能を使う必要があります。このチェックを組み合わせて実装できるものを2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "`get_customer` の `PostToolUse` フックで `tool_response` を読み、返された `verified` がtrueならセッションの `customer_id` を記録する",
+        "note": "結果のフックで確認の成功を明示的に記録すると、後の前提条件チェックで調べられるセッション状態を提供できます。"
+      },
+      {
+        "id": "b",
+        "text": "`disallowedTools` に `process_refund` を追加し、SDKがセッション中に `get_customer` で確認済みとされた顧客にのみそのツールを使えるようにする",
+        "note": "静的な拒否ルールは以前の呼び出しに依存できません。ツールの拒否はそれを取り除くだけで、条件付きの利用を実装するものではありません。"
+      },
+      {
+        "id": "c",
+        "text": "`Stop` フックでセッションに確認済みの顧客IDが記録されているか調べ、なければ返金を取り消す",
+        "note": "このイベントはエージェントの応答が完了するとき、返金の呼び出し後に実行されるため、ツールの実行を防げません。"
+      },
+      {
+        "id": "d",
+        "text": "`process_refund` の `PreToolUse` フックを使い、セッションに確認済みIDの記録がなければ、`permissionDecisionReason` とともに `permissionDecision: \"deny\"` を返す",
+        "note": "前提条件のフックは実行前に呼び出しを拒否し、ルールを強制するとともに、確認がないことをモデルに説明できます。"
+      },
+      {
+        "id": "e",
+        "text": "`UserPromptSubmit` フックで顧客のメッセージごとに注意書きを追加し、返金前に `get_customer` で顧客を確認するようエージェントに伝える",
+        "note": "コンテキストの追加はモデルが従うべき指示を増やすもので、認められないツール呼び出しをブロックしません。"
+      }
+    ],
+    "explanation": "前提条件が成功した結果をセッション状態に記録し、依存するツールの実行を許可する前にその状態を参照します。"
+  },
   "references": [
     {
       "title": "Agent SDK: Hooks",
