@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "ccarf-og-4.3-001",
+  "exam": "ccar-f",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.3 Enforce structured output using tool use and JSON schemas",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The pipeline calls the Claude API; invoice and contract paths use extraction tools. The older paper path lists record fields and requests 'only a JSON object' in its system prompt, then parses response text for the literature database. One in 20 responses fails: some start 'Here is the extracted record:'; some long papers end mid-object. Adding 'Do not include any text outside the JSON object' has left the failure rate unchanged. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Define `extract_paper` with the record's JSON schema as its `input_schema`, and read each record from the response's `tool_use` block's `input`.",
+        "note": "An extraction tool's schema defines the record's shape, and its input carries data directly without parsing JSON from response text."
+      },
+      {
+        "id": "b",
+        "text": "Strengthen the system prompt: 'Your entire response must be a single valid JSON object, starting with { and ending with }.'",
+        "note": "A similar instruction already left the failure rate unchanged; the pipeline would still parse free text."
+      },
+      {
+        "id": "c",
+        "text": "Add a repair step that strips text before the first brace and closes unbalanced braces before parsing the response as JSON.",
+        "note": "Closing braces cannot recover missing content from the papers' incomplete records; repair leaves the text-parsing dependency intact."
+      },
+      {
+        "id": "d",
+        "text": "Request a fenced JSON code block, and extract its contents with a regular expression before parsing the record for the database.",
+        "note": "A code fence still holds generated text that needs parsing, leaving the same fragile dependency behind."
+      }
+    ],
+    "explanation": "Use a tool schema to define the record's shape and consume the input object directly, removing the response-text parsing failures."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
