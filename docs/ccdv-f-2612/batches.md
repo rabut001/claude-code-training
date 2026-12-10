@@ -101,8 +101,8 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 - 作業フォルダ：`../claude-code-training.codex`（`CODEX_WORKTREE` で変えられる）
 - 実行制限：**ユーザーの Codex の設定のまま**です。`./dev codex` は実行制限のオプションを何も足しません。Claude は Codex の設定を作ったり書き換えたりしません。
   - 既定の実行制限（workspace-write）では、Codex は自分の worktree の git 領域（`.git/worktrees/claude-code-training.codex/`）に書き込めず、Docker も使えません（CCAR-F の b01 で確認。`docs/ccar-f/review/b01.md`）。
-  - そこでユーザーが、Codex の実行ルール（`~/.codex/rules/default.rules`）で、必要なコマンドだけを制限の外で動かせるようにしています（2026-12-08 に確認）。量産で使うのは `./dev …`、`git add`、`git commit`、`git merge`（`--abort` を含む）です。
-  - ルールにないコマンド（`git switch`、`git restore`、`git reset`、`git stash`、`docker` を直接呼ぶ、など）は失敗します。Codex の手順は、これらを使わずに済むように書きます。新しく必要になったら、ユーザーに頼みます。
+  - そこでユーザーが、Codex の実行ルールで、必要なコマンドだけを制限の外で動かせるようにしています。ルールは、全体の `~/.codex/rules/default.rules`（`./dev …`、`git add`、`git commit`、`git merge` など）と、Codex の worktree の `.codex/rules/default.rules`（git の管理対象外。`git switch`、`git checkout`、`git fetch`、`git pull`、`docker compose` など）の2か所にあります（2026-12-11 に確認）。
+  - ルールにないコマンド（`git restore`、`git reset`、`git stash` など）は失敗します。Codex の手順は、これらを使わずに済むように書きます。新しく必要になったら、ユーザーに頼みます。Claude は Codex の設定を作ったり書き換えたりしません。
 - 記録：`.cache/ccdv-f-2612/codex/<指示書の名前>-<日時>.log`（全体）と `.last.md`（最後の返事）
 - 終了コードは `codex exec` のもの。0 以外なら、ログの末尾を見て理由（利用枠、エラー）を確かめる
 
