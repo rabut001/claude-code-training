@@ -1,0 +1,65 @@
+{
+  "id": "ccarf-og-5.3-002",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "The document analysis subagent searches the team's library of licensed industry reports with `search_library`, the team's own MCP tool, for each subtopic. The tool already returns an error result when the library cannot be reached and a successful empty list when no report matches. The subagent's returned result says 'No relevant library documents for this subtopic' in both cases. Editors find reports stating that no industry report covers a subtopic for which reports existed, because the library had been unreachable. The coordinator also re-runs and broadens library searches for subtopics that truly have no reports, adding about 9 minutes per run. The team is writing the rule in the subagent's prompt for what to return when a subtopic yields no documents. Write the stem in this order: the tool and what it already returns, what the subagent returns, the two consequences, the rule being written, then the question. End with 'Which rule best tells the subagent what to return?'",
+  "tests": "Distinguish access failures (which need a retry decision) from valid empty results (successful queries with no matches) when reporting to the coordinator.",
+  "correct": [
+    {
+      "point": "Report a search that ran and matched nothing as a completed result with no matches, and a search that could not run as a failure that says what was attempted.",
+      "basis": [
+        "S01",
+        "S36",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Report both cases as no relevant documents, since either way the subtopic has no library material that the report can use.",
+      "why_wrong": "An unreachable library says nothing about whether reports exist; reporting it as no material produces the false 'no report covers this' statements.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Report both cases as failures, since a search that matches nothing may also point to a problem the coordinator should look into.",
+      "why_wrong": "A search that ran and matched nothing is a valid answer; marking it as a failure keeps the coordinator re-running searches that cannot find anything.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Report only the number of documents found for each subtopic, and let the coordinator infer outages from repeated zero counts.",
+      "why_wrong": "A zero count looks the same whether the library was down or no report exists, so the coordinator still cannot tell them apart.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools.md"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "The tool already distinguishes the two cases (background); the item is about what the subagent passes on. Never the tool-level fix (2.2-002), fixed search steps as the cause (1.3-005), or a web search timeout.",
+    "S3 framing (scenarios/s3.md, ts/5.3.md): a multi-agent research system whose coordinator delegates to web search, document analysis, synthesis, and report generation subagents. Failures originate only behind the team's own MCP tools that subagents call; never the subagent's own API error, stall, turn or budget limit, and never a web search subagent timeout. A subagent's error report is 'the result it returns to the coordinator', in prose; never SDK message types, `status` fields, or harness behavior as the reason an option is right or wrong (G-5.3-c). Tool-level error shape (`errorCategory`, `isRetryable`, local retries) is background only. Never resuming from checkpoints, right or wrong (G-5.3-d). Guide sample Q8 is off-limits in setting, angle, option set and wording; at most one of Q8's distractor ideas (generic status after retries, empty or partial result returned as success, terminating the workflow) per item. No correct option says 'structured error context' or lists 'failure type, attempted query, partial results, alternative approaches' in the guide's words; name the concrete contents instead. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

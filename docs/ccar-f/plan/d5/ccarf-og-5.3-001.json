@@ -1,0 +1,66 @@
+{
+  "id": "ccarf-og-5.3-001",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The web search subagent searches five specialist sources for each subtopic through the team's own MCP tools, and retries retryable tool failures itself a limited number of times. When a failure remains, its returned result says only that the subtopic could not be completed. In 12% of runs a source stayed unavailable for the whole run, such as a national statistics portal down for 12 hours of scheduled maintenance. The logs show the coordinator then sending the same subtopic to a new search instance, which hit the same source and repeated the other four sources' searches, or dropping the subtopic from the report. In most of these runs the first instance had already collected findings from the other four sources, and editors later found the same figures in the agency's published annual report. Do not name the cause. Write the stem in this order: the five sources and local retries, what the returned result says, the outage, what the coordinator did, the findings already collected and the annual report, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Return structured error context to the coordinator (failure type, what was attempted, partial results, alternatives) so it can recover intelligently; generic failure statuses hide that context.",
+  "correct": [
+    {
+      "point": "When it cannot finish a subtopic, have the web search subagent return which source failed and why, the queries it ran, the findings from the other sources, and other sources that might hold the same data.",
+      "basis": [
+        "S01",
+        "S32",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the coordinator send any failed subtopic to new web search instances until one of them succeeds or the run's time limit is reached.",
+      "why_wrong": "The source stays down for the whole run, so new instances hit the same outage and repeat the searches that already worked.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Have the web search subagent return the findings from the sources that worked as a normal completed result, without mentioning the source that failed.",
+      "why_wrong": "The coordinator would treat the subtopic as fully covered and never look for the figures in another source such as the annual report.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Add an instruction to the coordinator's prompt to judge from the subtopic and the other results whether a failed subtopic is worth sending out again.",
+      "why_wrong": "The returned result says only that the subtopic failed, so the coordinator lacks the facts it would need to judge.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Stem facts that decide it: the source is down all run (rules out re-sending), findings were already collected (rules out restarting from nothing), the figures existed elsewhere (shows an alternative was available). Keep all three.",
+    "The suppress option is Q8's only idea in this item. Never a timeout, a tool error response change (2.2), or a specific retry count.",
+    "S3 framing (scenarios/s3.md, ts/5.3.md): a multi-agent research system whose coordinator delegates to web search, document analysis, synthesis, and report generation subagents. Failures originate only behind the team's own MCP tools that subagents call; never the subagent's own API error, stall, turn or budget limit, and never a web search subagent timeout. A subagent's error report is 'the result it returns to the coordinator', in prose; never SDK message types, `status` fields, or harness behavior as the reason an option is right or wrong (G-5.3-c). Tool-level error shape (`errorCategory`, `isRetryable`, local retries) is background only. Never resuming from checkpoints, right or wrong (G-5.3-d). Guide sample Q8 is off-limits in setting, angle, option set and wording; at most one of Q8's distractor ideas (generic status after retries, empty or partial result returned as success, terminating the workflow) per item. No correct option says 'structured error context' or lists 'failure type, attempted query, partial results, alternative approaches' in the guide's words; name the concrete contents instead. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ccarf-og-5.3-004",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The coordinator receives failure reports, recovers where it can, and proceeds with partial results. It passes the synthesis subagent the complete findings with sources, plus the list of sources that could not be reached and the topics they would have covered. Reports go out on a fixed weekly schedule, and alternatives were tried during the run. The synthesis subagent's output lists findings by topic with citations and has no place for coverage. Editors find that a section whose main source, a national statistics portal, was unavailable reads as complete, and a client quoted its 'no evidence of X' as a finding. Another section rests on one trade press article yet reads as firmly as sections with six independent sources. Write the stem in this order: what the coordinator already does and passes, the schedule and the alternatives tried, the synthesis output, the two editor findings, then the question. End with 'What change would most effectively address this?'",
+  "tests": "Structure synthesis output with coverage annotations indicating which findings are well supported and which topic areas have gaps due to unavailable sources.",
+  "correct": [
+    {
+      "point": "Change the synthesis output to mark, for each topic area, which findings several independent sources support and which areas have gaps because named sources could not be reached.",
+      "basis": [
+        "S01",
+        "S62",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the report generation subagent leave out any section that relied on a source that could not be reached during the run.",
+      "why_wrong": "It hides what was found and that a gap exists, and it does nothing for the section that rests on one article.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Add a standard note to every report saying that some sources may have been unavailable during the research.",
+      "why_wrong": "A general note does not tell readers which sections have gaps or which findings rest on a single source.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": []
+    },
+    {
+      "point": "Hold each report until every source can be reached again, and rerun the research for the affected topics at that time.",
+      "why_wrong": "Reports go out on a fixed weekly schedule, and alternatives were already tried during the run.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "The stem must show that readers lack per-area information (the 'no evidence' quote and the single-source section) and that the gap cannot be filled within the run (schedule, alternatives tried); the general-note option is near 1.2-003's wrong option.",
+    "Never re-delegation (1.2-003), conflicting values or established-versus-contested sections (5.6), lost citations (1.3-001), or confidence scores (G-5.2-d).",
+    "S3 framing (scenarios/s3.md, ts/5.3.md): a multi-agent research system whose coordinator delegates to web search, document analysis, synthesis, and report generation subagents. Failures originate only behind the team's own MCP tools that subagents call; never the subagent's own API error, stall, turn or budget limit, and never a web search subagent timeout. A subagent's error report is 'the result it returns to the coordinator', in prose; never SDK message types, `status` fields, or harness behavior as the reason an option is right or wrong (G-5.3-c). Tool-level error shape (`errorCategory`, `isRetryable`, local retries) is background only. Never resuming from checkpoints, right or wrong (G-5.3-d). Guide sample Q8 is off-limits in setting, angle, option set and wording; at most one of Q8's distractor ideas (generic status after retries, empty or partial result returned as success, terminating the workflow) per item. No correct option says 'structured error context' or lists 'failure type, attempted query, partial results, alternative approaches' in the guide's words; name the concrete contents instead. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}

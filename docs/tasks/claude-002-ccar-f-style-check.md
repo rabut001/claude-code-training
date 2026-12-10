@@ -88,6 +88,8 @@
 | 48 | ccarf-og-4.4-002 | b21 | 無作為。問題文が詰まっている（"a script requires PR files and changed-hunk lines"、"6% fail: `src/auth/session.py:212` versus changed lines 40–75"）。読みにくければ ng |
 | 49 | ccarf-og-4.5-002 | b22 | 無作為。バッチではチームのツールを途中で実行できない（G-4.5-d、ユーザーが決定） |
 | 50 | ccarf-og-4.6-006 | b23 | 無作為。2つ選ぶ問題。独立したレビューと統合の実行 |
+| 51 | ccarf-og-5.1-003 | b24 | 無作為。複数の課題を課題ごとの記録で保つ |
+| 52 | ccarf-og-5.2-003 | b25 | 無作為。電話番号で複数のアカウントが返るときは識別子を尋ねる |
 
 ## 3. 1問ずつの進め方
 

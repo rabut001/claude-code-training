@@ -1,0 +1,57 @@
+{
+  "id": "ccarf-og-5.3-003",
+  "scenario": "s3",
+  "verified": "2026-12-10",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "The application around the coordinator ends the run and shows the user an error whenever any subagent reports a failure it could not resolve. Runs have 6 to 10 search and analysis tasks. In 15% of runs one task fails for the rest of the run, for example a source that cannot be reached or a document that cannot be opened, and the user gets no report although the other tasks succeeded. Users resubmit and wait a median of 25 minutes again. A teammate proposes that, when a subagent reports a failure, the coordinator treat that task as having found nothing and continue, so every run produces a report. Write the stem in this order: the current behavior, the tasks and the failures, what users experience, the proposal, then the question. End with 'How should you evaluate this proposal?'",
+  "tests": "Silently suppressing errors and terminating whole workflows on a single failure are both anti-patterns; continue with partial results while giving the coordinator the failure context to recover and record gaps.",
+  "correct": [
+    {
+      "point": "Adopt it in part: keep the run going, but give the coordinator each failure report, with what failed, what was tried, and any findings, so it can retry differently, try another source, or proceed and record the gap.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as proposed, since every run would then produce a report and a failed task affects only a small part of each run.",
+      "why_wrong": "Treating a failure as finding nothing hides it, so the report presents a missing area as if it had been researched.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Reject it, and have the application rerun the whole research run automatically whenever a subagent reports a failure it could not resolve.",
+      "why_wrong": "The failure lasts for the rest of the run, so a full rerun repeats the successful tasks and likely hits the same failure.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    },
+    {
+      "point": "Reject it, and have the failed subagent keep retrying its task until it succeeds, so the run finishes with no missing results.",
+      "why_wrong": "The failure lasts for the rest of the run, so retrying only delays the report without filling the gap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Terminating appears only as the stem's current behavior; adopt-as-proposed (suppression) is Q8's only idea as an option. The correct option does not describe how the synthesis output marks gaps (item 4's angle).",
+    "Never resuming or checkpoints, right or wrong (G-5.3-d).",
+    "S3 framing (scenarios/s3.md, ts/5.3.md): a multi-agent research system whose coordinator delegates to web search, document analysis, synthesis, and report generation subagents. Failures originate only behind the team's own MCP tools that subagents call; never the subagent's own API error, stall, turn or budget limit, and never a web search subagent timeout. A subagent's error report is 'the result it returns to the coordinator', in prose; never SDK message types, `status` fields, or harness behavior as the reason an option is right or wrong (G-5.3-c). Tool-level error shape (`errorCategory`, `isRetryable`, local retries) is background only. Never resuming from checkpoints, right or wrong (G-5.3-d). Guide sample Q8 is off-limits in setting, angle, option set and wording; at most one of Q8's distractor ideas (generic status after retries, empty or partial result returned as success, terminating the workflow) per item. No correct option says 'structured error context' or lists 'failure type, attempted query, partial results, alternative approaches' in the guide's words; name the concrete contents instead. Style: write the stem in full sentences of plain English within about 90 words. Do not compress with slashes, colons in place of verbs, 'versus', or symbol shorthand; if a fact does not fit, shorten the background, never the facts listed in the situation."
+  ]
+}
