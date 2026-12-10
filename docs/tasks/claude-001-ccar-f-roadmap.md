@@ -201,6 +201,9 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 | G-4.1-a・c〜h | CONFIRMED か EXTENDED で、まとめ資料の方針のとおり |
 | S6 の設定 | チームのパイプラインのコードから Claude API を呼び、抽出用のツール（`extract_invoice`・`extract_contract`・`extract_paper`）の入力スキーマで記録を受け取る。文書は請求書・契約書・研究論文の3種類だけ（`scenarios/s6.md`。Claude が決め、2026-12-10 にユーザーに伝えた） |
 | G-4.2-a〜h | CONFIRMED か EXTENDED で、まとめ資料の方針のとおり。G-4.2-d（例に理由を示すことと、新しいモデルの `reasoning_extraction`）は、例には短い理由だけを書き、出力に推論や理由の項目を求める選択肢は出さない |
+| G-4.3-a（tool use と JSON スキーマが「スキーマどおりの出力を保証する最も確実な方法」） | 提案のとおり。正解はガイドの形（抽出用のツールの `tool_use` の `input` から記録を読む）にし、「最も確実」「保証する」とは問わない。`output_config.format`・`output_format` は選択肢に出さず、strict とそうでないものを比べない。`strict: true` は意味の誤りを問う問題の問題文にだけ出す（2026-12-10、ユーザーが決定） |
+| G-4.3-b（`tool_choice` の `any` と強制） | 提案のとおり。G-2.3-g の書き方で、`tool_choice` は 4.3 の1問（文書の種類が分からない → `any`）だけ。特定のツールを強制する問題は作らず、ガイドの `extract_metadata` も使わない（2026-12-10、ユーザーが決定） |
+| G-4.3-c〜h | EXTENDED で、まとめ資料の方針のとおり |
 
 ## 4. 数の目標
 
