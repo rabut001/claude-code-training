@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-3.2-006",
+  "setting": "knowledge-assistant",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A knowledge-assistant company has 14 service repositories owned by three teams. Each repository holds its own copy of the same Claude Code setup: two skills (API review and release notes), a reviewer subagent, and a hook that runs the linter after edits. The copies have drifted: some repositories have older skill versions and one lacks the hook. Platform engineering wants one source for this setup, with versioned updates that reach all 14 repositories. The company's other repositories (data science notebooks, marketing sites) must not get this setup. End with a question such as 'Which approach best meets these requirements?'",
+  "tests": "Packaging for distribution: a plugin bundles skills, subagents, and hooks with a manifest; listed in an internal marketplace and enabled at project scope in each repository, it gives one versioned source; managed settings reach everyone in the organization, and copies drift.",
+  "correct": [
+    {
+      "point": "Package the skills, subagent, and hook as one plugin in an internal plugin marketplace, and enable it at project scope in the 14 service repositories so updates arrive as new plugin versions.",
+      "basis": [
+        "S24",
+        "S25",
+        "S23"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Deploy the skills, subagent, and hook through the organization's managed settings so that every engineer's Claude Code gets the same setup.",
+      "why_wrong": "Managed settings reach every engineer in every repository, including the data science and marketing repositories that must not get it.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": [
+        "S24",
+        "S11"
+      ]
+    },
+    {
+      "point": "Create a template repository with the `.claude/` folder and have each team copy it into their repositories whenever the template changes.",
+      "why_wrong": "It keeps 14 copies that can drift again; the copies are updated only when someone remembers to recopy them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S23",
+        "S24"
+      ]
+    },
+    {
+      "point": "Have each engineer on the three teams install the plugin at user scope so it is available in every project they open.",
+      "why_wrong": "User scope follows the person into every repository, including ones that must not get the setup, and each engineer must remember to install it.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S24"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    },
+    {
+      "title": "Claude Code: Create a plugin marketplace",
+      "url": "https://code.claude.com/docs/en/plugins/create-marketplace"
+    },
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "G-3.2-f: no item hinges on a marketplace source type, a CLI subcommand, a validation message, or a version. Do not reuse the 2.3 angle (dependency ranges, plugin_errors gates).",
+    "Wrong options are right elsewhere: managed settings when every engineer must have it; a template for a one-time bootstrap; user scope for a personal tool.",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+  ]
+}
