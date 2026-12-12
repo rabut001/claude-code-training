@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-1.1-003",
+  "setting": "coding-agent",
+  "material": "request",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A platform team wants to automate updating call sites across a 4,000-package monorepo whenever an internal API changes. Show two recent change requests in brief: one touched 12 files in 3 packages, another 340 files in 61 packages, and some packages needed different edits (a wrapper here, a configuration change there). Which files and which kind of edit are needed cannot be known before reading the code. A senior engineer prefers a fixed pipeline of predefined steps because it is simpler and more predictable. The team accepts higher token cost if results are complete. End with a question such as 'Which design best fits this task?'",
+  "tests": "Workflows fit tasks whose steps can be predefined; when the subtasks cannot be predicted in advance (for example, the number and nature of files to change), an orchestrator that breaks the task down dynamically and delegates to workers, or an agent, fits better.",
+  "correct": [
+    {
+      "point": "Use an orchestrator that reads the change, decides which packages and edits are needed, delegates each package's edit to a worker, and combines the results.",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use a fixed pipeline with one predefined step per known edit type, because a predictable workflow is simpler and easier to check than an agent.",
+      "why_wrong": "Starting simple is right only when the steps can be predefined; here the files and kinds of edit cannot be known before reading the code.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S87"
+      ]
+    },
+    {
+      "point": "Send the whole change to one model call with a very large context window and ask for every edit at once.",
+      "why_wrong": "A single call cannot read the code it needs to discover the edits, and making it larger does not let it decide and delegate dynamic subtasks.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S87",
+        "S90"
+      ]
+    },
+    {
+      "point": "Run a parallel step that sends every one of the 4,000 packages to a separate call to check whether it needs an edit.",
+      "why_wrong": "It replaces dynamic decomposition with an exhaustive fixed fan-out that spends calls on thousands of unaffected packages.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "The senior engineer's 'simpler workflow' is the principle-sounding trap, wrong because of the stated fact that subtasks cannot be predefined.",
+    "Do not make the answer turn on the names 'workflow' vs 'agent' (G-1.1-a); describe whether the steps are fixed in code."
+  ]
+}
