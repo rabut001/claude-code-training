@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-1.2-003",
+  "setting": "fintech-ops",
+  "material": "usage-data",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A fintech company's reconciliation agent (Agent SDK) must keep an audit record of every tool call it makes, successful or not. The team logs calls with a hook on the event that fires after a tool call succeeds. Show the monthly figures: the audit log has 1,840 entries, while the session traces show 1,912 tool calls; all 72 missing calls ended with a tool error (timeouts and rejected queries). The auditors need the failed calls most. End with a question such as 'What change would most effectively complete the audit log?'",
+  "tests": "The after-call hook fires only for calls that succeed; failed calls fire a separate failure event. Logging every call needs a hook on the failure event as well (or logging before each call).",
+  "correct": [
+    {
+      "point": "Add the same logging hook to the event that fires after a tool call fails, so that failed calls are recorded alongside successful ones.",
+      "basis": [
+        "S37"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Configure the agent to retry failed tool calls until they succeed, so that every call eventually reaches the existing logging hook.",
+      "why_wrong": "Retries change what the agent does and still leave the failed attempts unrecorded, which are what auditors need.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Ask the agent in its system prompt to call a `log_failure` tool whenever a tool call returns an error.",
+      "why_wrong": "Recording then depends on the model choosing to call the tool; the log must be complete.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S37",
+        "S73"
+      ]
+    },
+    {
+      "point": "Reconcile the audit log against the session traces each month and add the missing calls by hand.",
+      "why_wrong": "It fills the gaps after the fact and by hand, instead of recording each failed call when it happens.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S37"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ],
+  "avoid": [
+    "Name the events by what they do ('after a call succeeds', 'after a call fails'); event names may appear but are not the only cue (G-1.2-b, G-1.2-c)."
+  ]
+}
