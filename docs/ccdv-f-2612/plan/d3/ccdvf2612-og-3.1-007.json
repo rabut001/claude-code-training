@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-3.1-007",
+  "setting": "doc-review",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer at a document-review startup works in Claude Code on a large, unfamiliar repository on their own laptop, with no container or VM. The session is in Manual mode (config value `default`), so Claude asks before most file edits and shell commands. Show the developer's usage over one afternoon: about 60 approval prompts an hour, mostly routine test, lint, and search commands, and the developer admits approving without reading. A few commands must never run, such as deploying or deleting the shared staging database. End with a question such as 'Which change best reduces the prompts while keeping the session safe?'",
+  "tests": "Permission modes trade oversight for speed; on a developer's own machine, auto mode lets a classifier review actions and cuts routine prompts, with deny rules for things that must never run; bypassing all checks belongs only in an isolated environment.",
+  "correct": [
+    {
+      "point": "Switch to auto mode, which reviews each action with a classifier instead of prompting, and add deny rules for the deploy and staging-database commands.",
+      "basis": [
+        "S17",
+        "S18"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch to bypassPermissions mode for the afternoon and add deny rules for the deploy and staging-database commands.",
+      "why_wrong": "Bypass mode skips checks and is meant for isolated containers or VMs; the developer is on their own laptop with no isolation.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S17"
+      ]
+    },
+    {
+      "point": "Switch to acceptEdits mode so that Claude applies file edits without asking while the developer reviews the diffs afterwards.",
+      "why_wrong": "It removes edit prompts, but most prompts are routine commands, which still ask.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17"
+      ]
+    },
+    {
+      "point": "Add an allow rule for all Bash commands in the local settings, keeping Manual mode for everything else.",
+      "why_wrong": "It also pre-approves the deploy and database commands, which must never run.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S18"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "G-3.1-b (decided): the stem states the mode; Manual is written as 'Manual mode (config value `default`)'. Describe modes by behavior (G-3.1-c).",
+    "No attacker or injected text (7.2)."
+  ]
+}
