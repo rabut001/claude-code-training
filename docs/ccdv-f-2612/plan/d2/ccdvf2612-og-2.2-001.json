@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.2-001",
+  "setting": "support-chat",
+  "material": "request",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An electronics retailer's support chat calls the Messages API. The `system` field holds only one line naming the assistant. The tone and escalation rules (for example, 'hand refund requests over 500 dollars to a human agent') are sent as the text of the first `user` message of each conversation, before the customer's first question. To stay within its latency and cost budget, the application keeps only the most recent 40 messages in `messages` and drops older ones. Show a short summary of the request layout. Supervisors report that in long chats the assistant starts approving refunds over 500 dollars itself; every such case is past message 40. The budget does not allow sending full history. End with a question such as 'What change would most effectively fix this behavior?'",
+  "tests": "Where an instruction sits decides how long it lasts: the top-level `system` field is sent on every request, while an instruction in a user turn is part of the conversation and leaves when the application trims that turn.",
+  "correct": [
+    {
+      "point": "Move the tone and escalation rules into the top-level `system` field, so that they are sent with every request no matter how the application trims the conversation history.",
+      "basis": [
+        "S50"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Repeat the escalation rules more forcefully in the first user message, in capital letters and with an explanation of why they matter, so that Claude gives them more weight.",
+      "why_wrong": "The first user message is the one the application drops after 40 messages; stronger wording does not keep a dropped message in the request.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S50",
+        "S74"
+      ]
+    },
+    {
+      "point": "Stop trimming and send the full conversation history with every request, so that the first user message carrying the rules always stays in the context.",
+      "why_wrong": "It would keep the rules, but the stem says the latency and cost budget does not allow sending full history; moving the rules to `system` keeps them without that cost.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S50"
+      ]
+    },
+    {
+      "point": "Add a reminder to the end of every assistant reply stored in history, telling Claude to follow the escalation rules, so that recent messages still mention them.",
+      "why_wrong": "Rewriting stored assistant turns to carry instructions is fragile and still puts rules inside the conversation; the persistent place for rules is the `system` field.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S50"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Working with messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "avoid": [
+    "No mid-conversation `system` message option (model-dependent; G-2.2-c).",
+    "Do not make the answer turn on the word 'system' alone: the stem must show that the rules sit in a message that is trimmed.",
+    "The textbook 'send the full history' option is wrong only because of the budget fact in the stem; keep that fact explicit."
+  ]
+}
