@@ -1,6 +1,6 @@
 # codex-064：CCDV-F 2612 の問題を直す（2.1-008、差の方針 G-2.1-e）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/ccdv-f-2612-author`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
@@ -38,3 +38,11 @@
   ```
 
 ## 作業メモ（Codex が書く）
+
+- 前提確認：`content/ccdv-f-2612-author` で未コミットの変更なし。`main` は取り込み済み。最初に `app/ccdv-f-2612-batches` を取り込んだ。
+- 修正：`ccdvf2612-og-2.1-008` の1問。thinking の設定を述べた文を削除し、計画の順番どおり「The model and settings the agent uses support forced tool choice.」を入れた。解説も、このエージェントの対応する構成を前提に、最初のツールを強制して以後は既定に戻す説明にした。
+- 正解・選択肢・各 `note` は G-2.1-e に抵触しないため維持。問題 ID と `ja.status: todo` も維持した。
+- 問題だけのコミット：`c06f289`（CCDV-F 2612：ccdvf2612-og-2.1-008 を G-2.1-e に合わせて修正）。
+- 検証：`./dev validate`、`./dev py tools/check_ccar_f.py --exam ccdv-f-2612`、`./dev check` が成功。テスト116件成功、計画の検査はエラー0件。公式サンプルのキャッシュ `S01.txt` は取得済みで、言い回しの重複の警告なし。
+- 残った警告：量産途中の問題数81/180問、および対象外の `ccdvf2612-og-2.4-001`（106語）と `ccdvf2612-og-2.4-006`（103語）の長さの警告。今回の対象には警告なし。
+- 申し送り：計画からの変更・判断に迷った点なし。修正によって問題の sha256 が変わるので、G-2.1-e に沿った再レビューをお願いします。push はしていない。
