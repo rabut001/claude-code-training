@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-1.2-004",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A data team builds an Agent SDK analysis agent that must only read data files and query results; it must never write files or run shell commands. The team set the permission mode that approves every tool without prompts, so that the agent runs unattended, and listed only the read and search tools in the pre-approved tools list, expecting that list to limit the agent. Show the configuration in brief. Traces show the agent calling the file-writing tool and Bash during two runs. The agent must keep running unattended. End with a question such as 'Which configuration change best makes the agent read-only?'",
+  "tests": "An allow list pre-approves tools; it does not restrict them, and a mode that approves every tool approves unlisted tools too. Restriction comes from removing tools from the agent's available tools or denying them, or from a mode that denies anything not pre-approved.",
+  "correct": [
+    {
+      "point": "Restrict the agent's available tools to the read and search tools (or deny the write and shell tools), and stop using the mode that approves every tool.",
+      "basis": [
+        "S38"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the configuration and add a callback that checks each tool request and refuses writes and shell commands.",
+      "why_wrong": "With every tool approved by the mode, calls are approved before the callback is consulted, so it never sees them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Add 'you are a read-only analyst; never write files or run shell commands' to the system prompt.",
+      "why_wrong": "The model still decides; the tools stay available and approved.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Switch to the mode that prompts for approval of each tool call, so that a person can refuse any write.",
+      "why_wrong": "It makes the agent wait for a person, but the requirement is that it runs unattended.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Describe modes by behavior ('approves every tool without prompts'); mode names may appear but must not be the only cue (G-1.2-f).",
+    "No version-specific flags."
+  ]
+}
