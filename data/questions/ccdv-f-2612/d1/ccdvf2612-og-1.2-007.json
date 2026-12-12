@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-1.2-007",
+  "exam": "ccdv-f-2612",
+  "domain": "d1",
+  "subdomain": "1.2 Agent SDK Construction and Hooks",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A CI job uses a hand-written Messages API loop to fix build failures. The loop repeats while `stop_reason` is `tool_use`: execute requested tools, send their results, request another response. Last night it called `run_build` 300 times; each result reported the same missing dependency with `is_error` set. The CI timeout killed the run after two hours. Other runs finish in 5 to 15 calls. The team wants unrecoverable runs to stop quickly and report why. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase `max_tokens` for each model response so Claude has more room to diagnose the dependency failure and formulate a repair before requesting another build.",
+        "note": "A larger output allowance does not impose a stopping condition on repeated calls that keep returning errors."
+      },
+      {
+        "id": "b",
+        "text": "Return build failures as ordinary tool output without the error flag so Claude can continue processing the response instead of repeatedly treating the call as failed.",
+        "note": "Removing the error signal hides the failed build and does not add a stopping condition to the loop."
+      },
+      {
+        "id": "c",
+        "text": "Add an iteration cap and a repeated-failure retry limit inside the loop so reaching either ends the run with a report explaining the unresolved failure.",
+        "note": "The application controls custom-loop execution; explicit iteration and retry limits bound repeated failures and provide a meaningful terminal status."
+      },
+      {
+        "id": "d",
+        "text": "Reduce the CI timeout from two hours to 20 minutes so the job runner terminates stuck repair sessions earlier and releases build resources for other work.",
+        "note": "An external timeout kills the process sooner but does not make the loop terminate with a failure report."
+      }
+    ],
+    "explanation": "A custom harness must define its own bounded retry and termination conditions, preserving error information when it cannot recover."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
