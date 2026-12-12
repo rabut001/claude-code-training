@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.2-011",
+  "setting": "fintech-ops",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A fintech company's database-maintenance agent (Agent SDK) must never run destructive SQL such as `DROP TABLE` against the ledger database. The team added a hook that runs after each tool call: it checks the executed SQL and, if it is destructive, alerts the database team and adds a message telling Claude to stop. Show the hook configuration in brief. Last week a staging copy of a ledger table was dropped; the alert arrived seconds after the drop. The agent still needs to run other SQL. End with a question such as 'What change would most effectively enforce the rule?'",
+  "tests": "A hook that runs after a call reacts to what already happened and cannot undo it; to prevent an action, check it in a hook that runs before the call (and deny it), or use a deny rule.",
+  "correct": [
+    {
+      "point": "Move the check to a hook that runs before each SQL tool call and deny destructive statements before they execute, keeping the alert.",
+      "basis": [
+        "S37",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the after-call hook and make its message to Claude stronger, telling it never to run destructive SQL again in the session.",
+      "why_wrong": "The statement has already run when the hook fires; the next destructive statement would also run before the warning.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Add a rule to the system prompt that destructive SQL is forbidden and must be proposed to a person instead.",
+      "why_wrong": "The model still decides; the rule must hold on every call.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Remove the SQL tool and have the agent write SQL files that a person runs by hand.",
+      "why_wrong": "It blocks the rule's violations but also all routine SQL the agent needs to run.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S37"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "avoid": [
+    "No attacker or injected text (7.1/7.2).",
+    "Describe the events by timing ('after each tool call', 'before each tool call')."
+  ]
+}
