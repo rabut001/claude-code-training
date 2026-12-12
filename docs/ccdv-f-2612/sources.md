@@ -5,7 +5,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 
 - 取得：`./dev py tools/fetch_sources.py --exam ccdv-f-2612`。この表の資料を `.cache/ccdv-f-2612/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccdv-f-2612/sources/manifest.json` に記録します（git の管理対象外）。
   公式ドキュメントは Markdown 版を、試験ガイドは PDF とそのテキストを、記事は HTML から取り出した本文を保存します。
-- 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。空いている番号（S04〜S09、S33、S34）から使います。
+- 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。空いている番号（S04〜S09、S34）から使います。
 - 正解の根拠は**試験ガイド（S01）が最優先**です。現行のドキュメントとの違いは `notes/` の「Guide vs current docs」に記録します。
 - 古い版の試験ガイド（v1.0）と、古い版の問題集（Breeganzo）は根拠にしません。v1.0 は、範囲の違いを調べるときに見るだけです（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-2」）。
 - スキルの番号は `docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-1」です。
@@ -40,6 +40,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | S30 | Claude Code: Best practices | https://code.claude.com/docs/en/best-practices.md | Claude Code | 3.1, 3.2 |
 | S31 | Claude Code: Context window | https://code.claude.com/docs/en/context-window.md | Claude Code | 3.1, 6.1 |
 | S32 | Claude Code: Tools reference | https://code.claude.com/docs/en/tools-reference.md | Claude Code | 8.3 |
+| S33 | Claude Code: Model configuration | https://code.claude.com/docs/en/model-config.md | Claude Code | 1.3, 3.1, 6.1 |
 | S35 | Agent SDK: Overview | https://code.claude.com/docs/en/agent-sdk/overview.md | Agent SDK | 1.1, 1.2 |
 | S36 | Agent SDK: How the agent loop works | https://code.claude.com/docs/en/agent-sdk/agent-loop.md | Agent SDK | 1.1, 1.2, 1.3, 6.1 |
 | S37 | Agent SDK: Hooks | https://code.claude.com/docs/en/agent-sdk/hooks.md | Agent SDK | 1.2, 7.2 |
@@ -115,19 +116,19 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 |---|---|
 | 1.1 Architecture and Runtime Selection | S35, S36, S40, S42, S45, S46, S47, S87, S90, S91, S99 |
 | 1.2 Agent SDK Construction and Hooks | S14, S15, S35, S36, S37, S38, S39, S40, S73 |
-| 1.3 Agent Pattern Diagnosis | S36, S40, S41, S63, S64, S65, S87, S89, S90, S95 |
+| 1.3 Agent Pattern Diagnosis | S30, S31, S33, S36, S40, S41, S63, S64, S65, S87, S89, S90, S95 |
 | 2.1 Messages API Mechanics | S50, S51, S52, S53, S58, S60, S61, S70, S71, S73 |
 | 2.2 Application Boundary and Surface Behavior | S10, S22, S41, S47, S48, S49, S50, S70, S74 |
 | 2.3 Configuration and SDLC Integration | S10, S16, S20, S26, S27, S67, S68 |
 | 2.4 Integration Resilience | S02, S03, S51, S52, S54, S56, S57 |
-| 3.1 Claude Code Operation | S10, S12, S16, S17, S19, S20, S21, S22, S30, S31 |
+| 3.1 Claude Code Operation | S10, S12, S16, S17, S19, S20, S21, S22, S30, S31, S33 |
 | 3.2 Claude Code Customization and Extension | S10, S11, S12, S13, S14, S15, S23, S24, S25, S26, S30 |
 | 4.1 Evaluation Design | S74, S75, S92 |
 | 4.2 Failure-Mode Diagnosis | S52, S55, S56, S74, S75, S89, S92 |
 | 5.1 Generation Mechanics and Model Options | S50, S58, S59, S62, S63, S66, S74 |
 | 5.2 Model Tier Selection and Release Planning | S66, S67, S68, S69, S75, S92 |
 | 5.3 Cost Diagnosis and Optimization | S60, S61, S62, S69 |
-| 6.1 Context Management for Long-Running Sessions | S31, S36, S40, S41, S63, S64, S65, S89, S95 |
+| 6.1 Context Management for Long-Running Sessions | S31, S33, S36, S40, S41, S63, S64, S65, S89, S95 |
 | 6.2 Prompt Revision | S74, S75, S77 |
 | 6.3 Structured Output and Defensive Parsing | S52, S70, S72 |
 | 6.4 Grounding and Source Citation | S54, S55, S74, S76, S89, S96 |
