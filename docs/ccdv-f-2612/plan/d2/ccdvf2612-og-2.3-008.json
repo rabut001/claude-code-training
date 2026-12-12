@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.3-008",
+  "setting": "fintech-ops",
+  "material": "eval-results",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A fintech company's invoice-extraction service calls the Messages API with a system prompt that engineers edit directly in the production configuration console. An evaluation set of 500 labeled invoices exists, but it is run by hand about once a month. Show a short table of the last three monthly evaluation results: field accuracy 97%, 97%, then 89%. The drop was traced to a prompt edit made two weeks before the last run, which had quietly changed how tax lines were extracted; nobody can tell which other edits were made in that period. The team wants prompt changes to be traceable and regressions caught before they reach production, without slowing routine edits by more than a short automated check. End with a question such as 'Which change best meets these goals?'",
+  "tests": "A prompt change is a release: keep the prompt in version control with the application, and run the regression evaluation automatically on every prompt (or model) change before it is deployed, so that changes are traceable and regressions block the release.",
+  "correct": [
+    {
+      "point": "Move the system prompt into version control with the service code and run the 500-invoice evaluation in CI on every prompt change, blocking deployment when accuracy drops below the current baseline.",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep editing in the console but run the 500-invoice evaluation weekly instead of monthly, so that regressions are noticed within a week.",
+      "why_wrong": "Regressions still reach production for up to a week, and console edits remain untraceable.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Freeze the system prompt and allow changes only once a quarter after a full manual review of sample outputs by the finance team.",
+      "why_wrong": "It slows every routine edit to a quarterly cycle, which the team ruled out, and a manual sample review is weaker than the existing evaluation.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Require each engineer to add a dated comment at the top of the prompt describing the change, so that the edit history is recorded in the prompt itself.",
+      "why_wrong": "Comments in the prompt rely on people remembering and do not catch regressions before deployment.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Do not turn this into eval design (4.1): the set already exists; the item is about where the prompt lives and when the evaluation runs.",
+    "No LLM judge or pairwise comparison (CCDV-P Q2).",
+    "No 'prompt version' API field (does not exist; authoring guide 3-2)."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.3-001",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A 25-person engineering team uses Claude Code on a shared repository. To try a larger model for their own refactoring work, one developer added a `model` key for that model to the repository's `.claude/settings.json` and committed it with an unrelated change. A week later, the team's usage report shows every developer's sessions in that repository running on the larger model, and spend for the repository has nearly tripled; other repositories are unchanged. Show the usage figures briefly (sessions by model, spend before and after). The developer still wants the larger model for their own sessions. End with a question such as 'What change would most effectively fix this?'",
+  "tests": "Settings files differ in who they reach: the shared project file is committed and reaches every teammate who pulls; personal choices for one project belong in the project's local settings file, which is not shared (or in a per-session choice).",
+  "correct": [
+    {
+      "point": "Remove the `model` key from the shared project settings and have the developer set it in their personal local settings for the project, which are not committed, so that only their sessions use the larger model.",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Ask the other developers to set the original model in their own user settings, so that their personal choice applies over the repository setting.",
+      "why_wrong": "User settings sit below shared project settings, so the committed value still wins for them; the fix belongs at the source.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Add a line to the repository's CLAUDE.md asking Claude to use the smaller model unless a developer requests otherwise.",
+      "why_wrong": "Model selection is a setting, not something an instruction in CLAUDE.md controls; the committed key still selects the model.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S16",
+        "S10"
+      ]
+    },
+    {
+      "point": "Set a spend alert for the repository so that the team is notified when costs rise above the previous month's level.",
+      "why_wrong": "It reports the cost but leaves every teammate on the larger model; the cause is the shared setting.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Settings",
+      "url": "https://code.claude.com/docs/en/settings"
+    }
+  ],
+  "avoid": [
+    "Describe the files by role ('shared project settings, committed' / 'personal local settings for this project, not committed'); the options must not turn on remembering a file name alone.",
+    "No environment-variable options (their precedence is a version-dependent detail; G-2.3-b)."
+  ]
+}

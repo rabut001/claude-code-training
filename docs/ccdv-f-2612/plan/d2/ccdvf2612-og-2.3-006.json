@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.3-006",
+  "setting": "support-chat",
+  "material": "trace",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A retailer runs its support agent on Claude Managed Agents. Production creates each customer session by passing the agent's ID. On Tuesday at 10:00 a developer updated the same agent's system prompt with a new returns policy for testing in staging, planning to release it next week. From about 10:05, production transcripts show the agent quoting the new returns policy to customers; sessions created before 10:00 still quote the old one. Nobody changed the production code. Show a short trace summary with session creation times. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Agents are versioned; creating a session with the agent ID as a string uses the latest agent version, so an update reaches every new session. Pinning a session to a specific version lets a team stage new versions independently.",
+  "correct": [
+    {
+      "point": "Production creates sessions with the agent ID alone, which uses the latest agent version, so the staging update became the version every new production session used.",
+      "basis": [
+        "S47"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Managed Agents sessions reload the agent's configuration on every turn, so the update also changed sessions that were already running.",
+      "why_wrong": "Sessions created before 10:00 kept the old policy; the change reached only sessions created after the update.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S47"
+      ]
+    },
+    {
+      "point": "Staging and production share one environment, and environment changes apply to every session that uses it.",
+      "why_wrong": "The system prompt belongs to the agent, not the environment; the trace points to the agent version used at session creation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S47",
+        "S45"
+      ]
+    },
+    {
+      "point": "The model behind the agent was updated by Anthropic on Tuesday, and the new model inferred the returns policy from recent conversations.",
+      "why_wrong": "The agent quotes the exact new policy text added to its system prompt; a model change would not produce the developer's text.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S47"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Sessions",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer depend on the pinned-version object's field names (G-2.2-f, G-2.3-f).",
+    "The correct option is the cause; do not turn it into a remedy question."
+  ]
+}

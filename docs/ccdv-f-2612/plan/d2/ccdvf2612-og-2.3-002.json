@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-2.3-002",
+  "setting": "coding-agent",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A software company's security team must stop Claude Code from reading files under `secrets/` for all 300 engineers, in all 40 existing repositories and in any repository created later. Engineers have admin rights on their laptops and can edit any repository they work in, and the rule must hold even if an engineer changes their own configuration. The company already deploys organization-wide configuration to laptops through its device management. The draft plan adds the sentence 'Never read files under secrets/' to each repository's CLAUDE.md. Give these facts in prose. End with a question such as 'Which approach best meets the security team's requirement?'",
+  "tests": "CLAUDE.md is guidance, not enforced configuration; settings resolve by precedence and only managed settings cannot be overridden by an engineer's own files or flags. An organization rule that must hold for everyone goes in managed settings as a deny rule.",
+  "correct": [
+    {
+      "point": "Deploy managed settings through device management with a permission deny rule for reading `secrets/`, so that the rule applies in every repository and engineers' own settings cannot override it.",
+      "basis": [
+        "S16",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the deny rule to the shared project settings committed in each of the 40 repositories, and add it to the repository template for new ones.",
+      "why_wrong": "Engineers can edit the files of repositories they work in, and repositories not made from the template miss the rule; the requirement says it must hold despite engineers' own changes.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Keep the CLAUDE.md sentence and repeat it in capital letters with an explanation of why secrets must stay unread, so that Claude treats it as a firm rule.",
+      "why_wrong": "CLAUDE.md is guidance that Claude may not follow strictly, and engineers can edit it; it does not enforce a must-never rule.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Send each engineer a deny rule to add to their personal user settings, and check compliance in the quarterly security review.",
+      "why_wrong": "Engineers can remove or override their own user settings, and a quarterly check finds violations long after they happen.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Settings",
+      "url": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer turn on the managed settings file name or path; describe 'managed settings deployed through device management'.",
+    "No exceptions to managed precedence (G-2.3-b).",
+    "Keep the textbook 'commit a project deny rule' option wrong by the stated facts (engineers edit repos; new repos)."
+  ]
+}
