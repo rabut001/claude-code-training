@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-3.2-002",
+  "setting": "saas-feature",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A SaaS team has a project skill named `release` in `.claude/skills/release/SKILL.md`. It bumps the version, tags the commit, and publishes release notes. Its frontmatter has only `name` and a `description` ('Cut a release of the web app'). Developers are meant to start it themselves by typing `/release` when a release is approved. Show a session trace in which a developer finishes a bug fix and writes 'tests pass, this looks ready', after which Claude invokes the `release` skill on its own and tags a release. The team still wants developers to be able to run the release workflow by typing `/release`. Do not state the cause in the stem. End with a question such as 'What change would most effectively prevent this?'",
+  "tests": "Who invokes a skill is set in its frontmatter: by default Claude may start a skill when the conversation matches its description; a workflow with side effects that only a person should start is made user-only (Claude does not start it on its own), which is enforced rather than requested.",
+  "correct": [
+    {
+      "point": "Change the skill so that only a developer can start it by typing `/release` and Claude does not invoke it on its own (set `disable-model-invocation: true` in its frontmatter).",
+      "basis": [
+        "S11",
+        "S30"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a line to CLAUDE.md telling Claude never to start a release unless a developer explicitly asks for one.",
+      "why_wrong": "It is a request the model may not follow; who may start the skill can be fixed in its frontmatter.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S23",
+        "S30"
+      ]
+    },
+    {
+      "point": "Add a deny rule for `git tag` commands in the project settings so that Claude cannot tag releases.",
+      "why_wrong": "It also blocks the release when a developer runs `/release`, which the team still needs.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S18"
+      ]
+    },
+    {
+      "point": "Rewrite the skill's description to name the exact situations where a release is appropriate, so Claude matches it only for approved releases.",
+      "why_wrong": "A narrower description changes when Claude matches it but still lets Claude start it; the team wants only developers to start it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "Write the correct option by behavior first ('only a developer can start it by typing /release; Claude does not invoke it on its own'); the field name may follow in parentheses but must not decide the item (no item hinges on remembering a name).",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast. 'Slash command' only means typing `/release`.",
+    "Do not mention `user-invocable` or `skillOverrides`. No attacker (7.2)."
+  ]
+}
