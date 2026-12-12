@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-1.2-002",
+  "setting": "doc-review",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A legal-tech company's contract-review agent (Agent SDK) may read signed contracts in `signed/` but must never change them. A hook that runs before each tool call, with a matcher for the file-editing tools (Write and Edit), denies any edit whose path is under `signed/`. Show the hook configuration in brief. An audit finds two signed contracts modified; the trace shows the agent ran shell commands (`sed -i` and `mv`) through the Bash tool on those files. The agent needs Bash for other tasks such as running text-extraction scripts. End with a question such as 'What change would most effectively close this gap?'",
+  "tests": "A hook enforces only what its matcher selects, and matchers match tool names; a rule written for the file-editing tools does not see shell commands that change the same files. Cover every route to the effect (for example, also check Bash commands, or use a deny rule or sandbox that covers the path), or remove the route.",
+  "correct": [
+    {
+      "point": "Extend the protection to every route: also inspect Bash calls before they run and deny commands that write to or move files under `signed/` (or enforce the path through permission rules or a sandbox that applies to all tools).",
+      "basis": [
+        "S37",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'never modify files in signed/ by any means' to the system prompt so that the agent stops using shell commands on contracts.",
+      "why_wrong": "The model still decides; the requirement is that signed contracts never change.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Remove the Bash tool from the agent so that file changes can only go through the tools the existing hook already checks.",
+      "why_wrong": "It closes the route but takes away Bash, which the agent needs for other tasks; the gap can be closed without losing it.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Add a hook that runs after each tool call and alerts the legal team when a file under `signed/` has changed.",
+      "why_wrong": "It reports the change after it has happened; the requirement is that the contracts are never changed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S37",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "avoid": [
+    "Do not invent a path-filtering matcher (it does not exist; authoring guide 3-2).",
+    "No attacker or injected text in the stem (that would be 7.1/7.2)."
+  ]
+}
