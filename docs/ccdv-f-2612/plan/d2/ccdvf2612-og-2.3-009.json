@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.3-009",
+  "setting": "health-notes",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A health-records company develops its clinical documentation tool in a monorepo with Claude Code. The root CLAUDE.md says 'Write all dates in ISO 8601 format (YYYY-MM-DD).' Last month the forms team added `forms/CLAUDE.md` saying 'Write dates as DD/MM/YYYY to match the printed forms.' Engineers starting Claude Code at the repository root report that edits under `forms/` sometimes use one format and sometimes the other, even within a day; edits elsewhere always use ISO 8601. Quote the two lines. The team agrees that only the printed-form templates under `forms/templates/` need DD/MM/YYYY. End with a question such as 'What change would most effectively make the date format predictable?'",
+  "tests": "CLAUDE.md files are concatenated into context rather than overriding each other, so conflicting instructions in two files leave Claude to pick one; the fix is to remove the conflict by stating the scope of each rule.",
+  "correct": [
+    {
+      "point": "Edit the two files so the rules no longer conflict: keep ISO 8601 as the general rule in the root file and state in `forms/CLAUDE.md` that DD/MM/YYYY applies only to files under `forms/templates/`.",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move `forms/CLAUDE.md` one level deeper, to `forms/templates/CLAUDE.md`, so that it is read last and overrides the root rule there.",
+      "why_wrong": "Files are concatenated, not overridden; reading order does not make one conflicting rule win, and the root rule still says all dates.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Ask engineers to start Claude Code inside `forms/` when they work on forms, so that the forms file is loaded at launch and takes precedence.",
+      "why_wrong": "Loading the file at launch does not make it override the root file; both are still in context and still conflict.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Add a format check to CI that rejects any DD/MM/YYYY date outside `forms/templates/`.",
+      "why_wrong": "It catches some wrong output after the fact but leaves the conflicting instructions in place, and it does not catch ISO dates wrongly written in templates.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer depend on exact loading timing of subdirectory files; the stem shows the conflict.",
+    "No `.claude/rules/` path-scoped rules as an option (it would be a second correct answer); if needed, mention only in the correct option's explanation."
+  ]
+}
