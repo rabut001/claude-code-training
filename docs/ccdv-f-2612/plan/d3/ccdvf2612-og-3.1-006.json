@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-3.1-006",
+  "setting": "health-notes",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A developer at a clinical-software company keeps being asked to approve `git push` in Claude Code, so they chose 'don't ask again', which saved an allow rule for `Bash(git push *)` in their local project settings. Pushes still prompt every time. Show the relevant parts of the settings files: the committed project settings contain an `ask` rule for `Bash(git push *)` added by the team; the local settings contain the new allow rule; there are no managed settings. End with a question such as 'What is the most likely reason pushes still prompt?'",
+  "tests": "Permission rules are evaluated deny, then ask, then allow, and the first match decides, regardless of which settings file each rule came from; settings precedence by level applies to keys, not to the order of permission rules.",
+  "correct": [
+    {
+      "point": "The project's `ask` rule matches the push, and ask rules are evaluated before allow rules, whichever file they come from.",
+      "basis": [
+        "S18",
+        "S16"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Project settings take precedence over local settings, so the project's rule replaces the developer's local rule.",
+      "why_wrong": "Local settings rank above project settings for keys; the outcome here comes from the deny → ask → allow order, not from file precedence.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S16",
+        "S18"
+      ]
+    },
+    {
+      "point": "The 'don't ask again' choice lasts only for the current session, so the allow rule is gone in the next session.",
+      "why_wrong": "The stem shows the allow rule saved in the local settings file.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S18"
+      ]
+    },
+    {
+      "point": "The allow rule's pattern does not match `git push` commands that include a branch name.",
+      "why_wrong": "The pattern ends with a wildcard, so it matches pushes with arguments; it is overridden by the ask rule.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S18"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Claude Code: Settings",
+      "url": "https://code.claude.com/docs/en/settings"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "Show both rules in the stem as data; the item turns on the evaluation order, not on recalling file names."
+  ]
+}
