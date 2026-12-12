@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-3.2-005",
+  "setting": "health-notes",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A health-notes team runs a dependency audit once a week in Claude Code: Claude reads about 300 manifest and lock files across the repository, checks them against the team's 30-point audit checklist (kept as a project skill), and reports findings. Only the findings matter to the developer who runs it; the file-by-file reading clutters their session. Compliance requires that the audit cannot modify any file. Every developer on the team takes a turn running it. End with a question such as 'Which approach best meets these requirements?'",
+  "tests": "When to use a subagent: verbose, self-contained work whose result is a summary, run in its own context with a restricted tool list (read-only) and the checklist skill preloaded; committing the file under `.claude/agents/` shares it with the team.",
+  "correct": [
+    {
+      "point": "Define a project subagent in `.claude/agents/` with read-only tools (such as Read, Grep, and Glob) and the audit checklist skill preloaded, commit it, and have Claude delegate the audit to it.",
+      "basis": [
+        "S13",
+        "S23"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Change the checklist skill to run in a forked subagent context and give it `allowed-tools: Read Grep Glob` so the audit stays out of the main session.",
+      "why_wrong": "A forked skill keeps the reading out of the main session, but `allowed-tools` pre-approves the listed tools without removing others, so the audit could still edit files.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Run the audit in the main conversation with the checklist skill and add a CLAUDE.md line forbidding edits during audits.",
+      "why_wrong": "The reading still floods the developer's session, and a CLAUDE.md line is guidance rather than a tool restriction.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S23",
+        "S30"
+      ]
+    },
+    {
+      "point": "Define the read-only audit subagent in each developer's `~/.claude/agents/` folder with the checklist skill preloaded.",
+      "why_wrong": "Personal subagents are not shared through the repository; the whole team takes turns running the audit.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S13"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "G-3.2-c allows: `allowed-tools` pre-approves without restricting; `context: fork` has no history. Describe the forked-skill option by behavior; do not make a field name alone decide (the deciding fact is 'cannot modify any file').",
+    "G-3.2-d: `tools` bounds the subagent; no version-gated field, priority number, or background default.",
+    "The forked-skill option must not name an `agent` field, a read-only built-in agent, or `disallowed-tools` (any of those would make it restrict tools and become defensible); it uses only `allowed-tools`.",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+  ]
+}
