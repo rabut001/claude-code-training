@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-1.3-006",
+  "exam": "ccdv-f-2612",
+  "domain": "d1",
+  "subdomain": "1.3 Agent Pattern Diagnosis",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A SaaS billing assistant uses the Agent SDK. For archived accounts, logs show `fetch_invoice` returning `is_error: true` with text 'failed', followed by 25 to 28 calls with the same invoice ID and a result subtype of `error_max_turns`. The team raises the turn limit from 30 to 60; affected runs now end at 60 turns. Archived invoices are available through `fetch_archived_invoice`. What change would most effectively help the agent recover or end the run with a clear failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Return an error identifying the archived account and directing the agent to `fetch_archived_invoice`, and terminate with a clear status after a small number of identical failures.",
+        "note": "Actionable error results guide recovery; bounded retries prevent repeated failures from consuming the run without a meaningful terminal status."
+      },
+      {
+        "id": "b",
+        "text": "Raise the turn limit again to give the assistant additional opportunities to discover the archive lookup path and retrieve the invoice before it exhausts its execution allowance.",
+        "note": "Raising the limit already lengthened the repetitions; more turns do not explain the failure or guide recovery."
+      },
+      {
+        "id": "c",
+        "text": "Add a system instruction forbidding repeated calls to the same tool with identical inputs, directing the assistant to vary its next action after a failed lookup.",
+        "note": "The instruction discourages repetition but gives no diagnosis of the failed call or the appropriate alternative lookup."
+      },
+      {
+        "id": "d",
+        "text": "Return the assistant's latest partial response as the completed answer when the turn limit is reached, letting the customer receive available information without an execution-error message.",
+        "note": "A turn-limit result is not successful completion; presenting partial output as complete hides the unresolved invoice failure."
+      }
+    ],
+    "explanation": "A failing tool-use loop needs actionable feedback and bounded recovery attempts; an overall turn cap alone does not produce useful recovery or completion."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
