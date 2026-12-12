@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-3.2-001",
+  "setting": "ops-agent",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An operations team's engineers use Claude Code in one shared repository. About three times a week, during an incident, an engineer pastes the team's 60-line incident runbook (triage steps, escalation contacts, rollback procedure) into the chat and works through it with Claude, going back and forth as the incident develops. The repository's CLAUDE.md is already 240 lines, and most sessions are ordinary feature work that never touches incidents. Show a short usage summary for the last month (sessions in total, sessions where the runbook was pasted). The team wants Claude to have the runbook whenever an incident comes up, without anyone pasting it, and without adding to every session's context. End with a question such as 'Which approach best meets these needs?'",
+  "tests": "Choosing the extension mechanism by cadence: content needed sometimes, in the main conversation, belongs in a project skill (loaded when relevant, shared by committing it), not in always-loaded CLAUDE.md or a startup hook, and not in a subagent when the work is back-and-forth.",
+  "correct": [
+    {
+      "point": "Create a project skill in `.claude/skills/` whose description names incident response, with the runbook in the skill (or as a supporting file it points to), and commit it so the whole team has it.",
+      "basis": [
+        "S11",
+        "S23"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the runbook to the repository's CLAUDE.md under an 'Incident response' heading so every engineer's session has it.",
+      "why_wrong": "CLAUDE.md loads into every request; most sessions never touch incidents, and the file is already long.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S23",
+        "S30"
+      ]
+    },
+    {
+      "point": "Add a `SessionStart` hook in the committed project settings that adds the runbook to the context at the start of each session.",
+      "why_wrong": "It loads the runbook into every session, including the ordinary feature work, which the team wants to avoid.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S14",
+        "S23"
+      ]
+    },
+    {
+      "point": "Create a project subagent whose prompt is the runbook, and have Claude delegate incident handling to it.",
+      "why_wrong": "Incident work is back-and-forth with the engineer as it develops; a subagent works in its own context and returns only a summary.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S13",
+        "S23"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "Wrong options are right elsewhere: CLAUDE.md if every session needed the runbook; a SessionStart hook if context had to be present at the start of every session; a subagent for a self-contained side task with verbose output. The stem facts (three times a week, back-and-forth, most sessions unrelated, CLAUDE.md long) decide.",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast.",
+    "Do not hinge on SKILL.md line limits or description character caps (G-3.2-c). Keep away from v1.0 Q2/Q3 angles."
+  ]
+}
