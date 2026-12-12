@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-1.1-004",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A market-research product answers client questions such as 'Which mid-size logistics firms in three regions adopted route-optimization software in the last two years?'. A single agent searches the web and internal reports one source at a time. Show evaluation results on 120 benchmark questions: answers cite on average 9 of the 30 or more relevant sources, recall drops on questions with many sub-parts, and traces show the agent's context filling with raw search results before it finishes. The sub-parts are independent of each other, and the business accepts higher token cost for complete answers. End with a question such as 'Which architecture change best addresses these results?'",
+  "tests": "For broad research whose sub-questions are independent, a lead agent can delegate them to subagents that work in parallel with their own context windows and return condensed findings; this suits tasks that exceed one context window and are worth the extra tokens.",
+  "correct": [
+    {
+      "point": "Have a lead agent split each question into its independent sub-parts and delegate each to a parallel subagent with clear objectives and output format, returning condensed findings for the lead to combine.",
+      "basis": [
+        "S90",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the single agent to a model with a larger context window so that more raw search results fit before it finishes.",
+      "why_wrong": "It delays the context limit but keeps one sequential search, so breadth and recall on many-part questions stay limited.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S90"
+      ]
+    },
+    {
+      "point": "Split each question into sub-parts and give each to a subagent with the one-line instruction 'research this part'.",
+      "why_wrong": "Without objectives, output formats, and boundaries, subagents duplicate work and leave gaps.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S90"
+      ]
+    },
+    {
+      "point": "Replace the agent with a fixed pipeline that runs the same five searches for every question and summarizes the results.",
+      "why_wrong": "Research questions need steps that depend on what is found; a fixed set of searches cannot follow up.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S90",
+        "S87"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Do not quote the article's percentages or token multiples (G-1.1-f).",
+    "Keep the 'sub-parts are independent' and 'accepts higher token cost' facts explicit."
+  ]
+}
