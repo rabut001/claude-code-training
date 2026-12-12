@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-4.1-001",
+  "setting": "doc-review",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A document-review startup is about to launch a feature that summarizes 20–80 page contracts for in-house lawyers. The product manager's launch criterion is 'summaries should be good'. The team wants a repeatable go/no-go gate that it can rerun on every future prompt or model change. Lawyers have said what they care about: no obligations or deadlines missed, nothing stated that the contract does not say, a summary short enough to read in two minutes, and a response within 30 seconds. The team has 150 past contracts with lawyer-written reference notes that were not used while writing the prompt; each lawyer wrote the notes in their own words. End with a question such as 'How should the team define the evaluation for the launch gate?'",
+  "tests": "Turning a vague quality goal into specific, measurable criteria per dimension (coverage of obligations, faithfulness, length, latency), each with a threshold and a grader, run on a held-out set, instead of one blended score.",
+  "correct": [
+    {
+      "point": "Define a separate criterion with a threshold for each dimension (obligations and deadlines covered, no unsupported statements, length, latency), measure each on the 150 held-out contracts with a grader suited to it, and gate on all of them.",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have an LLM judge rate each summary's overall quality from 1 to 5 against the reference notes, and launch when the average across the 150 contracts is at least 4.",
+      "why_wrong": "One blended score hides which dimension failed; a summary can score well while missing a deadline, and the lawyers named four separate requirements.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    },
+    {
+      "point": "Ask five lawyers to read 20 summaries each before launch and vote go or no-go based on their overall impression.",
+      "why_wrong": "A one-off vote cannot be rerun on every future prompt or model change, which the team requires.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75"
+      ]
+    },
+    {
+      "point": "Score each summary by its word overlap with the lawyer-written reference notes, and launch when the average overlap passes a set threshold.",
+      "why_wrong": "Overlap rewards matching wording rather than covering obligations or avoiding unsupported statements; valid summaries can be worded differently.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S75"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.1-d/e: no statistical test, no metric formula or name to recall (describe metrics by what they count, a name at most in parentheses); any numbers come from the stem.",
+    "Stay away from the CCDV-P Q2 set-up: no pairwise comparison, answer order, position bias, or 'withhold the release gate' as the key (notes/ts/4.1.md).",
+    "Do not name ROUGE or BLEU; describe the overlap score in words."
+  ]
+}
