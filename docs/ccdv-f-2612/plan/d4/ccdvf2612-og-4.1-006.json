@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-4.1-006",
+  "setting": "knowledge-assistant",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A company's internal knowledge assistant can search the document store before answering. The team's eval set has 400 questions, all chosen because they need a search; a prompt change raised the 'searched when needed' rate from 85% to 98%. After release, usage data shows the assistant now searches on 70% of simple questions it could answer directly (office hours, a team's channel name), adding several seconds to each answer, and users complain about the wait. A search that a question needs is expected and its delay is acceptable. The team wants the eval to catch this before the next release. End with a question such as 'How should the team change the evaluation?'",
+  "tests": "Behavioral checks in both directions: a behavior that should happen only sometimes needs cases where it should occur and cases where it should not; a one-sided set optimizes one direction.",
+  "correct": [
+    {
+      "point": "Add questions where the assistant should answer without searching, and score both directions: searching when needed and not searching when it is not needed.",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add more questions that need a search, covering more document types, so the 'searched when needed' rate is measured more precisely.",
+      "why_wrong": "More one-sided cases keep rewarding searches; nothing in the set penalizes the unnecessary searches users complain about.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Add a latency threshold to the eval so that any answer slower than five seconds fails, whatever the question.",
+      "why_wrong": "It penalizes slow answers that needed a search too, and does not measure whether searching was appropriate.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    },
+    {
+      "point": "Have an LLM judge rate each answer's helpfulness from 1 to 5 and gate on the average.",
+      "why_wrong": "A helpfulness score does not show when the assistant searched without need; the issue is a specific behavior, checked directly.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Do not turn the item into prompt tuning (6.x) or naming the failure mode (4.2); the question is how to change the eval."
+  ]
+}
