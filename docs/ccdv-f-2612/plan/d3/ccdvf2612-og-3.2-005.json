@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A health-notes team runs a dependency audit once a week in Claude Code: Claude reads about 300 manifest and lock files across the repository, checks them against the team's 30-point audit checklist (kept as a project skill), and reports findings. Only the findings matter to the developer who runs it; the file-by-file reading clutters their session. Compliance requires that the audit cannot modify any file. Every developer on the team takes a turn running it. End with a question such as 'Which approach best meets these requirements?'",
+  "situation": "A health-notes team runs a dependency audit once a week in Claude Code: Claude reads about 300 manifest and lock files across the repository, checks them against the team's 30-point audit checklist (kept as a project skill), and reports findings. Only the findings matter to the developer who runs it; the file-by-file reading clutters their session. Compliance requires that the audit cannot modify any file. Every developer on the team takes a turn running it. New engineers join the rotation every quarter, and the audit must work for anyone who clones the repository, with no per-person setup. End with a question such as 'Which approach best meets these requirements?'",
   "tests": "When to use a subagent: verbose, self-contained work whose result is a summary, run in its own context with a restricted tool list (read-only) and the checklist skill preloaded; committing the file under `.claude/agents/` shares it with the team.",
   "correct": [
     {
@@ -43,7 +43,7 @@
     },
     {
       "point": "Define the read-only audit subagent in each developer's `~/.claude/agents/` folder with the checklist skill preloaded.",
-      "why_wrong": "Personal subagents are not shared through the repository; the whole team takes turns running the audit.",
+      "why_wrong": "Personal subagents are not shared through the repository: every engineer, including each quarter's new ones, would have to install it, while the audit must work from a clone with no per-person setup.",
       "kind": "knowledge",
       "trap": "wrong-scope",
       "basis": [
@@ -70,6 +70,7 @@
     "G-3.2-c allows: `allowed-tools` pre-approves without restricting; `context: fork` has no history. Describe the forked-skill option by behavior; do not make a field name alone decide (the deciding fact is 'cannot modify any file').",
     "G-3.2-d: `tools` bounds the subagent; no version-gated field, priority number, or background default.",
     "The forked-skill option must not name an `agent` field, a read-only built-in agent, or `disallowed-tools` (any of those would make it restrict tools and become defensible); it uses only `allowed-tools`.",
-    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast.",
+    "The personal-settings option is ruled out by the stem fact that the setup must work for anyone who clones the repository, including new engineers, with no per-person setup (Codex hand-off, codex-062). Do not write that flaw into the option text."
   ]
 }
