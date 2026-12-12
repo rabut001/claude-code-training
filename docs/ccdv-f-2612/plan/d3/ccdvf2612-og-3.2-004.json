@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-3.2-004",
+  "setting": "fintech-ops",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A fintech company's monorepo has a 210-line root CLAUDE.md. A 40-line section of it holds payment conventions (idempotency keys, amount types, audit logging) that apply only to payment code. Payment code lives in `services/payments/`, `libs/billing/`, and in files named `*.payment.ts` spread across other services. Show the relevant config: the CLAUDE.md section heading and the three locations. Developers report that Claude applies the payment conventions in unrelated services, and the team wants them present whenever Claude works on payment code, without anyone having to invoke anything, and absent otherwise. End with a question such as 'Which approach best meets these requirements?'",
+  "tests": "Rules files scoped by path: a `.claude/rules/` file with `paths` loads when Claude works with matching files, without invocation; a nested CLAUDE.md covers one directory; a skill depends on invocation or a description match.",
+  "correct": [
+    {
+      "point": "Move the section to a rules file in `.claude/rules/` with `paths` patterns covering `services/payments/**`, `libs/billing/**`, and `**/*.payment.ts`, and commit it.",
+      "basis": [
+        "S10",
+        "S23"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the section to a CLAUDE.md file inside `services/payments/`, which loads when Claude works with files in that directory.",
+      "why_wrong": "Payment code also lives in `libs/billing/` and in `*.payment.ts` files across other services, which that directory's file does not cover.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Move the section to a project skill whose description says it covers payment conventions, so Claude loads it when payment work comes up.",
+      "why_wrong": "A skill loads when invoked or matched by its description; the team wants the conventions present whenever payment files are touched, without invocation.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S11",
+        "S23"
+      ]
+    },
+    {
+      "point": "Keep the section in the root CLAUDE.md and add a heading that says the conventions apply only to payment code.",
+      "why_wrong": "Root CLAUDE.md loads for every task; the conventions would still be in context for unrelated services.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S10",
+        "S30"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "G-3.2-b: write 'a rules file in `.claude/rules/`' and state whether it has `paths`; never call permission rules 'rules' (say 'deny rules'). No item hinges on glob syntax: the paths in the correct option may be shown but the deciding fact is that the code is spread across locations and must load without invocation.",
+    "The nested-CLAUDE.md option is right if payment code lived in one directory; the stem's spread-out locations decide.",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+  ]
+}
