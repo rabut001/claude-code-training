@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A data engineer has spent an hour in a Claude Code session analyzing why a nightly ETL job is slow; the conversation now holds the profiling results, the table sizes, and a plan to add incremental loads. Before committing to the plan, they want to try a riskier alternative (rewriting the job to use a different partitioning scheme, which Claude would test by running the team's table-migration scripts through the shell against a scratch database) and compare the outcome. If the alternative fails, they want to return to the current conversation exactly as it is, including the analysis. Give these facts in prose. End with a question such as 'How should they try the alternative?'",
+  "situation": "A data engineer has spent an hour in a Claude Code session analyzing why a nightly ETL job is slow; the conversation now holds the profiling results, the table sizes, and a plan to add incremental loads. Before committing to the plan, they want to explore a riskier alternative (a different partitioning scheme) in conversation with Claude, starting from everything analyzed so far. Afterwards they want both conversations available: the current one exactly as it is, and the one about the alternative, so that they can compare the two designs and continue whichever wins. Give these facts in prose. End with a question such as 'How should they explore the alternative?'",
   "tests": "Branching (forking) a session creates a copy of the conversation so far and switches into it, leaving the original intact, so you can try a different approach without losing the path you were on.",
   "correct": [
     {
@@ -42,13 +42,13 @@
       ]
     },
     {
-      "point": "Try the alternative in the same session and rewind to the current point if it fails.",
-      "why_wrong": "Rewinding restores Claude's file-tool edits and the conversation, but not changes made through shell commands, which a rewrite of the job may involve.",
-      "kind": "knowledge",
-      "trap": "false-limitation",
+      "point": "Explore the alternative in the same session and rewind to the current point afterwards if they choose the incremental-load plan.",
+      "why_wrong": "Rewinding returns to the earlier point but drops the conversation about the alternative, which they want to keep, compare, and possibly continue.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
       "basis": [
-        "S30",
-        "S21"
+        "S21",
+        "S30"
       ]
     }
   ],
@@ -69,6 +69,7 @@
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
     "Describe operations by behavior; no answer hinges on `/branch` vs `/fork` vs `--fork-session` names (G-3.1-d).",
-    "The rewind option is the principle-sounding trap: rewinding would be right if the alternative changed files only through Claude's file tools; the stem fact (migration scripts run through the shell) rules it out. Do not write that flaw into the option text."
+    "The rewind option is the principle-sounding trap: rewinding would be right if only the original conversation had to be kept; the stem fact (keep both conversations to compare and continue either) rules it out. Do not write that flaw into the option text.",
+    "Keep the item about the conversation only; no file or database state needs to be restored (a session is a conversation, not a workspace)."
   ]
 }
