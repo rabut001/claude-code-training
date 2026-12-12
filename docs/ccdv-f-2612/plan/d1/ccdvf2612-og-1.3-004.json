@@ -1,0 +1,66 @@
+{
+  "id": "ccdvf2612-og-1.3-004",
+  "setting": "health-notes",
+  "material": "prompt",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "At a clinical-notes software company, a developer working in a Claude Code session agreed with the main agent early on to adopt the `fastjson` library, after the developer approved its license. Later the main agent asked a code-review subagent to review the changes. Show the Agent tool prompt it sent: 'Review the changes in src/parser/ for correctness, style, and dependency policy. Report problems as a list.' Show the subagent's report: it flags 'fastjson is an unapproved dependency; license not reviewed'. The trace shows no compaction event in the main conversation, and the subagent is not a fork. End with a question such as 'What is the most likely reason the subagent flagged the library?'",
+  "tests": "A non-fork subagent starts with a fresh context: it receives its own prompt, the Agent tool prompt, project CLAUDE.md, and tool definitions, not the parent's conversation; decisions it needs must be in the delegation prompt.",
+  "correct": [
+    {
+      "point": "The subagent receives only the delegation prompt (plus its own prompt and project files), not the main conversation, and the approval was never included in that prompt.",
+      "basis": [
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The main conversation was compacted and the approval was summarized away before the subagent was created.",
+      "why_wrong": "The trace shows no compaction event; the approval is still in the main conversation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "The subagent read the main conversation but gave more weight to its own dependency-policy instruction.",
+      "why_wrong": "A non-fork subagent does not receive the main conversation at all.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S40"
+      ]
+    },
+    {
+      "point": "The subagent's context window was too small to hold the main conversation together with the code changes.",
+      "why_wrong": "Size is not the issue: the main conversation is never passed to a non-fork subagent.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S40"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "The stem says the subagent is not a fork (G-1.3-h).",
+    "No `isolation` field or fork defaults."
+  ]
+}
