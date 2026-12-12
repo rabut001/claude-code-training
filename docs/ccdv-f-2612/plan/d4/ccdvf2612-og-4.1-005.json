@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-4.1-005",
+  "setting": "support-chat",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A support company's refund agent is evaluated on 120 tasks with five trials each. Show the dashboard: the headline metric 'passed in at least one of five trials' is 97%; the per-trial pass rate is 78%; tasks that passed in all five trials are 52%. Each customer gets one attempt, and the requirement is that every refund request is handled correctly. The team must pick the metric that will gate releases. End with a question such as 'Which metric should gate releases?'",
+  "tests": "The metric must match the promise to users: when every attempt must succeed, use the all-trials-pass rate (or the per-trial rate), not at-least-one-of-k, which rises with k and hides inconsistency.",
+  "correct": [
+    {
+      "point": "Gate on the share of tasks that pass in all five trials (all-trials-pass), tracking the per-trial pass rate alongside it, because each customer gets one attempt that must succeed.",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the at-least-one-of-five metric as the gate, because it shows whether the agent can handle each type of refund request.",
+      "why_wrong": "Each customer gets one attempt; a task solved in one of five trials still fails most customers, and this metric rises with more trials.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Increase to ten trials per task and gate on the at-least-one-of-ten rate to reduce noise from individual runs.",
+      "why_wrong": "More trials raise the at-least-one rate further and still hide inconsistency; the requirement is about each attempt.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Gate on an LLM judge's average quality score for the final replies across all trials.",
+      "why_wrong": "A reply score does not measure whether each refund was handled correctly in every attempt.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S92",
+        "S75"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.1-d/e: no statistical test, no metric formula or name to recall (describe metrics by what they count, a name at most in parentheses); any numbers come from the stem.",
+    "Describe each metric by what it counts; 'pass@k'/'pass^k' at most in parentheses (G-4.1-e). The at-least-one option would be right for a tool where one good suggestion out of several is enough; the stem fact 'one attempt per customer, every request handled correctly' decides."
+  ]
+}
