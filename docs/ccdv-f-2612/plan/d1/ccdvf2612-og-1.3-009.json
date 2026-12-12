@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-1.3-009",
+  "setting": "support-chat",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A telecom company's support assistant runs on its own tool loop over the Messages API. In a long chat, one customer asks about several related orders and billing disputes; the agent calls `get_account_history`, which returns about 30,000 tokens of raw records each time, and uses each result to answer the current question. Show a trace summary of a 45-turn chat: eight history calls, the context at about 55% of the model's window with no compaction yet, and from turn 30 on the agent quotes amounts and dates from earlier, superseded results instead of the latest ones. The customer's later questions still depend on what was discussed earlier in the chat. Replies must arrive within 10 seconds, and a separate subagent run adds about 8 seconds per lookup in the team's tests. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Context management is curation, not capacity: when quality falls while the window still has room, the cause is stale content in it; clearing old tool results once they have been used (leaving placeholders) is a light-touch fix that keeps the conversation itself.",
+  "correct": [
+    {
+      "point": "Clear older tool results from the context once they have been used, leaving placeholders and keeping the most recent results and the conversation.",
+      "basis": [
+        "S65",
+        "S89"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run each `get_account_history` call in a subagent that returns only the facts the current question needs.",
+      "why_wrong": "It would keep the raw records out of the main context, but the stem's 10-second reply limit rules out an extra subagent run of about 8 seconds per lookup.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S40",
+        "S89"
+      ]
+    },
+    {
+      "point": "Start a new conversation for each new question, passing a short summary of the customer's account.",
+      "why_wrong": "It would remove the stale results, but the customer's later questions depend on what was discussed earlier in the same chat.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S31",
+        "S89"
+      ]
+    },
+    {
+      "point": "Have the agent write the key amounts and dates to a notes file after each answer and read the file before each reply.",
+      "why_wrong": "Notes carry state across a boundary such as compaction or a new session; here nothing has been lost yet, and the stale results stay in the context.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S89"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Lesson from b05-b07: each wrong option would be right in another stem (subagent isolation for noisy output, a fresh session for unrelated work, notes across a boundary); do not write their flaw into the option text; the stem facts (10-second limit, later questions depend on earlier ones, no boundary crossed) rule them out.",
+    "Do not name beta headers, strategy type strings, or default thresholds for clearing (G-1.3-d).",
+    "Do not make the answer a tool-response redesign such as returning fewer fields (8.1)."
+  ]
+}
