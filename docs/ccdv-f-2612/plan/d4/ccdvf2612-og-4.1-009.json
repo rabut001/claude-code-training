@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-4.1-009",
+  "setting": "doc-review",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A document-review company runs a nightly regression evaluation of 3,000 open-ended answers its assistant gives to questions about policy documents. Answers can be correct in many wordings. Domain experts can label about 200 answers a month, and results must be ready each morning. End with a question such as 'How should the team grade the nightly run?'",
+  "tests": "Choosing the grader under volume, budget, and time: an LLM judge with a clear rubric, calibrated against the experts' labels and re-checked periodically on fresh labels, scales to the nightly run; expert grading sets the reference.",
+  "correct": [
+    {
+      "point": "Grade with an LLM judge using a clear rubric, calibrate it against the experts' labeled answers before relying on it, and use each month's 200 new labels to re-check its agreement.",
+      "basis": [
+        "S92",
+        "S75",
+        "S90"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the domain experts grade a different random 200 answers each night as the evaluation result.",
+      "why_wrong": "Experts can label about 200 answers a month, not each night, and the result must be ready each morning.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    },
+    {
+      "point": "Grade each answer by exact string match against an expert-written reference answer.",
+      "why_wrong": "Answers can be correct in many wordings; exact match marks valid answers wrong.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S75"
+      ]
+    },
+    {
+      "point": "Grade with an LLM judge using the rubric, and rely on its scores without comparing them to expert labels, since the rubric defines correctness.",
+      "why_wrong": "A judge must be checked against human labels before its scores can be trusted; the monthly labels are there for that.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92",
+        "S75"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Stay away from the CCDV-P Q2 set-up: no pairwise comparison, answer order, position bias, or 'withhold the release gate' as the key (notes/ts/4.1.md).",
+    "The expert-grading option would be right for a small, low-frequency review with no time pressure; keep the volume, nightly schedule, and 200-per-month budget in the stem.",
+    "No agreement statistic or threshold to recall (G-4.1-b)."
+  ]
+}
