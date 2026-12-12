@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.3-007",
+  "setting": "ops-agent",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An IT team maintains an internal Claude Code plugin, `ticket-helper`, that calls an MCP tool from another team's plugin, `cmdb-tools`. The `ticket-helper` manifest lists `cmdb-tools` as a dependency by name only. Last month, `cmdb-tools` released a new major version that renamed the MCP tool, and `ticket-helper` broke for everyone who updated until the team patched it. The team wants `ticket-helper` to keep receiving the bug-fix and minor releases of `cmdb-tools` it has been tested against, but not to pick up a new major version until the team has tested it. Show the dependency entry briefly. End with a question such as 'Which change best meets this goal?'",
+  "tests": "Without a version constraint a plugin accepts any new release of a dependency, including one that renames a tool it calls; declaring a semantic-version range that you have tested against limits updates to compatible releases, and the range is widened deliberately after testing.",
+  "correct": [
+    {
+      "point": "Declare a version range on the `cmdb-tools` dependency that allows compatible releases within the tested major version, and widen it after testing each new major version.",
+      "basis": [
+        "S26"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pin `cmdb-tools` to the exact version that works today, so that no update to the dependency can break `ticket-helper` again.",
+      "why_wrong": "An exact pin also blocks the bug-fix and minor releases the team wants to keep receiving.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Copy the `cmdb-tools` MCP server into `ticket-helper` and remove the dependency, so that the team controls every change to the tool.",
+      "why_wrong": "It forks another team's plugin and stops the bug-fix releases from reaching `ticket-helper`; a range gives the same protection without the copy.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Add a note to the `ticket-helper` README asking users not to update `cmdb-tools` to a new major version until the team announces support.",
+      "why_wrong": "Users may update anyway; the manifest can state the constraint so that resolution enforces it.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S26"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Plugin dependencies",
+      "url": "https://code.claude.com/docs/en/plugins/dependencies"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer depend on range syntax (`^`, `~`) or on the tag convention (G-2.3-g); the options describe ranges in words.",
+    "Do not mention auto-update details or the cross-marketplace allowlist."
+  ]
+}
