@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-1.1-001",
+  "setting": "fintech-ops",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A payments company wants to automate chargeback disputes. Each dispute goes through the same steps: extract the fields from the bank's notice, check them against the card network's rules, gather the matching transaction records, and draft a response letter. Its regulator requires that every dispute follow the same documented steps, with a recorded check after extraction, and the compliance team must be able to show for any dispute which step produced which output. An engineer proposes one autonomous agent with database, document, and email tools that decides its own steps, and argues that full traces of every tool call will satisfy the audit. Give these facts in prose. End with a question such as 'Which design best meets the regulator's requirement?'",
+  "tests": "When the steps are known and fixed, a workflow with predefined code paths (prompt chaining with programmatic gates) is more predictable and easier to check than an agent; an agent's path varies between runs, and a trace records the path but does not make it the same every time.",
+  "correct": [
+    {
+      "point": "Build a prompt-chaining workflow in code: one step per stage in a fixed order, with a programmatic check after extraction that stops the run when the check fails, logging each step's input and output.",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use the proposed agent and record full traces of every tool call and decision, so that auditors can review the path each dispute took.",
+      "why_wrong": "Traces show which path a dispute took but do not make every dispute follow the same documented steps, which the regulator requires.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S87",
+        "S90"
+      ]
+    },
+    {
+      "point": "Use the proposed agent with a system prompt that lists the four steps in order and tells it never to skip the check after extraction.",
+      "why_wrong": "The prompt makes the order likely, not fixed; the regulator needs the same steps every time, which a predefined code path gives.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S87"
+      ]
+    },
+    {
+      "point": "Use a lead agent that delegates extraction, rule checks, record gathering, and drafting to four parallel subagents, so that each stage has its own context.",
+      "why_wrong": "The stages depend on each other in order; parallel subagents add cost and coordination without making the path fixed.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87",
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "The 'traces satisfy the audit' option is the principle-sounding trap; keep the regulator's 'same documented steps every time' explicit so traces alone are wrong.",
+    "No mention of Message Batches or MCP (v1.0 Q1, Q3)."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "ccdvf2612-og-1.1-002",
+  "setting": "support-chat",
+  "material": "eval-results",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An online retailer's support assistant uses one prompt and one tool set for all requests. Requests fall into three clear types: order tracking, returns and refunds, and product setup questions; a classifier labels them with 98% agreement with human labels. Show a short table of evaluation results over the last three prompt revisions: tuning the prompt for refunds raised refund accuracy from 81% to 92% but dropped setup-question accuracy from 90% to 78%, and the next revision reversed the trade. Each type needs different tools and instructions. End with a question such as 'Which design change best addresses this?'",
+  "tests": "Routing classifies an input and directs it to a specialized follow-up prompt and tools; it fits distinct categories that are better handled separately when classification is accurate, so that optimizing one category does not hurt the others.",
+  "correct": [
+    {
+      "point": "Route each request by its type to a separate prompt and tool set for that type, so that each can be tuned without changing the others.",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the single prompt with an autonomous agent that has all the tools and decides for itself how to handle each request type.",
+      "why_wrong": "The categories are known and classification is accurate; an agent adds cost and variance where a fixed routing step fits.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87"
+      ]
+    },
+    {
+      "point": "Move the assistant to a larger model so that one prompt can handle all three request types at their best accuracy.",
+      "why_wrong": "The trade-off comes from one prompt serving different categories; a larger model does not separate their instructions.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S87"
+      ]
+    },
+    {
+      "point": "Combine the best instructions from each revision into one longer prompt with separate sections for each request type.",
+      "why_wrong": "All types still share one prompt and tool set, so tuning for one type keeps affecting the others, as the results show.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Keep the classification accuracy in the stem; routing is correct only because the categories are distinct and classifiable."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-1.1-009",
+  "setting": "fintech-ops",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A bank's operations team wants an agent that runs diagnostic commands against internal services that are not reachable from the internet, on hosts its security team already hardens, logs, and audits. Its data policy allows conversation history and tool results to go to the model provider. The team does not want to build or operate its own agent loop or session storage. An architect suggests the cloud environment because the documentation recommends starting there. Give these facts in prose. End with a question such as 'Which runtime choice best meets these requirements?'",
+  "tests": "Managed Agents runs the loop and sessions; a cloud environment runs tools in an Anthropic-managed sandbox, while a self-hosted sandbox runs them on your own worker under your network policy. Choose the self-hosted sandbox when tools must run on your infrastructure.",
+  "correct": [
+    {
+      "point": "Use Managed Agents with a self-hosted sandbox on the bank's audited hosts, so that commands run inside its network while Anthropic runs the loop and sessions.",
+      "basis": [
+        "S46",
+        "S45"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use Managed Agents with a cloud environment, as the documentation recommends for teams starting out, and allow its network rules to reach the internal services.",
+      "why_wrong": "Starting with the cloud environment is the default only when nothing requires tools on your infrastructure; here the services are not reachable from the internet and commands must run on audited hosts.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S46"
+      ]
+    },
+    {
+      "point": "Self-host the Agent SDK on the audited hosts, so that the agent loop, session files, and commands all run inside the bank's network.",
+      "why_wrong": "It meets the network need but makes the team build and operate the loop and session storage, which it does not want to do.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S42",
+        "S45"
+      ]
+    },
+    {
+      "point": "Use a cloud environment and expose the internal services through a public endpoint protected by an API key, so that the sandbox can call them.",
+      "why_wrong": "It opens internal services to the internet to fit the runtime, and the commands still would not run on the audited hosts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S46"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Choosing an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    },
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "'Start with the cloud environment' is the principle-sounding trap; the stem's facts (not internet-reachable, audited hosts) defeat it.",
+    "Do not mention self-hosted Managed Agents (running the whole service) or MCP tunnels (research preview) (G-1.1-c, G-1.1-d)."
+  ]
+}

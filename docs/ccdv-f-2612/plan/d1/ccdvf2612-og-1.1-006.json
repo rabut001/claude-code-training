@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.1-006",
+  "setting": "saas-feature",
+  "material": "usage-data",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A SaaS company wants an in-app assistant that answers questions about its 300 help-center articles. Answers never trigger actions, and the product manager's limit is about one cent per question. A design proposal uses a lead agent with three research subagents that search the articles in parallel and a writer subagent. Show the proposal's cost estimate from a pilot: about nine cents per question, with answers of the same quality as a single retrieval-backed model call that cost under one cent in a quick test. End with a question such as 'Which approach best fits this feature?'",
+  "tests": "Start with the simplest solution and add complexity only when needed; for many applications, one model call with retrieval and examples is enough, and multi-agent systems use far more tokens, so they need tasks whose value justifies them.",
+  "correct": [
+    {
+      "point": "Use a single model call with retrieval over the help articles, adding examples to the prompt as needed, and keep agents out of the design.",
+      "basis": [
+        "S87",
+        "S90"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the multi-agent design but run the subagents on a smaller model to bring the cost per question down.",
+      "why_wrong": "It still pays coordination overhead for a task that a single call answers at the same quality within budget.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87",
+        "S90"
+      ]
+    },
+    {
+      "point": "Use a single autonomous agent with a search tool, so that it can decide how many searches each question needs.",
+      "why_wrong": "Questions need no actions and one retrieval step suffices; an agent adds cost and variance without a need.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87"
+      ]
+    },
+    {
+      "point": "Cache the multi-agent system's answers to common questions so that repeated questions cost less on average.",
+      "why_wrong": "Caching repeats leaves new questions at the high cost and keeps a design the task does not need.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S87"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Keep it easy (difficulty 1); the pilot figures in the stem decide it, not article numbers."
+  ]
+}

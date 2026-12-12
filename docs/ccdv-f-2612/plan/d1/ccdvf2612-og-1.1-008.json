@@ -1,0 +1,73 @@
+{
+  "id": "ccdvf2612-og-1.1-008",
+  "setting": "data-pipeline",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A 12-person startup with no operations or infrastructure staff wants agents that run for one to four hours each night: each reads a batch of supplier spreadsheets, runs scripts in a sandbox to clean them, and writes results; a run sometimes pauses waiting for an upstream file and must resume where it left off. The team has no need to customize the agent loop, and there is no requirement for tools to run on its own servers. An engineer proposes self-hosting the Agent SDK in containers 'for full control'. Give these facts in prose. End with a question such as 'Which runtime best fits these requirements?'",
+  "tests": "Runtime choice is about who operates what: self-hosting the Agent SDK means owning containers, persistence, scaling, and isolation; Managed Agents runs the loop, the session state, and (in a cloud environment) the sandbox. Start with the cloud environment unless tools must run on your infrastructure.",
+  "correct": [
+    {
+      "point": "Use Managed Agents with a cloud environment, so that Anthropic runs the loop, the sandbox, and the resumable sessions the team cannot operate itself.",
+      "basis": [
+        "S45",
+        "S46"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Self-host the Agent SDK in containers for full control, adding a session store and monitoring for the long runs.",
+      "why_wrong": "It works technically but leaves a team with no operations staff running containers, persistence, and scaling it has no requirement for.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S42",
+        "S45"
+      ]
+    },
+    {
+      "point": "Use Managed Agents with a self-hosted sandbox on the team's own servers, so that the cleaning scripts run on infrastructure it controls.",
+      "why_wrong": "Nothing requires tools to run on its infrastructure, and a self-hosted sandbox adds worker hosts, hardening, and key management to operate.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S46"
+      ]
+    },
+    {
+      "point": "Write a custom agent loop on the Messages API and run it as a scheduled job, keeping state in the job's memory between steps.",
+      "why_wrong": "It adds a loop and sandbox to build and loses state when a run pauses or the job ends; there is no need to customize the loop.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S45",
+        "S42"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    },
+    {
+      "title": "Managed Agents: Choosing an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "'Full control' is the principle-sounding trap; keep 'no operations staff' and 'no requirement for tools on its own servers' explicit.",
+    "No beta headers or research-preview features (G-1.1-d)."
+  ]
+}

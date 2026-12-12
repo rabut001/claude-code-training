@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.1-005",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A product team uses an Agent SDK agent for code changes. For a small refactor that renames one data model and updates its 9 call sites in two closely related modules, the team configured a lead agent that splits the work across six parallel subagents. Show usage data: tokens per task about seven times the single-agent baseline for similar changes. Show a trace summary: two subagents edited the same shared helper file differently, one subagent did not know a decision the lead had made earlier, and the lead spent several turns reconciling conflicts. The change still needed manual fixes. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Multi-agent systems cost far more tokens and suit independent, parallel work; tightly coupled tasks that need shared context and touch shared files are a poor fit, and one agent (or sequential steps) is better.",
+  "correct": [
+    {
+      "point": "Run this kind of small, tightly coupled change with a single agent that keeps the whole context, and reserve subagents for independent subtasks.",
+      "basis": [
+        "S90",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give each subagent the lead's full conversation history so that every subagent knows the earlier decisions before it edits files.",
+      "why_wrong": "It adds more tokens to an already costly design and still leaves parallel edits to shared files conflicting.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S90",
+        "S40"
+      ]
+    },
+    {
+      "point": "Add a seventh subagent that reviews and merges the other six subagents' edits before the lead reports the result.",
+      "why_wrong": "It adds cost and another coordination step without removing the cause: the work is not parallelizable.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S90"
+      ]
+    },
+    {
+      "point": "Tell each subagent in its prompt not to edit files outside its assigned module.",
+      "why_wrong": "The shared helper must change for the refactor; splitting coupled work by module still leaves decisions and files shared.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "No token multiples from the article (G-1.1-f); the usage figure is the team's own."
+  ]
+}
