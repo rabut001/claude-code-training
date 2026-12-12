@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-2.3-003",
+  "setting": "ci-automation",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team's nightly CI job runs Claude Code headlessly on a fresh checkout to update API client code. Interactively, the job's author gets code that follows the team's naming and error-handling conventions. The CI output ignores them: different function prefixes and bare exceptions. The conventions are written in the author's `~/.claude/CLAUDE.md` on their laptop; the repository's own CLAUDE.md covers only build commands. Show a short description of the CI step (fresh checkout, the command, no other configuration copied) and two lines of diff output. Other developers' sessions also miss the conventions. End with a question such as 'What change would most effectively fix this?'",
+  "tests": "User-level CLAUDE.md applies only to that user on that machine; a CI runner has a fresh checkout and none of a developer's user files. Conventions the team and CI need belong in the project CLAUDE.md committed to the repository.",
+  "correct": [
+    {
+      "point": "Move the naming and error-handling conventions into the repository's CLAUDE.md and commit them, so that CI runs and every developer's sessions load them from the checkout.",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Copy the author's `~/.claude/CLAUDE.md` into the CI runner's home directory as a build step, so that the job loads the same personal instructions.",
+      "why_wrong": "It fixes CI but leaves the other developers without the conventions, and it ties the job to one person's personal file.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Add the conventions to the headless prompt text of the nightly job, so that the CI run receives them with each task.",
+      "why_wrong": "Only the nightly job gets them; interactive sessions of other developers still miss the conventions, and the rules now live in two places.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10",
+        "S20"
+      ]
+    },
+    {
+      "point": "Run the nightly job on the author's laptop through a scheduled task instead of CI, so that it uses the same configuration as the author's interactive sessions.",
+      "why_wrong": "It makes the team's job depend on one laptop and still leaves other developers without the conventions.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless"
+    }
+  ],
+  "avoid": [
+    "No `--bare` (version-dependent default; G-2.3-c) and no `CLAUDE.local.md` details.",
+    "Do not say in the stem that user files are not in CI; show the fresh checkout and where the conventions are."
+  ]
+}
