@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.2-009",
+  "setting": "coding-agent",
+  "material": "request",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A web team wants its Claude Code agent to use `pnpm` instead of `npm` when installing packages, as a team preference. Last week someone added a hook that blocks every Bash command containing the text 'npm'. Show a short summary of the change request and the hook. Since then, builds fail because `pnpm install` is blocked too, and the release script, which must call `npm publish` for the public registry, stops working. The team still wants the agent to prefer pnpm in normal work. End with a question such as 'Which change best meets the team's goal?'",
+  "tests": "Choose the smallest mechanism that meets the requirement: a preference or judgment call needs an instruction (CLAUDE.md or the system prompt); a deterministic hook that blocks broadly breaks legitimate work. Hooks are for rules that must always hold.",
+  "correct": [
+    {
+      "point": "Remove the blocking hook and state the preference in the project's CLAUDE.md ('use pnpm to install packages; the release script uses npm publish').",
+      "basis": [
+        "S15",
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep a deterministic hook but narrow it to block commands that start with 'npm install', so that the preference is still enforced in code.",
+      "why_wrong": "Enforcement is for rules that must always hold; for a preference it still blocks legitimate cases the team may need, and an instruction meets the goal.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Keep the hook and add an exception list for `pnpm` and the release script's `npm publish`.",
+      "why_wrong": "It patches the broad block with exceptions that must be maintained, for a rule that is only a preference.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Remove the hook and rely on the developers to correct the agent whenever it uses npm.",
+      "why_wrong": "It drops the preference entirely and shifts the work to developers; an instruction states it once.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    }
+  ],
+  "avoid": [
+    "The principle-sounding trap is 'enforce it deterministically with a narrower hook'; keep 'team preference' and the legitimate npm publish explicit.",
+    "No exit-code numbers (G-1.2-d)."
+  ]
+}
