@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-4.1-003",
+  "setting": "health-notes",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A health-notes team uses an LLM judge to score the empathy of draft replies to patient messages before they go to clinicians. To check it, three nurses labeled 300 replies as empathetic or not; the judge agrees with them on 61% of replies. Rerunning the judge three times gives almost the same score for each reply. Show the judge's instruction: 'Rate how empathetic this reply is from 1 to 5.' with no further guidance; scores of 3 and above count as empathetic. The team grades about 3,000 replies a week. Do not state the cause in the stem. End with a question such as 'What should the team do first to make the judge usable?'",
+  "tests": "A judge that disagrees with human labels while being consistent with itself usually has a vague rubric: write an anchored rubric with what counts and what fails (and a way to say it cannot tell), then re-measure agreement with the human labels before relying on it.",
+  "correct": [
+    {
+      "point": "Rewrite the judge's rubric with concrete descriptions of what makes a reply empathetic or not (with examples from the nurses' labels and an option to answer 'cannot tell'), then re-measure agreement with the 300 labeled replies before using it.",
+      "basis": [
+        "S92",
+        "S75"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the judge three times on each reply and use the average score, so random variation between runs no longer affects the result.",
+      "why_wrong": "Reruns already give almost the same score; the disagreement with the nurses does not come from run-to-run variation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Switch the judge to a larger, more capable model with the same instruction and re-measure agreement with the nurses' labels.",
+      "why_wrong": "The judge is consistent but measures something other than what the nurses mean; an unanchored instruction stays ambiguous for any model.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S92",
+        "S75"
+      ]
+    },
+    {
+      "point": "Replace the judge with nurse grading of every reply, since nurses define what empathetic means for this team.",
+      "why_wrong": "Nurses set the reference, but grading about 3,000 replies a week by hand is slow and expensive; their labels should calibrate the judge.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Stay away from the CCDV-P Q2 set-up: no pairwise comparison, answer order, position bias, or 'withhold the release gate' as the key (notes/ts/4.1.md).",
+    "No agreement statistic name or threshold to recall (G-4.1-b); the 61% is given, not judged against a remembered number.",
+    "Keep the 'reruns give almost the same score' fact: it rules out the averaging option."
+  ]
+}

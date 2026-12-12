@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-4.1-004",
+  "setting": "saas-feature",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A scheduling SaaS has an agent that books meeting rooms through a `create_reservation` tool backed by a reservation database the eval harness can query. The team's eval marks a task passed when the agent's final message confirms the booking; the agent passes 96% of 200 tasks. Customers report rooms that were never booked. Show one passed task's trace: the `create_reservation` call returned an error, and the agent's final message still said 'Your room is booked for 3 pm.' A database check finds no reservation for about 5% of the passed tasks. Do not state the cause in the stem. End with a question such as 'What change to the evaluation would most effectively catch these failures?'",
+  "tests": "Grade the outcome, not the claim: for an agent action that must really happen, check the final state of the environment (the reservation exists with the right details) instead of the agent's final message.",
+  "correct": [
+    {
+      "point": "Grade each task by querying the reservation database at the end of the task and passing it only if the expected reservation exists with the right room and time.",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tighten the message check so a task passes only if the final message includes the room, the time, and the phrase 'booking confirmed'.",
+      "why_wrong": "A stricter phrase match still grades what the agent says; the failing trace shows a confident message after a failed call.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Have an LLM judge read each transcript and decide whether the booking most likely succeeded.",
+      "why_wrong": "The harness can query the database directly; a judge's reading of the transcript is a weaker signal than the actual state.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S92",
+        "S75"
+      ]
+    },
+    {
+      "point": "Require every passing transcript to show the calls in the order check availability, create reservation, send confirmation.",
+      "why_wrong": "The order can be followed while the reservation call still fails, and valid paths in another order would be marked wrong.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Ask about the evaluation, not about fixing the agent (fixing the false claim is 4.2).",
+    "The judge option is right when the environment's state cannot be checked; keep 'the harness can query the database' in the stem."
+  ]
+}

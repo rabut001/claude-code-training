@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-4.1-007",
+  "setting": "coding-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A coding-agent team added a new eval task: 'Add a script that exports yesterday's orders to CSV.' The grader runs `scripts/export_orders.py` and checks the CSV. Across 40 trials with two different models, the task passes 0 times, while other tasks of similar difficulty pass 60–80% of the time. Show an excerpt from a failing transcript: the agent wrote a working exporter at `tools/export.py` and ran it successfully; the grader then reported 'file not found'. Do not state the cause in the stem. End with a question such as 'What is the most likely reason the task never passes?'",
+  "tests": "When results look impossible (0% across many trials and models), suspect the task or grader before the agent: here the grader expects a path the task statement never names; fix the specification and confirm it with a reference solution.",
+  "correct": [
+    {
+      "point": "The task is broken: the grader expects a file path that the task statement never specifies, so valid solutions are marked wrong; the task needs the path stated (and a reference solution that passes the grader).",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The task is beyond the current models' ability, so it belongs in the capability suite as a hard task to track future progress.",
+      "why_wrong": "The transcript shows a working exporter; 0% across models and trials points to the task, not the agent.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "Forty trials are too few to estimate a pass rate for a new task, so the 0% reflects sampling noise.",
+      "why_wrong": "Zero passes in 40 trials across two models while similar tasks pass 60–80% is not noise, and the transcript shows the cause.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S92"
+      ]
+    },
+    {
+      "point": "The agent ignores project conventions for script locations, so the system prompt should tell it where scripts belong.",
+      "why_wrong": "The task statement does not say where the script belongs; the grader, not the agent, is out of step with the task.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "The 'too hard' option would be right if transcripts showed no working solution; keep the working-exporter excerpt."
+  ]
+}
