@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-3.2-007",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A data-pipeline team installs an internal plugin that provides a `db-reader` subagent for investigating warehouse tables. The subagent file in the plugin's `agents/` folder declares, in its frontmatter, a hook that runs before each Bash command and blocks any SQL statement that is not a SELECT. Show the frontmatter. The plugin has no other hook configuration. Show a trace in which Claude delegates to `db-reader`, which runs an UPDATE statement through Bash without being blocked. The same agent file, copied into a project's `.claude/agents/` folder during testing, blocked the UPDATE. Do not state the cause in the stem. End with a question such as 'What is the most likely reason the UPDATE was not blocked?'",
+  "tests": "Plugin subagents ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields; a plugin ships hooks through its own hook configuration (`hooks/hooks.json`), or the subagent is placed in `.claude/agents/`.",
+  "correct": [
+    {
+      "point": "Subagents loaded from a plugin ignore hooks declared in their frontmatter, so the check never ran; the plugin must ship the hook in its own hook configuration.",
+      "basis": [
+        "S13",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Hooks declared in a subagent's frontmatter run only when the subagent is started by name, not when Claude delegates to it on its own.",
+      "why_wrong": "How the subagent is started does not change which frontmatter fields apply; the same file blocked the UPDATE from `.claude/agents/`.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S13"
+      ]
+    },
+    {
+      "point": "The plugin's subagent inherits the main session's permission mode, which lets Bash commands run without the subagent's checks.",
+      "why_wrong": "Permission modes do not disable hooks; the difference is where the file was loaded from.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "point": "The hook's matcher applies to the main session's Bash tool, so commands run inside a subagent's own context are not matched.",
+      "why_wrong": "The same file blocked the UPDATE inside the subagent when loaded from `.claude/agents/`; the matcher works inside a subagent.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S13",
+        "S14"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Claude Code: Plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "G-3.2-d allows the plugin-subagent limit because the stem shows the plugin and the ignored field. The deciding stem fact is that the same file works from `.claude/agents/`.",
+    "Do not hinge on the event name or exit code (1.2); describe the hook by behavior ('runs before each Bash command and blocks non-SELECT SQL'). No attacker (7.2).",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+  ]
+}
