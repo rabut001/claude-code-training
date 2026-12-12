@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.2-003",
+  "setting": "data-pipeline",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A marketplace's catalog pipeline uses structured outputs to extract product data from seller descriptions. The schema has fixed fields (`title`, `brand`, `category`) and an `attributes` field meant to hold whatever extra attributes a seller mentions (for example 'wattage', 'fabric', 'screen size'); the attribute names differ by product and are not known in advance. Show the `attributes` part of the schema in words or a short quote: an object with no listed properties, intended as a free-form map. Across 120,000 records, every output has `\"attributes\": {}` while the fixed fields are filled correctly; responses end with `end_turn`. End with a question such as 'What change would most effectively capture the attributes?'",
+  "tests": "Structured outputs require `additionalProperties: false`, so Claude can return only listed keys; an object meant as a map with unknown keys can only produce `{}`. Unknown keys need an array of key/value objects.",
+  "correct": [
+    {
+      "point": "Change `attributes` to an array of objects, each with a `name` string and a `value` string, so that any number of seller-defined attributes can be returned within the schema.",
+      "basis": [
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to the prompt to include every attribute the seller mentions in `attributes`, with examples of typical attribute names, so that Claude fills the map.",
+      "why_wrong": "Decoding follows the schema; with no listed keys the object can only be empty, whatever the prompt asks.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "List the 40 most common attribute names as optional properties of `attributes`, so that frequent attributes are captured while rare ones are dropped.",
+      "why_wrong": "It drops every attribute outside the list, so it does not meet the goal of capturing whatever a seller mentions; the array design covers all of them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Switch the extraction from JSON outputs to a strict tool with the same input schema, so that tool input validation accepts the attribute map.",
+      "why_wrong": "Strict tool use applies the same schema rules, so the map still has no listed keys and stays empty.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S70"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "No option that sets `additionalProperties` to `true` (it would turn on a rule about what the API accepts; avoid making a request-rejection fact the only reason).",
+    "Do not mention numeric schema limits (G-2.2-h)."
+  ]
+}
