@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-1.1-007",
+  "setting": "support-chat",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A retailer is building a refunds agent with the Agent SDK. Company policy: any refund above 200 dollars must be approved by a human before it is issued, and every action the agent takes must be reviewable later. Show a short excerpt of the agent configuration: the `issue_refund` tool is in the pre-approved tools list so that small refunds run without prompts, and the system prompt says 'Ask a supervisor before issuing refunds over $200.' In testing, the agent issued two refunds of 250 and 420 dollars without approval. End with a question such as 'Which change best meets the policy?'",
+  "tests": "A rule that must always hold needs an approval point the runtime enforces, not a prompt instruction: route large refunds through an approval callback or check (and keep the tool out of blanket pre-approval), and keep a reviewable record of events.",
+  "correct": [
+    {
+      "point": "Remove `issue_refund` from blanket pre-approval and route each refund call through an approval callback that sends amounts above 200 dollars to a human, logging every tool call and decision.",
+      "basis": [
+        "S36",
+        "S38"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the system prompt rule in capitals with an explanation of why approval matters, and add two examples of refunds that need approval.",
+      "why_wrong": "The prompt already states the rule; stronger wording makes approval more likely but does not stop the pre-approved tool from running.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "Remove `issue_refund` from the agent and have a human issue every refund, including small ones, from the agent's written recommendation.",
+      "why_wrong": "It meets the approval rule but sends every small refund to a human, which the policy does not require.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "Run the agent on a larger model, which follows multi-step policies more reliably, and keep the current configuration.",
+      "why_wrong": "The tool is pre-approved, so nothing stops a call; model capability does not create an approval point.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S36",
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer turn on the exact option or callback name (G-1.1-e, G-1.2-b); describe 'pre-approved tools list' and 'approval callback'.",
+    "Keep the 1.2 angle (hook syntax) out; this is the design decision to enforce approval at the runtime."
+  ]
+}
