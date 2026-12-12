@@ -67,7 +67,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | S58 | Claude API: Thinking | https://platform.claude.com/docs/en/build-with-claude/thinking.md | Claude API | 2.1, 5.1 |
 | S59 | Claude API: Effort | https://platform.claude.com/docs/en/build-with-claude/effort.md | Claude API | 5.1 |
 | S60 | Claude API: Prompt caching | https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md | Claude API | 2.1, 5.3 |
-| S61 | Claude API: Batch processing | https://platform.claude.com/docs/en/build-with-claude/batch-processing.md | Claude API | 2.1, 5.3 |
+| S61 | Claude API: Batch processing | https://platform.claude.com/docs/en/build-with-claude/batch-processing.md | Claude API | 2.1, 4.1, 5.3 |
 | S62 | Claude API: Token counting | https://platform.claude.com/docs/en/build-with-claude/token-counting.md | Claude API | 5.1, 5.3 |
 | S63 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 1.3, 5.1, 6.1 |
 | S64 | Claude API: Compaction | https://platform.claude.com/docs/en/build-with-claude/compaction.md | Claude API | 1.3, 6.1 |
@@ -94,9 +94,9 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | S85 | MCP specification 2026-07-28: Resources | https://modelcontextprotocol.io/specification/2026-07-28/server/resources.md | MCP | 8.2 |
 | S86 | MCP specification 2026-07-28: Prompts | https://modelcontextprotocol.io/specification/2026-07-28/server/prompts.md | MCP | 8.2 |
 | S87 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.3 |
-| S88 | Anthropic: Writing effective tools for agents | https://www.anthropic.com/research/writing-tools-for-agents | 記事 | 8.1, 8.3 |
+| S88 | Anthropic: Writing effective tools for agents | https://www.anthropic.com/research/writing-tools-for-agents | 記事 | 4.1, 8.1, 8.3 |
 | S89 | Anthropic: Effective context engineering for AI agents | https://www.anthropic.com/research/effective-context-engineering-for-ai-agents | 記事 | 1.3, 4.2, 6.1, 6.4 |
-| S90 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.1, 1.3 |
+| S90 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.1, 1.3, 4.1 |
 | S91 | Anthropic: Building agents with the Claude Agent SDK | https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk | 記事 | 1.1 |
 | S92 | Anthropic: Demystifying evals for AI agents | https://www.anthropic.com/research/demystifying-evals-for-ai-agents | 記事 | 4.1, 4.2, 5.2 |
 | S93 | Anthropic: Equipping agents with Agent Skills | https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills | 記事 | 8.3 |
@@ -123,7 +123,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | 2.4 Integration Resilience | S02, S03, S51, S52, S54, S56, S57 |
 | 3.1 Claude Code Operation | S10, S12, S16, S17, S19, S20, S21, S22, S30, S31, S33 |
 | 3.2 Claude Code Customization and Extension | S10, S11, S12, S13, S14, S15, S23, S24, S25, S26, S30 |
-| 4.1 Evaluation Design | S74, S75, S92 |
+| 4.1 Evaluation Design | S61, S74, S75, S88, S90, S92 |
 | 4.2 Failure-Mode Diagnosis | S52, S55, S56, S74, S75, S89, S92 |
 | 5.1 Generation Mechanics and Model Options | S50, S58, S59, S62, S63, S66, S74 |
 | 5.2 Model Tier Selection and Release Planning | S66, S67, S68, S69, S75, S92 |
