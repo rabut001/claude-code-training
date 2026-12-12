@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-3.2-007",
+  "exam": "ccdv-f-2612",
+  "domain": "d3",
+  "subdomain": "3.2 Claude Code Customization and Extension",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A data-pipeline team installs an internal plugin containing `agents/db-reader.md`. Its frontmatter declares `name: db-reader` and a `hooks` entry with a shell check that runs before each Bash command and blocks SQL other than SELECT. The plugin contains no other hook configuration. A trace shows Claude delegating warehouse investigation to `db-reader`, which executes an UPDATE through Bash without being blocked. In testing, the identical agent file in the project's `.claude/agents/` folder blocked the UPDATE. What is the most likely reason for this difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plugin subagents ignore hooks declared in their frontmatter, so this check was not loaded; the plugin needs to provide the check through its own hook configuration.",
+        "note": "Plugin subagents ignore frontmatter hooks; packaging the check in the plugin's `hooks/hooks.json` makes it available through the supported hook configuration."
+      },
+      {
+        "id": "b",
+        "text": "Subagent frontmatter hooks apply when a developer starts the subagent by name, while automatic delegation from Claude starts the subagent without loading those frontmatter checks.",
+        "note": "Delegation does not prevent subagent hooks from loading; the relevant difference here is the agent file's location."
+      },
+      {
+        "id": "c",
+        "text": "The plugin subagent inherits the main session's permission mode, and that mode permits its Bash commands to run directly without passing through checks declared by the subagent.",
+        "note": "Permission modes do not bypass active hooks, so inheriting a mode does not explain the missing check."
+      },
+      {
+        "id": "d",
+        "text": "The hook's Bash matcher selects commands issued in the main conversation, while Bash commands issued in a delegated subagent's separate context fall outside the matcher's scope.",
+        "note": "The same check blocked Bash inside the project subagent, demonstrating that a separate context does not prevent matching."
+      }
+    ],
+    "explanation": "When packaging extensions, check which component settings remain supported; plugin subagents rely on the plugin's hook configuration rather than frontmatter hooks."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude Code: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Claude Code: Plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
