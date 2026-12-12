@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.3-003",
+  "setting": "fintech-ops",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A fintech company's risk team uses a lead agent that delegates research on a supplier's risk to three subagents. Show the trace: the Agent tool prompts the lead sent were 'Research supplier risk for Acme Freight', 'Look into Acme Freight risks', and 'Investigate Acme Freight'; two subagents ran nearly identical searches on financial statements and court records, none looked at logistics or sanctions exposure, and each returned a free-form essay of a different length and structure. The lead's final report misses the sanctions issue that the analysts later found. End with a question such as 'What is the most likely root cause?'",
+  "tests": "A subagent sees only its brief; without an objective, boundaries (which aspect each covers), sources, and an output format, subagents duplicate work and leave gaps.",
+  "correct": [
+    {
+      "point": "The lead gave each subagent a vague brief with no distinct objective, no division of aspects, and no output format, so they overlapped and left gaps.",
+      "basis": [
+        "S90",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Three subagents were too few for a supplier-risk question; more subagents would have covered logistics and sanctions.",
+      "why_wrong": "With the same vague briefs, more subagents would repeat the same searches; the trace shows overlap, not too little capacity.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S90"
+      ]
+    },
+    {
+      "point": "The subagents could not see the lead's conversation history, which listed the aspects the analysts cared about.",
+      "why_wrong": "The trace shows no such list in the lead's work; the briefs themselves never divided the aspects.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S40"
+      ]
+    },
+    {
+      "point": "The lead agent's context filled with the three essays, so it dropped the sanctions details when writing the report.",
+      "why_wrong": "No subagent found sanctions issues; nothing was dropped from the lead's context.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S89",
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "The briefs are shown verbatim in the trace; the stem does not say they were vague."
+  ]
+}

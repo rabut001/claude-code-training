@@ -1,0 +1,73 @@
+{
+  "id": "ccdvf2612-og-1.3-008",
+  "setting": "ops-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An incident-response agent built on the Agent SDK works through long outages. At the start it writes a 12-step remediation plan in its reply and follows it. Show a trace summary from a five-hour incident: a compaction event at turn 140; after it, the agent repeats steps 3 to 5, which it had already done, and skips step 9. The plan existed only in the conversation. The team's rule files for the project are loaded on every request and are unchanged. End with a question such as 'What change would most effectively prevent this?'",
+  "tests": "Working state that must survive compaction (a plan, progress) belongs outside the conversation: the agent writes it to a notes or progress file, updates it as steps finish, and reads it after compaction.",
+  "correct": [
+    {
+      "point": "Have the agent write the plan and each step's status to a notes file in its working directory, update it as steps complete, and read it back before continuing after compaction.",
+      "basis": [
+        "S89",
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Disable automatic compaction for incident runs so that the full plan stays in the conversation.",
+      "why_wrong": "Long runs then hit the window limit; the plan still lives only in the conversation.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S36",
+        "S89"
+      ]
+    },
+    {
+      "point": "Add the remediation plan to the project's rule file so that it is re-loaded on every request.",
+      "why_wrong": "The rule file is for stable instructions written by the team; a plan the agent writes per incident and updates step by step does not belong there.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10",
+        "S36"
+      ]
+    },
+    {
+      "point": "Move the agent to a model with a larger context window so that compaction happens later in the incident.",
+      "why_wrong": "It delays the loss; any incident long enough still compacts the plan away.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S89"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "avoid": [
+    "Differs from 2.2-009 (a fixed rule lost after compaction → CLAUDE.md): here the state is a per-run plan with progress, so notes outside the window are the answer and the rule file is wrong.",
+    "Show the compaction event in the trace (G-1.3-e)."
+  ]
+}

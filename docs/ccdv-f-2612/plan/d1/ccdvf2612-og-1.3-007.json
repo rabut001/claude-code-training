@@ -1,0 +1,73 @@
+{
+  "id": "ccdvf2612-og-1.3-007",
+  "setting": "doc-review",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "A due-diligence product uses a lead agent with six subagents, each extracting a detailed table of figures (revenue lines, covenants, dates) from one set of contracts. Show the trace summary: each subagent returns its full table as its final message; the lead agent restates the tables in its own words while combining them; the final report has 14 transcription errors in figures, and the lead's context reaches 80% before it finishes. The client needs the exact figures, and the tables total far more text than the lead's report. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Large subagent outputs relayed through the coordinator suffer a 'game of telephone'; subagents can write outputs to external storage and pass lightweight references, so exact results reach the final artifact without passing through the lead's context.",
+  "correct": [
+    {
+      "point": "Have each subagent write its table to shared storage and return only a short reference and summary, and build the report's figure tables directly from the stored tables.",
+      "basis": [
+        "S90",
+        "S89"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have each subagent return a condensed summary of its table instead of the full table, so that the lead's context stays small.",
+      "why_wrong": "Condensed findings fit broad research, but the client needs the exact figures, which a summary drops.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S90",
+        "S89"
+      ]
+    },
+    {
+      "point": "Instruct the lead agent to copy every subagent table verbatim into the report instead of restating it.",
+      "why_wrong": "It keeps the wording but still pushes all six full tables through the lead's context, which is already near its limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S40",
+        "S90"
+      ]
+    },
+    {
+      "point": "Replace the six subagents with one agent that extracts all the tables itself, so that no hand-off is needed.",
+      "why_wrong": "It removes parallelism and puts every contract and table into one context.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "The 'return condensed findings' option is the principle-sounding trap (it is the textbook pattern); the correct answer (pass by reference) looks less textbook.",
+    "Do not name the article's 'game of telephone' in the options."
+  ]
+}

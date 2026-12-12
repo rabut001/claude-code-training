@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-1.3-001",
+  "setting": "knowledge-assistant",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A consulting firm's research assistant uses a lead agent that delegates to subagents. Most client questions are simple lookups such as 'When did the EU's revised packaging rule take effect?'. Show usage data for one month of simple questions: a median of 11 subagents and 95 searches per question, cost far above the team's estimate, and traces showing the correct answer was already found within the first three searches while subagents kept searching for more sources. Complex comparison questions, which need many subagents, perform well. The lead agent's prompt has no guidance on how much effort a question needs. End with a question such as 'What change would most effectively address this?'",
+  "tests": "Agents struggle to judge how much effort a task needs; the missing pattern is effort scaling and a stopping criterion in the orchestrator's prompt (rules that match the number of subagents and calls to the question's complexity, and stop when the answer is sufficiently supported).",
+  "correct": [
+    {
+      "point": "Add effort-scaling rules to the lead agent's prompt that set how many subagents and searches each kind of question gets (a simple lookup: one agent, a few searches) and tell it to stop once the answer is supported.",
+      "basis": [
+        "S90"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set a hard limit of two concurrent subagents and 20 searches for every question, so that no question can fan out this far.",
+      "why_wrong": "It caps simple questions but also starves the complex comparisons that need many subagents, and still does not tell agents to stop once the answer is found.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S90",
+        "S40"
+      ]
+    },
+    {
+      "point": "Have each subagent write its findings to a shared notes file and read it first, so that subagents do not repeat sources others have found.",
+      "why_wrong": "It addresses duplicate work between subagents, but the trace shows too many agents and searches for questions already answered, not repeated sources.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S89",
+        "S90"
+      ]
+    },
+    {
+      "point": "Move the lead agent to a larger model, which is better at deciding how much research a question needs.",
+      "why_wrong": "The lead agent has no rule for effort at all; the stem gives a prompt gap, and capacity does not add a stopping criterion.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "The flat cap option is the principle-sounding trap ('cap fan-out'); keep the fact that complex questions need many subagents.",
+    "Do not quote the article's '1 agent, 3-10 tool calls' or other figures (G-1.3-g); the correct option may say 'a few searches'."
+  ]
+}
