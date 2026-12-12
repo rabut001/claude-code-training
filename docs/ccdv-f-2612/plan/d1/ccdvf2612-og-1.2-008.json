@@ -1,0 +1,61 @@
+{
+  "id": "ccdvf2612-og-1.2-008",
+  "setting": "health-notes",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A clinical documentation product uses an Agent SDK main agent with a `doc-reviewer` subagent that checks draft discharge summaries for missing sections and must never change any file. Show the subagent definition in brief: a one-line description ('reviews docs'), a prompt that ends 'You must never modify files', and no tools field. A trace shows the subagent editing 14 draft files during a review, and the main agent sometimes sends unrelated documentation tasks to it. End with a question such as 'Which change to the subagent definition best meets the requirement?'",
+  "tests": "A subagent's tools field bounds what it can do, and omitting it gives the subagent every available tool; its description decides when the main agent delegates to it. A reviewer that must not edit needs read-only tools listed, and a specific description.",
+  "correct": [
+    {
+      "point": "List only read and search tools in the subagent's tools field, and rewrite the description to say exactly when to use it (reviewing discharge summary drafts for missing sections).",
+      "basis": [
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Strengthen the subagent's prompt: move the rule to the top, repeat it, and explain that edits break the clinical review process.",
+      "why_wrong": "The subagent still has edit tools; the model still decides.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S40"
+      ]
+    },
+    {
+      "point": "Add an instruction to the main agent's system prompt not to let the `doc-reviewer` subagent edit files.",
+      "why_wrong": "The main agent does not control which tools the subagent uses; the subagent still has every tool.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S40"
+      ]
+    },
+    {
+      "point": "Remove the subagent and have the main agent do reviews itself with an instruction not to edit during reviews.",
+      "why_wrong": "It removes a useful isolated reviewer and still relies on an instruction instead of limiting tools.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S40"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer depend on TypeScript-only subagent fields or defaults (G-1.2-h)."
+  ]
+}

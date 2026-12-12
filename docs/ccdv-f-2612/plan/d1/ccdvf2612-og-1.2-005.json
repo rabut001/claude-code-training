@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.2-005",
+  "setting": "ops-agent",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An IT operations agent built on the Agent SDK can restart production services. Policy: every restart of a production service needs a human's approval first. The team wrote a permission callback that sends restart requests for production services to an on-call engineer and waits for the answer. To avoid prompts for routine tools, the team put the status, log, and restart tools in the pre-approved tools list. Show the relevant code in brief. Traces show three production restarts that ran without any approval request; the callback logged no calls for them. End with a question such as 'What change would most effectively enforce the approval policy?'",
+  "tests": "Tool calls approved earlier in the permission flow (by an allow rule or a permissive mode) never reach the permission callback; a check that must see every call needs the tool off the allow list, or a hook that runs before every call.",
+  "correct": [
+    {
+      "point": "Remove the restart tool from the pre-approved list so that its calls reach the approval callback (or check restarts in a hook that runs before every tool call).",
+      "basis": [
+        "S38",
+        "S37"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make the callback log every call it receives and alert on-call when a production restart arrives, so that approvals are not missed.",
+      "why_wrong": "Pre-approved calls never reach the callback, so it receives nothing to log or alert on.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Add an instruction to the system prompt to ask the on-call engineer in chat before any production restart.",
+      "why_wrong": "Approval then depends on the model; the policy requires approval every time.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Remove every tool from the pre-approved list so that all tool calls go through the approval callback.",
+      "why_wrong": "It routes routine status and log calls to the callback for no reason; only the restart tool needs to leave the list.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    },
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ],
+  "avoid": [
+    "Do not overlap 1.1-007 (design choice for refunds); this item is about why the existing callback never fires.",
+    "Do not name the Python/TypeScript spelling of the callback as the cue (G-1.2-b)."
+  ]
+}

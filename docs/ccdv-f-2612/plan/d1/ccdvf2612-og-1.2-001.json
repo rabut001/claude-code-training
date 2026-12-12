@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-1.2-001",
+  "setting": "coding-agent",
+  "material": "trace",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An engineering team's Agent SDK coding agent fixes bugs in a service repository. Its system prompt says: 'Before you finish, run the full test suite and report the result.' Show a summary of last week's traces: in 31 of 340 runs, the agent edited files and finished with a summary but never ran the test suite; those runs are spread across simple and complex bugs. The team requires that no run finishes with edits unless the suite has passed, and wants the agent to keep working (fix or rerun) when it has not. End with a question such as 'What change would most effectively meet this requirement?'",
+  "tests": "An instruction leaves the decision to the model; a hook on the event that fires when the agent is about to finish can check a condition in code and block finishing with a reason that tells Claude what to do, so the requirement holds on every run.",
+  "correct": [
+    {
+      "point": "Add a hook on the agent's stop event that checks for a passing test run after the last edit and, if there is none, blocks the stop with a reason telling Claude to run the suite and fix failures.",
+      "basis": [
+        "S37",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Strengthen the system prompt: put the rule first, in capitals, explain why tests matter, and add an example of a run that ends with the test report.",
+      "why_wrong": "Emphasis makes the behavior more likely, but the model still decides; the requirement is that no run finishes without a pass.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Add a hook that runs the test suite after every file edit and appends the result to the conversation.",
+      "why_wrong": "It runs tests far more often than needed and still does not stop the agent from finishing while the suite fails.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Move the agent to a larger model, which follows multi-step instructions more reliably on complex bugs.",
+      "why_wrong": "The misses are spread across simple and complex bugs; a larger model still leaves the decision to the model.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "avoid": [
+    "Describe the hook by what it does ('a hook on the stop event that can block finishing'); the event name may appear but must not be the only cue.",
+    "No numeric limit on repeated stop blocks (G-1.2-e)."
+  ]
+}

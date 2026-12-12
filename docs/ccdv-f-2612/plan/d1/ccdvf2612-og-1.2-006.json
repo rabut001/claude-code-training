@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-1.2-006",
+  "setting": "saas-feature",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A SaaS company's in-app assistant runs on a hand-written agent loop over the Messages API: the application code sends the request, runs each requested tool, and sends the results back. Compliance requires an audit record for every tool the assistant executes. The current design gives Claude a `record_action` tool and tells it in the system prompt to call `record_action` after each other tool call. Show the loop code and prompt line in brief. An audit finds 6% of executed tool calls with no record. End with a question such as 'Which change best meets the audit requirement?'",
+  "tests": "In a custom loop the application code runs every tool, so the loop's tool dispatcher is the enforcement point: write the audit record there for each executed call instead of asking the model to call a logging tool.",
+  "correct": [
+    {
+      "point": "Write the audit record in the loop's tool dispatcher, for every tool call the application executes, and remove `record_action` from the tools.",
+      "basis": [
+        "S73",
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make the system prompt rule stronger and add an example conversation where `record_action` is called after each tool.",
+      "why_wrong": "Recording still depends on the model calling the tool; the code that runs each tool can record it every time.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S73"
+      ]
+    },
+    {
+      "point": "Ask Claude to list every tool it used at the end of each conversation, and store that list as the audit record.",
+      "why_wrong": "A model-written summary can omit calls and is not a record of what the application executed.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S73"
+      ]
+    },
+    {
+      "point": "Replace the hand-written loop with an Agent SDK agent so that the SDK records every tool call automatically for compliance.",
+      "why_wrong": "Rebuilding the agent is far more than needed; the existing loop already runs every tool and can write the record.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S73",
+        "S35"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "The SDK-replacement option must not claim a specific SDK audit feature (do not invent one); it is wrong as over-engineering."
+  ]
+}

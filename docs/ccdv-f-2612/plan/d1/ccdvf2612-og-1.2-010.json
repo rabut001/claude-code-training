@@ -1,0 +1,61 @@
+{
+  "id": "ccdvf2612-og-1.2-010",
+  "setting": "knowledge-assistant",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A consulting firm's research agent runs on the Agent SDK with a turn limit and a budget limit. When the run ends, the code takes the `result` field from the final result message and publishes it as the report. Show the code in brief. On days with long questions, some published reports are empty; the logs for those runs show final result messages with subtypes `error_max_turns` or `error_max_budget_usd`, while runs with full reports show subtype `success`. End with a question such as 'What is the most likely root cause of the empty reports?'",
+  "tests": "The run ends with a result message whose subtype says whether it succeeded or hit a limit or an error; the result text is present only on success, so code must check the subtype before reading it.",
+  "correct": [
+    {
+      "point": "The code reads the result text without checking the subtype; when a run stops at the turn or budget limit, there is no result text to publish.",
+      "basis": [
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The turn and budget limits truncate the report text at the limit, so the published report is cut off to nothing on long questions.",
+      "why_wrong": "Hitting a limit ends the run with an error subtype; it does not produce a truncated result text.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "The SDK clears the conversation when a limit is hit, so the agent's earlier findings are deleted before the result message is sent.",
+      "why_wrong": "The limit ends the run with an error subtype; nothing is described as deleting earlier findings.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "Long questions exceed the model's context window, so the model returns an empty answer instead of a report.",
+      "why_wrong": "The logs show limit subtypes, not context errors; the code publishes without checking which kind of ending it got.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Show the subtype strings in the stem as data (G-1.2-g); no option turns on remembering them."
+  ]
+}

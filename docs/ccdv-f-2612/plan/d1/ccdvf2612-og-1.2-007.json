@@ -1,0 +1,66 @@
+{
+  "id": "ccdvf2612-og-1.2-007",
+  "setting": "ci-automation",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A CI job runs a hand-written agent loop over the Messages API to fix failing builds: while the response's stop reason is tool use, the code runs the requested tools and sends the results back, with no other condition. Show the loop in brief. Last night one run made 300 calls to `run_build`, each returning a tool result marked as an error for the same missing dependency, and ran for two hours until the CI timeout killed it. Other runs finish in 5 to 15 calls. The team wants runs that cannot recover to stop quickly and report why. End with a question such as 'What change would most effectively address this?'",
+  "tests": "A hand-written loop owns its stopping conditions: when tool results are errors Claude may retry, so the loop needs an iteration cap and a limit on retries of failing calls, ending with a clear status.",
+  "correct": [
+    {
+      "point": "Add an iteration cap and a limit on repeated failing calls to the loop, and end the run with a failure report when either is reached.",
+      "basis": [
+        "S73",
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise `max_tokens` so that Claude has room to reason about the missing dependency before calling `run_build` again.",
+      "why_wrong": "The output limit is not what keeps the loop running; the loop has no condition that stops repeated failing calls.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S73"
+      ]
+    },
+    {
+      "point": "Stop marking failed tool results as errors, so that Claude treats them as normal output and moves on.",
+      "why_wrong": "It hides the failure from Claude and from the team without adding any stopping condition.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S73"
+      ]
+    },
+    {
+      "point": "Lower the CI timeout from two hours to 20 minutes so that stuck runs are killed sooner.",
+      "why_wrong": "Runs still end by being killed, with no report of why; the loop itself needs a stopping condition.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Keep the item on the custom loop; do not turn it into SDK turn limits (G-1.2-g)."
+  ]
+}
