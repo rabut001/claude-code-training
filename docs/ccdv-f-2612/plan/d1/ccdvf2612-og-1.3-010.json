@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-1.3-010",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "A developer at a software company uses Claude Code with a model that has a 1M-token context window, keeping one session open all day. In the morning they fixed a payment bug, at midday they wrote a database migration, and in the afternoon they started an unrelated UI change. Show the afternoon's usage data: the context is at about 310,000 tokens and has not compacted yet, each turn costs several times what the morning's turns did, and twice Claude edited a file from the morning's payment work while doing the UI change. The team lead suggests delegating each new task to a subagent so that the main context stays small. The morning and midday work is finished and committed. End with a question such as 'What change would most effectively address this?'",
+  "tests": "On Claude Code with a 1M-window model, running out of context is rare, but an unfocused context still costs more per turn and gets worse answers; clearing between unrelated tasks (a fresh session) is the direct fix, and subagents for context alone cost extra tokens.",
+  "correct": [
+    {
+      "point": "Clear the conversation (start a fresh session) before starting the unrelated UI change, and do so between unrelated tasks from now on.",
+      "basis": [
+        "S30",
+        "S31"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Delegate each new task to a subagent, as the team lead suggests, so that the main conversation stays small.",
+      "why_wrong": "Subagents would keep work out of the main context, but the finished morning and midday history would still be in it, and each subagent costs extra tokens for a problem a clear removes.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S30",
+        "S40"
+      ]
+    },
+    {
+      "point": "Set the auto-compact window to the model's full 1M tokens so that the session has more room before compaction.",
+      "why_wrong": "More room fits content that is still needed; the old payment and migration history is finished and only crowds the UI work.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S33",
+        "S31"
+      ]
+    },
+    {
+      "point": "Run a compaction now with instructions to keep the payment and migration decisions, then continue the UI change in the same session.",
+      "why_wrong": "A summary of finished, unrelated work still rides along with every UI turn; nothing in the stem needs it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S31",
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "title": "Claude Code: Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config"
+    }
+  ],
+  "avoid": [
+    "G-1.3-c (decided): the stem shows the defect (unrelated finished work, cost per turn, wrong-file edits) and token figures; subagents for context alone are wrong; prefer clearing.",
+    "Do not state the 400K default or 367K compaction point; the stem says only that it has not compacted yet (G-1.3-c, G-1.3-e).",
+    "Each wrong option would be right in another stem; keep the flaw out of the option text."
+  ]
+}
