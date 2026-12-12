@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.2-007",
+  "setting": "ops-agent",
+  "material": "request",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An IT team runs an operations agent on Claude Managed Agents. The agent's configuration has the built-in toolset (bash, file tools) and an MCP toolset for the ticket system. To trial a new custom tool `query_cmdb` with one on-call engineer before changing the agent for everyone, the team creates a session with a `tools` override that contains only the `query_cmdb` definition. Show the override in words or a short request excerpt. In that session the agent can call `query_cmdb` but reports that it cannot run commands or read tickets; sessions of other engineers are unaffected. The team still wants the trial limited to this one session. End with a question such as 'Which change best meets this goal?'",
+  "tests": "A session override replaces the agent's value in full and applies only to that session, without creating a new agent version; a `tools` override must list every tool the session should have.",
+  "correct": [
+    {
+      "point": "Recreate the trial session with a `tools` override that lists the built-in toolset, the ticket MCP toolset, and `query_cmdb`, so that only this session gets the extra tool.",
+      "basis": [
+        "S47"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Update the agent to add `query_cmdb` to its tools and start the trial session from the new version, so that the session has every tool.",
+      "why_wrong": "It gives the session all tools, but it changes the agent for everyone using the latest version, which the team wanted to avoid.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S47"
+      ]
+    },
+    {
+      "point": "Add a system prompt override telling the agent that bash, file tools, and the ticket tools are still available alongside `query_cmdb`.",
+      "why_wrong": "The tools are not in the session; an instruction cannot make unavailable tools callable.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S47"
+      ]
+    },
+    {
+      "point": "Keep the override and pin the session to the agent's current version, so that the agent's original tools are restored under the override.",
+      "why_wrong": "Pinning selects which agent version the override applies to; the override still replaces the tool list in full.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S47"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Sessions",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions"
+    }
+  ],
+  "avoid": [
+    "No beta header and no field names beyond `tools` as the deciding fact (G-2.2-f).",
+    "Do not make an option turn on the `agent_with_overrides` type name."
+  ]
+}
