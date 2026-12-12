@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-3.2-003",
+  "setting": "ci-automation",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team's committed CLAUDE.md says 'Run the formatter (`npm run fmt`) after every edit.' Show a summary from the last two weeks across the team: of about 900 file edits Claude made, about 8% were not followed by a formatter run, and CI then failed on formatting for those branches. The CLAUDE.md line has already been moved to the top and marked IMPORTANT, with no change in the rate. Every developer on the team uses Claude Code in this repository and the rule has no exceptions. Do not state the cause in the stem. End with a question such as 'What change would most effectively stop these failures?'",
+  "tests": "Guidance versus enforcement: CLAUDE.md is read by the model and can be missed; an action that must happen after every edit with zero exceptions belongs in a hook that the harness runs, placed in the committed project settings so it reaches the whole team.",
+  "correct": [
+    {
+      "point": "Add a hook in the committed project settings (`.claude/settings.json`) that runs the formatter after every file edit Claude makes.",
+      "basis": [
+        "S15",
+        "S30",
+        "S23"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Create a project skill that describes the formatting workflow, so Claude loads the steps whenever it edits files.",
+      "why_wrong": "A skill is still guidance the model chooses to load and follow; the rule must run after every edit.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S23",
+        "S11"
+      ]
+    },
+    {
+      "point": "Have each developer add the same formatter hook to their own user settings (`~/.claude/settings.json`).",
+      "why_wrong": "User settings are personal; new teammates and other machines lack the hook, while the committed project settings reach everyone.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S15",
+        "S23"
+      ]
+    },
+    {
+      "point": "Run the formatter in CI and have it commit the formatting changes back to the branch instead of failing.",
+      "why_wrong": "It moves the fix after the push and adds commits to every branch; the edits Claude makes still go unformatted locally.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S30"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out. Do not put a justification only in the correct option (plan/README.md).",
+    "Ask which mechanism and where it lives, not the event name, matcher, or exit code (those are 1.2). The correct option may describe the hook by behavior ('after every file edit'); do not make the event name decide.",
+    "Wrong options are right elsewhere: a skill for a procedure needed sometimes; user settings for a personal preference; CI auto-fix when local edits are not the concern.",
+    "G-3.2-a (decided): every item uses skills; no `.claude/commands/` or `~/.claude/commands/` path in the stem or options; no command-versus-skill contrast."
+  ]
+}
