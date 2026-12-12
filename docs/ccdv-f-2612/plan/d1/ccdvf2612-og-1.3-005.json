@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-1.3-005",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "A retailer runs a data-migration agent on the Agent SDK in autoscaled containers. Each night's work runs for several hours and is resumed the next morning: the morning job calls the SDK's resume with the previous session's ID. Show the configuration in brief: no session store, containers replaced after scale-down overnight. Show the morning logs: resume fails with session not found, and the agent starts a new session that re-analyzes tables it finished the day before. Migration decisions (type mappings, skipped columns) are lost. An engineer proposes keeping the containers alive overnight so that resume works. End with a question such as 'What change would most effectively address this?'",
+  "tests": "State that must survive a session or host boundary belongs outside the conversation: write progress and decisions as durable state and have each new session read it at the start; passing captured results into a fresh session is often more robust than resuming transcripts.",
+  "correct": [
+    {
+      "point": "Have the agent record finished tables and migration decisions in a durable progress file or table outside the container, and start each morning's fresh session by reading it.",
+      "basis": [
+        "S41",
+        "S95",
+        "S89"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the containers running overnight so that the session file is still there and resume restores the full conversation each morning.",
+      "why_wrong": "It ties the work to one long-lived host and keeps growing one transcript; the progress itself still lives only in the conversation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S41"
+      ]
+    },
+    {
+      "point": "Start each morning's session with a prompt telling the agent to check which tables look already migrated before starting.",
+      "why_wrong": "The agent would have to rediscover progress and the lost decisions (type mappings, skipped columns) from the data; nothing records them.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S95"
+      ]
+    },
+    {
+      "point": "Move the agent to a model with a larger context window so that one session can hold the whole migration.",
+      "why_wrong": "The loss happens at the session and host boundary, not because the window is full.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S89"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "The 'keep containers alive so resume works' option is the principle-sounding trap; the correct answer looks less textbook (fresh session + durable state).",
+    "Do not offer a session store as an option (it would be a second defensible answer); the comparison is resume vs durable state."
+  ]
+}
