@@ -25,7 +25,7 @@
 - スキルごとの問題数は `plan/targets.json` にあります。シナリオはなく、計画の1問ごとに現場（`setting`）と材料（`material`）を決めます。偏りは `check_ccar_f.py --exam ccdv-f-2612` が警告します（`plan/README.md`）。
 - 分野ごとに進めます。順番は、試作をした D2 のあと、D1 → D3 → D4 → D5 → D6 → D7 → D8 です。
   1. Claude が、その分野のまとめ資料（`notes/ts/<スキル>.md`）を書く。
-  2. ユーザーが、その分野のガイドと現行ドキュメントの差への方針を、まとめて決める（工程3）。
+  2. ガイドと現行ドキュメントの差への方針を決める（工程3）。CHANGED と INVERTED はユーザーが決める。EXTENDED と GUIDE-ONLY は、Claude が作問ガイドの「3-2」に沿って決めて記録し、ユーザーには聞かない（2026-12-12 にユーザーと決めた）。
   3. スキルごとにバッチを回す（「3」）。Codex が作問している間に、Claude は次のスキルの計画やレビュー、次の分野のまとめ資料を進める。
 - 型（`pattern`）の配分は、全体で `targets.json` の `patterns` に合わせます。`./dev author-status ccdv-f-2612` の前に `./dev py tools/check_ccar_f.py --exam ccdv-f-2612 -q` で「型」の行を見て、足りない型を優先します。
 
