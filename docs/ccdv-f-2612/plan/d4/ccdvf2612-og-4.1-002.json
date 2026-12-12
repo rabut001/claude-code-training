@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-4.1-002",
+  "setting": "support-chat",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A support platform uses Claude to route each incoming ticket to one of 12 queues. The team keeps 2,000 past tickets whose correct queue was confirmed by support leads. Before changing the routing prompt, an engineer proposes an evaluation: an LLM judge reads each ticket and Claude's chosen queue and rates the routing from 1 to 5, and the change ships if the average rating rises. The team wants a result it can rerun cheaply after every prompt change and compare across runs. End with a question such as 'What is the best assessment of this proposal?'",
+  "tests": "Choosing the cheapest reliable grader: a categorical output with human-confirmed labels is graded by exact match in code, which is fast, cheap, and reproducible; an LLM judge is for nuance that code cannot check.",
+  "correct": [
+    {
+      "point": "Replace the judge with an exact-match check of Claude's chosen queue against the 2,000 confirmed labels, reporting accuracy overall and per queue, so runs are cheap and comparable.",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the judge but give it a detailed rubric for each of the 12 queues and anchors for every rating, so its scores are consistent across runs.",
+      "why_wrong": "The output is a label with a confirmed answer; a judge adds cost and non-determinism where a code check gives the exact result.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    },
+    {
+      "point": "Measure the change by the satisfaction ratings customers give after their tickets are resolved in the new queues.",
+      "why_wrong": "Satisfaction depends on much besides routing and arrives only after resolution; it cannot be rerun on the labeled set after each prompt change.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S75"
+      ]
+    },
+    {
+      "point": "Have support leads review a fresh random sample of 100 routed tickets after each prompt change and mark each routing correct or wrong.",
+      "why_wrong": "Confirmed labels for 2,000 tickets already exist; repeated manual review is slow, costly, and samples differ between runs.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; check that a stem fact rules out every wrong option, and do not list stem details only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Stay away from the CCDV-P Q2 set-up: no pairwise comparison, answer order, position bias, or 'withhold the release gate' as the key (notes/ts/4.1.md).",
+    "The correct option is a code-graded exact match; do not call it a 'golden set' as the deciding term (G-4.1-a); describe the labeled tickets."
+  ]
+}
