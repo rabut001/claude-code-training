@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-2.2-002",
+  "setting": "health-notes",
+  "material": "tool-def",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A hospital's documentation tool extracts discharge forms with structured outputs (`output_config.format` with a JSON schema) on the Claude API, under the hospital's HIPAA arrangement with Anthropic. To stop Claude from inventing names, the schema's `attending_physician` and `patient_name` fields are `enum`s listing the current physicians and the 1,800 patients now admitted; a nightly job rebuilds the schema. A compliance review flags the design. Quote the relevant part of the schema (two fields with a few sample `enum` values) and state that the hospital requires every place that holds patient identifiers to have PHI protections. The team still wants names checked against known values. End with a question such as 'Which design best meets both requirements?'",
+  "tests": "Structured outputs are HIPAA-eligible for prompts and outputs, but the JSON schema is compiled and cached apart from message content without the same PHI protections, so PHI must not appear in schema definitions (property names, `enum`, `const`, `pattern`); checks against known values move to code or message content.",
+  "correct": [
+    {
+      "point": "Remove patient names from the schema (keep `patient_name` as a plain string), pass the admitted-patient list in the message content when needed, and check the extracted name against the hospital's records in code.",
+      "basis": [
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the patient `enum` but switch from JSON outputs to a strict tool whose input schema holds the same list, so that names are validated through tool use instead.",
+      "why_wrong": "Strict tool use goes through the same grammar pipeline and its schema is cached the same way, so the patient names would still sit in a cached schema.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Keep the patient `enum` and rebuild the schema every hour instead of nightly, so that discharged patients leave the schema sooner and fewer identifiers are stored.",
+      "why_wrong": "Fewer or fresher names do not change where they are stored; any patient name in the schema is PHI outside message-level protections.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Remove the schema entirely and ask in the system prompt for JSON with the two fields, parsing the text and retrying on failures, so that no schema is cached.",
+      "why_wrong": "It avoids the cache but gives up the guaranteed structure the extraction depends on; the requirement can be met while keeping a schema without PHI.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S70",
+        "S50"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "The physician list alone is not PHI; make the patient `enum` the problem and keep the physician detail minor or drop it if it confuses.",
+    "Do not make the answer depend on the 24-hour cache duration (a value); the mechanism is 'cached apart from message content without PHI protections'.",
+    "No option that turns on a HIPAA eligibility label alone (G-2.2-e)."
+  ]
+}
