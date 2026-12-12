@@ -1,0 +1,66 @@
+{
+  "id": "ccdvf2612-og-2.2-005",
+  "setting": "saas-feature",
+  "material": "code",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A project-management SaaS adds an in-app assistant built on the Agent SDK. One server process handles all users; every request runs `query()` in the same working directory with the option that continues the most recent session, so that each user's follow-up questions keep their context. Each user's project files are passed in the prompt. Describe the code in words or a short excerpt. With 3 or 4 users active at once, users report answers that mention another customer's project names; logs show that a follow-up from user A was answered in a session that had just handled user B. Tenants must never see each other's data, and follow-ups must keep their own context. End with a question such as 'What change would most effectively fix this?'",
+  "tests": "Continue picks the most recent session in the directory, which works for one conversation at a time; a multi-user app must capture each session's ID and resume by that ID.",
+  "correct": [
+    {
+      "point": "Capture the session ID from each user's result message, store it with that user, and resume that user's session by ID for follow-ups, so that each user returns to their own conversation.",
+      "basis": [
+        "S41"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a system prompt rule that the assistant must only discuss the project named in the current request and ignore other projects in the conversation.",
+      "why_wrong": "The follow-up is still added to another user's session, so that user's data is in the context; an instruction does not stop the wrong session from being used.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S41"
+      ]
+    },
+    {
+      "point": "Start a fresh session for every request instead of continuing, so that no session ever carries data from another user.",
+      "why_wrong": "It stops the leak but loses each user's follow-up context, which the stem requires; resuming by ID keeps both.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S41"
+      ]
+    },
+    {
+      "point": "Fork the most recent session for each request, so that every user gets a separate copy of the conversation and changes do not reach the original.",
+      "why_wrong": "The fork still starts from the most recent session's history, which may belong to another user, so the data still crosses.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S41"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "Describe 'continue the most recent session' and 'resume by ID' as behaviors; do not make the answer turn on `continue: true` or `ClaudeSDKClient` (G-2.2-g).",
+    "Keep the setting-sources tenant leak (S42) out of the options so the item has one cause."
+  ]
+}
