@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.2-004",
+  "setting": "coding-agent",
+  "material": "trace",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A platform team runs an Agent SDK agent on its monorepo. After a session analyses the payment module, an engineer forks that session to try a risky refactor, planning to return to the original if the refactor fails. The forked session edits 14 files under `payments/` and the tests fail. The engineer resumes the original session by its ID and asks for a small fix; its trace shows Claude reading the refactored files and its replies refer to code the original session never wrote. The original session's history does not contain the refactor. Show a short trace summary. End with a question such as 'What is the most likely root cause of this behavior?'",
+  "tests": "Forking copies the conversation history into a new session and leaves the original history unchanged, but it does not branch the filesystem: file edits made by the fork are real and visible to any session in the same directory. Reverting files needs another mechanism (for example, file checkpointing or a separate working copy).",
+  "correct": [
+    {
+      "point": "Forking branches only the conversation history; the fork's file edits are real changes in the shared directory, so the resumed original session reads the refactored files.",
+      "basis": [
+        "S41"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Resuming by ID loaded the most recent session in the directory, which was the fork, so the original session continued the forked conversation.",
+      "why_wrong": "Resume takes the given session ID; the trace shows the original history without the refactor. Picking the most recent session describes continue, not resume.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S41"
+      ]
+    },
+    {
+      "point": "The fork shared its history with the original after the tests failed, merging the refactor messages back into the original session's context.",
+      "why_wrong": "A fork is an independent session; the original's history stays unchanged, as the trace shows.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S41"
+      ]
+    },
+    {
+      "point": "Session files store a snapshot of the working tree, and resuming restored the fork's snapshot because it was saved last.",
+      "why_wrong": "Sessions persist the conversation, not the filesystem; nothing restores files on resume.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S41"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ],
+  "avoid": [
+    "Do not name language-specific option names as the deciding fact (`fork_session` / `forkSession`; G-2.2-g); describe 'fork' and 'resume by ID'.",
+    "The correct option explains the cause; do not turn it into a remedy question about checkpointing."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.2-008",
+  "setting": "ci-automation",
+  "material": "config",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team runs Claude Code headlessly (`claude -p`) in CI to fix lint errors and open pull requests. To make commit messages follow their format ('type(scope): summary' with a ticket ID), they changed the CI command to pass the format rule with `--system-prompt`. Show the command line. Since the change, runs follow the commit format, but reviewers see the agent editing files without reading them first, running unrelated shell commands, and mixing coding styles; before the change these problems were rare. Nothing else changed. The team wants to keep Claude Code's normal coding behavior and add the commit rule. End with a question such as 'What change would most effectively fix this?'",
+  "tests": "`--system-prompt` replaces the entire default system prompt, dropping its tool guidance, safety instructions, and coding conventions; to keep Claude Code's default behavior and add a rule, append to the default prompt instead.",
+  "correct": [
+    {
+      "point": "Pass the commit rule with `--append-system-prompt` instead of `--system-prompt`, so that the rule is added to Claude Code's default prompt rather than replacing it.",
+      "basis": [
+        "S19"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep `--system-prompt` and add rules to the custom text telling Claude to read files before editing, avoid unrelated commands, and follow the repository style.",
+      "why_wrong": "It tries to rebuild by hand the guidance the default prompt already provides, and the team takes on everything else it dropped; appending keeps the default.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S19"
+      ]
+    },
+    {
+      "point": "Add a PreToolUse hook that blocks edits to files the agent has not read in the same run, keeping the current command line unchanged.",
+      "why_wrong": "It patches one symptom and leaves the replaced prompt in place; the other problems come from the dropped default guidance.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S19"
+      ]
+    },
+    {
+      "point": "Move the commit rule into the `-p` prompt text and also keep `--system-prompt`, so that the rule appears in both places for the CI run.",
+      "why_wrong": "Keeping `--system-prompt` still replaces the default prompt, so the default tool guidance stays missing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S19"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference"
+    }
+  ],
+  "avoid": [
+    "Do not make the answer turn on the flag name alone: the stem says the team wants the default behavior kept and the options describe append vs replace in words as well.",
+    "No version-dependent flag details (snapshot flag; G-2.2-d)."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ccdvf2612-og-2.2-009",
+  "setting": "data-pipeline",
+  "material": "trace",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A data team runs a long Agent SDK job that converts 2,000 legacy report files. The initial prompt says how to log each conversion: one line per file in the form 'converted <path> -> <new path> (<row count>)', which a downstream script parses. The job uses no CLAUDE.md, and the system prompt is the default. Show a short trace summary: the first 600 files are logged correctly; the stream then shows a `compact_boundary` event, and after it the log lines drift into prose sentences that the script cannot parse. The format must hold for the whole job. End with a question such as 'Which change best keeps the logging format for the whole job?'",
+  "tests": "Compaction replaces older messages with a summary, so specific instructions from early in the conversation may not survive; persistent rules belong in CLAUDE.md loaded through setting sources (re-sent on every request) or in the system prompt, not only in the initial prompt.",
+  "correct": [
+    {
+      "point": "Move the logging format rule into a CLAUDE.md file loaded through setting sources (or append it to the system prompt), so that it is sent on every request and survives compaction.",
+      "basis": [
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch to a model with a larger context window so that compaction is not triggered before the 2,000 files are converted.",
+      "why_wrong": "A larger window delays compaction for this job but does not keep the rule if the job grows; the rule still sits only in early history.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "Repeat the format rule at the end of the initial prompt in bold with three examples, so that Claude remembers it better.",
+      "why_wrong": "The rule is still only in the initial prompt, which compaction summarizes; emphasis does not keep it in the context.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S36"
+      ]
+    },
+    {
+      "point": "Make the downstream script accept prose lines by extracting paths and counts with a regular expression, so that drifted log lines can still be parsed.",
+      "why_wrong": "It shifts the burden to the parser and guesses at free text instead of keeping the format the job requires.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Do not use a safety rule ('never delete') as the lost instruction; it would make permissions or hooks a defensible answer (7.2).",
+    "Do not make the answer turn on `settingSources` spelling (G-2.2-g); describe 'CLAUDE.md loaded through setting sources'."
+  ]
+}

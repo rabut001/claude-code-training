@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-2.2-006",
+  "setting": "fintech-ops",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A payments company plans a reconciliation agent on Claude Managed Agents. Its data rule says full customer account records (names, account numbers, balances) must never leave the company's network; aggregated totals and record counts may. The proposed design uses a self-hosted sandbox inside the company network, and a custom tool `fetch_accounts` that returns full records for the agent to compare against the ledger. The architect argues that the self-hosted sandbox keeps the records inside the network. Give these facts in prose, then end with a question such as 'Which assessment and change best meet the data rule?'",
+  "tests": "With a self-hosted sandbox, files and processes stay on the company's worker, but the conversation history and tool results still go to the Managed Agents service, because that is how the model receives each tool result. A data rule is met only if the protected content never appears in a tool result or prompt.",
+  "correct": [
+    {
+      "point": "The design does not meet the rule because tool results reach the service; change the tools so that matching runs inside the network and only totals, counts, and mismatch IDs come back as tool results.",
+      "basis": [
+        "S46",
+        "S48"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The design meets the rule as proposed, because a self-hosted sandbox keeps the tool's records on the company's own worker throughout the session.",
+      "why_wrong": "Files and processes stay local, but the full records returned by `fetch_accounts` are tool results, which reach the service.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S46"
+      ]
+    },
+    {
+      "point": "Move to a cloud environment with a zero data retention arrangement, so that records sent to the service are not stored after each response.",
+      "why_wrong": "Records would still leave the network; the rule is about leaving, not about retention.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S46",
+        "S45"
+      ]
+    },
+    {
+      "point": "Keep the design and add a system prompt instruction telling the agent never to repeat account numbers or balances in its replies.",
+      "why_wrong": "The records already reach the service as tool results before the model writes anything; an instruction about replies does not change what is sent.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S46"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Choosing an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    },
+    {
+      "title": "Managed Agents: Tools",
+      "url": "https://platform.claude.com/docs/en/managed-agents/tools"
+    }
+  ],
+  "avoid": [
+    "The textbook 'self-hosted sandbox keeps data local' is the trap; keep the stem's rule about what may leave explicit so the option is wrong by the stated fact.",
+    "Do not mention self-hosted Managed Agents (running the whole service); it would open a second correct answer. Say 'self-hosted sandbox'.",
+    "No beta header or field names (G-2.2-f)."
+  ]
+}
