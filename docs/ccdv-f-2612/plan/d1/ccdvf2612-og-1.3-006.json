@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-1.3-006",
+  "setting": "saas-feature",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A SaaS billing assistant runs on the Agent SDK with a turn limit of 30. Show an excerpt of the error log: the `fetch_invoice` tool returns a result marked as an error with the text 'failed' whenever the invoice ID belongs to an archived account; in those runs the agent calls `fetch_invoice` with the same ID 25 to 28 times and the run ends with a turn-limit error subtype. Last week an engineer raised the limit to 60, and those runs now end at 60 turns. For archived accounts, the right action is to call `fetch_archived_invoice` instead. End with a question such as 'What change would most effectively address this?'",
+  "tests": "When an agent repeats a failing call until a limit, the missing pieces are an actionable error (what went wrong and what to try next) and a limit on repeated identical failures; raising the turn limit only adds repeats.",
+  "correct": [
+    {
+      "point": "Make `fetch_invoice` return an error that says the account is archived and to use `fetch_archived_invoice`, and stop the run with a clear status after a few identical failing calls.",
+      "basis": [
+        "S73",
+        "S88",
+        "S36"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the turn limit again so that the agent has room to find another way to fetch archived invoices.",
+      "why_wrong": "Raising it from 30 to 60 only doubled the repeats; nothing tells the agent what to do instead.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S36",
+        "S73"
+      ]
+    },
+    {
+      "point": "Add 'Never call the same tool twice with the same input' to the system prompt.",
+      "why_wrong": "It gives no information about why the call failed or what to call instead.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S30",
+        "S73"
+      ]
+    },
+    {
+      "point": "When a run ends at the turn limit, return the agent's last partial answer to the user instead of an error.",
+      "why_wrong": "A limit hit is not success; showing partial output hides the failure.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Keep the item on loop termination; do not ask for a rewritten tool description (8.1).",
+    "Differs from 1.2-007 (hand-written loop with no cap): here the SDK limit exists and is being hit."
+  ]
+}
