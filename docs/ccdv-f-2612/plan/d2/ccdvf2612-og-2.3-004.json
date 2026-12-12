@@ -1,0 +1,63 @@
+{
+  "id": "ccdvf2612-og-2.3-004",
+  "setting": "ci-automation",
+  "material": "trace",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A platform team's CI job runs Claude Code headlessly with the team's code-review plugin, which adds the review checklist and an MCP server for the ticket system. For two weeks, every run exited with code 0 and posted reviews, but none of the reviews used the checklist or linked tickets. A developer captures the run's JSON output: the `system/init` event lists no loaded plugins and has a non-empty `plugin_errors` entry for the review plugin, reporting an unsatisfied dependency version. The team wants CI to stop posting reviews whenever its plugins or MCP servers fail to load. Show the relevant init fields briefly. End with a question such as 'Which change best meets this requirement?'",
+  "tests": "A headless run can succeed while plugins or MCP servers it needed were skipped; the load errors are reported in the init event (`plugin_errors`, `mcp_server_errors`), not as a failed exit code. A CI job that depends on them must check those fields and fail.",
+  "correct": [
+    {
+      "point": "Read the `system/init` event in the CI step and fail the job when `plugin_errors` or `mcp_server_errors` is non-empty, then fix the dependency version, so that reviews are never posted without the plugin.",
+      "basis": [
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep relying on the exit code but run the job twice and compare the two reviews, failing the job when they differ.",
+      "why_wrong": "Both runs can exit 0 without the plugin and produce similar reviews; comparing outputs does not detect a load error.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S20"
+      ]
+    },
+    {
+      "point": "Add an instruction to the review prompt telling Claude to stop and report an error if the review checklist is not available.",
+      "why_wrong": "It depends on Claude noticing the missing plugin instead of checking the load result the run already reports.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S20"
+      ]
+    },
+    {
+      "point": "Grant the CI job permission to run every tool without prompts, so that the plugin's MCP server is not blocked from starting during unattended runs.",
+      "why_wrong": "The plugin failed to load because of a dependency version, not a permission prompt; broad permissions do not fix it and widen what the job may do.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": [
+        "S20",
+        "S30"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless"
+    }
+  ],
+  "avoid": [
+    "Field names appear in the stem as given data; no option is rejected only because it names the wrong field.",
+    "Do not make the answer depend on stderr behaviour or on version-specific fields such as `path` (G-2.3-c)."
+  ]
+}
