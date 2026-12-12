@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-3.1-002",
+  "setting": "fintech-ops",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A fintech company deploys managed settings to every engineer's laptop through its device-management tool. The settings include a deny rule for reading files under `secrets/`, and in terminal sessions Claude Code refuses those reads. Show the deny rule and a short trace: a web (cloud) session that an engineer started on one of the company's 40 repositories read `secrets/staging.env` without a prompt. The security team needs the rule to apply in every repository and every surface the company uses, and engineers must not be able to remove it. End with a question such as 'What change would most effectively close this gap?'",
+  "tests": "Settings delivery differs by surface: a managed-settings file or device-management policy on a laptop does not reach cloud sessions; cloud sessions receive the organization's server-managed settings (and the committed files in their clone).",
+  "correct": [
+    {
+      "point": "Deliver the same deny rule as server-managed settings from the organization's admin console, so that cloud sessions receive it along with local ones.",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Commit the deny rule to `.claude/settings.json` in each of the 40 repositories, so that cloud sessions read it from their clone.",
+      "why_wrong": "A cloud session would read the committed file, but engineers can change project settings, and the rule must not be removable.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S16",
+        "S18"
+      ]
+    },
+    {
+      "point": "Add the deny rule to each engineer's user settings in `~/.claude/settings.json` as well as the managed settings.",
+      "why_wrong": "User settings stay on the device; a cloud session does not read them.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Add 'Never read files under secrets/' to the organization's CLAUDE.md so that every session sees the rule.",
+      "why_wrong": "CLAUDE.md is context, not enforcement; the rule must always hold.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Settings",
+      "url": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "Follow G-3.1-g and G-2.3-j; do not hinge on surface coverage tables.",
+    "No attacker in the stem (7.2)."
+  ]
+}

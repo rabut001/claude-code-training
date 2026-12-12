@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-3.1-004",
+  "setting": "data-pipeline",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A data engineer has spent an hour in a Claude Code session analyzing why a nightly ETL job is slow; the conversation now holds the profiling results, the table sizes, and a plan to add incremental loads. Before committing to the plan, they want to try a riskier alternative (rewriting the job to use a different partitioning scheme, which Claude would test by running the team's table-migration scripts through the shell against a scratch database) and compare the outcome. If the alternative fails, they want to return to the current conversation exactly as it is, including the analysis. Give these facts in prose. End with a question such as 'How should they try the alternative?'",
+  "tests": "Branching (forking) a session creates a copy of the conversation so far and switches into it, leaving the original intact, so you can try a different approach without losing the path you were on.",
+  "correct": [
+    {
+      "point": "Branch the conversation and try the alternative in the copy, returning to the original conversation if it fails.",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start a fresh session for the alternative and paste in a short summary of the profiling results and table sizes.",
+      "why_wrong": "A summary loses detail from the hour of analysis that the alternative may need, and starts from less than the current conversation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S21",
+        "S30"
+      ]
+    },
+    {
+      "point": "Compact the current conversation with a focus on the profiling results, then try the alternative in the same session.",
+      "why_wrong": "Compaction replaces the conversation with a summary, so the current conversation is not kept as it is.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S31",
+        "S21"
+      ]
+    },
+    {
+      "point": "Try the alternative in the same session and rewind to the current point if it fails.",
+      "why_wrong": "Rewinding restores Claude's file-tool edits and the conversation, but not changes made through shell commands, which a rewrite of the job may involve.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S30",
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Sessions",
+      "url": "https://code.claude.com/docs/en/sessions"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "Describe operations by behavior; no answer hinges on `/branch` vs `/fork` vs `--fork-session` names (G-3.1-d).",
+    "The rewind option is the principle-sounding trap: rewinding would be right if the alternative changed files only through Claude's file tools; the stem fact (migration scripts run through the shell) rules it out. Do not write that flaw into the option text."
+  ]
+}

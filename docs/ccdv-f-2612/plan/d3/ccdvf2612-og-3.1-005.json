@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-3.1-005",
+  "setting": "ops-agent",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An operations team runs Claude Code from a web dashboard: the server starts `claude -p` with `--output-format json` and shows the result. Runs take two to five minutes, and the dashboard shows nothing until a run ends; operators want to see Claude's progress (tool calls and text) as it happens and still get the final result and session ID at the end. Show the server code in brief. End with a question such as 'Which change best meets this requirement?'",
+  "tests": "Headless output formats serve different purposes: `json` returns one object at the end; `stream-json` emits newline-delimited events as they happen (with partial messages for token deltas), ending with a result event that carries the final result and session ID.",
+  "correct": [
+    {
+      "point": "Switch to `--output-format stream-json` (with verbose and partial messages), read each line as it arrives to update the dashboard, and take the final result and session ID from the result event.",
+      "basis": [
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep `json` output and split each run into several shorter `-p` runs that resume the same session, showing each result as it finishes.",
+      "why_wrong": "It shows progress only between runs and multiplies runs; streaming output gives events as they happen.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "point": "Switch to `--output-format text` and stream the process's standard output to the dashboard line by line.",
+      "why_wrong": "Text output gives the final text without the tool-call events, the result, or the session ID the dashboard needs.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S20"
+      ]
+    },
+    {
+      "point": "Read the session transcript file that Claude Code writes locally and show new lines from it on the dashboard.",
+      "why_wrong": "The transcript format is internal; the supported way to read events is the streaming output.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S21",
+        "S20"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "title": "Claude Code: Sessions",
+      "url": "https://code.claude.com/docs/en/sessions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "G-3.1-e: 'streaming mode' is a -p run with stream-json; no answer hinges on the exact flag combination; the correct option may name the flags but the other options must not differ only by flags."
+  ]
+}

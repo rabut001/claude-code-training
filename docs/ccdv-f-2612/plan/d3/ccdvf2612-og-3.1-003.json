@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-3.1-003",
+  "setting": "coding-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A developer asks Claude Code to fix a date parser that mishandles time zones. Show a short trace summary: Claude's first fix changes the wrong function; the developer corrects it; the second fix still converts to local time; the developer corrects it again with more detail. The context indicator shows about 40% of the session is the two failed attempts and the discussion around them. The developer now understands the bug well enough to describe the exact expected behavior and the function to change. End with a question such as 'What should the developer do next?'",
+  "tests": "After two failed corrections, the failed attempts stay in context for Claude to keep re-reading; clearing the conversation and starting with one better prompt that includes what was learned works better than a third correction.",
+  "correct": [
+    {
+      "point": "Clear the conversation and start again with one prompt that states the function to change and the exact expected behavior.",
+      "basis": [
+        "S30"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send a third, more detailed correction that explains exactly what the previous two fixes got wrong.",
+      "why_wrong": "The two failed attempts stay in the conversation for Claude to keep re-reading.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S30"
+      ]
+    },
+    {
+      "point": "Compact the conversation with a focus on the parser, then restate the expected behavior.",
+      "why_wrong": "A summary of the failed attempts still rides along; nothing from them needs to be kept.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "point": "Switch the session to a larger model and ask it to review the two failed fixes before trying again.",
+      "why_wrong": "The model reviewing the failed attempts still keeps them in context; the developer already knows the fix.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S30"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "Describe '/clear' by behavior (clear the conversation); the command name may appear but is not the cue (G-3.1-f)."
+  ]
+}

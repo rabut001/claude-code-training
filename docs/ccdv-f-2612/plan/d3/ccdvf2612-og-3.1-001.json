@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-3.1-001",
+  "setting": "saas-feature",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer at a SaaS company needs Claude Code to run a dependency upgrade across a service repository, which takes about three hours of edits and test runs. They must leave for a flight in 20 minutes and will close their laptop; during the flight they want to check progress and answer Claude's questions from their phone. The repository builds and tests in a standard container with no local-only services, files, or credentials. Give these facts in prose. End with a question such as 'How should the developer run this task?'",
+  "tests": "Choose the surface by where the work must run: work that must continue after the laptop closes runs in a cloud session on Anthropic-managed infrastructure, which mobile can monitor; Remote Control drives a session still running on your own machine.",
+  "correct": [
+    {
+      "point": "Start the task as a cloud (web) session on the repository and follow it and reply from the Claude mobile app.",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start the task in the terminal on the laptop and connect to it with Remote Control from the phone during the flight.",
+      "why_wrong": "Remote Control steers a session running on the developer's machine, which will be closed for the flight.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S22"
+      ]
+    },
+    {
+      "point": "Run the task on the laptop as a headless `claude -p` job in the background, writing progress to a log file synced to the phone.",
+      "why_wrong": "The job runs on the laptop, which will be closed; a log also gives no way to answer Claude's questions.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S22",
+        "S20"
+      ]
+    },
+    {
+      "point": "Set up the task as a Desktop scheduled task on the laptop so that it starts on its own and runs while the developer travels.",
+      "why_wrong": "A Desktop scheduled task runs on the developer's machine, which will be closed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Platforms",
+      "url": "https://code.claude.com/docs/en/platforms"
+    },
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; the stem facts rule it out (plan/README.md).",
+    "Remote Control is right when the work needs local files or services; keep 'no local-only services, files, or credentials' and 'will close their laptop' explicit (G-3.1-a).",
+    "No per-plan or per-surface feature lists."
+  ]
+}
