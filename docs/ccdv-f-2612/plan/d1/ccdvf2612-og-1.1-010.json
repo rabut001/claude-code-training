@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-1.1-010",
+  "setting": "health-notes",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A hospital plans an agent that summarizes clinicians' notes and fills discharge forms. Its rule: patient notes must not be sent outside the hospital's network. An engineer proposes self-hosting the Agent SDK on hospital servers instead of using Managed Agents, arguing that because the agent loop, the tools, and the session files all run on hospital servers, patient notes never leave the network. Give these facts in prose. End with a question such as 'How should this proposal be evaluated against the rule?'",
+  "tests": "Self-hosting the Agent SDK controls where the loop, tools, and files run, but each model request still goes over outbound HTTPS to the model API, carrying what the model reads; self-hosting does not keep the content the model reads inside the network.",
+  "correct": [
+    {
+      "point": "It does not meet the rule: the self-hosted SDK still sends each model request, including the notes the model reads, to the model API outside the network.",
+      "basis": [
+        "S42"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "It meets the rule, because with a self-hosted SDK the loop, the tools, and the session files all stay on hospital servers.",
+      "why_wrong": "Those parts stay local, but model requests still carry the notes to the API.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S42"
+      ]
+    },
+    {
+      "point": "It meets the rule only if the hospital also uses a self-hosted sandbox, which keeps model requests on hospital servers.",
+      "why_wrong": "A self-hosted sandbox moves tool execution, not model requests; and it belongs to Managed Agents, not the self-hosted SDK.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S46",
+        "S42"
+      ]
+    },
+    {
+      "point": "It does not meet the rule, because the Agent SDK stores session files on Anthropic's servers by default.",
+      "why_wrong": "Session files are local to the host by default; the content leaves through model requests, not session storage.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S42",
+        "S41"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "No platform names (Bedrock and so on) that could open a second answer about regional processing; the stem says only 'outside the hospital's network'.",
+    "Do not overlap 2.2-006 (Managed Agents self-hosted sandbox and tool results); this one is about the self-hosted SDK."
+  ]
+}
