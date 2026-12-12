@@ -35,7 +35,7 @@ b05 と同じく、次の2つに気をつけてください（`docs/ccdv-f-2612/
 | 10 | `ccdvf2612-og-1.2-010` | `plan/d1/ccdvf2612-og-1.2-010.json` | `knowledge-assistant` | `code` | `knowledge` | 2 | `root-cause` |
 | 11 | `ccdvf2612-og-1.2-011` | `plan/d1/ccdvf2612-og-1.2-011.json` | `fintech-ops` | `config` | `symptom` | 2 | `most-effective` |
 
-- 置き場所：`data/questions/ccdv-f-2612/d1/`。どれも1つ選ぶ問題で、`subdomain` は `1.2 Agent Implementation and Control` です。
+- 置き場所：`data/questions/ccdv-f-2612/d1/`。どれも1つ選ぶ問題で、`subdomain` は `1.2 Agent SDK Construction and Hooks` です（作問時に Codex が `plan/targets.json` の名前に合わせた）。
 - 材料：表の計画、`docs/ccdv-f-2612/authoring-guide.md`、`docs/ccdv-f-2612/notes/00-exam.md`、`docs/ccdv-f-2612/notes/ts/1.2.md`
 - 正解の位置（a〜d）は、11問で偏らないようにします。
 - 1問できるたびに、次を1行ずつ実行してから、その1問だけをコミットします。
