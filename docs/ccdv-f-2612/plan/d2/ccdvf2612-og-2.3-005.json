@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-2.3-005",
+  "setting": "knowledge-assistant",
+  "material": "requirement",
+  "verified": "2026-12-12",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A law firm's research assistant calls the Claude API with one model ID set in its configuration. Anthropic has announced that this model is deprecated and will be retired in 60 days, and names a recommended replacement. The firm's review board approved the current answers after an evaluation of 300 research questions, and requires that any model change pass the same evaluation before reaching lawyers. The team is busy and proposes options in a meeting. Give the facts in prose: the configured model ID, the notice with its date, the evaluation set, and the board's rule. Do not name real model IDs. End with a question such as 'Which plan best keeps the assistant working within the board's rule?'",
+  "tests": "A model ID fixes the model, and a retired model's requests fail, so a pinned ID needs a planned migration: test the replacement on your tasks well before the retirement date and change the configured ID deliberately after it passes.",
+  "correct": [
+    {
+      "point": "Run the 300-question evaluation on the recommended replacement now, fix any regressions, and change the configured model ID after the board approves, well before the retirement date.",
+      "basis": [
+        "S68",
+        "S67",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the current ID until the retirement date, then switch to the replacement on that day, so that lawyers keep the approved behavior for as long as possible.",
+      "why_wrong": "Switching on the last day leaves no time to evaluate and fix the replacement, which the board requires before any change.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "Configure an alias that always points to the newest model, so that future retirements switch the assistant automatically without configuration changes.",
+      "why_wrong": "Moving to whatever model is newest changes behavior without the evaluation the board requires.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S67"
+      ]
+    },
+    {
+      "point": "Add retries with exponential backoff for failed model requests, so that the assistant keeps serving answers if the old model starts returning errors.",
+      "why_wrong": "Requests to a retired model keep failing; retries do not restore it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "title": "Claude API: Model IDs and versions",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    }
+  ],
+  "avoid": [
+    "No real model IDs, statuses, or dates (G-2.3-e); the stem states the deprecation and the date.",
+    "No option that treats a dateless ID as a moving alias or tells the team to replace it with a dated ID (G-2.3-d, decided by the user 2026-12-12); the alias option speaks of 'an alias that always points to the newest model' in general.",
+    "Do not reuse the CCDV-P Q1 set-up (fallback retry branching after a model update) or Q2 (pairwise judge)."
+  ]
+}
