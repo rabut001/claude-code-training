@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-8.1-003",
+  "setting": "fintech-ops",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A payments company's support agent (a custom loop on the Messages API) investigates failed card transactions with the team's own `search_transaction_logs(query, start, end)` tool. Show a handler excerpt: it runs the search and returns `lines[:50]` as plain text, with nothing else. Show an incident: asked 'were other merchants affected by this outage?', the agent answered 'no, only merchant M-1182' after one search; 400 lines matched, covering 37 merchants. State that broad searches can match more than 20,000 lines, and that most questions ('show the latest failures for this card') need only the newest lines. Do not state the cause. End with a question such as 'Which change most effectively prevents answers like this?'",
+  "tests": "A truncated response must say it is truncated: report how many results matched and how to narrow or page, so the model can tell a partial list from a complete one and search again.",
+  "correct": [
+    {
+      "point": "Make the tool state in its result when lines were cut, how many lines matched in total, and how to narrow by merchant or time or request the next page.",
+      "basis": [
+        "S88",
+        "S73"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the limit from 50 to 2,000 lines so that a search returns nearly every match at once.",
+      "why_wrong": "Broad searches match more than 20,000 lines, so the list can still be cut with no sign, and the large results crowd the context.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Return an error result whenever more than 50 lines match, asking Claude to narrow the query first.",
+      "why_wrong": "Most questions need only the newest lines, which the current first 50 lines answer; refusing every large search would break them.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "overreacts-to-failure"
+    },
+    {
+      "point": "Add a system-prompt instruction to state in every answer that the search results may be incomplete.",
+      "why_wrong": "The agent must answer whether other merchants were affected; a blanket caveat does not let it learn that 400 lines matched or fetch them.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "vague-instruction"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Symptom: the stem shows the code and the wrong answer, not the words 'silent truncation'.",
+    "Stem facts that rule out each wrong option: the higher limit by 'more than 20,000 lines'; the error on large searches by 'most questions need only the newest lines'; the caveat by the question that needs a yes/no about other merchants."
+  ]
+}
