@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-8.1-001",
+  "setting": "saas-feature",
+  "material": "tool-def",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A project-management SaaS has an in-app assistant (a custom loop on the Messages API) that books meetings with the team's own `create_event` tool. Users are spread over 14 time zones, and the system prompt gives each user's time zone. Show the definition: description 'Creates a calendar event.'; `start` is a required string described only as 'Start time.' The handler reads a time with no UTC offset as UTC, and every call already matches the schema. Show traces: 18% of meetings land hours off, and in those calls `start` looks like `2026-12-14T15:00` with no offset. Also state: the assistant has 11 other tools (reporting and export tools) whose time parameters must be plain UTC with no offset, and those calls work. End with a question such as 'Which change most effectively fixes the misplaced meetings?'",
+  "tests": "A parameter's description is where Claude learns the value's format: state the expected format (a full timestamp with the user's UTC offset) with an example in the parameter description, at the point Claude fills it.",
+  "correct": [
+    {
+      "point": "Describe `start` as a full timestamp that includes the user's UTC offset, with an example such as `2026-12-14T15:00:00-05:00`, so Claude writes the offset into every booking.",
+      "basis": [
+        "S72",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Turn on strict tool use for `create_event` so every call is checked against the tool's input schema before it runs.",
+      "why_wrong": "Every failing call already matches the schema; strict tool use enforces types and required fields, not the missing offset inside a valid string (G-6.3-c).",
+      "kind": "knowledge",
+      "basis": [
+        "S72",
+        "S70"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Add a system-prompt rule telling Claude to include a UTC offset in every time value it passes to any tool.",
+      "why_wrong": "The 11 other tools need plain UTC with no offset and work today; a blanket rule would break them, and the format belongs to this one parameter.",
+      "kind": "judgment",
+      "basis": [
+        "S72"
+      ],
+      "trap": "wrong-scope"
+    },
+    {
+      "point": "Have the handler convert any `start` value without an offset to the company's head-office time zone before saving.",
+      "why_wrong": "Users are spread over 14 time zones; one office zone is still hours off for most of them.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Do not reuse v1.1 Q3: here the value has the right identity but the wrong format; no 'ask the user when missing' element and no error-message element.",
+    "Stem facts that rule out each wrong option: strict tool use by 'every call already matches the schema'; the system-prompt rule by the 11 other tools that need plain UTC; the head-office conversion by '14 time zones'."
+  ]
+}
