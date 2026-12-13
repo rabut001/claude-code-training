@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-6.3-005",
+  "setting": "coding-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A code-review bot calls the Messages API and parses its review with json.loads(response.content[0].text). The team moved to a newer model on which, as the stem states, thinking is on by default and thinking blocks come before the text block. Since the switch, the parser fails on every response with an error that content[0] has no text. Show the code and a logged response with a thinking block followed by a text block holding valid JSON. Do not state the cause in the stem. End with a question such as 'What is the most likely cause, and fix?'",
+  "tests": "Read the text block by type instead of by position; responses can contain thinking (and other) blocks before the text.",
+  "correct": [
+    {
+      "point": "The first block is now a thinking block; select the text block by its type before parsing.",
+      "basis": [
+        "S58",
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The model returns invalid JSON since the switch; enable structured outputs so the text is schema-valid.",
+      "why_wrong": "The logged text block already holds valid JSON; the parser reads the wrong block.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ],
+      "trap": "blames-wrong-component"
+    },
+    {
+      "point": "The responses are being cut off; raise max_tokens so the text block is written.",
+      "why_wrong": "The logged response contains a complete text block after the thinking block.",
+      "kind": "judgment",
+      "basis": [
+        "S52"
+      ],
+      "trap": "blames-wrong-component"
+    },
+    {
+      "point": "Retry the request whenever parsing fails, up to three times.",
+      "why_wrong": "Every response has a thinking block first, so every retry fails the same way.",
+      "kind": "judgment",
+      "basis": [
+        "S58"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
+    "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
+    "Do not offer 'turn thinking off' (G-5.1-c)."
+  ]
+}
