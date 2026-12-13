@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A finance team extracts invoices with structured outputs; every response is schema-valid. Show a validation report: in 2% of records the line-item amounts do not add up to the stated total, a rule the JSON schema cannot express. Resending a failing invoice unchanged usually returns the same mismatch. Records that pass the check post automatically to the ledger. End with a question such as 'How should the pipeline handle records that fail the check?'",
+  "situation": "A finance team extracts invoices with structured outputs; every response is schema-valid. Show a validation report: in 2% of records the line-item amounts do not add up to the stated total, a rule the JSON schema cannot express. Resending a failing invoice unchanged usually returns the same mismatch. Records that pass the check post automatically to the ledger, and correcting a posted entry requires a manual audit adjustment. End with a question such as 'How should the pipeline handle records that fail the check?'",
   "tests": "Response validation for rules a schema cannot express is code; on failure, retry with the specific error and a cap, then route to review, instead of an unchanged resend or a stricter schema.",
   "correct": [
     {
@@ -42,7 +42,7 @@
     },
     {
       "point": "Post failing records to the ledger with the stated total and log the difference for month-end review.",
-      "why_wrong": "Posting known-wrong records turns a detectable error into ledger data.",
+      "why_wrong": "Correcting posted entries requires a manual audit adjustment, so posting records known to fail the check creates that work instead of catching the error first.",
       "kind": "judgment",
       "basis": [
         "S50"
@@ -64,6 +64,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
     "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
     "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
-    "Aligned with CCAR-F G-4.4-b: retries only for failures that code checks find and a schema cannot express."
+    "Aligned with CCAR-F G-4.4-b: retries only for failures that code checks find and a schema cannot express.",
+    "The post-and-log option is ruled out by the manual audit adjustment needed to correct a posted entry."
   ]
 }
