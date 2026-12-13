@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A CI job drafts release notes from merged pull requests. Its prompt includes one example: a release with three bullets under the headings 'Features', 'Fixes', and 'Performance'. Show eval results over 120 releases of different kinds (security patches, docs-only, large features): 70% of drafts copy the three-bullet shape and include a 'Performance' heading even when nothing about performance changed. Do not state the cause in the stem. End with a question such as 'What change would most effectively fix this?'",
+  "situation": "A CI job drafts release notes from merged pull requests. Before an example was added, the prompt described the format in words, and drafts varied in headings and bullet style from release to release. The prompt now includes one example: a release with three bullets under the headings 'Features', 'Fixes', and 'Performance'. Show eval results over 120 releases of different kinds (security patches, docs-only, large features): 70% of drafts copy the example's shape: security patches lack the 'Security' section the team's style requires, docs-only releases get three padded bullets, and a 'Performance' heading appears even when nothing about performance changed. Do not state the cause in the stem. End with a question such as 'What change would most effectively fix this?'",
   "tests": "Examples are followed closely, including incidental patterns; for varied inputs, provide several diverse examples that cover the release types.",
   "correct": [
     {
-      "point": "Replace the single example with several varied examples covering security, docs-only, and feature releases, each with only the headings it needs.",
+      "point": "Replace the single example with several varied examples covering security, docs-only, and feature releases, each with only the sections it needs.",
       "basis": [
         "S74"
       ]
@@ -31,8 +31,8 @@
       "trap": "solves-different-problem"
     },
     {
-      "point": "Remove the example and describe the release-notes format in one sentence.",
-      "why_wrong": "The team's releases vary by type, and a one-line description gives no shape for each; varied examples show it.",
+      "point": "Remove the example and describe the release-notes format in words in the prompt.",
+      "why_wrong": "The prompt did this before the example was added, and drafts varied in headings and bullet style from release to release.",
       "kind": "judgment",
       "basis": [
         "S74"
@@ -41,12 +41,12 @@
     },
     {
       "point": "Have code delete any heading whose section has no matching pull request after the draft is written.",
-      "why_wrong": "It hides empty headings but leaves the copied three-bullet shape on releases that need a different one.",
+      "why_wrong": "It removes empty headings such as 'Performance', but security patches still lack the 'Security' section and docs-only releases keep their padded bullets.",
       "kind": "judgment",
       "basis": [
         "S74"
       ],
-      "trap": "suppresses-signal"
+      "trap": "solves-different-problem"
     }
   ],
   "references": [
@@ -57,8 +57,9 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
-    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "The correct option revises the prompt or the way the change is verified. A wrong option may be a non-prompt move (one from the Typical traps of notes/ts/6.2.md, such as a larger model, a lower `max_tokens`, or deleting input, or a code step after generation) only when a stem fact rules it out. No sampling parameter (G-5.1-a), no prefill (G-2.1-d), no self-reported confidence threshold as any option (G-6.2-g), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
     "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system).",
-    "Do not make the item turn on a number of examples (G-6.2-b)."
+    "Do not make the item turn on a number of examples (G-6.2-b).",
+    "The describe-in-words option is ruled out by the stem's history (that was the earlier prompt, and drafts varied); the code-step option by the missing 'Security' section and padded bullets, which deleting headings does not fix."
   ]
 }
