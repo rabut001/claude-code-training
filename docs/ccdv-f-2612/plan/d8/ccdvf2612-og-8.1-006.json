@@ -1,0 +1,73 @@
+{
+  "id": "ccdvf2612-og-8.1-006",
+  "setting": "ci-automation",
+  "material": "tool-def",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A platform team runs a headless Claude Code check in CI that decides whether a build may be promoted; Claude uses the team's own MCP server, which wraps every endpoint of three internal services (deploy history, feature flags, error tracker) as 24 tools, such as `deploys_list_items`, `flags_list_items`, and `errors_list_items`. Show the metrics: all 24 definitions together are about 6,000 tokens; each check makes 9–12 tool calls and takes about 4 minutes; 7% of calls go to the wrong service's list tool; the descriptions were rewritten last month, which cut wrong-service calls from 9% to 7% but did not change the call count; a trial with a larger model made 8–11 calls. Each check needs the same picture: what was deployed, which flags changed, and new errors, for one service and time window. Do not state the cause. End with a question such as 'Which change would most effectively speed up the check and cut the wrong calls?'",
+  "tests": "Assembling the tool set: tools that mirror endpoints force many chained calls and overlap; a few workflow tools that gather what a task needs in one call (named clearly) reduce calls and selection errors.",
+  "correct": [
+    {
+      "point": "Replace the endpoint tools with a few workflow tools, such as one that returns deploys, flag changes, and new errors for one service and time window, each named for its job.",
+      "basis": [
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Load the tool definitions on demand through a search step, keeping only the most-used tools loaded, so that each request carries fewer definitions.",
+      "why_wrong": "All 24 definitions take only about 6,000 tokens; the cost is the 9–12 chained calls, which on-demand loading does not reduce (G-8.1-o: wrong for a small library).",
+      "kind": "judgment",
+      "basis": [
+        "S98"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Run the check on a larger model so that it plans its tool calls better and picks the right service.",
+      "why_wrong": "The trial with a larger model still made 8–11 calls.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Expand all 24 descriptions further with examples of when to use each list tool and when not to.",
+      "why_wrong": "The rewrite last month left the call count unchanged and wrong calls at 7%; the tools still mirror endpoints.",
+      "kind": "judgment",
+      "basis": [
+        "S72"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Anthropic: Introducing advanced tool use for Claude",
+      "url": "https://www.anthropic.com/research/advanced-tool-use"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Symptom: the stem shows the tool list and the metrics, not the words 'endpoint wrappers'. Consolidation is the answer because the stem shows the same multi-step task every time (G-8.1-m); never say consolidation is right in general.",
+    "Stem facts that rule out each wrong option: on-demand loading by 'about 6,000 tokens' and the unchanged call count; the larger model by the 8–11 calls trial; more description work by the rewrite last month."
+  ]
+}
