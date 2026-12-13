@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-4.2-006",
+  "setting": "ops-agent",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An operations team wrote its own tool loop on the Messages API. In 9% of turns that follow tool results, Claude returns an empty response with `stop_reason: \"end_turn\"`. Show the code that builds the next user message: it adds the `tool_result` blocks and then appends a text block 'Here are the results.' after them. Resending the same request returns an empty response again. Do not state the cause in the stem. End with a question such as 'Which change would most effectively prevent the empty responses?'",
+  "tests": "An empty end_turn after tool results is usually caused by the integration adding text after tool_result blocks; send the tool results without trailing text (a continuation prompt only as a last resort).",
+  "correct": [
+    {
+      "point": "Send the tool results alone, without the text block after them, so the history does not show user text following every tool result.",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Detect empty responses and resend the same request until Claude returns content.",
+      "why_wrong": "Resending the same request returns an empty response again; the message structure that causes it is unchanged.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Raise `max_tokens` for turns that follow tool results so that Claude has room to respond.",
+      "why_wrong": "The response ended with `end_turn`, not `max_tokens`; the limit is not what stops it.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Add 'Always write a reply after receiving tool results' to the system prompt.",
+      "why_wrong": "It works around the symptom while the code still appends text after every tool result, the pattern Claude follows.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Do not reuse 2.1/2.4 angles about missing tool results or parallel calls; the deciding evidence is the trailing text block in the code."
+  ]
+}
