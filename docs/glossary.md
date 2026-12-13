@@ -277,3 +277,7 @@
 | LLM judge | LLMの採点役 | |
 | identity provider | アイデンティティープロバイダー | |
 | bearer token | bearerトークン | |
+| Auto mode / Manual mode | 英語のまま | |
+| server-managed settings | サーバー管理設定 | |
+| path-scoped rules | パスで範囲を絞るルール | |
+| formatter | フォーマッター | |
