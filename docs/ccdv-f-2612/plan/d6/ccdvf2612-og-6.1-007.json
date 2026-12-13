@@ -1,0 +1,66 @@
+{
+  "id": "ccdvf2612-og-6.1-007",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A long-running harness migrates a data warehouse over two days. It already keeps a progress file listing finished and remaining tables, a test script, and git commits for each step. It relies on automatic compaction to keep going; after the fifth compaction, the summaries omit finished tables and the agent redoes work. Reading the progress file, the test results, and the git log is enough to know exactly where the work stands. End with a question such as 'How should the harness continue between context windows?'",
+  "tests": "When the state already lives in files, starting each context window fresh with a prescriptive start (read the progress file, run the tests, check the git log) can work better than repeated compaction.",
+  "correct": [
+    {
+      "point": "When a context window fills, start a fresh window whose first step is to read the progress file, run the tests, and check the git log.",
+      "basis": [
+        "S74"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run compaction more often so each summary covers a shorter stretch of work.",
+      "why_wrong": "More frequent summaries still drop details, and the state the agent needs is already in files.",
+      "kind": "judgment",
+      "basis": [
+        "S74",
+        "S64"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Give compaction a summarization prompt that lists every finished table to keep.",
+      "why_wrong": "The progress file already holds that list; asking each summary to repeat it adds a second, drifting copy of state that the files keep exactly.",
+      "kind": "judgment",
+      "basis": [
+        "S74"
+      ],
+      "trap": "over-engineered"
+    },
+    {
+      "point": "Have the agent copy the progress file into the conversation after every step so the summaries include it.",
+      "why_wrong": "That fills the window faster and still depends on summaries; the agent can read the file directly in a fresh window.",
+      "kind": "judgment",
+      "basis": [
+        "S74",
+        "S89"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "Close call vs compaction tuning (6.1-002), decided by 'state already lives in files'."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-6.2-005",
+  "setting": "health-notes",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A literature-review loop for a hospital's research team calls a search tool and, in code, appends the line 'Answer using the evidence-report template' to the end of each search tool_result before sending it back. Show the code and a trace: in about 40% of runs the final answer ignores the template. The template must apply to every answer. The search results are from trusted internal indexes. End with a question such as 'How should the team change the request?'",
+  "tests": "Instructions placed inside a tool_result are treated as data and may be ignored or flagged; send the app's own instruction in the user turn after the tool_result, or in the system prompt if it always applies.",
+  "correct": [
+    {
+      "point": "Stop appending the line to the tool_result and put the template instruction in the system prompt, since it applies to every answer.",
+      "basis": [
+        "S77",
+        "S74"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the line inside the tool_result but put it first and in capital letters.",
+      "why_wrong": "Content in a tool_result is treated as data whatever its position or emphasis.",
+      "kind": "knowledge",
+      "basis": [
+        "S77"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Repeat the template instruction inside every tool_result and in the final user message.",
+      "why_wrong": "Copies inside tool results are still treated as data; only the placement outside them helps.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Add several example answers in the template format inside the tool_result.",
+      "why_wrong": "Examples placed in a tool_result are data too; the instruction needs to be outside the tool results.",
+      "kind": "knowledge",
+      "basis": [
+        "S77"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system).",
+    "Trusted results: this is prompt placement, not injection defense (7.1)."
+  ]
+}

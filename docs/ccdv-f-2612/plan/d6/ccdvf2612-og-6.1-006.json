@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-6.1-006",
+  "setting": "ops-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An operations agent runs in the team's own Messages API loop. It calls a third-party MCP tool that returns a full host record of about 8,000 tokens per call; the agent uses only five fields (host name, status, region, last deploy, owner). The team cannot change the third-party tool. Show a trace: after a dozen lookups the context has grown fast and the agent starts mixing up details between hosts. Old lookups are still referenced later in the task, so they cannot simply be cleared. End with a question such as 'What should the team change?'",
+  "tests": "When every result of a tool carries far more than the task uses, trim each result to the needed fields before it enters the context; clearing later still lets each full result ride along, and capacity does not fix the noise.",
+  "correct": [
+    {
+      "point": "In the loop, reduce each host record to the five fields the agent uses before adding the result to the conversation.",
+      "basis": [
+        "S88",
+        "S89"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Clear old lookup results from the context as soon as a few newer lookups have arrived.",
+      "why_wrong": "Old lookups are still referenced later in the task, so clearing them removes data the agent needs.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Move the agent to a model with a larger context window so all host records fit.",
+      "why_wrong": "The mix-ups come from thousands of unused tokens per host; a larger window holds the same noise.",
+      "kind": "judgment",
+      "basis": [
+        "S63",
+        "S89"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Ask the third-party provider to add filtering options to the tool and wait for the change.",
+      "why_wrong": "The team cannot change the tool, and the loop can trim results now.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "Rewriting the tool itself is 8.1; the stem says the tool cannot be changed."
+  ]
+}

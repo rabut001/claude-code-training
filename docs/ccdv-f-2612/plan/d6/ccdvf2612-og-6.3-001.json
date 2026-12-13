@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-6.3-001",
+  "setting": "support-chat",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A support platform routes tickets with structured outputs; the schema's queue field is an enum of six names such as 'Account access' and 'Billing dispute'. Show the router code: a switch statement compares the value exactly and sends anything unmatched to a default queue without an error. Show logs: 0.4% of tickets land in the default queue; their logged queue values read 'Account Access' or 'Billing Dispute'; every response ends with end_turn and parses as valid JSON. Do not state the cause in the stem. End with a question such as 'What is the most likely cause, and fix?'",
+  "tests": "Structured outputs do not guarantee the capitalization of enum values; compare case-insensitively and map to the canonical value instead of exact-matching with a silent default.",
+  "correct": [
+    {
+      "point": "Enum casing is not guaranteed, so exact matching misses capitalized variants; compare case-insensitively and map to the canonical queue name.",
+      "basis": [
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The model ignores the schema on some tickets; add a prompt line that the queue must match the listed names exactly.",
+      "why_wrong": "The values are listed names that differ only in capitalization, and every response is valid JSON; the exact-match code rejects them.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Responses are cut off before the queue value is complete; raise max_tokens for routing calls.",
+      "why_wrong": "Every response ends with end_turn and parses; the values are complete names with different capitalization.",
+      "kind": "judgment",
+      "basis": [
+        "S70",
+        "S52"
+      ],
+      "trap": "blames-wrong-component"
+    },
+    {
+      "point": "The enum is too long for constrained decoding; split routing into two calls with three queues each.",
+      "why_wrong": "Six names is a small enum, and the logged values are listed names in other capitalization, not values outside the enum.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ],
+      "trap": "over-engineered"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
+    "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens)."
+  ]
+}

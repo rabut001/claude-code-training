@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-6.1-005",
+  "setting": "saas-feature",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A SaaS research assistant built on the Messages API uses prompt caching for its long conversations. The team enabled tool result clearing with a low trigger, so it clears one or two old results on almost every turn. Show usage before and after: cache reads fell from about 80% to about 10% of input, and cost per session rose, although context size per request dropped. Nothing else changed. Do not state the cause in the stem. End with a question such as 'What explains the higher cost?'",
+  "tests": "Each tool result clearing invalidates cached prompt prefixes; clearing a little on every turn rewrites the cache constantly, so clear a worthwhile amount at once (a minimum per clearing) and less often.",
+  "correct": [
+    {
+      "point": "Each clearing invalidates the cached prefix, so clearing a little almost every turn forces cache rewrites; clear a larger minimum amount less often.",
+      "basis": [
+        "S65",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cleared results still count against the window until compaction runs, so the requests are as large as before.",
+      "why_wrong": "Usage shows context size per request dropped after clearing was enabled.",
+      "kind": "knowledge",
+      "basis": [
+        "S65"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Tool result clearing is not compatible with prompt caching, so caching was turned off when clearing was enabled.",
+      "why_wrong": "Caching still works with clearing; cache reads fell because each clearing invalidates the prefix, not because caching stopped.",
+      "kind": "knowledge",
+      "basis": [
+        "S65"
+      ],
+      "trap": "false-limitation"
+    },
+    {
+      "point": "The shorter context makes the model write longer answers, so output tokens drive the higher cost.",
+      "why_wrong": "The usage change is in cache reads, which fell from about 80% to about 10% of input; nothing shows longer answers.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "blames-wrong-component"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "No parameter names or values; describe 'a minimum amount per clearing' in words (G-6.1-d)."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-6.2-007",
+  "setting": "fintech-ops",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A fintech support-reply generator has a 600-case regression suite. After customers complained about tone in dispute replies, the team revised the prompt, reran only the 25 dispute cases that had failed (all now pass in one run), and shipped. A week later, tone scores fell on refund and account-closure replies. The team wants future prompt revisions to close a gap without opening new ones. End with a question such as 'How should the team verify the next prompt revision before shipping?'",
+  "tests": "Keep the gap closed: rerun the full regression suite and held-out cases over several trials before shipping, and add the fixed cases to the suite.",
+  "correct": [
+    {
+      "point": "Run the full 600-case suite plus held-out cases over several trials before shipping, and add the 25 dispute cases to the suite.",
+      "basis": [
+        "S92",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rerun the failing cases three times instead of once and ship when all three runs pass.",
+      "why_wrong": "It still checks only the fixed cases; the regressions appeared in refund and account-closure replies.",
+      "kind": "judgment",
+      "basis": [
+        "S92"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Have a reviewer read ten replies from the new prompt and ship if the tone looks right.",
+      "why_wrong": "Ten replies cannot show regressions across the suite's ticket types.",
+      "kind": "judgment",
+      "basis": [
+        "S92"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Freeze the prompt and handle future tone complaints with a separate post-processing step.",
+      "why_wrong": "The team wants future revisions to close gaps; freezing the prompt avoids verification instead of doing it.",
+      "kind": "judgment",
+      "basis": [
+        "S92"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system)."
+  ]
+}

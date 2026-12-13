@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-6.4-001",
+  "setting": "saas-feature",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A SaaS store's support assistant answers questions about products, prices, and stock. The product corpus is about 30 million tokens, and prices and stock levels change every hour; answers must reflect the current values. The model's context window, as the stem states, is 1 million tokens. A team member proposes loading the whole corpus into each request and caching it. End with a question such as 'How should the assistant get the documents it answers from?'",
+  "tests": "Deciding full context vs retrieval from corpus size and freshness: a corpus far larger than the window that changes hourly calls for retrieving the relevant current passages at request time.",
+  "correct": [
+    {
+      "point": "Retrieve the passages relevant to each question from the current product store at request time and answer from those.",
+      "basis": [
+        "S96",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Load the whole corpus into each request and cache it, as proposed, so every answer sees all products.",
+      "why_wrong": "30 million tokens does not fit in a 1 million-token window.",
+      "kind": "judgment",
+      "basis": [
+        "S63"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Load the 1 million most-viewed tokens of the corpus into a cached prefix and refresh it once a day.",
+      "why_wrong": "Prices and stock change hourly, so a daily snapshot answers with stale values, and products outside the snapshot are missed.",
+      "kind": "judgment",
+      "basis": [
+        "S60",
+        "S96"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Upload the corpus once through the Files API and reference it by file ID in each request.",
+      "why_wrong": "A file reference still places the content in the request, which cannot exceed the window, and does not refresh hourly values.",
+      "kind": "knowledge",
+      "basis": [
+        "S54",
+        "S63"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The citations feature may be a correct answer when the stem requires citations that verifiably point into the supplied documents (G-6.4-b, decided by the user); no item hinges on index conventions, location type strings, token accounting, or streaming event names; no `search_result` blocks or Agent tool `citations` field; no size threshold to recall, the stem gives corpus and window sizes (G-6.4-d); name no model; no sampling option.",
+    "Do not reuse planned angles: 4.2-001 (whole lease, invented clause numbers → allow 'not in the lease', quote, retract), 5.3-005 (caching a 90,000-token contract), 6.2-004 (documents first, question last), 6.3 parse-and-check steps beyond what the item needs.",
+    "Counterpart of 6.4-005 (small, stable handbook → whole set in context)."
+  ]
+}

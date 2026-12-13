@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-6.3-003",
+  "setting": "health-notes",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A clinic's pipeline extracts medication lists from visit notes with structured outputs, and a loader writes each JSON result into the records system. The loader crashes on about 0.3% of responses. Show the logged failures: HTTP 200, stop_reason refusal, and content that does not match the schema; resending the same note gives the same result. Other responses end with end_turn and load correctly. Do not state the cause in the stem. End with a question such as 'What change would most effectively protect the loader?'",
+  "tests": "Structured outputs can miss the schema when the response is a refusal; check stop_reason before parsing, discard the partial output, and route refusals to a fallback or review instead of repairing the JSON.",
+  "correct": [
+    {
+      "point": "Check stop_reason before parsing; on a refusal, discard the output and send the note to a fallback path or human review.",
+      "basis": [
+        "S70",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Wrap parsing in a lenient parser that fills missing fields with empty values so the loader never crashes.",
+      "why_wrong": "It writes refused, non-matching output into the records system as if it were an extraction.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ],
+      "trap": "suppresses-signal"
+    },
+    {
+      "point": "Retry each failed note with a higher max_tokens until it parses.",
+      "why_wrong": "The stop reason is refusal, not max_tokens, and resending gives the same result.",
+      "kind": "judgment",
+      "basis": [
+        "S70",
+        "S52"
+      ],
+      "trap": "blames-wrong-component"
+    },
+    {
+      "point": "Add a prompt line that the model must always return the full schema, even for difficult notes.",
+      "why_wrong": "A refusal takes precedence over the schema; a prompt line does not change that, and the loader still receives non-matching output.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
+    "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
+    "Do not name refusal categories or classifier models (G-4.2-e)."
+  ]
+}

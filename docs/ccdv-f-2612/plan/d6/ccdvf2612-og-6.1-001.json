@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-6.1-001",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer uses Claude Code for a three-phase database migration and is starting phase 2 of 3. The context view shows about 300,000 tokens in use, mostly file reads and command output from phase-1 exploration; no compaction has run yet. Recent edits have started to contradict decisions made in phase 1 (naming rules and the order of table changes), and phases 2 and 3 depend on those decisions. The decisions are not written down anywhere outside the conversation. End with a question such as 'What should the developer do before continuing?'",
+  "tests": "When the same task continues and later steps need the decisions made so far, compact deliberately and tell the compaction what to keep; a fresh session drops the decisions and a subagent does not shrink what is already in the window.",
+  "correct": [
+    {
+      "point": "Run a compaction now with instructions to keep the phase-1 decisions and the remaining steps, then continue phase 2.",
+      "basis": [
+        "S31",
+        "S30"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run /clear and start phase 2 in a fresh session, so stale exploration output no longer distracts Claude.",
+      "why_wrong": "The phase-1 decisions exist only in the conversation, and phases 2 and 3 depend on them; clearing drops them.",
+      "kind": "judgment",
+      "basis": [
+        "S12",
+        "S30"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Hand phases 2 and 3 to a subagent so the work runs in a separate, clean context window.",
+      "why_wrong": "A subagent receives only its prompt, not the decisions in this conversation, and delegating does not shrink the main window.",
+      "kind": "knowledge",
+      "basis": [
+        "S40",
+        "S13"
+      ],
+      "trap": "false-limitation"
+    },
+    {
+      "point": "Restate the phase-1 naming rules and table order in a new chat message and continue without other changes.",
+      "why_wrong": "The 300,000 tokens of stale output stay in the window, and a restated rule in conversation is summarized like the rest when compaction runs.",
+      "kind": "judgment",
+      "basis": [
+        "S31",
+        "S63"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Context window",
+      "url": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "Counterpart of 1.3-010; the stem must say the decisions exist only in the conversation."
+  ]
+}

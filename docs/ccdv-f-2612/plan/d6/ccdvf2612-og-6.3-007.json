@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-6.3-007",
+  "setting": "saas-feature",
+  "material": "tool-def",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A SaaS billing assistant uses a refund tool without strict mode. Show the tool definition: its description already says amount must be a number and currency is required. Show error logs: about 1% of calls send amount as a string such as '42.50' or omit currency, and the handler rejects them; the agent usually recovers after an is_error result, but some refunds stall. Business rules (refund limits per plan) are checked in the handler. End with a question such as 'Which change best prevents malformed refund calls?'",
+  "tests": "Strict tool use makes tool inputs match the schema (types, required fields); keep business checks in the handler. A description rewrite is not enough when it already states the rules; is_error loops only repair afterwards.",
+  "correct": [
+    {
+      "point": "Set strict mode on the refund tool so inputs always match its schema, and keep the refund-limit checks in the handler.",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the tool description to state the number type and required currency more clearly.",
+      "why_wrong": "The description already states both, and malformed calls still occur.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Keep strict mode off and return a more detailed is_error message so the agent retries with the right types.",
+      "why_wrong": "Errors are already returned and the agent usually recovers; it still repairs after the fact, and some refunds stall.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Have the handler convert string amounts to numbers and default a missing currency to USD.",
+      "why_wrong": "Guessing the currency can refund in the wrong currency, and it hides malformed calls instead of preventing them.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "suppresses-signal"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
+    "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
+    "Close call vs a description rewrite, decided by 'the description already states both'."
+  ]
+}

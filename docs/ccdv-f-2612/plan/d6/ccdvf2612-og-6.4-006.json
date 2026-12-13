@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-6.4-006",
+  "setting": "ci-automation",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An internal tool answers engineers' questions from build and release documents with citations enabled, then shows every sentence of the answer with a 'sourced' badge. Show the rendering code and an audit: 5% of sentences carry no citations, and some of those state facts not in the documents. The system prompt already tells the model to answer only from the documents and to say 'Not found in the documents' when they lack the answer. Do not state the cause in the stem. End with a question such as 'What change would most effectively stop unsupported sentences from appearing as sourced?'",
+  "tests": "A citations response does not guarantee every sentence is cited; code must treat uncited sentences as unsupported (drop, flag, or replace with not found) rather than trusting the model.",
+  "correct": [
+    {
+      "point": "In the rendering code, show the badge only on sentences that carry citations, and flag or drop sentences without them.",
+      "basis": [
+        "S76"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Strengthen the system prompt to say every sentence must be supported by the documents.",
+      "why_wrong": "The prompt already restricts answers to the documents, and uncited sentences still appear; the code labels them as sourced.",
+      "kind": "judgment",
+      "basis": [
+        "S55"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Ask the model to end each answer with a statement that all sentences are supported, and show the badge only then.",
+      "why_wrong": "A self-report does not check each sentence; uncited sentences can still be labeled sourced.",
+      "kind": "judgment",
+      "basis": [
+        "S76"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Turn off citations and ask the model to append a document name after each sentence instead.",
+      "why_wrong": "Model-written names are not verified pointers, so unsupported sentences could still look sourced.",
+      "kind": "judgment",
+      "basis": [
+        "S76"
+      ],
+      "trap": "unreliable-proxy"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The citations feature may be a correct answer when the stem requires citations that verifiably point into the supplied documents (G-6.4-b, decided by the user); no item hinges on index conventions, location type strings, token accounting, or streaming event names; no `search_result` blocks or Agent tool `citations` field; no size threshold to recall, the stem gives corpus and window sizes (G-6.4-d); name no model; no sampling option.",
+    "Do not reuse planned angles: 4.2-001 (whole lease, invented clause numbers → allow 'not in the lease', quote, retract), 5.3-005 (caching a 90,000-token contract), 6.2-004 (documents first, question last), 6.3 parse-and-check steps beyond what the item needs."
+  ]
+}

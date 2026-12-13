@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-6.1-003",
+  "setting": "fintech-ops",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A reconciliation agent processes 400 accounts over a long run and uses server-side compaction. It must carry each account's running balance exactly to the end. Show a trace: after each compaction, several balances in the agent's working notes differ by small amounts from the ledger, and the final totals drift. The team has already given compaction a summarization prompt that asks it to keep all balances, and the drift continues. The agent has a file tool it can read and write. End with a question such as 'What change best keeps the balances exact?'",
+  "tests": "Compaction is less suited to precise recall and exact state across many variables; keep such state in a structured file outside the window and read it back after each compaction.",
+  "correct": [
+    {
+      "point": "Have the agent keep the balances in a structured file it updates after each account and reads back after every compaction.",
+      "basis": [
+        "S65",
+        "S89"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the summarization prompt again with stronger wording that every balance must be copied exactly.",
+      "why_wrong": "A summarization prompt asking to keep all balances is already in place and the drift continues; exact state across many variables is a weak fit for summaries.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "vague-instruction"
+    },
+    {
+      "point": "Raise the compaction threshold so compaction happens fewer times during the run.",
+      "why_wrong": "Fewer compactions still summarize the 400 balances; the drift happens at each compaction.",
+      "kind": "judgment",
+      "basis": [
+        "S64",
+        "S65"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Split the 400 accounts across four subagents and let each one report its final totals back to the main agent.",
+      "why_wrong": "Each subagent still carries many exact balances through its own long run, and the stem shows the drift comes from summarizing state, which splitting does not remove.",
+      "kind": "judgment",
+      "basis": [
+        "S40",
+        "S65"
+      ],
+      "trap": "over-engineered"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "Close call vs 6.1-002 (summary tuning), decided by 'exact values for many variables' and 'prompt already in place'."
+  ]
+}
