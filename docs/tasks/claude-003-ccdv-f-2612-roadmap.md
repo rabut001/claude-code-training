@@ -153,7 +153,7 @@ CCAR-F（`claude-001` の「2」）と同じです。違うところだけ書き
 - CCAR-P（2026/12/07 以降）を、同じ方法で作る。始めるとき：
   - 新しいセッションで始める（この会話の決まりは、この指示書と `docs/ccar-f/batches.md` の「7」にある）
   - 台帳 `docs/<試験ID>/sources.md` を置けば、`tools/fetch_sources.py --exam <試験ID>` で取得と索引の作成ができる（`docs/<試験ID>/sources.md` があれば試験IDとして使える）
-  - 台帳には「スキルごとの資料」の表を置く（索引の `skills.md` の元になる）。まとめ資料の README には、資料を索引から読む決まり（`docs/ccar-f/notes/README.md`）を写す
+  - 台帳には「スキルごとの資料」の表（索引の `skills.md` の元になる）と「読み方の例外」の表を置く。まとめ資料の README には、資料を `chunks/` から索引で選んで読む決まり（`docs/ccar-f/notes/README.md`）を写す
   - まとめ資料のサブエージェントは1つずつ、入力のまとめを渡して動かす（`docs/ccar-f/batches.md` の「7」）
 
 ## 作業メモ

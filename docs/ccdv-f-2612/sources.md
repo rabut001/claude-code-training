@@ -5,6 +5,7 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 
 - 取得：`./dev py tools/fetch_sources.py --exam ccdv-f-2612`。この表の資料を `.cache/ccdv-f-2612/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccdv-f-2612/sources/manifest.json` に記録します（git の管理対象外）。
   公式ドキュメントは Markdown 版を、試験ガイドは PDF とそのテキストを、記事は HTML から取り出した本文を保存します。
+  取得すると、資料を種類ごとに読みやすい形にした `.cache/ccdv-f-2612/sources/chunks/` と、その索引 `.cache/ccdv-f-2612/sources/index/` も作ります。**資料は `chunks/` のファイルを索引から選んで読みます**（元のファイルは読みません。「読み方の例外」）。
 - 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。空いている番号（S04〜S09、S34）から使います。
 - 正解の根拠は**試験ガイド（S01）が最優先**です。現行のドキュメントとの違いは `notes/` の「Guide vs current docs」に記録します。
 - 古い版の試験ガイド（v1.0）と、古い版の問題集（Breeganzo）は根拠にしません。v1.0 は、範囲の違いを調べるときに見るだけです（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-2」）。
@@ -138,3 +139,11 @@ CCDV-F（試験ID `ccdv-f-2612`）の自作の問題で根拠にする公式資�
 | 8.1 Tool Design and Response Shaping | S39, S71, S72, S73, S88, S98 |
 | 8.2 MCP Server Development and Integration | S28, S44, S80, S81, S82, S83, S84, S85, S86 |
 | 8.3 Capability Mechanism Selection | S11, S23, S28, S32, S39, S88, S93, S94 |
+
+## 読み方の例外
+
+取得した資料は、`fetch_sources.py` が種類ごとに読みやすい形にします（`docs/ccar-f/batches.md` の「7」）。記事と試験ガイドは通して読み、リファレンス（Markdown のドキュメント・仕様）は大きければ章ごとのファイルに分けます。
+リファレンスの読み方を変えたいときだけ、この表に書きます（読み方は `通読` か `分割`）。書いたら `./dev py tools/fetch_sources.py --exam ccdv-f-2612 --index` で作り直します。
+
+| 番号 | 読み方 | 理由 |
+|---|---|---|

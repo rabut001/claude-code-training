@@ -60,5 +60,38 @@ class LeanAndSections(unittest.TestCase):
         self.assertEqual([t.split()[0] for _, _, _, t in secs], ["p.1", "p.2"])
 
 
+class Chunks(unittest.TestCase):
+    def setUp(self):
+        self._max = fetch_sources.CHUNK_MAX
+        fetch_sources.CHUNK_MAX = 60  # 小さくして分け方を確かめる
+
+    def tearDown(self):
+        fetch_sources.CHUNK_MAX = self._max
+
+    def test_ranges_cover_every_line_once(self):
+        text = fetch_sources.lean_markdown(DOC + "\n## Next\n\n" + "word " * 40 + "\n\n" + "more " * 40 + "\n")
+        parts = fetch_sources.chunks(text)
+        self.assertEqual(parts[0][0], 1)
+        self.assertEqual(parts[-1][1], text.count("\n") + 1)
+        for a, b in zip(parts, parts[1:]):
+            self.assertEqual(a[1] + 1, b[0])
+        self.assertGreater(len(parts), 2)
+
+    def test_small_sections_are_packed(self):
+        fetch_sources.CHUNK_MAX = 10_000
+        parts = fetch_sources.chunks(fetch_sources.lean_markdown(DOC))
+        self.assertEqual(len(parts), 1)
+        self.assertEqual(parts[0][2], ["(top)", "Usage"])
+
+
+class Exceptions(unittest.TestCase):
+    def test_read_exceptions(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "sources.md"
+            path.write_text("| S12 | 通読 | 理由 |\n| S13 | 分割 | 理由 |\n| S14 | Claude Code | x |\n", encoding="utf-8")
+            self.assertEqual(fetch_sources.read_exceptions(path), {"S12": "通読", "S13": "分割"})
+
+
 if __name__ == "__main__":
     unittest.main()

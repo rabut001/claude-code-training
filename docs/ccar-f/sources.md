@@ -5,6 +5,7 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 
 - 取得：`./dev py tools/fetch_sources.py`。この表の資料を `.cache/ccar-f/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccar-f/sources/manifest.json` に記録します（git の管理対象外）。
   公式ドキュメントは Markdown 版を、試験ガイドは PDF とそのテキストを、記事は HTML から取り出した本文を保存します。
+  取得すると、資料を種類ごとに読みやすい形にした `.cache/ccar-f/sources/chunks/` と、その索引 `.cache/ccar-f/sources/index/` も作ります。**資料は `chunks/` のファイルを索引から選んで読みます**（元のファイルは読みません。「読み方の例外」）。
 - 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。
 - 正解の根拠は**試験ガイド（S01）が最優先**です。現行のドキュメントとの違いは `notes/` の「Guide vs current docs」に記録します。
 
@@ -106,3 +107,11 @@ CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS
 | 5.4 Large codebase exploration | S10, S12, S13, S14, S15, S16, S22, S24, S25, S31, S32, S33, S40, S81, S83 |
 | 5.5 Human review and confidence calibration | S51, S57, S61, S62, S64, S72, S80, S81, S84 |
 | 5.6 Provenance and uncertainty | S32, S40, S52, S57, S61, S62, S67, S68, S81, S83 |
+
+## 読み方の例外
+
+取得した資料は、`fetch_sources.py` が種類ごとに読みやすい形にします（`docs/ccar-f/batches.md` の「7」）。記事と試験ガイドは通して読み、リファレンス（Markdown のドキュメント・仕様）は大きければ章ごとのファイルに分けます。
+リファレンスの読み方を変えたいときだけ、この表に書きます（読み方は `通読` か `分割`）。書いたら `./dev py tools/fetch_sources.py --exam ccar-f --index` で作り直します。
+
+| 番号 | 読み方 | 理由 |
+|---|---|---|
