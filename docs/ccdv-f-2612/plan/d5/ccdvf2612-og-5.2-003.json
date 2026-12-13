@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-5.2-003",
+  "setting": "doc-review",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A legal team wants a model to flag risky clauses in a few hundred contracts a week. Reviews run overnight and no one waits for a reply; a missed risk clause is costly, so accuracy matters far more than cost, and the budget is ample. The team has about 300 past contracts with clauses already flagged by its lawyers. End with a question such as 'How should the team choose the model for this task?'",
+  "tests": "Capability-first fits complex reasoning where accuracy outweighs cost; justify the choice with a benchmark specific to the use case on actual data, and optimize down only where the eval shows quality holds.",
+  "correct": [
+    {
+      "point": "Start with the most capable tier, measure it on the 300 flagged contracts, and move to lower effort or a smaller tier only where that eval shows quality holds.",
+      "basis": [
+        "S66",
+        "S75"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Start with the smallest tier and move up a tier only after lawyers report missed risk clauses in production.",
+      "why_wrong": "Missed clauses are costly and may go unnoticed; accuracy outweighs cost here, and the flagged contracts allow measuring before launch.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Choose the tier that ranks highest on a public legal reasoning benchmark and launch with it.",
+      "why_wrong": "A public ranking does not show behavior on this team's contracts; the 300 flagged contracts allow a use-case benchmark.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S66",
+        "S92"
+      ]
+    },
+    {
+      "point": "Choose a middle tier as a balance of quality and cost, and review its flags by hand for the first month.",
+      "why_wrong": "Cost is not the binding constraint and the budget is ample; hand review of a month of output replaces the measurement the flagged contracts allow.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66",
+        "S75"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "No item asks for a default starting model; the stem facts (accuracy outweighs cost, no latency limit, ample budget) decide (G-5.2-c)."
+  ]
+}
