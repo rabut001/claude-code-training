@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-5.3-003",
+  "setting": "knowledge-assistant",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An internal assistant builds each request in this order: tool definitions (8,000 tokens, change monthly), instructions (12,000 tokens, change monthly), a knowledge-base excerpt (20,000 tokens, refreshed every hour), then the chat history. It has one cache breakpoint, at the end of the knowledge-base excerpt; hundreds of requests per hour reuse the same excerpt. Show usage: after each hourly refresh, the next request writes all 40,000 tokens again; between refreshes, reads are high. The team wants to stop paying to rewrite the parts that did not change. End with a question such as 'How should the team change the caching?'",
+  "tests": "Sections that change at different rates should each end in a breakpoint, stable sections first, so a change in a later section rewrites only that section.",
+  "correct": [
+    {
+      "point": "Add a second breakpoint at the end of the instructions, keeping the one after the knowledge-base excerpt, so a refresh rewrites only the excerpt.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the existing breakpoint the 1-hour lifetime so the cached prefix survives between refreshes.",
+      "why_wrong": "Entries are already read between refreshes; the refresh changes the excerpt, so the single entry is rewritten however long it lives.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Move the knowledge-base excerpt to the start of the request, before the tools and instructions.",
+      "why_wrong": "The cached prefix starts with tools and system; putting the changing excerpt first makes every refresh rewrite all that follows it.",
+      "kind": "knowledge",
+      "basis": [
+        "S60"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Move the only breakpoint to the end of the instructions so the hourly refresh no longer rewrites anything cached.",
+      "why_wrong": "The 20,000-token excerpt is reused by hundreds of requests an hour and would no longer be read from the cache.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "Write each option as a placement, never as 'use layered caching' (G-5.3-a)."
+  ]
+}
