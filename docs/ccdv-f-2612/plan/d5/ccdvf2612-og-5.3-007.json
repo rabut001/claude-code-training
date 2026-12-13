@@ -1,0 +1,67 @@
+{
+  "id": "ccdvf2612-og-5.3-007",
+  "setting": "fintech-ops",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "A finance team's dashboard estimates API spend per request as input_tokens times the input rate plus output_tokens times the output rate, read from each response's usage. The product relies heavily on prompt caching, and the dashboard underestimates the monthly bill by about 40%. Show the dashboard code. State that the product does not use Message Batches and that output prices match the bill. Do not state the cause in the stem. End with a question such as 'What is the most likely cause of the gap?'",
+  "tests": "input_tokens counts only tokens after the last cache breakpoint; total input is cache reads plus cache writes plus input_tokens, each at its own rate.",
+  "correct": [
+    {
+      "point": "input_tokens excludes cached tokens; the dashboard must add cache_creation_input_tokens at the write rate and cache_read_input_tokens at the read rate.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "output_tokens leaves out thinking tokens; add the length of each thinking block to the output count.",
+      "why_wrong": "Thinking is billed in output_tokens already, and the stem says output prices match the bill.",
+      "kind": "knowledge",
+      "basis": [
+        "S58"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Usage fields are estimates; price each request with the token counting endpoint before sending it instead.",
+      "why_wrong": "Token counting gives an estimate of input without applying caching, so it cannot price cache writes and reads.",
+      "kind": "knowledge",
+      "basis": [
+        "S62"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "The dashboard applies the batch discount to requests that are billed at the full price; remove the discount.",
+      "why_wrong": "The stem says the product does not use Message Batches.",
+      "kind": "judgment",
+      "basis": [
+        "S61"
+      ],
+      "trap": "blames-wrong-component"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "The usage field names are shown in the stem code; the item tests what input_tokens covers, not field-name recall."
+  ]
+}
