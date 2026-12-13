@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "An order-intake pipeline extracts orders with structured outputs. The schema gives quantity a minimum of 1. The team sends the schema through an SDK helper that, as the stem states, removes unsupported constraints such as minimum, adds them to the field description, and does not validate responses. Show logs: some orders with a quantity of 0 or -2 reach the warehouse system, although every response is schema-valid JSON. End with a question such as 'How should the team stop invalid quantities from reaching the warehouse?'",
+  "situation": "An order-intake pipeline extracts orders with structured outputs. The schema gives quantity a minimum of 1. The team sends the schema through an SDK helper that, as the stem states, removes unsupported constraints such as minimum, adds them to the field description, and does not validate responses. Show logs: some orders with a quantity of 0 or -2 reach the warehouse system, although every response is schema-valid JSON. Staff must check any order whose extracted quantity is wrong against the customer's original message before it ships. End with a question such as 'How should the team stop invalid quantities from reaching the warehouse?'",
   "tests": "Constraints such as minimum are not enforced by constrained decoding; validate the response against the original constraints in code (or use a helper that validates responses) and reject or route failures.",
   "correct": [
     {
@@ -41,7 +41,7 @@
     },
     {
       "point": "Replace every quantity below 1 with 1 before sending the order to the warehouse.",
-      "why_wrong": "It turns detectable extraction errors into wrong orders instead of rejecting them for review.",
+      "why_wrong": "Staff must check orders with a wrong quantity against the customer's message; changing the value to 1 ships an unchecked, possibly wrong quantity instead of routing the order for that check.",
       "kind": "judgment",
       "basis": [
         "S50"
@@ -59,6 +59,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
     "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
     "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
-    "Do not name the helper or the SDK language (G-6.3-g); the stem states what the helper does."
+    "Do not name the helper or the SDK language (G-6.3-g); the stem states what the helper does.",
+    "The clamp-to-1 option is ruled out by the stem's rule that wrong-quantity orders are checked against the customer's message before shipping."
   ]
 }

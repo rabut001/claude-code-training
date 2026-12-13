@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A clinic's pipeline extracts medication lists from visit notes with structured outputs, and a loader writes each JSON result into the records system. The loader crashes on about 0.3% of responses. Show the logged failures: HTTP 200, stop_reason refusal, and content that does not match the schema; resending the same note gives the same result. Other responses end with end_turn and load correctly. Do not state the cause in the stem. End with a question such as 'What change would most effectively protect the loader?'",
+  "situation": "A clinic's pipeline extracts medication lists from visit notes with structured outputs, and a loader writes each JSON result into the records system, where an empty medication list means the patient takes no medication. The loader crashes on about 0.3% of responses. Show the logged failures: HTTP 200, stop_reason refusal, and content that does not match the schema; resending the same note gives the same result. Other responses end with end_turn and load correctly. Do not state the cause in the stem. End with a question such as 'What change would most effectively protect the loader?'",
   "tests": "Structured outputs can miss the schema when the response is a refusal; check stop_reason before parsing, discard the partial output, and route refusals to a fallback or review instead of repairing the JSON.",
   "correct": [
     {
@@ -24,7 +24,7 @@
   "wrong": [
     {
       "point": "Wrap parsing in a lenient parser that fills missing fields with empty values so the loader never crashes.",
-      "why_wrong": "It writes refused, non-matching output into the records system as if it were an extraction.",
+      "why_wrong": "Filled-in empty values would record patients as taking no medication; the refused output must not reach the records system as an extraction.",
       "kind": "judgment",
       "basis": [
         "S70"
@@ -65,6 +65,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
     "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
     "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
-    "Do not name refusal categories or classifier models (G-4.2-e)."
+    "Do not name refusal categories or classifier models (G-4.2-e).",
+    "The lenient-parser option is ruled out by 'an empty medication list means the patient takes no medication' (G-6.3-e: structured outputs are in use, so a repairing parser is wrong)."
   ]
 }
