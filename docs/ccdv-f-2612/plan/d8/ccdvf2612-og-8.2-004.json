@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-8.2-004",
+  "setting": "fintech-ops",
+  "material": "tool-def",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A fintech company's back-office team runs a hosted MCP server for its support tools; staff sign in through OAuth, and each person's grant says whether they hold the read-only role or the refunds role. Show the tool list: every caller sees the same 9 tools, including `issue_refund` and `reverse_fee`. Show the error log: agents used by read-only staff call the refund tools, the backend rejects 100% of those calls as forbidden, and each rejected call adds 10–20 seconds before the agent tells the person it cannot help. State that roles are granted per person in the identity provider and change weekly, and that everyone uses the same agent configuration. End with a question such as 'How should the team change the server?'",
+  "tests": "A server's tool list may vary by the caller's authorization; listing only what the caller's grant permits, while still checking access on every call, keeps agents from attempting tools they cannot use.",
+  "correct": [
+    {
+      "point": "List for each caller only the tools their grant permits, and keep checking the role on every call, so agents of read-only staff never see the refund tools.",
+      "basis": [
+        "S84"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a line to the agent's system prompt telling it not to use refund tools when the person holds the read-only role.",
+      "why_wrong": "Everyone uses the same agent configuration and the role is known from the person's sign-in, not the prompt; the tools stay listed.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Split the tools into a read-only server and a refunds server, and configure each team's agents with the server it needs.",
+      "why_wrong": "Roles change weekly per person and everyone shares one agent configuration; fixed per-team configurations would drift.",
+      "kind": "judgment",
+      "basis": [
+        "S28"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Mark the refund tools as destructive in their annotations so that clients ask for confirmation before calling them.",
+      "why_wrong": "Read-only staff may never refund; a confirmation step still lets agents attempt the tools.",
+      "kind": "knowledge",
+      "basis": [
+        "S84"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "The backend already rejects the calls; the correct option keeps that check (the call-time check stays the enforcement, G-8.2-p). No annotation names beyond 'destructive' in prose; do not reuse 7.2-002 (trusting a vendor's annotations).",
+    "Stem facts that rule out each wrong option: the prompt line by 'same agent configuration' and roles from sign-in; the server split by 'change weekly' and one configuration; the annotation by 'may never refund'."
+  ]
+}
