@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-7.2-001",
+  "exam": "ccdv-f-2612",
+  "domain": "d7",
+  "subdomain": "7.2 Deterministic Guardrails and Least Privilege",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "An unattended CI job uses Claude Code to run external pull requests' Python tests through Bash and summarize failures. In `dontAsk` mode, Bash is allowed; rules deny `Bash(curl *)` and `Bash(wget *)`. Only the package registry needs network access. A red-team README induced a `python -c` setup step that uploaded environment variables to an outside host. Another pull request hid the upload inside a test executed by `pytest`. Which change most effectively blocks these uploads while preserving test execution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extend the Bash deny rules to cover Python and Node one-liners and equivalent inline execution forms, so those setup commands are rejected before they run.",
+        "note": "Blocking inline execution does not stop an upload embedded in a test file executed by `pytest`."
+      },
+      {
+        "id": "b",
+        "text": "Add a `PreToolUse` hook that examines each Bash command's text for network operations and rejects matching commands, so outgoing requests are checked before shell execution.",
+        "note": "The hook sees `pytest`, not the network operation inside the pull request's test file."
+      },
+      {
+        "id": "c",
+        "text": "Add an OS-level sandbox limiting shell commands and their children to needed filesystem paths and registry-only network access, so their effects stay within the job's resource boundaries.",
+        "note": "OS-level boundaries constrain scripts and child processes as well as direct commands, while leaving the required tests runnable."
+      },
+      {
+        "id": "d",
+        "text": "Remove Bash from the job's available tools and retain its file-reading tools, so the agent can inspect the submitted code and report findings without shell execution.",
+        "note": "Removing Bash also removes the required route for running the project's Python tests."
+      }
+    ],
+    "explanation": "Enforce resource boundaries where scripts act: command-text checks cannot constrain network operations hidden inside code that a permitted command executes."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Anthropic: Making Claude Code safer with sandboxing",
+      "url": "https://www.anthropic.com/research/claude-code-sandboxing"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
