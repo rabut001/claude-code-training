@@ -273,3 +273,4 @@
 | zero data retention | ゼロデータ保持 | |
 | tool result clearing | ツール結果の消去 | |
 | constrained decoding | 制約付きデコーディング | |
+| adaptive thinking | 英語のまま | |
