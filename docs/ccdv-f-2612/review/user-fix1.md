@@ -36,3 +36,18 @@
 - よくなった点：目的の1文が入り、C が要件を格下げしているようには読めなくなった。選択肢の書き出しはそれぞれ違う形になった（条件、再試行、置き換え、仮説と提案）。
 - 判定：直す（2回目）
 - 直すこと：正解（`c`）の「while still giving reviewers the findings that support each diagnosis」を外す。例：「Replace `reasoning` with a short field listing the evidence for each diagnosis, so that the schema no longer asks the model to write out its full reasoning.」。レビュー担当の目的は問題文と D の `note` に残っているので、正解の理由は問題文から読める。A・B・D は直さない。4つの長さと文体はそろえる。
+
+## ccdvf2612-og-4.2-009（合格、3回目）
+
+- 指示書：`docs/tasks/codex-085-ccdv-f-2612-user-fix2.md`。問題：Codex のコミット `69eadb7`、作業メモ `c6f7b61`。`git archive c6f7b61` で取り出した
+- 直したこと：C を「Replace `reasoning` with a short field listing the evidence for each diagnosis, so that the schema no longer asks the model to write out its full reasoning.」にした（レビュー担当と所見に触れる末尾を外した）。A・B・D と問題文は2回目と同じ。
+
+| 確認 | 結果 | メモ |
+|---|---|---|
+| 機械的な確認 | OK | |
+| 正解を隠して解く | 正解（確信度 4） | ほかの候補なし。D は「任意にしても推論を求める説明が残り、省けばレビュー担当が根拠を失う」で退けた（問題文の目的の1文から） |
+| 選択肢だけ | 当たり（確信度 3） | 理由は原則（原因を取り除く）。確信度は 4 から 3 に下がり、「reviewers」の手がかりは消えた。D を最も強い対抗馬とした。D の「may prevent」にも触れたが、誤りの選択肢が原因の見立てを述べる形（G-4.2-a/b）のためで、手がかりとしては弱い |
+| 資料との照合 | OK | S03 |
+| 作風 | OK | |
+
+- 判定：合格（3回目）。ユーザーの指摘を受けて直したので、`user` を `pending` にし、もう一度見てもらう。
