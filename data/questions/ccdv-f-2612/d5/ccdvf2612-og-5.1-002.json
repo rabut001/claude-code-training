@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-5.1-002",
+  "exam": "ccdv-f-2612",
+  "domain": "d5",
+  "subdomain": "5.1 Generation Mechanics and Model Options",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "A legal tool requests JSON risk tags for each contract clause, using `max_tokens: 300` for replies previously around 120 tokens. Its newer model thinks by default. Now 9% of responses fail to parse. A failing trace shows `stop_reason: \"max_tokens\"`, `output_tokens: 300`, a thinking block, and no text block. Failures cluster on long, cross-referenced clauses and recur when resent. Input is about 6,000 tokens, far below the context window; no refusals occur. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model adds commentary around the risk tags, making the JSON invalid; instruct it to return the list without explanation.",
+        "note": "The failing trace has no text block, so commentary around JSON cannot explain this response."
+      },
+      {
+        "id": "b",
+        "text": "Long clauses exhaust the model's context window before a risk assessment completes; split each clause into shorter sections for separate review.",
+        "note": "Input is far below the window, and the trace reports the output cap rather than a context limit."
+      },
+      {
+        "id": "c",
+        "text": "Transient service load interrupts generation before the risk tags arrive; retry failed requests with backoff to obtain a complete JSON list.",
+        "note": "Resending reproduces the output-limit stop, which identifies a generation allowance problem rather than a transient interruption."
+      },
+      {
+        "id": "d",
+        "text": "Thinking consumes the output allowance before the model writes any risk tags; raise `max_tokens` to accommodate both reasoning and the JSON.",
+        "note": "Current-turn thinking shares the output allowance with the final answer; an answer-only allowance can end before text generation starts."
+      }
+    ],
+    "explanation": "Size the output allowance for thinking as well as answer text; a short requested answer can still require substantial reasoning."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
