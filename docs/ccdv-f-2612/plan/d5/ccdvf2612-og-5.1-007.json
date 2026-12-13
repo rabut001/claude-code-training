@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-5.1-007",
+  "setting": "ops-agent",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An incident-response agent has about 40 tool definitions and reads long log excerpts through tool results. Before a model migration, the team checked window use by counting only the conversation text, using counts measured on the old model, with a 10% safety margin. After moving to a newer model, long incidents fail at about turn 25 with a 400 error, 'prompt is too long'. Show usage figures stated in the stem: the same prompts now count about 30% more input tokens than the old measurements; the tool definitions alone are about 18,000 tokens; tool results are about 60% of input. The system prompt and tool definitions are cached. End with a question such as 'What should the team change?'",
+  "tests": "Everything in the request counts toward the window (system prompt, tool definitions, tool results), cached prefixes included; token counts are model-specific, so count the full request with the target model before sending and keep it below the window.",
+  "correct": [
+    {
+      "point": "Before each call, count the full request, including system prompt, tool definitions, and tool results, with the token counting endpoint for the new model, and trim old tool results when the count nears the window.",
+      "basis": [
+        "S62",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise max_tokens so that long incidents have more room before the request is rejected.",
+      "why_wrong": "The 400 means the input alone exceeds the window; more output room does not shrink the input.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Keep counting only the conversation text with the old measurements, and raise the safety margin from 10% to 20%.",
+      "why_wrong": "Counts are about 30% higher on the new model, and 18,000 tokens of tool definitions plus tool results were never counted.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S62",
+        "S63"
+      ]
+    },
+    {
+      "point": "Also cache the long tool results, since cached content no longer counts against the context window.",
+      "why_wrong": "Cached prefixes still occupy the window; caching changes the price, not the count.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S63"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "No sampling parameter (`temperature`, `top_p`, `top_k`) as an option, right or wrong (G-5.1-a); no forced tool choice option; name no model, family, or ID, and state any model behavior the answer relies on in the stem (G-2.1-c, G-5.2-a).",
+    "Do not test compaction or context editing mechanics (6.1); 'trim old tool results' stays generic.",
+    "Every token figure the answer needs is in the stem; no item hinges on remembering the 30% figure (G-5.1-e)."
+  ]
+}
