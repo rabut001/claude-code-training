@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-8.1-004",
+  "exam": "ccdv-f-2612",
+  "domain": "d8",
+  "subdomain": "8.1 Tool Design and Response Shaping",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A supplier-data team's nightly Agent SDK job enriches purchase records using its own in-process `get_vendor(vendor_id)`. Unknown IDs receive 404; the handler reads `response['data']`, raising an exception. Claude sees an error result: `KeyError: 'data'`. For 312 records with well-formed IDs of vendors offboarded last quarter, logs show five calls with the same ID, then 'vendor service is down' written into the record. The service stayed up and answered 40,000 other calls. A `search_vendors(name)` tool is available. Which change most effectively fixes these records?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Limit the agent loop to two calls with the same tool and input, so repeated failures reach a final conclusion sooner during the nightly enrichment job.",
+        "note": "Fewer retries leave the same uninformative error and provide no basis to correct the outage conclusion."
+      },
+      {
+        "id": "b",
+        "text": "Catch the 404 and return an error result explaining that no active vendor has that ID and suggesting `search_vendors` with the supplier's name as the next step.",
+        "note": "An actionable error distinguishes a missing vendor from a service outage and gives Claude a concrete recovery step."
+      },
+      {
+        "id": "c",
+        "text": "Arrange for handler exceptions to abort the nightly job and let the scheduler rerun it the following night, giving the vendor service time to recover before processing resumes.",
+        "note": "IDs offboarded last quarter will fail again; postponing the whole job also delays the other records."
+      },
+      {
+        "id": "d",
+        "text": "Expand the `vendor_id` parameter description with the required supplier ID format and an example, helping Claude form lookup requests consistently when it enriches purchase records.",
+        "note": "These IDs already have the correct format; their vendors are no longer active in the service."
+      }
+    ],
+    "explanation": "Tool errors should tell the model what failed and what to try next, enabling recovery based on the failure's meaning."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Agent SDK: Custom tools", "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"},
+    {"title": "Claude API: Handle tool calls", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"},
+    {"title": "Anthropic: Writing effective tools for agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
