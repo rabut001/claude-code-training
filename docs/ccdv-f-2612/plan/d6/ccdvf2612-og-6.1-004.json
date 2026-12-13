@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-6.1-004",
+  "setting": "health-notes",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An Agent SDK assistant answers questions from clinic staff. At the start of each session it fetches a 30-page clinical protocol once with a get_protocol tool and must apply it for the rest of the session; other tools return lookups that are used once. After the team turned on tool result clearing to control context growth, the assistant re-fetches the protocol every few turns or answers without it. Show the clearing configuration: it clears old results of all tools. Context growth from the one-time lookups is still a concern. Do not state the cause in the stem. End with a question such as 'What change would most effectively fix this?'",
+  "tests": "Tool result clearing removes old results of every tool it covers; a result the agent needs for the whole run must be excluded from clearing (or kept where it is always sent), not protected by turning clearing off or delaying it.",
+  "correct": [
+    {
+      "point": "Exclude the get_protocol tool's results from clearing, so the protocol stays while old lookup results are still cleared.",
+      "basis": [
+        "S65"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Turn off tool result clearing so the protocol is never removed from the context.",
+      "why_wrong": "Context growth from the one-time lookups is still a concern, and clearing them is what keeps it in check.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "overreacts-to-failure"
+    },
+    {
+      "point": "Raise the clearing trigger so clearing starts later in each session.",
+      "why_wrong": "Once clearing runs it still removes the protocol, so the re-fetching only starts later.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Tell the assistant in the system prompt to remember the protocol after reading it once.",
+      "why_wrong": "The cleared result is no longer in the context; an instruction cannot bring the protocol text back.",
+      "kind": "judgment",
+      "basis": [
+        "S65"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
+    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
+    "Describe the exclusion as an option of clearing, not by parameter name (G-6.1-d)."
+  ]
+}
