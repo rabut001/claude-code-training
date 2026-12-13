@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "A fintech statement-review service uploads customer PDFs through the Files API with `expires_in_seconds` set to 7 days. It stores each `file_id` and references it in a `document` block for the initial review. A new quarterly job reads those IDs about 90 days later; every request fails before inference. Original PDFs remain in the company's encrypted document store. Its data-protection policy requires customer files held by outside providers to be deleted within 30 days. Which approach best makes the quarterly review work within the policy?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Separate durable storage from temporary API availability: retain originals internally and upload short-lived copies when each review needs them."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "フィンテックの明細レビューサービスが、`expires_in_seconds` を7日にして顧客のPDFをFiles APIへアップロードします。各 `file_id` を保存し、初回のレビューで `document` ブロックから参照します。新しい四半期ジョブが約90日後にそのIDを読みますが、すべてのリクエストが推論前に失敗します。元のPDFは会社の暗号化された文書ストアに残っています。データ保護方針では、外部の提供者が持つ顧客ファイルを30日以内に削除する必要があります。この方針内で四半期レビューを最もよく動かす方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サービスのレビュー周期を通じて保存済みファイル参照を利用できるように、明細のアップロード時に `expires_in_seconds` を省略し、四半期レビュー後に削除する",
+        "note": "四半期レビューまで保持すると、提供者が約90日間ファイルを持つため、方針を超えます。"
+      },
+      {
+        "id": "b",
+        "text": "四半期ジョブが余裕を持って各保存済み参照を再利用できるように、明細のアップロード時に `expires_in_seconds` を100日分に設定する",
+        "note": "顧客ファイルを提供者に100日間保持させると、外部提供者に対する明示的な30日の保持要件に反します。"
+      },
+      {
+        "id": "c",
+        "text": "一時的なFiles APIの問題でレビューが中断しないように、保存済みファイル参照を保ち、失敗した四半期リクエストを回数制限付きの指数バックオフで再試行する",
+        "note": "7日のファイルは約90日後には利用できません。参照を変えなければ、バックオフしても再び失敗します。"
+      },
+      {
+        "id": "d",
+        "text": "レビューが新しく短期間だけ保持されるファイル参照を使うように、四半期ジョブ用に各PDFを文書ストアから再アップロードし、そのジョブだけをカバーする有効期限を付ける",
+        "note": "再アップロードすれば、四半期レビューの間に提供者が顧客文書を保持せずに、必要なときに利用可能な参照を復元できます。"
+      }
+    ],
+    "explanation": "永続的な保存とAPIでの一時的な利用可能性を分離します。原本を社内に保持し、各レビューで必要なときに短命なコピーをアップロードします。"
   },
   "references": [
     {

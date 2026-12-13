@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A platform team's CI review job runs Claude Code with `-p` and `--output-format stream-json`. Its review plugin supplies a checklist and ticket-system MCP server. For two weeks, runs exited 0 and posted reviews without checklist findings or ticket links. Captured initialization data shows `system/init`: `plugins: []`, `plugin_errors: [{plugin: 'team-review', error: 'unsatisfied dependency version'}]`, `mcp_server_errors: []`. The team requires reviews to remain unposted whenever a plugin or MCP server fails to load. Which change best meets this requirement?",
     "options": [
@@ -35,9 +37,45 @@
     ],
     "explanation": "Check required components' initialization results before publishing output, because a successful process exit does not establish that its dependencies loaded."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "プラットフォームチームのCIレビュージョブが、`-p` と `--output-format stream-json` でClaude Codeを実行します。レビュープラグインはチェックリストとチケットシステムのMCPサーバーを提供します。2週間、実行は終了コード0で終わり、チェックリストの指摘もチケットへのリンクもないレビューを投稿していました。取得した初期化データは `system/init`：`plugins: []`、`plugin_errors: [{plugin: 'team-review', error: 'unsatisfied dependency version'}]`、`mcp_server_errors: []` です。チームは、プラグインかMCPサーバーが読み込みに失敗した場合、レビューを投稿しないよう求めています。この要件に最もよく合う変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "一貫しない結果から開発者に届く前に失敗を発見できるように、終了コードの確認を保ち、各レビューを2回実行し、出力が異なれば投稿を控える",
+        "note": "どちらの実行もプラグインなしで成功し、似たレビューを返す場合があります。出力の一致は初期化の成功を示しません。"
+      },
+      {
+        "id": "b",
+        "text": "レビュープロンプト自体で不完全なレビューが開発者に投稿されるのを防ぐように、チェックリストを使えなければ失敗を報告する指示をClaudeに追加する",
+        "note": "プロンプトは、報告された読み込みエラーを決定論的に調べる代わりに、Claudeが欠けた構成要素に気付くことに頼ります。"
+      },
+      {
+        "id": "c",
+        "text": "読み込みの失敗でレビューがブロックされるように、`system/init` の `plugin_errors` と `mcp_server_errors` が空の場合だけ投稿し、それ以外は失敗させ、依存バージョンを修正してから再実行する",
+        "note": "初期化エラーと実行の成功が両立する場合、依存する作業は終了状態だけではなく、明示的な読み込み結果で制御します。"
+      },
+      {
+        "id": "d",
+        "text": "レビュー開始時にプラグインのツールとチケットサーバーを無人で実行できるように、CIジョブに、承認を求めずすべてのツールを使う権限を与える",
+        "note": "権限を広げても、初期化データですでに特定された依存バージョンのエラーは解消しません。"
+      }
+    ],
+    "explanation": "プロセスの正常終了は依存する構成要素の読み込みを保証しないため、出力の公開前に、必要な構成要素の初期化結果を確認します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
   "references": [
-    {"title": "Claude Code: Run Claude Code programmatically (headless)", "url": "https://code.claude.com/docs/en/headless"}
+    {
+      "title": "Claude Code: Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A legal team's contract-review service sends contracts to the Messages API and loads responses into a clause database through a JSON parser. Its system prompt ends: 'Respond only with JSON matching this schema,' followed by fields for clause type, page, and risk level. About 2% of responses fail parsing: most prepend an introductory sentence; others use unexpected field names. These responses end with `end_turn`, well below `max_tokens`. The team needs schema-compliant responses without the parser guessing how to repair them. Which approach best meets this requirement?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "When application code depends on a response schema, enforce it during generation and check completion conditions before passing the result downstream."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "法務チームの契約レビューサービスが、Messages APIへ契約書を送り、JSONパーサーを通して応答を条項データベースに取り込みます。システムプロンプトの末尾には「このスキーマに合うJSONだけで応答すること」とあり、条項の種類、ページ、リスクレベルのフィールドが続きます。応答の約2%が解析に失敗します。大半には冒頭の説明文が付き、ほかには想定外のフィールド名が使われています。これらの応答は `max_tokens` を大きく下回り、`end_turn` で終わります。パーサーが修復方法を推測せずに済む、スキーマに準拠した応答が必要です。この要件に最もよく合う方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "要求された形式がプロンプトで明確に示されるように、完全な応答の例を3つ追加し、JSONオブジェクトの外のテキストは破棄されるという警告を最後に加える",
+        "note": "例と警告は形式に従うよう促しますが、後続のパーサーが必要とするスキーマ準拠を保証できません。"
+      },
+      {
+        "id": "b",
+        "text": "パーサーがAPIをもう一度呼び出さずに応答を取り込めるように、最初の開き波かっこより前のテキストを取り除き、想定外のフィールドを最も近いスキーマのフィールド名へ変更する",
+        "note": "想定外のフィールドの修復には意図された意味の推測が必要で、パーサーに関するチームの要件に反します。"
+      },
+      {
+        "id": "c",
+        "text": "必要な構造で生成されるように、スキーマを指定して `output_config.format` を `type: json_schema` に設定し、拒否や出力の途切れの停止理由も引き続き確認する",
+        "note": "構造化出力は生成をスキーマに制約します。応答を利用可能と扱う前には、拒否や出力の途切れの確認も引き続き必要です。"
+      },
+      {
+        "id": "d",
+        "text": "ツール入力の検証でデータベースが要求する応答形式が強制されるように、条項のスキーマと `strict: true` で `record_clauses` を定義し、`tool_choice` は既定の `auto` にしておく",
+        "note": "strictなツールはツール入力を制約しますが、既定の `auto` ではClaudeがツールを呼ばず、テキストを返すこともできます。"
+      }
+    ],
+    "explanation": "アプリケーションのコードが応答のスキーマに依存する場合は、生成時にそれを強制し、結果を後続処理へ渡す前に完了条件を確認します。"
   },
   "references": [
     {

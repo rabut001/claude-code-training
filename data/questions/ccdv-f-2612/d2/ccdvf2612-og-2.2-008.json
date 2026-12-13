@@ -38,7 +38,35 @@
     "explanation": "When extending default behavior with a narrow instruction, preserve the existing system prompt and append the new requirement rather than rebuilding its guidance."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "チームがCIでClaude Codeを実行し、静的検査のエラーを修正してプルリクエストを準備しています。コマンドを `claude -p 'Fix lint errors' --system-prompt 'Commits: type(scope): summary plus ticket ID'` に変更しました。コミットはこの形式に従うようになりましたが、未読のファイルの編集、無関係なコマンドの実行、コーディングスタイルの混在が起きています。以前はまれだった問題で、ほかには何も変えていません。Claude Codeの通常のコーディング動作とコミットのルールを両立させたいと考えています。最も効果的に対処する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "観測した問題に明示的に対処できるように、既定のプロンプトを置き換える `--system-prompt` を保ち、ファイルの読み取り、コマンドの選択、スタイルのルールをカスタムの文面に追加する",
+        "note": "既定のルールの一部を手作業で再構築すると、カスタムプロンプトによって失われた残りの指針もチームが管理する必要があります。"
+      },
+      {
+        "id": "b",
+        "text": "エージェントが変更前に必ずファイルを調べるように、既定のプロンプトを置き換える `--system-prompt` を保ち、未読ファイルへの編集をブロックするPreToolUseフックを追加する",
+        "note": "このフックは未読ファイルの編集に対処しますが、既定のツールの指針やコーディング規約の喪失という、より広い問題は解決しません。"
+      },
+      {
+        "id": "c",
+        "text": "Claude Codeが必要な形式とともに通常の指針も保持するように、コミットのルールには、既定のプロンプトに指示を追加する `--append-system-prompt` を使う",
+        "note": "追加なら、既定のツールの指針やコーディング規約を保持しつつ、チーム固有のコミット指示をシステムプロンプトに加えられます。"
+      },
+      {
+        "id": "d",
+        "text": "同じルールが両方の指示の場所に現れるように、既定のプロンプトを置き換える `--system-prompt` を保ち、`-p` のタスク文でもコミットのルールを繰り返す",
+        "note": "コミットのルールを繰り返しても、すでに守られている要件を強調するだけで、失われた既定のコーディングの指針は戻りません。"
+      }
+    ],
+    "explanation": "限定的な指示で既定の動作を拡張する場合は、指針を再構築するのではなく、既存のシステムプロンプトを保って新しい要件を追加します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
   },
   "references": [
     {

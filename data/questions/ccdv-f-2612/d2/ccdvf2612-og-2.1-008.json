@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "An IT operations agent uses the Messages API with three client tools: `get_change_window`, `get_service_status`, and `create_change_request`. For every new change request from an engineer, policy requires the agent to call `get_change_window` for the affected service first; changes outside that window must be refused. The system prompt states this rule. The model and settings the agent uses support forced tool choice. Last week's traces show that 9% of new change requests receive a first response that calls `get_service_status` or answers in text instead. Which change best enforces the required first call?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "With this agent's supported configuration, use `tool_choice` to enforce the required first tool, then restore default selection for subsequent requests."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "IT運用エージェントが、3つのクライアント側ツール `get_change_window`、`get_service_status`、`create_change_request` を使ってMessages APIを呼び出します。エンジニアからの新しい変更依頼ごとに、まず対象サービスに対して `get_change_window` を呼び出すことが方針で定められ、許可された時間帯の外での変更は拒否しなければなりません。システムプロンプトにもこのルールがあります。このエージェントのモデルと設定は、ツール選択の強制に対応しています。先週のトレースでは、新しい変更依頼の9%で、最初の応答が `get_service_status` を呼ぶか、テキストで答えていました。必要な最初の呼び出しを最もよく強制する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "エンジニアにテキストの回答を返す前にClaudeが必ずクライアント側ツールを呼び出すように、最初のリクエストで `tool_choice` のtypeを `any` に設定する",
+        "note": "何らかのツール呼び出しを必須にしても、必須の時間帯確認の代わりに `get_service_status` を呼ぶことができます。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeがほかの操作を選択する前に必要な確認を検討するように、`get_change_window` を `tools` 配列の先頭へ移し、そのツールの説明でも方針を繰り返す",
+        "note": "ツールの順序や説明はモデルの選択を導きますが、どの操作を最初に行うかを強制しません。"
+      },
+      {
+        "id": "c",
+        "text": "Claudeが一度に1つずつツールを呼び出し、先へ進む前に変更可能な時間帯を確認するように、最初のリクエストで `disable_parallel_tool_use` をtrueに設定する",
+        "note": "並列呼び出しの制限が制御するのは数であり、どのツールを選ぶかや、そもそも呼び出すかではありません。"
+      },
+      {
+        "id": "d",
+        "text": "新しい変更が必須の呼び出しで始まるように、最初のリクエストの `tool_choice` のtypeを `tool`、nameを `get_change_window` とし、その後は既定の選択に戻す",
+        "note": "必須となるリクエストで特定のツールを強制します。その後のリクエストでは、適切な後続操作をClaudeに選ばせられます。"
+      }
+    ],
+    "explanation": "このエージェントで対応している設定では、`tool_choice` で必須の最初のツールを強制し、その後のリクエストでは既定の選択に戻します。"
   },
   "references": [
     {

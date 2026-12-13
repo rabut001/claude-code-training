@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A contract-review service sends contracts to Claude and displays reviews to customers. Its SDK exception handler resends 5xx requests to a configured fallback model and shows an error page for 4xx requests. The dashboard reports 0.2% 5xx responses, all handled by the fallback. Customers report that about 3% of reviews contain only one sentence saying the review could not be completed. Logs for these reviews show HTTP 200 and about 30 output tokens, with `max_tokens` set to 4,000. What change would most effectively handle these reviews?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "HTTP success does not guarantee a usable answer; inspect the response's stop reason to distinguish refusals and apply the appropriate fallback behavior."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "契約レビューサービスがClaudeに契約書を送り、顧客にレビューを表示します。SDKの例外ハンドラーは5xxのリクエストを設定済みのフォールバックモデルへ再送し、4xxではエラーページを表示します。ダッシュボードでは5xxの応答が0.2%で、すべてフォールバックで処理されています。顧客は、レビューの約3%が、レビューを完了できなかったと述べる1文だけだと報告しています。そのログはHTTP 200で、出力は約30トークン、`max_tokens` は4,000です。これらのレビューを最も効果的に扱う変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "想定外に短い応答に完全なレビューを生成する機会をさらに与えられるように、50語に満たないレビューを、同じモデルで最大3回まで再試行する",
+        "note": "長さは信頼できる指標ではなく、拒否されたリクエストを同じモデルへ再送しても、通常は再び拒否されます。"
+      },
+      {
+        "id": "b",
+        "text": "HTTPとして成功した応答を適切に扱うように、各応答の `stop_reason` を確認し、`refusal` をフォールバックモデルへ送り、監視で別に数える",
+        "note": "拒否はHTTP 200として届きます。停止理由を明示的に検出し、例外ベースの復旧経路ではなく別のモデルを使います。"
+      },
+      {
+        "id": "c",
+        "text": "長い契約書に使える出力容量が増え、レビューが上限に達する前に完了できるように、契約レビューのリクエストで `max_tokens` を4,000から8,000へ増やす",
+        "note": "これらのレビューは4,000出力トークンのうち約30しか使っておらず、設定上限で停止しているのではありません。"
+      },
+      {
+        "id": "d",
+        "text": "顧客に失敗を表示する前に、クライアントとサーバーの両方のエラーに再試行の機会を与えられるように、例外ハンドラーを拡張して4xxのリクエストもフォールバックモデルへ送る",
+        "note": "対象のリクエストはHTTP 200を返すため、ハンドラーのどちらの例外分岐も動きません。"
+      }
+    ],
+    "explanation": "HTTPの成功は利用可能な回答を保証しません。応答の停止理由を調べて拒否を見分け、適切なフォールバック処理を適用します。"
   },
   "references": [
     {

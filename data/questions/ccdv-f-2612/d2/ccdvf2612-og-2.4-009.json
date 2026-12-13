@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A software company's CI pipeline uses the Messages API to review pull requests. Since 14:00 on the 26th, every call returns HTTP 429 with `error.type: rate_limit_error`, no `retry-after` header, and `error.details.error_code: enforced_spend_limit_reached`. The wrapper treats every 429 as a rate limit, waits with exponential backoff up to 10 minutes, and retries indefinitely. Now 300 pull requests are queued behind reviews that never finish. Today's request volume matches previous days. What change would most effectively handle this situation?",
     "options": [
@@ -36,7 +38,35 @@
     "explanation": "Use structured error details to distinguish temporary throttling from account limits; retry only when waiting can plausibly restore access."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "ソフトウェア会社のCIパイプラインがMessages APIでプルリクエストをレビューします。26日14:00以降、すべての呼び出しが `error.type: rate_limit_error` を伴うHTTP 429を返し、`retry-after` ヘッダーはなく、`error.details.error_code: enforced_spend_limit_reached` があります。ラッパーはすべての429をレート制限とみなし、最大10分の指数バックオフで待って無期限に再試行します。現在、終わらないレビューの後ろに300件のプルリクエストが待機しています。本日のリクエスト量は以前と同じです。この状況を最も効果的に扱う変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ラッパーが推定したバックオフの日程ではなく、APIからの指示に従って待機中のレビューが再開されるように、すべての429で `retry-after` を読み取り、示された時間だけ正確に待ってから再試行する",
+        "note": "これらの応答には再試行までの待ち時間がありません。組織の費用上限が有効な間は、待っても利用を再開できません。"
+      },
+      {
+        "id": "b",
+        "text": "CIを塞がずレビューが速やかに失敗するように、`error.details.error_code` で分岐し、`enforced_spend_limit_reached` の再試行を止め、担当者に上限引き上げを通知し、他の429のバックオフは保つ",
+        "note": "このコードは費用上限を示します。無益な再試行を止めてアカウント対応へエスカレーションしつつ、通常のレート制限からの復旧は保ちます。"
+      },
+      {
+        "id": "c",
+        "text": "突発的な増加が毎分の許容量を超えず、待機中のレビューを持続可能なレートで消化できるように、再試行を維持したまま、レビューのリクエストを1日を通して均等に配分し、トラフィックを徐々に増やす",
+        "note": "トラフィックの平準化はレートや増加速度の制限に対処しますが、このエラーコードは、量が変わらなくても組織の費用上限を示しています。"
+      },
+      {
+        "id": "d",
+        "text": "主モデルの許容量が回復する時間を確保しつつ、プルリクエストのレビューを完了できるように、主経路の再試行を続けたまま、待機中のレビューを設定済みのフォールバックモデルへ送信する",
+        "note": "上限は組織のAPI使用量に適用されるため、モデルを変えても別の費用の許容量は得られません。"
+      }
+    ],
+    "explanation": "構造化されたエラーの詳細で、一時的な制限とアカウントの上限を区別し、待機で利用再開が見込める場合だけ再試行します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
   },
   "references": [
     {

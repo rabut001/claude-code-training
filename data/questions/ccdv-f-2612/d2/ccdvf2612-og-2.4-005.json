@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A retailer's support chat streams answers through the Python SDK. With `max_retries=4`, its stream-reading `try` block catches only the SDK's error class for overloaded (529) responses and displays 'Please try again'. At evening peaks, 2% of answers stop mid-sentence and customers instead see a generic server error. Logs show HTTP 200 initially, then `overloaded_error`, with no retries. Non-streamed order lookups in the same service recover from overload. Customers must keep seeing answers during generation. What change would most effectively handle these failures?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Distinguish failures during stream consumption from failed HTTP responses; automatic request retries and status-specific handlers do not cover the same recovery path."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "小売業者のサポートチャットがPython SDKで回答をストリーミングします。`max_retries=4` の設定で、ストリームを読む `try` ブロックは過負荷（529）応答用のSDKのエラークラスだけを捕捉し、「もう一度お試しください」と表示します。夕方のピーク時に回答の2%が文の途中で止まり、顧客には代わりに一般的なサーバーエラーが見えます。ログでは最初にHTTP 200、その後に `overloaded_error` があり、再試行はありません。同じサービスのストリーミングしない注文検索は過負荷から復旧します。顧客は生成中も回答を見られる必要があります。この失敗を最も効果的に扱う変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "夕方のピーク時に過負荷のチャットリクエストがより多く自動復旧を試せるように、既存の例外ハンドラーを保ち、`max_retries` を4から10に上げる",
+        "note": "SDKはストリーム内で受け取ったエラーを再試行しないため、再試行回数を増やしてもこれらの回答は復旧しません。"
+      },
+      {
+        "id": "b",
+        "text": "チャットでも注文検索と同じ復旧動作を使えるように、回答をストリーミングなしで送り、過負荷の再試行をSDKに任せる",
+        "note": "ストリーミングしないリクエストは自動再試行されますが、生成中の回答を見るという必要な体験を顧客が失います。"
+      },
+      {
+        "id": "c",
+        "text": "ストリーミングをやめずに途切れた回答を復旧できるように、読み取りエラーを捕捉して種類を調べ、表示済みテキストを保ちながら、過負荷の失敗を回数制限付きのバックオフで再発行する",
+        "note": "HTTP 200の後の過負荷はストリーム内で届きます。復旧には、種類に応じたアプリケーション側の処理と回数を制限した再試行が必要です。"
+      },
+      {
+        "id": "d",
+        "text": "主モデルが過負荷のときに別のモデルが回答を完了できるように、既存の例外ハンドラーを保ち、チャットリクエスト用のフォールバックモデルを設定する",
+        "note": "フォールバックの対象は拒否です。設定しても、現在ストリーム読み取りのハンドラーから漏れている過負荷の例外は捕捉されません。"
+      }
+    ],
+    "explanation": "ストリームの読み取り中の失敗と、失敗したHTTP応答を区別します。リクエストの自動再試行とステータス固有のハンドラーでは、同じ復旧経路を扱えません。"
   },
   "references": [
     {

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An operations agent streams output so engineers can follow incident investigations live. Its `restart_service` tool takes `service`, `region`, and `reason`. The handler displays text from each `content_block_delta`; for each `input_json_delta`, it runs `json.loads` on that event's `partial_json` and stores the result as the tool input. About 40% of tool calls fail with a JSON decode error in the handler. Successful calls sometimes have stored input containing only `service`. Text output displays correctly, and engineers want to keep reading it during generation. What change would most effectively fix the tool calls?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Handle each event according to its content: display text incrementally, but wait for a tool block to close before parsing its accumulated input."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "運用エージェントは、エンジニアが障害調査をライブで追えるように出力をストリーミングします。`restart_service` ツールは `service`、`region`、`reason` を受け取ります。ハンドラーは各 `content_block_delta` のテキストを表示し、`input_json_delta` ごとに、そのイベントの `partial_json` に `json.loads` を実行し、結果をツール入力として保存します。ツール呼び出しの約40%がハンドラーのJSONデコードエラーで失敗します。成功した呼び出しでも、保存した入力に `service` しかないことがあります。テキスト表示は正常で、エンジニアは生成中も読み続けたいと考えています。ツール呼び出しを最も効果的に修正する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "使用前にツール入力が組み立てられるように、各ツールブロックの `partial_json` 文字列を連結し、`content_block_stop` で解析しつつ、テキストの差分は即座に表示する",
+        "note": "ストリーミングされるツール入力はブロックごとに組み立ててから解析する必要があります。個々の差分は有効または完全なJSONとは限りません。"
+      },
+      {
+        "id": "b",
+        "text": "各イベントが解析される前に、生成した入力がツールのスキーマに従うように、既存のイベントハンドラーを維持したまま、`restart_service` に `strict: true` を設定する",
+        "note": "strict tool useが制約するのは完全な入力です。ストリーミングの各差分を完全なJSONオブジェクトにするものではありません。"
+      },
+      {
+        "id": "c",
+        "text": "ハンドラーの例外を起こさずツールの実行を進められるように、JSONのデコードエラーを捕捉し、解析に失敗したイベントを飛ばして、最後に正常に解析できた入力を保持する",
+        "note": "解析不能な差分を飛ばすと入力を捨てることになります。最後の解析可能な断片に、必要なツールパラメーターがすべて含まれるとは限りません。"
+      },
+      {
+        "id": "d",
+        "text": "ハンドラーが個々のイベントを解析することなく入力オブジェクト全体を受け取れるように、リクエストをストリーミングなしで送信し、完了した応答からツールの入力を読み取る",
+        "note": "逐次解析は避けられますが、エンジニアが生成中の出力を追えず、明示された要件に反します。"
+      }
+    ],
+    "explanation": "内容に応じて各イベントを扱います。テキストは逐次表示しますが、ツールブロックが閉じてから蓄積した入力を解析します。"
   },
   "references": [
     {

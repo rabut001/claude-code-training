@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "A company's knowledge assistant re-summarizes 20,000 documents every Sunday at 02:00. The job starts 64 workers sending requests as fast as possible, taking organization traffic on that model from 30 to 1,200 requests per minute. In the first two minutes, 38% return HTTP 429 with `error.type: rate_limit_error` and `retry-after` values of 20–40 seconds. The wrapper retries failures twice immediately, then marks documents failed. The Console shows the organization's limit on that model is 4,000 requests per minute, with input and output tokens per minute well below their limits. What change would most effectively prevent these failures?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Control how quickly demand rises as well as its per-minute total, and honor server-provided retry delays rather than immediately adding more requests."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "企業のナレッジアシスタントが毎週日曜02:00に20,000文書を再要約します。ジョブは64ワーカーを起動して可能な限り速くリクエストを送り、そのモデルへの組織のトラフィックを毎分30件から1,200件に増やします。最初の2分で38%が、`error.type: rate_limit_error` と20〜40秒の `retry-after` を伴うHTTP 429を返します。ラッパーは失敗を即座に2回再試行し、その後に文書を失敗扱いにします。Consoleではそのモデルの組織上限が毎分4,000リクエストで、毎分の入出力トークン数も上限を大きく下回っています。この失敗を最も効果的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ワーカーが起動するときのジョブのピークトラフィックに対応する追加容量を毎分の許容量で確保できるように、組織のレート制限を、より高い階層へ引き上げることを申請する",
+        "note": "毎分のリクエストとトークンは現在の上限未満です。上限を上げても急激なトラフィック増加には対処しません。"
+      },
+      {
+        "id": "b",
+        "text": "ジョブで失敗と記録する前に、一時的な失敗が成功する機会をより多く得られるように、ラッパーによる即時の再試行を、文書ごとに2回から10回へ増やす",
+        "note": "即時再試行は `retry-after` を無視し、APIがすでにジョブのリクエストを拒否している間にトラフィックを追加します。"
+      },
+      {
+        "id": "c",
+        "text": "共有するキーの許容量を使い切る代わりに、各ワーカーのリクエストが別の許容量を使うように、組織内でワーカーごとに個別のAPIキーを割り当てる",
+        "note": "レート制限は組織単位で適用されます。同じ組織内でキーを分けても、独立した許容量は作られません。"
+      },
+      {
+        "id": "d",
+        "text": "トラフィックが滑らかに増え、APIの回復待ち時間を守るように、ワーカーを低く均等なレートで始めて徐々に増やし、再試行前は `retry-after` に従う",
+        "note": "急なトラフィック増加は毎分の上限未満でもレート制限を起こし得ます。段階的な増加と遅らせた再試行がその挙動に対処します。"
+      }
+    ],
+    "explanation": "毎分の合計だけでなく需要の増加速度も制御し、すぐにリクエストを増やす代わりに、サーバーが示す再試行までの待ち時間を守ります。"
   },
   "references": [
     {

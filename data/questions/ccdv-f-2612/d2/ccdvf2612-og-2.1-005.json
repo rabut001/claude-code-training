@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A platform team's code-migration agent uses the Messages API with client tools `read_file` and `run_tests`, with thinking enabled. Last week's release reduced input tokens by replacing each assistant `thinking` block's text with a one-line summary before submitting tool results; the rest of the message stays unchanged. Since then, every request carrying tool results returns HTTP 400 with `error.type: invalid_request_error`, while each task's first request succeeds. Yesterday, the agent completed 0 of 140 migration tasks. What change would most effectively restore the agent?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Preserve the API's thinking blocks throughout a tool-use turn rather than rewriting them to optimize tokens; let the API manage older thinking."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "プラットフォームチームのコード移行エージェントが、思考を有効にし、クライアント側ツール `read_file` と `run_tests` を使ってMessages APIを呼び出します。先週のリリースでは入力トークンを減らすため、ツール結果の送信前にアシスタントの各 `thinking` ブロックの本文を1行の要約に置き換えるようにしました。メッセージの残りは変えていません。それ以降、各タスクの最初のリクエストは成功しますが、ツール結果を含むリクエストはすべて、`error.type: invalid_request_error` を伴うHTTP 400を返します。昨日は140件の移行タスクのうち完了したものが0件でした。エージェントを最も効果的に復旧する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ツール結果に完全な `thinking` ブロックが伴い、APIが古い思考を処理するように、要約をやめ、アシスタントのメッセージを返されたとおりに再送する",
+        "note": "ツール使用のターンには、変更していない完全な思考ブロックが必要です。APIは古い思考を除外し、Claudeに示す入力の思考にだけ課金します。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeが次のユーザーメッセージでツール出力とともに短い推論を受け取るように、要約を `tool_result` ブロックの後の `text` ブロックへ移す",
+        "note": "テキストの要約は、ツール使用中にアシスタントのメッセージ内で必要となる元の思考ブロックの代わりにはなりません。"
+      },
+      {
+        "id": "c",
+        "text": "推論を短くして各移行タスクに必要な入力トークンを減らせるように、`effort` を下げ、ツール結果の送信前に各 `thinking` ブロックの要約を続ける",
+        "note": "失敗の原因は思考ブロックの編集なので、長さを減らしても不正なリクエストの構成は変わりません。"
+      },
+      {
+        "id": "d",
+        "text": "移行タスクを断念する前に一時的なAPI障害が解消する時間を取れるように、失敗した各リクエストを指数バックオフで最大5回再試行する",
+        "note": "不正なリクエストは修正が必要です。同じ改変済みブロックを再試行しても、決定論的な検証エラーは解消しません。"
+      }
+    ],
+    "explanation": "トークンの最適化のためにAPIの思考ブロックを書き換えず、ツール使用のターン全体を通して保持し、古い思考の管理はAPIに任せます。"
   },
   "references": [
     {

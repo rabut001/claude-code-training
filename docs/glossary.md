@@ -266,3 +266,8 @@
 | liability cap | 責任上限額 | |
 | payment intent | 決済インテント | |
 | partial capture | 部分売上確定 | |
+| structured outputs | 構造化出力 | |
+| strict tool use | 英語のまま | |
+| Managed Agents | 英語のまま | |
+| protected health information | 保護医療情報 | 略語PHIは英語のまま |
+| zero data retention | ゼロデータ保持 | |
