@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-4.2-002",
+  "setting": "support-chat",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A support chat for an appliance maker sends every turn to the Messages API with the full conversation history and, after the first turn, the complete text of the three product manuals the customer has mentioned. Show the logged request for turn 14: about 160,000 tokens, with the customer's first message (giving the model number and purchase date) at the start, followed by the pasted manuals and later turns, with the newest question last. The assistant asks the customer for the purchase date again. Requests stay well within the model's context window. Do not state the cause in the stem. End with a question such as 'What is the most likely cause?'",
+  "tests": "Isolating integration vs model output: the earlier fact is in the payload, so the integration did send it; recall falls as the context grows (context rot), and the cause is the volume of low-signal content around the fact, fixed by curating the context.",
+  "correct": [
+    {
+      "point": "The purchase date is in the request but buried in a very long context of pasted manuals, and recall of details falls as the context grows; the application should send only the relevant manual sections and keep key customer facts prominent.",
+      "basis": [
+        "S89",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The application drops earlier turns when it builds each request, so the first message with the purchase date never reaches the model.",
+      "why_wrong": "The logged request shows the first message at the start of the payload; the history was sent.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S50"
+      ]
+    },
+    {
+      "point": "The conversation has exceeded the model's context window, so the earliest message was cut off before the model read it.",
+      "why_wrong": "The request is well within the context window and the first message is present.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "The system prompt does not tell the assistant to remember details the customer gave earlier, so it does not look back for them.",
+      "why_wrong": "The detail is present; an instruction to remember cannot offset recall falling in a long, low-signal context.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S89"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Avoid the 2.1 angle 'chat sends only the latest message': here the payload shows the full history; the deciding evidence is that the fact is present but buried.",
+    "No context-window size or model name to recall; state only that requests are well within the window."
+  ]
+}
