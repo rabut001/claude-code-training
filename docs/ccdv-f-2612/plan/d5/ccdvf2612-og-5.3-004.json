@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-5.3-004",
+  "setting": "health-notes",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A clinic's quality tool scores visit-note summaries against a 25,000-token rubric. When a reviewer presses 'Score all', the code sends 60 requests at once, each with the identical rubric followed by one summary, with a cache breakpoint after the rubric; the reviewer waits for the scores. Show usage: every run shows 60 cache writes of the rubric and no reads, although the rubric is byte-identical and all 60 requests go out within one second. Do not state the cause in the stem. End with a question such as 'What change would most effectively cut the rubric's input cost?'",
+  "tests": "A cache entry becomes available only after the first response starts; parallel requests sent together all write. Send one request first (or pre-warm), then the rest.",
+  "correct": [
+    {
+      "point": "Send one request first and send the other 59 after its response begins, so they read the rubric from the cache.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the rubric breakpoint the 1-hour lifetime so the cached rubric lasts for the whole run.",
+      "why_wrong": "All 60 requests go out within one second; no entry exists yet when they arrive, so lifetime is not the issue.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Split the rubric into four parts with a breakpoint after each, so smaller pieces can be cached.",
+      "why_wrong": "More breakpoints still write at the same moment; none of them exists when the parallel requests arrive.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Submit the 60 requests as one Message Batch to get the batch discount on the rubric.",
+      "why_wrong": "The reviewer waits for the scores, and batch results can take up to 24 hours.",
+      "kind": "judgment",
+      "basis": [
+        "S61"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "Pre-warming may appear only as part of the correct direction; do not make the item hinge on `max_tokens: 0` details."
+  ]
+}
