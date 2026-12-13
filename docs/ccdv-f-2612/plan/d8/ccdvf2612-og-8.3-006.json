@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-8.3-006",
+  "setting": "coding-agent",
+  "material": "tool-def",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A platform team maintains an internal MCP server for its engineers' Claude Code sessions in a large repository. Show its tool list: `read_file(path)`, `grep_repo(pattern)`, `run_tests(target)`, and `lookup_service_owner(service)`; the last queries the company's service catalog, which Claude Code cannot reach otherwise. Show the data: maintaining the server took about 6 engineer-hours a week last quarter, mostly fixing `read_file` and `grep_repo`; traces show Claude switching between those tools and its own file and search tools in the same session, and `read_file` fails on files over 1 MB. State that engineers run Claude Code in their own checkouts with no tool restrictions. Do not state the cause. End with a question such as 'Which change would most effectively reduce the maintenance and the failures?'",
+  "tests": "Built-in tools first: Claude Code's own file, search, and shell tools already cover reading, searching, and running tests in the checkout; a server should add only what built-ins cannot reach (the service catalog).",
+  "correct": [
+    {
+      "point": "Remove the file, search, and test tools from the server and keep only the service-owner lookup, so Claude uses its own tools for the repository.",
+      "basis": [
+        "S23",
+        "S32",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the server's tool descriptions to tell Claude to prefer them over its own file and search tools.",
+      "why_wrong": "The server's file tools are what take the maintenance time and fail on large files; steering Claude toward them adds to both.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Turn off Claude Code's own file and search tools so that every session uses the server's tools consistently.",
+      "why_wrong": "The server's `read_file` fails on files over 1 MB, and its upkeep is the cost the team wants to cut.",
+      "kind": "judgment",
+      "basis": [
+        "S32"
+      ],
+      "trap": "overreacts-to-failure"
+    },
+    {
+      "point": "Move the server to one shared hosted instance so that fixes reach every engineer at once.",
+      "why_wrong": "Its file and search tools must read each engineer's own checkout, and the maintenance would remain.",
+      "kind": "judgment",
+      "basis": [
+        "S28"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Features overview",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    },
+    {
+      "title": "Claude Code: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is the mechanism (a built-in tool, a custom tool in the application, a skill, an MCP server, or a combination) that fits where the capability must live, who maintains it, and how Claude discovers and invokes it, as the stem states them; a wrong option may be another real mechanism only when a stem fact rules it out. Options name the mechanism in plain words with a one-clause reason; where it runs is said in plain words, never a transport, `type` value, or configuration file (G-8.3-f, decided by the user); no tool-search answer (G-8.1-o); no skill served by an MCP server; an MCP prompt only as a wrong option (G-8.3-j); no MCP-versus-skill context-cost contrast and no token figures as the deciding fact (G-8.3-h, G-8.3-l); slash commands are written as skills (G-3.2-a); name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 3.2-001, 3.2-002, 3.2-004, 3.2-005, 3.2-006, 1.1-002, 6.1-006, 7.2-002, 7.2-004, 2.3-004.",
+    "Symptom: the stem shows the tool list and metrics, not the words 'duplicates built-ins'. Tool names of the built-ins are not needed; say 'Claude Code's own file and search tools' (G-8.3-b). The test command itself is a CLAUDE.md / 3.2 matter and not an option.",
+    "Stem facts that rule out each wrong option: the description rewrite by the maintenance and failures in those tools; turning off built-ins by '1 MB' failures and upkeep; the shared instance by 'own checkouts'."
+  ]
+}
