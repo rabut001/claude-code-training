@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-8.2-001",
+  "setting": "coding-agent",
+  "material": "code",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An engineering team wrote its own stdio MCP server that wraps its build system; Claude Code launches it from each engineer's checkout. Show the handler code: before doing any work, each tool handler prints the incoming request with `print(f\"Received request: {args}\")` so engineers can see what Claude asked for. Show the error output: the server starts and its tools are listed within 0.4 seconds, but every tool call fails in Claude Code with a message like `invalid JSON: Unexpected token 'R'`; the build-system calls themselves succeed, and the handlers raise no exceptions. State that engineers want to keep the per-request record for debugging and that the team does not want to run any separate service. Do not state the cause. End with a question such as 'Which change would most effectively make the tool calls work?'",
+  "tests": "A stdio server's standard output carries the protocol messages; anything else printed there corrupts them. Diagnostics go to standard error (or a log file), which keeps the debugging record and the local process.",
+  "correct": [
+    {
+      "point": "Write the per-request record to standard error through a logger instead of standard output, so that only protocol messages travel on standard output.",
+      "basis": [
+        "S81",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the time Claude Code waits for the server's responses so that slow build-system calls can finish.",
+      "why_wrong": "The tools are listed within 0.4 seconds and the calls fail at once with a parse error; waiting longer changes nothing.",
+      "kind": "judgment",
+      "basis": [
+        "S28"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Run the server as a hosted HTTP service that Claude Code connects to over the network.",
+      "why_wrong": "The team does not want to run any separate service, and the server reads each engineer's own checkout.",
+      "kind": "judgment",
+      "basis": [
+        "S28",
+        "S82"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Wrap each handler in a try/except that returns an error result describing the failure, so Claude can recover.",
+      "why_wrong": "The handlers raise no exceptions and the build calls succeed; the failure is in how the response reaches Claude Code.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "blames-wrong-component"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP: Build an MCP server",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Transports",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "Symptom: the stem shows the code and the error, not the words 'stdout' or 'corrupts'. Language-neutral: the point is where the text goes, not which print function writes where (G-8.2-f).",
+    "Stem facts that rule out each wrong option: the longer wait by '0.4 seconds' and the immediate parse error; the hosted service by 'no separate service' and 'each engineer's checkout'; the error result by 'raise no exceptions' and successful build calls."
+  ]
+}
