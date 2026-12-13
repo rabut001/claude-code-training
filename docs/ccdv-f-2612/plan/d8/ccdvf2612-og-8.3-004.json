@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-8.3-004",
+  "setting": "knowledge-assistant",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An internal analytics assistant on the Agent SDK answers finance staff's questions through a warehouse MCP server the data team already runs. Show a transcript: the tool calls are valid and use the right table and column names, but the assistant joins orders to refunds on the wrong key and counts revenue before discounts, while the company defines revenue after discounts and refunds. State that finance has about 40 such metric definitions and join rules, written in documents it keeps up to date; staff ask ad-hoc questions that combine metrics in new ways; a trial with a larger model made the same mistakes. End with a question such as 'Which change would most effectively fix these answers?'",
+  "tests": "Access versus know-how: the server already gives access (valid calls); the gap is the company's own definitions and rules, which a skill supplies to the agent alongside the existing server.",
+  "correct": [
+    {
+      "point": "Add a skill that holds finance's metric definitions and join rules, so the assistant applies them when it queries through the existing server.",
+      "basis": [
+        "S93",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a tool to the warehouse server for each metric, such as one that returns revenue after discounts and refunds.",
+      "why_wrong": "Staff combine about 40 metrics in new ways; a tool per metric would not cover the ad-hoc questions.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "over-engineered"
+    },
+    {
+      "point": "Connect a second warehouse MCP server whose tools describe tables and columns in more detail.",
+      "why_wrong": "The calls already use the right tables and columns; the definitions are the company's own and are not in the schema.",
+      "kind": "judgment",
+      "basis": [
+        "S28"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Run the assistant on a larger model so that it reasons better about joins and revenue.",
+      "why_wrong": "The trial with a larger model made the same mistakes; it cannot know the company's own definitions.",
+      "kind": "judgment",
+      "basis": [
+        "S93"
+      ],
+      "trap": "more-capacity"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Equipping agents with Agent Skills",
+      "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills"
+    },
+    {
+      "title": "Claude Code: Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is the mechanism (a built-in tool, a custom tool in the application, a skill, an MCP server, or a combination) that fits where the capability must live, who maintains it, and how Claude discovers and invokes it, as the stem states them; a wrong option may be another real mechanism only when a stem fact rules it out. Options name the mechanism in plain words with a one-clause reason; where it runs is said in plain words, never a transport, `type` value, or configuration file (G-8.3-f, decided by the user); no tool-search answer (G-8.1-o); no skill served by an MCP server; an MCP prompt only as a wrong option (G-8.3-j); no MCP-versus-skill context-cost contrast and no token figures as the deciding fact (G-8.3-h, G-8.3-l); slash commands are written as skills (G-3.2-a); name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 3.2-001, 3.2-002, 3.2-004, 3.2-005, 3.2-006, 1.1-002, 6.1-006, 7.2-002, 7.2-004, 2.3-004.",
+    "Do not reuse 3.2-001 (skill vs CLAUDE.md in Claude Code by cadence): here the host is an SDK agent and the contrast is access vs know-how (G-8.3-d). No item claims a skill connects to the warehouse.",
+    "Stem facts that rule out each wrong option: tools per metric by '40 definitions' and ad-hoc combinations; the second server by 'right table and column names'; the larger model by the trial."
+  ]
+}
