@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-8.1-005",
+  "setting": "support-chat",
+  "material": "prompt",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A streaming-video company's support assistant is a custom loop on the Messages API; the application runs each tool Claude calls. One tool, `cancel_subscription(account_id)`, ends a subscription as soon as it runs. Show the system prompt line 'Before cancelling, confirm with the customer' and the tool description 'Cancels the subscription. Confirm first.' Show the new requirement from the product team: no subscription may be cancelled unless the account owner has approved that specific cancellation in the chat, and cancelling in the chat must remain possible. Show an audit: 4% of last month's 2,600 cancellations happened with no confirmation turn. State that a session makes 20–40 lookup calls (plans, invoices, devices) that change nothing. End with a question such as 'How should the team implement the requirement?'",
+  "tests": "Approval pattern: when a person must approve an action before it happens, the component that executes the tool holds the call, shows the action and its inputs, runs it only on approval, and returns the outcome as the tool result; a description or prompt only steers the model.",
+  "correct": [
+    {
+      "point": "Have the application hold each `cancel_subscription` call, show the owner the account and the cancellation, run it only after the owner approves, and return the result to Claude.",
+      "basis": [
+        "S73",
+        "S84"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the tool description to say in capitals that the tool must never run before the customer types 'yes'.",
+      "why_wrong": "The description already says to confirm first and 4% still went through; the model reads it, and nothing stops the call (requirement: never without approval).",
+      "kind": "judgment",
+      "basis": [
+        "S72",
+        "S84"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Remove `cancel_subscription` and send customers a link to the account page where they cancel themselves.",
+      "why_wrong": "The requirement keeps cancelling in the chat possible.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Ask the account owner to approve every tool call in the session before the application runs it.",
+      "why_wrong": "Sessions make 20–40 lookup calls that change nothing; approving each one adds friction where the requirement covers only cancellations.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "over-engineered"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Do not reuse 1.1-007 or 1.2-005 (refund approvals through an SDK callback and pre-approved calls that skip it): here it is a custom loop, and the approval is a step in the application's own dispatcher. No SDK permission names, `permission_policy`, `ask`/`defer`, or annotations (G-8.1-l, decided by the user).",
+    "Stem facts that rule out each wrong option: the stronger description by 'already says confirm first' plus 4%; removing the tool by 'cancelling in the chat must remain possible'; approving everything by '20–40 lookup calls that change nothing'."
+  ]
+}

@@ -47,5 +47,7 @@ CCAR-F のまとめ資料（`docs/ccar-f/notes/README.md`）と同じです。�
 | 7.1 | 作成済み（CHANGED・INVERTED の差はない。差の方針はすべて決定済み。G-7.1-f はユーザーが決定。G-7.1-i は CONFIRMED） | 2026-12-13 |
 | 7.2 | 作成済み（CHANGED・INVERTED の差はない。差の方針はすべて決定済み。G-7.2-b・c はユーザーが決定。G-7.2-h は CONFIRMED） | 2026-12-13 |
 | 7.3 | 作成済み（差の方針はすべて決定済み。CHANGED の G-7.3-b はユーザーが決定。G-7.3-c・h は CONFIRMED） | 2026-12-13 |
+| 8.1 | 作成済み（CHANGED・INVERTED の差はない。差の方針はすべて決定済み。CCAR-F と違う方針の G-8.1-j・l・o はユーザーが決定。G-8.1-a・i は CONFIRMED） | 2026-12-13 |
+| 8.2 | 作成済み（CHANGED・INVERTED の差はない。差の方針はすべて決定済み。CCAR-F と違う方針の G-8.2-d はユーザーが決定。G-8.2-a・i は CONFIRMED） | 2026-12-13 |
 
 ほかのスキルは未着手です（CCAR-F と同じく、分野ごとにバッチの前に書きます）。

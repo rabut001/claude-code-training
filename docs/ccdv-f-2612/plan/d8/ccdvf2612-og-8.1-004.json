@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-8.1-004",
+  "setting": "data-pipeline",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A supplier-data team runs a nightly Agent SDK job that enriches purchase records with the team's own in-process `get_vendor(vendor_id)` tool. When the vendor service answers 404 for an unknown ID, the handler reads `response['data']` and raises; show the tool result Claude sees: `KeyError: 'data'`. Show the job log: for 312 records whose vendors were offboarded last quarter (their IDs are well-formed), the agent called `get_vendor` 5 times with the same ID and then wrote 'vendor service is down' into the record; the vendor service was up all night and answered 40,000 other calls. The team also has a `search_vendors(name)` tool. End with a question such as 'Which change most effectively fixes these records?'",
+  "tests": "Error handling: catch the failure and return an error result whose message says what went wrong and what to try next, instead of a raw exception that the agent reads as an outage.",
+  "correct": [
+    {
+      "point": "Catch the 404 in the handler and return an error result saying no active vendor has that ID and suggesting `search_vendors` with the supplier's name.",
+      "basis": [
+        "S39",
+        "S73",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Limit the loop to two calls of the same tool with the same input so that the agent gives up sooner.",
+      "why_wrong": "Fewer retries still leave the agent reading `KeyError: 'data'` as an outage; the records would still say the service is down.",
+      "kind": "judgment",
+      "basis": [
+        "S73"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Let the exception stop the job so that a scheduler reruns the whole job the next night.",
+      "why_wrong": "The IDs belong to offboarded vendors and will fail the same way every night; a rerun repeats the error and blocks the other records.",
+      "kind": "judgment",
+      "basis": [
+        "S39"
+      ],
+      "trap": "overreacts-to-failure"
+    },
+    {
+      "point": "Describe `vendor_id` in the tool definition as a well-formed supplier ID, with an example of the expected format.",
+      "why_wrong": "The failing IDs are already well-formed; the vendors behind them were offboarded, so a format description changes nothing.",
+      "kind": "judgment",
+      "basis": [
+        "S72"
+      ],
+      "trap": "blames-wrong-component"
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Do not reuse 4.2-008 (a handler that turned a failure into an empty success) or 2.1-001 (pairing results); here the error reaches Claude but says nothing actionable.",
+    "The SDK in-process server turns an uncaught exception into an error result and the loop continues [S39]; the stem shows that it continued (5 calls, then a written conclusion), so no option claims the exception stops the run unless that option is the wrong one about rerunning the job.",
+    "Stem facts that rule out each wrong option: the retry limit by the 'service is down' conclusion that would remain; stopping and rerunning by 'offboarded last quarter' (fails every night) and the other records; the format description by 'well-formed'."
+  ]
+}
