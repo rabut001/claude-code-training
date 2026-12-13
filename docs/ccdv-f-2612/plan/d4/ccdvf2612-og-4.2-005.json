@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-4.2-005",
+  "setting": "knowledge-assistant",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company's research assistant answers employees' questions by searching internal wikis and tickets with a search tool. To cut cost, the team changed one configuration value: every request now sets the effort setting to low, for both quick lookups and research questions. Show usage before and after: for research questions, search calls per task fell from about 6 to 1, and answers now repeat outdated facts that a search would have corrected; quick lookups are unaffected and faster. The prompt and tools did not change. Do not state the cause in the stem. End with a question such as 'What change would most effectively restore research answers while keeping the savings?'",
+  "tests": "Under-acting traced to a configuration change: lower effort means fewer and terser tool calls; restore higher effort for the path that needs thorough tool use and keep low effort where it is enough.",
+  "correct": [
+    {
+      "point": "Use a higher effort setting for research questions and keep low effort for quick lookups.",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add 'You MUST search before every answer' in capital letters to the system prompt for all requests.",
+      "why_wrong": "The prompt did not change and worked before; the drop follows the effort change, and forceful wording can cause over-use on quick lookups.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S59",
+        "S74"
+      ]
+    },
+    {
+      "point": "Move research questions to a larger model while keeping effort low for every request.",
+      "why_wrong": "The fall in tool calls followed the effort change, not a model change; effort still limits tool calls on the new model.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "Add more search tools covering wikis and tickets separately so the assistant has more ways to search.",
+      "why_wrong": "The single search tool worked before the change; more tools do not raise the number of calls low effort allows.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Do not offer lowering temperature or other sampling parameters (G-4.2-c), and no forced tool choice option (G-2.1-e / G-4.2-d).",
+    "Do not name a model or an effort value other than 'low'/'higher'; no item hinges on which models accept effort (G-2.1-c)."
+  ]
+}
