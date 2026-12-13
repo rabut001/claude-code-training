@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.2-007",
+  "setting": "health-notes",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A clinic's documentation tool summarizes visit notes. Before migrating, the team estimated a 20% saving from the new model's lower per-token price, based on the old model's monthly token totals. One month after the switch, spend is 8% higher. Show usage stated in the stem: request count is flat; the same prompts now count about 30% more input tokens; output tokens per summary rose 15%; the cache-read share of input is unchanged; summary quality on the eval is slightly better. No replay of past tasks was run before the switch. Do not state the cause in the stem. End with a question such as 'What best explains the gap between the estimate and the bill?'",
+  "tests": "Per-token prices do not predict the cost of a switch: tokens per task change across models, so compare cost per task on a replay of real tasks before deciding.",
+  "correct": [
+    {
+      "point": "The new model uses more tokens per summary, so the per-token estimate missed the cost; cost per task should have been measured on a replay of past tasks.",
+      "basis": [
+        "S92",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Traffic grew after the switch, so the higher spend reflects more summaries rather than a pricing difference.",
+      "why_wrong": "Request count is flat in the usage data.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S69"
+      ]
+    },
+    {
+      "point": "Prompt caching stopped working after the switch, so input that was cached is now billed at the full rate.",
+      "why_wrong": "The cache-read share of input is unchanged.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S69"
+      ]
+    },
+    {
+      "point": "The new model writes worse summaries that need longer outputs, so the team should roll back to the old model.",
+      "why_wrong": "Quality on the eval is slightly better; the higher token counts come with the new model, not with worse output.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "Every figure is in the stem; no item hinges on remembering the 30% tokenizer figure (G-5.1-e, G-5.2-b).",
+    "Keep caching and batching as context only; an item whose answer is caching or batching is 5.3."
+  ]
+}
