@@ -1,0 +1,77 @@
+{
+  "id": "ccdvf2612-og-7.2-004",
+  "setting": "saas-feature",
+  "material": "tool-def",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A billing SaaS adds an in-app assistant on a hand-written agent loop over the Messages API: the application code runs each tool the model requests. Users from many customer companies share the app; the assistant answers questions about the signed-in user's own company's invoices, payments, and seat usage. Show the tool definition: `run_sql(query: string)`, described as 'Run SQL against the billing database', executed with a database role that can read and write every company's tables. The system prompt says 'Only query rows for the current user's company.' Show a log: a user typed instructions that led the model to request a query returning another company's invoices; the tool input matched the schema. Cross-company reads must be impossible even when the model is steered. End with a question such as 'How should the team change the tools?'",
+  "tests": "In a custom loop the application runs every tool, so least privilege lives in the tool set and in the credentials the tools use: narrow tools executed with a read-only role scoped to the caller's company, taken from the session.",
+  "correct": [
+    {
+      "point": "Replace `run_sql` with narrow tools for invoices, payments, and seat usage that the application runs with a read-only role limited to the signed-in user's company, taken from the session rather than from the model.",
+      "basis": [
+        "S73",
+        "S43",
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Repeat the company rule in the tool description and at the end of each user turn.",
+      "why_wrong": "The typed text already overrode the same rule in the system prompt; more instructions shape what the model tries but enforce nothing.",
+      "kind": "judgment",
+      "basis": [
+        "S77",
+        "S18"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Screen each user message with a smaller, faster model and block messages that try to reach other companies' data.",
+      "why_wrong": "A screen lowers the odds, but the requirement is that cross-company reads be impossible; the full-rights query stays reachable when a message gets through.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Turn on strict tool use so every `run_sql` call matches the input schema.",
+      "why_wrong": "The log shows the input already matched the schema; schema validation checks the shape of the input, not which rows a query reads.",
+      "kind": "knowledge",
+      "basis": [
+        "S70",
+        "S73"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the deterministic layer or narrower privilege that covers the route the stem shows and keeps every capability the task needs; a wrong option may be another real control (more deny patterns, a check on command text, a sandbox, a model-judged reviewer, approvals, removing a tool, a prompt rule) only when a stem fact rules it out. Options describe the effect; the stem shows any rule or setting the answer depends on; no item turns on rule syntax, a settings key, an exit code, `onFailure`, a timeout value, or which settings file wins (G-7.2-b, G-7.2-c, decided by the user); a model-judged layer is never the sole correct answer to a must-never requirement (G-7.2-f); no built-in safeguard as the answer (G-7.2-e); no Docker flag, product name, or figure from the sandboxing article (G-7.2-d, G-7.2-g); the stem states the session's permission mode, and Manual is written 'Manual mode (config value `default`)' (G-3.1-b); key scope and credential injection are 7.3; name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3; 1.2-002 (Write/Edit hook bypassed through Bash), 1.2-004 (read-only allowed_tools with the approve-everything mode), 1.2-005 and 1.1-007 (approval callback skipped), 1.2-008, 1.2-009, 1.2-011 (check after the call); 2.3-002 and 3.1-002 (managed deny rule for secrets/); 3.1-006; 3.1-007; 3.2-007.",
+    "Do not reuse 2.2-005 (one SDK process sharing sessions across users); this is tool privilege in a custom loop.",
+    "Stem facts that rule out each wrong option: repeating the rule by 'the system prompt says ... ' plus the log; the screen by 'must be impossible even when the model is steered' (G-7.2-f); strict tool use by 'the tool input matched the schema'. The narrow tools are enough because the assistant only answers about invoices, payments, and seat usage."
+  ]
+}

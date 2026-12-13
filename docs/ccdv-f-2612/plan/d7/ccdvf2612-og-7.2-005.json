@@ -1,0 +1,77 @@
+{
+  "id": "ccdvf2612-og-7.2-005",
+  "setting": "data-pipeline",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A data team runs Claude Code every night to repair failing transformation jobs: it reads job logs and partner-supplied sample records, edits transformation code, and runs whatever project scripts it chooses to verify a fix. Partner records come from outside the company and may carry instructions. Nobody is awake to approve actions. The job needs only the repository and the package registry (tests use a local database). Show the current setup: `bypassPermissions` mode on a long-lived ETL host that also holds the warehouse admin credentials and has open network access, with deny rules that block reading the credentials file and running `curl`. End with a question such as 'Which setup should the team adopt?'",
+  "tests": "Skipping permission checks is acceptable only inside an isolated environment; for open-ended, unattended work on untrusted input, isolate the run (only the repository, no host credentials, egress only to needed hosts) instead of relying on deny rules or an allowlist.",
+  "correct": [
+    {
+      "point": "Run the job in an isolated container with only the repository checked out, no credentials from the host, and outbound traffic allowed only to the package registry; skipping prompts is acceptable inside it.",
+      "basis": [
+        "S17",
+        "S43"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch to `dontAsk` mode with an allowlist of the commands the job has used before.",
+      "why_wrong": "The job runs whatever project scripts it chooses, so an allowlist either blocks needed scripts or allows scripts that can do anything, and the host still holds the admin credentials and open network.",
+      "kind": "judgment",
+      "basis": [
+        "S17",
+        "S38"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Keep the host and the mode, and add deny rules for reading the warehouse configuration and for running `wget` and `nc`.",
+      "why_wrong": "Rules match command text; scripts the job runs can read files and open connections themselves, and skipping checks belongs only in an isolated environment.",
+      "kind": "judgment",
+      "basis": [
+        "S18",
+        "S17"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Switch the session to Manual mode (config value `default`) so each risky command needs approval.",
+      "why_wrong": "Nobody is awake to approve; the nightly job would stall at the first prompt.",
+      "kind": "judgment",
+      "basis": [
+        "S17"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the deterministic layer or narrower privilege that covers the route the stem shows and keeps every capability the task needs; a wrong option may be another real control (more deny patterns, a check on command text, a sandbox, a model-judged reviewer, approvals, removing a tool, a prompt rule) only when a stem fact rules it out. Options describe the effect; the stem shows any rule or setting the answer depends on; no item turns on rule syntax, a settings key, an exit code, `onFailure`, a timeout value, or which settings file wins (G-7.2-b, G-7.2-c, decided by the user); a model-judged layer is never the sole correct answer to a must-never requirement (G-7.2-f); no built-in safeguard as the answer (G-7.2-e); no Docker flag, product name, or figure from the sandboxing article (G-7.2-d, G-7.2-g); the stem states the session's permission mode, and Manual is written 'Manual mode (config value `default`)' (G-3.1-b); key scope and credential injection are 7.3; name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3; 1.2-002 (Write/Edit hook bypassed through Bash), 1.2-004 (read-only allowed_tools with the approve-everything mode), 1.2-005 and 1.1-007 (approval callback skipped), 1.2-008, 1.2-009, 1.2-011 (check after the call); 2.3-002 and 3.1-002 (managed deny rule for secrets/); 3.1-006; 3.1-007; 3.2-007.",
+    "Close call decided by open-ended tool use: `dontAsk` with an exact allowlist is right for a known, small task (the counterpart), wrong here because the job runs scripts it chooses.",
+    "Credentials appear only as 'no credentials from the host' (G-7.2-g); how keys are injected is 7.3. No Docker flag or isolation product.",
+    "Stem facts that rule out each wrong option: the allowlist by 'runs whatever project scripts it chooses'; more deny rules by the same fact plus 'bypassPermissions on a host with admin credentials and open network'; Manual mode by 'nobody is awake to approve'."
+  ]
+}

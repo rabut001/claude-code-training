@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-7.2-001",
+  "setting": "ci-automation",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A CI job runs Claude Code non-interactively on pull requests from outside contributors: it runs the project's test suite and summarizes failures. The tests are Python and execute code from the pull request itself; the job needs network access only to the package registry. Show the settings: `dontAsk` mode with Bash on the allow list and deny rules for `Bash(curl *)` and `Bash(wget *)`. Show a red-team trace: a pull request's README told the agent to run a setup step, and the agent ran `python -c` with a one-liner that read environment variables and sent them to an outside host; in a second run, the same upload was hidden in a test file and ran during `pytest`. End with a question such as 'Which change stops this route while the job keeps running the tests?'",
+  "tests": "Permission rules and checks on command text see the command as written, not what a script does; to stop scripts and their child processes from reaching outside hosts, enforce network limits at the OS level with a sandbox.",
+  "correct": [
+    {
+      "point": "Run the job's shell commands in an OS-level sandbox that limits what commands and their child processes can write and reach, with network access allowed only to the package registry.",
+      "basis": [
+        "S97",
+        "S18"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add deny rules for `python -c`, `node -e`, and other one-liner forms.",
+      "why_wrong": "Rules match the command as written; in the second run the upload was inside a test file run by `pytest`, which no command rule names.",
+      "kind": "judgment",
+      "basis": [
+        "S18"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Add a hook before each Bash call that inspects the command text for network calls and denies them.",
+      "why_wrong": "The command the hook sees is `pytest`; the upload is inside a test file from the pull request, so a check on the command text misses it.",
+      "kind": "judgment",
+      "basis": [
+        "S18",
+        "S15"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Remove Bash from the job's tools.",
+      "why_wrong": "The job must run the test suite, which needs Bash.",
+      "kind": "judgment",
+      "basis": [
+        "S43"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Making Claude Code safer with sandboxing",
+      "url": "https://www.anthropic.com/research/claude-code-sandboxing"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the deterministic layer or narrower privilege that covers the route the stem shows and keeps every capability the task needs; a wrong option may be another real control (more deny patterns, a check on command text, a sandbox, a model-judged reviewer, approvals, removing a tool, a prompt rule) only when a stem fact rules it out. Options describe the effect; the stem shows any rule or setting the answer depends on; no item turns on rule syntax, a settings key, an exit code, `onFailure`, a timeout value, or which settings file wins (G-7.2-b, G-7.2-c, decided by the user); a model-judged layer is never the sole correct answer to a must-never requirement (G-7.2-f); no built-in safeguard as the answer (G-7.2-e); no Docker flag, product name, or figure from the sandboxing article (G-7.2-d, G-7.2-g); the stem states the session's permission mode, and Manual is written 'Manual mode (config value `default`)' (G-3.1-b); key scope and credential injection are 7.3; name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3; 1.2-002 (Write/Edit hook bypassed through Bash), 1.2-004 (read-only allowed_tools with the approve-everything mode), 1.2-005 and 1.1-007 (approval callback skipped), 1.2-008, 1.2-009, 1.2-011 (check after the call); 2.3-002 and 3.1-002 (managed deny rule for secrets/); 3.1-006; 3.1-007; 3.2-007.",
+    "Close call decided by the script opening the connection itself: a hook on command text is right in 7.2-style stems where every form is in the command (not here, since the PR's own test code runs).",
+    "The environment variables are the stake, but how secrets are kept out of the runner is 7.3; no option about the secrets.",
+    "Stem facts that rule out each wrong option: more deny rules and the command-text hook by 'the upload was hidden in a test file and ran during pytest' (tests execute code from the pull request); removing Bash by 'runs the project's test suite'. The registry-only network rests on 'needs network access only to the package registry'."
+  ]
+}

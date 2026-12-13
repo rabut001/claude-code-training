@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-7.3-004",
+  "setting": "ci-automation",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A company rotates its Claude API key every quarter, as its security policy requires. The runbook: (1) delete the old key in the Console; (2) create a new key; (3) store it in the secrets manager. Steps 2 and 3 need a second person's approval and took 50 minutes last time. Two scheduled jobs in the CI system read the key when a run starts and keep it for the whole run; runs last up to 3 hours. Show the error log from the last rotation: both jobs' requests failed with 401 `authentication_error` from the moment of step 1 until their next runs started, about 3 hours later. End with a question such as 'How should the team change the runbook?'",
+  "tests": "Rotation overlaps: create and deploy the new key everywhere first, then disable the old key, confirm requests succeed, and only then delete it.",
+  "correct": [
+    {
+      "point": "Create the new key and store it first, wait until every job is running with it, then disable the old key, confirm requests still succeed, and delete it.",
+      "basis": [
+        "S78"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the jobs retry requests that fail with 401, with exponential backoff.",
+      "why_wrong": "The old key was deleted, which is permanent; retries with it keep failing until a run restarts with the new key.",
+      "kind": "judgment",
+      "basis": [
+        "S78",
+        "S56"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Create new keys with no expiration date so that rotations are needed less often.",
+      "why_wrong": "The security policy requires quarterly rotation regardless of expiration, and the outage comes from the order of the steps.",
+      "kind": "judgment",
+      "basis": [
+        "S78"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Make the jobs re-read the key from the secrets manager before each request.",
+      "why_wrong": "The secrets manager has no new key until step 3, about 50 minutes after the old key is deleted, so requests still fail in that window.",
+      "kind": "judgment",
+      "basis": [
+        "S78"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option keeps each key within its intended scope (on the team's server, the narrowest workspace scope, a workspace per environment or tenant, overlapping rotation); a wrong option may be another real practice (rotation, spend limits, monitoring, more keys, an application check) only when a stem fact rules it out. Write the scoped key as 'a key scoped to the <name> workspace', never 'workspace key'; no option turns on key type names, who can create which key, or organization-scoped keys calling the Admin API (G-7.3-b, decided by the user); the stem says the team uses the Claude API with API keys: no keyless authentication (G-7.3-g), no cloud-platform IAM (G-7.3-c); no environment-variable name, header name, key prefix, status string, expiration preset, or IP allowlisting decides an option (G-7.3-a, G-7.3-d); monitoring is an action, never an endpoint or report field (G-7.3-e); no Claude Code credential mechanics (G-7.3-i); name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3 (7.1 / 7.2 angles); 2.3-002 and 3.1-002 (deny rule for reading secrets/); 2.4-001 (a key per worker as a rate-limit fix); 1.1-009; 2.2-005; 2.4-007 (expired file IDs).",
+    "G-7.3-d: the stem shows the 401 it relies on; no expiration preset, notice threshold, status string, or IP allowlisting decides an option. 'Disable, confirm, then delete' is described, not named as a Console feature to recall.",
+    "Figures agree: the old key is deleted at step 1; the new key is stored about 50 minutes later; jobs that started before the rotation keep the deleted key until their next run (up to 3 hours).",
+    "Stem facts that rule out each wrong option: retrying by 'delete the old key' (permanent) and jobs keeping the key for the whole run; no expiration by 'quarterly, as its security policy requires'; re-reading by 'steps 2 and 3 ... took 50 minutes'."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-7.3-003",
+  "setting": "doc-review",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A contract-analysis SaaS on the Claude API uploads every customer company's contracts through the Files API with one API key in one workspace and stores the returned file IDs in its database. Show a support finding: a request made in company B's session referenced a file ID that belonged to company A, and the response contained company A's contract; the ID had come from a URL that a user edited. Contracts are reused across many questions for months. The security review requires that no bug in the application's own checks can expose one company's files to another company's requests. End with a question such as 'Which design meets the requirement?'",
+  "tests": "Environment and tenant separation by workspace: files belong to a workspace and any key with access to it reaches every file there, so isolation that must survive application bugs needs a workspace per tenant, keys scoped to each, and file IDs kept server-side.",
+  "correct": [
+    {
+      "point": "Create a workspace for each customer company, call the API for each company with a key scoped to its workspace, and keep file IDs on the server instead of taking them from users.",
+      "basis": [
+        "S54",
+        "S79"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Issue a separate API key for each customer company within the shared workspace.",
+      "why_wrong": "Any key with access to a workspace can read every file uploaded there; more keys in one workspace separate nothing.",
+      "kind": "knowledge",
+      "basis": [
+        "S54",
+        "S79"
+      ],
+      "trap": "wrong-scope"
+    },
+    {
+      "point": "Keep one workspace and have the back end check that each file ID belongs to the caller's company before every request.",
+      "why_wrong": "That check is part of the application; the review requires isolation that holds even if the application's own checks have a bug.",
+      "kind": "judgment",
+      "basis": [
+        "S54"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Delete each file right after the request that uses it.",
+      "why_wrong": "Contracts are reused across many questions for months, and while a file is stored any key in the workspace still reaches it.",
+      "kind": "judgment",
+      "basis": [
+        "S54"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Files API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option keeps each key within its intended scope (on the team's server, the narrowest workspace scope, a workspace per environment or tenant, overlapping rotation); a wrong option may be another real practice (rotation, spend limits, monitoring, more keys, an application check) only when a stem fact rules it out. Write the scoped key as 'a key scoped to the <name> workspace', never 'workspace key'; no option turns on key type names, who can create which key, or organization-scoped keys calling the Admin API (G-7.3-b, decided by the user); the stem says the team uses the Claude API with API keys: no keyless authentication (G-7.3-g), no cloud-platform IAM (G-7.3-c); no environment-variable name, header name, key prefix, status string, expiration preset, or IP allowlisting decides an option (G-7.3-a, G-7.3-d); monitoring is an action, never an endpoint or report field (G-7.3-e); no Claude Code credential mechanics (G-7.3-i); name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3 (7.1 / 7.2 angles); 2.3-002 and 3.1-002 (deny rule for reading secrets/); 2.4-001 (a key per worker as a rate-limit fix); 1.1-009; 2.2-005; 2.4-007 (expired file IDs).",
+    "Close call decided by the isolation requirement: the back-end ownership check is good practice and would be right without 'no bug in the application's own checks can expose'.",
+    "Do not reuse 2.4-007 (expired file IDs) or 6.4 ingestion angles; no workspace count or limit value; Claude API only (G-7.3-c).",
+    "Stem facts that rule out each wrong option: keys per company by 'one workspace' plus the docs' workspace scope of files; the back-end check by the security review's requirement; deleting files by 'reused across many questions for months'."
+  ]
+}
