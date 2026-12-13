@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "An unattended CI job uses Claude Code to run external pull requests' Python tests through Bash and summarize failures. In `dontAsk` mode, Bash is allowed; rules deny `Bash(curl *)` and `Bash(wget *)`. Only the package registry needs network access. A red-team README induced a `python -c` setup step that uploaded environment variables to an outside host. Another pull request hid the upload inside a test executed by `pytest`. Which change most effectively blocks these uploads while preserving test execution?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "Enforce resource boundaries where scripts act: command-text checks cannot constrain network operations hidden inside code that a permitted command executes."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "無人CIジョブが、Claude Codeで外部プルリクエストのPythonテストをBashから実行し、失敗を要約します。`dontAsk` でBashを許可し、`Bash(curl *)` と `Bash(wget *)` を拒否します。ネットワークが必要なのはパッケージレジストリだけです。レッドチームのREADMEが環境変数を外部ホストへ送る `python -c` の準備手順を誘導しました。別のプルリクエストは `pytest` が実行するテスト内に送信を隠しました。テスト実行を保ち、送信を最も効果的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "Bashの拒否ルールをPythonとNodeの1行コマンドや同等のインライン実行形式にも拡張し、そうした準備コマンドを実行前に拒否する",
+        "note": "インライン実行を止めても、`pytest` が実行するテストファイル内の送信は止まりません。"
+      },
+      {
+        "id": "b",
+        "text": "各Bashコマンドの文字列をネットワーク操作について調べ、一致するコマンドを拒否する `PreToolUse` フックを追加し、シェル実行前に外向きの要求を確認する",
+        "note": "フックが見るのは `pytest` で、プルリクエストのテストファイル内のネットワーク操作ではありません。"
+      },
+      {
+        "id": "c",
+        "text": "シェルコマンドと子プロセスを必要なファイルパスとレジストリ専用のネットワークアクセスに制限するOSレベルのサンドボックスを加え、影響をジョブの資源境界内に保つ",
+        "note": "OSレベルの境界は直接のコマンドだけでなくスクリプトと子プロセスも制限し、必要なテストは実行可能に保ちます。"
+      },
+      {
+        "id": "d",
+        "text": "Bashをジョブの利用可能なツールから除き、ファイル読み取りツールは残して、シェル実行なしで提出コードを調べて指摘を報告することを可能にする",
+        "note": "Bashの削除はPythonテストの実行に必要な経路も除いてしまいます。"
+      }
+    ],
+    "explanation": "スクリプトが動く場所で資源境界を強制します。許可されたコマンドが実行するコード内の通信は、コマンド文字列の確認では制限できません。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
   "references": [
     {
       "title": "Anthropic: Making Claude Code safer with sandboxing",
@@ -50,5 +82,8 @@
       "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

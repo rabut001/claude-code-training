@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "A contract-analysis SaaS uses one API key and workspace on the Claude API, uploading every customer company's contracts through the Files API and storing file IDs in its database. Support traced a response containing company A's contract to company B's session: a user had edited a URL to supply A's file ID. Contracts must remain available for repeated questions over several months. Security requires isolation that survives a bug in the application's own file-ownership checks. Which design best meets this requirement?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Use separate workspaces and scoped credentials when resource isolation must survive a failure in the application's own ownership checks."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "契約分析SaaSが1つのAPIキーとワークスペースでClaude APIを使い、全顧客企業の契約をFiles APIへアップロードし、IDをDBに保存します。会社BのセッションにAの契約が現れ、ユーザーがURLを編集してAのファイルIDを指定したと分かりました。契約は数か月の反復質問で利用可能に保つ必要があります。アプリの所有権確認にバグがあっても維持される分離が必要です。最もよい設計はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "共有のワークスペース内で顧客企業ごとに別のAPIキーを発行し、質問を送信するときには毎回、バックエンドでその会社のAPIキーを選択する",
+        "note": "共有ワークスペースへアクセスする全キーが全ファイルに届き、キーだけを分けても会社を分離しません。"
+      },
+      {
+        "id": "b",
+        "text": "各質問の前に、バックエンドでファイルIDごとに呼び出し元の会社との対応を検証し、別の会社に属する契約書に対するリクエストを拒否する",
+        "note": "所有権検証は有用ですが、必要な分離はその確認にバグがあっても保つ必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "アップロードした契約書を、それを使う質問への回答の直後に削除し、同時にデータベース内に保存していたそのファイルIDも削除する",
+        "note": "即時削除は数か月の再利用と競合し、各ファイルが存在する間のアクセスも共有のままです。"
+      },
+      {
+        "id": "d",
+        "text": "各社に別のワークスペースを与え、リクエストにはそのワークスペース用のキーを使い、ファイルIDはユーザーから受け付けずサーバー側に保つ",
+        "note": "ワークスペースの境界は各キーが届くファイルを制限し、アプリの所有権検証とは独立にテナントを分離します。"
+      }
+    ],
+    "explanation": "アプリ自身の所有権確認が失敗しても資源の分離が必要な場合、別々のワークスペースと範囲を絞った認証情報を使います。"
+  },
   "references": [
     {
       "title": "Claude API: Files API",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

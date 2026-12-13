@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "An SDK agent fixes externally contributed code overnight in `dontAsk` mode with Bash pre-approved. Earlier deny rules missed alternate delete forms. Its `PreToolUse` guard parses Bash input inside `try`, rejecting deletes outside `build/`; the handler is `except Exception as e: log(e); return {}`. A contributor's build script printed a command the agent ran: `rm -rf src/ # cleanup's done`. The guard reported an unmatched quote after 3 ms; Bash ignored the comment and deleted `src/`. Deletions outside `build/` must never run. Which change would most effectively address this?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "A deterministic guard must reject input it cannot evaluate and retain adversarial regression cases that exercise its error paths."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "SDKエージェントが、Bashを事前承認した `dontAsk` で外部提供のコードを夜間修正します。前の拒否ルールは別形式の削除を見逃しました。`PreToolUse` の保護は `try` 内でBash入力を解析し、`build/` 外の削除を拒否しますが、処理は `except Exception as e: log(e); return {}` です。提供者のビルドスクリプトが `rm -rf src/ # cleanup's done` を表示し、エージェントが実行しました。保護は3ms後に引用符の不一致を報告し、Bashはコメントを無視して `src/` を削除しました。`build/` 外の削除を決して実行させないために、最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "各Bash呼び出しを保護処理が処理するための時間を増やし、実行が進むかフックが失敗する前にコマンドの分析を完了することを可能にする",
+        "note": "パーサーは3ms後にエラーを起こしており、時間を増やしても例外ハンドラーの応答は変わりません。"
+      },
+      {
+        "id": "b",
+        "text": "解析の保護を `build/` 外の `rm -r` と `rm -rf` を対象とする拒否ルールへ置き換え、一致する再帰的削除を権限システムでブロックする",
+        "note": "以前も拒否ルールが別形式を見逃しており、特定パターンへ戻ってもその経路は残ります。"
+      },
+      {
+        "id": "c",
+        "text": "解析の保護を、各Bashコマンドをレビューし、破壊的と判断するコマンドを拒否する別のモデルへ置き換え、意味に関する審査で実行を制御する",
+        "note": "モデルは敵対的なコマンドを見逃し得るため、禁止された削除を決して実行しない要件を強制できません。"
+      },
+      {
+        "id": "d",
+        "text": "解析できない呼び出しを保護処理で拒否し、不正な形式や敵対的なコマンドをテストに加えて、想定外の入力を明示的な拒否判断で扱う",
+        "note": "保護処理はフェイルクローズにすべきです。解析エラーを捕捉して空の結果を返すと、この破壊的な呼び出しは止まりません。"
+      }
+    ],
+    "explanation": "決定論的な保護処理は評価できない入力を拒否し、エラー経路を試す敵対的なリグレッション事例を保つ必要があります。"
+  },
   "references": [
     {
       "title": "Agent SDK: Hooks",
@@ -50,5 +78,8 @@
       "url": "https://code.claude.com/docs/en/permissions"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
