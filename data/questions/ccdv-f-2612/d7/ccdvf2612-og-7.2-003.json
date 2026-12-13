@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-7.2-003",
+  "exam": "ccdv-f-2612",
+  "domain": "d7",
+  "subdomain": "7.2 Deterministic Guardrails and Least Privilege",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "An SDK agent fixes externally contributed code overnight in `dontAsk` mode with Bash pre-approved. Earlier deny rules missed alternate delete forms. Its `PreToolUse` guard parses Bash input inside `try`, rejecting deletes outside `build/`; the handler is `except Exception as e: log(e); return {}`. A contributor's build script printed a command the agent ran: `rm -rf src/ # cleanup's done`. The guard reported an unmatched quote after 3 ms; Bash ignored the comment and deleted `src/`. Deletions outside `build/` must never run. Which change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase the time available for the guard to finish processing each Bash call, so command analysis can complete before execution proceeds or the hook fails.",
+        "note": "The parser raised an error after 3 ms; extra processing time does not change the exception handler's response."
+      },
+      {
+        "id": "b",
+        "text": "Replace the parsing guard with deny rules targeting `rm -r` and `rm -rf` outside `build/`, so matching recursive deletions are blocked by the permission system.",
+        "note": "Earlier deny rules already missed alternate command forms, so returning to specific patterns leaves those routes open."
+      },
+      {
+        "id": "c",
+        "text": "Replace the parsing guard with a second model that reviews each proposed Bash command and rejects commands it judges destructive, so semantic review controls execution.",
+        "note": "A model's judgment can miss hostile commands and cannot enforce the requirement that forbidden deletions never run."
+      },
+      {
+        "id": "d",
+        "text": "Make the guard deny calls it cannot parse and add malformed and adversarial commands to its tests, so unexpected input is handled by an explicit blocking decision.",
+        "note": "A guard must fail closed: catching a parse error and returning an empty result leaves this destructive call unblocked."
+      }
+    ],
+    "explanation": "A deterministic guard must reject input it cannot evaluate and retain adversarial regression cases that exercise its error paths."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
