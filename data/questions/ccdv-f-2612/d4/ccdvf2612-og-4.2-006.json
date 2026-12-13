@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-4.2-006",
+  "exam": "ccdv-f-2612",
+  "domain": "d4",
+  "subdomain": "4.2 Failure-Mode Diagnosis",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "An operations team implements its own Messages API tool loop. In 9% of turns immediately after tool results, Claude returns empty content with `stop_reason: \"end_turn\"`. The next user message is built with `content = tool_results + [{\"type\": \"text\", \"text\": \"Here are the results.\"}]`, where `tool_results` contains the corresponding `tool_result` blocks. Resending the same request returns another empty response. Which change would most effectively prevent this behavior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Correct the message structure by sending the `tool_result` blocks without the trailing text, so the history no longer repeats that post-result text pattern.",
+        "note": "Text appended after tool results can teach an unhelpful continuation pattern; fix the constructed message rather than repeatedly requesting another response."
+      },
+      {
+        "id": "b",
+        "text": "Handle an intermittent generation failure by detecting empty responses and resending the request, so another attempt can produce the missing answer for the user.",
+        "note": "The same request reproduces the empty response; resending it preserves the message structure associated with the failure."
+      },
+      {
+        "id": "c",
+        "text": "Correct an insufficient output allowance by raising `max_tokens` for post-tool turns, so the assistant has enough room to write its answer after receiving results.",
+        "note": "The response stopped with `end_turn`, not `max_tokens`; increasing the output allowance does not address the observed stop condition."
+      },
+      {
+        "id": "d",
+        "text": "Clarify the expected response by adding 'Always write a reply after receiving tool results' to the system prompt, so the assistant provides a concluding answer.",
+        "note": "A new instruction works around the symptom while leaving the repeated post-result text pattern in the constructed conversation."
+      }
+    ],
+    "explanation": "When empty turns follow a reproducible message-construction pattern, fix that pattern before adding retries, output capacity, or stronger response instructions."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
