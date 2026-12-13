@@ -10,11 +10,11 @@
   "difficulty": 3,
   "pattern": "knowledge",
   "ask": "root-cause",
-  "situation": "A SaaS research assistant built on the Messages API uses prompt caching for its long conversations. The team enabled tool result clearing with a low trigger, so it clears one or two old results on almost every turn. Show usage before and after: cache reads fell from about 80% to about 10% of input, and cost per session rose, although context size per request dropped. Nothing else changed. Do not state the cause in the stem. End with a question such as 'What explains the higher cost?'",
-  "tests": "Each tool result clearing invalidates cached prompt prefixes; clearing a little on every turn rewrites the cache constantly, so clear a worthwhile amount at once (a minimum per clearing) and less often.",
+  "situation": "A SaaS research assistant built on the Messages API caches its long conversations. To control context growth, the team enabled tool result clearing with a low trigger, so it clears one or two old results on almost every turn. Show usage for the same kind of sessions before and after: cache reads fell from about 80% to about 10% of input tokens and cost per session rose, while input tokens per request dropped and output tokens stayed flat. Turns still arrive seconds apart, as before. Requests are still tens of thousands of tokens long. Nothing else changed. Do not state the cause in the stem. End with a question such as 'What most likely explains the drop in cache reads, and what should the team change?'",
+  "tests": "Each tool result clearing invalidates cached prompt prefixes; clearing a little on almost every turn forces cache rewrites, so clear a worthwhile amount at once (a minimum per clearing) and less often.",
   "correct": [
     {
-      "point": "Each clearing invalidates the cached prefix, so clearing a little almost every turn forces cache rewrites; clear a larger minimum amount less often.",
+      "point": "Each clearing changes earlier content, so the cached prefix stops matching on almost every turn; have each clearing remove a larger minimum amount so it happens rarely.",
       "basis": [
         "S65",
         "S60"
@@ -23,29 +23,30 @@
   ],
   "wrong": [
     {
-      "point": "Cleared results still count against the window until compaction runs, so the requests are as large as before.",
-      "why_wrong": "Usage shows context size per request dropped after clearing was enabled.",
+      "point": "The cache entries expire between turns, so each request writes the cache again; switch to the longer cache duration.",
+      "why_wrong": "Turns arrive seconds apart, as they did when 80% of input was read from cache.",
       "kind": "knowledge",
       "basis": [
+        "S60"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Clearing made requests shorter than the minimum length that can be cached; stop clearing until requests grow again.",
+      "why_wrong": "Requests are still tens of thousands of tokens long, and context growth still has to be controlled.",
+      "kind": "knowledge",
+      "basis": [
+        "S60",
         "S65"
       ],
       "trap": "wrong-mechanism"
     },
     {
-      "point": "Tool result clearing is not compatible with prompt caching, so caching was turned off when clearing was enabled.",
-      "why_wrong": "Caching still works with clearing; cache reads fell because each clearing invalidates the prefix, not because caching stopped.",
-      "kind": "knowledge",
-      "basis": [
-        "S65"
-      ],
-      "trap": "false-limitation"
-    },
-    {
-      "point": "The shorter context makes the model write longer answers, so output tokens drive the higher cost.",
-      "why_wrong": "The usage change is in cache reads, which fell from about 80% to about 10% of input; nothing shows longer answers.",
+      "point": "The cache breakpoint sits on a block that changes every turn; move it to the last block that stays the same across turns.",
+      "why_wrong": "Breakpoint placement did not change, and the drop began when clearing was enabled; nothing else changed.",
       "kind": "judgment",
       "basis": [
-        "S65"
+        "S60"
       ],
       "trap": "blames-wrong-component"
     }
@@ -62,8 +63,8 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
-    "Every option is a context technique or a tuning of one (6.1 starts once the problem is known to be context bloat or drift; symptom families are 1.3); no item hinges on a beta header, a parameter name, a threshold value, or a version (G-6.1-d); name no model; no sampling or forced tool choice option.",
-    "Do not reuse planned angles: 1.3-008 (plan lost after compaction → notes file), 1.3-009 (superseded account-history results → clear old tool results), 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007.",
-    "No parameter names or values; describe 'a minimum amount per clearing' in words (G-6.1-d)."
+    "Every option is a cause with the change it implies, and each cause would be the right diagnosis in another stem; no item hinges on a beta header, a parameter name, a threshold value, a cache lifetime, or a minimum cacheable length (G-6.1-d, G-5.3-b/d); name no model.",
+    "Do not reuse planned angles: 1.3-008, 1.3-009, 1.3-010, 2.2-009, 3.1-003, 4.2-002, 5.1-007, 5.3 cache-placement items.",
+    "Revised after b16: the first version's wrong options were false mechanism claims that are never right; each wrong option now names a real cause that the stem facts rule out (Codex note in codex-070)."
   ]
 }

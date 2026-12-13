@@ -1,4 +1,4 @@
-# codex-071：CCDV-F 2612 の問題を作る（b17：スキル 6.2 の7問）
+# codex-071：CCDV-F 2612 の問題を作る（b17：6.1-005 の作り直しと、スキル 6.2 の7問）
 
 - 状態：未着手
 - 担当：Codex
@@ -9,7 +9,7 @@
 
 ## 背景
 
-b17 は、スキル 6.2（Prompt Revision）の7問です。回帰評価で見つかった、意図した出力と実際の出力の差を、指示の明確さ、system と user の置き場所、例の数、出力の制約、入力の区切りでプロンプトを直して埋め、埋めたままにする力を問います。
+b17 は、最初に b16 で見送った 6.1-005 を作り直し、そのあとスキル 6.2（Prompt Revision）の7問です。回帰評価で見つかった、意図した出力と実際の出力の差を、指示の明確さ、system と user の置き場所、例の数、出力の制約、入力の区切りでプロンプトを直して埋め、埋めたままにする力を問います。
 
 - **誤りの選択肢は、別の問題文なら正解になるものです。** 欠点は選択肢の文に書かず、問題文の事実で決まるようにします。
 - **正解の選択肢にだけ根拠を書きません。問題文の細部を、正解の選択肢にだけ並べません。**
@@ -19,6 +19,7 @@ b17 は、スキル 6.2（Prompt Revision）の7問です。回帰評価で見�
 
 | 順 | 問題ID | 計画 | 現場 | 材料 | 型 | 難しさ | 問い方 |
 |---|---|---|---|---|---|---|---|
+| 0 | `ccdvf2612-og-6.1-005` | `plan/d6/ccdvf2612-og-6.1-005.json` | `saas-feature` | `usage-data` | `knowledge` | 3 | `root-cause` |
 | 1 | `ccdvf2612-og-6.2-001` | `plan/d6/ccdvf2612-og-6.2-001.json` | `saas-feature` | `prompt` | `direct` | 2 | `most-effective` |
 | 2 | `ccdvf2612-og-6.2-002` | `plan/d6/ccdvf2612-og-6.2-002.json` | `doc-review` | `eval-results` | `tradeoff` | 3 | `best-approach` |
 | 3 | `ccdvf2612-og-6.2-003` | `plan/d6/ccdvf2612-og-6.2-003.json` | `ci-automation` | `eval-results` | `symptom` | 2 | `most-effective` |
@@ -28,9 +29,9 @@ b17 は、スキル 6.2（Prompt Revision）の7問です。回帰評価で見�
 | 7 | `ccdvf2612-og-6.2-007` | `plan/d6/ccdvf2612-og-6.2-007.json` | `fintech-ops` | `eval-results` | `direct` | 2 | `best-approach` |
 
 - 最初に `app/ccdv-f-2612-batches` を取り込みます。
-- 置き場所：`data/questions/ccdv-f-2612/d6/`。どれも1つ選ぶ問題で、`subdomain` は `6.2 Prompt Revision` です（`plan/targets.json` の名前）。
+- 置き場所：`data/questions/ccdv-f-2612/d6/`。どれも1つ選ぶ問題で、`subdomain` は `6.2 Prompt Revision` です（`plan/targets.json` の名前）。6.1-005 だけは `6.1 Context Management for Long-Running Sessions` です。
 - 材料：表の計画、`docs/ccdv-f-2612/authoring-guide.md`、`docs/ccdv-f-2612/notes/00-exam.md`、`docs/ccdv-f-2612/notes/ts/6.2.md`
-- 正解の位置（a〜d）は、7問で偏らないようにします。
+- 正解の位置（a〜d）は、6.2 の7問で偏らないようにします。
 - 1問できるたびに、次を1行ずつ実行してから、その1問だけをコミットします。
 
   ```bash
@@ -40,6 +41,7 @@ b17 は、スキル 6.2（Prompt Revision）の7問です。回帰評価で見�
   ```
 
 - このバッチで特に気をつけること：
+  - 6.1-005 は計画を直しました（b16 の作業メモの指摘のとおり）。選択肢はどれも「原因と、それに合う変更」で、誤りの3つは別の問題文なら正しい診断です。キャッシュの有効期間や、キャッシュできる最小の長さの数字は書きません（問題文の事実で退けます）。
   - モデル名を書きません。答えが頼るモデルの振る舞いは問題文に書きます（G-2.1-c）。
   - **どの選択肢も、プロンプトの直し方か、直したことの確かめ方にします。** サンプリングの設定（G-5.1-a）と prefill（G-2.1-d）は出しません。例の数で正誤を決めず、「system の方が強く守られる」とは書きません（G-6.2-a・b）。
   - コードが読む出力の形は 6.3、攻撃は 7.1 です（G-6.2-c・d）。4・6 の入力は、攻撃ではないこと（社内の文書、古い書き出しツールの名残）を問題文に書きます。
