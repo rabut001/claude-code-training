@@ -10,11 +10,11 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A health-notes extraction service asks Claude to return each visit's diagnoses through a `record_visit` tool. Last week the team added a required `reasoning` field to the tool's input schema, described as 'Write out your full step-by-step reasoning before filling in the other fields.' Since then, 7% of requests end with `stop_reason: \"refusal\"` and `stop_details.category: \"reasoning_extraction\"`. Retrying those requests on another model returns structured output, but the team wants to keep the current model. Show the schema change. Do not state the cause in the stem. End with a question such as 'Which change would most effectively stop these refusals?'",
+  "situation": "A health-notes extraction service asks Claude to return each visit's diagnoses through a `record_visit` tool. Last week the team added a required `reasoning` field to the tool's input schema, described as 'Write out your full step-by-step reasoning before filling in the other fields.' The field was added so that reviewers can check which findings in the note support each diagnosis; state this purpose in the stem. Since then, 7% of requests end with `stop_reason: \"refusal\"` and `stop_details.category: \"reasoning_extraction\"`. Retrying those requests on another model returns structured output, but the team wants to keep the current model. Show the schema change. Do not state the cause in the stem. End with a question such as 'Which change would most effectively stop these refusals?'",
   "tests": "A reasoning_extraction refusal comes from asking the model to reproduce its reasoning in the output; the fix is in the prompt or schema (ask for a short explanation or the evidence instead, or use the thinking feature), not a fallback or retry.",
   "correct": [
     {
-      "point": "Replace the full step-by-step `reasoning` field with a short field for the evidence behind each diagnosis, so the schema no longer asks Claude to write out its reasoning.",
+      "point": "Replace the full step-by-step `reasoning` field with a short field for the evidence behind each diagnosis, so that reviewers still get the supporting findings while the schema no longer asks Claude to write out its reasoning.",
       "basis": [
         "S03"
       ]
@@ -41,7 +41,7 @@
     },
     {
       "point": "Make the `reasoning` field optional so that Claude can skip it when it prefers.",
-      "why_wrong": "The field and its description still ask for full step-by-step reasoning whenever it is filled in.",
+      "why_wrong": "The field and its description still ask for full step-by-step reasoning whenever it is filled in, and when it is skipped the reviewers lose the supporting findings they need.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -59,6 +59,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
     "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
     "G-4.2-e: the stem shows the classifier refusal and its category; no list of models with classifiers. The fallback option would be right for other refusal categories; the deciding fact is the category tied to the schema change and the wish to keep the model.",
-    "Do not ask about thinking display options (G-4.2-f)."
+    "Do not ask about thinking display options (G-4.2-f).",
+    "User check (2026-12-14): do not open all four options with the same frame (such as 'Address <cause> by <fix>'); options still name a cause and a fix (G-4.2-a/b), but in varied sentence forms, and the correct option must not be the only one whose opening names the stem's cause."
   ]
 }
