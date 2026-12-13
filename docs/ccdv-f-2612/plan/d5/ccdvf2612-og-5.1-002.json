@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.1-002",
+  "setting": "doc-review",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A legal team's tool sends one contract clause per request and asks for a short JSON list of risk tags; max_tokens is 300, set when replies were about 120 tokens. After the team moved to a newer model on which, the stem states, thinking is on by default, 9% of requests fail to parse. Show a logged failing response: stop_reason max_tokens, output_tokens exactly 300, a thinking block and no text block. Failures cluster on long, cross-referenced clauses; input is about 6,000 tokens per request, far below the model's context window; re-sending a failing clause fails the same way; no request returns a refusal. Do not state the cause in the stem. End with a question such as 'What is the most likely cause?'",
+  "tests": "Current-turn thinking counts toward max_tokens; a limit sized for answer-only output is used up by thinking on hard inputs before any text is written, so the fix is a higher max_tokens (or lower effort), not shorter answers.",
+  "correct": [
+    {
+      "point": "Thinking now counts toward the 300-token limit and uses all of it on complex clauses before any JSON is written; raise max_tokens.",
+      "basis": [
+        "S58",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The model adds explanations around the tags; tell it to return only the JSON list with no commentary.",
+      "why_wrong": "The failing responses contain no text block at all, so there is no commentary to remove; the limit is reached during thinking.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S58"
+      ]
+    },
+    {
+      "point": "Long clauses push the request past the context window; split each clause into smaller parts before sending.",
+      "why_wrong": "Input is about 6,000 tokens, far below the window, and the stop reason is max_tokens, not a window stop or a 400 error.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63",
+        "S52"
+      ]
+    },
+    {
+      "point": "These are transient failures under load; retry each failed request with backoff until it parses.",
+      "why_wrong": "Re-sending a failing clause fails the same way, so the failure is not transient.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "No sampling parameter (`temperature`, `top_p`, `top_k`) as an option, right or wrong (G-5.1-a); no forced tool choice option; name no model, family, or ID, and state any model behavior the answer relies on in the stem (G-2.1-c, G-5.2-a).",
+    "Stay away from v1.1 sample Q1 (streaming handler that never reads the stop reason) and CCDV-P Q1 (retry path mixing output-length stops); no streaming in this stem."
+  ]
+}

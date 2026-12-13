@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-5.1-005",
+  "setting": "coding-agent",
+  "material": "config",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A platform team runs a fleet of code-review subagents at high effort; some subagents run with thinking turned on and some with it off. To cut cost, they plan to set every subagent to low effort. Their tech lead states: 'Effort only changes how long the model thinks before it answers. The tool calls each reviewer makes and the comments it writes will be the same, just cheaper.' Show the planned configuration change. End with a question such as 'Which assessment of the tech lead's claim is accurate?'",
+  "tests": "Effort applies to every output token, with or without thinking: lower effort means fewer and terser tool calls and shorter text as well as less thinking; it is soft guidance, not a cap; verify on evals before rollout.",
+  "correct": [
+    {
+      "point": "The claim is wrong: lower effort also means fewer and terser tool calls and shorter comments, so run the review eval before rolling it out.",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The claim is right: effort applies only to thinking tokens, so tool calls and comments stay the same at lower cost.",
+      "why_wrong": "Effort applies to every output token, including tool calls and text.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S59"
+      ]
+    },
+    {
+      "point": "The claim is wrong: low effort sets a fixed token cap that will cut reviews off mid-comment, so raise max_tokens to compensate.",
+      "why_wrong": "Effort is soft guidance, not a cap; max_tokens is the strict limit.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S59",
+        "S58"
+      ]
+    },
+    {
+      "point": "The claim is right for subagents with thinking off: effort has no effect there, so only the thinking-on subagents will change.",
+      "why_wrong": "Effort works with or without thinking; the thinking-off subagents will also change.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S59"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "No sampling parameter (`temperature`, `top_p`, `top_k`) as an option, right or wrong (G-5.1-a); no forced tool choice option; name no model, family, or ID, and state any model behavior the answer relies on in the stem (G-2.1-c, G-5.2-a).",
+    "Do not reuse the 4.2 angle 'tool calls fell from 6 to 1 after a config change'; this item predicts before rollout and gives no observed counts."
+  ]
+}

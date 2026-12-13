@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.1-001",
+  "setting": "saas-feature",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A SaaS product's help widget sends each new ticket to the API to pick one of six support queues; the reply is a single queue name. The team moved to a newer model on which, the stem states, thinking is on by default and thinking text is not returned to the app. Show usage for a sample of calls: input about 900 tokens, unchanged from before; visible reply 1 to 2 tokens; output_tokens 40 to 90 per call; monthly spend six times the estimate, which assumed 2 output tokens per call. Routing accuracy on the team's eval set is 97% and must stay at that level. Do not state the cause in the stem. End with a question such as 'What change would most effectively bring the cost down while keeping routing accuracy?'",
+  "tests": "Thinking tokens are billed as output even when the thinking text is not returned; effort scales the whole response, thinking included, so lowering it (checked on the eval set) is the first lever for cost on a thinking workload.",
+  "correct": [
+    {
+      "point": "Lower the effort setting for the routing calls and confirm on the eval set that routing accuracy holds.",
+      "basis": [
+        "S58",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set the thinking display option to omitted so the thinking text is no longer produced for routing calls.",
+      "why_wrong": "The stem says thinking text is already not returned yet output_tokens stay high; omitting the display changes latency, not the billed thinking.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S58"
+      ]
+    },
+    {
+      "point": "Shorten the system prompt and the queue descriptions so each routing call sends fewer tokens.",
+      "why_wrong": "The stem shows input is unchanged at about 900 tokens; the spend grew on the output side.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S58"
+      ]
+    },
+    {
+      "point": "Set max_tokens to 5 for routing calls, since the queue name needs only one or two tokens.",
+      "why_wrong": "Thinking counts toward max_tokens, so many calls would stop before writing any queue name, breaking the required accuracy.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S58"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "No sampling parameter (`temperature`, `top_p`, `top_k`) as an option, right or wrong (G-5.1-a); no forced tool choice option; name no model, family, or ID, and state any model behavior the answer relies on in the stem (G-2.1-c, G-5.2-a).",
+    "Do not offer 'turn thinking off' as an option (it depends on whether the model accepts it; G-5.1-c).",
+    "Do not reuse 5.3 cost-driver angles (caching, batches); keep the item on thinking billed as output."
+  ]
+}
