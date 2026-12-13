@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-6.3-003",
+  "exam": "ccdv-f-2612",
+  "domain": "d6",
+  "subdomain": "6.3 Structured Output and Defensive Parsing",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "A clinic extracts medication lists from visit notes using structured outputs. Its loader writes results into the records system, where an empty list means the patient takes no medication. The loader crashes on about 0.3% of responses. Failure logs show HTTP 200, `stop_reason: refusal`, and content that does not match the schema. Resending the same note produces the same result. Other responses end with `end_turn` and load correctly. What change would most effectively protect the loader and the medication records?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a lenient parser that supplies empty values for missing fields, allowing the loader to write a consistent record even when extraction returns incomplete content.",
+        "note": "Empty medication values would assert that a patient takes no medication, turning a failed extraction into incorrect clinical data."
+      },
+      {
+        "id": "b",
+        "text": "Increase `max_tokens` for failed notes and retry extraction until the returned content parses, giving the model additional output capacity to complete each medication record.",
+        "note": "The failure is a refusal, not an output-limit stop; more output capacity does not address the logged condition."
+      },
+      {
+        "id": "c",
+        "text": "Expand the extraction prompt to require every schema field even for difficult notes, making the expected medication-record structure explicit before the loader receives the response.",
+        "note": "A refusal takes precedence over the requested schema, so another format instruction leaves the loader exposed to nonmatching output."
+      },
+      {
+        "id": "d",
+        "text": "Check `stop_reason` before parsing each response, discard refused output, and send those notes to a fallback or review path before writing any medication record.",
+        "note": "Check completion status before treating output as data; a refusal must be routed separately rather than loaded as an extraction."
+      }
+    ],
+    "explanation": "Structured output handling still needs a completion-status guard so refused responses remain visible failures and never become fabricated records."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
