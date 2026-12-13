@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-5.3-004",
+  "exam": "ccdv-f-2612",
+  "domain": "d5",
+  "subdomain": "5.3 Cost Diagnosis and Optimization",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A clinic's quality tool scores 60 visit-note summaries against a byte-identical 25,000-token rubric. Its button handler uses `await asyncio.gather(*(score(s) for s in summaries))`; each call places a cache breakpoint after the rubric, before the summary. All requests leave within one second, and the reviewer waits for scores on screen. Every run records 60 rubric cache writes and zero reads. The cache lifetime is 5 minutes; a 1-hour option is available. Which change would most effectively cut the rubric's input cost?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set the breakpoint after the rubric to the 1-hour lifetime, so the same cached rubric stays available for requests throughout the scoring run.",
+        "note": "All requests arrive within one second; a longer lifetime does not make an entry available before its initial write."
+      },
+      {
+        "id": "b",
+        "text": "Split the rubric into four sections and place a breakpoint after each, so subsequent scoring requests can reuse smaller portions of the shared input.",
+        "note": "Additional breakpoints are written concurrently too; splitting the rubric does not establish any entry before the other requests arrive."
+      },
+      {
+        "id": "c",
+        "text": "Send one scoring request first, then dispatch the other 59 once its response begins, so they can reuse the rubric entry written by that request.",
+        "note": "For a shared prefix, establish its cache entry before dispatching parallel requests; the entry becomes available when the first response starts."
+      },
+      {
+        "id": "d",
+        "text": "Submit the 60 scoring requests together through Message Batches, so the rubric input in each request benefits from batch pricing across the scoring run.",
+        "note": "Batch results can take up to 24 hours, which conflicts with the reviewer waiting for scores on screen."
+      }
+    ],
+    "explanation": "A correctly placed cache breakpoint needs an existing matching entry; coordinate the first request before launching parallel work on that prefix."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
