@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-5.1-003",
+  "setting": "fintech-ops",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A finance operations agent drafts month-end reconciliation reports through the API. Finance sets two requirements: (1) no single request may generate more than 16,000 output tokens, as a hard limit for budget control; (2) average output per report should fall by about 30% from the current 9,000 tokens, and reports must stay complete, with none cut off. State that most output tokens are thinking, that thinking text is already not returned to the app yet is billed as output, and that max_tokens is currently 64,000. Do not state which lever meets which requirement. End with a question such as 'Which configuration best meets both requirements?'",
+  "tests": "max_tokens is a strict limit and the only hard ceiling; effort is soft guidance that scales the whole response, so the average comes down with lower effort (checked for complete reports), not with a low max_tokens that truncates.",
+  "correct": [
+    {
+      "point": "Set max_tokens to 16,000 and lower the effort setting one level, then check a sample of past reports for completeness.",
+      "basis": [
+        "S58",
+        "S59",
+        "S74"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set max_tokens to about 6,300, 30% below the current average, and keep the current effort setting.",
+      "why_wrong": "A limit below many reports' needs cuts them off, which the requirement forbids; max_tokens caps, it does not economize.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S58",
+        "S52"
+      ]
+    },
+    {
+      "point": "Lower the effort setting one level and rely on it to keep every request under 16,000 tokens, leaving max_tokens at 64,000.",
+      "why_wrong": "Effort is soft guidance and guarantees no count; only max_tokens enforces the hard limit.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S58",
+        "S74"
+      ]
+    },
+    {
+      "point": "Set max_tokens to 16,000 and set the thinking display option to omitted to cut the thinking spend.",
+      "why_wrong": "Thinking text is already not returned and is still billed; omitting the display changes latency, not cost, so the average does not fall.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S58"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "No sampling parameter (`temperature`, `top_p`, `top_k`) as an option, right or wrong (G-5.1-a); no forced tool choice option; name no model, family, or ID, and state any model behavior the answer relies on in the stem (G-2.1-c, G-5.2-a).",
+    "Each option must be a full configuration (both settings named) so the correct one is not the only two-part option."
+  ]
+}
