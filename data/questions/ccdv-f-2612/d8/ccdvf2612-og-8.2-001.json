@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-8.2-001",
+  "exam": "ccdv-f-2612",
+  "domain": "d8",
+  "subdomain": "8.2 MCP Server Development and Integration",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "An engineering team's MCP server wraps its build system; Claude Code launches it in each engineer's checkout. Each handler begins with `print(f\"Received request: {args}\")`; this record travels on the stream carrying replies. Tools appear within 0.4 seconds, but every call immediately reports `invalid JSON: Unexpected token 'R'`. Build operations succeed and handlers raise no exceptions. Engineers need the per-request debugging record and want no separate service. Which change would most effectively make the tool calls work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase how long Claude Code waits for tool responses, giving build operations more time to finish before the client reports a failure.",
+        "note": "Calls fail immediately with a parse error; allowing more time cannot change the content being parsed."
+      },
+      {
+        "id": "b",
+        "text": "Send the per-request record to standard error through a logger, leaving standard output for protocol messages exchanged with the client.",
+        "note": "A local MCP process must reserve standard output for protocol messages and send debugging records to a separate destination."
+      },
+      {
+        "id": "c",
+        "text": "Deploy the server as a hosted HTTP service, letting Claude Code reach the build tools through a centrally operated network endpoint.",
+        "note": "A hosted endpoint requires the separate service the team has ruled out for its per-checkout server."
+      },
+      {
+        "id": "d",
+        "text": "Wrap the handler's build operation in exception handling, returning an error result that lets Claude respond to a failed build call.",
+        "note": "The handlers raise no exceptions and builds succeed; exception handling would not address the reported parsing failure."
+      }
+    ],
+    "explanation": "Keep diagnostic text separate from the protocol stream so the client can parse tool responses while engineers retain their debugging records."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "MCP: Build an MCP server", "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server"},
+    {"title": "MCP specification 2026-07-28: Transports", "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"},
+    {"title": "Claude Code: MCP", "url": "https://code.claude.com/docs/en/mcp"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
