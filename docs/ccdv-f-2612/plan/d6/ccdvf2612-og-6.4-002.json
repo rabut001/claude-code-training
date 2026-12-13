@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A compliance team's review UI shows answers about policy PDFs and must highlight the exact passage behind each sentence. The current prompt asks the model to append '[p. N]' after each sentence; spot checks find 7% of markers point to a page that does not contain the claim. The PDFs are text-based, and all documents in a request can be treated the same way. End with a question such as 'How should the team build the request so each highlight points to the right passage?'",
+  "situation": "A compliance team's review UI shows answers about policy PDFs and must highlight the exact passage behind each sentence; answers often draw on several pages. The current prompt asks the model to append '[p. N]' after each sentence; spot checks find 7% of markers point to a page that does not contain the claim. The PDFs are text-based, and all documents in a request can be treated the same way. End with a question such as 'How should the team build the request so each highlight points to the right passage?'",
   "tests": "When citations must verifiably point into the supplied documents, enable the citations feature on the document blocks and render highlights from the returned citations, instead of prompted markers.",
   "correct": [
     {
@@ -23,7 +23,7 @@
   "wrong": [
     {
       "point": "Tell the model to double-check each '[p. N]' marker against the page before answering.",
-      "why_wrong": "Prompted markers are still free text the model writes; a self-check does not make the pointers verifiable.",
+      "why_wrong": "A page marker, checked or not, names a page rather than the exact passage the UI must highlight, and it remains free text the model writes.",
       "kind": "judgment",
       "basis": [
         "S76"
@@ -32,7 +32,7 @@
     },
     {
       "point": "Ask for answers in JSON with a page field per sentence and validate the JSON before display.",
-      "why_wrong": "A schema-valid page number can still be wrong; validation checks the shape, not whether the page holds the claim.",
+      "why_wrong": "A schema-valid page field still names only a page, not the exact passage, and validation checks the shape, not whether the page holds the claim.",
       "kind": "judgment",
       "basis": [
         "S70",
@@ -42,7 +42,7 @@
     },
     {
       "point": "Split each PDF into one request per page so every answer can only cite the page it was given.",
-      "why_wrong": "Answers often combine pages, and splitting loses that context without giving passage-level highlights.",
+      "why_wrong": "Answers often draw on several pages, so one request per page cannot answer them, and it still gives no passage to highlight.",
       "kind": "judgment",
       "basis": [
         "S76"
@@ -60,6 +60,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
     "The citations feature may be a correct answer when the stem requires citations that verifiably point into the supplied documents (G-6.4-b, decided by the user); no item hinges on index conventions, location type strings, token accounting, or streaming event names; no `search_result` blocks or Agent tool `citations` field; no size threshold to recall, the stem gives corpus and window sizes (G-6.4-d); name no model; no sampling option.",
     "Do not reuse planned angles: 4.2-001 (whole lease, invented clause numbers → allow 'not in the lease', quote, retract), 5.3-005 (caching a 90,000-token contract), 6.2-004 (documents first, question last), 6.3 parse-and-check steps beyond what the item needs.",
-    "State that the PDFs are text-based (images are not citable)."
+    "State that the PDFs are text-based (images are not citable).",
+    "The page-marker options are ruled out by 'the exact passage' (a page is not a passage); the one-page-per-request option by 'answers often draw on several pages'."
   ]
 }
