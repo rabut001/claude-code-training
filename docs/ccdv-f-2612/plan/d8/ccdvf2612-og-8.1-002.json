@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-8.1-002",
+  "setting": "ops-agent",
+  "material": "trace",
+  "verified": "2026-12-13",
+  "domain": "d8",
+  "ts": "8.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An IT operations team runs an Agent SDK agent that answers on-call engineers' questions about incidents through the team's own `search_incidents` tool. Show a trace: a search returns every matching incident (up to 200), each with 40 fields, including internal UUIDs and raw alert payloads; incidents are identified only by UUID, while engineers ask about incidents by their `INC-` number. Show metrics: an average result of 28,000 tokens; agent runs use under half of the model's context window; answers cite the wrong incident in 14% of cases, including answers given right after the first search of a run; the agent makes 3–6 extra searches per question. Do not state the cause. End with a question such as 'Which change would most effectively fix the wrong citations and extra searches?'",
+  "tests": "Response shaping: return only the fields the task uses, with human-readable identifiers the next step can use, and let the caller filter and page, so the model receives a minimal and actionable result.",
+  "correct": [
+    {
+      "point": "Change `search_incidents` to return the few fields engineers ask about, keyed by the `INC-` number, and to accept filters and a page size, so each search returns only the relevant incidents.",
+      "basis": [
+        "S88",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the agent to a model with a larger context window so that full search results fit with room to spare.",
+      "why_wrong": "Runs already use under half of the window; space is not what fails.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Clear tool results older than the latest two turns so that earlier searches stop crowding the context.",
+      "why_wrong": "Wrong citations already appear right after the first search, when no older results exist.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Add a system-prompt instruction to quote each incident's number exactly as it appears in the search results.",
+      "why_wrong": "The results identify incidents only by UUID; the `INC-` number engineers use is not in them to quote.",
+      "kind": "judgment",
+      "basis": [
+        "S72"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is a change to the team's own tool (its description, parameters, response, error result, or the approval step and tool set around it) that fixes what the stem shows; a wrong option may be another real move (a system-prompt rule, a larger model or window, clearing or trimming results in the loop, strict tool use, retries, more or fewer tools, on-demand tool loading) only when a stem fact rules it out. Options describe the effect; the stem shows any definition, code, or trace the answer depends on; no item turns on a field name, a type string, a header, or a limit value (G-8.1-a to o); the stem says the team owns the tool; name no model; no `tool_choice` option (G-2.1-e).",
+    "Do not reuse: v1.1 Q3 (an ID parameter filled with a customer name; rewrite + ask + structured format error) and v1.0 Q3; 2.1-001, 4.2-008, 6.1-006, 6.2-005, 6.3-007, 7.2-002, 7.2-004, 1.1-007, 1.2-005, 1.2-004, 5.3-001, 1.1-002.",
+    "Symptom: the stem shows the result shape and the metrics, but not the words 'too many fields' or 'cryptic IDs'. Do not reuse 6.1-006 (trimming each result in the loop before it enters the context): here the team owns the tool and the answer changes the tool's own response.",
+    "Stem facts that rule out each wrong option: the larger window by 'under half of the window'; clearing old results by 'right after the first search'; the quoting instruction by 'identified only by UUID'."
+  ]
+}
