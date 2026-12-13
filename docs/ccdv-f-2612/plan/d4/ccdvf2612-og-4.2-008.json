@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-4.2-008",
+  "setting": "saas-feature",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A SaaS order-support agent calls a `get_orders` tool backed by an order service. Customers report being told they have no orders when they do. Show a trace: the agent calls `get_orders` for a customer, receives `{\"orders\": []}`, and replies 'You have no orders on file.' Show the tool handler: on a timeout from the order service, it catches the exception and returns `{\"orders\": []}`. The order service's logs show timeouts at the same moments as the complaints. Do not state the cause in the stem. End with a question such as 'What is the most likely cause, and where should it be fixed?'",
+  "tests": "Isolating integration vs model output: the model answered correctly from what it received; the integration turned a tool failure into an empty success. The fix is in the tool handler: return a tool_result with is_error and the failure details.",
+  "correct": [
+    {
+      "point": "The tool handler reports timeouts as an empty order list, so Claude answers faithfully from false data; the handler should return the result with `is_error` set and a description of the timeout.",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Claude is hallucinating an empty order history, so the system prompt should require it to quote the order records it relies on.",
+      "why_wrong": "Claude's answer matches the tool result it received; the false data came from the handler.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S55",
+        "S73"
+      ]
+    },
+    {
+      "point": "Claude stops after one tool call instead of retrying, so the prompt should tell it to call `get_orders` again when the list is empty.",
+      "why_wrong": "An empty list is a valid result for customers with no orders; nothing tells Claude the call failed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S73"
+      ]
+    },
+    {
+      "point": "The tool's description does not explain what an empty list means, so Claude misreads the result.",
+      "why_wrong": "An empty list correctly means no orders; the defect is that the handler returns it when the call failed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S73"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Keep the stem close to the code; this is diagnosis of the layer, not 2.4 retry design. Avoid v1.1 Q3 (a tool called with a name instead of an ID)."
+  ]
+}

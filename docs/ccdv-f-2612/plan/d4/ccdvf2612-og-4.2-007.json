@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-4.2-007",
+  "setting": "support-chat",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A support team classifies tickets with Claude. The prompt asks for 'the category of this ticket' and lists examples of past tickets in prose, without a fixed list of categories. Show a reproduction: the same ticket, run five times, comes back as 'Billing', 'billing issue', and 'Payments'; across a 200-ticket eval set run five times, 23% of tickets get more than one label. Downstream reports group tickets by exact label. Do not state the cause in the stem. End with a question such as 'Which change would most effectively make the labels consistent?'",
+  "tests": "Inconsistent output from an underspecified, free-form task: constrain the output to a fixed label set (for example an enum in structured outputs) with explicit criteria and examples, and measure consistency over repeated trials.",
+  "correct": [
+    {
+      "point": "Define the fixed set of categories with a short criterion for each, return the label through structured output restricted to that set, add examples per category, and re-measure agreement across repeated runs.",
+      "basis": [
+        "S70",
+        "S74",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run each ticket five times and keep the most frequent label.",
+      "why_wrong": "Votes still choose among free-form labels, and it multiplies cost while leaving the categories undefined.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S74"
+      ]
+    },
+    {
+      "point": "Map label variants to canonical categories in a lookup table after each response.",
+      "why_wrong": "New variants keep appearing because the output is free-form; the table only repairs the ones already seen.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Move the classifier to a larger model with the same prompt.",
+      "why_wrong": "The prompt defines no categories, so any model must invent label wording; a larger model does not fix the missing label set.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S74"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Do not offer lowering temperature or other sampling parameters (G-4.2-c), and no forced tool choice option (G-2.1-e / G-4.2-d).",
+    "Do not reuse 2.1-006 (JSON prose prefix) or 2.2 schema angles; the deciding evidence is the free-form label wording across runs."
+  ]
+}
