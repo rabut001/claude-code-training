@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An operations assistant runs on a platform where, as the stem states, structured outputs are not available, so its alert classifier returns free text. The prompt asks for exactly one of five labels. Show code and logs: about 1% of replies are a full sentence ('This looks like a disk issue') or a label not in the list, and the code maps anything unrecognized to 'Other', which pages no one. Misrouted alerts have delayed incident response twice. End with a question such as 'Which parsing approach best protects the alert routing?'",
+  "situation": "An operations assistant runs on a platform where, as the stem states, structured outputs are not available, so its alert classifier returns free text. The prompt asks for exactly one of five labels. Show code and logs: about 1% of replies are a full sentence ('This looks like a disk issue', 'Not a network fault, probably disk') or a label not in the list, and the code maps anything unrecognized to 'Other', which pages no one. Misrouted alerts have delayed incident response twice. End with a question such as 'Which parsing approach best protects the alert routing?'",
   "tests": "Defensive parsing of free-text output: take the text, strip known wrappers, accept only listed labels, and route anything else to review rather than mapping it to a default or guessing.",
   "correct": [
     {
@@ -24,7 +24,7 @@
   "wrong": [
     {
       "point": "Match the reply to whichever listed label appears anywhere in it as a substring.",
-      "why_wrong": "A sentence can mention several labels or none, so substring guesses misroute alerts silently.",
+      "why_wrong": "A sentence can name more than one listed label, as the logged 'Not a network fault, probably disk' does, so substring matching misroutes alerts silently.",
       "kind": "judgment",
       "basis": [
         "S50"
@@ -64,6 +64,7 @@
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
     "Structured outputs (`output_config.format`) and strict tool use may be correct answers (G-6.3-a, decided by the user); no question asks what 'guarantees' a result; no SDK helper name, deprecated parameter, or version to recall (G-6.3-g); no forced tool choice option (G-2.1-e); no sampling option; name no model, and state any model behavior the answer relies on.",
     "Do not reuse planned angles: 2.1-006 (prompt-only JSON → output_config.format, lenient parser as wrong option), 2.2-003 (free-form attributes map), 2.2-009, 2.4-002/004/008, 4.2-003 (batch refusals), 4.2-009 (reasoning field refusal), 5.1-002 (thinking fills max_tokens).",
-    "Defensive parsing is correct only because the stem says structured outputs are unavailable (G-6.3-e); do not name the platform."
+    "Defensive parsing is correct only because the stem says structured outputs are unavailable (G-6.3-e); do not name the platform.",
+    "The substring option is ruled out by the logged reply that names two labels; keep that example in the stem."
   ]
 }
