@@ -1,0 +1,74 @@
+{
+  "id": "ccdvf2612-og-8.2-006",
+  "setting": "data-pipeline",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A data-platform team runs its own MCP server over a warehouse of 1,200 tables; analysts use it from a desktop chat client that lets them attach context from connected servers. Today table schemas are available only through a tool `get_schema(table)`. Show a trace: the agent calls `get_schema` 20–40 times per task, guessing table names, before it finds the tables it needs. State the new requirement: analysts must choose which table schemas the conversation starts with, picking them from a list in the client; each project uses a different set of tables; a schema averages about 400 tokens. End with a question such as 'How should the team expose the schemas?'",
+  "tests": "Resources are application-driven: exposing each schema as a resource lets the client list them and the analyst attach the ones they choose, while tools stay for queries.",
+  "correct": [
+    {
+      "point": "Expose each table's schema as a resource the client can list, so analysts attach the ones they choose, and keep `get_schema` for other lookups.",
+      "basis": [
+        "S85",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a `list_tables` tool that returns all table names so that the agent can find the right tables itself.",
+      "why_wrong": "Analysts must choose the schemas the conversation starts with; a model-called list leaves the choice with the agent.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Return every table's schema from a single tool call so that the agent sees the whole warehouse at once.",
+      "why_wrong": "1,200 schemas of about 400 tokens each is roughly 480,000 tokens, and analysts must pick a few.",
+      "kind": "judgment",
+      "basis": [
+        "S85"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Put the 30 most-used schemas in the agent's system prompt so that common tables need no lookup.",
+      "why_wrong": "Each project uses a different set of tables, and analysts must choose them.",
+      "kind": "judgment",
+      "basis": [
+        "S85"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Resources",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/resources"
+    },
+    {
+      "title": "MCP: Understanding MCP servers",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "Never claim zero calls or automatic loading of every resource; the client lists them and the analyst attaches (G-8.2-b, aligned with CCAR-F G-2.4-i). No URI scheme or template names.",
+    "Figures: 1,200 x 400 = 480,000 tokens. Stem facts that rule out each wrong option: `list_tables` by 'analysts must choose'; all schemas by the token figure; the system prompt by 'each project uses a different set'."
+  ]
+}

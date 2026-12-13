@@ -1,0 +1,75 @@
+{
+  "id": "ccdvf2612-og-8.2-005",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A developer-tools team runs its own MCP server that its engineers connect to from Claude Code. One capability, 'prepare release notes for a version', is exposed as a tool `prepare_release_notes(version)` whose description already says 'Use only when the user explicitly asks for release notes.' Show the usage data: in the last month Claude started it in 9% of sessions where nobody asked for release notes, and each unwanted run posts a draft to the release channel. State that engineers want to start it themselves, on purpose, with a version, and never have Claude start it. End with a question such as 'Which change most effectively meets what the engineers want?'",
+  "tests": "MCP primitives differ by who controls them: tools are model-controlled; prompts are user-controlled templates that a person starts (in Claude Code, as a command), so a workflow only people should start belongs in a prompt.",
+  "correct": [
+    {
+      "point": "Expose the release-notes workflow as an MCP prompt that takes the version, so engineers start it themselves and Claude cannot call it as a tool.",
+      "basis": [
+        "S86",
+        "S80",
+        "S28"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the description in stronger terms, with examples of requests that should and should not trigger the tool.",
+      "why_wrong": "The description already restricts use and Claude still started it in 9% of sessions; the tool stays model-controlled.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    },
+    {
+      "point": "Require the engineer to approve each call to the tool before the server runs it.",
+      "why_wrong": "Engineers never want Claude to start it; approval requests would still interrupt 9% of sessions.",
+      "kind": "judgment",
+      "basis": [
+        "S84"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Load the tool's definition only on demand, so that Claude sees it after searching for a release-notes tool.",
+      "why_wrong": "Claude can still search for and start the tool on its own; engineers want only themselves to start it.",
+      "kind": "knowledge",
+      "basis": [
+        "S98"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Prompts",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"
+    },
+    {
+      "title": "MCP: Understanding MCP servers",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "MCP prompt versus a skill is 8.3 and never a pair here (G-8.2-c); no slash-command syntax or argument typing.",
+    "Stem facts that rule out each wrong option: the stronger description by 'already says' plus 9%; approval by 'never have Claude start it'; on-demand loading by the same requirement."
+  ]
+}

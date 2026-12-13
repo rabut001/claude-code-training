@@ -1,0 +1,73 @@
+{
+  "id": "ccdvf2612-og-8.3-005",
+  "setting": "data-pipeline",
+  "material": "usage-data",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A data team's nightly Agent SDK job reads each customer's lead spreadsheet (about 10,000 rows) through one MCP server and writes the rows into the CRM through another. Show the usage data: every row passes through the model twice (once in the read result, once in the write calls); runs use about 1.9 million input tokens; 0.6% of rows arrive with mistyped values. State that each customer's sheet has different column headers that the agent maps to CRM fields, and the headers change without notice; the job does not come near the context limit; the team already runs agent-written code for other jobs in a sandbox with resource limits and monitoring. End with a question such as 'Which approach best fits this job?'",
+  "tests": "Code execution with MCP: when large data moves between connected servers' tools, the agent can write code that calls the tools in a sandbox, so intermediate data stays out of the model and only a summary returns; worth it when the sandbox already exists.",
+  "correct": [
+    {
+      "point": "Have the agent write code that reads the sheet and writes the CRM records through both servers' tools in the sandbox, returning only counts and a sample of failures.",
+      "basis": [
+        "S94"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Build a fixed sync tool in the application that copies the rows from the spreadsheet server to the CRM without the model.",
+      "why_wrong": "Each customer's headers differ and change without notice; the mapping needs the agent's judgment every night.",
+      "kind": "judgment",
+      "basis": [
+        "S39"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Add a batch-write tool to the CRM server that accepts 500 rows per call, so the job makes fewer calls.",
+      "why_wrong": "The rows would still pass through the model on the way in and out, so the token use and the copy errors remain.",
+      "kind": "judgment",
+      "basis": [
+        "S88"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Move the job to a model with a larger context window so the whole sheet fits comfortably.",
+      "why_wrong": "The job does not come near the context limit; the cost and errors come from copying rows through the model.",
+      "kind": "judgment",
+      "basis": [
+        "S94"
+      ],
+      "trap": "more-capacity"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Code execution with MCP for efficient agents",
+      "url": "https://www.anthropic.com/research/code-execution-with-mcp"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is the mechanism (a built-in tool, a custom tool in the application, a skill, an MCP server, or a combination) that fits where the capability must live, who maintains it, and how Claude discovers and invokes it, as the stem states them; a wrong option may be another real mechanism only when a stem fact rules it out. Options name the mechanism in plain words with a one-clause reason; where it runs is said in plain words, never a transport, `type` value, or configuration file (G-8.3-f, decided by the user); no tool-search answer (G-8.1-o); no skill served by an MCP server; an MCP prompt only as a wrong option (G-8.3-j); no MCP-versus-skill context-cost contrast and no token figures as the deciding fact (G-8.3-h, G-8.3-l); slash commands are written as skills (G-3.2-a); name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 3.2-001, 3.2-002, 3.2-004, 3.2-005, 3.2-006, 1.1-002, 6.1-006, 7.2-002, 7.2-004, 2.3-004.",
+    "Tradeoff (G-8.3-i: the one item where code execution with MCP is correct): the fixed sync tool and the batch tool are generally right; the stem facts (changing headers; existing sandbox; rows through the model) decide. No figures from [S94], no vendor names, no file-tree layout, no PII tokenization, not the API's programmatic tool calling (G-8.1-h).",
+    "Figures: 10,000 rows twice in about 1.9 million tokens is about 95 tokens per row per pass; plausible for a short lead row. Stem facts that rule out each wrong option: the fixed tool by changing headers; the batch tool by 'every row passes through the model twice'; the larger window by 'not near the context limit'."
+  ]
+}

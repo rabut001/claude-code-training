@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-8.2-003",
+  "setting": "support-chat",
+  "material": "code",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A support organization's assistants reach the company CRM through the team's own hosted MCP server; agents sign in through OAuth. Show a handler excerpt from a security review: the server takes the bearer token from the incoming request and sends the same token in its call to the CRM API. State the review's findings: the CRM accepts the token because it trusts the company identity provider; the server also accepted tokens that the identity provider issued to two other internal services, all signed and unexpired; and all callers sit on the internal network. End with a question such as 'Which change most effectively fixes what the review found?'",
+  "tests": "An MCP server must accept only tokens issued for it as the audience and must not pass a received token on to an upstream API; it calls upstream with its own credentials.",
+  "correct": [
+    {
+      "point": "Accept only tokens issued for this MCP server as their audience, and call the CRM with the server's own credential instead of forwarding the token it received.",
+      "basis": [
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Shorten the lifetime of the access tokens the identity provider issues so that a forwarded token expires within minutes.",
+      "why_wrong": "The accepted foreign tokens were unexpired; shorter lifetimes do not stop the server from accepting or forwarding them.",
+      "kind": "judgment",
+      "basis": [
+        "S83"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Restrict the server so that it only accepts connections that come from the company's internal network.",
+      "why_wrong": "All callers, including the two services whose tokens were wrongly accepted, are already on the internal network.",
+      "kind": "judgment",
+      "basis": [
+        "S83"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Check each incoming token's signature against the identity provider and its expiry time before calling the CRM.",
+      "why_wrong": "The wrongly accepted tokens were signed and unexpired; the check that matters is whom the token was issued for.",
+      "kind": "knowledge",
+      "basis": [
+        "S83"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "No status code, header name, RFC, or `aud` claim name in the options; describe 'issued for this server' in words (G-8.2-g). Do not reuse 7.3-* key items: here the credential is a per-user OAuth token handled by the server.",
+    "Stem facts that rule out each wrong option: shorter lifetimes by 'unexpired' foreign tokens; the network restriction by 'all callers sit on the internal network'; the signature check by 'all signed and unexpired'."
+  ]
+}

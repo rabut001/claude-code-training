@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-8.2-002",
+  "setting": "ops-agent",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An IT operations team built an MCP server over its incident database. Today each of 60 engineers runs a copy as a local stdio process, configured with one shared read-write database credential; two internal services also use it. State the new requirements: access must be per person and revocable for one person without affecting others; fixes to the server must reach everyone at once (last month 30% of laptops ran an outdated copy); the two services and the engineers' Claude Code sessions must all keep using it. End with a question such as 'How should the team deploy the server?'",
+  "tests": "Transport and deployment follow who uses the server: a server shared by many users and services, needing per-person identity and central updates, is hosted once over HTTP with OAuth sign-in, and the server checks that each token was issued for it.",
+  "correct": [
+    {
+      "point": "Host one instance of the server as an HTTP service, have each engineer and service sign in through OAuth, and check each token was issued for this server.",
+      "basis": [
+        "S83",
+        "S28",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the local copies but move the shared credential out of the configuration file into each laptop's environment variables.",
+      "why_wrong": "Everyone still uses the same credential, so one person cannot be revoked alone, and copies still drift.",
+      "kind": "judgment",
+      "basis": [
+        "S83"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Keep a local stdio copy for each engineer, started with that engineer's own database credential from the environment.",
+      "why_wrong": "Fixes must reach everyone at once; local copies drift, as 30% did last month.",
+      "kind": "judgment",
+      "basis": [
+        "S83",
+        "S44"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Host one HTTP instance that connects with the shared credential and accepts any request from the company network.",
+      "why_wrong": "Access must be per person and revocable; the network check does not identify who is calling.",
+      "kind": "judgment",
+      "basis": [
+        "S83"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Transports",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is how the team builds, deploys, or connects its own MCP server (which primitive, where it runs and how it is reached, how callers authenticate, what the server itself checks); a wrong option may be another real move (a different primitive, a local or hosted deployment, a shared or per-person credential, a network restriction, a prompt or description rule, a timeout, a client-side setting) only when a stem fact rules it out. Options describe the effect; transport and deployment may decide the answer by stem facts (G-8.2-d, decided by the user), but no option uses a `type` value, SSE, or WebSocket; no item turns on a status code, header, RFC, spec revision, method name, or field name (G-8.2-a to q); trusting or restricting someone else's server is 7.1 / 7.2; choosing MCP versus a skill or a custom tool is 8.3; name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 2.3-004 (MCP load errors in a headless run), 7.2-002 (annotations are not enforcement), 2.3-007, 3.2-006, 3.2-007, 5.3-001, 4.2-008, 6.3-007, 7.3-* (keys in shared configuration).",
+    "Do not reuse v1.0 Q3 (whether to build an MCP server): here the server exists; the question is how it is deployed and authenticated. Options say 'local process' or 'hosted HTTP service' in plain words.",
+    "Stem facts that rule out each wrong option: the environment variable by 'per person and revocable for one person'; per-person local copies by 'reach everyone at once' and 30% outdated; the network-only hosted instance by 'per person'."
+  ]
+}
