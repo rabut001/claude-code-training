@@ -150,7 +150,11 @@ CCAR-F（`claude-001` の「2」）と同じです。違うところだけ書き
 
 - 和訳（Codex。今までと同じ流れ）。和訳の指示書には、`docs/ccdv-f-2612/review/supplements.md` の「確認済み」の補足を `supplement` に書くことを入れる
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）。そのときに、ライセンス表示（`NOTICE.md`、`README.md`）を、CCDV-F（2026/12/07 以降）の英文が自作であることに合わせて直す
-- CCAR-P（2026/12/07 以降）を、同じ方法で作る
+- CCAR-P（2026/12/07 以降）を、同じ方法で作る。始めるとき：
+  - 新しいセッションで始める（この会話の決まりは、この指示書と `docs/ccar-f/batches.md` の「7」にある）
+  - 台帳 `docs/<試験ID>/sources.md` を置けば、`tools/fetch_sources.py --exam <試験ID>` で取得と索引の作成ができる（`docs/<試験ID>/sources.md` があれば試験IDとして使える）
+  - 台帳には「スキルごとの資料」の表を置く（索引の `skills.md` の元になる）。まとめ資料の README には、資料を索引から読む決まり（`docs/ccar-f/notes/README.md`）を写す
+  - まとめ資料のサブエージェントは1つずつ、入力のまとめを渡して動かす（`docs/ccar-f/batches.md` の「7」）
 
 ## 作業メモ
 

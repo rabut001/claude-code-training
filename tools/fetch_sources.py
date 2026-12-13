@@ -6,6 +6,7 @@
     ./dev py tools/fetch_sources.py S10 S32                   # 番号を指定する
     ./dev py tools/fetch_sources.py --exam ccdv-f-2612        # 試験を指定する（既定は ccar-f）
     ./dev py tools/fetch_sources.py --exam ccdv-f-2612 --index   # 取得せずに索引だけ作る
+    （--exam には docs/<試験ID>/sources.md がある試験を指定できる。CCAR-P などの新しい試験も、台帳を置けばそのまま使える）
 
 保存先は .cache/<試験ID>/sources/（git の管理対象外）。
 - Markdown（公式ドキュメント）は <番号>.md
@@ -34,7 +35,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXAMS = ("ccar-f", "ccdv-f-2612")  # 台帳を持つ試験（資料のフォルダは docs/<試験ID>/）
+EXAMS = tuple(sorted(p.parent.name for p in (ROOT / "docs").glob("*/sources.md")))  # 台帳を持つ試験（docs/<試験ID>/sources.md があるもの。新しい試験は台帳を置けば使える）
 ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 USER_AGENT = "Mozilla/5.0 (compatible; source-fetcher/1.0)"
 

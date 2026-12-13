@@ -17,6 +17,7 @@ CCAR-F の問題を作るためのまとめ資料です（`docs/tasks/claude-001
 - 正解は試験ガイドに合わせます。現行のドキュメントとの差は各 TS のファイルの「Guide vs current docs」に書き、一覧を `00-exam.md` の「5」にまとめます。
 - TS のファイルの構成：What it tests / Must remember（覚えておく事実）/ Identifiers（正確な名前と値）/ Must understand（判断の原則）/ Typical traps（誤りの手口の候補）/ Question angles（出題の切り口）/ Guide vs current docs
 - **Identifiers は必須**です。資料に出てくるオプション・フィールド・ツールの入力・フラグ・メッセージの形・値を、正確な綴りで（Python と TypeScript で違えば両方）資料の番号付きで書きます。選択肢を具体的にするためと、「存在しない機能」を使った誤りの選択肢が本当に存在しないかを確かめる基準にするためです。その TS に当てはまるものがなければ、そう書きます。
+- **資料は索引を経由して読みます**（利用枠を節約するため。2026-12-13 から）。`./dev py tools/fetch_sources.py --exam <試験ID> --index` で `.cache/<試験ID>/sources/index/` に索引を作ります（資料を取得したときにも自動で作られます）。`skills.md`（TS ごとの資料と、まとめ資料での引用の回数）→ `<番号>.md`（見出しごとの行の範囲）の順に調べて、必要な範囲だけを読みます。Markdown の資料は、言語別のコード例を外した `<番号>.lean.md` を読みます。元のファイルは、写しで足りないときだけ読みます。
 - 新しい TS を書くときは `ts/<TS>.md` を作り、下の表の状態を更新します。
 
 ## TS ごとの状態
