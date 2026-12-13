@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-6.3-005",
+  "exam": "ccdv-f-2612",
+  "domain": "d6",
+  "subdomain": "6.3 Structured Output and Defensive Parsing",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A code-review bot calls the Messages API and reads each review with `json.loads(response.content[0].text)`. After a switch to a model with thinking enabled by default, every run fails because `content[0]` has no `text` field. A trace shows `content[0].type` is `thinking`, followed by a `text` block containing the complete review as valid JSON; the response ends with `end_turn`. What is the most likely cause, and the corresponding fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The replacement model's review format has drifted from JSON; enable structured outputs with the review schema to constrain the text before parsing it.",
+        "note": "The traced text already contains valid JSON; constraining its format does not change which block the parser reads."
+      },
+      {
+        "id": "b",
+        "text": "The response runs out of output capacity before producing review text; raise `max_tokens` so the model has room to finish generating the review.",
+        "note": "A complete review is present and the response ends normally, so output truncation does not explain the missing field."
+      },
+      {
+        "id": "c",
+        "text": "The parser assumes the first content block contains text; select the block by its `text` type before passing its text field to the JSON parser.",
+        "note": "Content blocks have distinct types; selecting by type avoids depending on the position of thinking and answer blocks."
+      },
+      {
+        "id": "d",
+        "text": "Generation failures occasionally leave the review unavailable; retry each failed request up to three times before reporting an error to the code-review workflow.",
+        "note": "Every run encounters a thinking block first; repeating the request leaves the same positional assumption in the parser."
+      }
+    ],
+    "explanation": "Choose response content by block type before parsing its payload; valid answer text need not be the first content block."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
