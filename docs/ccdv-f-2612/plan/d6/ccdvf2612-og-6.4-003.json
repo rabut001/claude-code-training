@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-6.4-003",
+  "setting": "doc-review",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "A contract tool must extract six fields (parties, effective date, term, renewal, governing law, notice period), each with a source passage, and load them into a database. The request enables citations on the contract document. The team added output_config.format with a JSON schema for the six fields, and the request now fails with a 400 error. Source passages per field are a hard requirement. End with a question such as 'How should the team get both the fields and their sources?'",
+  "tests": "Citations and structured outputs cannot be combined (400); ask for one line per field, parse the lines in code, and check that each field has a value and a citation.",
+  "correct": [
+    {
+      "point": "Drop output_config.format, ask for one line per field in a fixed 'field: value' form, parse the lines in code, and flag any field without a citation.",
+      "basis": [
+        "S76"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep both features and retry the request with a smaller schema covering three fields per call.",
+      "why_wrong": "Citations and structured outputs cannot be used together at any schema size.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ],
+      "trap": "false-limitation"
+    },
+    {
+      "point": "Turn off citations and add a source_passage string field to the JSON schema for each field.",
+      "why_wrong": "A model-written passage field is not a verified pointer into the document, and source passages are a hard requirement.",
+      "kind": "judgment",
+      "basis": [
+        "S76"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Keep citations on and tell the model to return only JSON with the six fields.",
+      "why_wrong": "The request succeeds but returns few or no citations, which breaks the source requirement.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ],
+      "trap": "false-limitation"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The citations feature may be a correct answer when the stem requires citations that verifiably point into the supplied documents (G-6.4-b, decided by the user); no item hinges on index conventions, location type strings, token accounting, or streaming event names; no `search_result` blocks or Agent tool `citations` field; no size threshold to recall, the stem gives corpus and window sizes (G-6.4-d); name no model; no sampling option.",
+    "Do not reuse planned angles: 4.2-001 (whole lease, invented clause numbers → allow 'not in the lease', quote, retract), 5.3-005 (caching a 90,000-token contract), 6.2-004 (documents first, question last), 6.3 parse-and-check steps beyond what the item needs.",
+    "At most one 6.4 item on this combination (G-6.4-c); the 400 is shown in the stem, so options do not hinge on recalling it."
+  ]
+}
