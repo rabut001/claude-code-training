@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A literature-review loop for a hospital's research team calls a search tool and, in code, appends the line 'Answer using the evidence-report template' to the end of each search tool_result before sending it back. Show the code and a trace: in about 40% of runs the final answer ignores the template. The template must apply to every answer. The search results are from trusted internal indexes. End with a question such as 'How should the team change the request?'",
+  "situation": "A literature-review loop for a hospital's research team calls a search tool and, in code, appends the line 'Answer using the evidence-report template' to the end of each search tool_result before sending it back. The template asks the answer to rate the strength of evidence for each cited study. Show the code and a trace: in about 40% of runs the final answer ignores the template. The template must apply to every answer. The search results are from trusted internal indexes. End with a question such as 'How should the team change the request?'",
   "tests": "Instructions placed inside a tool_result are treated as data and may be ignored or flagged; send the app's own instruction in the user turn after the tool_result, or in the system prompt if it always applies.",
   "correct": [
     {
@@ -32,11 +32,11 @@
       "trap": "wrong-mechanism"
     },
     {
-      "point": "Repeat the template instruction inside every tool_result and in the final user message.",
-      "why_wrong": "Copies inside tool results are still treated as data; only the placement outside them helps.",
+      "point": "Leave the request as it is and have code convert each final answer into the evidence-report template.",
+      "why_wrong": "The template asks for a strength-of-evidence rating for each cited study, which the model's answer must contain; code can reshape an answer but cannot add ratings it lacks.",
       "kind": "judgment",
       "basis": [
-        "S77"
+        "S74"
       ],
       "trap": "solves-different-problem"
     },
@@ -62,8 +62,9 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
-    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "The correct option revises the prompt or the way the change is verified. A wrong option may be a non-prompt move (one from the Typical traps of notes/ts/6.2.md, such as a larger model, a lower `max_tokens`, or deleting input, or a code step after generation) only when a stem fact rules it out. No sampling parameter (G-5.1-a), no prefill (G-2.1-d), no self-reported confidence threshold as any option (G-6.2-g), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
     "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system).",
-    "Trusted results: this is prompt placement, not injection defense (7.1)."
+    "Trusted results: this is prompt placement, not injection defense (7.1).",
+    "The code-step option is ruled out by the template's strength-of-evidence ratings, which only the model's answer can supply. Do not offer the user turn after the tool_result as a wrong option (it is also a documented fix); the correct option uses `system` because the template applies to every answer, not because `system` is obeyed more strongly."
   ]
 }
