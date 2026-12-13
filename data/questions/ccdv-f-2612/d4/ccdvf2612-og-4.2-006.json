@@ -38,7 +38,31 @@
     "explanation": "When empty turns follow a reproducible message-construction pattern, fix that pattern before adding retries, output capacity, or stronger response instructions."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "運用チームが独自のMessages APIツールループを実装しています。ツール結果直後のターンの9%で、Claudeは `stop_reason: \"end_turn\"` と空の内容を返します。次のユーザーメッセージは `content = tool_results + [{\"type\": \"text\", \"text\": \"Here are the results.\"}]` で作り、`tool_results` は対応する `tool_result` ブロックです。同じリクエストの再送でも再び空の応答になります。最も効果的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "末尾のテキストなしで `tool_result` ブロックを送り、メッセージ構造を修正して、結果後のテキストの型が履歴で繰り返されるのをなくす",
+        "note": "ツール結果後のテキストは役に立たない継続パターンを学習させることがあります。追加の応答を繰り返し求めず、構成するメッセージを直します。"
+      },
+      {
+        "id": "b",
+        "text": "空の応答を検出してリクエストを再送し、断続的な生成の失敗に対処して、別の試行でユーザーへの欠けた回答を生成する機会を作る",
+        "note": "同じリクエストで空の応答が再現します。再送は失敗に関係するメッセージ構造を保ったままです。"
+      },
+      {
+        "id": "c",
+        "text": "ツール使用後のターンの `max_tokens` を引き上げ、出力許容量の不足を修正して、結果を受け取った後に回答を書ける十分な余地をアシスタントに与える",
+        "note": "応答は `max_tokens` ではなく `end_turn` で停止しています。出力許容量を増やしても、その停止条件に対処しません。"
+      },
+      {
+        "id": "d",
+        "text": "システムプロンプトに「ツール結果を受け取った後には必ず返信を書く」と追加し、期待する応答を明確にして、アシスタントによる締めくくりの回答を得る",
+        "note": "新指示は症状を回避するもので、構成した会話には繰り返される結果後のテキストの型が残ります。"
+      }
+    ],
+    "explanation": "再現可能なメッセージ構成のパターンに続いて空のターンが出る場合、再試行、出力容量、強い応答指示を加える前に、そのパターンを直します。"
   },
   "references": [
     {

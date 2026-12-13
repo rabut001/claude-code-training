@@ -274,3 +274,4 @@
 | tool result clearing | ツール結果の消去 | |
 | constrained decoding | 制約付きデコーディング | |
 | adaptive thinking | 英語のまま | |
+| LLM judge | LLMの採点役 | |
