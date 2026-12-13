@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "A clinic extracts medication lists from visit notes using structured outputs. Its loader writes results into the records system, where an empty list means the patient takes no medication. The loader crashes on about 0.3% of responses. Failure logs show HTTP 200, `stop_reason: refusal`, and content that does not match the schema. Resending the same note produces the same result. Other responses end with `end_turn` and load correctly. What change would most effectively protect the loader and the medication records?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Structured output handling still needs a completion-status guard so refused responses remain visible failures and never become fabricated records."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "診療所が構造化出力で診療記録から薬剤リストを抽出します。取り込み処理は記録システムへ書き込み、空リストは患者が薬剤を服用していないことを意味します。応答の約0.3%で取り込みがクラッシュします。失敗ログはHTTP 200、`stop_reason: refusal` で、内容はスキーマと一致しません。同じ記録の再送でも同じ結果です。他の応答は `end_turn` で終わり、正しく取り込めます。取り込み処理と薬剤記録を最も効果的に保護する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "不足したフィールドに空の値を補う寛容なパーサーを使い、抽出で不完全な内容が返った場合でも、取り込み処理による一貫した記録の書き込みを可能にする",
+        "note": "空の薬剤値は服薬なしと断定するため、抽出の失敗を誤った診療データに変えます。"
+      },
+      {
+        "id": "b",
+        "text": "失敗した診療記録の `max_tokens` を増やし、返された内容を解析できるまで抽出を再試行して、各薬剤記録を完成させるための追加の出力容量をモデルに与える",
+        "note": "失敗は出力上限の停止ではなく拒否です。出力容量を増やしても記録された状態に対処しません。"
+      },
+      {
+        "id": "c",
+        "text": "難しい診療記録でもすべてのスキーマのフィールドを必須にする抽出プロンプトへ拡張し、取り込み処理が応答を受け取る前に、期待する薬剤記録の構造を明確にする",
+        "note": "拒否は要求されたスキーマより優先されるため、形式指示を増やしても取り込み処理が不一致の出力にさらされます。"
+      },
+      {
+        "id": "d",
+        "text": "応答の解析前に `stop_reason` を確認し、拒否された出力は捨て、薬剤記録の書き込み前に対象の診療記録をフォールバックかレビューの経路へ送る",
+        "note": "出力をデータとみなす前に完了状態を確認します。拒否は抽出として取り込まず、別の経路で扱う必要があります。"
+      }
+    ],
+    "explanation": "構造化出力にも完了状態の確認が必要です。拒否された応答を可視化された失敗のまま保ち、架空の記録へ変えてはいけません。"
+  },
   "references": [
     {
       "title": "Claude API: Structured outputs",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

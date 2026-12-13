@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A code-review bot calls the Messages API and reads each review with `json.loads(response.content[0].text)`. After a switch to a model with thinking enabled by default, every run fails because `content[0]` has no `text` field. A trace shows `content[0].type` is `thinking`, followed by a `text` block containing the complete review as valid JSON; the response ends with `end_turn`. What is the most likely cause, and the corresponding fix?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Choose response content by block type before parsing its payload; valid answer text need not be the first content block."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "コードレビューボットがMessages APIを呼び、各レビューを `json.loads(response.content[0].text)` で読みます。既定で思考が有効なモデルへ切り替えた後、`content[0]` に `text` フィールドがないため、毎回失敗します。トレースでは `content[0].type` が `thinking` で、その後の `text` ブロックに有効なJSONの完全なレビューがあります。応答は `end_turn` で終わります。最も可能性の高い原因と対応する修正はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "代替モデルのレビュー形式がJSONからずれた。レビュースキーマの構造化出力を有効にし、解析前にテキストを制約する",
+        "note": "トレースのテキストはすでに有効なJSONです。形式を制約しても、パーサーが読むブロックは変わりません。"
+      },
+      {
+        "id": "b",
+        "text": "レビューテキストを生成する前に出力容量が尽きる。`max_tokens` を上げ、レビューを最後まで生成する余地をモデルに与える",
+        "note": "完全なレビューがあり、応答は正常終了しているため、出力の途切れではフィールドの欠落を説明できません。"
+      },
+      {
+        "id": "c",
+        "text": "パーサーが最初のコンテンツブロックをテキストと仮定している。`text` 型でブロックを選択してから、そのtextフィールドをJSONパーサーへ渡す",
+        "note": "コンテンツブロックには異なる型があります。型で選べば思考と回答のブロックの位置に依存せずに済みます。"
+      },
+      {
+        "id": "d",
+        "text": "生成の失敗でレビューが利用できないことがある。コードレビューのワークフローへエラーを報告する前に、失敗した各リクエストを最大3回再試行する",
+        "note": "毎回最初に思考ブロックが現れます。リクエストを繰り返しても、パーサーの位置に関する仮定は残ります。"
+      }
+    ],
+    "explanation": "ペイロードを解析する前に、ブロックの型で応答の内容を選びます。有効な回答テキストが最初のコンテンツブロックとは限りません。"
+  },
   "references": [
     {
       "title": "Claude API: Thinking",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

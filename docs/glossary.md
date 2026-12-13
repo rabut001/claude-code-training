@@ -271,3 +271,5 @@
 | Managed Agents | 英語のまま | |
 | protected health information | 保護医療情報 | 略語PHIは英語のまま |
 | zero data retention | ゼロデータ保持 | |
+| tool result clearing | ツール結果の消去 | |
+| constrained decoding | 制約付きデコーディング | |
