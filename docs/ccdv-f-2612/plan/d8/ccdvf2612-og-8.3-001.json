@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-8.3-001",
+  "setting": "saas-feature",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d8",
+  "ts": "8.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A subscription-billing SaaS is adding an in-app assistant, built as a custom loop on the Messages API inside its web backend, that shows the signed-in customer's invoices and payment history. The data sits in the app's own database, reachable only from the backend, and each query must use the customer's existing app session so one customer never sees another's data. No other application or team will use this capability; the assistant has no filesystem or code execution. An engineer proposes building it as a standalone MCP server 'for flexibility later'. End with a question such as 'Which mechanism best fits this capability?'",
+  "tests": "Choosing by where the capability must live and who uses it: a capability used by one application, over data only its backend reaches, under that application's session, is a custom tool the application defines and runs; a standalone server adds a process and a second authentication path that nobody else uses.",
+  "correct": [
+    {
+      "point": "Define an invoice tool in the backend's own code and run it in the assistant's loop under the customer's session, since only this app uses it.",
+      "basis": [
+        "S71",
+        "S39"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Build a standalone MCP server for invoices that the assistant connects to, so that other hosts could reuse it later.",
+      "why_wrong": "No other application or team will use it, and the server would need its own way to carry each customer's session.",
+      "kind": "judgment",
+      "basis": [
+        "S28",
+        "S88"
+      ],
+      "trap": "over-engineered"
+    },
+    {
+      "point": "Write a skill with the invoice queries and a bundled script that the assistant runs when customers ask about billing.",
+      "why_wrong": "The assistant has no filesystem or code execution, so a skill's script has nowhere to run.",
+      "kind": "judgment",
+      "basis": [
+        "S93",
+        "S11"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Use a tool that Anthropic runs to fetch each customer's invoice page from the app's billing endpoint.",
+      "why_wrong": "The data is reachable only from the backend; a tool Anthropic runs on its own infrastructure cannot reach it under the customer's session.",
+      "kind": "knowledge",
+      "basis": [
+        "S71"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    },
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; do not give the wrong options a shared opening (b22 lesson); check that the stem's figures agree with each other (plan/README.md, b09/b10/b14/b17/b22 lessons).",
+    "The correct option is the mechanism (a built-in tool, a custom tool in the application, a skill, an MCP server, or a combination) that fits where the capability must live, who maintains it, and how Claude discovers and invokes it, as the stem states them; a wrong option may be another real mechanism only when a stem fact rules it out. Options name the mechanism in plain words with a one-clause reason; where it runs is said in plain words, never a transport, `type` value, or configuration file (G-8.3-f, decided by the user); no tool-search answer (G-8.1-o); no skill served by an MCP server; an MCP prompt only as a wrong option (G-8.3-j); no MCP-versus-skill context-cost contrast and no token figures as the deciding fact (G-8.3-h, G-8.3-l); slash commands are written as skills (G-3.2-a); name no model.",
+    "Do not reuse: v1.0 Q3 (an internal REST API needed by several applications -> build an MCP server) and v1.1 Q3; 3.2-001, 3.2-002, 3.2-004, 3.2-005, 3.2-006, 1.1-002, 6.1-006, 7.2-002, 7.2-004, 2.3-004.",
+    "Tradeoff: the MCP server and the custom tool are both generally right; the stem facts 'no other application or team' and 'only from the backend' decide. Do not reuse 7.2-004 (narrow tools with a read-only tenant-scoped role): here the question is which mechanism, not which privilege.",
+    "Stem facts that rule out each wrong option: the server by 'no other application or team' and the session; the skill by 'no filesystem or code execution'; the Anthropic-run tool by 'reachable only from the backend'."
+  ]
+}
