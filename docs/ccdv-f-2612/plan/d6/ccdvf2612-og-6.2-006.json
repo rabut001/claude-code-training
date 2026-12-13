@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-6.2-006",
+  "setting": "support-chat",
+  "material": "prompt",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A support team classifies customer feedback. The prompt wraps each message in <feedback> tags and asks for one category. Many customers paste earlier email threads, and some of those threads contain the literal text '</feedback>' from an old export tool. Show eval results: messages containing that text are misclassified in 9 of 11 cases, often by a category mentioned after the stray closing tag; other messages are classified correctly. Messages must be classified in full. End with a question such as 'Which change best fixes this?'",
+  "tests": "Tags delimit input only if the input cannot close them; when it can, encode the input (for example as a JSON string) and label what it is.",
+  "correct": [
+    {
+      "point": "Send each message as a JSON-encoded string field labeled as customer feedback, so text inside it cannot close the delimiter.",
+      "basis": [
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch from <feedback> tags to a different, longer tag name that old exports never contain.",
+      "why_wrong": "Any tag can appear in pasted text later; encoding the message removes the problem rather than moving it.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Delete every line that contains a tag before classifying the message.",
+      "why_wrong": "Messages must be classified in full; deleting lines removes customer text.",
+      "kind": "judgment",
+      "basis": [
+        "S74"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Add a sentence telling the model that the feedback may contain closing tags and to ignore them.",
+      "why_wrong": "The stray tag still ends the delimited block in the text the model reads; an instruction does not restore the boundary.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "prompt-instead-of-enforcement"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system).",
+    "Non-adversarial: the stray tags come from an old export tool (G-6.2-d)."
+  ]
+}
