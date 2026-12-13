@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-4.2-003",
+  "setting": "data-pipeline",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A data-pipeline team runs nightly content moderation through the Message Batches API. The batch summary reports every item as succeeded, yet about 2% of results have empty or partial content and break the downstream loader. Show one such result: `result.type` is `succeeded`, `stop_reason` is `refusal`, and `stop_details` shows a safety category; the same items, sent again on the same model the next night, came back the same way. The application currently checks only `result.type`. Do not state the cause in the stem. End with a question such as 'What change would most effectively handle these items?'",
+  "tests": "Classifier refusals arrive as successful responses (HTTP 200, or a batch item marked succeeded) with stop_reason refusal; the integration must check stop_reason, discard the partial output, and send those items to a fallback model, since retrying the same model usually refuses again.",
+  "correct": [
+    {
+      "point": "Check each result's `stop_reason`, discard the partial output of items that ended with `refusal`, and resubmit those items to a fallback model.",
+      "basis": [
+        "S03",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Treat the empty results as transient batch failures and resubmit the whole batch the next night.",
+      "why_wrong": "The items succeeded with a refusal and the same model refused them again; resubmitting everything repeats the outcome.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S03"
+      ]
+    },
+    {
+      "point": "Raise `max_tokens` for the moderation requests so that the partial results can complete.",
+      "why_wrong": "The results stopped with `refusal`, not `max_tokens`; a higher limit does not change a classifier decision.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Make the loader skip results with empty content and log them for weekly manual review.",
+      "why_wrong": "It hides the refused items instead of handling them, and the partial results that still have some content would pass through.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S03"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "G-4.2-e: the stem shows a classifier refusal (`stop_reason` refusal with stop_details), not a text decline. No list of which models have classifiers; no category name to recall beyond showing 'a safety category'.",
+    "Avoid the 2.4 angle 'refusal wrapper retries the same model' as the key: the deciding facts are that batch items show succeeded and only result.type is checked."
+  ]
+}
