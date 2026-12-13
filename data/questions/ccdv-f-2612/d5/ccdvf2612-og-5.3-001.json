@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-5.3-001",
+  "exam": "ccdv-f-2612",
+  "domain": "d5",
+  "subdomain": "5.3 Cost Diagnosis and Optimization",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "A SaaS assistant sends 40 tool definitions (12,000 tokens) and a constant 6,000-token system prompt. Each request rebuilds `tools = [definitions[p] for p in enabled_plugins]`, where `enabled_plugins` is a set. A breakpoint ends the system prompt; the 18,000-token prefix exceeds the model's caching minimum. Requests arrive seconds apart, using a 5-minute cache lifetime; a 1-hour option is available. Nearly every request reports `cache_creation_input_tokens: 18000` and almost zero `cache_read_input_tokens`. What is the most likely cause of the repeated writes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The cache entries expire before the next request can reuse them; extending the lifetime on the system-prompt breakpoint would let later requests read them.",
+        "note": "Requests arrive seconds apart, well inside the 5-minute lifetime, so expiration does not explain repeated writes here."
+      },
+      {
+        "id": "b",
+        "text": "The tool definitions can appear in different orders across requests; building the tool list in a fixed, sorted order would make the prefix reusable.",
+        "note": "Cache matching requires identical prefixes, including tools; variable tool order invalidates the prefix even when the system text is constant."
+      },
+      {
+        "id": "c",
+        "text": "The cache breakpoint ends before enough of the request has been included; moving it to the latest user message would enable reuse of more input.",
+        "note": "A later breakpoint still includes the same tool definitions; changes there invalidate every prefix that contains them as well."
+      },
+      {
+        "id": "d",
+        "text": "The prefix falls below the model's minimum cacheable length; adding static text before the system-prompt breakpoint would make requests eligible for caching.",
+        "note": "The prefix exceeds the minimum, and the reported writes already show that it qualifies for caching on this model."
+      }
+    ],
+    "explanation": "When writes replace expected reads, compare the serialized prefix across calls before changing cache lifetime or moving the breakpoint."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
