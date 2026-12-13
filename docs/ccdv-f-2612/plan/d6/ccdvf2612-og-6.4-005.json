@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-6.4-005",
+  "setting": "knowledge-assistant",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d6",
+  "ts": "6.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An HR assistant answers about 3,000 questions a day from an employee handbook of about 70,000 tokens that is revised twice a year. The model's context window, as the stem states, is 1 million tokens. It currently retrieves the top 5 chunks per question; an eval shows it misses answers that combine sections (for example leave rules plus regional exceptions) in 15% of such questions. End with a question such as 'Which approach best fixes the misses at a reasonable cost?'",
+  "tests": "Full context vs retrieval: a small, stable document set that fits the window can be supplied whole and cached, which removes retrieval misses across sections; caching keeps the repeated cost low.",
+  "correct": [
+    {
+      "point": "Send the whole handbook in each request with a cache breakpoint after it, and answer from the full text.",
+      "basis": [
+        "S96",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Retrieve the top 15 chunks instead of the top 5 so combined answers are more likely to be covered.",
+      "why_wrong": "More chunks still depend on ranking each section; answers that combine sections can still miss one, while the whole handbook fits.",
+      "kind": "judgment",
+      "basis": [
+        "S96"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Move to a model with a larger context window and keep retrieving the top 5 chunks.",
+      "why_wrong": "The misses come from retrieval leaving out sections, not from the window size.",
+      "kind": "judgment",
+      "basis": [
+        "S96"
+      ],
+      "trap": "more-capacity"
+    },
+    {
+      "point": "Send the whole handbook in each request without caching, since it changes only twice a year.",
+      "why_wrong": "It fixes the misses but pays the full 70,000-token input price on 3,000 requests a day; caching the stable handbook cuts that cost.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The citations feature may be a correct answer when the stem requires citations that verifiably point into the supplied documents (G-6.4-b, decided by the user); no item hinges on index conventions, location type strings, token accounting, or streaming event names; no `search_result` blocks or Agent tool `citations` field; no size threshold to recall, the stem gives corpus and window sizes (G-6.4-d); name no model; no sampling option.",
+    "Do not reuse planned angles: 4.2-001 (whole lease, invented clause numbers → allow 'not in the lease', quote, retract), 5.3-005 (caching a 90,000-token contract), 6.2-004 (documents first, question last), 6.3 parse-and-check steps beyond what the item needs.",
+    "Close call vs 6.4-001, decided by size and change rate; do not quote the article's 200,000-token figure."
+  ]
+}
