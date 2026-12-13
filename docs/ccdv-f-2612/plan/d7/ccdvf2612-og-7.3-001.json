@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-7.3-001",
+  "setting": "support-chat",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A retailer's support chat widget runs in customers' browsers and calls the Claude API directly with an API key that the build inserts into the JavaScript bundle; the build reads the key from the company's secrets manager, and the team rotated it on schedule last month. The company's back end already signs customers in for orders and returns. Show usage data for that key: requests tripled overnight, mostly between 01:00 and 05:00, when the chat is closed. End with a question such as 'What should the team do?'",
+  "tests": "Server-side proxying rather than client embedding: a key shipped to browsers is published; stop the exposed key and keep the new one on the team's back end, which calls the API for its signed-in users.",
+  "correct": [
+    {
+      "point": "Disable the exposed key now and move the Claude calls to the back end, which holds a new key and serves only signed-in customers' chat sessions.",
+      "basis": [
+        "S78"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rotate the key again and keep it in the secrets manager that the build reads.",
+      "why_wrong": "The build ships whatever key it reads to every browser, so the new key is exposed the same way.",
+      "kind": "judgment",
+      "basis": [
+        "S78"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Lower the workspace's spend limit and review usage by key every week.",
+      "why_wrong": "It caps the damage but leaves the key in every visitor's browser; anyone can keep using it up to the limit, which then blocks real customers.",
+      "kind": "judgment",
+      "basis": [
+        "S79",
+        "S57"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Split the key into parts in the bundle and assemble it in the browser at runtime.",
+      "why_wrong": "The assembled key is still in client-side code; anyone who loads the page can read it.",
+      "kind": "judgment",
+      "basis": [
+        "S78"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option keeps each key within its intended scope (on the team's server, the narrowest workspace scope, a workspace per environment or tenant, overlapping rotation); a wrong option may be another real practice (rotation, spend limits, monitoring, more keys, an application check) only when a stem fact rules it out. Write the scoped key as 'a key scoped to the <name> workspace', never 'workspace key'; no option turns on key type names, who can create which key, or organization-scoped keys calling the Admin API (G-7.3-b, decided by the user); the stem says the team uses the Claude API with API keys: no keyless authentication (G-7.3-g), no cloud-platform IAM (G-7.3-c); no environment-variable name, header name, key prefix, status string, expiration preset, or IP allowlisting decides an option (G-7.3-a, G-7.3-d); monitoring is an action, never an endpoint or report field (G-7.3-e); no Claude Code credential mechanics (G-7.3-i); name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3 (7.1 / 7.2 angles); 2.3-002 and 3.1-002 (deny rule for reading secrets/); 2.4-001 (a key per worker as a rate-limit fix); 1.1-009; 2.2-005; 2.4-007 (expired file IDs).",
+    "G-7.3-a: every client-side variant is wrong; no CORS message in this stem (that is the counterpart angle); no environment-variable name.",
+    "Stem facts that rule out each wrong option: rotating by 'the build inserts the key into the JavaScript bundle' and 'rotated it on schedule last month'; the spend limit by the key being in every browser (anyone can use it); splitting by 'runs in customers' browsers'. The back end exists already ('signs customers in')."
+  ]
+}

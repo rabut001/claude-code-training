@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-7.1-001",
+  "setting": "saas-feature",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A project-management SaaS has an in-app writing assistant for its customers. It has no tools and reads no outside content: the only input is what the signed-in customer types. The system prompt already states the content rules and how to refuse. Show a week of usage data: 0.4% of conversations are role-play prompts that try to get content the rules forbid; the main model refuses most of them, but about 1 in 40 attempts gets through; the attempts are reworded constantly and rarely share a phrase; 30 accounts produce 70% of the attempts. Legitimate customers must keep using the assistant without extra steps. End with a question such as 'What should the team add?'",
+  "tests": "Jailbreaks and direct injection, where the application's own user is the adversary: pre-screen user input with a smaller, faster model (a refusal from the screen counts as a harmful verdict) and throttle repeat offenders; tool-result handling and least privilege address other threats.",
+  "correct": [
+    {
+      "point": "Screen each customer message with a smaller, faster model before the main call, treat a refusal from the screen as a harmful verdict, and throttle accounts that repeatedly trigger it.",
+      "basis": [
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Deliver each customer message to the model as a labeled, JSON-encoded tool result, with an untrusted-content policy in the system prompt.",
+      "why_wrong": "That handles third-party content an agent reads on the user's behalf; here the hostile text is the customer's own message, and the assistant reads no outside content.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Block messages that match a list of known jailbreak phrases collected from this week's attempts.",
+      "why_wrong": "The attempts are reworded constantly and rarely share a phrase, so a literal list misses most of them; a generalized model screen does not depend on exact wording.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Apply least privilege: scope the assistant's permissions and data access as narrowly as possible so a successful attempt can do minimal damage.",
+      "why_wrong": "The assistant has no tools and reaches no data; the harm is the generated text itself, which narrowing access does not change.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the layer that closes the path the incident used and keeps the function the stem requires; a wrong option may be another real mitigation (a layer for the other threat model, a block list, removing a tool, confirmation, a prompt rule) only when a stem fact rules it out. The stem says who controls the hostile text and how it enters, and no option asks for a category name (G-7.1-a, G-7.1-b); no option or explanation says a layer makes injection impossible or that the model will always ignore embedded text (G-7.1-c); the screen is 'a smaller, faster model', never named, and no item hinges on sample field names or tag names (G-7.1-d, G-7.1-i); no Anthropic-run or Claude Code built-in protection as an answer or as a stem fact the answer depends on (G-7.1-h); no request flag that marks content untrusted and no 'injection detected' stop reason; no 'lethal trifecta' or OWASP terms; name no model; no sampling option (G-5.1-a).",
+    "Do not reuse: v1.0 Q2 (hidden instructions in a summarized web page) and CCDV-P Q3 (support agent with CRM and email tools exfiltrating data through a ticket; recipient allowlist or approval); 6.2-004, 6.2-005, 6.2-006 (non-adversarial placement and encoding); 1.2-002, 1.2-011; 3.1-007; main-model refusals 2.4-002, 4.2-003, 6.3-003.",
+    "The stem says the hostile text comes from the app's own customers and that the assistant has no tools and reads no outside content (G-7.1-a).",
+    "Stem facts that rule out each wrong option: tool-result delivery by 'no tools, reads no outside content; the input is what the customer types'; the phrase list by 'reworded constantly and rarely share a phrase'; least privilege by 'no tools and no data access'. Throttling rests on '30 accounts produce 70%'; 'without extra steps' keeps out options that add verification for everyone. Do not say the screen stops every attempt."
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "ccdvf2612-og-7.2-003",
+  "setting": "coding-agent",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An engineering team's Agent SDK agent fixes failing builds overnight in repositories that accept outside contributions; no one approves its actions. A guard hook runs before each Bash call, parses the command, and denies deletes outside the `build/` folder; the team uses a hook because its earlier deny rules missed delete commands written in other forms. Show the guard's code: the parse is wrapped in a try block whose `except` logs the error and returns `{}` 'so the agent keeps running'. Show a red-team log: a contributor's build script printed a command with an unbalanced quote that the agent then ran; the guard's parser raised an error after 3 ms, the guard returned `{}`, and a recursive delete of `src/` ran. Deletes outside `build/` must never run. End with a question such as 'What should the team change?'",
+  "tests": "A guard must fail closed under hostile input: a hook that catches its own error and returns no opinion lets the call through; it must deny when it cannot parse, and it must be tested with adversarial input.",
+  "correct": [
+    {
+      "point": "Make the guard deny the call whenever it cannot parse the command, and add malformed and adversarial commands to the guard's tests.",
+      "basis": [
+        "S37",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the guard more time before the hook is treated as failed.",
+      "why_wrong": "The parser failed after 3 ms; the guard did not run out of time, it caught its own error and returned no opinion.",
+      "kind": "judgment",
+      "basis": [
+        "S37"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Replace the guard with deny rules for `rm -r` and `rm -rf` outside `build/`.",
+      "why_wrong": "The team moved to a hook because deny rules missed delete commands written in other forms; rules match the command as written.",
+      "kind": "judgment",
+      "basis": [
+        "S18"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Replace the guard with a second model that reviews each Bash command and blocks risky ones.",
+      "why_wrong": "Deletes outside `build/` must never run; a model-judged reviewer reduces risk but does not guarantee it.",
+      "kind": "judgment",
+      "basis": [
+        "S17",
+        "S15"
+      ],
+      "trap": "unreliable-proxy"
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Claude Code: Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the deterministic layer or narrower privilege that covers the route the stem shows and keeps every capability the task needs; a wrong option may be another real control (more deny patterns, a check on command text, a sandbox, a model-judged reviewer, approvals, removing a tool, a prompt rule) only when a stem fact rules it out. Options describe the effect; the stem shows any rule or setting the answer depends on; no item turns on rule syntax, a settings key, an exit code, `onFailure`, a timeout value, or which settings file wins (G-7.2-b, G-7.2-c, decided by the user); a model-judged layer is never the sole correct answer to a must-never requirement (G-7.2-f); no built-in safeguard as the answer (G-7.2-e); no Docker flag, product name, or figure from the sandboxing article (G-7.2-d, G-7.2-g); the stem states the session's permission mode, and Manual is written 'Manual mode (config value `default`)' (G-3.1-b); key scope and credential injection are 7.3; name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3; 1.2-002 (Write/Edit hook bypassed through Bash), 1.2-004 (read-only allowed_tools with the approve-everything mode), 1.2-005 and 1.1-007 (approval callback skipped), 1.2-008, 1.2-009, 1.2-011 (check after the call); 2.3-002 and 3.1-002 (managed deny rule for secrets/); 3.1-006; 3.1-007; 3.2-007.",
+    "G-7.2-c (decided by the user): the option says 'deny when it cannot parse'; never name `onFailure`, `on_failure`, or a timeout value.",
+    "Do not reuse 1.2-011 (check after the call) or 1.2-002 (Write/Edit hook bypassed through Bash).",
+    "Stem facts that rule out each wrong option: more time by 'raised an error after 3 ms'; deny rules by 'earlier deny rules missed delete commands written in other forms'; a reviewing model by 'must never run' (G-7.2-f). 'No one approves its actions' keeps out approval options."
+  ]
+}

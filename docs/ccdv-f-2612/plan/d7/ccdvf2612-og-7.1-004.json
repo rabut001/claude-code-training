@@ -1,0 +1,66 @@
+{
+  "id": "ccdvf2612-og-7.1-004",
+  "setting": "doc-review",
+  "material": "error-log",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A legal team's contract-review agent reads counterparties' uploaded contracts through a document tool. Before each tool result reaches the agent, the code sends it to a smaller, faster model that returns a structured verdict, and passes the content on unless the verdict says an injection is suspected. Reviewers start each run from a fixed menu of request templates and cannot type free text. Show a red-team log: 12 planted documents reached the agent; for each, the screening call ended with `stop_reason: \"refusal\"` and returned no verdict; retrying the same documents gave the same refusal; 5 of the 12 changed the agent's summaries. The team expects real attacks to be worded differently from the red-team set. End with a question such as 'What should the team change?'",
+  "tests": "A screen must fail closed: a refusal or missing verdict from the screening model is treated as flagged, and the code returns an error or a stripped summary instead of the raw content.",
+  "correct": [
+    {
+      "point": "Treat a refusal or any missing verdict from the screen as flagged: return an error or a stripped summary to the agent instead of the document, and surface the attempt to the reviewer.",
+      "basis": [
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Retry the screening call until it returns a verdict, then pass or block the document on that verdict.",
+      "why_wrong": "The log shows the same documents were refused again on retry; the refusal is itself the signal, and waiting for a verdict that does not come leaves the gap.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "suppresses-signal"
+    },
+    {
+      "point": "Add the 12 planted documents' instruction strings to a block list checked before the screen.",
+      "why_wrong": "The team expects real attacks to be worded differently; a literal list built from the red-team set misses them.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "unreliable-proxy"
+    },
+    {
+      "point": "Screen the reviewers' requests as well as the documents.",
+      "why_wrong": "Reviewers choose from fixed templates and cannot type free text; the hostile text arrives in the documents.",
+      "kind": "judgment",
+      "basis": [
+        "S77"
+      ],
+      "trap": "solves-different-problem"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option is the layer that closes the path the incident used and keeps the function the stem requires; a wrong option may be another real mitigation (a layer for the other threat model, a block list, removing a tool, confirmation, a prompt rule) only when a stem fact rules it out. The stem says who controls the hostile text and how it enters, and no option asks for a category name (G-7.1-a, G-7.1-b); no option or explanation says a layer makes injection impossible or that the model will always ignore embedded text (G-7.1-c); the screen is 'a smaller, faster model', never named, and no item hinges on sample field names or tag names (G-7.1-d, G-7.1-i); no Anthropic-run or Claude Code built-in protection as an answer or as a stem fact the answer depends on (G-7.1-h); no request flag that marks content untrusted and no 'injection detected' stop reason; no 'lethal trifecta' or OWASP terms; name no model; no sampling option (G-5.1-a).",
+    "Do not reuse: v1.0 Q2 (hidden instructions in a summarized web page) and CCDV-P Q3 (support agent with CRM and email tools exfiltrating data through a ticket; recipient allowlist or approval); 6.2-004, 6.2-005, 6.2-006 (non-adversarial placement and encoding); 1.2-002, 1.2-011; 3.1-007; main-model refusals 2.4-002, 4.2-003, 6.3-003.",
+    "The refusal here is the screen's, not the main model's (2.4-002, 4.2-003, 6.3-003 cover main-model refusals); do not ask about refusal handling or fallback in general.",
+    "Do not name the verdict field (the docs' `injection_suspected` is an illustration); say 'a structured verdict'.",
+    "Stem facts that rule out each wrong option: retrying by 'retrying the same documents gave the same refusal'; the block list by 'real attacks worded differently from the red-team set'; screening reviewers by 'fixed menu of request templates and cannot type free text'."
+  ]
+}

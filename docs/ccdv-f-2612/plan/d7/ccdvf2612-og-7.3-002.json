@@ -1,0 +1,72 @@
+{
+  "id": "ccdvf2612-og-7.3-002",
+  "setting": "fintech-ops",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A fintech platform on the Claude API uses API keys. A provisioning job creates a workspace for each new business customer and reviews which API keys exist; it uses an Admin API key kept only in the job's own secret store. Five other services, including an internet-facing statement-summary service that reads statements uploaded by customers, call Claude with keys scoped to their own workspaces. Only the provisioning job needs to manage workspaces or keys; onboarding already calls it. To 'simplify secrets', the platform lead proposes putting the Admin API key in the shared secrets namespace that every service reads. End with a question such as 'How should the team respond to this proposal?'",
+  "tests": "Admin keys versus workspace-scoped keys: the admin credential manages the organization, so it stays only with the component that manages it; every other service keeps the narrowest key that does its job.",
+  "correct": [
+    {
+      "point": "Reject it: keep the Admin API key only in the provisioning job's secret store, and keep each service on its key scoped to its own workspace.",
+      "basis": [
+        "S78",
+        "S79"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it, and monitor the Admin API key's usage every week.",
+      "why_wrong": "Monitoring finds misuse after the fact; every service, including the internet-facing one, would still hold a key that manages the organization, which only the provisioning job needs.",
+      "kind": "judgment",
+      "basis": [
+        "S78",
+        "S79"
+      ],
+      "trap": "over-privileged"
+    },
+    {
+      "point": "Accept it, and rotate the Admin API key every month.",
+      "why_wrong": "Rotation shortens how long a leaked key works, but every service would still hold organization management that only the provisioning job needs.",
+      "kind": "judgment",
+      "basis": [
+        "S78"
+      ],
+      "trap": "over-privileged"
+    },
+    {
+      "point": "Give each service its own Admin API key instead of one shared key, so usage can be traced to the service.",
+      "why_wrong": "Attribution helps monitoring, but each service would then hold a key that manages the organization; only the provisioning job needs one.",
+      "kind": "judgment",
+      "basis": [
+        "S78",
+        "S79"
+      ],
+      "trap": "over-privileged"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
+    "The correct option keeps each key within its intended scope (on the team's server, the narrowest workspace scope, a workspace per environment or tenant, overlapping rotation); a wrong option may be another real practice (rotation, spend limits, monitoring, more keys, an application check) only when a stem fact rules it out. Write the scoped key as 'a key scoped to the <name> workspace', never 'workspace key'; no option turns on key type names, who can create which key, or organization-scoped keys calling the Admin API (G-7.3-b, decided by the user); the stem says the team uses the Claude API with API keys: no keyless authentication (G-7.3-g), no cloud-platform IAM (G-7.3-c); no environment-variable name, header name, key prefix, status string, expiration preset, or IP allowlisting decides an option (G-7.3-a, G-7.3-d); monitoring is an action, never an endpoint or report field (G-7.3-e); no Claude Code credential mechanics (G-7.3-i); name no model.",
+    "Do not reuse: v1.0 Q2 and CCDV-P Q3 (7.1 / 7.2 angles); 2.3-002 and 3.1-002 (deny rule for reading secrets/); 2.4-001 (a key per worker as a rate-limit fix); 1.1-009; 2.2-005; 2.4-007 (expired file IDs).",
+    "G-7.3-b (decided by the user): write 'keys scoped to their own workspaces'; never 'workspace key'; no option turns on key type names, who can create keys, or organization-scoped keys calling the Admin API.",
+    "Stem facts that rule out each wrong option: all three by 'only the provisioning job needs to manage workspaces or keys' and 'internet-facing ... reads statements uploaded by customers' (a leak there would reach organization management)."
+  ]
+}
