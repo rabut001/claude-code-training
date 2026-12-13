@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-4.2-008",
+  "exam": "ccdv-f-2612",
+  "domain": "d4",
+  "subdomain": "4.2 Failure-Mode Diagnosis",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "A SaaS order-support agent tells customers with existing orders that they have none. One trace shows `get_orders` returning `{\"orders\": []}`, followed by 'You have no orders on file.' The tool description defines an empty list as no orders. Its handler includes `except TimeoutError: return {\"orders\": []}`. Order-service logs record timeouts at the complaint timestamps. What is the most likely cause, and where should it be fixed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model invents an empty order history; require it to quote the returned order records before making customer-facing claims so its answers can be checked.",
+        "note": "The answer matches the empty list returned by the tool; the discrepancy did not originate in the model's account."
+      },
+      {
+        "id": "b",
+        "text": "The model ends its lookup too early; instruct it to call `get_orders` again after an empty list so a later lookup can recover the records.",
+        "note": "An empty list is presented as a valid no-orders result; the model receives no signal that the lookup failed."
+      },
+      {
+        "id": "c",
+        "text": "The model misinterprets the tool's empty-list convention; expand the tool description with result examples so it distinguishes customers with orders from customers without them.",
+        "note": "The description already defines the empty list, and the answer follows that definition; the returned data is the problem."
+      },
+      {
+        "id": "d",
+        "text": "The handler represents timeouts as empty order histories; return a `tool_result` with `is_error` and timeout details so failed lookups remain distinguishable from successful empty results.",
+        "note": "Tool execution failures must remain visible as errors; representing failure as valid data makes a faithful model answer misleading."
+      }
+    ],
+    "explanation": "Compare the model's answer with the tool result and the handler; an incorrect success result requires an integration fix."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
