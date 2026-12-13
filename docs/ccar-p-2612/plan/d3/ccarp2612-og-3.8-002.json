@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.8-002",
+  "setting": "healthcare",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.8",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A hospital network drafts discharge summaries with Claude on Amazon Bedrock. Its data-protection agreement requires patient data to be processed only within its country, so it calls a regional endpoint for that geography; the stem states that regional endpoints keep routing within a geography while global endpoints route dynamically for availability, possibly elsewhere. Two workloads share the route: clinicians drafting at the bedside (interactive; clinicians accept waits of up to about a minute) and a batch of discharge letters that must be ready by 08:00 the next morning. Show throughput data in words: during a 40-minute regional capacity incident, 30% of requests on the regional route failed with overloaded or throttling errors; the account's quota usage was about 40% of its limit; the dashboard shows the global endpoint for the same model unaffected. End with a question such as 'Which plan best reduces the impact of such incidents while meeting the hospital's obligations?'",
+  "tests": "Fallback routing is correct only when the alternative path meets the binding constraint; the residency obligation is binding, so stay on the regional route, retry interactive work with capped backoff, and defer the non-urgent batch.",
+  "correct": [
+    {
+      "point": "Keep both workloads on the regional endpoint, retry bedside drafts with capped exponential backoff, and hold the letter batch until regional error rates recover.",
+      "basis": [
+        "S56",
+        "S47"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Route requests to the global endpoint while the regional error rate is high, and switch back to the regional endpoint once it recovers.",
+      "why_wrong": "Global routing may process patient data outside the country, which the agreement forbids; residency is the binding constraint.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S56"
+      ]
+    },
+    {
+      "point": "Send any failed request to a smaller Claude model on the same regional endpoint, so that drafts keep flowing while capacity is short.",
+      "why_wrong": "The failures are capacity errors on that route, to be retried with backoff; model fallback is meant for refusals and changes clinical drafts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S50",
+        "S47"
+      ]
+    },
+    {
+      "point": "Raise the account's quota for the regional endpoint, so that the drafting service has more headroom during busy periods.",
+      "why_wrong": "Quota usage was about 40%; the errors came from regional capacity, which a higher account quota does not add.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S55",
+        "S47"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Amazon Bedrock (runtime)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Do not reuse guide sample 1 (residency with attestations vs newest features vs a hosted agent loop): this item is about reliability during an incident, not choosing a surface; do not mention feature availability or hosting.",
+    "G-3.8-e: the stem states the regional/global endpoint behavior it relies on; no option turns on endpoint prefixes, quota figures, or a feature list. G-3.8-d: the trigger is an error. G-3.8-b: no SDK retry defaults.",
+    "Stem facts that rule out each wrong option: global endpoint by the agreement ('only within its country') and the stated global routing; smaller model by the errors being capacity errors (not refusals) on the same route; higher quota by 'quota usage about 40%'. Each is right in another stem: global endpoint when residency is flexible, model fallback for refusals, more quota when throttled at the account's own limit. The bedside wait tolerance (about a minute) makes capped backoff acceptable; the 08:00 deadline makes deferral acceptable."
+  ]
+}

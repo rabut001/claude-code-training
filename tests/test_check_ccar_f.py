@@ -598,5 +598,50 @@ class Main(unittest.TestCase):
             self.assertIn("問題フォルダがありません", str(cm.exception.code))
 
 
+class Ccarp2612(unittest.TestCase):
+    """--exam ccar-p-2612：現場と材料があり、すべて1つ選ぶ問題。問い方と誤りの手口が増え、語数の目安が違う。"""
+
+    PID = "ccarp2612-og-3.8-001"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        for rel in ("docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
+            src, dst = ROOT / rel, self.tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        self.qroot = self.tmp / "questions"
+        self.qroot.mkdir()
+        self.path = self.tmp / "docs/ccar-p-2612/plan/d3" / f"{self.PID}.json"
+
+    def run_check(self):
+        return check_ccar_f.run(self.tmp, self.qroot, None, exam="ccar-p-2612")
+
+    def edit(self, **kw):
+        it = json.loads(self.path.read_text(encoding="utf-8"))
+        it.update(kw)
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        return it
+
+    def test_repository_plan_has_no_errors(self):
+        r, _ = self.run_check()
+        self.assertEqual(r.errors, [])
+
+    def test_single_only(self):
+        self.edit(type="multi", select=2, ask="select-n")
+        self.assertTrue(any("すべて1つ選ぶ問題" in e for e in self.run_check()[0].errors))
+
+    def test_extra_ask_and_trap_are_accepted(self):
+        it = self.edit(ask="binding-constraint")
+        it["wrong"][0]["trap"] = "control-for-other-property"
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        self.assertEqual(self.run_check()[0].errors, [])
+
+    def test_extra_ask_is_not_shared_with_other_exams(self):
+        self.assertNotIn("binding-constraint", check_ccar_f.EXAMS["ccdv-f-2612"].asks)
+        self.assertIn("rarer-not-removed", check_ccar_f.EXAMS["ccar-p-2612"].traps)
+        self.assertEqual(check_ccar_f.EXAMS["ccar-p-2612"].stem_words, (50, 110))
+
+
 if __name__ == "__main__":
     unittest.main()

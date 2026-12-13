@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.8-001",
+  "setting": "retail",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.8",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A retailer's customer-support agent (order status, returns) calls the Claude API from the company's own service. During a 25-minute provider overload incident, only about 6% of model calls failed with overloaded errors, yet the number of requests the service sent tripled and stayed high until the incident ended. Show a retry log for one customer turn in words or short backticked fields: the SDK client is configured to make up to 3 attempts per call; the team's wrapper around the client retries each failed call up to 4 times with a fixed 1-second wait; when the wrapper gives up, the orchestrator re-runs the whole turn (repeating earlier model calls and the read-only order lookups) up to 2 more times. State that the organization's rate-limit usage stayed below 50% throughout. Do not name the cause (the stacked retry layers multiplying attempts). End with a question such as 'Which change most directly addresses the traffic growth without giving up recovery from transient errors?'",
+  "tests": "Retry and backoff at one layer: stacked retry layers multiply attempts during overload; keep a single capped retry layer with exponential backoff that honors the server's suggested wait, and remove the other layers for transient errors.",
+  "correct": [
+    {
+      "point": "Keep one retry layer with exponential backoff that honors the server's suggested wait and caps attempts, and remove the wrapper's retries and the turn re-run for overload errors.",
+      "basis": [
+        "S47",
+        "S48"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Fall back to a second Claude model whenever a call returns an overloaded error, so that customers keep getting answers during the incident.",
+      "why_wrong": "Overload errors are transient and are retried with backoff; model fallback is defined for refusals and would also change answers.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S50",
+        "S47"
+      ]
+    },
+    {
+      "point": "Shorten the client timeout so that a slow attempt is abandoned sooner and the next attempt starts earlier.",
+      "why_wrong": "Starting attempts sooner sends the multiplied attempts faster; the calls failed with overload errors, not hung connections.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S47"
+      ]
+    },
+    {
+      "point": "Request a higher rate limit for the organization so that the tripled request volume stays within its allowance.",
+      "why_wrong": "Usage stayed below half the limit; the errors were provider overload, and a higher limit does not reduce the multiplied attempts.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S47",
+        "S49"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Do not reuse: guide sample 2 (payment tool, rate-limit burst, double payment); CCDV-P Q1 (one fallback path mixing rate limits, length stops and refusals). No duplicate side effect in this item: the lookups are read-only.",
+    "G-3.8-b: the stem states every retry layer and its counts as configured by the team; no option depends on the SDK's default retry count, backoff bounds, or header names. G-3.8-d: the trigger is an error, not a refusal.",
+    "Stem facts that rule out each wrong option: fallback by 'overloaded errors' being transient (only 6% failed, incident ended); shorter timeout by the failures being overload errors returned by the provider; higher rate limit by 'rate-limit usage stayed below 50%'. Each is right in another stem: fallback for refusals, shorter timeout for hung connections, higher limit for sustained 429s at the limit."
+  ]
+}

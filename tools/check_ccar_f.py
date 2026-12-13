@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""自作の問題（CCAR-F、CCDV-F 2612）の出題計画と問題を確かめ、進み具合を集計する。
+"""自作の問題（CCAR-F、CCDV-F 2612、CCAR-P 2612）の出題計画と問題を確かめ、進み具合を集計する。
 
 作問ガイド（docs/<試験ID>/authoring-guide.md）と指示書（CCAR-F は docs/tasks/claude-001-ccar-f-roadmap.md、
-CCDV-F 2612 は docs/tasks/claude-003-ccdv-f-2612-roadmap.md）の工程4・7・8で使う。
+CCDV-F 2612 は docs/tasks/claude-003-ccdv-f-2612-roadmap.md、CCAR-P 2612 は docs/tasks/claude-004-ccar-p-2612-roadmap.md）
+の工程4・7・8で使う。
 試験は --exam で選ぶ（既定は ccar-f）。計画の状況の軸は、CCAR-F がシナリオ（scenario）、
-CCDV-F 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
+CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
 「計画どおりか」「作問ガイドの目安に合うか」を確かめる。
 
 使い方（開発用コンテナ経由）:
     ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
     ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
     ./dev py tools/check_ccar_f.py --exam ccdv-f-2612   # docs/ccdv-f-2612/plan/ と data/questions/ccdv-f-2612/
+    ./dev py tools/check_ccar_f.py --exam ccar-p-2612   # docs/ccar-p-2612/plan/ と data/questions/ccar-p-2612/
 
 量産（docs/ccar-f/batches.md）で使う機能:
     ./dev ccarf-status                              # Codex のブランチの問題を取り出して --status を実行する
@@ -51,6 +53,19 @@ class Exam:
     axes: tuple[str, ...]          # 計画の1問のファイルにある、状況の軸の項目（最初のものでまとめて集計する）
     ccar_f_policies: bool = False  # CCAR-F の差の方針（G-1.3-a・b）を問題で確かめる
     no_invented_names: bool = False  # 誤りの選択肢に存在しない名前を作らない（CCDV-F 2612 の作問ガイドの「3-2」）
+    single_only: bool = False      # すべて1つ選ぶ問題にする（CCAR-P 2612）
+    extra_asks: frozenset = frozenset()   # この試験の作問ガイドで足した問い方
+    extra_traps: frozenset = frozenset()  # この試験の作問ガイドで足した誤りの手口
+    stem_words: tuple[int, int] = (30, 100)   # 問題文の語数の目安（警告だけ）
+    option_words: tuple[int, int] = (8, 35)   # 選択肢の語数の目安（警告だけ）
+
+    @property
+    def asks(self) -> set[str]:
+        return ASKS | self.extra_asks
+
+    @property
+    def traps(self) -> set[str]:
+        return TRAPS | self.extra_traps
 
     @property
     def id_re(self) -> re.Pattern:
@@ -64,6 +79,11 @@ class Exam:
 EXAMS = {
     "ccar-f": Exam("ccar-f", "ccarf", ("scenario",), ccar_f_policies=True),
     "ccdv-f-2612": Exam("ccdv-f-2612", "ccdvf2612", ("setting", "material"), no_invented_names=True),
+    "ccar-p-2612": Exam("ccar-p-2612", "ccarp2612", ("setting", "material"), no_invented_names=True, single_only=True,
+                        extra_asks=frozenset({"binding-constraint", "fails-first", "missing-element"}),
+                        extra_traps=frozenset({"rarer-not-removed", "control-for-other-property", "after-the-fact",
+                                               "no-tradeoff-claimed"}),
+                        stem_words=(50, 110), option_words=(10, 35)),
 }
 AXIS_LABELS = {"scenario": "シナリオ", "setting": "現場", "material": "材料"}
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
@@ -93,9 +113,7 @@ WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
 WRONG_REQUIRED = WRONG_KEYS - {"trap"}
 NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
 
-# 作問ガイドの目安（警告だけ）
-STEM_WORDS = (30, 100)
-OPTION_WORDS = (8, 35)
+# 作問ガイドの目安（警告だけ。問題文と選択肢の語数は試験ごと：Exam.stem_words・option_words）
 OPTION_RATIO = 1.5
 NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
 EXPLANATION_WORDS = 30                      # 解説の語数の上限
@@ -243,14 +261,16 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
     correct, wrong = it.get("correct"), it.get("wrong")
     if typ not in ("single", "multi"):
         r.err(where, "type は single か multi にしてください")
+    elif exam.single_only and typ != "single":
+        r.err(where, "この試験の問題は、すべて1つ選ぶ問題（single）にしてください")
     if it.get("difficulty") not in (1, 2, 3):
         r.err(where, "difficulty は 1・2・3 のどれかにしてください")
     pattern = it.get("pattern")
     if pattern not in PATTERNS:
         r.err(where, f"pattern は {', '.join(PATTERNS)} のどれかにしてください")
     ask = it.get("ask")
-    if ask not in ASKS:
-        r.err(where, f"ask は {', '.join(sorted(ASKS))} のどれかにしてください")
+    if ask not in exam.asks:
+        r.err(where, f"ask は {', '.join(sorted(exam.asks))} のどれかにしてください")
     elif (ask == "select-n") != (typ == "multi"):
         r.err(where, "複数選ぶ問題（multi）の ask は select-n、1つ選ぶ問題では select-n 以外にしてください")
     for k in ("situation", "tests"):
@@ -297,7 +317,7 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
                 r.err(w, f"{k} が空です")
         if x.get("kind") not in KINDS:
             r.err(w, "kind は judgment か knowledge にしてください")
-        if "trap" in x and x["trap"] not in TRAPS:
+        if "trap" in x and x["trap"] not in exam.traps:
             r.err(w, f"trap {x['trap']!r} は作問ガイドの「5」の一覧にありません")
         if exam.no_invented_names and x.get("trap") == "nonexistent-feature":
             r.warn(w, "この試験では、存在しない名前の誤り（nonexistent-feature）を使いません（作問ガイドの「3-2」）")
@@ -457,12 +477,13 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
     nw = len(words(stem))
-    if not STEM_WORDS[0] <= nw <= STEM_WORDS[1]:
-        r.warn(w, f"問題文が {nw} 語です（目安は {STEM_WORDS[0]}〜{STEM_WORDS[1]} 語）")
+    lo, hi = exam.stem_words
+    if not lo <= nw <= hi:
+        r.warn(w, f"問題文が {nw} 語です（目安は {lo}〜{hi} 語）")
     lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
     for oid, n in lens.items():
-        if not OPTION_WORDS[0] <= n <= OPTION_WORDS[1]:
-            r.warn(w, f"選択肢 {oid} が {n} 語です（目安は {OPTION_WORDS[0]}〜{OPTION_WORDS[1]} 語）")
+        if not exam.option_words[0] <= n <= exam.option_words[1]:
+            r.warn(w, f"選択肢 {oid} が {n} 語です（目安は {exam.option_words[0]}〜{exam.option_words[1]} 語）")
     if lens and min(lens.values()) > 0 and max(lens.values()) / min(lens.values()) > OPTION_RATIO:
         r.warn(w, f"選択肢の長さの差が大きい（最長 {max(lens.values())} 語、最短 {min(lens.values())} 語）")
     sel = q.get("select")

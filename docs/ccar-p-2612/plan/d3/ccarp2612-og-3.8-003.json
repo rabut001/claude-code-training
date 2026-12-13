@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-3.8-003",
+  "setting": "insurance",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.8",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "An insurer's claims-intake agent has four tools: `search_policy` and `get_claim` (read-only), `send_claim_email` (emails the claimant), and `update_claim_status` (writes to the claims system). A wrapper retries any tool call that fails or times out. Show an incident review summary: one claimant received the same acknowledgment email twice; logs show the first `send_claim_email` call timed out at the client after the mail provider had accepted the message, and the wrapper retried it. The review also notes that read-only tool calls fail transiently about 1% of the time at peak and succeed on retry, and that acknowledgments must go out within minutes. The team proposes disabling automatic retries for all tools. End with a question such as 'How should the architect respond to this proposal?'",
+  "tests": "Idempotency for side-effecting tools, scoped correctly: keep backoff retries where calls are safe to repeat (reads) and make side-effecting tools safe under retry with one key per intended action, rather than giving up retries everywhere.",
+  "correct": [
+    {
+      "point": "Keep backoff retries for the read-only tools, and make the email and status tools idempotent with one key per intended action reused on every retry.",
+      "basis": [
+        "S01",
+        "S47"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt the proposal for all four tools, and surface any failed tool call to the claims handler so that a person decides whether to repeat it.",
+      "why_wrong": "Read-only calls fail transiently about 1% of the time and recover on retry; removing retries turns them into manual work.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S47"
+      ]
+    },
+    {
+      "point": "Require a claims handler to approve each email before the agent sends it, and leave the wrapper's retry behavior unchanged.",
+      "why_wrong": "Approval happens before the call, so the wrapper can still resend an approved email; it also delays acknowledgments due within minutes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Lengthen the client timeout on the email tool so that the provider's acceptance usually arrives before the wrapper gives up.",
+      "why_wrong": "A longer timeout makes the race rarer but a late acceptance can still trigger a resend; the repeat itself is not made safe.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Do not reuse guide sample 2 (payment tool, rate-limit burst, client timeout after execution, double payment): here the effect is an email, there is no rate-limit burst, and the question evaluates a blanket proposal. Do not use the word 'payment' or 'reimbursement'.",
+    "G-3.8-c: the stem shows (1) the tool changes something outside the conversation (email sent), (2) a repeat of a call whose first attempt completed (timeout after acceptance, wrapper retry), (3) the guard sits at the tool; explanations cite only S01 for idempotency; never say 'exactly-once'; no vendor header names.",
+    "Stem facts that rule out each wrong option: adopting the proposal by the 1% transient read failures that recover on retry; per-email approval by approval preceding the wrapper's retry and the 'within minutes' requirement; longer timeout by the provider's late acceptance (the mechanism remains). Each is right in another stem: disabling retries for a tool with no safe repeat and no way to add a key, approval before high-stakes irreversible messages, a longer timeout when normal latency exceeds it."
+  ]
+}

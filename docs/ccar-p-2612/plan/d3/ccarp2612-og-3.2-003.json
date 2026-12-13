@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-3.2-003",
+  "setting": "eng-platform",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A platform team runs an Agent SDK code-review agent in a fresh container for every pull request to its open-source repositories, including pull requests from external contributors. Show the container configuration as short fields: environment variables `MODEL_API_KEY` (a key scoped to the review workspace, with a spend limit) and `REPO_TOKEN` (can only post review comments); network egress allowed only to the model API and the git host; the pull request checkout mounted read-only. A security review notes that the agent's shell tool runs the repository's build scripts, which a pull request can change, and that the review comments are the agent's only intended output. End with a question such as 'Which change most directly removes the credential exposure?'",
+  "tests": "Keep credentials outside the agent's boundary: an agent processing untrusted content should call services through a proxy outside its environment that injects credentials, so code inside the container never sees them.",
+  "correct": [
+    {
+      "point": "Run a proxy outside the container that adds the model key and repository token to outgoing requests, so neither credential exists inside the container.",
+      "basis": [
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Limit the container's network egress to the model API and the git host, so that stolen values cannot reach other servers.",
+      "why_wrong": "Egress is already limited to those two hosts, and a build script can still read both credentials from the environment.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S82"
+      ]
+    },
+    {
+      "point": "Issue both credentials fresh for each review run with a one-hour expiry, so that a copied value soon stops working.",
+      "why_wrong": "A pull request's build script can read and use them during the run; shorter lifetimes narrow the window but leave them exposed.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S82",
+        "S64"
+      ]
+    },
+    {
+      "point": "Reduce the repository token to read-only access and keep the model key scoped to the review workspace with its spend limit.",
+      "why_wrong": "The agent must post review comments, which a read-only token cannot do, and both values stay readable in the container.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "G-3.2-d: the correct option keeps the credential where the agent cannot read it; no proxy product, environment-variable semantics, Docker flag, or TLS mechanics decide an option. The variable names in the stem are material only. G-3.2-b: short-lived tokens appear only as a wrong option here because the decisive risk is exposure inside the container, not lifetime.",
+    "Do not reuse old guide sample 1 (removing refund/delete tools) or CCDV-F 2612 7.2 angles on sandbox configuration; no prompt-instruction option.",
+    "Stem facts that rule out each wrong option: egress by 'egress allowed only to the model API and the git host' (already done) and the build script reading the environment; per-run tokens by the build script running during the run; read-only token by 'review comments are the agent's intended output'. Each is right in another stem: egress limits when egress is open, per-run short-lived tokens when the risk is a stored long-lived key, a read-only token when the agent only reads."
+  ]
+}
