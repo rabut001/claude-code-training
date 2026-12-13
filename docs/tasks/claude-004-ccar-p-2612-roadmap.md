@@ -168,6 +168,10 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 作業メモ
 
+- 2026-12-14：引き継ぎ（セッションを切り替えるため）。
+  - ブランチ：`app/ccar-p-2612-setup` → `app/ccar-p-2612-notes` → `app/ccar-p-2612-plan` の順に分岐していて、どれも main には未マージ（マージはユーザー）。作業ツリーに未コミットの変更はない。
+  - 次にすること：(1) ユーザーが作問ガイドの案と試作6問の計画を承認する（直す点があれば直す）。(2) Codex の和訳（`codex-086`）が終わったら工程5（試作）。そのときに `dev` スクリプトの試験の判定に `ccar-p-2612` を足し、`docs/ccar-p-2612/batches.md` と Codex への指示書を作る。(3) 残りのスキルのまとめ資料（工程2）は、試作と作風の確認のあとに量産のバッチで書く。
+  - 台帳に足す候補（3.2 のまとめ資料を書いたときに見つけた。まだ足していない）：`managed-agents/secure-deployment.md`、`manage-claude/authentication.md`、`manage-claude/admin-api-keys.md`、`managed-agents/workload-authorization-grants.md`。
 - 2026-12-14：工程4を始めた（`app/ccar-p-2612-plan`。`app/ccar-p-2612-notes` から分岐）。
   - 作問ガイドの案 `docs/ccar-p-2612/authoring-guide.md`：CCDV-F 2612 のものをもとに、次を変えた。型の目安（direct 40・symptom 60・tradeoff 70・knowledge 10。新しいサンプルの2問が tradeoff のため）、すべて1つ選ぶ問題、問題文 50〜110語・選択肢 10〜35語、成果物を読ませる問題の書き方、問い方の追加（`binding-constraint`・`fails-first`・`missing-element`）、誤りの手口の追加（`rarer-not-removed`・`control-for-other-property`・`after-the-fact`・`no-tradeoff-claimed`）、規制の名前や提供面の機能の一覧で正誤を決めないこと、CCAR-F・CCDV-F 2612 の自作の問題の題材を使い回さないこと。
   - `plan/targets.json`：スキルごとの数（1スキル3〜6問。1.4・1.6 を6問、2.5 を3問にしたのは仮）、現場12個、材料13個。
