@@ -1,0 +1,65 @@
+{
+  "id": "ccdvf2612-og-4.2-004",
+  "setting": "ci-automation",
+  "material": "prompt",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A CI team built an agent that fixes lint errors on pull requests. It has tools to read files, edit files, and run the linter. Show its system prompt: 'You are a lint assistant. Can you suggest improvements to the files with lint errors?' Show a trace: the agent reads two files, then replies with a list of proposed changes and ends its turn without calling the edit tool; this happens in 85% of runs. The edit tool works when called. Do not state the cause in the stem. End with a question such as 'Which change would most effectively get the agent to apply the fixes?'",
+  "tests": "Under-acting caused by wording: a request phrased as 'can you suggest' is followed as a request for suggestions; tell the model directly to make the changes (or set a default-to-action instruction).",
+  "correct": [
+    {
+      "point": "Rewrite the instruction to say directly what to do, for example 'Fix the lint errors by editing the files, then run the linter to confirm', so applying changes is the default.",
+      "basis": [
+        "S74"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a second editing tool that applies a whole patch at once, so the agent has an easier way to change several files.",
+      "why_wrong": "The existing edit tool works when called; the agent does not try to edit at all.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S74"
+      ]
+    },
+    {
+      "point": "Retry runs that end without an edit, up to three times, so that a later attempt applies the changes.",
+      "why_wrong": "Every retry sends the same instruction to suggest improvements, so it produces suggestions again.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S74"
+      ]
+    },
+    {
+      "point": "Raise the effort setting for the agent so that it works through the task more thoroughly before ending its turn.",
+      "why_wrong": "The agent completes what it was asked: suggestions; more effort does not change the instruction.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S74",
+        "S59"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "Do not offer lowering temperature or other sampling parameters (G-4.2-c), and no forced tool choice option (G-2.1-e / G-4.2-d).",
+    "Model-specific tendencies are not decisive (G-2.2-c); do not name a model."
+  ]
+}
