@@ -126,7 +126,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `orig_id` | 元データでの ID |
 | `license` | `MIT` |
 
-**自作の問題**（このアプリの作成者が、公式資料をもとに書いた問題。CCAR-F と CCDV-F の 2026/12/07 以降の版。AGENTS.md の「3-1」）は、次の形にします。
+**自作の問題**（このアプリの作成者が、公式資料をもとに書いた問題。CCAR-F と、CCDV-F・CCAR-P の 2026/12/07 以降の版。AGENTS.md の「3-1」）は、次の形にします。
 
 ```json
 "source": { "kind": "original", "license": "MIT" }
@@ -177,13 +177,14 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 
 **自作の問題**は、`<試験の略号>-<出典の略号>-<TS>-<3桁の連番>` とします。TS は試験ガイドの Task Statement の番号（`1.2` など）で、先頭の数字は分野の番号と同じにします。連番は TS ごとに `001` から振ります。
 
-試験ガイドの項目に番号がない試験（CCDV-F の 2026/12/07 以降の版。項目は「スキル」と呼ばれている）では、分野ごとに、ガイドに載っている順で `1.1`、`1.2`、… と番号を振り、TS の代わりに使います。
-番号とスキルの対応は、その試験の指示書（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-1」）に書き、一度決めたら変えません。
+試験ガイドの項目に番号がない試験（CCDV-F と CCAR-P の 2026/12/07 以降の版。項目は「スキル」と呼ばれている）では、分野ごとに、ガイドに載っている順で `1.1`、`1.2`、… と番号を振り、TS の代わりに使います。
+番号とスキルの対応は、その試験の指示書（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md`、`docs/tasks/claude-004-ccar-p-2612-roadmap.md` の「2-1」）に書き、一度決めたら変えません。
 
 | 試験 | 出典 | TS（スキル） | 問題ID |
 |---|---|---|---|
 | CCAR-F（`ccarf`） | 自作（`og`） | 1.2 の3問目 | `ccarf-og-1.2-003` |
 | CCDV-F 2026/12/07 以降（`ccdvf2612`） | 自作（`og`） | 2.1（Messages API Mechanics）の1問目 | `ccdvf2612-og-2.1-001` |
+| CCAR-P 2026/12/07 以降（`ccarp2612`） | 自作（`og`） | 3.8（Production Reliability Controls）の1問目 | `ccarp2612-og-3.8-001` |
 
 ## 4. 試験ファイル（`data/exams/<exam>.json`）
 
@@ -193,7 +194,7 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 | `name.en` / `name.ja` | 試験名 |
 | `edition.from` / `edition.until` | その試験ガイドで受験できる期間（`YYYY-MM-DD`、両端を含む）。決まっていない側は `null`（「4-1」） |
 | `id_prefix` | 問題IDの先頭に付ける試験の略号（`ccdvf` など）。試験ごとに重複しない |
-| `exam.questions` / `exam.minutes` | 本番の問題数と制限時間。問題数は、採点されない問題も含めた本番の数（CCDV-F の 2026/12/07 以降の版は70問。うち採点は60問） |
+| `exam.questions` / `exam.minutes` | 本番の問題数と制限時間。問題数は、採点されない問題も含めた本番の数（CCDV-F と CCAR-P の 2026/12/07 以降の版は70問。うち採点は60問） |
 | `exam.pass_scaled` / `scale_min` / `scale_max` | 合格ライン（スケールスコア） |
 | `exam.pass_raw_estimate` | 正答率で見た合格の目安（`(720-100)/900`。公式の値ではない） |
 | `domains[]` | 分野。`id`、`name.en` / `name.ja`、`weight`（配分 %）、`mock_items`（模試での出題数。合計は `exam.questions` と同じ） |
@@ -213,6 +214,7 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 |---|---|---|---|
 | CCDV-F（2026/12/06 以前） | `ccdv-f` | `ccdvf` | `{ "from": null, "until": "2026-12-06" }` |
 | CCDV-F（2026/12/07 以降。試験ガイド v1.1） | `ccdv-f-2612` | `ccdvf2612` | `{ "from": "2026-12-07", "until": null }` |
+| CCAR-P（2026/12/07 以降。試験ガイド v1.1） | `ccar-p-2612` | `ccarp2612` | `{ "from": "2026-12-07", "until": null }` |
 | CCAR-F（試験ガイド v1.1。次の改訂は未定） | `ccar-f` | `ccarf` | `{ "from": null, "until": null }` |
 
 - アプリは `edition` から「2026/12/06 以前」「2026/12/07 以降」のような表示を作り、試験名に添えます。

@@ -282,7 +282,7 @@ class Build(Base):
         self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
-        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-f": (1, 0)})
+        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (0, 0), "ccar-f": (1, 0)})
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
         self.assertEqual(editions["ccar-f"], {"from": None, "until": None})

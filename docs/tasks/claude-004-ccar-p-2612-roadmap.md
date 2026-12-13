@@ -1,0 +1,169 @@
+# claude-004：CCAR-P（2026/12/07 以降）の英語問題を作る（資料の取得からレビュー完了まで）
+
+- 状態：作業中（工程0が完了。次は工程1）
+- 担当：Claude Code（この表の更新）。各工程の担当は「4. 工程」の表のとおり
+- ブランチ：`app/ccar-p-2612-setup`（工程0とこの指示書）。各工程は、それぞれのブランチで行う
+- 範囲：公式資料を取得してから、**英語の問題180問のレビューが終わるまで**。和訳は範囲の外（「6. この後」）
+
+CCAR-P の試験ガイドは 2026/12/07 から v1.1 に改訂されました。古い版の問題集（bajor）は古いガイド向けで、新しい版に合う MIT ライセンスの問題集はありません。
+そこで、CCDV-F 2612（`claude-003`）と同じ方法で、**公式資料をもとに自分たちで英語の問題を作り**、そのあとは今までと同じルールで和訳します。
+古い版の試験（`ccar-p`、228問）はそのまま残します（`docs/data-format.md` の「4-1」）。
+
+## 1. 決めたこと
+
+### 決定済み（以前の相談。`claude-003` の「1」と「6」）
+
+| 項目 | 決めたこと |
+|---|---|
+| 進める順番 | CCDV-F 2612 を先に作り、CCAR-P 2612 はそのあと（2026-12-10） |
+| 進め方 | CCDV-F 2612 と同じ流れ（取り決め → 資料 → まとめ資料 → 差への方針 → 計画 → 試作 → 作風の確認 → 量産 → レビュー）。CCAR-F・CCDV-F 2612 で決めたこと（使う資料・使わない資料、担当、レビューの方法、問題の型、計画の確認、名前や値そのもので正誤を決めないこと、差への方針の決め方）は引き継ぐ |
+
+### 工程0で決めたこと（ユーザーが承認。2026-12-14）
+
+| 項目 | 決めたこと |
+|---|---|
+| 正にする資料 | 公式の試験ガイド **v1.1**（2026/12/07 から有効）。正解はガイドに合わせる。現行ドキュメントとの差は記録し、答えが変わりうる差（CHANGED／INVERTED）の扱いはユーザーが決める |
+| 試験ID | `ccar-p-2612`、問題IDの略号は `ccarp2612`、`edition` は `{ "from": "2026-12-07", "until": null }`（`data/exams/ccar-p-2612.json`） |
+| シナリオ | **持たせない**（CCDV-F 2612 と同じ）。ガイドに固定のシナリオがなく、サンプル問題も1問ずつ独立した状況のため。ばらつきは計画の中で **スキル × 材料 × 現場** で作る（「3」） |
+| 模試の問題数 | 本番と同じ **70問**（採点される60問と、採点されない10問）を、分野の配分で割る（最大剰余法。D1 と D7 は端数が同じなので、配分の大きい D1 に足した）：D1 13・D2 9・D3 15・D4 12・D5 11・D6 5・D7 5 |
+| 作る問題数 | **180問**（採点される60問の3倍）。分野ごとに D1 32・D2 23・D3 38・D4 31・D5 29・D6 13・D7 14（配分 × 180 を四捨五入） |
+| 問題ID | `ccarp2612-og-<スキルの番号>-<3桁の連番>`（例：`ccarp2612-og-3.8-001`）。ガイドのスキルには番号がないので、分野ごとにガイドに載っている順で番号を振る（「2-1」） |
+| 資料の置き場所 | `docs/ccar-p-2612/`（`docs/ccdv-f-2612/` と同じ構成。`notes/scenarios/` は作らない）。公式資料は `.cache/ccar-p-2612/sources/` に取得する |
+| 根拠にしてよい資料 | CCAR-F・CCDV-F 2612 と同じ公式資料に、**Anthropic の研究記事**（anthropic.com/research）を足す（ユーザーが決定）。評価の実験計画（4.4）、偏り（5.6）、判定役の偏り（4.3）のように、ドキュメントに書かれていないスキルがあるため。`AGENTS.md` の「3-1」を直した |
+| ツール | `tools/fetch_sources.py --exam ccar-p-2612` と `tools/check_ccar_f.py --exam ccar-p-2612` を使う（台帳と計画を置けば使える。足りないところは工程1・4で直す） |
+| 試作 | **D3** から6問くらいを1回だけ作る（ガイドのサンプル問題がある分野。3.2・3.8 を候補にする） |
+| 公開 | **問題はレビューが終わるまで `main` にマージしない**。`data/exams/ccar-p-2612.json` は問題が0問のまま `main` に入れてよい（アプリに空の試験が出るのは構わない） |
+| ブランチ | 工程ごとに `app/ccar-p-2612-*`。量産では `app/ccar-p-2612-batches`（Claude）と `content/ccar-p-2612-author`（Codex）を長く使う |
+
+### これから決めること
+
+| 項目 | 決める工程 | 案 |
+|---|---|---|
+| ほかの自作の試験の資料の使い方 | 工程1・2 | CCAR-F は CCAR-P の前提の範囲（ガイドの「6」）。CCAR-F・CCDV-F 2612 のまとめ資料（自分たちの文章）は、資料を探す手がかりとして読んでよい。問題そのものと、その切り口は使い回さない |
+| 選ぶ数 | 工程4 | 前例どおり、すべて1つ選ぶ（`single`）。ガイドのサンプル3問もすべて1つ選ぶ |
+| 問題の型の配分 | 工程4 | 前例の direct・symptom・tradeoff・knowledge を使う。Professional のガイドは「渡された成果物（ログ、設定、評価の結果、設計記録など）から考える」ことを求めるので、knowledge はさらに少なくし、成果物を問題文に見せる問題を多くする |
+| 成果物の見せ方 | 工程4 | 問題文は改行できない（`docs/data-format.md` の「2」）ので、成果物は文で説明するか、短い抜き出しをバッククォートで見せる（ガイドのサンプル問題も、ログは文で説明している） |
+| Codex の予定 | 工程5 の前 | いま Codex の worktree は CCDV-F 2612 の和訳（`codex-086`）の作業中。試作は和訳が終わってから始める。工程0〜4 は Claude の作業なので、並行して進められる |
+
+## 2. 試験ガイドの要点（v1.1）
+
+- 出典：Claude Certified Architect – Professional Exam Guide, Version 1.1, Effective December 7, 2026（統合用フォルダの `.cache/docs/2612/ccar-p-exam-guide-2612.pdf`。日本語版も同じフォルダにある。工程1で、この worktree の `.cache/` に取得し直し、台帳に URL を書く）
+- 70問（採点は60問）、120分、合格はスケールスコア 720（100〜1,000）、受験料 $175、有効期間12か月
+- 問題の形式：シナリオ形式の多肢選択。選ぶ数は問題ごとに書かれる
+- 分野は7つ、スキルは39個。スキルごとの配分は書かれていない
+- CCAR-F の範囲は前提の知識（ガイドの「6」）。受験者は、Developer Platform、Agent Skills、Claude Code、Agent SDK、MCP、Managed Agents を日常的に使い、Anthropic API と Bedrock・Vertex AI・Foundry の違いを分かっている人
+- 準備の勧め（ガイドの「6」）に「他人が作った成果物（設計図、設定ファイル、ログとトレース、評価の結果、コード）を読んで考える」がある
+
+### 2-1. スキルの番号
+
+ガイドのスキルには番号がないため、分野ごとに、ガイドに載っている順で番号を振ります。問題IDとまとめ資料はこの番号を使います。**一度決めたら変えません。**
+
+| 番号 | スキル | 動詞（主な型の目安） |
+|---|---|---|
+| 1.1 | Task Delegation Between Claude and Humans | Determining（tradeoff） |
+| 1.2 | End-to-End Architecture Evaluation | Evaluating（symptom：最初に壊れる部分） |
+| 1.3 | Architectural Pattern Selection | Selecting（tradeoff） |
+| 1.4 | Orchestrator and Subagent Decomposition | Evaluating（symptom） |
+| 1.5 | Value-Based Architectural Decisions | Selecting（tradeoff） |
+| 1.6 | Deployment Surface and Agent Runtime Selection | Selecting（tradeoff） |
+| 2.1 | Model Tier Selection | Selecting（tradeoff） |
+| 2.2 | System Prompt Diagnosis and Revision | Diagnosing（symptom） |
+| 2.3 | Prompting Technique Selection | Applying（symptom） |
+| 2.4 | Context Composition and Token Economics | Analyzing（成果物：トークンの内訳） |
+| 2.5 | Cache Breakpoints and Reusable Packaging | Applying（direct） |
+| 2.6 | Reasoning Effort and Context Lifecycle | Allocating（tradeoff） |
+| 3.1 | Least-Privilege Tool Configuration | Evaluating（direct） |
+| 3.2 | Authentication and Authorization Posture | Analyzing（symptom） |
+| 3.3 | Relieving the Binding Performance Constraint | Evaluating（tradeoff） |
+| 3.4 | Instrumentation and Monitoring Gaps | Analyzing（symptom） |
+| 3.5 | Retrieval Architecture Selection | Selecting（tradeoff） |
+| 3.6 | Connection Mechanism Selection | Evaluating（tradeoff） |
+| 3.7 | Progressive Discovery vs. Monolithic Context Loading | Evaluating（tradeoff） |
+| 3.8 | Production Reliability Controls | Analyzing（symptom：エラーのトレース） |
+| 4.1 | Evaluation Coverage Gaps | Analyzing（symptom） |
+| 4.2 | Deriving Evaluations from Business Processes | Determining（direct） |
+| 4.3 | LLM-as-Judge Design and Bias | Evaluating（symptom） |
+| 4.4 | Experimental Design for Configuration Comparison | Applying（direct） |
+| 4.5 | Root-Cause Isolation from Logs and Traces | Isolating（symptom：ログとトレース） |
+| 4.6 | Cost and Latency Optimization | Analyzing（成果物：費用と遅延の計測値） |
+| 4.7 | Model Version Migration | Evaluating（tradeoff） |
+| 5.1 | Guardrail Placement | Analyzing（symptom） |
+| 5.2 | Prompt Injection Surface and Controls | Analyzing（direct） |
+| 5.3 | Risk Assessment and Ranking | Analyzing（tradeoff：順位づけ） |
+| 5.4 | Human-in-the-Loop Checkpoints | Analyzing（tradeoff） |
+| 5.5 | Architectural Controls for Compliance Obligations | Evaluating（direct） |
+| 5.6 | Bias Source Identification and Mitigation | Evaluating（symptom） |
+| 6.1 | Unsupportable Commitments in Requirements and SLAs | Identifying（成果物：要件のメモ、SLA の案） |
+| 6.2 | Architecture Decision Records | Evaluating（成果物：設計記録の案） |
+| 6.3 | Operational Handoff Completeness | Identifying（成果物：引き継ぎの資料） |
+| 7.1 | Packaging and Distributing Claude Code Workflows | Evaluating（tradeoff） |
+| 7.2 | Agent SDK and Claude Code Configuration | Configuring（direct） |
+| 7.3 | Accountability for AI-Generated Code | Analyzing（symptom） |
+
+分野ごとの問題数をスキルに分けると、1スキルあたり4〜6問です（D1 32/6、D2 23/6、D3 38/8、D4 31/7、D5 29/6、D6 13/3、D7 14/3）。分け方は工程4で決めます。
+
+### 2-2. 古い版との違い
+
+| 分野 | 古い版の配分 | v1.1 の配分 |
+|---|---|---|
+| D1 Solution Design and Architecture | 17% | 18% |
+| D2 Claude Models, Prompting, and Context Engineering | 13% | 13% |
+| D3 Integration | 19% | 21% |
+| D4 Evaluation, Testing, and Optimization | 16% | 17% |
+| D5 Governance, Safety, and Risk Management | 14% | 16% |
+| D6 Stakeholder Communication and Lifecycle Management | 14% | 7% |
+| D7 Developer Productivity and Operational Enablement | 7% | 8% |
+
+- 本番の問題数は 63問 → 70問（採点されない10問を含む）。分野の名前は、記号（&）が言葉（and）になっただけ。
+- スキルの中身の比べ合わせは工程2の `notes/00-exam.md` に書く（古い版のガイドは工程1で取得する）。古い版の問題集の問題は、作問の材料にしない（`AGENTS.md` の「3-1」）。
+
+## 3. ばらつきの作り方（スキル × 材料 × 現場）
+
+CCDV-F 2612 の「3」と同じです。材料と現場は計画の項目で、問題データには持たせません。
+
+- 現場：ガイドの「Intended Audience」の業界（金融、医療、小売、テクノロジー、教育、行政）と、働く場面（データの所在と監査の義務がある規制業種、マルチテナントの SaaS、CI/CD）から、工程4で10個ほど選ぶ。
+- 材料：ガイドの「6」が挙げる成果物（設計図、設定ファイル、ログとトレース、評価の結果、コード）と、スキルの説明に出てくるもの（要件のメモ、SLA の案、設計記録、引き継ぎの資料、費用と遅延の計測値、モデルの廃止予定 など）から、工程4で10個ほど選ぶ。
+
+## 4. 工程
+
+CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ書きます。
+
+| # | 工程 | 担当 | CCDV-F 2612 との違い |
+|---|---|---|---|
+| 0 | 取り決めの変更 | Claude（承認はユーザー） | `AGENTS.md`（研究記事を足す）、`docs/data-format.md`、`data/exams/ccar-p-2612.json`、アプリのテスト |
+| 1 | 資料の取得 | Claude | 台帳は `docs/ccar-p-2612/sources.md`。Bedrock・Vertex AI・Foundry の違い、データの扱い（保持、ZDR、所在）、Managed Agents、評価、研究記事を足す |
+| 2 | まとめ資料 | Claude | 同じ（スキルが39個と多い） |
+| 3 | 差への方針 | ユーザー | 同じ（CHANGED と INVERTED はユーザー、EXTENDED と GUIDE-ONLY は Claude） |
+| 4 | 出題計画 | Claude | 成果物を問題文に見せる問題を多くする。作問ガイドは `docs/ccar-p-2612/authoring-guide.md`（CCDV-F 2612 のものをもとにする） |
+| 5・6 | 試作と作風の確認 | Codex／ユーザー | 1回だけ（D3 の6問くらい） |
+| 7・8 | 作問とレビュー | Codex／Claude | 同じ（スキルごとのバッチ） |
+
+## 5. 進み具合
+
+| # | 工程 | 状態 | ブランチ | 終わった日 | メモ |
+|---|---|---|---|---|---|
+| 0 | 取り決めの変更 | 完了 | `app/ccar-p-2612-setup` | 2026-12-14 | ユーザーが承認した（2026-12-14）。`main` へのマージ待ち |
+| 1 | 資料の取得 | 未着手 | | | |
+| 2 | まとめ資料 | 未着手 | | | |
+| 3 | 差への方針 | 未着手 | | | |
+| 4 | 出題計画 | 未着手 | | | |
+| 5 | 作問の試作 | 未着手 | | | Codex の和訳（`codex-086`）が終わってから |
+| 6 | 作風の確認 | 未着手 | | | |
+| 7 | 作問 | 未着手 | | | |
+| 8 | レビュー | 未着手 | | | |
+
+### ガイドと現行ドキュメントの差への方針
+
+ユーザーが決めた方針（CHANGED と INVERTED）を、決めたときにここに書きます。CCAR-F・CCDV-F 2612 で決めた方針と同じ差は、同じ方針に揃えることを基本にします。
+
+| ID | 中身 | 決めた方針 | 決めた日 |
+|---|---|---|---|
+
+## 6. この後（この指示書の範囲の外）
+
+- 和訳（Codex。今までと同じ流れ）。和訳の指示書には、`docs/ccar-p-2612/review/supplements.md` の「確認済み」の補足を `supplement` に書くことを入れる
+- レビューが終わった問題を `main` にマージして公開する（ユーザー）。そのときに、ライセンス表示（`NOTICE.md`、`README.md`）を、CCAR-P（2026/12/07 以降）の英文が自作であることに合わせて直す
+
+## 作業メモ
+
+- 2026-12-14：この指示書を作った。工程0の案（試験ID、模試70問、180問と分野ごとの数、スキルの番号、シナリオを持たせない、資料の置き場所、D3 での試作、空の試験を `main` に入れること）と、根拠にしてよい資料に研究記事を足すことを、ユーザーが承認した。`app/ccar-p-2612-setup` にコミットした。
