@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-4.2-001",
+  "setting": "doc-review",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A lease-review assistant answers tenants' questions about their lease by sending the whole lease (about 12,000 tokens) and the question to the Messages API. In a review of 500 answers, 6% cite clause numbers or terms that do not exist in that lease. Show one logged request: the full lease text is in the user message, followed by the question; the system prompt says 'Answer the tenant's question about the lease accurately.' The answer cites a 'clause 14.3 early-termination fee' that the lease does not contain. Do not state the cause in the stem. End with a question such as 'Which change would most effectively reduce these errors?'",
+  "tests": "Hallucination from model output when the source is present in the request: give the model permission to say the lease does not cover it, have it quote the supporting clause text before answering, and drop claims it cannot support with a quote.",
+  "correct": [
+    {
+      "point": "Tell the assistant it may say the lease does not address the question, have it quote the exact clause text that supports each point before answering, and remove any claim it cannot support with a quote.",
+      "basis": [
+        "S55"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make sure the complete lease is included in every request instead of a summary, so the model can see every clause it cites.",
+      "why_wrong": "The logged request already contains the full lease; the invented clause did not come from missing text.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S55"
+      ]
+    },
+    {
+      "point": "Move the assistant to a larger, more capable model with the same prompt, so it reads long leases more carefully.",
+      "why_wrong": "Nothing in the prompt lets the model admit the lease is silent or ties answers to quoted text; a larger model has the same gap.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S55"
+      ]
+    },
+    {
+      "point": "Add 'Be accurate and never invent information' at the top of the system prompt, so the model treats accuracy as a priority.",
+      "why_wrong": "The prompt already asks for accuracy; an exhortation gives no way to answer 'not in the lease' and no grounding step.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S55"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "G-4.2-a/b: show the behavior and the deciding evidence (payload, raw response, tool result); options name a cause and a fix, never a failure-mode label alone; do not state the cause in the stem.",
+    "No token threshold to recall (G-4.2-f); the 12,000 tokens is context, not a decision rule.",
+    "Do not turn it into retrieval design (8.x) or a citations API question."
+  ]
+}
