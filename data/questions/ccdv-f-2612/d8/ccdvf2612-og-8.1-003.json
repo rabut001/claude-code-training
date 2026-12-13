@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-8.1-003",
+  "exam": "ccdv-f-2612",
+  "domain": "d8",
+  "subdomain": "8.1 Tool Design and Response Shaping",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "A payments company's support agent uses a custom Messages API loop and its team's `search_transaction_logs(query, start, end)`. The handler searches newest-first and returns `lines[:50]` as plain text, with nothing else. Asked 'Were other merchants affected by this outage?', Claude answered 'No, only merchant M-1182' after one search; 400 lines actually matched, covering 37 merchants. Broad searches can match over 20,000 lines. Most questions need only the newest lines, such as 'Show the latest failures for this card.' Which change most effectively prevents conclusions like this while preserving those routine lookups?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the response limit from 50 to 2,000 lines per search, giving Claude a wider view of transactions when it investigates the scope of an outage.",
+        "note": "Broad searches exceed 20,000 lines, so increasing the limit still allows an incomplete result to look complete."
+      },
+      {
+        "id": "b",
+        "text": "Return an error whenever a search matches more than 50 lines, asking Claude to narrow its query before requesting transaction logs for the customer's question.",
+        "note": "Rejecting every large match set obstructs routine questions already answerable from the newest lines."
+      },
+      {
+        "id": "c",
+        "text": "Add a system-prompt instruction requiring every answer to mention that search results may be incomplete, qualifying conclusions about the extent of any reported payment problem.",
+        "note": "A blanket caveat provides neither the omitted matches nor a route to investigate the other merchants."
+      },
+      {
+        "id": "d",
+        "text": "Include a truncation notice, total match count, and instructions to filter by merchant or time or request another page, helping Claude decide when to search further.",
+        "note": "A bounded result remains actionable when it reports its coverage and explains how to retrieve the missing evidence."
+      }
+    ],
+    "explanation": "When limiting tool output, expose the result's incompleteness and recovery path so the model can distinguish a partial sample from exhaustive evidence."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Anthropic: Writing effective tools for agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents"},
+    {"title": "Claude API: Handle tool calls", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
