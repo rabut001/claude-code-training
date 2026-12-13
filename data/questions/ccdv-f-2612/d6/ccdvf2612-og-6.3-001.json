@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-6.3-001",
+  "exam": "ccdv-f-2612",
+  "domain": "d6",
+  "subdomain": "6.3 Structured Output and Defensive Parsing",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A support platform routes tickets using structured outputs with a six-name queue enum, including 'Account access' and 'Billing dispute'. The router uses an exact-match switch and sends unmatched values to a default queue without reporting an error. Logs show that 0.4% of tickets reach that queue with values such as 'Account Access' or 'Billing Dispute'. Every response ends with `end_turn` and parses as valid JSON. What is the most likely cause, and the corresponding fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Some tickets cause the model to disregard the queue list; reinforce the allowed names with an explicit exact-match instruction in the prompt.",
+        "note": "The logged values differ only in capitalization; repeating the names in a prompt leaves the router's comparison unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Some responses stop before completing the queue name; raise `max_tokens` on routing requests so the model can finish writing the selected value.",
+        "note": "The responses end normally and contain complete queue names; the logs show no output-limit stop or truncated value."
+      },
+      {
+        "id": "c",
+        "text": "Enum capitalization can vary, causing exact comparisons to miss valid names; compare case-insensitively and map the result to its canonical queue name.",
+        "note": "Structured enum values can vary in case, so canonicalize recognized names before routing rather than silently defaulting."
+      },
+      {
+        "id": "d",
+        "text": "The enum exceeds the decoder's practical complexity; divide routing into two calls with three queues each so each call handles a smaller schema.",
+        "note": "A six-name enum and complete case variants provide no evidence of a schema-complexity failure requiring multiple calls."
+      }
+    ],
+    "explanation": "Validate structured values against application expectations, including permitted case variations, before using them to select a downstream route."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
