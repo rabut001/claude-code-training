@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A supplier-data team's nightly Agent SDK job enriches purchase records using its own in-process `get_vendor(vendor_id)`. Unknown IDs receive 404; the handler reads `response['data']`, raising an exception. Claude sees an error result: `KeyError: 'data'`. For 312 records with well-formed IDs of vendors offboarded last quarter, logs show five calls with the same ID, then 'vendor service is down' written into the record. The service stayed up and answered 40,000 other calls. A `search_vendors(name)` tool is available. Which change most effectively fixes these records?",
     "options": [
@@ -35,11 +37,49 @@
     ],
     "explanation": "Tool errors should tell the model what failed and what to try next, enabling recovery based on the failure's meaning."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "仕入先データチームの夜間Agent SDKジョブが、独自のプロセス内ツール `get_vendor(vendor_id)` で購買記録を補完します。未知のIDには404が返り、ハンドラーが `response['data']` を読んで例外となります。Claudeへの結果は `KeyError: 'data'` です。先の四半期に取引を終了した、正しい形式のIDの312記録で、同じIDを5回呼び「仕入先サービス停止中」と記録します。サービスは稼働し、他の40,000呼び出しに応答しました。`search_vendors(name)` もあります。最も効果的な修正はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "エージェントのループで、同じツールと同じ入力による呼び出しを2回に制限し、夜間の情報補完ジョブ中の繰り返す失敗を、より早く最終的な結論に到達させる",
+        "note": "再試行を減らしても同じ情報不足のエラーが残り、停止という結論を直す根拠はありません。"
+      },
+      {
+        "id": "b",
+        "text": "404を捕捉し、そのIDの有効な仕入先がいないと説明し、次に仕入先名で `search_vendors` を使うことを勧めるエラー結果を返す",
+        "note": "行動につながるエラーは仕入先の不在と停止を区別し、具体的な復旧手順を与えます。"
+      },
+      {
+        "id": "c",
+        "text": "ハンドラーの例外で夜間ジョブを中止し、スケジューラーが翌日の夜に再実行する構成にして、処理が再開する前に仕入先サービスが復旧するための時間を与える",
+        "note": "先の四半期に取引を終えたIDは再び失敗します。ジョブ全体の延期は他の記録も遅らせます。"
+      },
+      {
+        "id": "d",
+        "text": "`vendor_id` パラメーターの説明に、必要な仕入先IDの形式とその例を追加し、購買記録を補完するときにClaudeが一貫した検索リクエストを作る助けにする",
+        "note": "IDはすでに正しい形式で、仕入先はサービス上で有効でなくなっています。"
+      }
+    ],
+    "explanation": "ツールエラーでは何が失敗し、次に何を試すかを伝え、失敗の意味に基づく復旧を可能にするべきです。"
+  },
   "references": [
-    {"title": "Agent SDK: Custom tools", "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"},
-    {"title": "Claude API: Handle tool calls", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"},
-    {"title": "Anthropic: Writing effective tools for agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents"}
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "An engineering team's MCP server wraps its build system; Claude Code launches it in each engineer's checkout. Each handler begins with `print(f\"Received request: {args}\")`; this record travels on the stream carrying replies. Tools appear within 0.4 seconds, but every call immediately reports `invalid JSON: Unexpected token 'R'`. Build operations succeed and handlers raise no exceptions. Engineers need the per-request debugging record and want no separate service. Which change would most effectively make the tool calls work?",
     "options": [
@@ -35,11 +37,49 @@
     ],
     "explanation": "Keep diagnostic text separate from the protocol stream so the client can parse tool responses while engineers retain their debugging records."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "エンジニアリングチームのMCPサーバーがビルドシステムを包み、各自のチェックアウトでClaude Codeが起動します。各ハンドラーの冒頭に `print(f\"Received request: {args}\")` があり、この記録は返信のストリームを流れます。ツールは0.4秒以内に現れますが、毎回すぐ `invalid JSON: Unexpected token 'R'` になります。ビルドは成功し、ハンドラーに例外はありません。リクエストごとのデバッグ記録は必要で、別サービスは望みません。ツール呼び出しを動かす最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude Codeがツール応答を待つ時間を延ばし、クライアントが失敗を報告する前に、ビルド操作に完了までの時間を多く与える",
+        "note": "呼び出しは即座に解析エラーになります。待ち時間を増やしても解析する内容は変わりません。"
+      },
+      {
+        "id": "b",
+        "text": "ロガーでリクエストごとの記録を標準エラーへ送り、標準出力はクライアントとやり取りするプロトコルメッセージに取っておく",
+        "note": "ローカルのMCPプロセスは、標準出力をプロトコル用にし、デバッグ記録を別の出力先へ送る必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "ホストされたHTTPサービスとしてサーバーを展開し、中央運用のネットワークエンドポイントからビルドツールへ接続させる",
+        "note": "ホストされたエンドポイントは、チェックアウトごとのサーバーについてチームが除外した別サービスを必要とします。"
+      },
+      {
+        "id": "d",
+        "text": "ハンドラーのビルド操作を例外処理で囲み、失敗したビルド呼び出しにClaudeが対応できるエラー結果を返す",
+        "note": "例外はなく、ビルドは成功しています。例外処理では報告された解析失敗に対処しません。"
+      }
+    ],
+    "explanation": "診断テキストをプロトコルのストリームから分離し、デバッグ記録を保ちながらクライアントがツール応答を解析できるようにします。"
+  },
   "references": [
-    {"title": "MCP: Build an MCP server", "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server"},
-    {"title": "MCP specification 2026-07-28: Transports", "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"},
-    {"title": "Claude Code: MCP", "url": "https://code.claude.com/docs/en/mcp"}
+    {
+      "title": "MCP: Build an MCP server",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Transports",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/index"
+    },
+    {
+      "title": "Claude Code: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

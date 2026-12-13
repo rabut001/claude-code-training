@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A support team built a hosted MCP server connecting its assistants to the company CRM; callers authenticate through OAuth. A review finds the handler calls `crm_request(token=incoming_token)`, forwarding the caller's bearer token. The CRM accepts it because it trusts the company identity provider. Tests also show the MCP server accepts validly signed, unexpired tokens issued for two other internal services. Every caller is on the internal network. Which change most effectively addresses the review's findings?",
     "options": [
@@ -35,9 +37,41 @@
     ],
     "explanation": "An MCP server must validate that tokens were issued for it and use separate credentials to authenticate its calls to upstream services."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "サポートチームが、アシスタントを社内CRMにつなぐホスト型MCPサーバーを作り、呼び出し元をOAuthで認証します。レビューではハンドラーが `crm_request(token=incoming_token)` を呼び、受け取ったbearerトークンを転送しています。CRMは社内のアイデンティティープロバイダーを信頼するため受け入れます。テストでは、他の社内サービス2つ向けの、署名が有効で未失効のトークンもMCPサーバーが受け入れます。全呼び出し元は社内ネットワーク上です。指摘に最も効果的に対処する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "このMCPサーバー専用に発行したトークンを受け入れ、上流呼び出しにはサーバー自身のCRM認証情報を使い、受信トークンの転送を置き換える",
+        "note": "MCPの境界で意図された受信者を検証し、受信トークンを通過させず、上流の呼び出しを別に認証します。"
+      },
+      {
+        "id": "b",
+        "text": "アイデンティティープロバイダーでアクセストークンの有効期間を数分へ短縮し、プロバイダーが発行してからそのトークンが利用できる時間の長さを減らす",
+        "note": "受け入れた他サービスのトークンは未失効です。短い期間では意図された受信者も確認せず、転送も防ぎません。"
+      },
+      {
+        "id": "c",
+        "text": "MCPサーバーへの接続を会社の内部ネットワークにある端末だけに制限し、CRMとの統合エンドポイントへ到達できる送信元の場所を制御する",
+        "note": "他サービス向けのトークンを提示する者も含め、すべての呼び出し元はすでに社内ネットワークを使っています。"
+      },
+      {
+        "id": "d",
+        "text": "受信したトークンの署名を会社のアイデンティティープロバイダーに照らして検証し、有効期限も確認して、どちらかに失敗するリクエストをCRMへの接続前に拒否する",
+        "note": "他サービスのトークンも署名と期限が有効です。この確認では意図された受信者を確かめられません。"
+      }
+    ],
+    "explanation": "MCPサーバーはトークンが自身向けに発行されたと検証し、上流サービスへの呼び出しは別の認証情報で認証する必要があります。"
+  },
   "references": [
-    {"title": "MCP specification 2026-07-28: Authorization", "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"}
+    {
+      "title": "MCP specification 2026-07-28: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

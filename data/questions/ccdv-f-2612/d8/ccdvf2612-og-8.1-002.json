@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An IT operations team's Agent SDK agent answers on-call incident questions using its own `search_incidents`. Traces show each search returns all matches, up to 200 incidents, with 40 fields including raw alert payloads. Incidents are identified only by internal UUIDs; engineers ask using `INC-` numbers. Results average 28,000 tokens; runs use under half the context window. Answers cite the wrong incident in 14% of cases, including immediately after a run's first search, and require 3–6 extra searches per question. Which change most effectively improves citations and reduces searches?",
     "options": [
@@ -35,10 +37,45 @@
     ],
     "explanation": "Shape results around the task: expose useful identifiers and relevant fields, and let callers narrow the search before information reaches the model."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "IT運用チームのAgent SDKエージェントが、独自の `search_incidents` でオンコールの障害質問に答えます。検索は生のアラートのペイロードを含む40フィールドで最大200障害の全一致を返します。識別は内部UUIDだけですが、エンジニアは `INC-` 番号で尋ねます。結果は平均28,000トークン、実行はウィンドウの半分未満です。最初の検索直後も含め、回答の14%が別の障害を引用し、質問ごとに追加検索が3〜6回必要です。引用を改善し検索を減らす最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`INC-` 番号をキーにタスクに必要なフィールドを返し、`search_incidents` でフィルターとページサイズを受け付け、使われる識別子と絞った結果をClaudeへ渡す",
+        "note": "ツールの応答は次の手順に必要な情報を残し、フィルターとページ分割で焦点を絞るべきです。"
+      },
+      {
+        "id": "b",
+        "text": "より大きいコンテキストウィンドウを持つモデルへエージェントを移し、質問と会話の履歴と併せて、完全な検索結果を保持するための容量を多く確保する",
+        "note": "実行はすでにウィンドウの半分未満です。容量の追加では観測された引用の失敗に対処しません。"
+      },
+      {
+        "id": "c",
+        "text": "各リクエストの前に直近の2ターンより古いツール結果を消去し、Claudeがエンジニアへの回答を準備する際には、最近の検索を利用可能な状態にしておく",
+        "note": "誤った引用は、古い結果が蓄積する前の最初の検索後にも起きています。"
+      },
+      {
+        "id": "d",
+        "text": "検索結果に現れるとおりに障害番号を正確に引用することを必須とするシステムプロンプトの指示を追加し、ツールが提供する識別子に各引用をグラウンディングする",
+        "note": "ツールはUUIDしか渡さないため、エンジニアの障害番号をClaudeは引用できません。"
+      }
+    ],
+    "explanation": "タスクに合わせて結果を整えます。有用な識別子と関連フィールドを示し、モデルへ情報が届く前に呼び出し側で検索を絞れるようにします。"
+  },
   "references": [
-    {"title": "Anthropic: Writing effective tools for agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents"},
-    {"title": "Claude API: Define tools", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"}
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
