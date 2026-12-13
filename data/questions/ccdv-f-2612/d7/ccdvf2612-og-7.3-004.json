@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-7.3-004",
+  "exam": "ccdv-f-2612",
+  "domain": "d7",
+  "subdomain": "7.3 API Key and Credential Handling",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A company must rotate its Claude API key quarterly. Its runbook says: (1) delete the old key in the Console; (2) create a replacement; (3) store it in the secrets manager. Steps 2–3 require another person's approval and took 50 minutes last time. Two scheduled CI jobs read the key at startup and retain it throughout runs lasting up to three hours. Last rotation's logs show 401 `authentication_error` from step 1 until both jobs' next runs, about three hours later. Which runbook change best prevents another rotation outage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create and store the replacement first; wait until every job uses it, then disable the old key, verify successful requests, and delete the old key.",
+        "note": "Deploy the replacement to every consumer before revoking the old credential, including jobs that hold a key for their entire run."
+      },
+      {
+        "id": "b",
+        "text": "Keep the rotation sequence and add exponential backoff to retry failed API requests, so pending work can complete automatically once the condition causing the failures clears.",
+        "note": "The running jobs retain the deleted key; waiting and retrying with that credential cannot restore its validity."
+      },
+      {
+        "id": "c",
+        "text": "Keep the rotation sequence and create replacement keys without an expiration date, so the team can reduce how often it has to replace credentials in the jobs.",
+        "note": "Quarterly rotation is mandatory regardless of expiration; changing expiration does not correct the sequence that caused the outage."
+      },
+      {
+        "id": "d",
+        "text": "Keep the rotation sequence and have both jobs read the secret before every request, so each picks up a replacement as soon as it is stored.",
+        "note": "Re-reading cannot bridge the 50 minutes between deleting the old key and storing a usable replacement."
+      }
+    ],
+    "explanation": "Rotation without interruption requires overlapping valid credentials until every consumer has switched, followed by verification before permanently deleting the old key."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
