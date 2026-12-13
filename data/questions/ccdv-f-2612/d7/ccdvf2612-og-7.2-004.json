@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-7.2-004",
+  "exam": "ccdv-f-2612",
+  "domain": "d7",
+  "subdomain": "7.2 Deterministic Guardrails and Least Privilege",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A billing SaaS uses a hand-written Messages API loop; application code executes requested tools. Its assistant answers only invoice, payment, and seat-usage questions for the signed-in user's company. The tool `run_sql(query: string)`, described as 'Run SQL against the billing database,' uses a role with read/write access to every company's tables. The system prompt says 'Only query rows for the current user's company.' A user's instructions induced a schema-valid query returning another company's invoices. Which tool design best makes cross-company reads impossible while preserving the assistant's function?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Repeat the company restriction in `run_sql`'s description and append it after each user message, so the model encounters the scope rule when planning and selecting its next query.",
+        "note": "The existing system rule did not prevent the query; repeating it cannot enforce database access."
+      },
+      {
+        "id": "b",
+        "text": "Replace `run_sql` with invoice, payment, and seat-usage tools that the application executes using a read-only database role scoped to the caller's company, deriving that company from the authenticated session.",
+        "note": "The application and database enforce the caller's scope; neither a model-chosen company nor a general SQL tool controls access."
+      },
+      {
+        "id": "c",
+        "text": "Screen user messages with a smaller, faster model that blocks attempts to access another company's billing information, so requests passing the screen reach the existing query tool.",
+        "note": "Screening may miss hostile requests and leave the broadly privileged query tool callable, so cross-company reads remain possible."
+      },
+      {
+        "id": "d",
+        "text": "Enable strict tool use for `run_sql` and validate each invocation against its declared input schema before executing the query, so the application accepts only calls conforming to the tool definition.",
+        "note": "The observed call already matched the schema, which checks input structure rather than access to selected rows."
+      }
+    ],
+    "explanation": "In a custom loop, enforce authorization where application code executes tools, using narrow operations and database privileges bound to the authenticated caller."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
