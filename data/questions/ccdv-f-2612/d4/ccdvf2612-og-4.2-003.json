@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-4.2-003",
+  "exam": "ccdv-f-2612",
+  "domain": "d4",
+  "subdomain": "4.2 Failure-Mode Diagnosis",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "A nightly moderation pipeline uses the Message Batches API. Its summary counts every item as succeeded, but 2% contain empty or partial output that breaks the loader. One affected item has `result.type: \"succeeded\"`; its message has `stop_reason: \"refusal\"` and `stop_details: {\"category\": \"general_harms\"}`. Resubmitting these items to the same model the next night gives the same outcome. The application checks only `result.type`. Which change would most effectively handle these items?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Handle these as transient batch failures: resubmit the entire batch the next night so the loader receives a fresh set of moderation results.",
+        "note": "The repeated refusal is not a transient batch failure; resubmitting everything to the same model repeats the problem."
+      },
+      {
+        "id": "b",
+        "text": "Handle these as output-length failures: raise `max_tokens` on moderation requests so the model has enough room to finish each result before loading.",
+        "note": "The affected messages ended with `refusal`, not `max_tokens`, so additional output capacity does not address their stop condition."
+      },
+      {
+        "id": "c",
+        "text": "Handle these as empty-result exceptions: skip results containing no text and log them for manual review so loading can proceed with the remaining results.",
+        "note": "Filtering empty content still admits partial refused output and leaves the actual refusal condition undetected by the application."
+      },
+      {
+        "id": "d",
+        "text": "Handle these by checking `stop_reason`: discard content from refused messages and resubmit those items to a fallback model so incomplete decisions stay out of loading.",
+        "note": "Batch success reports response delivery, not a completed answer; refusal handling must inspect the message and reject its incomplete output."
+      }
+    ],
+    "explanation": "A successful batch item can contain a refusal; branch on the message's stop reason before accepting its output as complete."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
