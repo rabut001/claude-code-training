@@ -67,7 +67,7 @@ EXAMS = {
 }
 AXIS_LABELS = {"scenario": "シナリオ", "setting": "現場", "material": "材料"}
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
-SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
+SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 # 問題の型（作問ガイドの「3-1」）。配分の目安は plan/targets.json の patterns
 PATTERNS = ("direct", "symptom", "tradeoff", "knowledge")
 ASKS = {"first-step", "most-effective", "root-cause", "best-approach", "evaluate-proposal", "select-n"}

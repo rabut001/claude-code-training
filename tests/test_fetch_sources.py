@@ -92,6 +92,18 @@ class Exceptions(unittest.TestCase):
             path.write_text("| S12 | 通読 | 理由 |\n| S13 | 分割 | 理由 |\n| S14 | Claude Code | x |\n", encoding="utf-8")
             self.assertEqual(fetch_sources.read_exceptions(path), {"S12": "通読", "S13": "分割"})
 
+    def test_three_digit_numbers(self):
+        """資料が99件を超える試験のために、番号は3桁（S100 など）も使える。"""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "sources.md"
+            path.write_text("| S99 | 資料A | https://example.com/a.md | 種類 | 1.1 |\n"
+                            "| S100 | 資料B | https://example.com/b.md | 種類 | 1.2 |\n"
+                            "| S101 | 分割 | 理由 |\n", encoding="utf-8")
+            self.assertEqual([r["id"] for r in fetch_sources.read_register(path)], ["S99", "S100"])
+            self.assertEqual(fetch_sources.read_exceptions(path), {"S101": "分割"})
+            self.assertEqual(fetch_sources.CITE_RE.findall("S10、S100（2）"), ["S10", "S100"])
+
 
 if __name__ == "__main__":
     unittest.main()
