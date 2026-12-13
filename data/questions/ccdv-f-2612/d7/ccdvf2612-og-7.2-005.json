@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccdvf2612-og-7.2-005",
+  "exam": "ccdv-f-2612",
+  "domain": "d7",
+  "subdomain": "7.2 Deterministic Guardrails and Least Privilege",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A data team runs Claude Code nightly to repair transformations: it reads logs and untrusted partner samples, edits code, and runs whatever project scripts it chooses to verify fixes. Samples may contain instructions; nobody is awake to approve actions. The job needs only the repository and package registry; tests use a local database. Current setup: `bypassPermissions` on a long-lived ETL host holding warehouse admin credentials, unrestricted network, and deny rules against reading the credentials file and running `curl`. Which setup best supports this work while containing malicious instructions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch the existing job to `dontAsk` mode with a fixed allowlist of previously used commands, so known operations run automatically and requests outside that list are denied.",
+        "note": "The job chooses arbitrary scripts; a fixed list blocks needed work or admits scripts with broad host access."
+      },
+      {
+        "id": "b",
+        "text": "Keep the host and permission mode, adding deny rules for reading warehouse configuration and running `wget` or `nc`, so permission enforcement covers additional file and transfer commands.",
+        "note": "Command rules do not contain arbitrary scripts' file and network effects on the credential-bearing host."
+      },
+      {
+        "id": "c",
+        "text": "Move the job into an isolated container with its repository and test database, no host credentials, and registry-only outbound access, retaining prompt-free operation within that boundary.",
+        "note": "Isolation bounds what arbitrary scripts can reach, keeping unattended repair capabilities without exposing the host's credentials or unrestricted network."
+      },
+      {
+        "id": "d",
+        "text": "Switch the existing job to Manual mode (config value `default`) and require approval for risky commands, so an operator reviews proposed actions before they can affect the host.",
+        "note": "Nobody is available overnight to answer approval prompts, so the repair job would stall."
+      }
+    ],
+    "explanation": "For unattended work with open-ended script execution, constrain the execution environment before skipping prompts; narrow command lists suit tasks with known operations."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude Code: Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "title": "Claude Code: Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
