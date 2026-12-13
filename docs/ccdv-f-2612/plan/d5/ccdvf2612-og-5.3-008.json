@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.3-008",
+  "setting": "coding-agent",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A coding agent caches its growing conversation with a breakpoint on the last block of each turn; turns arrive seconds apart. To save tokens, the harness lowers the top-level effort setting on turns it judges simple and raises it on complex turns. Show usage per turn: on turns where effort is the same as the previous turn, cache reads cover almost all of the conversation; on each turn right after an effort change, reads drop and the whole conversation is written again. Tools, system prompt, and thinking configuration do not change. Do not state the cause in the stem. End with a question such as 'What change would most effectively restore cache reads?'",
+  "tests": "Changing the effort setting between calls can invalidate cached message blocks (and on some models system and tools); keep it consistent within a cached conversation.",
+  "correct": [
+    {
+      "point": "Keep the top-level effort setting the same for the whole conversation instead of changing it from turn to turn.",
+      "basis": [
+        "S60",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the conversation breakpoint the 1-hour lifetime so cached turns survive longer.",
+      "why_wrong": "Turns arrive seconds apart; reads drop only after effort changes, not after time passes.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Add a second breakpoint at the end of the system prompt so most of each request stays cached.",
+      "why_wrong": "The rewrites cover the conversation messages after each effort change; a system-prompt breakpoint does not keep those blocks valid.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Switch to automatic caching so the breakpoint moves forward with the conversation on its own.",
+      "why_wrong": "The breakpoint already moves with each turn; automatic caching is invalidated by the same effort change.",
+      "kind": "knowledge",
+      "basis": [
+        "S60"
+      ],
+      "trap": "wrong-mechanism"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not offer per-message effort or mid-conversation system messages (G-5.3-e, G-2.1-c).",
+    "Do not say which models also invalidate tool and system caches; keep the stem to message blocks."
+  ]
+}
