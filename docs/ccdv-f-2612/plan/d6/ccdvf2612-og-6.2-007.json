@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "A fintech support-reply generator has a 600-case regression suite. After customers complained about tone in dispute replies, the team revised the prompt, reran only the 25 dispute cases that had failed (all now pass in one run), and shipped. A week later, tone scores fell on refund and account-closure replies. The team wants future prompt revisions to close a gap without opening new ones. End with a question such as 'How should the team verify the next prompt revision before shipping?'",
+  "situation": "A fintech support-reply generator has a 600-case regression suite; rerunning the same prompt on the suite gives pass rates that differ by up to 3 points between runs. After customers complained about tone in dispute replies, the team revised the prompt, reran only the 25 dispute cases that had failed (all now pass in one run), and shipped. A week later, tone scores fell on refund and account-closure replies. The team wants future prompt revisions to close a gap without opening new ones. End with a question such as 'How should the team verify the next prompt revision before shipping?'",
   "tests": "Keep the gap closed: rerun the full regression suite and held-out cases over several trials before shipping, and add the fixed cases to the suite.",
   "correct": [
     {
@@ -41,13 +41,13 @@
       "trap": "unreliable-proxy"
     },
     {
-      "point": "Freeze the prompt and handle future tone complaints with a separate post-processing step.",
-      "why_wrong": "The team wants future revisions to close gaps; freezing the prompt avoids verification instead of doing it.",
+      "point": "Run the full 600-case suite once with the new prompt and ship if its pass rate is at least the previous version's.",
+      "why_wrong": "Pass rates on the same prompt differ by up to 3 points between runs, so one run cannot show whether the revision helped or hurt.",
       "kind": "judgment",
       "basis": [
         "S92"
       ],
-      "trap": "ignores-constraint"
+      "trap": "unreliable-proxy"
     }
   ],
   "references": [
@@ -62,7 +62,8 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option; check that the stem's figures agree with each other (plan/README.md, b09/b10/b14 lessons).",
-    "Every option revises the prompt or the way the change is verified; no sampling parameter (G-5.1-a), no prefill (G-2.1-d), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
-    "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system)."
+    "The correct option revises the prompt or the way the change is verified. A wrong option may be a non-prompt move (one from the Typical traps of notes/ts/6.2.md, such as a larger model, a lower `max_tokens`, or deleting input, or a code step after generation) only when a stem fact rules it out. No sampling parameter (G-5.1-a), no prefill (G-2.1-d), no self-reported confidence threshold as any option (G-6.2-g), no option right or wrong by example count, no claim that `system` is obeyed more strongly (G-6.2-a/b); name no model; output parsed by code is 6.3, attacks are 7.1 (G-6.2-c/d).",
+    "Do not reuse planned angles: 4.2-004 ('can you suggest' wording), 4.2-007 (fixed label set), 5.2-006 (softening forceful wording), 5.1-004 (steering thinking), 2.2-001 (moving rules into system).",
+    "The full-suite-once option is ruled out by the stated run-to-run variation; no pass-rate threshold decides the item (G-6.2-f)."
   ]
 }
