@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.2-002",
+  "setting": "saas-feature",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A SaaS writing editor rewrites a selected paragraph while the user waits; the product contract sets a p95 latency budget of 1.5 s and a quality floor of 92% on the team's rubric. Show eval results on 800 real paragraphs: the more capable tier at its default effort scores 96% with p95 2.4 s; the smaller tier scores 88% with p95 0.9 s, using the same prompt with the same examples. Neither the latency budget nor the quality floor can be relaxed. State that the capable tier has not yet been measured at other effort settings. End with a question such as 'What should the team do next?'",
+  "tests": "When the capable tier has quality margin but misses latency and the smaller tier misses the floor, tune effort on the capable tier and re-measure before changing tiers; effort is often a better lever than switching models.",
+  "correct": [
+    {
+      "point": "Measure the more capable tier at lower effort settings on the 800 paragraphs and pick the lowest setting that keeps 92% within the 1.5 s budget.",
+      "basis": [
+        "S66",
+        "S59"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch to the smaller tier and add more examples to the prompt to lift its score above the floor.",
+      "why_wrong": "The smaller tier already used the same prompt with examples and scores 88%, below the binding 92% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Keep the more capable tier at its default effort and ask product to raise the latency budget to 2.5 s.",
+      "why_wrong": "The stem says the budget cannot be relaxed, and lower effort has not been tried.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75"
+      ]
+    },
+    {
+      "point": "Send rewrite requests through batch processing to process them faster at a lower price.",
+      "why_wrong": "Batch processing is asynchronous and can take up to 24 hours, which cannot serve a user waiting for a rewrite.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "Effort mechanics belong to 5.1; here effort is only the alternative to a tier change (G-5.2-d). Name no effort level.",
+    "No fast mode option (G-5.2-d)."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ccdvf2612-og-5.3-006",
+  "setting": "data-pipeline",
+  "material": "request",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A nightly evaluation job already runs through Message Batches: 20,000 requests, each with the same 15,000-token grading rubric followed by a unique 1,000-token transcript, and no cache_control anywhere. The rubric is about 85% of the job's spend, and the batch takes about 40 minutes. The rubric must stay word-for-word the same, because scores are compared across nights. State that the default cache lifetime is 5 minutes and that a 1-hour lifetime is available. End with a question such as 'How should the team reduce the job's cost?'",
+  "tests": "Caching works inside batches and the discounts stack; with a batch that runs longer than 5 minutes, use identical cache_control blocks with the 1-hour lifetime. Hits are best-effort.",
+  "correct": [
+    {
+      "point": "Add an identical cache breakpoint after the rubric in every request, with the 1-hour lifetime, keeping the job in Message Batches.",
+      "basis": [
+        "S61",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the job out of Message Batches into realtime requests so that prompt caching can apply to the rubric.",
+      "why_wrong": "Caching works inside batches and its discount stacks with the batch discount; leaving batches gives up that discount.",
+      "kind": "knowledge",
+      "basis": [
+        "S61"
+      ],
+      "trap": "false-limitation"
+    },
+    {
+      "point": "Lower the effort setting for the grading requests so each response uses fewer tokens.",
+      "why_wrong": "The rubric input is about 85% of spend; effort changes output only.",
+      "kind": "judgment",
+      "basis": [
+        "S59"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Shorten the rubric to a 3,000-token summary so each request sends far fewer input tokens.",
+      "why_wrong": "The rubric must stay word-for-word the same for scores to be comparable across nights.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "No item turns on the hit-rate range or the priming steps (G-5.3-f).",
+    "Stay away from v1.0 Q1 (non-urgent overnight documents → batches); here batches are already in place."
+  ]
+}

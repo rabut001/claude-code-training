@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.2-006",
+  "setting": "ops-agent",
+  "material": "prompt",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An operations agent investigates alerts and may restart services. The team moved it to a newer model ID, keeping the same system prompt and effort setting. Show the system prompt excerpt, written for the old model: 'ALWAYS use your tools aggressively. If in doubt, act.' Show regression-eval results on the new model: average tool calls per incident rose from 7 to 15, and in 9 of 120 incidents the agent restarted a healthy service; the old model's restart count on the same suite was 0. The old model is deprecated with a retirement date in 60 days. Do not state the cause in the stem. End with a question such as 'What should the team do before rolling out the new model?'",
+  "tests": "A release changes how a model responds to prompts; instructions written to push an older model can make a newer one overtrigger. Soften them, re-tune effort, and rerun the regression suite before rollout.",
+  "correct": [
+    {
+      "point": "Soften the forceful tool instructions written for the old model, re-tune the effort setting, and rerun the regression suite before rolling out.",
+      "basis": [
+        "S74",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Roll back to the old model ID permanently, since the new model is less reliable on the suite.",
+      "why_wrong": "The old model is deprecated with a retirement date in 60 days, so it cannot be kept.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "Require a human approval for every tool call the agent makes on the new model.",
+      "why_wrong": "Most of the extra calls are investigation, not restarts; approving every call shifts the work to people instead of fixing the prompt that drives it.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S74"
+      ]
+    },
+    {
+      "point": "Move the agent to a more capable tier, since better judgment would avoid unnecessary restarts.",
+      "why_wrong": "The agent follows the prompt's 'if in doubt, act'; a larger model still receives the same instruction.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S74"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "The prompt rewrite technique itself is 6.2; keep the correct option at 'soften the forceful instructions'.",
+    "Do not name which models overtrigger (G-5.2-e)."
+  ]
+}

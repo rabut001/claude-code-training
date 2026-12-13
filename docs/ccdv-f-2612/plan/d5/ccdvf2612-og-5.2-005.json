@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-5.2-005",
+  "setting": "ci-automation",
+  "material": "requirement",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A team's CI bot reviews pull requests with a pinned model ID. A new model is released, and a product manager points to its lead on a public coding benchmark and asks to switch production this week. The team wants to adopt the new model if it reviews their code better, without the bot backsliding on checks it handles today. The team has a 600-task review suite from past pull requests, which the current model passes almost entirely. The current model has no deprecation notice. End with a question such as 'How should the team decide whether to switch?'",
+  "tests": "Plan for behavior change across releases with regression evaluations: run the team's own suite on both models, compare quality, latency, tokens, and cost per task, tune prompts if needed, and change the pinned ID deliberately.",
+  "correct": [
+    {
+      "point": "Run the 600-task suite on both models, compare pass rate, latency, and cost per task, tune prompts if needed, and change the pinned ID only if the new one holds up.",
+      "basis": [
+        "S92",
+        "S66"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch the pinned ID this week, since the benchmark lead shows the new model reviews code better.",
+      "why_wrong": "A public benchmark does not show behavior on this team's pull requests; the 600-task suite exists to check that.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S66",
+        "S92"
+      ]
+    },
+    {
+      "point": "Run ten recent pull requests through the new model by hand and switch if its reviews look as good.",
+      "why_wrong": "Ten hand-checked cases cannot show backsliding across the checks the 600-task suite covers.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S75",
+        "S92"
+      ]
+    },
+    {
+      "point": "Stay on the current model until it receives a deprecation notice, then move to the recommended replacement.",
+      "why_wrong": "The team wants to adopt a better model now if it holds up; waiting for a deprecation ignores that goal.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "Stay away from CCDV-P sample Q2 (a pairwise judge as a release gate) and CCDV-P Q1 (a retry path after a model update).",
+    "Pinning mechanics belong to 2.3 (G-2.3-d); no alias option."
+  ]
+}

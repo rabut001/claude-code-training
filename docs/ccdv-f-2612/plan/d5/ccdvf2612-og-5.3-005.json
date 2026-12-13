@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.3-005",
+  "setting": "doc-review",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A contract Q&A tool resends the same 90,000-token contract with each question; a typical session asks about 12 questions within a few minutes, while the user waits for each answer. Question text and answers are short, so the contract is nearly all of the spend, and answers must consider the whole contract. State the rates in the stem: cache writes cost 1.25 times the base input price, cache reads 0.1 times, and entries last 5 minutes. End with a question such as 'Which change and expected effect on the session's input cost is most accurate?'",
+  "tests": "Select the optimization that targets the dominant driver (a repeated input prefix) and quantify it from the given rates: one write plus eleven reads (about 211,500 token-equivalents) versus twelve full inputs (1,080,000), about 80% lower.",
+  "correct": [
+    {
+      "point": "Cache the contract with a breakpoint after it; one write and 11 reads cut the session's input cost by about 80%.",
+      "basis": [
+        "S60",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the questions through Message Batches; the batch discount cuts the session's input cost by about 50%.",
+      "why_wrong": "Users wait for each answer, and batch results can take up to 24 hours.",
+      "kind": "judgment",
+      "basis": [
+        "S61"
+      ],
+      "trap": "ignores-constraint"
+    },
+    {
+      "point": "Lower the effort setting for the Q&A calls; shorter generation cuts the session's input cost by about 30%.",
+      "why_wrong": "Effort changes output, not the 90,000 input tokens resent with each question.",
+      "kind": "judgment",
+      "basis": [
+        "S59"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Send only the contract sections retrieved for each question; smaller inputs cut the session's input cost by about 70%.",
+      "why_wrong": "Answers must consider the whole contract, so dropping sections breaks the requirement.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "The arithmetic uses only numbers in the stem (G-5.3-i); write the percentages the same way in every option."
+  ]
+}

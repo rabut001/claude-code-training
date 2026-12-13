@@ -1,0 +1,68 @@
+{
+  "id": "ccdvf2612-og-5.3-002",
+  "setting": "support-chat",
+  "material": "usage-data",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A support chat caches a stable 18,000-token prefix (tools and instructions) with a breakpoint at its end, and the prefix is byte-identical on every request. Customers reply every 10 to 20 minutes. Usage shows a full cache write of the prefix on nearly every turn and few reads. State the rates in the stem: the default cache lifetime is 5 minutes, with writes at 1.25 times the base input price; a 1-hour lifetime is available with writes at 2 times the base input price; reads cost 0.1 times the base input price. Customers wait for each reply. Do not state the cause in the stem. End with a question such as 'Which change best reduces the input cost?'",
+  "tests": "When the prefix is stable and correctly placed but expires between requests, a longer lifetime turns repeated writes into reads; moving the breakpoint or switching caching modes does not stop expiry.",
+  "correct": [
+    {
+      "point": "Give the prefix breakpoint the 1-hour lifetime, so a write at twice the base price is followed by reads at a tenth of it.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the breakpoint from the end of the prefix to the latest customer message so each turn caches more.",
+      "why_wrong": "The prefix already matches every time; it expires between replies, and a later breakpoint expires the same way.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "Replace the explicit breakpoint with automatic caching on the request.",
+      "why_wrong": "Automatic caching uses the same default 5-minute lifetime, so entries still expire between replies.",
+      "kind": "knowledge",
+      "basis": [
+        "S60"
+      ],
+      "trap": "wrong-mechanism"
+    },
+    {
+      "point": "Send the chat turns through Message Batches to get the batch discount on every request.",
+      "why_wrong": "Customers wait for each reply, and batch results can take up to 24 hours.",
+      "kind": "judgment",
+      "basis": [
+        "S61"
+      ],
+      "trap": "ignores-constraint"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "The counterpart (writes on every request seconds apart, varying tool order) is 5.3-001; keep the interval fact explicit here."
+  ]
+}

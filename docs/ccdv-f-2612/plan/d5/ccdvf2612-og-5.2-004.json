@@ -1,0 +1,69 @@
+{
+  "id": "ccdvf2612-og-5.2-004",
+  "setting": "data-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A data pipeline extracts fields from about 50,000 invoices a day. About 85% are standard single-page invoices and 15% are long or irregular ones that need multi-step reasoning; an existing rule-based check separates the two groups with 99% accuracy on a labeled set. Show eval results against a 93% floor for each group: the smaller tier scores 98% on standard and 71% on irregular invoices (80% at its highest effort); the more capable tier scores 98.5% and 94%. The capable tier costs about five times as much per invoice, and the monthly budget covers it for at most 40% of the volume. End with a question such as 'Which setup best meets the requirements?'",
+  "tests": "When the mix of requests is separable and one tier cannot meet every constraint, route easy requests to the smaller tier and hard ones to the capable tier, and confirm each group's floor on the eval.",
+  "correct": [
+    {
+      "point": "Use the rule-based check to send standard invoices to the smaller tier and irregular ones to the more capable tier, then confirm both floors on the eval.",
+      "basis": [
+        "S87",
+        "S66"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send every invoice to the more capable tier, since it meets the 93% floor on both groups.",
+      "why_wrong": "The budget covers the capable tier for at most 40% of the volume, so sending all of it breaks the budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Send every invoice to the smaller tier at its highest effort setting, and retry irregular invoices that fail validation.",
+      "why_wrong": "At its highest effort the smaller tier reaches 80% on irregular invoices, below the 93% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66",
+        "S59"
+      ]
+    },
+    {
+      "point": "Send every invoice to the smaller tier, then have the more capable tier re-check all of its outputs.",
+      "why_wrong": "Re-checking every invoice puts all of the volume through the capable tier as well, which the budget does not cover.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S66"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "The separation step already exists in the stem; do not make the item about building a classifier."
+  ]
+}

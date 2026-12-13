@@ -1,0 +1,71 @@
+{
+  "id": "ccdvf2612-og-5.2-001",
+  "setting": "support-chat",
+  "material": "eval-results",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A support platform routes about 2 million tickets a day to queues; the routing call must return within a p95 latency budget of 600 ms, and accuracy must be at least 95%. Show eval results on 1,500 labeled tickets: the smaller tier scores 96.8% with p95 350 ms; the more capable tier scores 97.4% with p95 900 ms at its default effort and 700 ms at the lowest effort the team tried; the capable tier costs about five times as much per ticket. State that the smaller tier stays above 95% on every ticket category in the eval. End with a question such as 'Which choice best meets the team's requirements?'",
+  "tests": "Evaluate tiers against the binding constraints in the stem: the smaller tier meets the accuracy floor and the latency budget, so the capable tier's small gain is not required and breaks latency and cost.",
+  "correct": [
+    {
+      "point": "Use the smaller tier for routing, since it meets the 95% floor and the 600 ms budget on the team's own eval.",
+      "basis": [
+        "S66",
+        "S75"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use the more capable tier for routing, since its accuracy is higher on the same labeled tickets.",
+      "why_wrong": "Its p95 of 900 ms breaks the 600 ms budget, and the 0.6-point gain is not required by the 95% floor.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Use the more capable tier at its lowest effort setting to bring its latency closer to the budget.",
+      "why_wrong": "At the lowest effort tried its p95 is still 700 ms, above the 600 ms budget, at about five times the cost.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S66",
+        "S59"
+      ]
+    },
+    {
+      "point": "Route hard ticket categories to the more capable tier and the rest to the smaller tier, using a classifier.",
+      "why_wrong": "The smaller tier already stays above 95% on every category, so the extra classifier and tier add latency and cost for no required gain.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S87",
+        "S66"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Describe tiers only in relative terms (a smaller, faster, cheaper tier; a more capable tier); name no model family, ID, price, date, or benchmark score, and give every number in the stem (G-5.2-a, G-5.2-b); no sampling parameter option (G-5.1-a).",
+    "Do not reuse v1.1 sample Q2's set-up ('switch to a smaller tier' inside a caching item).",
+    "S59 in a basis is for the effort lever only; keep the effort level unnamed beyond 'lowest the team tried'."
+  ]
+}

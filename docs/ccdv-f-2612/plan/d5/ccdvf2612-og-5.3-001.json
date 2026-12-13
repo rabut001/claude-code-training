@@ -1,0 +1,64 @@
+{
+  "id": "ccdvf2612-og-5.3-001",
+  "setting": "saas-feature",
+  "material": "code",
+  "verified": "2026-12-13",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A SaaS in-app assistant sends about 40 tool definitions (about 12,000 tokens) and a 6,000-token system prompt on every request, with a cache breakpoint at the end of the system prompt. Requests in a session arrive seconds apart, and the prefix is far above the minimum cacheable length, as the stem states. Show usage: nearly every request reports about 18,000 cache_creation_input_tokens and almost no cache_read_input_tokens. Show the code: the tool list is built each request by iterating over a set of enabled plugins, so the order of the tool definitions can differ between requests; the system prompt text is a constant. Do not state the cause in the stem. End with a question such as 'What is the most likely cause?'",
+  "tests": "The cached prefix covers tools, then system, then messages, and must be identical across requests; tool definitions serialized in a varying order change the prefix every time, so each request writes instead of reads.",
+  "correct": [
+    {
+      "point": "The tool definitions come out in a different order on many requests, so the cached prefix never matches; build the list in a fixed, sorted order.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cache entries expire between requests; give the breakpoint the 1-hour lifetime instead of the default.",
+      "why_wrong": "Requests arrive seconds apart, so the entries do not expire; they never match.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "solves-different-problem"
+    },
+    {
+      "point": "The breakpoint sits too early; move it to the latest user message so more of each request is cached.",
+      "why_wrong": "The tools come before that point too, so a changing tool order still breaks the match for everything after it.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "blames-wrong-component"
+    },
+    {
+      "point": "The prefix is too short to be cached, so the system silently skips caching; add more static text before the breakpoint.",
+      "why_wrong": "The stem states the prefix is far above the minimum cacheable length, and the usage shows cache writes, not uncached input.",
+      "kind": "judgment",
+      "basis": [
+        "S60"
+      ],
+      "trap": "blames-wrong-component"
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option, and stem details are not listed only in the correct option (plan/README.md, b09/b10 lessons).",
+    "Every rate, multiplier, lifetime, and token figure the answer needs is stated in the stem; name no model, price, or default the reader must recall (G-5.3-b, G-5.3-d); options describe breakpoint placement, never a label such as 'layered' alone (G-5.3-a); no sampling parameter option (G-5.1-a); no smaller-tier option unless a stem fact rules it out (5.2).",
+    "Do not reuse v1.1 sample Q2's layout (static system prompt and tools, a per-customer document, the question, one breakpoint after the question) or its 'longer lifetime / smaller tier / shorter prompt' distractor set.",
+    "Do not test the minimum cacheable length value (G-2.1-c)."
+  ]
+}
