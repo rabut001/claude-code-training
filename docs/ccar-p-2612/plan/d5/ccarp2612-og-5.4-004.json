@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.4-004",
+  "setting": "fin-services",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A retail bank's servicing agent carries out customers' transfer requests from chat, about 6,000 a day. Transfers between a customer's own accounts can be reversed the same day; external transfers, about 900 a day, cannot be recalled once sent. Today an operations analyst approves every transfer before it runs; analysts can review about 300 a day, and the queue grows each day. Summarize the fraud team's requirements memo in prose: every fraud loss last quarter came from external transfers to payees added in the previous 7 days, about 120 transfers a day, and every one was under $3,000; external transfers above $10,000 are about 150 a day. Do not say which group to gate or compute any queue figure. End with a question such as 'Which revision keeps fraud losses in check without leaving transfers stuck in the queue?' Keep the stem within 110 words.",
+  "tests": "Irreversibility makes a step a candidate for a gate but does not decide the gate by itself: a gate on every irreversible transfer at 900 a day against 300 reviews a day stalls without end, and a gate keyed to amount misses losses that all came in under $3,000; the gate belongs on the stated source of losses (transfers to payees added in the last 7 days, 120 a day, within capacity), while reversible and lower-risk transfers run.",
+  "correct": [
+    {
+      "point": "Hold external transfers to payees added in the last 7 days for an analyst's approval, and let all other transfers run; accept that a new payee's first transfers arrive later.",
+      "basis": [
+        "S01",
+        "S155"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Require an analyst's approval before every external transfer, and let transfers between a customer's own accounts run; accept that external transfers wait for an analyst.",
+      "why_wrong": "About 900 external transfers a day against 300 reviews leaves 600 more in the queue each day.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S158"
+      ]
+    },
+    {
+      "point": "Route external transfers above $10,000 to an analyst for approval, and let all other transfers run; accept that large transfers wait for an analyst.",
+      "why_wrong": "Every loss last quarter was under $3,000, so this gate would not have held any of them.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Let all transfers run, and have analysts review the previous day's external transfers each morning and freeze suspicious payees; accept that review follows payment.",
+      "why_wrong": "External transfers cannot be recalled, so a morning review cannot recover money already sent.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Anthropic: Trustworthy agents in practice",
+      "url": "https://www.anthropic.com/research/trustworthy-agents"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item where 'gate the irreversible step' is wrong by a stem figure (G-5.4-f, lesson 10): holding every external transfer reads as the textbook answer, and an amount threshold reads as the usual refinement; the capacity figures rule out the first and the memo's amounts rule out the second. The correct option's feature (payees added in the last 7 days) comes only from the memo.",
+    "Arithmetic (check when writing): today 6,000 a day against 300 reviews; every external transfer = 900 a day, 900 - 300 = 600 more queued each day; transfers above $10,000 = 150 a day (fits capacity, but covers none of last quarter's losses, all under $3,000); new-payee transfers = 120 a day, within 300. Write no computed figure in the stem.",
+    "Airtight check: a reader might argue that fraud could move to older payees; the memo states where every loss came from, and the question asks to keep losses in check, not to remove all risk. A reader might combine the amount and new-payee gates; no option does, and the amount gate alone held none of the losses. A reader might argue for the morning review because own-account transfers are reversible; the option covers external transfers, which cannot be recalled.",
+    "Keep every 'accept' clause neutral ('arrive later', 'wait for an analyst', 'review follows payment'); options 24 to 29 words; wrong options do not share an opening (Require / Route / Let), and all three gated options name their scope in the same way so that the scope, not the wording, decides. The correct option cites no stem figure.",
+    "Not sample New Q2 (payments tool, retries, duplicate payments) or New Q3 (account-change flow; gate the immediately charged step, constrain the email, rely on the audit log): here every external transfer is equally irreversible and the gate's scope is set by the stated source of losses and reviewer capacity. Not 1.1-003 (delegating an irreversible component by error rate and volume). Not CCDV-F 7.1-005 (invoices marked ready to pay from OCR text)."
+  ]
+}
