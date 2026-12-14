@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.8-005",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.8 Production Reliability Controls",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A city's nightly Claude Agent SDK permit job processes 300 applications sequentially: read the file, check zoning, then reserve a slot through `book_inspection`. Each application takes about 35 seconds and is recorded as done when booking returns. The SDK retries failed model calls with backoff, honoring suggested waits; remaining errors reach the job. Schedules are due at 07:00. Logs show `run 1 01:00–03:04: apps 1–212 booked; app 213 model call overloaded after SDK retries`; `run 2 03:04–04:54: apps 1–188 booked; app 189 overloaded`; `run 3 04:54–07:49: apps 1–300 booked`. The scheduling system has three bookings for applications 1–188, two for 189–212. No booking call failed or timed out. Which change most effectively meets the publication deadline without duplicate bookings?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Make `book_inspection` return an application's existing reservation on a repeated call, using the application identifier to recognize a booking it has already completed.",
+        "note": "Deduplicating bookings leaves repeated file reading and zoning checks, so the recorded reruns still finish after 07:00."
+      },
+      {
+        "id": "b",
+        "text": "Use the job's completion records to skip finished applications and continue at the first unfinished application after an error reaches the job.",
+        "note": "Resuming preserves completed work and bookings; with no ambiguous booking failures, the unfinished application has no reservation to repeat."
+      },
+      {
+        "id": "c",
+        "text": "Raise the SDK's retry limit for model calls, retaining backoff and server-suggested waits before the job receives an error after the last attempt.",
+        "note": "More attempts may reduce escaping errors, but any error that still reaches the job repeats completed work and bookings."
+      },
+      {
+        "id": "d",
+        "text": "Divide each night's applications into ten jobs of 30 applications, and start an affected job again from its first application after an error.",
+        "note": "Smaller jobs reduce repeated processing time, but their completed applications are still booked again after an error."
+      }
+    ],
+    "explanation": "Resume long-running work from recorded progress after transient failures, preserving completed steps and their effects instead of executing them again."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
