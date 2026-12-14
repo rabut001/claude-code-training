@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-4.5-002",
+  "exam": "ccar-p-2612",
+  "domain": "d4",
+  "subdomain": "4.5 Root-Cause Isolation from Logs and Traces",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A lender's payoff assistant produced 25 replies with wrong amounts last month. One trace shows a `get_loan` `tool_use` followed by a `tool_result` with `\"content\": \"Error: Missing required 'as_of_date' parameter\", \"is_error\": true`. A second `tool_use` supplies `as_of_date`; its `tool_result` gives 18,412.50 with no fees. The reply states 18,412.50 plus a $45 processing fee, with `\"stop_reason\": \"end_turn\"` and `\"usage\": {\"input_tokens\": 3120, \"output_tokens\": 296}` against a 2,048-token output limit. In 23 of the 25, the wrong amount appears in no tool result. Every final `get_loan` call succeeded with values matching the servicing system; 9 runs had an earlier error result, 16 had none. Which change most directly addresses these wrong amounts?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Require each stated amount to come from a tool result of that run, reporting it unavailable otherwise; accept referring fee questions without supporting results to servicing staff.",
+        "note": "Ground each amount in the run's actual results and permit an unavailable answer when those results supply no support."
+      },
+      {
+        "id": "b",
+        "text": "Make the date parameter of `get_loan` optional with today's date as its default, and expand its description; accept changing the tool schema and updating its callers for compatibility.",
+        "note": "Every final call returned correct values, and 16 flagged runs had no earlier error, so parameter errors cannot explain them."
+      },
+      {
+        "id": "c",
+        "text": "Raise the output token limit for borrower replies and continue any reply that reaches the limit before finishing; accept longer responses and additional waiting time for borrowers.",
+        "note": "Generation ended with `end_turn` at 296 output tokens; it did not reach the 2,048-token limit."
+      },
+      {
+        "id": "d",
+        "text": "Refresh the loan data read by `get_loan` more frequently so payoff balances and fee information stay current; accept additional reads and greater load on the servicing system.",
+        "note": "The final tool values matched the servicing system in every flagged run; refreshing them would not supply the unsupported amounts."
+      }
+    ],
+    "explanation": "Distinguish recovered intermediate errors from unsupported final statements by checking tool results against the reply and reading how generation ended."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
