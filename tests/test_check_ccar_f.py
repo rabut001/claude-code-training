@@ -656,9 +656,11 @@ class Ccarp2612Dropdown(unittest.TestCase):
             src, dst = ROOT / rel, self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
-        # 実際の計画に左右されないように、スキル 3.8 の計画は外してから、このテストの計画を置く
-        for path in (self.tmp / "docs/ccar-p-2612/plan/d3").glob("ccarp2612-og-3.8-*.json"):
-            path.unlink()
+        # 実際の計画に左右されないように、スキル 3.8 の計画と YES/NO のドロップダウンの計画は外してから、このテストの計画を置く
+        for path in (self.tmp / "docs/ccar-p-2612/plan").glob("d*/ccarp2612-og-*.json"):
+            p = json.loads(path.read_text(encoding="utf-8"))
+            if p.get("ts") == "3.8" or (p.get("type") == "dropdown" and str(p.get("ask", "")).startswith("yes-no")):
+                path.unlink()
         self.qroot = self.tmp / "questions"
         self.q = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
         self.q["id"] = self.DID
