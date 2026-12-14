@@ -1,0 +1,68 @@
+{
+  "id": "ccarp2612-og-2.5-002",
+  "setting": "eng-platform",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An internal platform team's pull-request reviewer makes three Claude calls for each pull request, one after another, each starting when the previous one returns and all three finishing within about a minute: a security review, a test-gap review, and a release-note draft. Quote the prompt layout in short backticked names: `system: step_instructions (1,500 tokens, different for each step) + review_rules (5,000, the same for all steps)`, with the only cache mark at the end of the system prompt, then `messages: diff (about 30,000 tokens) + task_line`. Each step comments on exact changed lines of the diff. Telemetry: every call reads 6,500 tokens from the cache and processes about 30,000 fresh. Do not compute any option's totals or say which part should come first. Keep the stem near 100 words. End with a question such as 'Which layout best maximizes cache reuse across the three calls made for each pull request?'",
+  "tests": "Stable content precedes dynamic content relative to the repeated sequence: within one pull request the diff is repeated by all three calls while each step's instructions differ, so the rules and the diff form the prefix the three calls share and the step's own instructions follow it, with the cache mark after the diff; the first call writes that prefix and the next two read it. Keeping the instructions first because they are static makes three different prefixes, so the diff is never read from the cache however it is marked.",
+  "correct": [
+    {
+      "point": "Put the review rules first and the diff after them, mark the end of the cached prefix after the diff, and place each step's instructions after it; accept that step instructions are no longer cached.",
+      "basis": [
+        "S26",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep each step's instructions and the review rules at the start, and add a second cache mark after the diff; accept the cost of writing the diff to the cache.",
+      "why_wrong": "Each step's prefix starts with its own instructions, so the three calls write three different entries and none is read again.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Move the review rules ahead of each step's instructions and add a cache mark after the rules as well as at the end of the system prompt; accept rewriting each step's cached prompt once.",
+      "why_wrong": "Both marks fall before the diff, so the 30,000-token diff is still processed fresh three times per pull request.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Send the full diff only to the security review and pass the two later steps a summary of it; accept a summarizing pass after the first call.",
+      "why_wrong": "Each step comments on exact changed lines, which a summary of the diff does not keep.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142",
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Put the review rules', 'Keep each step's', 'Move the review rules', 'Send the full diff').",
+    "Best-practice trap (plan/README lesson): a reader without the stem picks 'static instructions first', 'cache everything that is long', or 'a mark for each change frequency'; all three are wrong here because the stem says the step instructions differ per call and the large diff is what the three calls repeat. Keep these wrong options; do not add a reason to the correct option.",
+    "Arithmetic (check when writing): now, per pull request, 3 calls x 6,500 read = 19,500 read and 3 x about 30,000 = about 90,000 processed fresh. Correct: call 1 writes 35,000 (rules + diff) and processes 1,500 + task line fresh; calls 2 and 3 each read 35,000 and process 1,500 fresh: 35,000 written, 70,000 read, about 4,500 fresh. Second mark with instructions first: each call writes its own 36,500-token prefix (6,500 read + 30,000 written), about 90,000 written per pull request and no diff read. Rules first with marks after the rules and at the end of the system prompt: 6,500 read per call (rules shared across steps, each step's instructions across pull requests) and still about 90,000 fresh per pull request.",
+    "Sequential calls are stated ('each starting when the previous one returns', 'within about a minute') because an entry is usable only after the first response starts; no lifetime figure is named or needed. Marks are described by effect; no `cache_control`, automatic caching, lookback, breakpoint count, price, multiplier, or minimum (G-2.5-a, G-2.5-d).",
+    "Right in another stem: a mark after the diff with instructions first when one step re-runs on the same diff; rules first with a mark per change frequency when the input after them is small or differs per call; a summary for later steps when they need only the gist.",
+    "Not old sample Q2 (one long system prompt and policy on every request, static first plus caching): here the answer moves the static per-step instructions after the dynamic input because of the sequence. Not 3.3-004 (a document cached across a user's follow-up questions for latency): the repeat comes from a fixed pipeline of different steps and the item is judged on reuse. Not 2.4-002 (output share) or 2.4-003 (blocks sent to a call type that never uses them)."
+  ]
+}
