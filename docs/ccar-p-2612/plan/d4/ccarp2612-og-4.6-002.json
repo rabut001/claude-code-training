@@ -1,0 +1,77 @@
+{
+  "id": "ccarp2612-og-4.6-002",
+  "setting": "retail",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A retailer's returns portal sends each return request to Claude with the same 6,000-token returns policy first, and Claude returns a JSON decision (eligibility and refund amount per item) that the portal displays only once the whole decision has arrived. Requirements: p95 time to decision of 15 seconds or less, and at least 97% agreement with the returns audit (now 98%). A week of traces: 88% of requests finish in one call, median 6 seconds. In the other 12%, the first response ends with `\"stop_reason\": \"max_tokens\"` at the team's output limit of 1,024 tokens; the app then re-sends the request with a limit of 4,096, and that response ends with `\"stop_reason\": \"end_turn\"`. Those requests take about 9 seconds for the cut-off attempt plus 12 for the repeat; p95 is 21 seconds. Time before the first token is under 1 second per call. The longest decision in the week was 2,600 tokens. A trial on a smaller model tier gave p95 9 seconds and 93% agreement. Do not say that the repeats set the p95 or that the first limit is too low. End with a question such as 'Which change most effectively brings p95 within the requirement without lowering decision quality below the floor?'",
+  "tests": "Find where latency is concentrated from the trace: 12% of requests (more than the 5% above the p95) are cut off at the first output limit and generated a second time, so they alone set the p95; sending the first request with a limit that covers the longest measured decision lets them finish in one call (about 12 seconds) with the same output, while streaming does not change when a complete decision arrives, caching the policy shortens only the sub-second time before the first token, and a smaller tier meets the time but breaks the agreement floor.",
+  "correct": [
+    {
+      "point": "Send every request with the 4,096-token output limit that the repeat uses; accept a higher output ceiling on all requests.",
+      "basis": [
+        "S12",
+        "S51",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Stream each decision to the portal as it is generated; accept handling partial JSON in the portal's response reader.",
+      "why_wrong": "The portal shows a decision only when it is complete, so time to decision stays at about 21 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17"
+      ]
+    },
+    {
+      "point": "Cache the 6,000-token returns policy at the start of every request; accept managing a cache mark in the request template.",
+      "why_wrong": "Time before the first token is under a second per call; the slow requests spend about 21 seconds generating twice.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17",
+        "S26"
+      ]
+    },
+    {
+      "point": "Run return decisions on the smaller model tier from the trial; accept a model change for the portal.",
+      "why_wrong": "Its trial agreed with the audit on 93% of decisions, below the 97% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S17",
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; wrong options do not share an opening phrase; every option has the same 'action; accept ...' form with a neutral accept clause (plan/README.md).",
+    "Arithmetic (for notes): 12% of requests take about 9 + 12 = 21 seconds; since 12% > 5%, the p95 falls among them (21 s > 15 s). With the 4,096 limit from the start they finish in one call of about 12 seconds (the repeat already produced the full decision in 12 s); one-call requests that stayed under 1,024 tokens are unchanged, because the limit is a ceiling, not a target (S24); the longest decision, 2,600 tokens, fits. New p95 about 12 s <= 15 s. Caching saves under 1 s per call, at most about 2 s on a slow request (about 19 s > 15 s). Streaming leaves completion at 21 s. Smaller tier 93% < 97%.",
+    "Stem facts that rule out each wrong option: streaming (the best-practice latency answer without the stem) by 'displays only once the whole decision has arrived'; caching by 'time before the first token under 1 second'; smaller tier (S17's first lever) by 93% against the 97% floor. Right in another stem: streaming when users read text as it appears; caching when time before the first token dominates; a smaller tier when its trial meets the floor.",
+    "G-4.6-e and G-3.3-f: raising a truncating limit is the answer because the stem shows truncated calls repeated and the longest decision fits; no option lowers a cap; streaming only as a wrong option. G-4.6-a: `stop_reason` quoted in documented form (S51), the repeat described in prose; no ad-hoc log lines. G-4.6-d: no effort, fast mode, or model names; tiers relative.",
+    "Not 4.5-003 (a subagent truncated at max_tokens merged as complete: a failure diagnosis); here nothing fails, the repeat doubles generation time. Not 3.3-005 (shorter output when generation dominates) or 3.3-004 (caching a long document for follow-ups). No dollar cost in this item."
+  ]
+}

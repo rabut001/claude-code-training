@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-4.4-003",
+  "setting": "public-sector",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A city records office's assistant routes each public records request to one of six handling queues; a code grader compares its choice with the clerk's final queue. Give the results in prose: the current and a revised system prompt were each run once on the same 300 requests and scored 80% and 84%; the revision was right on 22 requests the current prompt missed and wrong on 10 it got right. A second run of the current prompt on the same 300 requests scored 77%, and 27 requests changed verdict between its two runs. Quote an analyst's proposal: 'Run each request five times under each prompt before we decide.' Keep the stem near 95 words. End with a question such as 'Which statement correctly describes what the proposed change does for this comparison?'",
+  "tests": "A comparison has two sources of noise: which cases are in the set and how much each case's result moves between runs. Running both configurations on the same cases removes differences in case difficulty from the comparison but not run-to-run movement, which shows here as 27 verdict changes between two runs of one prompt; several trials per case average out that movement in each case's score while a real configuration effect on each case stays the same size. More cases with one run each also average out run-to-run movement in the overall score.",
+  "correct": [
+    {
+      "point": "It averages out how each request's verdict moves between runs, so less of the 4-point gap can come from that; the prompts' effect on each request stays the same size.",
+      "basis": [
+        "S150",
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "It adds little, because running both prompts on the same 300 requests already cancels run-to-run changes in each request's difference between the two prompts.",
+      "why_wrong": "Using the same requests removes differences between requests, not run-to-run movement; 27 requests changed verdict between two runs of one prompt.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S150",
+        "S163"
+      ]
+    },
+    {
+      "point": "It helps mainly by evening out the differences in difficulty between requests, which are what make a 4-point gap on 300 requests hard to read.",
+      "why_wrong": "Both prompts already ran on the same requests, so difficulty differences are out of the comparison; repeats do not change which requests are in it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S150"
+      ]
+    },
+    {
+      "point": "It reduces run-to-run changes in a way that adding more requests with one run each cannot, so new requests would leave the gap as uncertain as now.",
+      "why_wrong": "More requests also average out run-to-run changes in the overall score; trials suit a comparison where requests are limited.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S150",
+        "S163"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option is a real idea (comparing on the same cases, case difficulty, trials vs cases) whose effect is misunderstood; none is a nonexistent feature, test name, or value. Do not write the flaw into a wrong option beyond its stated belief; stem details are not listed only in the correct option (the correct option and two wrong options cite the 4-point gap or the 300 requests); wrong options do not share an opening phrase; every option is a statement with a reason clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: 'pairing already cancels run-to-run changes' (the best-practice-looking option, review lesson 10) by '27 requests changed verdict between its two runs' of the same prompt on the same requests; 'evens out difficulty' by 'each run once on the same 300 requests'; 'only trials reduce run-to-run changes' by understanding alone (more requests average the same movement in the overall score), so it stays a knowledge distractor and is not supported by any stem figure.",
+    "Arithmetic: 80% of 300 = 240; 84% = 252 = 240 + 22 - 10; second run 77% = 231 = 240 - 18 + 9 with 18 + 9 = 27 verdict changes (the stem gives only the total 27). The second run moved the current prompt by 3 points and flipped 27 requests, while the prompts differ by 4 points on 32 requests, so the gap is within what re-running alone produces.",
+    "Knowledge item (the only one in 4.4): the correct option turns on exact understanding of trials per case vs running both configurations on the same cases (G-4.4-a/b), not on a name, a statistic, a recommended trial count, or a significance threshold; no test name or formula appears in the stem or options. Grading is a code check against the clerk's queue, so no judge angle (4.3). Not 4.2 (case types are not in question).",
+    "Not the public-sector plan in 4.2 (ccarp2612-og-4.2-002). Correct option shape differs from 001 (many cases, one run), 002 (eight trials on every existing case), 004 (one session, alternating)."
+  ]
+}

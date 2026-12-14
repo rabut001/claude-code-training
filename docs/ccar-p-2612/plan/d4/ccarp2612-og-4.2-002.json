@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.2-002",
+  "setting": "public-sector",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A state benefits agency uses Claude to fill 12 required fields in its case system from each application packet; a caseworker checks every application, and any wrong field sends it back to the queue for about five working days. Quote the program director's line from the discovery notes: 'Our goal: at least 85% of applications clear caseworker review with no correction.' The team is deciding whether to switch to a different model. Its evaluation runs 2,000 past packets against the field values caseworkers confirmed and reports per-field accuracy: current model 98.6%, candidate 98.9%. The notes add that wrong fields are uneven: some packets, mostly handwritten ones, have several. Do not compute or state the share of applications that would clear review. End with a question such as 'Which success criterion should the evaluation use to decide the switch?'",
+  "tests": "The success criterion is derived from the business outcome at the unit the business counts it: one wrong field returns the whole application, so the criterion is the share of packets with every field correct, compared with the director's 85%. Per-field accuracy can rise while more packets carry a wrong field, because errors cluster; review time and a judge's preference measure other things when a confirmed record exists.",
+  "correct": [
+    {
+      "point": "Count a packet as passing only when all 12 fields match the caseworkers' values, and switch if the candidate's passing share reaches 85%; accept that one wrong field fails a packet.",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep per-field accuracy over the 2,000 packets as the criterion, and switch if the candidate beats the current model's 98.6%; accept reporting at field level.",
+      "why_wrong": "An application returns on any wrong field, and errors cluster unevenly, so a higher field score need not mean more applications clear.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    },
+    {
+      "point": "Time how long caseworkers take to review packets the candidate fills, and switch if the average review time falls; accept the caseworkers' time for the study.",
+      "why_wrong": "The director's goal counts applications cleared with no correction, not review minutes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54"
+      ]
+    },
+    {
+      "point": "Have a model compare both models' extractions of each packet side by side, and switch if it prefers the candidate's on most packets; accept some grader variation.",
+      "why_wrong": "Caseworker-confirmed values exist, and a preference does not count applications that would clear review.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the per-field option names the 2,000 packets and 98.6%; the timing option names the caseworkers); wrong options do not share an opening phrase; every option ends with a neutral 'accept ...' clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3, lesson 10).",
+    "Stem facts that rule out each wrong option: per-field accuracy (the best-practice-looking option: the eval's existing, finer-grained metric) by 'any wrong field sends it back' plus 'wrong fields are uneven: some packets have several' (right in another stem where each field is handled separately). Arithmetic for the note and review: 2,000 packets x 12 = 24,000 fields; 98.6% leaves 336 wrong fields, 98.9% leaves 264. If the current model's errors fall three to a packet (112 packets) it clears 94.4%; if the candidate's fall one to a packet (264 packets) it clears 86.8%, or 84.0% if spread over 320 packets, so the field ranking says nothing about the 85% goal. Review time by the director's stated goal (right in another stem whose goal is reviewer hours). Side-by-side preference by 'field values caseworkers confirmed' (right in another stem with no reference). The correct option is airtight because it counts exactly what the director's goal counts.",
+    "Direct item: the stem states the outcome and its unit; it does not state the per-packet figures. G-4.2-b: no SMART labels, no criteria list; the target is the organization's own figure. No independence calculation in any option.",
+    "Not 1.5-004 (public-sector licensing queue, where hours saved fall at a stage applications do not wait): this item is the evaluation criterion for a model switch, not an architecture's value. Not CCAR-F G-5.5-a set-ups (per-document-type accuracy before automating): here the unit is the whole application, not a segment. Not 4.7 (no deprecation timeline)."
+  ]
+}

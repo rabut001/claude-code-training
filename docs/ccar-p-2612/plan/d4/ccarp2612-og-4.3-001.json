@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-4.3-001",
+  "setting": "it-ops",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An SRE team's assistant drafts post-incident summaries. An LLM judge scores each draft on its own from 1 to 5 for overall usefulness to on-call engineers; the judge runs on the same model as the assistant. Each month engineers grade 200 drafts on that scale, 50 of them drafts they wrote by hand. Give six months of eval results in prose: judge and engineers agree on pass or fail (4 or higher) for 88% of drafts under 400 words and 52% of drafts over 700 words, for assistant-written and engineer-written drafts alike; in 94% of long-draft disagreements the judge scored higher; the figures have not moved from month to month. Do not name a bias or say why the judge disagrees. End with a question such as 'Which change to the judge would most likely bring its scores in line with the engineers' grades?'",
+  "tests": "Disagreement with human review that splits by output length, with the judge scoring long outputs higher whoever wrote them, points to verbosity bias; the correction is a rubric of explicit yes/no criteria that states repeated or restated detail earns no credit, then a re-check of agreement. A different-model judge removes self-preference, periodic re-calibration catches drift, and repeated scoring reduces random variation; the stem's split by author, stable monthly figures, and one-directional disagreements rule each out.",
+  "correct": [
+    {
+      "point": "Replace the overall score with yes/no criteria the engineers define, stating that restated or repeated detail earns no credit; accept rewriting the rubric and re-checking agreement.",
+      "basis": [
+        "S163",
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the judge to a model other than the one that drafts the summaries, then re-check it against the engineers' grades; accept running a second model.",
+      "why_wrong": "Engineer-written long drafts split the same way, so who wrote a draft does not drive the disagreement.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163",
+        "S54"
+      ]
+    },
+    {
+      "point": "Compare the judge each month with a fixed set of engineer-graded drafts and re-tune it whenever agreement falls; accept the monthly grading work.",
+      "why_wrong": "Agreement has not moved in six months; the length split was there from the start and stays untouched.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163",
+        "S149"
+      ]
+    },
+    {
+      "point": "Score each draft three times and keep the median score, so that one-off swings in scoring cancel out; accept three times the judge calls.",
+      "why_wrong": "In 94% of long-draft disagreements the judge scored higher; a one-directional bias survives repetition.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S163"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: the different-model judge (the best-practice-looking option, since the stem says the judge and assistant share a model) by 'for assistant-written and engineer-written drafts alike' (right in another stem where only the judge's own model's outputs are over-scored); monthly re-calibration by 'the figures have not moved from month to month' (right in another stem where agreement fell after a judge change); median of three runs by 'in 94% of long-draft disagreements the judge scored higher' (right in another stem where disagreements go both ways). The correct option is airtight because the split follows length alone and the rubric is a single overall score.",
+    "Symptom item: the stem shows agreement by length band and by author but never names verbosity bias, never says the judge rewards length, and never says the rubric is too vague. No option changes the assistant (for example capping summary length); the ask is the judge.",
+    "G-4.3-a: no option or stem names a bias. G-4.3-b: no statistic name or agreement threshold to recall; no thinking or effort option. The figures are the team's own.",
+    "Do not reuse the CCDV-P sample (pairwise judge gate with position bias): this judge scores one draft at a time. Not 4.1 or 4.2 plans; not CCAR-F 4.6 (independent reviewer)."
+  ]
+}

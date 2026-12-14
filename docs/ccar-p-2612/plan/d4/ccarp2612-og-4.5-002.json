@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-4.5-002",
+  "setting": "fin-services",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A consumer lender's servicing assistant answers borrowers' messages about loan payoff amounts. Claude calls the team's `get_loan` tool, which reads the loan servicing system, and then replies. Servicing staff flagged 25 replies last month that stated a wrong amount. Show one flagged run as short backticked fields: the first `tool_use` for `get_loan` is answered by a `tool_result` with `\"content\": \"Error: Missing required 'as_of_date' parameter\", \"is_error\": true`; a second `tool_use` with `as_of_date` set gets a `tool_result` whose content gives a payoff of 18,412.50 and no fees; the final response has `\"stop_reason\": \"end_turn\"` and `\"usage\": {\"input_tokens\": 3120, \"output_tokens\": 296}`, the team's output limit being 2,048 tokens, and its text states the 18,412.50 payoff plus a $45 processing fee. State in prose: in 23 of the 25 flagged replies, the wrong amount appears in no tool result of the run; in every flagged run the last `get_loan` call succeeded and its values matched the servicing system; 9 of the 25 runs had an earlier error result like the one shown, and 16 had none. Do not name the cause (amounts the model stated without support in its inputs). End with a question such as 'Which change most directly addresses these wrong amounts?'",
+  "tests": "Hallucination isolated from the trace: the tools ultimately returned correct data, the reply was complete (`end_turn`, far below the limit), and the wrong amount appears in no tool result; an `is_error` result for an invalid call that Claude then corrected is not the cause. The corrective action grounds each stated amount in a tool result of the run and lets the reply say an amount is not available.",
+  "correct": [
+    {
+      "point": "Require every amount in a reply to be taken from a tool result of the same run, and have the reply say an amount is not available when no result holds it; accept that some fee questions go to staff.",
+      "basis": [
+        "S38"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make the date parameter of `get_loan` optional, defaulting to today, and describe it more fully in the tool definition; accept a change to the tool's schema.",
+      "why_wrong": "The second call succeeded with correct values, and 16 of the 25 runs had no error result; the invented amount came after correct data.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S165"
+      ]
+    },
+    {
+      "point": "Raise the output token limit for replies and continue any reply that stops at the limit; accept longer and slower replies.",
+      "why_wrong": "The reply ended with `end_turn` at 296 of 2,048 tokens; it was complete, not truncated.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Refresh the loan data that the tool reads more often so balances and fees are current; accept more load on the servicing system.",
+      "why_wrong": "The tool's values matched the servicing system in every flagged run; the wrong amounts are not in any tool result.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Stem facts that rule out each wrong option: the tool fix (tool class; the textbook response to an invalid tool call, which a quick reader of the shown trace picks) by the successful second call with matching values and by 16 of 25 runs having no error result; the output limit (truncation) by `end_turn` and 296 of 2,048 output tokens; the data refresh (retrieval class) by the values matching the servicing system. Each is right in another stem: the schema fix when the error persists, the limit when `stop_reason` is `max_tokens`, the refresh when tool values are stale.",
+    "G-4.5-b: show the excerpts exactly as in the situation; the `tool_result` error content is the docs' own invalid-call example with the parameter name changed; do not add fields. In options write 'output token limit', not `max_tokens`. The deciding reading: an `is_error` result for an invalid call, followed by a corrected call, is not the failure; `end_turn` with output far below the limit is a complete reply.",
+    "G-4.5-c: the correct option describes grounding by effect (amounts only from the run's tool results; say not available otherwise); no citations feature, token threshold, or thinking display. No option names a class label (G-4.5-a). No strict tool use option (it would also be a tool-class fix ruled out the same way, but keep one tool option).",
+    "Not 4.1-001 (a groundedness metric for contract summaries) and not 3.8-005 (refusal read as success). Amounts are invented for this item; no real product, fee schedule, or regulation."
+  ]
+}

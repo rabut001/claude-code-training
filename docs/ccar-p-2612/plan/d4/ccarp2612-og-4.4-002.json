@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-4.4-002",
+  "setting": "insurance",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An insurer's underwriting agent works through a broker submission in a sandbox (reads the documents, queries rating tools) and writes a risk file; a code grader checks the file against the underwriter's final decision record. The team compares its current system prompt with a revision. Give the constraints in prose: 60 graded scenarios exist, and writing more takes about three weeks; the decision is due in eight days; a run costs $4 and the approved spend is $4,000; the revision is adopted only if it raises the pass rate by at least 8 points. Give the team's figures: two runs of the current prompt on all 60 scenarios scored 72% and 61%; a typical scenario passed between 3 and 7 of 10 runs. End with a question such as 'Which design best lets the team decide within these limits?'",
+  "tests": "When the same case often passes on one run and fails on the next, two runs of one configuration can differ by as much as the change sought, so one run per case cannot separate the configurations; several trials per case on both configurations average out that run-to-run movement. More cases would also help but cannot exist before the decision, and the trial count is bounded by the spend.",
+  "correct": [
+    {
+      "point": "Run each of the 60 scenarios eight times under each prompt and compare scenario-level pass rates; accept $3,840 in runs.",
+      "basis": [
+        "S150",
+        "S149",
+        "S163"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Write 440 more scenarios and run all 500 once under each prompt, comparing scenario by scenario; accept $4,000 in runs.",
+      "why_wrong": "Writing scenarios takes about three weeks, and the decision is due in eight days.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149",
+        "S163"
+      ]
+    },
+    {
+      "point": "Run the 60 scenarios once under each prompt and adopt the revision if it leads by 8 points; accept $480 in runs.",
+      "why_wrong": "Two runs of the same prompt already differed by 11 points, more than the 8-point bar, so one run each cannot separate the prompts.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S163",
+        "S150"
+      ]
+    },
+    {
+      "point": "Run each of the 60 scenarios sixteen times under each prompt and average per scenario; accept $7,680 in runs.",
+      "why_wrong": "1,920 runs at $4 is $7,680, almost twice the approved $4,000.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (every option states its scenario and run counts and its cost); wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: more scenarios (the best-practice-looking 'larger sample', review lesson 10) by 'writing more takes about three weeks' against 'due in eight days' (right in another stem with time to build cases, and the answer shape of ccarp2612-og-4.4-001); one run each by '72% and 61%' (11 points) against the 8-point bar and 'passed between 3 and 7 of 10 runs' (right in another stem where same-case results are stable); sixteen runs by '$4' and '$4,000' (right in another stem with a larger spend).",
+    "Arithmetic: correct 60 x 8 x 2 = 960 runs x $4 = $3,840 <= $4,000; more scenarios 500 x 1 x 2 = 1,000 runs = $4,000; one run 60 x 2 = 120 runs = $480; sixteen runs 60 x 16 x 2 = 1,920 runs = $7,680. Rough check (for the explanation, not the stem): with per-scenario pass chances near 50%, one run each leaves about 9 points of run-to-run spread in the difference between two 60-scenario scores (consistent with the observed 11), while eight runs per scenario bring it to about 3 points, below the 8-point bar. Ten runs (1,200 runs, $4,800) would exceed the spend, so eight is the most the budget allows.",
+    "Tradeoff item: two sound designs (more trials per case; more cases) decided by the deadline against the time to write scenarios, with the spend bounding the trial count. G-4.4-a/b/c: no recommended trial count or set size, no test name, formula, or confidence level; the dollar figures are the team's own limit and cost per run (G-4.4-c departs from G-3.3-g); no prices or model names. Not 4.3: grading is a code check against the underwriter's record.",
+    "Do not use the user's reference question (insurance claim processing split between Claude, a deterministic system, and a privileged human): this is underwriting, and the item assigns no work. Not the insurance incident plan in 4.1 (ccarp2612-og-4.1-002). Correct option shape differs from 001 (many cases, one run), 003 (a statement), 004 (one session, alternating)."
+  ]
+}

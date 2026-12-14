@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.1-004",
+  "setting": "healthcare",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A hospital's documentation assistant drafts discharge summaries from the patient's chart for physicians to edit (no diagnosis or treatment advice). The team's budget assumes at most 25,000 tokens per summary. Pre-release suite: 300 past patients' full charts, earlier encounters included; a rubric-based judge, checked against physicians' ratings, grades each draft against a physician-written summary, and the harness records drafting time against a 20-second limit. Release 8 changed what the assistant sends with each request; it passed with rubric scores unchanged and p95 drafting time of 12 seconds (9 before). Cost telemetry after release, in prose: input tokens per summary rose from about 17,000 to about 94,000, output stayed at about 1,500 tokens, and draft length did not change; the month's token use was nearly four times the budgeted amount. Do not name the gap (the suite measures no tokens or cost) and do not say what release 8 added to the request. End with a question such as 'Which addition to the pre-release suite would most likely have caught this before release?'",
+  "tests": "Cost is its own dimension: a suite that grades quality and time passes a release whose requests grew several times larger; tokens per case recorded on a harness that sends what production sends, gated against the team's own budget, would have caught it before release. Output length and more quality cases measure dimensions that held; a production spend alert detects only after release.",
+  "correct": [
+    {
+      "point": "Count each case's input and output tokens during the suite run, and fail the release when the mean passes 25,000 per summary.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Compare each draft's length with its physician-written summary, and fail drafts that run more than half again as long.",
+      "why_wrong": "Draft length and output tokens did not change; the growth was in what each request sent.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Add 100 charts with long multi-visit histories to the suite, graded by the same rubric judge against physicians' summaries.",
+      "why_wrong": "Rubric scores held; more quality-graded cases still measure no tokens.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    },
+    {
+      "point": "Alert the team when daily token use in production exceeds 120% of the budgeted daily amount for summaries.",
+      "why_wrong": "It fires only after release, once real summaries have run; the question asks what catches it before release.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (every option carries a figure of similar weight: 25,000, half again, 100 charts, 120%); wrong options do not share an opening phrase; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: the output-length check by 'output stayed at about 1,500 tokens, and draft length did not change' (the cost-conscious option a reader picks without the stem; right in another stem where drafts grew longer); more long-history charts by 'rubric scores unchanged' (right in another stem where long histories lowered quality); the production alert by the question's 'before release' (right in a 3.4 stem). The correct option is airtight because the suite's cases are full charts with earlier encounters, so the harness sends what production sends: about 94,000 + 1,500 = 95,500 tokens per case against the 25,000 budget.",
+    "Arithmetic: before, about 17,000 + 1,500 = 18,500 tokens per summary (under 25,000); after, about 95,500, which is 3.8 times the budgeted 25,000 ('nearly four times'). Token figures hold for any model, so no model is named; no prices (G-4.1-a, G-3.3-a). Latency: the suite already times drafts and 12 seconds is within the 20-second limit, so no latency option is used and no option tightens the time limit.",
+    "Symptom item: the stem says release 8 changed what is sent and shows the token figures, but never names the gap and never says that earlier encounters were added. G-4.1-c: no option fixes the request contents (that would be 2.4 or 4.6) or adds a spending cap.",
+    "Not 3.4-003 (cost runaway in one subagent, monitored in production) or 3.4-005 (health plan coverage answers): this is a pre-release eval metric for a documentation assistant."
+  ]
+}

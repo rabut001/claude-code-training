@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-4.3-002",
+  "setting": "eng-platform",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An internal platform team must choose which of two models, A or B, will write unit tests for pull requests. Show the proposal in prose: adopt A, because a pairwise LLM judge, which runs on model A, preferred A's tests on 68% of 400 pull requests. Then the review findings: staff engineers compared 80 of the pairs blind and preferred A on 41%; the judge favored A equally whichever side A's tests were shown on; median test length was 42 lines for A and 45 for B; the same judge, unchanged, agreed with engineers on 87% of 100 pairs when the team compared models C and D last quarter, and still does on those pairs this week. Do not name a bias or say why the judge favors A. End with a question such as 'Which change to the evaluation would most likely make the judge's verdicts match the engineers' before the team decides?'",
+  "tests": "Disagreement concentrated on outputs from the model the judge runs on, while the same judge agrees with people when neither compared output is its own, points to self-preference; the correction is a judge on a model that is neither candidate, checked against human comparisons before its verdicts are used. Both-order judging removes position effects, a length rule removes verbosity effects, and re-tuning against an old labelled set addresses drift; the stem's order-independent preference, similar lengths, and unchanged agreement on last quarter's set rule each out.",
+  "correct": [
+    {
+      "point": "Judge the pairs with a model that is neither A nor B, checking its verdicts against the 80 engineer-compared pairs first; accept setting up a new judge.",
+      "basis": [
+        "S163",
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Judge every pair in both orders and count a preference only when the two verdicts match; accept twice the judge calls per comparison.",
+      "why_wrong": "The judge favored A equally on either side, so order is not what separates it from the engineers.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163"
+      ]
+    },
+    {
+      "point": "Add yes/no criteria to the rubric stating that more tests or more lines earn no credit; accept rewriting the rubric and re-running all 400 pairs.",
+      "why_wrong": "A's and B's tests were of similar length, so length cannot explain the judge's preference for A.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163"
+      ]
+    },
+    {
+      "point": "Re-tune the judge against last quarter's 100 engineer-compared pairs before re-running the comparison; accept a delay to the decision.",
+      "why_wrong": "The judge still agrees with engineers on those pairs, where neither model was its own; there is nothing to re-tune.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163",
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the correct option cites the 80 pairs and the drift option cites last quarter's 100 pairs, with equal weight); wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: both-order judging (the best-practice-looking option for a pairwise judge) by 'the judge favored A equally whichever side A's tests were shown on' (right in another stem where the preference follows the first side); the length rule by 'median test length was 42 lines for A and 45 for B' (right in another stem where the longer output wins); re-tuning on last quarter's set by '87% ... and still does when re-run on those pairs this week' (right in another stem where agreement on a fixed set fell after a judge change). Arithmetic: engineers preferred A on 41% of 80 pairs (about 33 of 80); the judge on 68% of 400 (272).",
+    "Symptom item: the stem shows that the judge runs on model A and the evidence, but never says the judge favors its own model's output or names self-preference. The correct option is described by what the judge runs on, not by the bias.",
+    "G-4.3-a: no option or stem names a bias. G-4.3-b: no statistic name or threshold; no thinking or effort option. No model names or vendors; A, B, C, D are the team's labels.",
+    "Not the CCDV-P sample (pairwise release gate passing every prompt with position bias; first step randomize order): here order is ruled out and the decision is a model choice. Not CCAR-F 4.6 (independent reviewer instance): the issue is the judge's model, not self-review in a session."
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "ccarp2612-og-4.7-004",
+  "setting": "public-sector",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.7",
+  "type": "dropdown",
+  "select": 6,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "yes-no-adopt",
+  "situation": "A city's resident-inquiry assistant answers service questions, routes requests to departments, and summarizes complaints into the case system. Requirement sentences, early in the stem: the current model version retires in 70 days; no model or prompt change may reach residents before passing the team's evaluation. Then, in prose: both versions ran the team's suite last week in the same harness: answers 95% current and 96% candidate, routing 97% on both, summaries 94% current and 81% candidate; revised summary instructions scored 95% on the candidate. The suite has no Spanish-language inquiries, which are 15% of traffic; labeling 200 of them takes two weeks. The provider offers the candidate under an alias that moves to its newest snapshot and under an explicit ID. Then say the team has drafted migration proposals, and end with the yes-no-adopt instruction (authoring guide 4-2), with no condition in it. Aim for 90 words; at most 100 (six rows).",
+  "tests": "Selecting migration responses from the timeline and per-task regression results: re-tune the one task type that regressed (a measured revision restores it), re-baseline by measuring both versions on the slice of traffic the evaluation lacks, and pin the candidate by its explicit ID so later snapshots cannot reach residents unevaluated. Waiting for a later release runs past retirement, re-tuning a task that did not regress changes nothing, and switching before the summaries pass breaks the evaluation rule.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Adopt the revised summary instructions on the candidate and re-run the summary cases.",
+      "answer": "yes",
+      "why": "Summaries are the only regressed task, and the revision measured 95% on the candidate.",
+      "kind": "judgment",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Label Spanish-language inquiries and score both versions on them before switching.",
+      "answer": "yes",
+      "why": "A sixth of traffic is untested on either version; two weeks fits well inside 70 days.",
+      "kind": "judgment",
+      "basis": [
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "point": "Name the candidate in production by its explicit version ID rather than its alias.",
+      "answer": "yes",
+      "why": "The alias would move to later snapshots that never passed the team's evaluation.",
+      "kind": "judgment",
+      "basis": [
+        "S14"
+      ]
+    },
+    {
+      "point": "Keep the current version until the release after the candidate, expected in about four months.",
+      "answer": "no",
+      "why": "The current version retires in 70 days, so requests fail long before that release.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Revise the routing instructions for the candidate before switching any traffic.",
+      "answer": "no",
+      "why": "Routing scored 97% on both versions; there is no regression to fix.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Switch all three tasks to the candidate now and revise the summary instructions afterward.",
+      "answer": "no",
+      "why": "Summaries at 81% would reach residents before passing the evaluation the city requires.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6, plan/README 'ドロップダウンの問題'): situation, then the two requirements (70 days; nothing reaches residents before passing the evaluation) as short facts early in the stem, then the fixed yes-no-adopt instruction; no condition inside the instruction. Six rows (six-row items: 0 of 5 used so far), 8 to 20 words each, one proposal each, similar length, all starting with a verb; yes rows are not longer or more detailed than no rows. Yes count 3 (earlier yes-no items have 4, 2, 3, 2 and 1).",
+    "Stem facts and the row each decides: 'summaries 94% and 81%' with 'revised instructions scored 95%' make row 1 yes; 'no Spanish-language inquiries, 15% of traffic' with 'two weeks' make row 2 yes (14 days of 70); 'alias that moves to its newest snapshot' with the evaluation requirement make row 3 yes; 'retires in 70 days' against 'about four months' (about 120 days) makes row 4 no (the No row decided by a stated requirement and date); 'routing 97% on both' makes row 5 no; the evaluation requirement with 'summaries 81%' makes row 6 no (a second requirement-decided No). Rows do not decide each other: row 6 is no by the requirement whatever rows 1 to 3 say.",
+    "Each no row is right in another stem: waiting for a later release when retirement is far (as in 4.7-002); re-tuning routing when routing regressed; switching at once when every task passes. Each yes row is No in another stem: re-tuning when the revision misses the floor; a new slice when the suite already covers the traffic or labeling outlasts the timeline; naming the explicit ID when the configuration already does.",
+    "G-4.7-a and CCDV-F G-2.3-d: the stem states the alias moves to the newest snapshot; no real model name, ID, ID format, or date; no dateless ID called an alias. G-4.7-c: re-baselining is the Spanish slice measured on both versions; no effort, sampling, or tokenizer row. G-4.7-d: the defer row is No because the version retires in 70 days.",
+    "Not 4.1-003 (the missing latency metric) or 4.2 (which slice or criterion represents the decision): the untested slice is one fact among migration proposals. Not the user's reference question (insurance; Claude, deterministic system, privileged human). Not CCDV-F 2.3-005 or 5.2-005/006."
+  ]
+}

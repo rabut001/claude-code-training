@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.2-003",
+  "setting": "fin-services",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A consumer lender's servicing assistant answers borrower messages. A new version with a revised prompt and tools must pass the pre-release gate; the lender's rule is that no version answers borrowers before passing it. Give the gate and traffic as eval results in prose: the gate set is 500 messages written at launch (300 payment questions, 200 payoff-quote requests), graded in code against the servicing system's values; last quarter's 50,000 messages were 64% payment questions, 30% payoff quotes, and 6% hardship requests, a type added after launch that drew 70% of borrower complaints. Only compliance specialists can judge a hardship reply against policy, and they can grade at most 150 replies before the release date. Keep the stem within 110 words. End with a question such as 'Which evaluation mix best covers what the new version will face?'",
+  "tests": "The test mix must cover the deployed distribution within the stated grading capacity and before exposure: types with system values are graded in code on recent traffic, and the scarce specialist grading goes to the costly type the launch set lacks (a stratified set). A random sample sized to specialist capacity holds about 9 hardship cases (6% of 150); a live split breaks the rule that no version answers borrowers first; repeating the launch set adds trials but no hardship cases.",
+  "correct": [
+    {
+      "point": "Draw recent messages of each type, grade payment and payoff replies in code against system values, and give all 150 specialist reviews to hardship replies; accept that hardship outweighs its traffic share.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Draw 150 recent messages at random so the set follows last quarter's mix, and have specialists grade every reply; accept a smaller set than the launch set.",
+      "why_wrong": "About 9 of 150 would be hardship requests, too few for the type behind 70% of complaints.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    },
+    {
+      "point": "Route 5% of borrower messages to the new version for two weeks and compare complaint rates with the current version; accept a later release date.",
+      "why_wrong": "The lender's rule bars any version from answering borrowers before it passes the gate.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Keep the 500 launch messages, run each one five times against the servicing system's values, and require every run to pass; accept the added run cost.",
+      "why_wrong": "The launch set has no hardship requests, so more runs never test the type behind most complaints.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the random option names 150 and last quarter's mix, the split names the complaint rates, the launch option names the 500 messages and system values); wrong options do not share an opening phrase; every option ends with a neutral 'accept ...' clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3, lesson 10).",
+    "Stem facts that rule out each wrong option: the random sample (the best-practice-looking option: 'mirror the real distribution') by 'at most 150 replies' and '6% hardship requests' that 'drew 70% of borrower complaints'. Arithmetic: 150 x 6% = 9 hardship cases, against 150 when all specialist grading goes to hardship; payment and payoff replies need no specialist because code checks them against system values (right in another stem where every type needs the same human grading and capacity is ample). The live split by 'no version answers borrowers before passing it' (right in another stem where a partial rollout is allowed and traffic is enough). Five runs of the launch set by 'a type added after launch' (the set has none; right in another stem where the set already covers the types and consistency failed). The correct option is airtight because it covers all three deployed types, uses code where values exist, and spends the stated capacity on the type no code can grade.",
+    "Tradeoff item: three options are generally sound practices (stratified set, random production sample, live A/B), decided by the capacity, the traffic shares, and the lender's rule. G-4.2-c: methods described by what they do; no method name, set size, significance test, or duration rule decides; specialist grading needs no calibration statement because no judge is used. 'Volume over quality' does not decide against the stated specialist need.",
+    "Not 4.1 (no production failure analysis), not 4.4 (the five-run option is wrong by coverage, not by a trial-count argument), not 3.4 (no monitoring). Not CCAR-F G-5.5-b set-ups (sampling skipped extractions for ongoing error rates): this is a pre-release gate built from traffic shares. Not 2.1 or 1.5 fin-services items."
+  ]
+}
