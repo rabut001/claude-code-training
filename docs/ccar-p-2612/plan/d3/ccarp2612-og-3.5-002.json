@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.5-002",
+  "setting": "healthcare",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A health insurer's assistant helps call-center staff answer members' coverage questions while the member waits on the line. Its corpus is about 60,000 coverage policy documents, about 90 million tokens, republished every Monday and unchanged during the week. Each question concerns one benefit under one plan (for example, whether a procedure needs prior authorization), and one or two passages hold the answer; staff must get an answer for any plan. Limits: answers within 4 seconds at p95; at most $0.02 per question; the platform caps each request at 150,000 input tokens. Present the prototype measurements in prose: an agent that searched the policy repository with tools made 3 to 6 searches per question, one after another, at about 1.5 seconds each; an index over chunked documents answered at p95 2.5 seconds and $0.01 per question; one plan's documents total 300,000 to 500,000 tokens; the 300 most-asked documents, about 140,000 tokens, hold the answers to 70% of questions. Keep the stem near 110 words (shorten wording, keep every figure); do not compute the agent's time, name an architecture as the team's preference, or say which limit decides. End with a question such as 'Which retrieval architecture best fits these limits, and what does the team take on?'",
+  "tests": "Select the retrieval architecture from the corpus, the query pattern, and the limits: a corpus far larger than any request, that changes once a week, and whose questions are each answered by one or two passages, under a tight latency limit, is served by a pre-built index refreshed after each weekly release; agentic search is slower because runtime exploration is slower than pre-computed retrieval, and no full-context variant fits the request cap or covers every plan. The trade-off is building and running the indexing pipeline.",
+  "correct": [
+    {
+      "point": "Index the chunked policy documents, re-indexing after each Monday release, and answer from the top passages; accept building and running the weekly indexing pipeline.",
+      "basis": [
+        "S146",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the assistant search tools over the policy repository so it can look up documents and follow their references until it reaches the governing passage.",
+      "why_wrong": "Three to six searches of about 1.5 seconds take 4.5 to 9 seconds, past the 4-second p95.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Send the member's plan documents in full with each question and cache them, so the assistant reads every rule that applies to the plan.",
+      "why_wrong": "One plan's documents are 300,000 to 500,000 tokens, above the 150,000-token request cap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Place the 300 most-asked documents in every request and cache them, so the questions staff hear most are answered quickly and cheaply.",
+      "why_wrong": "Those documents answer only 70% of questions; staff must get an answer for any plan.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S146"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item decided by stem facts: every wrong option is a sound architecture ruled out by one stated figure (the agent by the search count and time, the plan set by the request cap, the most-asked set by its 70% coverage). The stem says one or two passages answer each question, so the agent's reference-following buys nothing here; do not say so in the option. The stem says the agent's searches run one after another, so a reader cannot assume they overlap.",
+    "Arithmetic (check when writing): agent 3 x 1.5 = 4.5 s to 6 x 1.5 = 9 s, all above 4 s even before the answer is written. Plan set 300,000 to 500,000 tokens > 150,000 cap; corpus 90 million tokens >> cap. Most-asked set 140,000 <= 150,000 (fits) but covers 70% < every plan. Index: p95 2.5 s <= 4 s, $0.01 <= $0.02.",
+    "G-3.5-a: no window size or the article's 200,000-token figure; the cap is the platform's stated limit. G-3.5-b / G-3.5-e: the correct option says 'index the chunked documents', with no embedding model, vendor, chunk size, top-K value, or technique name; configuration (contextual chunks, lexical matching) is 3.5-004 and 3.5-005, not this item. G-3.5-d: no hybrid option. Do not mention procedure codes or exact identifiers (that would pull the item toward lexical-matching configuration).",
+    "Right in another stem: agentic search when the latency tolerance is minutes and content changes continuously (3.5-003); a plan's documents in full when they fit the cap; a most-asked set when it answers every question in scope.",
+    "Healthcare setting: coverage and prior-authorization questions only; no diagnosis or treatment advice. Not CCDV-F 6.4-001 (a store catalogue whose prices change hourly) or old sample Q3 (a refresh that broke RAG answers)."
+  ]
+}
