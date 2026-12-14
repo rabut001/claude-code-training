@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.2-001",
+  "setting": "retail",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "fails-first",
+  "situation": "An online marketplace runs new seller listings through a pipeline with Claude, described stage by stage in prose with its figures: input: listings enter an intake queue; processing: each listing gets two Claude calls of about 3,000 input tokens (no caching) and 400 output tokens each, under the workspace limits the team set of 1,000 requests, 1,500,000 input tokens, and 300,000 output tokens per minute; output: each published listing is one write to the catalog service, which accepts 600 writes a minute; feedback: Claude's policy check flags about 4% of listings, which wait unpublished in a review list until a moderator decides, with 6 moderators on shift each deciding about 30 an hour, and sellers are promised a decision within 4 hours. Then the load: today about 50 listings a minute, with no backlog; a holiday onboarding drive is planned at 150 listings a minute for 8 hours. Do not compute any stage's use or say which stage is short. Keep the stem near 110 words. End with a question such as 'Which component will fail first during the planned drive?'",
+  "tests": "Identify the component that fails first by computing each stage's demand against its own capacity rather than assuming the model's rate limit binds: at the planned load the model calls stay well within the team's limits and the catalog writes have ample room, but flagged listings reach the moderators faster than they can decide them, so the review backlog in the feedback stage grows without bound and breaks the promised decision time. People's capacity in a feedback stage is part of the architecture's scalability.",
+  "correct": [
+    {
+      "point": "The moderator review in the feedback stage; flagged listings would arrive faster than the moderators on shift can decide them.",
+      "basis": [
+        "S01",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The Claude calls in the processing stage; the two calls per listing would exceed the workspace's per-minute input-token limit.",
+      "why_wrong": "At 150 listings a minute the calls use about 900,000 input tokens a minute, 60% of the 1,500,000 limit.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49",
+        "S62"
+      ]
+    },
+    {
+      "point": "The catalog service in the output stage; writes for published listings would exceed what it accepts each minute.",
+      "why_wrong": "At most 150 writes a minute reach a service that accepts 600.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The intake queue in the input stage; listings would build up faster than the pipeline takes them for processing.",
+      "why_wrong": "Every processing limit has room at 150 a minute, so the queue drains as fast as listings arrive.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option names one stage's component and the same kind of claimed mechanism (what would exceed what), in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). The question asks for the component, not a remedy: no option adds moderators, caching, or a queue.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, the model's per-minute token limit is the habitual first failure for a Claude pipeline tripling its load; here the stated figures leave it at 60% while the people in the feedback stage are at 200%.",
+    "Arithmetic (check when writing): at 150 a minute: requests 150 x 2 = 300 of 1,000 (30%); input tokens 300 x 3,000 = 900,000 of 1,500,000 (60%); output tokens 300 x 400 = 120,000 of 300,000 (40%); catalog writes at most 150 of 600 (25%); flagged 150 x 4% = 6 a minute = 360 an hour against 6 x 30 = 180 an hour (200%), so the backlog grows by about 180 an hour and a listing flagged t hours into the drive waits about t hours: the 4-hour promise breaks about 4 hours into the 8-hour drive. Today at 50 a minute: flagged 120 an hour against 180 (67%), no backlog, consistent with the stem; input tokens 300,000 (20%).",
+    "G-1.2-b: every capacity is the team's own stated figure (workspace limits the team set, the catalog service's limit, moderators' rate); 'no caching' is stated so the token count is not argued through cache-aware counting; the failing stage is at 200% and every holding stage at or below 60%, so short-interval enforcement or bursts cannot change the answer; no tier value, ramp limit, or model is named.",
+    "Right in another stem: the model's limit when calls per listing or tokens per call are higher; the catalog service when each listing takes several writes; the intake queue when processing is the slower stage.",
+    "Not sample New Q2 (rate-limit burst and duplicate payment); not 3.8-004 (requests bunched at the start of each minute); not 3.4-003 (retail cost runaway) or 3.8-001 (retail stacked retries); not 3.3 items (which change a lever to relieve a constraint). Not a 1.1 assignment: the moderators' role is given, and the item asks only where the load breaks."
+  ]
+}
