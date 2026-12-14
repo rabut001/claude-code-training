@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.2-003",
+  "setting": "knowledge-base",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A manufacturer's internal knowledge assistant answers employees' questions from company documents. Describe the architecture in prose, stage by stage: input: each question arrives from the chat client with the employee's single sign-on identity attached; processing: a search service returns passages only from documents that identity may read, and Claude receives the question and those passages in a new conversation each time, with no tools; output: to cut cost, each answer is stored under its normalized question text and returned for 24 hours to anyone who asks the same question. Then the incident: a sales engineer received an answer quoting executive leave terms that only HR staff may read; an HR manager had asked the same question two hours earlier; that day's search logs show every search ran with the asker's own identity and returned no HR documents to anyone outside HR. Do not say that the store ignores the asker's identity or name the cause. Keep the stem near 105 words. End with 'What is the most likely root cause?'",
+  "tests": "Follow identity through every stage to find where an access-control requirement breaks under users with different permissions: retrieval that filters by the asker's identity holds, and a model with no tools that starts each conversation fresh sees only what it is given; a component that stores and reuses results without the asker's identity (a response store keyed by question text) serves one user's permitted content to another. The failure is in the output stage, not in the retrieval or the model.",
+  "correct": [
+    {
+      "point": "The answer store in the output stage, which returned the answer built for the HR manager to the sales engineer.",
+      "basis": [
+        "S01",
+        "S62",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The identity step in the input stage, which sent the sales engineer's question with the HR manager's identity attached.",
+      "why_wrong": "The search logs show every search ran with the asker's own identity.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The search service's permission filter, which returned HR passages for the sales engineer's question.",
+      "why_wrong": "The logs show no HR documents returned to anyone outside HR that day.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Claude in the processing stage, which carried passages from the HR manager's conversation into the sales engineer's.",
+      "why_wrong": "Each question starts a new conversation holding only the passages retrieved for it.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option names one stage's component and what it did in this incident, in the same form and similar length; the correct option is not the longest by a clear margin and does not quote the stem's '24 hours' or 'normalized question text' (plan/README.md, b06).",
+    "Deciding facts: the search logs (every search with the asker's own identity; no HR documents to non-HR staff) rule out the input identity step and the retrieval filter; 'a new conversation each time' rules out carried-over context; the earlier identical question within the store's 24 hours and the store's key (question text only) leave the answer store. Symptom pattern: the stem describes the store's key and lifetime as design facts, not as a flaw, and does not say the sales engineer's request skipped the search.",
+    "Lesson 1 note: without the stem, a permission leak in a retrieval assistant points to the retrieval filter (the textbook place for document permissions); the stated logs rule it out.",
+    "G-1.2-c: the stem states which identity each component acts with and what each stores; the leak is in the team's own store, never Anthropic-side caching (prompt caches are isolated by workspace and do not return answers); no product, variable, or workspace role names; no prompt-injection angle (5.2).",
+    "Right in another stem: the identity step when the logs show the engineer's search ran as the HR manager; the filter when the logs show HR documents returned to a non-HR asker; carried-over context when conversations are shared or resumed across users.",
+    "Not old sample Q3 (wrong answers after a document refresh); not 3.4-001 (fallback path hiding a failure), 3.2-001 (MCP server acting with its own rights), 3.3-001 or 3.5 items (retrieval depth and architecture). Not 001 or 002 (load)."
+  ]
+}
