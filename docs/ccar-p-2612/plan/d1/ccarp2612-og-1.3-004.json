@@ -1,0 +1,68 @@
+{
+  "id": "ccarp2612-og-1.3-004",
+  "setting": "education",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A university registrar runs a Claude agent for transfer-credit requests, about 1,200 a month. It has tools to read the student's record, look up the course-equivalency table, confirm the sending institution's accreditation, draft the credit decision, and email it to the student; the registrar's procedure requires accreditation to be confirmed before any decision is drafted. Then summarize a review of 1,000 traces in prose: in 41 runs the agent drafted and emailed a decision before calling the accreditation tool, and in each of them it called that tool afterwards; the system prompt numbers the five steps and says never to draft a decision before accreditation is confirmed; on the same requests, a larger model tier did the same in 38 runs; the failing runs average about 6,000 tokens, like the others. Do not name the cause or say which fact decides. Keep the stem near 110 words. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Trace an ordering failure to the pattern's delegation boundary: when the steps and their order never vary but the model chooses each next step, the required order holds only as often as the model follows the instruction, whatever the prompt's wording or the model tier. A fixed order that must hold on every run belongs in a code path (or a check before the effect), not in the model's choice.",
+  "correct": [
+    {
+      "point": "The model chooses each run's next step, so the required order holds only as often as it follows the instruction.",
+      "basis": [
+        "S01",
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The system prompt does not state clearly enough that accreditation must be confirmed before a decision is drafted.",
+      "why_wrong": "The prompt already numbers the steps and forbids drafting before accreditation is confirmed.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "The model tier in use is not capable enough to follow a five-step procedure in order.",
+      "why_wrong": "A larger tier did the same in 38 of the same 1,000 runs, about as often.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Long runs push the numbered procedure out of the model's attention before it reaches the drafting step.",
+      "why_wrong": "The failing runs average about 6,000 tokens, the same as the runs that keep the order.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the design, the procedure, and the trace figures; it does not say that the order is left to the model's choice, that the design should be a fixed sequence, or that the prompt is fine. The candidate infers the cause by ruling out prompt wording (already explicit), model tier (38 vs 41), and context length (same length).",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; options are root-cause statements of similar length (about 15 to 20 words), none naming a remedy; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-2, 4-3). Do not use the labels 'agent', 'workflow', or 'agentic pattern' as the answer (G-1.3-a); the correct option states the boundary (the model chooses the next step).",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, an unclear prompt is the textbook cause of steps done out of order; only the stated prompt (numbered steps, an explicit prohibition) rules it out. The larger tier looks like a fix; only the 38 runs rule it out. Context loss looks plausible for long procedures; only the equal run lengths rule it out.",
+    "Arithmetic (check when writing): 41/1,000 = 4.1%; larger tier 38/1,000 = 3.8%, a difference of 3 runs, not a fix. At 1,200 requests a month, about 49 decisions a month are emailed before accreditation is confirmed (not needed in the stem).",
+    "Right in another stem: an unclear prompt when the prompt lists the steps without an order; the model tier when a larger tier removes the failure; context when failing runs are much longer than the others and the stem gives token figures against the team's own budget (G-1.2-e).",
+    "G-1.3-b: the correct option states who decides the next step; no option names a framework, a hook, a permission rule, or a product feature. Not 5.4 (approval gates) or 5.1 (guardrail placement): the question asks for the cause, not where to put a check. Not sample New Q3 (account-change gates).",
+    "Not 1.1-004 (thesis grading and deference); not 3.5-001 or 3.7-004 (education assistants answering questions); not CCDV-F 2612 1.1 items."
+  ]
+}
