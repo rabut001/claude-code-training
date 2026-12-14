@@ -1,0 +1,75 @@
+{
+  "id": "ccarp2612-og-1.6-001",
+  "setting": "public-sector",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A state benefits agency is building an appeals-preparation agent: for each appeal it reads the case file, runs code over the claimant's payment history, and drafts a summary; caseworkers return to the same appeal over several days and expect the agent to remember its earlier work. State the requirements as short facts: the agency's agreement with the model provider covers the content of each model request and its response; an agency rule says that anything the agent keeps between model calls (conversation history, tool results, working files) must be held only on agency systems. Then the capacity facts: the agency's platform group already runs container hosts with on-call support; the appeals team has two developers, who will not build their own tool execution, file handling, or session resumption. Do not say which runtime keeps what, which option meets the rule, or rank the options. Keep the stem near 100 words. End with a question such as 'Which runtime should the agency choose for the agent?'",
+  "tests": "Select the agent runtime under a data-custody rule and an operational-ownership limit, and accept what the choice imposes: a rule that keeps all agent state between model calls on the organization's systems rules out the hosted runtime whichever sandbox it uses, because the service runs the loop and keeps the conversation history and tool results even when the sandbox is self-hosted; with the loop out of reach for a two-person team, the self-hosted Agent SDK on the hosts the platform group already runs meets both, at the price of operating the hosts and sandbox and persisting session history to the agency's own storage.",
+  "correct": [
+    {
+      "point": "Run the agent with the self-hosted Agent SDK on the platform group's container hosts, saving each session's history to agency storage; accept operating the hosts, the sandbox, and that storage.",
+      "basis": [
+        "S81",
+        "S80",
+        "S71"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use the hosted agent runtime with its sandboxes placed on the agency's own container hosts; accept running the workers and hardening the sandbox images.",
+      "why_wrong": "Files stay on agency hosts, but the service still runs the loop and keeps the conversation history and tool results, which the rule requires on agency systems.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S71",
+        "S70"
+      ]
+    },
+    {
+      "point": "Use the hosted agent runtime with sandboxes that the provider runs; accept that the harness's behavior may change between the provider's releases.",
+      "why_wrong": "The service keeps session history, tool results, and sandbox files on the provider's side, so the agent's state between calls leaves agency systems.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S70",
+        "S71"
+      ]
+    },
+    {
+      "point": "Build the agent loop on the Messages API inside the agency's case system; accept writing the tool dispatch and the code that resumes sessions.",
+      "why_wrong": "It would keep state in-house, but the two developers will not build tool execution, file handling, or session resumption, which this option requires.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S70",
+        "S80"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Choose an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "Which stem fact rules out which option: the rule on agent state between calls (conversation history, tool results, working files) rules out both hosted-runtime options; the two developers' limit rules out the Messages API loop; the platform group's existing hosts make the SDK option feasible. Exactly one option meets every stated fact.",
+    "Lesson 1 (the option that looks best without the stem is wrong): without the stem, the hosted runtime with sandboxes on the agency's own hosts reads as the compliance textbook answer (tools and files on your infrastructure, nothing to build); only the rule's mention of conversation history and tool results rules it out (the service keeps both whatever the sandbox; stable concept under G-1.6-b, not a feature list). Do not state in the stem what the hosted runtime keeps; the option text must not hint at it either.",
+    "Airtightness: the request content itself is covered by the agreement, so the SDK's and the loop's model calls are allowed; the rule speaks only of what is kept between calls. Do not mention default retention, zero data retention, or any eligibility (G-1.6-c). The SDK option needs no tool execution or resumption code from the two developers (it brings Claude Code's tools and sessions; persisting history is configuration on hosts the platform group runs).",
+    "G-1.6-b: self-hosted Managed Agents (the whole service on agency infrastructure) is not an option, right or wrong. G-1.6-d: no option, variable, interface, or pattern name; 'saving each session's history to agency storage' by effect. No beta header, research preview, or platform list.",
+    "Each wrong option is right in another stem: the self-hosted sandbox when only files and tool execution must stay in-house; the provider-run sandbox when the provider may keep session state; the own loop when the team can build tool execution and wants fine control. Options use the same 'action; accept ...' form in similar length (about 22 to 30 words); the 'accept ...' clauses are neutral and do not hint at the failure (b10 lesson); the correct option is not the longest by a clear margin; no option cites a stem fact as its reason.",
+    "Not sample New Q1 as a whole: no residency inside a cloud provider, no attestations, no feature lag, no cloud surface choice; the question is not phrased as 'the constraint that decides the architecture', and no option says 'owning the runtime and session state'. Not 3.2-004 (credential placement) or 3.6-003 (handoff statefulness). Not CCDV-F 2612 items on Managed Agents environments."
+  ]
+}
