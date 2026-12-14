@@ -1,0 +1,96 @@
+{
+  "id": "ccarp2612-og-3.1-005",
+  "setting": "eng-platform",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "yes-no-adopt",
+  "situation": "An internal platform team runs a Claude Code review subagent in CI on every pull request. Show its explicit tool list as one short field: file reading and search, file editing and writing, the shell, all 38 tools of a GitHub server (including merge, push, and branch deletion), and all tools of a deployment server. Requirement sentences, early in the stem: the reviewer must run the repository's test suite through the shell and post its findings as pull-request comments; only a separate release subagent deploys. State as a fact that the CI runs approve every tool call without prompting. End with the yes-no-adopt instruction (authoring guide 4-2), with no condition in it. Each row is a proposed change to the reviewer's tools.",
+  "tests": "Evaluate a subagent's tool list against its task: remove or scope down what the task does not use (merge, push, and branch deletion; file editing; another subagent's deployment server) and keep what a stated requirement needs (the shell for the tests); pre-approving tools only skips prompts and removes nothing, so it does not narrow a run that already approves every call.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Withhold the GitHub server's merge, push, and branch-deletion tools from the reviewer.",
+      "answer": "yes",
+      "why": "The reviewer only comments on the server, so the write tools are excess; commenting still works.",
+      "kind": "judgment",
+      "basis": [
+        "S112",
+        "S108",
+        "S82"
+      ]
+    },
+    {
+      "point": "Remove the file-editing and file-writing tools from the reviewer's tool list.",
+      "answer": "yes",
+      "why": "A reviewer reads code and comments; it has no task that edits files.",
+      "kind": "judgment",
+      "basis": [
+        "S85",
+        "S112"
+      ]
+    },
+    {
+      "point": "Remove the deployment server's tools from the reviewer's tool list.",
+      "answer": "yes",
+      "why": "Only the release subagent deploys, so the reviewer needs none of those tools.",
+      "kind": "judgment",
+      "basis": [
+        "S112",
+        "S82"
+      ]
+    },
+    {
+      "point": "Remove the shell tool from the reviewer's tool list.",
+      "answer": "no",
+      "why": "The reviewer must run the test suite through the shell, so removing it breaks a requirement.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S85",
+        "S01"
+      ]
+    },
+    {
+      "point": "Pre-approve the reviewer's reading, search, and comment tools for its CI runs.",
+      "answer": "no",
+      "why": "Pre-approval only skips prompts and the runs already approve every call; no tool is removed.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation, then the requirements as short facts early in the stem, then the fixed yes-no-adopt instruction; no condition inside the instruction. 50-90 words. Rows 8 to 20 words, one change each, similar length and the same 'verb + the reviewer's tools' form; the yes rows are not longer or more detailed than the no rows. Three yes rows (3.8-004 has two).",
+    "The shell row is No because of a stated requirement (tests run through the shell), though removing a shell is a sound move in another stem; the pre-approval row is No because the stem says runs approve every call and pre-approval removes nothing (G-3.1-a allows an allow list only as a wrong option in words). Do not say in the stem that the shell can also change files, and do not add a fact that makes the file-editing row depend on the shell (the reviewer has no editing task, so removing those tools is adoptable even though the shell remains).",
+    "G-3.1-a: rows describe effects; no field names (`tools`, `disallowedTools`), MCP patterns, rule syntax, or permission-mode names; the stem states the approval behavior in words ('approve every tool call without prompting'). The tool list is explicit (not inherited), so this item does not repeat 3.1-001's inheritance angle. Rows do not decide each other: each targets a different tool group.",
+    "Do not reuse old guide sample Q1 (unused refund and delete tools as the whole set-up): the excess is spread over write tools of a needed server, file editing, and another subagent's server, with a needed tool among them. Not 3.2: no credentials or tokens. Not 7.2 (permission modes for a team workflow): no row changes the mode or adds hooks or a sandbox.",
+    "Each no row is right in another stem: removing the shell from a reviewer that does not run tests; pre-approving tools in an interactive session where prompts slow the work."
+  ]
+}
