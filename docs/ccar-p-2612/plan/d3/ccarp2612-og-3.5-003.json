@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-3.5-003",
+  "setting": "it-ops",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An SRE team is redesigning the assistant that answers on-call engineers' questions during incident triage; today it answers from an index rebuilt every night. Present the discovery notes in prose: the data is in the ticketing system and the change log, about 6 million tokens together; open tickets plus the last day's changes alone are about 900,000 tokens. Both systems' search APIs reflect each update at once and respond in about 2 seconds. Records change every few minutes, and answers must reflect updates within one minute. In 30 sample questions, 22 needed a second lookup that depended on the first result (for example, find the services named in open high-severity tickets, then the changes deployed to those services today). Engineers accept answers within two minutes; budget $0.50 per question; the platform caps each request at 200,000 input tokens. A prototype in which Claude called both search APIs in a loop answered the sample in 30 to 90 seconds at about $0.15 per question. Keep the stem near 110 words (shorten wording, keep every figure); do not say which architecture the team prefers or which fact decides. End with a question such as 'Which retrieval architecture should the redesign use, and what does it trade away?'",
+  "tests": "Select agentic search when the content changes faster than an index can follow and the questions need dependent lookups, and the latency tolerance allows several tool rounds: calling the live systems' search tools in a loop lets each result shape the next lookup and reads current data, at the cost of slower and more token-heavy answers than pre-computed retrieval. An index kept current still retrieves once per question; follow-up searches over a nightly index read stale data; the current state does not fit the request cap.",
+  "correct": [
+    {
+      "point": "Have the assistant call both systems' search APIs in a loop, each lookup shaped by earlier results; accept slower, costlier answers than a single retrieval.",
+      "basis": [
+        "S142",
+        "S41"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Index each ticket and change as it is saved, keeping the index seconds behind the source, and pass the top passages retrieved for each question to Claude.",
+      "why_wrong": "One retrieval per question cannot run the second lookup that 22 of 30 questions need from the first result.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S146",
+        "S142"
+      ]
+    },
+    {
+      "point": "Give the assistant a search tool over the existing nightly index, so it can run follow-up searches whenever a question needs a second lookup.",
+      "why_wrong": "The nightly index lags by up to a day; answers must reflect updates within one minute.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Export the open tickets and the last day's changes into each request every minute, cached, so each question sees the current state in a single call.",
+      "why_wrong": "That export is about 900,000 tokens, far above the 200,000-token request cap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S146"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item with the option that looks best without the stem made wrong by a stem fact (lesson 1): an index updated as each record is saved looks like the professional fix for a stale nightly index; it is wrong only because 22 of 30 questions need a lookup that depends on the first result. The nightly-index tool option handles follow-ups but fails the one-minute freshness requirement; the export fits neither the cap. Do not hint in the stem that dependent lookups are the problem; give them as a count from the sample.",
+    "Arithmetic (check when writing): 22 of 30 = 73% of questions need a dependent second lookup. Export 900,000 tokens > 200,000 cap. Prototype 30 to 90 s <= 120 s tolerance; $0.15 <= $0.50. Nightly index: up to 24 hours old > 1 minute.",
+    "G-3.5-d: the correct option describes agentic search by effect (calling the systems' search APIs in a loop, each lookup shaped by earlier results); no Claude Code tools (glob, grep), no search-result block or citation feature (G-3.5-f), no hybrid option (index up front plus agent). The trade-off follows [S142]: runtime exploration is slower than pre-computed retrieval. G-3.5-a: the cap is the platform's stated limit; no window size.",
+    "Right in another stem: an index updated on every save when each question needs one passage; follow-up searches over a nightly index when data changes daily or slower; a cached export when the current state fits the cap.",
+    "Not CCDV-F 6.4-001 (a catalogue changing hourly, full context vs request-time retrieval with no dependent lookups); not the 3.4 or 3.8 it-ops items (tool failure alerts, retries). No incident-response actions or tool permissions in this item; the assistant only answers questions."
+  ]
+}
