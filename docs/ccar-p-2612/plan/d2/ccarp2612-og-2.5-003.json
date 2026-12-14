@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-2.5-003",
+  "setting": "it-ops",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A company's IT department runs four Claude assistants built by different IT teams (service-desk replies, access-request review, change-request checks, incident summaries) as single API calls with no file access or code execution. Each prompt opens with that team's copy of the company's data-handling and disclosure rules (about 6,000 tokens), into which the team has inserted its own task notes; each assistant's task instructions then run 5,000 to 6,000 tokens. The security office revises the rules monthly; after the last revision, two copies still carried the old disclosure rule three weeks later. Every reply must follow all the rules. The department caps input at 20,000 tokens per request. Then the proposal: the platform lead proposes packaging the rules as a Skill that each assistant loads when a request touches data handling or disclosure. Do not say which fact decides. Keep the stem near 110 words. End with a question such as 'How should the architect evaluate this proposal?'",
+  "tests": "Package shared guidance so the shared part is maintained once and reused unchanged: copies edited per prompt drift and never form one identical prefix, so the rules become one module the security office maintains, included verbatim at the start of every assistant's prompt, with each team's notes moved into its own part after it. A Skill packages guidance once too, but it is read from the agent's files when a request needs it; it does not fit calls that have no file access or code execution, or rules every reply must follow.",
+  "correct": [
+    {
+      "point": "Decline it; put one rules block the security office maintains, unchanged, at the start of every assistant's prompt, with team notes after it; accept routing rule changes through that office.",
+      "basis": [
+        "S26",
+        "S27",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as proposed, with the security office publishing the rules once as a Skill that every assistant loads when a request needs them; accept a loading step on those requests.",
+      "why_wrong": "The assistants run without file access or code execution, and every reply must follow the rules, not only some requests.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S33",
+        "S144"
+      ]
+    },
+    {
+      "point": "Replace the four assistants with one whose prompt holds the rules once followed by all four teams' task instructions; accept one prompt that four teams edit.",
+      "why_wrong": "About 6,000 plus four sets of 5,000 to 6,000 tokens is 26,000 to 30,000, over the 20,000-token cap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Keep each team's copy and add a nightly comparison against the security office's master that flags any copy that differs; accept that teams update flagged copies themselves.",
+      "why_wrong": "Every copy contains its team's inserted notes, so all four differ every night, and stale rules stay among them.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S26",
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Agent Skills overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Decline it', 'Adopt it as proposed', 'Replace the four assistants', 'Keep each team's copy').",
+    "Best-practice trap (plan/README lesson): a reader without the stem picks 'one shared Skill for all'; it is wrong only because of stem facts ('single API calls with no file access or code execution', 'every reply must follow all the rules'). Do not soften these facts or move them into the options.",
+    "Stem facts and what they rule out: no file access or code execution and every reply needs the rules rule out the Skill (G-2.5-b); the 20,000-token cap rules out one merged assistant (6,000 + 4 x 5,000-6,000 = 26,000-30,000); 'inserted its own task notes' rules out a drift check that compares whole copies (every copy always differs, so stale rules are not separated from notes). The 'two copies stale three weeks later' fact shows that copies drift.",
+    "G-2.5-b: describe the Skill by effect (rules published once and loaded when a request needs them); no `SKILL.md`, frontmatter, `container`, version, token figure, or sharing scope. G-2.5-c: the module is described in words (one block maintained in one place, included unchanged at the start, variable parts after it); no templating product, Claude Code import, or CLAUDE.md. Caching may appear only in the note of the correct option (an identical block at the start is one version and a cacheable prefix); no breakpoint, lifetime, or price.",
+    "Right in another stem: a Skill when agents run with files and code execution and only some requests need the guidance; one merged assistant when the instruction sets are small; a drift check when teams must keep tailored rule text.",
+    "Not 1.3-001 (a security team's procedure packaged as a skill for product teams' Claude Code sessions, chosen for reuse and governance): here the Skill is the wrong answer and the item turns on runtime and always-needed rules. Not 3.6-002 (several assistants of one agency reaching shared records through an MCP server): no data access here. Not 3.7-004 (guides behind short descriptions under a token cap): the rules are needed on every reply. Not old sample Q2: the issue is copies that drift, not static-first ordering."
+  ]
+}

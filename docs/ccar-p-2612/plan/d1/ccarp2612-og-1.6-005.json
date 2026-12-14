@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.6-005",
+  "setting": "fin-services",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A card issuer is adding a chat assistant that answers cardholders' questions about disputed charges. It calls three read-only internal APIs (transactions, dispute status, card status), needs no files or shell, and each conversation lasts a few minutes and is never resumed. State the requirement as a short fact: the first reply must arrive within 3 seconds at p95. State as a fact that the payments platform team runs the issuer's existing web service and that no team will take on operating any new fleet of hosts. Then the team's trial in prose, p95 time to first reply: its own tool loop on the Messages API inside the existing web service 1.9 s; the hosted agent runtime 3.6 s; the self-hosted Agent SDK with a new container per conversation 5.2 s; the SDK in a pool of pre-warmed containers 2.1 s. Present the figures as this team's trial, not as properties of any product. Do not rank the options or say which figure decides. Keep the stem near 105 words. End with a question such as 'Which runtime should the issuer use for the assistant?'",
+  "tests": "Select the agent runtime by the stated latency requirement and the stated operating limit, and accept its trade-off: the measured first-reply times rule out the hosted runtime and a container per conversation, the operating limit rules out a new pre-warmed pool even though it is fast enough, and a short, stateless assistant with three read-only API tools fits the team's own loop in the service it already runs, at the price of writing and maintaining the loop.",
+  "correct": [
+    {
+      "point": "Write the tool loop on the Messages API inside the existing web service; accept maintaining the tool dispatch and the stopping conditions in the team's own code.",
+      "basis": [
+        "S70",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the assistant on the hosted agent runtime, which runs the loop for the team; accept that each conversation's history is kept by the provider.",
+      "why_wrong": "The trial measured 3.6 s at p95 for the first reply, over the 3-second requirement.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S70",
+        "S01"
+      ]
+    },
+    {
+      "point": "Run the self-hosted Agent SDK in a fresh container for each conversation; accept the cost of starting and removing a container for every chat.",
+      "why_wrong": "It measured 5.2 s at p95, over the requirement, and needs a new fleet that no team will operate.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S81"
+      ]
+    },
+    {
+      "point": "Run the self-hosted Agent SDK in a pool of pre-warmed containers; accept sizing the pool for the busiest hours of chat traffic.",
+      "why_wrong": "It meets the 3 seconds at 2.1 s, but the pool is a new fleet of hosts that no team will take on.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S81"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
+  ],
+  "avoid": [
+    "Which stem fact rules out which option: the hosted runtime by 3.6 s > 3 s; the container per conversation by 5.2 s > 3 s (and the new fleet); the pre-warmed pool by the operating limit (2.1 s <= 3 s). The own loop meets both: 1.9 s <= 3 s, and it runs in the service the payments platform team already operates. Exactly one option meets every stated fact.",
+    "Lesson 1 (the option that looks best without the stem is wrong): without the stem, the hosted runtime reads as the best choice ('minimal infrastructure, no loop to build'), and the pre-warmed pool reads as the expert latency fix; only the measured 3.6 s and the operating limit rule them out.",
+    "G-1.6-e: every latency figure is this team's trial for this assistant, presented as such; do not suggest that the hosted runtime or the SDK is slow in general, and do not use the article's TTFT figures. The figures must allow exactly one option inside both facts. G-1.6-d: no pattern name ('ephemeral', 'long-running'), option, or variable name; options describe the runtime by effect.",
+    "Each wrong option is right in another stem: the hosted runtime when its measured time meets the target or a long-running task needs it; a container per conversation for isolated one-off tasks with no latency limit; the warm pool when a team will operate it. Options use the same 'action; accept ...' form in similar length (about 22 to 28 words); 'accept ...' clauses are neutral (the hosted runtime's clause names a real trade-off with no custody rule in the stem, so it is not the flaw); the correct option is not the longest by a clear margin; no option cites a stem figure.",
+    "Not 3.3 items (one lever against a binding latency constraint; here the options are runtimes) and not 2.1 (no model tier). Not 001 of this skill (custody rule). Not CCAR-F items on chat assistants' model choice."
+  ]
+}

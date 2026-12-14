@@ -1,0 +1,76 @@
+{
+  "id": "ccarp2612-og-2.6-002",
+  "setting": "public-sector",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A state environmental agency's permit-review agent handles each application in one session of about three hours. The reviewing officer types the permit's numeric limits in the first turn; the agent then reads 40 exhibits through a document tool (about 16,000 tokens each; findings often rest on appendices at the end of an exhibit), writes a 300-token finding per exhibit, never re-reads an exhibit, and at the end checks all findings against the limits, which must be applied exactly as typed. Show the session telemetry at exhibit 30: 520,000 input tokens, 480,000 of them exhibit text; turns took 8 seconds under 60,000 tokens and take 41 now; the team's own limit is 20 seconds per turn. Add that a trial which summarized older turns misstated 2 of 9 limits in the final check. Keep the stem near 110 words; do not say which content is no longer needed or compute any option's size. End with a question such as 'Which change best keeps turns within 20 seconds without losing what the final check needs?'",
+  "tests": "Pick the context lifecycle strategy by what fills the window and what the task must keep: when processed tool output fills the window and is never read again, clearing old tool results removes most of the input while the conversation's own turns (the exact limits, the findings) stay word for word; summarizing older turns also shrinks the window but replaces the exact limits; a memory store keeps facts but does not shrink the window; cutting each result before it enters loses content the findings need.",
+  "correct": [
+    {
+      "point": "Clear each exhibit's text from the context once its finding is written, keeping the latest two; accept calling the tool again to re-read an earlier exhibit.",
+      "basis": [
+        "S30",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Summarize older turns into a summary that replaces them once the context grows large, keeping recent turns verbatim; accept less detail on early exhibits.",
+      "why_wrong": "The limits sit in the first turn and must be applied exactly; the trial shows summarizing misstated 2 of 9.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S31",
+        "S142"
+      ]
+    },
+    {
+      "point": "Have the agent write the limits and every finding to a memory store and read them back for the final check; accept extra calls per exhibit.",
+      "why_wrong": "The store keeps the limits exact, but 480,000 tokens of exhibit text stay in the window, so turns stay near 41 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "Return only the first 4,000 tokens of each exhibit from the document tool; accept findings drawn from the opening pages of every exhibit.",
+      "why_wrong": "Findings often rest on appendices at the end of an exhibit, so the cut removes what the findings need.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    },
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Clear', 'Summarize', 'Have the agent write', 'Return only').",
+    "Tradeoff item decided by stem facts: summarizing older turns (compaction, the docs' primary strategy, what a reader picks without the stem) is ruled out by the exact limits in the first turn and the trial (2 of 9 misstated); a memory store (also principled for long-running agents) is ruled out because the window still holds the exhibit text; truncating exhibits is ruled out by the appendices fact. 'Never re-reads an exhibit' is a trace fact; keep it in the stem's account of the run, not as a reason.",
+    "Arithmetic (check when writing): at exhibit 30, exhibits 30 x 16,000 = 480,000; findings 30 x 300 = 9,000; officer's turns and instructions about 31,000; total 520,000. Clearing all but the latest two: about 40,000 + 2 x 16,000 = 72,000, close to the start-of-session size (8 s), so within 20 s. Truncation: 40,000 + 30 x 4,000 = 160,000 at exhibit 30 (would likely fit the limit; ruled out by the appendices fact, not by time). Memory: window unchanged at about 520,000.",
+    "Right in another stem: summarizing older turns when nothing exact from early turns is needed; a memory store when facts must outlive the session; truncating results when only the opening part is relevant.",
+    "G-2.6-b/c/d/e: strategies by effect, no feature names, beta headers, triggers, keep counts as parameters, or model names; 'keeping the latest two' is the team's choice in words; no option combines two strategies; no subagent, larger-window, or tier option. G-2.4-d: this is not a per-call budget cut (2.4).",
+    "Not CCAR-F 5.1 (40+ field lookups trimmed to relevant fields; case-facts block) or 5.4 (codebase exploration with scratchpads and /compact); not 2.4-004 (window over last turns against a duplicated record); not CCDV-F 6.1 items. Not the user's insurance reference question."
+  ]
+}
