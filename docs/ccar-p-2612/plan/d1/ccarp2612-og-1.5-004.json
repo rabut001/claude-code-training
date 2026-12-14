@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-1.5-004",
+  "setting": "public-sector",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A state records office redacts documents released under public-records requests with Claude, about 20,000 documents a month, under a spend limit of $14,000 a month (the office's own). Before launch it trialled two designs and chose design A: one call redacts the document and a validation check re-runs it until the output passes. Design B ran three calls in sequence (find, redact, verify). The approved business case put A at $6,000 a month and B at $12,000, from the trial's $0.30 and $0.60 per run. Three months in, cost telemetry shows A at $15,000 a month; its cost per run is $0.30, volume is 20,000, and it averages 2.5 runs per released document, the same as in the trial, where B averaged 1.1 runs. Do not say how the business case was computed or name the cause. Keep the stem near 110 words. End with a question such as 'What is the most likely root cause of the overrun?'",
+  "tests": "Options are valued per completed unit, not per call: a failed attempt still bills its tokens and the retry. The business case multiplied cost per run by documents (20,000 x $0.30 = $6,000), leaving out A's 2.5 runs per document; per released document A costs $0.75 ($15,000) and B $0.66 ($13,200, within the limit). Production figures matching the trial rule out harder inputs, a rise in cost per run, and volume growth.",
+  "correct": [
+    {
+      "point": "The business case priced each design per run instead of per released document, so the repeated runs of design A were left out of its monthly cost.",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Production documents are harder to redact than the trial set, so design A now needs more runs per document than it did in the trial.",
+      "why_wrong": "A averages 2.5 runs per document in production, the same as in the trial.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Design A's cost per run has risen since launch as its prompt and the documents it reads have grown longer.",
+      "why_wrong": "Telemetry shows $0.30 per run, the trial figure the business case used.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "The number of documents released each month has grown beyond the volume the business case was built on.",
+      "why_wrong": "Volume is 20,000 a month, as forecast.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Arithmetic (check when writing): business case A 20,000 x $0.30 = $6,000, B 20,000 x $0.60 = $12,000 (both per run). Actual A 20,000 x 2.5 x $0.30 = $15,000 > $14,000. Per released document B 1.1 x $0.60 = $0.66, 20,000 x 0.66 = $13,200 <= $14,000. The stem gives the business-case figures and the per-run prices so the per-run computation can be inferred, but must not state the method or the cause.",
+    "Each wrong option is ruled out by a stated production figure that matches the trial (runs per document, cost per run, volume). Lesson 1: without the stem, 'production inputs are harder than the trial' is the usual explanation for a cost overrun after launch; only the stated 2.5 runs, the same as in the trial, rules it out.",
+    "Options are causes stated by effect in similar length (about 18 to 28 words); each wrong cause would be right in another stem (production runs above the trial; per-run cost above the trial; volume above forecast); do not write a flaw into an option; the correct option does not cite stem figures (plan/README.md lessons 3 and 4).",
+    "Not 4.6: the item asks why the decision missed its ceiling, not how to cut the running system's spend; no option is a cost lever (caching, batching, a smaller tier). Not 3.8: the re-run loop is the design's stated behavior, not a retry policy to fix. Not 4.4 (no option about the trial's sample or trial count). G-1.5-b/c: costs are the office's measurements; no price, model name, or docs figure; per completed unit is the principle, not a recalled figure.",
+    "Not CCAR-F or CCDV-F 2612 items on cost per completed task or model choice; not 2.1 plans (tier by cost per completed request)."
+  ]
+}
