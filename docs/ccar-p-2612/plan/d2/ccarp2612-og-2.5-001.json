@@ -1,0 +1,69 @@
+{
+  "id": "ccarp2612-og-2.5-001",
+  "setting": "saas-tenant",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A B2B help-desk platform embeds a support assistant for 500 customer tenants; every tenant's requests run under the platform's one API account and workspace. Each request carries, in order: tool definitions (2,000 tokens) and platform rules (10,000), both identical for every tenant; that tenant's product guide (4,000); then the user's question. The only cache mark is at the end of the tenant guide. Requests arrive at about 40 a minute, and the 30 largest tenants send 70% of them. Present telemetry in prose: requests from those 30 tenants read the 16,000-token prefix from the cache 95% of the time; for the other 470 tenants, whose requests are minutes to hours apart per tenant, 90% of requests write the whole prefix and read nothing. The team caps input at 40,000 tokens per request. Do not say why the smaller tenants read nothing or that the shared part has no mark of its own. Keep the stem near 110 words. End with a question such as 'Which change most effectively increases cache reuse across this traffic without giving up reuse the platform already gets?'",
+  "tests": "Stable is relative to the call pattern: the tools and platform rules are shared by every tenant, the guide only by one tenant's requests. Writes happen only at a breakpoint and reads look back only for entries earlier requests wrote, so with one mark after the guide the shared 12,000 tokens are cached only inside each tenant's longer prefix, and tenants that seldom repeat it read nothing. Marking the end of the shared part as well lets every request read it from entries the steady traffic keeps writing, while the mark after the guide keeps the busy tenants' existing reads.",
+  "correct": [
+    {
+      "point": "Add a second cache mark at the end of the platform rules and keep the one after the tenant guide; accept a guide write on many smaller tenants' requests.",
+      "basis": [
+        "S26",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the single cache mark from the end of the tenant guide to the end of the platform rules; accept sending every tenant guide as uncached input.",
+      "why_wrong": "The 30 largest tenants already read their guide from cache on 95% of requests; moving the mark gives up those reads.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Merge all 500 tenant guides into one block after the platform rules so every request shares a single prefix; accept a longer prompt on each request.",
+      "why_wrong": "500 guides of 4,000 tokens make about 2,000,000 tokens, far over the 40,000-token cap per request.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S26",
+        "S01"
+      ]
+    },
+    {
+      "point": "Stop caching the 470 smaller tenants' requests and keep the mark only for the 30 largest; accept their prompts being processed in full each time.",
+      "why_wrong": "It avoids the unread writes but leaves the 12,000 shared tokens unread on those requests, so reuse does not increase.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Add a second', 'Move the single', 'Merge all', 'Stop caching').",
+    "Symptom item: the stem shows the layout, the single mark, and the measured reads and writes by tenant group; it never says that the shared part lacks its own mark or that writes happen only at a mark. Describe marks by effect ('cache mark at the end of X'); no `cache_control`, automatic caching, lookback, breakpoint count, lifetime, price, multiplier, or minimum (G-2.5-a, G-2.5-d).",
+    "Stem facts and what they rule out: '30 largest tenants read the prefix 95% of the time' rules out moving the single mark (gives up existing guide reads: 70% x 40/min x 1,440 = 40,320 requests a day x 95% x 4,000 = about 153 million guide tokens a day move from cache reads to uncached input); '40,000-token cap' rules out one merged block (500 x 4,000 = 2,000,000 + 12,000); 'identical for every tenant' plus '40 a minute' make the shared entry read after the fix, and stopping caching for small tenants leaves those 12,000 tokens unread. The question's 'without giving up reuse the platform already gets' is what rules out moving the mark; keep it.",
+    "Arithmetic (check when writing): smaller tenants' requests 30% x 57,600 = 17,280 a day; 90% = 15,552 write 16,000 tokens = about 249 million written a day and nothing read. After the fix those requests read 12,000 (about 187 million read) and write 4,000 (about 62 million). Shared entry: requests arrive about every 1.5 seconds and all share the 12,000-token prefix, so the entry is rewritten or read continuously; no lifetime figure is needed.",
+    "Right in another stem: moving the only mark to the shared part when no tenant repeats its guide; one merged block when there are a few tenants with short guides; no caching for small tenants when nothing is shared across tenants.",
+    "One account and one workspace are stated because caches are isolated by organization and, on some platforms, workspace (G-2.5-a); no option turns on isolation. Prefixes are far above any minimum; the item names no model.",
+    "Not old sample Q2 (one long prompt on every request with static first plus caching as the whole answer): here the order is already static-first and the decision is where the marks go for a shared part followed by a per-tenant part under uneven traffic. Not 2.4-003 (a block sent to a call type that never uses it) or 3.3-004 (caching a document across follow-ups for latency)."
+  ]
+}
