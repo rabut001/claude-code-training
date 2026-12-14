@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-1.1-005",
+  "setting": "public-sector",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A city's public-records office receives about 1,500 records requests a month; about 600 end in a release of documents. Present a draft decision record for adding Claude, in prose, with four assignments: Claude routes each request to the department that holds the records (staff can re-route at any time); Claude posts status updates on the requester's tracking page (editable at any time); Claude redacts personal data from the documents and publishes the release package to the requester, with a records officer auditing 5% of published packages each week; a records officer decides every denial, reading Claude's notes on the exemptions that may apply, and signs it. Then state as facts: a published package cannot be withdrawn once the requester downloads it; a wrongly released resident's personal data harms that resident; records officers have 80 hours a month for this work; reviewing a package Claude prepared takes about 6 minutes, while redacting one by hand takes about 45 minutes. Do not say which assignment is wrong. Keep the stem near 110 words. End with a question such as 'Which revision to the decision record should the office make?'",
+  "tests": "Check each assignment of a process component against its own facts: routing and status updates can be undone, and the denial already stays with the officer who signs it, so they fit. The release is an irreversible disclosure with real harm, so an audit after publication cannot prevent it; Claude keeps preparing the package and an officer approves it before it is published, which fits the officers' hours. The trade-off is review time and a wait before release.",
+  "correct": [
+    {
+      "point": "Have a records officer approve each redacted package before it is published, with Claude still preparing it; accept about 60 officer hours a month and a wait before release.",
+      "basis": [
+        "S01",
+        "S154",
+        "S155"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a records officer approve each routing decision before the request reaches a department, with Claude still proposing it; accept about 50 officer hours a month.",
+      "why_wrong": "Routing can be changed at any time, and publication, which cannot be undone, stays without approval.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S155"
+      ]
+    },
+    {
+      "point": "Have records officers redact and publish every package themselves, with Claude only routing requests and posting updates; accept slower releases to requesters.",
+      "why_wrong": "Redacting 600 packages by hand takes about 450 hours a month against 80 available.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Raise the weekly audit to every published package, with the officer contacting the requester about any error found; accept about 60 officer hours a month.",
+      "why_wrong": "The audit runs after the requester can download the package, so a wrongly released record cannot be withdrawn.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S155"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Anthropic: Trustworthy agents in practice",
+      "url": "https://www.anthropic.com/research/trustworthy-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option names the change, who still does the work, and what it accepts, in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Deciding facts (missing-element style read of a decision record, asked as a revision): routing and the tracking page can be changed at any time (rule out gating routing); a published package cannot be withdrawn once downloaded and a wrong release harms the resident (rule out any after-publication audit, however complete); officers' 80 hours against 45-minute hand redaction (rule out officers doing the redaction). The denial assignment is correct as written and no option changes it.",
+    "Arithmetic (check when writing): approve every release: 600 x 6 min = 3,600 min = 60 h <= 80 h. Officers redact by hand: 600 x 45 min = 27,000 min = 450 h > 80 h. Gate routing: 1,500 x 2 min = 50 h (state no routing figure in the stem; the option's 50 hours is its own estimate and is not what rules it out). Audit every published package: 600 x 6 min = 60 h, the same cost as the correct option, so cost does not decide between them; only the timing (after download) does.",
+    "Lesson 1 note: this is the skill's direct item, where the irreversible step is identifiable; difficulty comes from the full audit option, which costs the same as the correct one and looks thorough. Items 002, 003, and 004 carry lesson 1 for this skill.",
+    "Right in another stem: gating routing when a wrong department acts on the request irreversibly; officers redacting by hand when volume is small; a full audit after publication when packages can be withdrawn before anyone reads them.",
+    "G-1.1-a: no public-records law, exemption list, or regulation is named; the harm and the irreversibility are stated as facts. G-1.1-b: approval before publication is described by effect; no product feature or permission setting; no option relies on Claude pausing when unsure. Gate placement inside an agent's flow is 5.4; here the decision record assigns whole components. Redaction quality as a guardrail (a PII filter) is 5.1 and is not an option.",
+    "Not the user's reference question (insurance claims; Claude / deterministic system / privileged human). Not sample New Q3 (six-step account-change flow). Not 001 (customs brokerage, actor dropdown), 002 (court deadlines), 003 (payroll payments), 004 (thesis grading)."
+  ]
+}
