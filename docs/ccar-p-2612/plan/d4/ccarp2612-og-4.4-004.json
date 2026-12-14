@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-4.4-004",
+  "setting": "logistics",
+  "material": "process",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A freight forwarder compares two configurations of its shipment-exception agent (the current prompt and model; a revised prompt on another model) on 300 of its 2,000 recorded exceptions; a code grader checks the rebooking the agent makes in a sandbox, and each run stops at 120 seconds. Describe how the comparison was run, in prose: the current configuration ran on Sunday night and scored 79%; the candidate ran on Wednesday afternoon and scored 81%. Then give the check: a Wednesday-afternoon re-run of 50 of those cases under the current configuration scored 6 points below its Sunday result on the same 50, and 9% of afternoon runs hit the time limit versus 2% at night. 600 runs remain in the budget. Do not say that the run windows differ in conditions beyond these figures. End with a question such as 'Which change would most effectively make the comparison interpretable within the remaining runs?'",
+  "tests": "Run-to-run variance includes the environment: the same configuration on the same cases moved 6 points between the two run windows, more than the 2-point gap, so the gap mixes the window with the configuration. Holding conditions the same for both configurations (same cases, one session, alternating) changes one variable at a time; more trials or more cases that keep each configuration in its own window, or a changed limit for one configuration, keep the mix.",
+  "correct": [
+    {
+      "point": "Run both configurations on the same 300 cases within one session, alternating between them case by case; accept spending all 600 remaining runs.",
+      "basis": [
+        "S163",
+        "S151",
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run each configuration once more on the 300 cases in the window it used before, and average its two scores; accept spending 600 runs.",
+      "why_wrong": "Each configuration stays in its own window, and the window alone moved the current configuration by 6 points, more than the 2-point gap.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S151",
+        "S163"
+      ]
+    },
+    {
+      "point": "Run the candidate on 600 further recorded exceptions and compare its 900-case score with the current 79%; accept no new current-configuration runs.",
+      "why_wrong": "The candidate's runs would still be compared with a Sunday-night score, and the window moved scores by 6 points.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S151",
+        "S163"
+      ]
+    },
+    {
+      "point": "Raise the time limit to 240 seconds and re-run the candidate on the same 300 cases; accept spending 300 of the remaining runs.",
+      "why_wrong": "It changes a second setting for one configuration only, and the baseline still comes from Sunday night at 120 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163",
+        "S151"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Infrastructure noise in agentic coding evals",
+      "url": "https://www.anthropic.com/research/infrastructure-noise"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (every option states its case and run counts; the further-cases option cites 79%, the limit option 240 seconds); wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: another run of each in its own window (the best-practice-looking 'more trials', review lesson 10) and more cases for the candidate (the best-practice-looking 'larger sample') both by '6 points below its Sunday result on the same 50' against the 79% vs 81% gap (right in another stem where both configurations already ran under the same conditions); the raised limit by 'the current configuration ran on Sunday night' at 120 seconds (right in another stem where the limit is changed for both configurations in one run, as a deliberate variable).",
+    "Arithmetic: correct 300 x 2 = 600 runs = remaining budget; once more each 300 + 300 = 600; further cases 600 runs, 300 + 600 = 900 <= 2,000 recorded; raised limit 300 runs. Gap 81 - 79 = 2 points; window shift on the same 50 cases under one configuration = 6 points; time-limit hits 9% afternoon vs 2% night.",
+    "G-4.4-d: the window effect appears only as the team's measured figures; no hardware, container, resource multiplier, benchmark name, or article figure (no 3x, no 6-point Terminal-Bench figure as a source claim); the answer is described by effect (same cases, one session, alternating). G-2.1-a / G-3.3-a: no model names, tiers, prices, or speeds; the item does not pick the configuration (2.1, 3.3), it makes the comparison interpretable. Not 4.3 (code grader). Not 3.8 (no timeout or retry fix to production).",
+    "Not the logistics process plan in 4.2 (ccarp2612-og-4.2-001). Correct option shape differs from 001 (many cases, one run), 002 (eight trials on every existing case), 003 (a statement about trials)."
+  ]
+}
