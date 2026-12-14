@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.2-001",
+  "setting": "fin-services",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A card issuer's in-app chat assistant answers cardholders; its system prompt reads `You are the card assistant. Answer cardholders' questions clearly and politely, using the card terms and fee schedule provided.` Incident summary: a cardholder was told a disputed charge 'will be refunded'; the disputes team later declined the dispute. A review of 500 conversations found 60 about a specific dispute (its status or whether money will come back), and in 52 the assistant predicted the outcome from the card terms. Of the other 440, 96% were rated correct, with answers from one sentence to numbered steps, rated appropriate; 170 of the 440 were outside the issuer's 50-question FAQ. Requirement: only the disputes team tells cardholders anything about a specific dispute, status included. Keep the stem near 110 words; do not say what the prompt lacks (no statement of what the assistant handles and what it refers). End with a question such as 'Which revision to the system prompt most effectively stops this without degrading the answers that work?'",
+  "tests": "Diagnose the open dimension from the outputs: the assistant answers a kind of question it should refer, while its other answers and their varied form are rated good, so the prompt leaves scope unspecified; the revision states what the assistant handles and what it refers, and how, and leaves the form of answers free.",
+  "correct": [
+    {
+      "point": "Add a scope section: answer card terms, fees, and account questions, and for any specific dispute give the disputes team's contact instead; accept an extra step for those cardholders.",
+      "basis": [
+        "S21",
+        "S37"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the assistant read access to dispute records so it states each dispute's real status and outcome; accept building and securing a new integration.",
+      "why_wrong": "Only the disputes team may tell cardholders anything about a specific dispute, status included; accurate data does not change who may say it.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Limit the assistant to the 50 FAQ questions, each with an approved answer, and decline anything else politely; accept turning away questions the FAQ does not cover.",
+      "why_wrong": "170 of the 440 other questions were outside the FAQ and answered correctly; the list removes the dispute answers but blocks those legitimate ones.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Require every reply to stay within three sentences and end with a pointer to the relevant card terms; accept less detail in the longer explanations.",
+      "why_wrong": "Form was rated appropriate, and a three-sentence reply can still predict a dispute's outcome; it constrains the wrong dimension.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S21",
+        "S37"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the correct option names the disputes team's contact, as the wrong options name records, the FAQ, and card terms); wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem quotes the whole short system prompt and shows the incident and the review counts; it never says the prompt lacks a scope statement or a referral rule.",
+    "Stem facts and the option each rules out: 'only the disputes team tells cardholders anything about a specific dispute, status included' rules out dispute-record access (the option a reader might pick for 'answer accurately'); '170 of the 440 outside the FAQ, answered correctly' rules out the FAQ-only restriction (the over-constraint that removes the symptom); 'answers from one sentence to numbered steps, rated appropriate' rules out the length rule (it also does not stop predictions). Arithmetic: 60 + 440 = 500; 52 of 60 predicted.",
+    "Right in another stem: dispute-record access when the assistant is allowed to report status; an FAQ-only assistant when nearly every question matches the FAQ; a length cap when replies are too long.",
+    "G-2.2-a: the over-constraint (FAQ-only) is wrong only because of the stated 170. G-2.2-c: no examples, structured output, or retrieval option. G-2.2-d: no 'be accurate' or capitals option. G-2.2-e: no model or setting option. G-2.2-f: nothing moves between system and user turns.",
+    "Do not reuse the user's insurance-claims reference question (Claude, a deterministic system, and a privileged human sharing claim work) or any claims-processing subject; this is a card dispute referral. Not 5.1 or 5.2: no misuse or attacker; not CCAR-F G-2.1-f: no tool selection or keyword trigger. No mention of chargeback rules or regulations by name."
+  ]
+}

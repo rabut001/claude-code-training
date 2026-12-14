@@ -86,8 +86,33 @@ export function createSession(exam, picked, { mode, domain = null, shuffleOption
   };
 }
 
-/** 選んだ選択肢が正解か。複数選択は、正解の組み合わせと完全に一致したときだけ正解。 */
+/** アプリが出題できる問題の型（docs/data-format.md）。ほかの型の問題は、アプリが古いときのために出題しない */
+export const QUESTION_TYPES = new Set(["single", "multi", "dropdown"]);
+
+/**
+ * 選んだ数。選択肢の問題は選んだ選択肢の配列、ドロップダウンの問題は { 行の id: 答えの id } で持つので、
+ * どちらでも数えられるようにする（ドロップダウンは答えた行の数）。
+ */
+export function selectionCount(selected) {
+  if (Array.isArray(selected)) return selected.length;
+  return selected ? Object.keys(selected).length : 0;
+}
+
+/** ドロップダウンの問題で選んだ答え（{ 行の id: 答えの id }）。選択肢の配列などが来たら空にする */
+export function rowAnswers(selected) {
+  return selected && !Array.isArray(selected) && typeof selected === "object" ? selected : {};
+}
+
+/**
+ * 選んだ選択肢が正解か。複数選択は、正解の組み合わせと完全に一致したときだけ正解。
+ * ドロップダウンの問題は、すべての行が合ったときだけ正解（docs/data-format.md「2-5」）。
+ */
 export function isCorrect(question, selected) {
+  if (question.type === "dropdown") {
+    const s = rowAnswers(selected);
+    return Object.entries(question.answer).every(([row, a]) => s[row] === a);
+  }
+  if (!Array.isArray(selected)) return false;
   const a = [...question.answer].sort();
   const s = [...new Set(selected)].sort();
   return a.length === s.length && a.every((x, i) => x === s[i]);
@@ -97,7 +122,7 @@ export function isCorrect(question, selected) {
 export function questionState(session, id) {
   const g = session.graded[id];
   if (g) return g.correct ? "correct" : "wrong";
-  return session.sel[id] && session.sel[id].length ? "draft" : "none";
+  return selectionCount(session.sel[id]) ? "draft" : "none";
 }
 
 /**

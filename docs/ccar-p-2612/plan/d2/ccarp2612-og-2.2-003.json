@@ -1,0 +1,94 @@
+{
+  "id": "ccarp2612-og-2.2-003",
+  "setting": "saas-tenant",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "yes-no-effective",
+  "situation": "A help-desk SaaS platform embeds a Claude assistant in each tenant's support widget; the widget shows plain text only. The system prompt reads `You are {tenant}'s help assistant. Answer using the help articles below.` A sample of 400 replies: 35% show raw markdown symbols such as `**` and `##`; replies to yes-or-no questions average 260 words, and scrolling is end users' top complaint; tenants rate the tone acceptable. Requirement sentence, early in the stem: replies to how-to questions must keep their steps in order, and some run to 12 steps. Then say the team has listed candidate revisions to the system prompt, and end with the yes-no-effective instruction (authoring guide 4-2), with no condition in it. 50 to 90 words.",
+  "tests": "Revise the system prompt for the dimensions the outputs show are open (format for a plain-text display, length for simple questions) with conditional, positively phrased rules, and reject revisions that fix nothing shown or that over-constrain the ordered steps the requirement keeps.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "State that the widget shows plain text, so write sentences and numbered lines without markdown symbols.",
+      "answer": "yes",
+      "why": "The prompt never says how replies are displayed; saying what to write, and why, removes the raw symbols.",
+      "kind": "judgment",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Answer the question asked in a sentence or two, adding steps only when the user must act.",
+      "answer": "yes",
+      "why": "Length becomes conditional: short replies for yes-or-no questions while how-to replies keep their steps.",
+      "kind": "judgment",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Limit every reply to a single paragraph of no more than 60 words.",
+      "answer": "no",
+      "why": "It shortens replies but cannot hold a how-to answer of up to 12 ordered steps, which must stay.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    },
+    {
+      "point": "Set a warmer, more conversational tone that matches each tenant's brand voice.",
+      "answer": "no",
+      "why": "Tenants already rate the tone acceptable; it changes neither the symbols nor the length.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "Ask the end user one clarifying question before giving any answer.",
+      "answer": "no",
+      "why": "Nothing shows misunderstood questions; it adds a turn and leaves the symbols and long replies.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S37"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6, plan/README 'ドロップダウンの問題'): situation, then the requirement as a short fact early in the stem, then the fixed yes-no-effective instruction; no condition inside the instruction. Rows 8 to 20 words, one revision each, similar length, all starting with a verb; the yes rows are not longer or more detailed than the no rows. Yes count 2 (the earlier yes-no items have 3 and 2; check the spread with the tool).",
+    "Direct item: the open dimensions are visible (the widget shows plain text; the prompt says nothing about form or length). Do not quote any docs sample block (for example the markdown-minimizing block); the rows are the team's own wording.",
+    "Stem facts and the row each decides: 'the widget shows plain text' and '35% raw markdown symbols' make row 1 yes; '260 words for yes-or-no questions' and 'scrolling is the top complaint' make row 2 yes; 'how-to replies keep their steps in order, some run to 12 steps' makes row 3 no (the over-constraint that fixes length: the requirement-decided row); 'tenants rate the tone acceptable' makes row 4 no; no shown misunderstanding makes row 5 no. Rows do not decide each other: row 2 and row 3 both address length, and each is decided by the requirement, not by the other's answer.",
+    "Each no row is right in another stem: a hard length cap when no reply needs steps; a tone change when tone is the complaint; a clarifying question when replies answer the wrong question.",
+    "G-2.2-c: no row adds examples, XML tags, structured output, or post-processing that strips symbols. G-2.2-d: row 1 is phrased positively with its reason; no row is only emphasis or 'be consistent'. G-2.2-e: no model or setting row. G-2.2-b: no model name or model default. G-2.2-f: no row moves text into the user turn.",
+    "Distinct from 2.2-001 (scope) and 2.2-002 (ask vs proceed): this item is format and length. Not 2.3 (technique choice) and not 2.4 (token budget): length here is a reader's problem, not a cost figure."
+  ]
+}

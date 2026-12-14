@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.6-001",
+  "setting": "fin-services",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A lender's loan-file review agent runs four steps per application, one after another, each a separate request to the Claude API with its own reasoning-effort setting: extract figures from the documents, reconcile stated income with bank statements, apply the credit policy, draft the decision memo. The team's own limits: every step at least 95% accurate, and the whole application finished within 60 seconds because underwriters wait on it. Show the team's results on 400 labeled applications in prose, as accuracy and seconds at the current setting, then at a higher setting: extract 98% 6 s / 98% 11 s; reconcile 89% 14 s / 97% 26 s; policy 93% 9 s / 96% 15 s; memo 96% 10 s / 97% 21 s. Keep the stem near 105 words; name no model, effort level name, or default; do not total any combination or say which steps need more effort. End with a question such as 'Which effort allocation best meets the accuracy limit on every step without breaking the 60-second limit?'",
+  "tests": "Allocate reasoning effort by the measured return per step: higher effort raises accuracy on some steps and only adds time on others, so it goes where it is needed to meet the accuracy limit and nowhere else, keeping the end-to-end time inside the latency limit. Raising it everywhere, or on every reasoning step, breaks the time limit by arithmetic; raising it only on the weakest step leaves another step under the floor.",
+  "correct": [
+    {
+      "point": "Run reconciliation and policy at the higher setting and keep extraction and the memo at the current one; accept longer waits on the two middle steps.",
+      "basis": [
+        "S25",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move all four steps to the higher setting so every step reaches its best measured accuracy; accept the longest wait per application.",
+      "why_wrong": "11 + 26 + 15 + 21 = 73 seconds, over the 60-second limit; extraction and the memo already meet the floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S25"
+      ]
+    },
+    {
+      "point": "Raise only reconciliation, the least accurate step, and leave the other three at the current setting; accept a modest added wait per file.",
+      "why_wrong": "It fits the time (51 seconds), but the policy step stays at 93%, under the 95% limit.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S25"
+      ]
+    },
+    {
+      "point": "Use the higher setting for the three judgment steps and the current one for mechanical extraction; accept slower drafting of each memo.",
+      "why_wrong": "6 + 26 + 15 + 21 = 68 seconds, over the limit; the memo gains only one point it does not need.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S25",
+        "S24"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "title": "Claude API: Thinking steering and cost control",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Run reconciliation', 'Move all four', 'Raise only', 'Use the higher setting'). No option states seconds or totals.",
+    "Tradeoff item decided by stem figures: 'raise effort everywhere' and 'raise it on every judgment step' are what a reader picks without the stem (thoroughness, dynamic effort by complexity); the 60-second limit rules both out by arithmetic. 'Raise the weakest step' is ruled out by the policy step's 93% against the 95% limit.",
+    "Arithmetic (check when writing): current 6 + 14 + 9 + 10 = 39 s, fails reconcile (89%) and policy (93%). Correct: 6 + 26 + 15 + 10 = 57 s <= 60; accuracy 98 / 97 / 96 / 96, all >= 95. All higher: 11 + 26 + 15 + 21 = 73 s > 60. Reconcile only: 6 + 26 + 9 + 10 = 51 s, policy 93% < 95. Three judgment steps: 6 + 26 + 15 + 21 = 68 s > 60. Any other set including reconcile and policy adds extract (+5 -> 62) or memo (+11 -> 68), so the correct allocation is the only one meeting both limits. Steps run one after another (say so).",
+    "Right in another stem: everything higher when there is no time limit or the total fits; only the weakest step when it is the only one under the floor; all judgment steps when the memo is under the floor and the total fits.",
+    "G-2.6-a: effort by effect ('current setting', 'higher setting'); each step is its own request, so no cache rule applies; no level name, default, availability, model name, thinking on/off (that is 2.3, G-2.3-a), task budget, max_tokens, or fast mode; no model-tier option (3.3, G-3.3-b). Figures are the team's own measurements.",
+    "Not 2.3-001 (native thinking against prompted reasoning on a mixed workload); not 2.1 (tier choice by limits); not 1.4 (decomposition). Not CCAR-F or CCDV-F 2612 items; not the user's insurance reference question."
+  ]
+}

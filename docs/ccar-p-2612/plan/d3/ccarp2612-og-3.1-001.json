@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.1-001",
+  "setting": "it-ops",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An IT operations team is reviewing its incident-triage agent, built with the Claude Agent SDK, before rollout. The main agent (the coordinator) has file reading and search tools, a ticketing server (create, update, and close tickets), and a paging server; for severity-1 incidents it must page the on-call engineer automatically within five minutes, day or night. It hands raw application logs, which contain text that end users typed into error reports, to a `log-summarizer` subagent that only reads and searches the log files and returns a summary. Show the subagent definition as short fields: `name: log-summarizer`, a one-line description, a prompt, and no tool list; state as a fact that a subagent defined without a tool list receives every tool the coordinator has. No incident has happened; this is a configuration review. End with a question such as 'Which change most effectively limits what the summarizer can do without disrupting the triage workflow?'",
+  "tests": "Inherited tools are the silent excess: a subagent defined without a tool list receives every tool of its parent, so a summarizer that reads untrusted text holds the coordinator's ticketing and paging tools; give it an explicit list with only the reading and search tools it uses, and keep the servers the coordinator needs.",
+  "correct": [
+    {
+      "point": "Give the summarizer a tool list containing only the file reading and search tools, so it no longer receives the coordinator's ticketing and paging tools.",
+      "basis": [
+        "S85",
+        "S112",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Disconnect the ticketing and paging servers from the agent, and have the on-call engineer open tickets and send pages from the summaries.",
+      "why_wrong": "The coordinator must page automatically within five minutes for severity-1 incidents; removing the servers breaks that requirement.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the summarizer return its findings in a fixed schema that the coordinator validates before it creates tickets or sends pages.",
+      "why_wrong": "Validation checks only the returned summary; the summarizer can still call the ticketing and paging tools itself.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S85",
+        "S112"
+      ]
+    },
+    {
+      "point": "Strip sentences that read like instructions from the user-submitted error text before the summarizer reads the logs.",
+      "why_wrong": "A filter misses some phrasings, and the summarizer still holds every action tool that an injected instruction could use.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S52",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option it can; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "G-3.1-a: the stem states the inheritance behavior as a fact; options describe the effect ('a tool list containing only ...'), never a field name (`tools`, `disallowedTools`), rule syntax, MCP pattern, or permission mode. G-3.1-f: the correct option keeps every capability the task needs (the coordinator keeps both servers). No option claims a prompt or description enforces anything.",
+    "Do not reuse old guide sample Q1 (unused refund and delete tools): the excess here is a subagent inheriting its parent's tools, and the decisive fact is the missing tool list, not tools nobody uses. Not 3.2 (no credential or identity in the item; 3.2 row 14's session-wide credentials are not used). Not CCAR-F 2.3 set-ups (synthesis agent doing web searches; 18 tools vs 4-5). Different from 3.1-002 (no incident here; a configuration review).",
+    "Stem facts that rule out each wrong option: disconnecting the servers by the five-minute automatic paging requirement (right in another stem where no agent needs those servers); schema validation by the summarizer receiving the coordinator's tools and so calling them itself (right in another stem where a subagent can act only through its output); filtering the input by principle (a filter makes misuse rarer while the tools stay; right in another stem as a defense-in-depth layer once tools are minimal).",
+    "Lesson from the pilot: the option a best-practice reader might pick without the stem (take the risky servers away entirely) is wrong because of the stated five-minute paging requirement."
+  ]
+}

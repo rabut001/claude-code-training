@@ -1,0 +1,69 @@
+{
+  "id": "ccarp2612-og-1.6-004",
+  "setting": "education",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A university's programming-course agent runs on the hosted agent runtime with sandboxes the provider runs; it compiles and runs students' submissions. Requirement as a short fact: from next term, students' code must run on university hosts. Present the platform team's design note in prose: keep the hosted runtime and the agent definition unchanged, and move the sandboxes to university hosts by running the provider's worker program there. Quote its operations plan as one short sentence: the university supplies the hosts and their capacity, while the provider continues to harden the sandbox image, enforce network egress limits, and keep each session isolated, as it does for its own sandboxes. Do not say who actually owns these duties. Keep the stem near 90 words. End with a question such as 'How should the architect evaluate the operations plan?'",
+  "tests": "Know what each party owns when the sandbox moves to your hosts under a hosted runtime: Claude and the agent loop stay with the service, which still decides each tool call; the organization now operates the worker hosts and takes on hardening the sandbox image, limiting network egress, and isolating sessions from each other, because the worker program runs the shell with its own permissions and does not isolate it.",
+  "correct": [
+    {
+      "point": "Revise it: on its own hosts the university hardens the sandbox image, limits egress, and isolates sessions, while the provider keeps running the agent loop.",
+      "basis": [
+        "S71",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Revise it: the university must also run the agent loop and store session history, because both move with the sandboxes to its hosts.",
+      "why_wrong": "Only tool execution and files move; Claude and the loop stay with the service, which still keeps the session history.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S71"
+      ]
+    },
+    {
+      "point": "Approve it: the environment settings kept at the provider still apply image hardening, egress limits, and session isolation to sandboxes on any host.",
+      "why_wrong": "Network reach on self-hosted sandboxes follows the university's own policy, and the hosts' hardening and isolation are the university's job.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S71"
+      ]
+    },
+    {
+      "point": "Revise only the egress part: the university sets network limits on its hosts, while the provider's worker program isolates each session's shell.",
+      "why_wrong": "The worker runs a real shell with its own permissions and does not isolate it; isolation comes from what the university runs it in.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S72"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Choose an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    },
+    {
+      "title": "Managed Agents: Self-hosted overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/self-hosted"
+    }
+  ],
+  "avoid": [
+    "Knowledge item (one per skill): the correct option needs the stable concept of who owns what when the sandbox is self-hosted under a hosted runtime (G-1.6-b): the loop stays with the service; the hosts' hardening, egress, and session isolation move to the organization. It does not turn on a product list, a feature name, a region, an eligibility, or a beta header. Each wrong option is a real misconception backed by the sources (S71 'What you operate', 'Network reach: your own network policy'; S72 'The worker doesn't isolate that shell').",
+    "Do not name the worker command, the environment key, the self-hosted service, or Managed Agents' product page wording in the options; 'the provider's worker program' and 'environment settings kept at the provider' by effect. Self-hosted Managed Agents (running the whole service) is not an option (G-1.6-b); the first wrong option describes the misconception that the loop moves with the sandbox, not a product option.",
+    "Options use the same 'verdict: who does what' form; the first words differ ('Revise it', 'Approve it', 'Revise only ...'); similar length (about 22 to 26 words); the correct option is not the longest by a clear margin; no option cites the stem's requirement as its reason.",
+    "Not 001 of this skill (custody rule decides the runtime) and not the dropdown 006 (a provider-run sandbox's trade-offs). Not 3.2-004 (credentials outside the sandbox) or 3.1 items (removing tools). Not CCDV-F 2612 items on Managed Agents execution environments (cloud vs self-hosted as the choice); here the choice is made and the item tests the duties it brings."
+  ]
+}

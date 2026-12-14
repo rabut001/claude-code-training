@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.8-005",
+  "setting": "it-ops",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.8",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A security company's vulnerability-triage pipeline calls the Claude API to turn each customer's scan report (exploit names, proof-of-concept snippets, affected hosts) into a ticket summary for analysts. Its client wrapper retries rate-limit and server errors with backoff, honoring `retry-after`; after three failed attempts it sends the request to a second Claude model that the team has already qualified for these reports. Error-rate alerts are quiet: 0.3% of calls fail, and all recover. Analysts report that about 4% of tickets have an empty summary. Show two trace excerpts as short backticked fields. A recovered call: `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}`, then on retry `HTTP 200 \"stop_reason\": \"end_turn\"`. An empty ticket's call: `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []`. State the requirement that every report needs a summary within 15 minutes of the scan. Do not name the cause in words (that a refusal arrives as a normal response, not an error, so the wrapper treats it as success); the reader must read it from the excerpts. End with a question such as 'Which change most effectively restores the missing summaries?'",
+  "tests": "Read the failure from Claude's own response format: a refusal is a successful HTTP 200 response with `stop_reason: \"refusal\"` and empty content, not an error, so retry logic and fallback triggered by errors never see it, and resending to the same model usually earns another refusal. The reliability control is fallback routing triggered by the refusal stop reason, to another model already qualified for the work.",
+  "correct": [
+    {
+      "point": "Check the stop reason of every successful response, and send any response that reports a refusal to the second qualified model, counting refusals separately from errors.",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the wrapper resend a request to the same model with backoff whenever a successful response has empty content, up to three times, so that temporarily failed summaries are produced on a later attempt.",
+      "why_wrong": "The empty content comes from a refusal, not a transient failure; resending the same request to the same model usually earns another refusal.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S50"
+      ]
+    },
+    {
+      "point": "Raise the output token limit for summary requests, so that long scan reports with many findings can produce a complete summary.",
+      "why_wrong": "The trace shows the refusal stop reason, not the output-limit stop reason; the model declined before writing anything, so a larger limit changes nothing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Send a failing request to the second qualified model after its first failed attempt instead of its third, so that problem reports reach the other model sooner.",
+      "why_wrong": "A refusal arrives as an HTTP 200 success, so a fallback triggered by failed attempts never fires for these reports.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S50"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "User's decision (2026-12-14, review/b07.md): this item replaces the earlier 3.8-005 (a nightly job's invented run log). Trace items show Claude's own formats (response and error bodies, `stop_reason`, `stop_details`, error `type`) so that reading them is the skill; G-3.8-f. Show the excerpts exactly as in the situation (the field names and values are real); do not add fields that are not in the docs.",
+    "The stem shows the facts that decide each option: the second model is already qualified (so routing there meets the constraints, G-3.8-d); the empty ticket's excerpt shows `stop_reason: \"refusal\"` with empty content (rules out the output limit and the error-triggered fallback); the recovered call shows that errors are already retried and recovered (the wrapper works for errors). The rule that the same model usually refuses again is general knowledge from the refusal docs; the explanation and the note state it.",
+    "Options describe the control in words. Never name the `fallbacks` parameter, a beta header, the SDK middleware, a model name, refusal billing, or fallback credit; no option depends on which refusal categories have a recommended fallback. Do not use the `reasoning_extraction` category (it has no fallback model). Write 'output token limit', not `max_tokens`, in the option.",
+    "Not the angles of 3.8-001 (stacked retry layers on overload; model fallback is a wrong option there), 3.8-002 (regional vs global routing), 3.8-003 (idempotency scope), 3.8-004 (sub-minute bursts and caching). Not 3.4: the failure is already detected (analysts see empty tickets); the item asks for the control, not for the missing monitoring. Do not reuse guide sample 2 (payment tool, timeout, idempotency key).",
+    "Do not state in words that the wrapper treats every HTTP 200 response as a success; the quiet error alerts and the empty tickets show it."
+  ]
+}

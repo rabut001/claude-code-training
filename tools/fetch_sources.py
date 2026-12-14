@@ -43,7 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMS = tuple(sorted(p.parent.name for p in (ROOT / "docs").glob("*/sources.md")))  # 台帳を持つ試験（docs/<試験ID>/sources.md があるもの。新しい試験は台帳を置けば使える）
-ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
+ROW_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 USER_AGENT = "Mozilla/5.0 (compatible; source-fetcher/1.0)"
 
 
@@ -156,8 +156,8 @@ READ_WHOLE = "通読"  # 台帳の「読み方の例外」に書く値
 READ_SPLIT = "分割"
 FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})\s*([A-Za-z0-9_+#.-]*)")
 HEAD_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
-CITE_RE = re.compile(r"\bS[0-9]{2}\b")
-EXC_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(通読|分割)\s*\|")
+CITE_RE = re.compile(r"\bS[0-9]{2,3}\b")
+EXC_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(通読|分割)\s*\|")
 
 
 def _fence_close(line: str, fence: str) -> bool:
@@ -369,7 +369,7 @@ def skills_index(exam: str) -> str:
         if note.exists():
             for c in CITE_RE.findall(note.read_text(encoding="utf-8")):
                 counts[c] = counts.get(c, 0) + 1
-        ids = sorted(set(skills[sk]) | set(counts), key=lambda s: (-counts.get(s, 0), s))
+        ids = sorted(set(skills[sk]) | set(counts), key=lambda s: (-counts.get(s, 0), int(s[1:])))
         out.append(f"- **{sk}**：" + "、".join(f"{s}（{counts[s]}）" if s in counts else s for s in ids))
     return "\n".join(out) + "\n"
 

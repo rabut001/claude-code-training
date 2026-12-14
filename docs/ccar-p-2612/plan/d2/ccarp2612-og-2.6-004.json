@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-2.6-004",
+  "setting": "logistics",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A freight forwarder's load-planning assistant works with one dispatcher per shift in a single session of about 250 turns; the session ends with the shift. The dispatcher reshapes the day's plan in conversation; each confirmed booking is written to the booking system at once, and the agent reads bookings from it when needed. Show the telemetry at turn 180: 400,000 input tokens, of which tool results (rate lookups and booking reads) are 24,000 and conversation turns the rest; turn time rose from 4 to 19 seconds against the team's own limit of 10, and answers began to mix in superseded versions of the plan. Add that a trial at a lower reasoning-effort setting saved about 1 second per turn. Summarize a draft decision record that proposes clearing old tool results once the context passes 150,000 tokens. Keep the stem near 110 words; do not compute what any option frees. End with a question such as 'How should the team evaluate this decision record, given the turn-time limit?'",
+  "tests": "Pick the context lifecycle strategy by what fills the window: when a long single session is filled by conversation turns and only the current state and recent turns matter (confirmed facts already live in an external system), summarizing older turns keeps the window small and drops superseded discussion; clearing tool results frees little when they are a small share, a store outside the conversation does not shrink the window, and lowering effort does not address time that grows with context.",
+  "correct": [
+    {
+      "point": "Revise it to summarize older turns into a summary that replaces them, keeping the latest turns word for word; accept losing the wording of earlier discussion.",
+      "basis": [
+        "S31",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as written: clear old tool results past 150,000 tokens; accept repeating a lookup when an older rate is needed again.",
+      "why_wrong": "Tool results are 24,000 of 400,000 tokens; clearing them all leaves 376,000 and the turn time far above 10 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S30"
+      ]
+    },
+    {
+      "point": "Substitute a store outside the conversation that holds the current plan, read by the agent before each reply; accept one extra tool call per turn.",
+      "why_wrong": "The store does not shrink the 376,000 tokens of turns, and nothing must outlive the shift beyond what the booking system holds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "Drop it in favor of running the session at a lower reasoning-effort setting; accept shorter replies with less explanation of each change.",
+      "why_wrong": "The trial saved about 1 second; 18 seconds is still over the 10-second limit, and the time grows with the context.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S25"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Revise it', 'Adopt it as written', 'Substitute a store', 'Drop it in favor of').",
+    "Tradeoff item decided by stem figures: clearing old tool results (the record's proposal, principled for agents with heavy tool use) is ruled out by the 24,000 of 400,000 share; a store outside the conversation by the 376,000 tokens of turns it leaves and the booking system already holding what must last; lower effort by the measured 1-second saving against 19 and 10.",
+    "Arithmetic (check when writing): 400,000 - 24,000 = 376,000 tokens of turns; clearing frees at most 6%; lower effort 19 - 1 = 18 > 10. Summarizing: the older turns become one summary plus the latest turns, so the context returns toward its early-session size (4 seconds near the start).",
+    "Right in another stem: clearing when processed tool output fills the window (2.6-002 makes it correct; keep the set-ups different); a store when facts must reach a later session (2.6-003); lower effort when output generation dominates turn time.",
+    "G-2.6-c: compaction by effect ('summarize older turns into a summary that replaces them, keeping the latest turns'); no on-demand versus threshold choice, summary-prompt tuning, beta header, or model list; 150,000 is the record's own figure, not a default. G-2.6-a: effort by effect, no level name. G-2.6-e: no option combines strategies; no fresh-session, subagent, larger-window, or tier option.",
+    "Not 2.4-004 (a window over the last turns against a duplicated record in a returns assistant); not CCAR-F 5.4 (/compact in codebase exploration); not CCDV-F 6.1 items. Not the user's insurance reference question."
+  ]
+}

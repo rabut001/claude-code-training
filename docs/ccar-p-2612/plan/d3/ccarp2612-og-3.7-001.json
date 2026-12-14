@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-3.7-001",
+  "setting": "fin-services",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "binding-constraint",
+  "situation": "A bank's payments-operations team runs a reconciliation-exceptions agent in its own loop on the Claude API. The agent reaches seven internal services through 240 tool definitions, about 60,000 tokens, all sent with every request and cached; spend per task is within the team's target. Each task also carries 32,000 to 40,000 tokens of statements and history. The team caps input at 80,000 tokens per request, because its own evaluation showed resolution accuracy falling beyond that. Present the usage telemetry over 2,000 tasks in prose: each task called 3 to 6 different tools; 196 different tools were used in all, none in more than 8% of tasks; 70% of tasks used tools from two to four services. A trial in which the agent searched the catalogue for tools added about 3 seconds per search and found the needed tool on the first search 96% of the time. Operations staff accept results within 2 minutes; tasks take about 40 seconds now. Keep the stem near 110 words (shorten wording, keep every figure); do not total the tokens, say which limit binds, or name a strategy as the team's plan. End with a question such as 'Which option correctly identifies the constraint that decides how tool definitions should be loaded, and the trade-off to accept?'",
+  "tests": "Select the loading strategy whose context economics fit: a large catalogue whose definitions, with each task's own data, exceed the team's own input budget, where each task uses a few tools that vary from task to task, is served by keeping definitions out of context and letting the agent search for the ones each task needs; the latency tolerance has room for the search steps. The trade-off is an extra step per search. Removing never-used tools still leaves the request over the budget, caching lowers price but not the tokens the model reads, and loading one service per task misses the tools of the others.",
+  "correct": [
+    {
+      "point": "The 80,000-token cap decides: keep definitions out of context and let the agent search the catalogue for the few each task needs, accepting a few seconds per search.",
+      "basis": [
+        "S44",
+        "S43",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Response time decides: keep every definition loaded so no task waits on a search, and drop the tools that no task called during the measured period.",
+      "why_wrong": "196 of 240 tools stay, about 49,000 tokens; with 32,000 to 40,000 of task data every request is still over the cap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S145"
+      ]
+    },
+    {
+      "point": "Cost per task decides: keep all definitions loaded as a cached prefix and extend caching to the statements, accepting a cache write whenever definitions change.",
+      "why_wrong": "Spend is already within target; caching lowers price but the model still reads every cached token, so requests stay over the cap.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S43"
+      ]
+    },
+    {
+      "point": "The number of services decides: classify each task by the service it concerns and load only that service's definitions, accepting one classification call per task.",
+      "why_wrong": "70% of tasks use tools from two to four services; one service's definitions leave those tasks without tools they call.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S43",
+        "S44"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase beyond the 'X decides:' form all four use; every option names a constraint and a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option (lesson 2): keeping all loaded minus unused tools by the arithmetic (196 x 250 = 49,000; + 32,000 = 81,000 to + 40,000 = 89,000, all > 80,000; even if the 44 removed tools averaged 400 tokens, 42,400 + 40,000 = 82,400 > 80,000 for the larger tasks); caching by 'spend is within target' and by the cap being a limit on what the model reads (accuracy falls beyond it), which caching does not change [S43]; one-service loading by '70% of tasks used tools from two to four services'. Response time is not binding: up to 6 searches x 3 s = 18 s; 40 + 18 = 58 s, within 2 minutes.",
+    "Arithmetic (check when writing): 60,000 / 240 = 250 tokens per definition on average. Today: 60,000 + 32,000 to 40,000 = 92,000 to 100,000 > 80,000. On demand: up to 6 tools x 250 = 1,500 plus the search tool, + 40,000, about 42,000 <= 80,000. The stem must not state the totals; the solver computes them.",
+    "Right in another stem: keeping everything loaded when a small set is used on most tasks and lookups would break a tight limit (3.7-002); caching when cost is the complaint and the window has room; loading per service when each task concerns one service.",
+    "G-3.7-b: describe on-demand loading by effect ('keep definitions out of context and let the agent search the catalogue'); never 'tool search', `defer_loading`, a variant name, the 10-tool or 10k-token thresholds, or 3-5 tools kept loaded. G-3.7-d: no hybrid option (no tool is used in more than 8% of tasks, so no core exists; do not add a 'keep the most-used tools loaded' option). G-3.7-e: caching only cuts price; do not say discovery breaks the cache. G-3.7-f: selection reliability comes from the trial figure (96% on the first search), not from a docs threshold; the cap's reason is the team's own evaluation, not a model's window; no model is named.",
+    "Not CCDV-F 8.1 (tool search for a large multi-service library in a custom loop as a whole set-up): here the deciding fact is the team's own input cap against definitions plus task data, with share used per task and latency room computable. Not 3.1-004 (a server declared only where it is used) or 3.1-003 (consolidation); no option removes tools the tasks use."
+  ]
+}

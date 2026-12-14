@@ -1,0 +1,75 @@
+{
+  "id": "ccarp2612-og-3.5-001",
+  "setting": "education",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A university's course assistant answers students' questions about one large course: syllabus, lecture notes, assignment briefs, rubrics, and announcements, about 120,000 tokens in all. Present the team's requirements note in prose. Instructors edit announcements and rubrics about four times a day, and answers must reflect an edit within minutes. In a sample of 500 questions, 35% asked about the whole course (for example, every deadline this term), drawing on dozens of documents at once; the rest concerned one document. Students ask about 2,000 questions a day, several a minute in daytime. Limits: answers within 10 seconds at p95; at most $0.05 per question; the platform caps each request at 200,000 input tokens. Trials: the whole course sent with each question and cached between edits answered 94% of a 200-question test set correctly (target 90%) at p95 7 seconds and $0.03 per question; the same without caching cost $0.30 per question; an agent with search and read tools needed 5 to 9 tool rounds of about 3 seconds each on whole-course questions. Keep the stem near 110 words (shorten wording, keep every figure); do not compute the agent's time, name an architecture as the team's preference, or say which limit decides. End with a question such as 'Which retrieval architecture best meets the note, and what does the team accept?'",
+  "tests": "Select the retrieval architecture from the corpus, the query pattern, and the limits: a course that fits well inside the request cap, with a third of the questions needing dozens of documents at once, is best sent whole with each question and cached between edits; an index passes only the top chunks and cannot answer whole-course questions, agentic search reads current documents but its tool rounds break the latency limit, and frequent edits do not justify dropping the cache, because each edit is followed by hundreds of questions that reuse it. The trade-off is paying to re-cache after each edit, and only while the course fits.",
+  "correct": [
+    {
+      "point": "Send the whole course with each question, cached between edits; accept paying to re-cache after each edit and redesigning if the course outgrows the request cap.",
+      "basis": [
+        "S146",
+        "S26"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Chunk and index the course materials, re-indexing each document as soon as it is edited, and pass the most relevant chunks with each question to keep requests small.",
+      "why_wrong": "A third of the questions draw on dozens of documents at once; a few top chunks cannot list every deadline.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Give the assistant search and read tools over the course site so it reads the current documents it needs for each question, however the course changes.",
+      "why_wrong": "Whole-course questions take 5 to 9 rounds of about 3 seconds, 15 to 27 seconds, past the 10-second p95.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Send the whole course with each question without caching, since edits several times a day would keep invalidating any cached copy of the course.",
+      "why_wrong": "Uncached costs $0.30 against a $0.05 limit; hundreds of questions arrive between edits, each reusing the cache.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S26"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item decided by stem facts (lesson 1): without the stem, the index re-built on each edit looks like the professional answer (scalable, current, small requests); it is wrong only because 35% of questions draw on dozens of documents at once. The agent is wrong only because of the latency figures; the uncached variant only because of the cost figures. Do not let the stem hint that full context is the team's plan.",
+    "Arithmetic (check when writing): corpus 120,000 tokens <= 200,000-token cap. Agent: 5 x 3 = 15 s to 9 x 3 = 27 s on whole-course questions, which are 35% of questions (> 5%), so p95 > 10 s. Uncached: $0.30 > $0.05. Cached: $0.03 <= $0.05, p95 7 s <= 10 s, 94% >= 90%. About 2,000 questions a day and 4 edits a day: about 500 questions per edit interval, several a minute, so the cached course is reused within minutes (G-3.3-c: interval stated in minutes).",
+    "G-3.5-a: no window size, model, or the article's 200,000-token figure as a rule; the cap is the platform's own stated limit, and the team's own test-set accuracy settles quality at this size (no context-rot claim). G-3.3-c / G-3.5-a: caching is described by effect (a cached copy reused between edits); no lifetime, price multiplier, or breakpoint. G-3.5-d: no hybrid option (index plus agent, or full context plus tools). G-3.5-f: no citations or search-result blocks.",
+    "Right in another stem: the index when questions concern one passage each and the corpus exceeds the cap (3.5-002); agentic search when content changes continuously and the latency tolerance is minutes (3.5-003); full context without caching when questions are hours apart.",
+    "Not CCDV-F 6.4-005 (a stable handbook with existing top-5 retrieval missing cross-section answers) or 6.4-001 (a 30-million-token catalogue changing hourly): here the corpus changes during the day, no retrieval system exists yet, and an agentic candidate competes. Not old sample Q3 (a refresh that broke RAG answers) or 3.3-001 (retrieval depth)."
+  ]
+}

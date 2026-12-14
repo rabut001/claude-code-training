@@ -1,0 +1,75 @@
+{
+  "id": "ccarp2612-og-1.5-002",
+  "setting": "knowledge-base",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal research team at a consulting firm is choosing how Claude should prepare research briefs from internal reports, about 1,000 briefs a month: 80% narrow (one question, one source) and 20% broad (comparing many sources); requesters mark the type when they submit. State the decision rule as short facts: the head of research will adopt the design with the highest net monthly value, meaning analyst hours saved, valued at $60 an hour (the firm's own figure), minus spend; spend must stay within $15,000 a month. Then the evaluation on 200 past requests in prose: a single agent cost $3 a brief and saved analysts about 120 minutes on either type; an orchestrator agent running parallel subagents cost $40 a brief and saved about 120 minutes on narrow briefs and 140 minutes on broad ones. Do not compute anything, rank the designs, or say which figure decides. Keep the stem near 105 words. End with a question such as 'Which design should the team adopt?'",
+  "tests": "A more capable or more complex design is chosen only when its measured extra value pays for its extra cost under the stated rule. On broad briefs the orchestrator saves 20 more minutes ($20 at the stated rate) for $37 more per brief, so routing broad briefs to it lowers net value even though it is the better design for broad work and fits the spend limit; running it for every brief breaks the limit; leaving broad briefs to analysts gives up value the single agent provides.",
+  "correct": [
+    {
+      "point": "Run every brief through the single agent, whatever its type; accept that broad briefs get less coverage than the orchestrator would give them.",
+      "basis": [
+        "S01",
+        "S141",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Route narrow briefs to the single agent and broad briefs to the orchestrator, using the type marked at submission; accept running and maintaining two designs.",
+      "why_wrong": "Each broad brief gains $20 of analyst time for $37 more spend, so net value falls from about $117,000 to $113,600.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S141",
+        "S12"
+      ]
+    },
+    {
+      "point": "Run every brief through the orchestrator with parallel subagents; accept a higher spend per brief in exchange for the most analyst time saved.",
+      "why_wrong": "1,000 briefs at $40 cost $40,000 a month, over the $15,000 limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S141"
+      ]
+    },
+    {
+      "point": "Use the single agent for narrow briefs only and leave broad briefs to the analysts' own research; accept that analysts keep full control of the broad comparisons.",
+      "why_wrong": "Broad briefs would lose about $117 of net value each, so net value drops to about $93,600.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Arithmetic (check when writing; $60 an hour = $1 a minute): single agent for all: value 1,000 x 120 = $120,000, spend $3,000, net $117,000, within limit. Orchestrator for all: spend $40,000 (over $15,000); value 800 x 120 + 200 x 140 = $124,000, net $84,000. Split: spend 800 x 3 + 200 x 40 = $10,400 (within); value $124,000; net $113,600. Single agent for narrow only: spend $2,400; value $96,000; net $93,600. Per broad brief: single $120 - $3 = $117 vs orchestrator $140 - $40 = $100. Exactly one option inside the limit has the highest net value.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, routing broad briefs to the orchestrator looks like the professional answer (multi-agent systems suit breadth-first work; the type is known up front; it fits the limit). Only the stated figures (20 extra minutes for $37 extra) and the net-value rule rule it out. The stem must state that the type is marked at submission, so routing is feasible and is ruled out only by value.",
+    "Each wrong option is ruled out by a stated fact: the orchestrator for all by the $15,000 limit; the split and the narrow-only design by the net-value rule and the figures. Each would be right in another stem (the split when broad briefs gain more than their extra cost; the orchestrator for all with a larger limit and larger gains; narrow only when broad briefs gain nothing).",
+    "Do not write a flaw into an option; options name the design and what it accepts in similar length (about 22 to 28 words); the correct option does not cite stem figures and is not the longest by a clear margin; openings differ (plan/README.md lessons 3 and 4).",
+    "G-1.5-b: every cost is the team's measured cost per brief, the hour value is the firm's own, and the limit is the team's own; no model name or price. G-1.5-c: the split is ruled out by the stem's figures, not by the docs' measured situations; the orchestrator is described by effect (an orchestrator agent running parallel subagents), with no product or feature name (G-1.4-b). Not 2.1 (options are designs, not tiers; G-2.1-e covers a split by tier). Not 1.4 (how to split work among subagents is not asked).",
+    "Not CCAR-F's multi-agent research system set-ups (coordinator, web search, synthesis subagents) and not CCDV-F 2612 1.1-004/005 or 1.3 items (market research, simple lookups). Not 1.4 plans.",
+    "Neutral trade-off clauses (coordinator's b10 lesson, 2026-12-14): each 'accept ...' clause names a real, acceptable-sounding cost and does not hint at the option's failure; the correct option is not the only one that sounds measured or simple."
+  ]
+}

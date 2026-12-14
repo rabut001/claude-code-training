@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-2.3-003",
+  "setting": "public-sector",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A city records office uses Claude to turn each emailed public-records request into a JSON intake record that the case system parses: `category`, `response_due_days` (an integer), `fee_waiver` (true or false), and `departments` (a list). The prompt describes each field and includes two example records. Incident summary: last month 384 of 12,000 records (3.2%) failed parsing and staff re-keyed them; of the failures, 41% had no `response_due_days`, 33% gave it as text such as `10 days`, and 26% began with a sentence before the record. A third example record added the week before left the rate at 3.1%. Staff checks found the category and departments correct in 98% of parsed records. The due period differs by category, from 5 to 30 days. The model the office uses supports structured outputs. Keep the stem near 110 words; do not say why the records fail or that the response is unconstrained. End with a question such as 'Which approach best removes the parse failures without unnecessary token cost?'",
+  "tests": "Prompting (instructions and examples) makes the shape of machine-parsed output likely, not certain; when the failures are shape (missing required field, wrong type, text around the record) while the values are right, constraining the response to the schema with structured outputs removes them, which more examples, more reasoning, or parser repairs cannot.",
+  "correct": [
+    {
+      "point": "Constrain the response to the intake record's JSON schema with structured outputs; accept slightly more input tokens for the format instructions the API adds.",
+      "basis": [
+        "S22",
+        "S37"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add example records that show the correct form for each kind of failure, such as a numeric due period; accept a longer prompt on every request.",
+      "why_wrong": "A third example record left the failure rate at 3.1%; examples make the shape more likely, not certain, at a token cost on every request.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S22",
+        "S37"
+      ]
+    },
+    {
+      "point": "Instruct the model to reason through the category and the due period step by step before it writes the record; accept longer responses.",
+      "why_wrong": "Categories and departments are already right in 98%; the failures are the record's shape, which reasoning does not fix.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "point": "Have the case system skip text before the record, read numbers out of text, and fill a missing due period with 20 days; accept more parser code to maintain.",
+      "why_wrong": "The due period differs by category from 5 to 30 days, so a fixed 20 is wrong for many of the 41% missing it.",
+      "kind": "judgment",
+      "trap": "guesses-instead-of-asking",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (wrong options name the due period, the category, and the case system); wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin; its shape differs from 2.3-001 and 2.3-002 (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the fields, the prompt's contents, the failure counts by kind, the effect of a third example, the value accuracy, and the category-dependent due period; it never says the response is unconstrained or that prompting cannot make the shape certain.",
+    "Stem facts and the option each rules out: 'a third example record left the rate at 3.1%' rules out more examples (the option a reader who knows few-shot is the format technique picks without the stem); 'category and departments correct in 98% of parsed records' rules out prompted reasoning (values are not the failure); 'the due period differs by category, from 5 to 30 days' rules out a fixed parser default for the 41% missing it. Arithmetic: 3.2% of 12,000 = 384; 41% + 33% + 26% = 100%; about 157 records lacked the field.",
+    "Right in another stem: more examples when the output is read by people and a little variation is acceptable; prompted reasoning when thinking is off and the values are wrong; parser repairs when the output must stay free text and missing values have a safe default (CCDV-F G-6.3-e).",
+    "G-2.3-c: the stem says the model supports structured outputs; the option describes the technique, not `output_config.format` or strict tool use; never 'guarantees' in the question; no refusal, truncation, or `max_tokens` in the stem; no prefill option; no JSON-outputs-versus-strict choice. G-2.3-a: no model name; the reasoning option is wrong because values are right, never because a model declines written reasoning. G-2.3-b: no option right or wrong by the number of examples. G-2.3-e: no effort or model-tier option.",
+    "Not 2.2 (output parsed by a program, and the answer is a technique). Not CCAR-F 4.3 / 4.4 set-ups (extraction tools per document type, retries after validation failure): no retry option, no tool definition, one record type. Not 5.x: no attacker or misuse. Do not name a public-records law or statutory deadline; the due periods are the office's categories."
+  ]
+}

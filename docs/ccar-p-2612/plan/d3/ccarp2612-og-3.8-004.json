@@ -1,0 +1,94 @@
+{
+  "id": "ccarp2612-og-3.8-004",
+  "setting": "education",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.8",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "yes-no-effective",
+  "situation": "An online-learning company tags each uploaded lecture transcript with topics through the Claude API. A scheduler starts every pending tagging request in the first seconds of each minute; each request repeats the same tagging guide of about 6,000 tokens before the transcript (above every current model's minimum cacheable length, so the caching row holds whatever model is used; do not name a model). Requirement sentence, early in the stem: tags must be ready within two minutes of each upload. Evidence: the job receives `rate_limit_error` responses every minute; the errors name the input-tokens-per-minute limit, while the usage chart shows the per-minute input tokens at about half of that limit and a cache rate near zero. Do not name the cause (limits enforced over intervals shorter than a minute, so bursts exceed them). End with the yes-no-effective instruction (authoring guide 4-2), with no condition in it.",
+  "tests": "Read throughput data against rate limits: requests bunched at the start of each minute exceed limits enforced over shorter intervals, so pace them evenly; cached input does not count toward the input-tokens-per-minute limit, so caching the repeated prefix raises effective throughput.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Spread the tagging requests evenly across each minute with a client-side queue.",
+      "answer": "yes",
+      "why": "Limits can be enforced over intervals shorter than a minute, so requests bunched at the start exceed them even at half the per-minute rate.",
+      "kind": "judgment",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "Mark the shared tagging guide for prompt caching.",
+      "answer": "yes",
+      "why": "Tokens read from the cache do not count toward the input-tokens-per-minute limit that the errors name.",
+      "kind": "knowledge",
+      "basis": [
+        "S49",
+        "S26"
+      ]
+    },
+    {
+      "point": "Lengthen the client timeout for the tagging requests.",
+      "answer": "no",
+      "why": "The requests are rejected with rate-limit errors, not left waiting; a timeout does not change how many tokens arrive at once.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S47",
+        "S49"
+      ]
+    },
+    {
+      "point": "Add more worker processes so that each minute's requests finish sooner.",
+      "answer": "no",
+      "why": "More workers send the same requests even closer together, making each burst sharper.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "Send the tagging requests through the Message Batches API.",
+      "answer": "no",
+      "why": "Batches suit work that needs no immediate response; tags are needed within two minutes of upload.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S19"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation, then the requirement as a short fact early in the stem, then the fixed yes-no-effective instruction; no condition inside the instruction. Rows 8 to 20 words, one measure each, similar length; the yes rows are not longer or more detailed than the no rows.",
+    "Do not reuse guide sample 2 as a whole (payment tool, rate-limit burst, client timeout, double payment): no payment, no side-effecting tool, no idempotency in this item. Not the pilot items 3.8-001 (stacked retries during overload) or 3.8-003 (proposal to disable retries), nor the test sample 3.8-900 (duplicate shipping labels).",
+    "G-3.8-a: the stem states what the error and the chart show (which limit, usage at half of it, cache rate near zero); no row turns on a header name, a code string, a tier figure, or a ramp step. Do not mention ramp limits; the traffic is steady from minute to minute.",
+    "Each no row is right in another stem: a longer timeout for long requests that are cut off, more workers for a job limited by its own throughput, batches for work that can wait.",
+    "The repeated guide must stay above the largest minimum cacheable length in the prompt-caching docs (4,096 tokens for some models); a shorter guide makes the caching row depend on the model (review pilot, 2026-12-14)."
+  ]
+}

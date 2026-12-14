@@ -22,7 +22,7 @@ usage() {
                      自作の問題の進み具合と次にやること（Codex のブランチ content/<試験ID>-author の問題で。AUTHOR_REF で変えられる）
   ccarf-status [引数] author-status ccar-f と同じ（CCARF_REF でブランチを変えられる）
   codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。docs/<試験ID>/batches.md。
-                     試験は指示書のファイル名で決まる：ccdv-f-2612 を含めば CCDV-F 2612、ほかは CCAR-F）
+                     試験は指示書のファイル名で決まる：ccdv-f-2612 を含めば CCDV-F 2612、ccar-p-2612 を含めば CCAR-P 2612、ほかは CCAR-F）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -63,7 +63,7 @@ case "$cmd" in
     if [[ "$cmd" == ccarf-status ]]; then
       exam=ccar-f; ref="${CCARF_REF:-content/ccar-f-author}"
     else
-      [[ $# -ge 1 ]] || { echo "試験IDを指定してください（ccar-f か ccdv-f-2612）" >&2; exit 2; }
+      [[ $# -ge 1 ]] || { echo "試験IDを指定してください（ccar-f、ccdv-f-2612、ccar-p-2612）" >&2; exit 2; }
       exam="$1"; shift; ref="${AUTHOR_REF:-content/$exam-author}"
     fi
     dir=".cache/$exam/author"
@@ -81,6 +81,7 @@ case "$cmd" in
     [[ -d "$wt" ]] || { echo "Codex の worktree がありません: $wt" >&2; exit 2; }
     case "$(basename "$task")" in
       *ccdv-f-2612*) exam=ccdv-f-2612 ;;
+      *ccar-p-2612*) exam=ccar-p-2612 ;;
       *) exam=ccar-f ;;
     esac
     mkdir -p ".cache/$exam/codex"

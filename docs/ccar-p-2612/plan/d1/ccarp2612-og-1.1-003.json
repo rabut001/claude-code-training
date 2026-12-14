@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.1-003",
+  "setting": "saas-tenant",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A payroll SaaS platform is adding Claude to the off-cycle payments its payroll specialists make for tenant companies (correcting missed or wrong pay), about 4,000 a month across tenants. State as requirements and measurements in prose: a payment cannot be recalled once sent; the platform commits to tenants that no more than 2 erroneous payments a month are sent across all tenants; on 2,000 past requests, the payments Claude prepared matched the specialists' decisions in 99.5% of cases, with errors spread evenly across amounts; about 70% of payments are under $1,000; specialists have 60 hours a month for this work; preparing a payment by hand takes about 15 minutes, while reviewing a payment Claude prepared takes about 45 seconds, and in a trial reviewers caught 19 of 20 planted errors. Do not say which figure decides. Keep the stem near 110 words. End with a question such as 'Which assignment of off-cycle payments should the platform adopt?'",
+  "tests": "High accuracy alone does not justify delegating an irreversible, costly component: expected errors (rate x volume) are compared with what the business tolerates. When Claude alone exceeds the tolerance and people cannot prepare the volume themselves, Claude prepares each item and a person approves it before its effect. The trade-off is the people's review time on every item.",
+  "correct": [
+    {
+      "point": "Have Claude prepare every payment and a specialist approve each one before it is sent; accept about 50 specialist hours a month spent on review.",
+      "basis": [
+        "S01",
+        "S154",
+        "S155"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude send every payment directly and specialists audit a 5% sample each week; accept that errors the audit finds are settled with the tenant afterwards.",
+      "why_wrong": "About 20 erroneous payments a month would be sent and cannot be recalled; the commitment allows 2.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S155"
+      ]
+    },
+    {
+      "point": "Have Claude send payments under $1,000 directly and specialists approve the larger ones before sending; accept that small errors are settled with the tenant afterwards.",
+      "why_wrong": "With errors spread evenly, the unreviewed 70% alone yields about 14 erroneous payments a month, far above 2.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S155"
+      ]
+    },
+    {
+      "point": "Keep specialists preparing every payment themselves, with Claude checking each one before it is sent; accept a slower turnaround for tenants.",
+      "why_wrong": "Preparing 4,000 payments at 15 minutes each takes about 1,000 hours a month against 60 available.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Anthropic: Trustworthy agents in practice",
+      "url": "https://www.anthropic.com/research/trustworthy-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option names who prepares, who approves or checks, and what it accepts, in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, delegating small payments and gating large ones (an amount threshold) looks like the professional, risk-tiered answer, and a sampled audit looks pragmatic at 99.5% accuracy. Both are wrong only because of the stated figures: errors spread evenly across amounts, 4,000 payments, a tolerance of 2, and payments that cannot be recalled.",
+    "Arithmetic (check when writing): Claude alone: 4,000 x 0.5% = 20 erroneous payments a month > 2. Threshold: 4,000 x 70% = 2,800 unreviewed x 0.5% = 14 > 2 (the reviewed 1,200 take 1,200 x 45 s = 15 h). Approval of every payment: 4,000 x 45 s = 180,000 s = 50 h <= 60 h; residual errors 20 x 1/20 = 1 <= 2. Specialists alone: 4,000 x 15 min = 60,000 min = 1,000 h > 60 h.",
+    "Right in another stem: the sampled audit when errors can be reversed cheaply; the amount threshold when errors concentrate in large payments or the tolerance is loose; specialists preparing everything when the volume is small.",
+    "G-1.1-a: the commitment is stated as the platform's own commitment to tenants, not a law or regulation; no model is named and the accuracy is the team's own measurement. G-1.1-b: 'approve each one before it is sent' is described by effect; no product feature or permission setting.",
+    "Not sample New Q2 (payment tool, rate-limit retries, duplicate payments; that is 3.8) and not sample New Q3 (gates in an account-change flow). Not the user's reference question (insurance claims; Claude / deterministic system / privileged human). Not 001 (customs brokerage)."
+  ]
+}

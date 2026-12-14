@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-2.1-004",
+  "setting": "eng-platform",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "binding-constraint",
+  "situation": "An internal platform team runs a bot that posts review comments on pull requests and is choosing its model tier. Show the team's evaluation results in prose: about 33,000 pull requests a month; 15% touch authentication or payment code, flagged by path rules. Requirements: at least 90% of findings valid on general pull requests and, separately, on flagged ones; comments within 10 minutes at p95; spend under $2,000 a month. Results on 400 labeled pull requests, each tier at its best setting (general / flagged validity, p95, cost per pull request): smallest tier 88% / 72%, 1.5 min, $0.01; middle tier 89% / 84%, 3 min, $0.025; most capable tier 96% / 93%, 7 min, $0.055. Keep the stem near 100 words; do not compute monthly spend or say which tier passes. End with a question such as 'Which option correctly identifies the constraint that decides the tier and the trade-off the team accepts?'",
+  "tests": "Find the binding constraint from the measurements: every tier meets the time limit, but only the most capable tier clears the validity floor on both slices, and its monthly spend still fits the budget, so the validity requirement decides and the team accepts slower comments and most of its budget; each rejected alternative breaks a floor.",
+  "correct": [
+    {
+      "point": "The finding-validity requirement decides: run every pull request on the most capable tier, accepting slower comments and most of the monthly budget.",
+      "basis": [
+        "S12",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The monthly budget decides: run every pull request on the middle tier, accepting lower validity on changes to authentication and payment code.",
+      "why_wrong": "The most capable tier fits the budget ($1,815), and the middle tier misses both floors (89% and 84%).",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "The validity requirement on flagged changes decides: route flagged pull requests to the most capable tier and the rest to the smallest, accepting two configurations.",
+      "why_wrong": "The smallest tier reaches only 88% on general pull requests, below the 90% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S140",
+        "S12"
+      ]
+    },
+    {
+      "point": "The comment-time limit decides: run every pull request on the smallest tier, accepting lower validity in exchange for the fastest comments.",
+      "why_wrong": "Every tier is inside 10 minutes, so time does not decide; the smallest tier misses both floors.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S11"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; options share the binding-constraint form ('The … decides: …, accepting …') and differ in the constraint named, the selection, and the trade-off; the correct option is not the longest (plan/README.md, authoring guide 4-3).",
+    "Arithmetic (check when writing): most capable 33,000 x $0.055 = $1,815 <= $2,000; 7 min <= 10 min; 96% and 93% >= 90%: the only configuration meeting all. Middle: 89% < 90% and 84% < 90%; $825. Smallest: 88% and 72%; $330. Split smallest general + most capable flagged: general 88% < 90%; spend 28,050 x $0.01 + 4,950 x $0.055 = $280.50 + $272.25 = about $553. Split middle general + most capable flagged (not an option) also fails, 89% < 90%, so no unoffered configuration beats the correct option.",
+    "Stem-fact lesson: the option a best-practice reader picks without the stem (route only the risky slice to the capable tier, the cheap tier for the rest) is wrong because the smallest tier's general validity is 88%, just under the floor; the correct option is the largest single tier, chosen because the stated budget accommodates it.",
+    "Airtightness: the correct option names 'the finding-validity requirement' (both slices), not only the flagged slice, because the middle tier also fails the general floor; the wrong split names the flagged slice alone. Accepting 'most of the monthly budget' is a real trade-off (about 91% of it) so the correct option does not claim there is no trade-off.",
+    "Right in another stem: the budget decides when the most capable tier's monthly spend exceeds it; the flagged-slice split when the smallest tier clears the general floor; the time limit decides when the capable tier is slower than the limit.",
+    "G-2.1-a: tiers in relative terms; all figures are the team's own evaluation. G-2.1-c: 'each tier at its best setting' folds effort in; no effort or fast-mode option. G-2.1-e: the split is described by effect and is wrong here by the stem's figures; routing is by path rules, so no classifier accuracy is involved. G-2.1-f: every option names a constraint and a trade-off; explanations name the limit each rejected selection breaks.",
+    "Not 3.3 or 4.6 (one lever, or optimization from telemetry): every option is a tier selection for the whole workload. Do not reuse new sample Q1's binding-constraint set-up (residency, features, hosting) or 3.2/3.1 engineering-platform set-ups (credentials, tool lists)."
+  ]
+}

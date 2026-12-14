@@ -1,0 +1,97 @@
+{
+  "id": "ccarp2612-og-3.2-004",
+  "setting": "fin-services",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "actor",
+  "situation": "A wealth-management firm runs a hosted Claude agent that updates client records in the firm's CRM for each financial advisor. Describe four components in prose: the firm's application, which starts an agent session for an advisor and holds the firm's CRM client secret; the hosted agent, which reads the advisor's meeting notes and calls the CRM from its sandbox; the platform's credential vault, which sessions reference; and the CRM, which issues access tokens and decides what each token may read or change. Requirement sentence, early in the stem: the agent runs code it writes, so no secret or token may be readable inside its sandbox. Do not say which component adds credentials to outbound requests or where the token request happens. End with the actor instruction, using which component (authoring guide 4-2).",
+  "tests": "Place each duty with the one component that can hold it: the application requests tokens with the client secret, because a secret or token handled in the sandbox is readable there; the agent does the reasoning work on the records; the vault adds credentials to outbound requests at egress so the agent never sees them; permissions are limited and enforced at the service that issued the credential.",
+  "choices": [
+    {
+      "id": "application",
+      "text": "Firm's application"
+    },
+    {
+      "id": "agent",
+      "text": "Hosted agent"
+    },
+    {
+      "id": "vault",
+      "text": "Credential vault"
+    },
+    {
+      "id": "crm",
+      "text": "CRM"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Request a short-lived CRM access token with the firm's client secret before an advisor session starts.",
+      "answer": "application",
+      "why": "If the agent made the request, the secret and the returned token would be readable in its sandbox.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Decide which fields of a client record to update from the advisor's meeting notes.",
+      "answer": "agent",
+      "why": "Interpreting the notes is the agent's work; it calls the CRM without ever seeing the credential.",
+      "kind": "judgment",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Add the access token to the agent's outbound requests bound for the CRM host.",
+      "answer": "vault",
+      "why": "The vault's value is substituted at egress, so the agent never sees the secret.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Limit each token's permissions to the records of that advisor's own clients.",
+      "answer": "crm",
+      "why": "A credential's permissions are limited at the service that issued it.",
+      "kind": "judgment",
+      "basis": [
+        "S79"
+      ]
+    },
+    {
+      "point": "Reject a record request that the request's token does not permit.",
+      "answer": "crm",
+      "why": "Only the issuing service decides what a token allows; limiting hosts does not.",
+      "kind": "judgment",
+      "basis": [
+        "S79"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Authenticate with vaults",
+      "url": "https://platform.claude.com/docs/en/managed-agents/vaults"
+    },
+    {
+      "title": "Managed Agents: Risks and boundaries",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation with what each component is, then the requirement as a short fact, then the fixed actor instruction ('For each task, select which component should perform it.'). Rows 8 to 20 words, one task each. The choice labels are short names; the stem explains them.",
+    "G-3.2-c: Managed Agents concepts in plain words (credential vault, session, sandbox, outbound requests); no field names, credential types, or API parameter names. No OAuth grant names.",
+    "Not the pilot items 3.2-001 (MCP server acting with its own account for every tenant), 3.2-002 (never-expiring key and federated tokens), or 3.2-003 (container that holds credentials for a code-review agent), nor the test sample 3.2-900 (clinic MCP server and token audience). Not the user's reference example (insurance claims assigned to Claude, a deterministic system, or a person).",
+    "Each row has one owner: write each row as one action of one component, with the performer's verb (request, issue, add, reject). Do not use verbs that two components share, such as 'exchange the secret for a token' (user review of the pilot, 2026-12-14). Do not write rows that two components could perform (for example, 'log each request').",
+    "Row 1 is decided by the requirement (nothing readable in the sandbox), so the hosted agent must be in the answer list; the CRM only answers the request."
+  ]
+}

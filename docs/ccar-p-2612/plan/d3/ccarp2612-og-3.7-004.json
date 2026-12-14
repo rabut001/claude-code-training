@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-3.7-004",
+  "setting": "education",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An online tutoring company's homework-help agent runs on the Claude API in a container where it can read files and run code. Quote a short configuration excerpt: `system_prompt: base_rules (2,000 tokens) + subject_guides: 48 (84,000 tokens)` and `input_cap: 100,000`; say the cap is the team's own, set after its evaluation showed explanation quality falling beyond it. Each guide is one subject's teaching method with worked examples and is also stored as a file in the container. Each tutoring session concerns one subject; 18% later move to a second. Reading a file adds about 2 seconds; replies are expected within 15 seconds and take about 6. Tutors report that after a few turns the agent drops the student's earlier attempts from the conversation to stay under the cap, then suggests hints the student already tried. Keep the stem near 110 words; do not compute the room left for the conversation or name a fix. End with a question such as 'Which change best fits this workload?'",
+  "tests": "Progressive loading of instructions: when a large set of guides is loaded on every request but each session uses one or two, keeping only short descriptions in the prompt and reading a guide's full text when a session needs it frees the budget for the conversation, at the cost of a read step when a subject comes up. Caching lowers the price of the guides but not the tokens the model reads; routing by subject breaks sessions that change subject; raising the cap undoes the limit the team set for quality.",
+  "correct": [
+    {
+      "point": "Keep a short description of each guide in the system prompt, and have the agent read a guide's file when a session turns to that subject.",
+      "basis": [
+        "S33",
+        "S144",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Place the guides first as a stable prefix and cache it, so the 84,000 guide tokens cost less and are processed faster on every turn.",
+      "why_wrong": "Cached tokens still fill the request, so the conversation still has to be cut to stay under the cap.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S43"
+      ]
+    },
+    {
+      "point": "Route each session by subject to a separate agent whose system prompt holds only that subject's guide and the base rules.",
+      "why_wrong": "18% of sessions move to a second subject, which a single-subject agent has no guide for.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Raise the input cap to 200,000 tokens, so the guides and each student's full conversation both fit in every request of a session.",
+      "why_wrong": "The team set the cap because its evaluation showed explanation quality falling beyond 100,000 tokens.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S29",
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Agent Skills overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; options are of similar length and none gives a reason the others lack (plan/README.md, authoring guide 4-3).",
+    "Direct item: the configuration excerpt shows all 48 guides loaded on every request while each session uses one or two; the stem may show this plainly but must not name the fix or compute the room left (100,000 - 86,000 = 14,000 tokens).",
+    "Lesson 1: without the stem, caching the long stable prefix (the old sample Q2 answer) looks professional; it is wrong because the complaint is the conversation being cut to stay under the cap, which caching does not change [S43]. Routing is wrong only because 18% of sessions change subject; raising the cap only because the team set it for quality.",
+    "Arithmetic (check when writing): 84,000 / 48 = 1,750 tokens per guide. After the change: 2,000 + 48 short descriptions (well under 100 tokens each, about 4,800 at most) + one or two guides (1,750 to 3,500) = about 8,500 to 10,300, leaving about 90,000 for the conversation. Latency: one 2-second read per subject; 6 + 2 = 8 s, or 10 s with a second subject, within 15 s.",
+    "Right in another stem: caching when the guides are a fixed prefix, the window has room, and cost is the complaint; routing by subject when sessions never change subject; a larger cap when the team has no quality reason for it.",
+    "G-3.7-c: the staged loading is described in words (short descriptions in the prompt, the full guide read from its file); no 'skill', `SKILL.md`, frontmatter field, line limit, or token figure from the docs; the stem says the agent can read files and run code (CCDV-F G-8.3-e). G-3.7-e: caching only cuts price and processing; do not claim it shrinks the window. G-3.7-g: no clearing, compaction, or summarizing option (the cut conversation is the symptom, not a lever). No model or window size is named; the cap is the team's own.",
+    "Not old sample Q2 as a whole (the fix there is caching; here caching is the wrong answer to a budget problem). Not CCAR-F 3.2-005/006 (CLAUDE.md versus skills in Claude Code), not 3.5-001 (a course corpus sent whole to answer questions): the guides are the agent's own instructions, not a corpus queried for answers. Different from 3.7-002 (nearly all playbooks used on each request, so up front wins) and 3.7-001 (tool definitions)."
+  ]
+}

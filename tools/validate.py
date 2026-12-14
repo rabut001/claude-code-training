@@ -38,9 +38,15 @@ QUESTION_KEYS = {"schema", "id", "exam", "domain", "scenario", "subdomain", "typ
 QUESTION_REQUIRED = QUESTION_KEYS - {"supplement", "scenario"}  # scenario はシナリオを持つ試験でだけ必須
 SUPPLEMENT_KEYS = {"ja", "en"}
 OPTION_REF_RE = re.compile(r"\{([a-z])\}")  # 補足の中で選択肢を指す目印（{a} など）
-EN_KEYS = {"question", "options", "explanation"}
-JA_KEYS = {"status", "question", "options", "explanation"}
+EN_KEYS = {"question", "choices", "options", "explanation"}
+JA_KEYS = {"status", "question", "choices", "options", "explanation"}
 OPTION_KEYS = {"id", "text", "note"}
+CHOICE_KEYS = {"id", "text"}
+CHOICE_ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,23}$")  # dropdown の答えの id（1文字は行の id と紛らわしいので使わない）
+YES_NO = [("yes", "Yes", "Yes"), ("no", "No", "No")]  # (id, en の text, ja の text)。YES/NO は訳さない
+QUESTION_TYPES = ("single", "multi", "dropdown")
+DROPDOWN_ROWS = (3, 6)      # dropdown の行の数
+DROPDOWN_CHOICES = (3, 4)   # dropdown の選択の形の答えの数（YES/NO は2つ）
 SOURCE_KEYS = {"repo", "commit", "path", "orig_id", "license"}
 ORIGINAL_SOURCE_KEYS = {"kind", "license"}
 REFERENCE_KEYS = {"title", "url"}
@@ -287,11 +293,14 @@ def check_exam(r: Report, path: Path, ex: dict) -> None:
 
 # ---------------------------------------------------------------- 問題ファイル
 
-def check_options(r: Report, where: str, opts, *, expect_ids: list[str] | None = None) -> list[str]:
+def check_options(r: Report, where: str, opts, *, expect_ids: list[str] | None = None,
+                  rows: bool = False) -> list[str]:
     if not isinstance(opts, list):
         r.error(where, "配列ではありません")
         return []
-    if not 2 <= len(opts) <= len(OPTION_IDS):
+    if rows and not DROPDOWN_ROWS[0] <= len(opts) <= DROPDOWN_ROWS[1]:
+        r.error(where, f"dropdown の行は{DROPDOWN_ROWS[0]}〜{DROPDOWN_ROWS[1]}個にしてください（いま {len(opts)} 個）")
+    elif not 2 <= len(opts) <= len(OPTION_IDS):
         r.error(where, f"選択肢は2〜{len(OPTION_IDS)}個にしてください（いま {len(opts)} 個）")
     ids = []
     for i, o in enumerate(opts):
@@ -307,6 +316,39 @@ def check_options(r: Report, where: str, opts, *, expect_ids: list[str] | None =
             check_text(r, f"{ow}.note", o["note"], allow_empty=True)
     if expect_ids is not None and ids != expect_ids:
         r.error(where, f"選択肢の id が en と一致しません（en: {expect_ids}、ja: {ids}）")
+    return ids
+
+
+def check_choices(r: Report, where: str, choices, *, lang: str, expect_ids: list[str] | None = None) -> list[str]:
+    """dropdown の答えの一覧（docs/data-format.md の「2-5」）。"""
+    if not isinstance(choices, list):
+        r.error(where, "配列ではありません")
+        return []
+    ids = []
+    for i, c in enumerate(choices):
+        cw = f"{where}[{i}]"
+        if not check_keys(r, cw, c, CHOICE_KEYS):
+            continue
+        ids.append(c.get("id"))
+        if not isinstance(c.get("id"), str) or not CHOICE_ID_RE.match(c["id"]):
+            r.error(f"{cw}.id", "英小文字で始まり、英小文字・数字・ハイフンだけの2〜24文字にしてください")
+        if "text" in c:
+            check_text(r, f"{cw}.text", c["text"])
+    if len(set(ids)) != len(ids):
+        r.error(where, "id が重複しています")
+    if expect_ids is not None:
+        if ids != expect_ids:
+            r.error(where, f"答えの id が en と一致しません（en: {expect_ids}、ja: {ids}）")
+    elif "yes" in ids or "no" in ids:
+        if ids != ["yes", "no"]:
+            r.error(where, "YES/NO の問題の答えは yes・no の2つを、この順番で書いてください")
+    elif not DROPDOWN_CHOICES[0] <= len(choices) <= DROPDOWN_CHOICES[1]:
+        r.error(where, f"答えは YES/NO（yes・no）か、{DROPDOWN_CHOICES[0]}〜{DROPDOWN_CHOICES[1]}個にしてください（いま {len(choices)} 個）")
+    if ids == ["yes", "no"]:
+        idx = 1 if lang == "en" else 2
+        for i, (c, want) in enumerate(zip(choices, YES_NO)):
+            if isinstance(c, dict) and c.get("text") != want[idx]:
+                r.error(f"{where}[{i}].text", f"'{want[idx]}' にしてください")
     return ids
 
 
@@ -367,17 +409,40 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
 
     # en
     en = q.get("en")
+    qtype = q.get("type")
+    dropdown = qtype == "dropdown"
     en_ids: list[str] = []
-    if check_keys(r, f"{w}.en", en, EN_KEYS):
+    choice_ids: list[str] = []
+    if check_keys(r, f"{w}.en", en, EN_KEYS, EN_KEYS if dropdown else EN_KEYS - {"choices"}):
         if "question" in en:
             check_text(r, f"{w}.en.question", en["question"])
         if "explanation" in en:
             check_text(r, f"{w}.en.explanation", en["explanation"], allow_empty=True)
-        en_ids = check_options(r, f"{w}.en.options", en.get("options"))
+        if dropdown:
+            choice_ids = check_choices(r, f"{w}.en.choices", en.get("choices"), lang="en")
+        elif "choices" in en:
+            r.error(f"{w}.en.choices", "choices は dropdown の問題だけに書きます")
+        en_ids = check_options(r, f"{w}.en.options", en.get("options"), rows=dropdown)
 
     # answer / type / select
-    answer, qtype, select = q.get("answer"), q.get("type"), q.get("select")
-    if not isinstance(answer, list) or not answer or not all(isinstance(a, str) for a in answer):
+    answer, select = q.get("answer"), q.get("select")
+    if qtype not in QUESTION_TYPES:
+        r.error(f"{w}.type", f"{' / '.join(QUESTION_TYPES)} のどれかにしてください")
+    if dropdown:
+        if not isinstance(answer, dict) or not all(isinstance(v, str) for v in answer.values()):
+            r.error(f"{w}.answer", "dropdown の answer は、行の id から答えの id へのオブジェクトにしてください")
+        else:
+            if en_ids and sorted(answer) != sorted(en_ids):
+                r.error(f"{w}.answer", f"すべての行（{', '.join(en_ids)}）の答えを1つずつ書いてください（いま {', '.join(sorted(answer))}）")
+            for row, a in answer.items():
+                if choice_ids and a not in choice_ids:
+                    r.error(f"{w}.answer", f"行 {row} の答え {a!r} は en.choices にありません")
+        answer = sorted(answer) if isinstance(answer, dict) else []  # 下の note の確認では、すべての行を正解として扱う
+        if not is_int(select):
+            r.error(f"{w}.select", "整数にしてください")
+        elif en_ids and select != len(en_ids):
+            r.error(w, f"dropdown の問題は select を行の数（{len(en_ids)}）にしてください")
+    elif not isinstance(answer, list) or not answer or not all(isinstance(a, str) for a in answer):
         r.error(f"{w}.answer", "選択肢 id の配列にしてください")
         answer = []
     else:
@@ -386,9 +451,7 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
         for a in answer:
             if en_ids and a not in en_ids:
                 r.error(f"{w}.answer", f"en.options にない id です: {a!r}")
-    if qtype not in ("single", "multi"):
-        r.error(f"{w}.type", "single か multi にしてください")
-    if not is_int(select):
+    if not dropdown and not is_int(select):
         r.error(f"{w}.select", "整数にしてください")
     elif qtype == "single" and (select != 1 or len(answer) != 1):
         r.error(w, "single の問題は select が 1、answer が1つです")
@@ -401,7 +464,7 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
     if isinstance(en, dict) and en.get("explanation", "") == "" and isinstance(en.get("options"), list):
         notes = {o.get("id"): o.get("note", "") for o in en["options"] if isinstance(o, dict)}
         if any(not nonempty_str(notes.get(a, "")) for a in answer):
-            r.error(f"{w}.en", "explanation が空の場合は、正解の選択肢すべてに note が必要です")
+            r.error(f"{w}.en", "explanation が空の場合は、正解の選択肢（dropdown ではすべての行）に note が必要です")
 
     # ja
     ja = q.get("ja")
@@ -414,10 +477,14 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
             if ja.keys() - {"status"}:
                 r.warn(f"{w}.ja", "status が todo なのに訳が入っています（訳し終えたら draft にしてください）")
         else:
-            if check_keys(r, f"{w}.ja", ja, JA_KEYS):
+            if check_keys(r, f"{w}.ja", ja, JA_KEYS, JA_KEYS if dropdown else JA_KEYS - {"choices"}):
                 if "question" in ja:
                     check_text(r, f"{w}.ja.question", ja["question"])
-                check_options(r, f"{w}.ja.options", ja.get("options"), expect_ids=en_ids or None)
+                if dropdown:
+                    check_choices(r, f"{w}.ja.choices", ja.get("choices"), lang="ja", expect_ids=choice_ids or None)
+                elif "choices" in ja:
+                    r.error(f"{w}.ja.choices", "choices は dropdown の問題だけに書きます")
+                check_options(r, f"{w}.ja.options", ja.get("options"), expect_ids=en_ids or None, rows=dropdown)
                 if "explanation" in ja:
                     check_text(r, f"{w}.ja.explanation", ja["explanation"], allow_empty=True)
                 if isinstance(en, dict):

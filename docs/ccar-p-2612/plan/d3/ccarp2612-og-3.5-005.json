@@ -1,0 +1,94 @@
+{
+  "id": "ccarp2612-og-3.5-005",
+  "setting": "retail",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.5",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "phase",
+  "situation": "An electronics retailer's support assistant answers customers' questions from about 9,000 product manuals through an indexed retrieval pipeline. Describe its three stages in prose: at indexing, run when a manual is added or revised and never during a question, the manual is split into chunks that are embedded and stored in an index; at retrieval, run for each question, the indexes are searched and the results combined into one candidate list; after retrieval, the candidate list is checked and trimmed before Claude writes the answer. Requirement sentence, early in the stem: answers must come only from the manuals, so a question no manual covers must not get a guessed answer. Do not say at which stage contextual text, a second index, rescoring, or the not-covered result belongs. End with the fixed phase instruction ('For each step, select the stage where it is performed.'). Keep the stem within 90 words.",
+  "tests": "Lay out an indexed retrieval pipeline by stage: context that situates each chunk is written and prepended at indexing time, before embedding, and the keyword index is built then too; at retrieval, the question is run against both indexes and the ranked lists are fused into one candidate list; after retrieval, a reranker rescores the candidates and keeps the top few, and a fallback returns a not-covered result when even the best rescored candidate is weak, so nothing is answered from weak passages.",
+  "choices": [
+    {
+      "id": "indexing",
+      "text": "At indexing"
+    },
+    {
+      "id": "retrieval",
+      "text": "At retrieval"
+    },
+    {
+      "id": "after-retrieval",
+      "text": "After retrieval"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Prepend to each chunk a short context naming its product and manual section before the chunk is embedded.",
+      "answer": "indexing",
+      "why": "The context becomes part of the stored chunk, so it is written once per chunk before embedding.",
+      "kind": "knowledge",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Build a keyword index over the same chunks alongside the embedding index.",
+      "answer": "indexing",
+      "why": "An index must exist before any question can search it; it is built when manuals are processed.",
+      "kind": "knowledge",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Run the customer's question against both indexes and merge the two ranked result lists.",
+      "answer": "retrieval",
+      "why": "Searching and fusing the two lists produces the single candidate list for this question.",
+      "kind": "knowledge",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Rescore each candidate against the question with a reranking model and keep only the top five.",
+      "answer": "after-retrieval",
+      "why": "Reranking works on the candidate list that retrieval returned, trimming it before the answer.",
+      "kind": "knowledge",
+      "basis": [
+        "S146"
+      ]
+    },
+    {
+      "point": "Return a not-covered result instead of passages when even the best rescored candidate scores below the cut-off.",
+      "answer": "after-retrieval",
+      "why": "The check needs the rescored candidates, and it stops an answer guessed from weak passages.",
+      "kind": "judgment",
+      "basis": [
+        "S41",
+        "S38"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+    }
+  ],
+  "avoid": [
+    "Dropdown item, phase form (authoring guide 4-6; the first phase item in the plan): situation with what each stage does, then the requirement as a short fact, then the fixed instruction 'For each step, select the stage where it is performed.' with no criterion or condition in it. The choice labels are short names; the stem explains each stage (when it runs, what it takes in, what it produces). Rows 8 to 20 words, one step each, all starting with a verb; the longest row is not more than twice the shortest.",
+    "Each row has one stage: row 1 says 'before the chunk is embedded' (embedding happens at indexing in the stem), so it cannot be read as adding context to retrieved passages at answer time; row 2 builds an index (searched later, so it must exist before any question); row 3 is the stem's definition of retrieval (search and combine into one list); rows 4 and 5 work on the candidate list (row 5 needs the rescored scores, so it follows row 4's stage). No row could happen at two stages; no row's answer follows from another row's answer. Answer counts: indexing 2, retrieval 1, after retrieval 2 (none above 3 of 5).",
+    "Do not add a query-rewriting row or a 'before retrieval' stage: the docs describe no query-rewriting step (ts/3.5.md, Must understand). Do not add a generation stage: the not-covered result is decided before Claude writes, as the stem's after-retrieval stage says.",
+    "G-3.5-b: rows describe the steps by effect; no 'contextual retrieval', 'BM25', 'rank fusion', or 'Contextual Embeddings' as names, no figures (failure rates, 50-100 tokens, top 20, 150 candidates), no reranker or embedding vendor. 'Top five' is the team's own setting, not the article's value. G-3.5-c: the fallback row states its trigger (the best rescored candidate below the team's cut-off) and its path (a not-covered result); no threshold value; not a model fallback. G-3.5-f: no citations or search-result blocks.",
+    "Not the user's reference example (insurance claims assigned to Claude, a deterministic system, or a person); not 3.2-004 (actor form, credential duties). Not old sample Q3 (a refresh that broke answers). The retail setting here is a product-manual assistant, unlike 3.4-003 (cost runaway) and 3.8-001 (stacked retries)."
+  ]
+}

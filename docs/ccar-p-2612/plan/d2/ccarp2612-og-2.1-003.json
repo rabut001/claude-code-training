@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-2.1-003",
+  "setting": "knowledge-base",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A company's internal research assistant writes summaries of long research reports on request for staff. Summarize the team's draft architecture decision record in prose. Workload: 3,000 summaries a day. Requirements: at least 90% of summaries pass the team's rubric; each summary within 20 seconds at p95; spend under $150 a day. Measurements on the team's 300-report evaluation, each tier at its best setting (rubric pass, p95, cost per summary): smallest tier 84%, 6 s, $0.01; middle tier 92%, 12 s, $0.03; most capable tier 95%, 30 s, $0.09. Decision: the middle tier. Rejected alternatives as recorded: the smallest tier, 'too slow for the 20-second limit'; the most capable tier, 'exceeds the budget ($270 a day) and the 20-second limit'. Keep the stem near 100 words; quote the two recorded reasons; do not point out which reason is wrong. End with a question such as 'How should the reviewer respond to the draft record?'",
+  "tests": "Identifying why each rejected alternative fails is part of selecting the tier: the record's selection meets every limit and its reason for the most capable tier is right, but it rejects the smallest tier for speed although that tier is the fastest; the smallest tier fails the rubric floor, and the record must say so.",
+  "correct": [
+    {
+      "point": "Accept the middle-tier decision once the smallest tier's rejection is rewritten to cite its rubric result in place of its speed.",
+      "basis": [
+        "S01",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Change the decision to the smallest tier, which is the fastest and cheapest of the three and leaves the most room under both limits.",
+      "why_wrong": "Its 84% rubric pass is below the 90% floor, so it cannot be selected.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Change the decision to the most capable tier, which gives the widest margin above the rubric threshold on reports of every length.",
+      "why_wrong": "At $270 a day and 30 seconds it breaks both the budget and the time limit, as the record says.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Accept the record as written, since the selected tier meets every requirement and the rejected tiers will not be deployed either way.",
+      "why_wrong": "A recorded reason contradicts the measurements (6 seconds is not too slow); each rejection must name the limit it breaks.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase ('Accept …' twice and 'Change the decision …' twice is the evaluate-proposal form; vary the rest); every option carries a reason of similar weight; the correct option is not the longest (plan/README.md, authoring guide 4-3).",
+    "Direct item: the defect is visible in the record (a tier measured at 6 s rejected as too slow for 20 s). The stem quotes both recorded reasons and does not comment on them.",
+    "Arithmetic (check when writing): middle 3,000 x $0.03 = $90 <= $150, 12 s <= 20 s, 92% >= 90%: meets all. Smallest 3,000 x $0.01 = $30, 6 s, 84% < 90%: fails only the rubric floor. Most capable 3,000 x $0.09 = $270 > $150 and 30 s > 20 s, 95%: the record's reason is right and complete, so no option corrects it.",
+    "Right in another stem: the smallest tier when its rubric pass clears the floor; the most capable tier when budget and time allow; accepting the record as written when every recorded reason matches the measurements. The 'accept as written' option is a sound reviewer stance elsewhere and is wrong only because one reason contradicts the record's own figures.",
+    "G-2.1-f: the item tests 'identifying why each rejected alternative fails'; the explanation names the limit each tier breaks. G-2.1-a: tiers in relative terms; all figures are the team's own measurements. G-2.1-c: 'each tier at its best setting' folds effort in; no effort or fast-mode option. G-2.1-d: cost per summary as measured.",
+    "Not 6.2 (ADR structure and completeness in general): the only question is whether the tier selection and its rejections match the stated limits and measurements. Do not reuse 1.1-005 (an ADR on delegation) or the 3.3 set-ups."
+  ]
+}

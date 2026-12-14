@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.4-002",
+  "setting": "healthcare",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A specialty clinic network prepares a packet for each incoming patient referral with an orchestrator agent. Describe the design in prose: for each referral, the orchestrator starts three subagents at the same time, each given the referral form: coverage (checks the patient's plan with the payer and decides whether the clinic is in network or out of network), cost estimate (computes the patient's expected out-of-pocket cost from the clinic's fee schedule for the network status), and scheduling (offers appointment slots); it then assembles the packet from their three reports. Summarize a month of traces in prose: 2,800 packets; 196 show the wrong out-of-pocket cost; in all 196 the coverage subagent's network status differs from the status written on the referral form, and the cost subagent's figure matches the fee schedule for the form's status; billing staff confirmed the coverage subagent's status in each case; every packet's cost equals the cost subagent's figure. Do not name the cause. Keep the stem near 110 words. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Locate a decomposition failure in control flow: a step that needs another subagent's result was started in parallel with it, so it works from the input available at the start (the form) instead of the confirmed result. When a step's output is correct for the input it used, its instructions and data are not at fault; parallelism fits only subtasks that do not depend on each other's results.",
+  "correct": [
+    {
+      "point": "The cost estimate depends on the coverage result but runs alongside it, so it prices from the network status written on the form.",
+      "basis": [
+        "S01",
+        "S85",
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The cost subagent's fee schedule or pricing instructions are out of date, so it computes out-of-pocket costs incorrectly.",
+      "why_wrong": "Each wrong figure matches the fee schedule for the status the cost subagent used.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "The coverage subagent misreads the payer's response, so it assigns patients the wrong network status for their plans.",
+      "why_wrong": "Billing staff confirmed the coverage subagent's status in every one of the 196 cases.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "The orchestrator mixes up the reports when it assembles packets, so a cost from one report lands next to another's status.",
+      "why_wrong": "Every packet's cost equals the cost subagent's own figure for that referral.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows that the three subagents start at the same time and each gets the referral form, plus the trace figures; it does not say that the cost step depends on the coverage result, that the order is wrong, or which fact decides. The candidate infers it from 'the cost matches the fee schedule for the form's status' together with 'coverage's status differs from the form and is confirmed'.",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; options are root-cause statements of similar length (about 18 to 24 words), none naming a remedy; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-2, 4-3).",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, a wrong price points first to an outdated fee schedule or pricing instructions; only 'matches the fee schedule for the form's status' rules it out. A wrong coverage decision is the next guess; only the billing staff's confirmation rules it out.",
+    "Arithmetic (check when writing): 196/2,800 = 7%. All 196 have a status change; the stem need not say how many referrals overall had a status change (if Codex adds it, it must be 196 or a number where every changed case is wrong, for example 'all 196 referrals whose status changed').",
+    "Right in another stem: an outdated schedule when wrong figures do not match the schedule for any status; coverage when staff find its status wrong; assembly when packet figures differ from the subagents' reports.",
+    "G-1.4-d: options name the failure point by effect, never by the label 'control flow'. G-1.4-b: subagents are non-fork and each receives the referral form as its task; no product feature or default decides. Not 3.6-004 (missing facts in a delegated task): the cost subagent received everything available when it started. Not CCAR-F's synthesis that ran before document analysis finished (here two workers depend on each other, and the assembly is correct). Not 1.2-005 or 3.4-005 (health-plan member assistants) and not CCDV-F discharge summaries."
+  ]
+}

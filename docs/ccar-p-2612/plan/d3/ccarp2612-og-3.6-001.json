@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-3.6-001",
+  "setting": "logistics",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A freight forwarder's operations assistant answers dispatchers' questions such as 'which of this week's shipments have no delivery scan?' To answer, it reads the week's shipment events from a carrier's API in pages of 50; each page request needs the cursor returned by the previous page, and a week is about 40 pages. Today the assistant reads them through the carrier's hosted MCP server, one tool call per page. Present the latency trace in prose: a typical question took 41 Claude calls and 40 page requests, about 100 seconds in total; Claude calls in this system take 2 to 4 seconds each on every model tier the team has measured; each page request takes about 0.3 seconds, of which about 0.1 seconds is the network hop to the hosted server. Dispatchers need answers within 60 seconds. The carrier maintains the server (the team cannot add tools to it) and also publishes it as a package teams can run on their own hosts. The carrier's command-line tool covers the same API and is already installed, with a read-only token, in the sandbox where the assistant runs code it writes; scripts start there in about 1 second. Keep the stem near 110 words (shorten wording, keep every figure); do not compute any option's total time or say which constraint binds. End with a question such as 'Which connection approach best brings answers within the dispatchers' limit, and what does it trade away?'",
+  "tests": "Select a direct call when the latency limit is broken by model round trips that the calls' order does not need: when each page follows from the previous one by a fixed rule (a cursor), not by the model's reasoning, a script the agent runs in its existing sandbox can make all the calls in one execution, so the model is not called between pages; through an MCP tool, each page is a separate model round trip. The trade-off is depending on model-written code in the sandbox. Moving the server closer removes network time only, and delegating the paging to another agent keeps the same round trips.",
+  "correct": [
+    {
+      "point": "Have the assistant run a script it writes in its sandbox that pages through the week with the command-line tool and returns only unscanned shipments; answers then rely on model-written code.",
+      "basis": [
+        "S45",
+        "S145"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the hosted MCP server and have the assistant request several pages in each turn, so the week is read in far fewer Claude calls; the prompt only needs a new instruction.",
+      "why_wrong": "Each page needs the cursor from the previous page, so pages cannot be requested together; it stays at 41 Claude calls.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Run the carrier's MCP server package on the assistant's own host, removing the network hop from every page request; the team then upgrades the package when the carrier releases one.",
+      "why_wrong": "It saves about 0.1 seconds on each of 40 pages; 41 Claude calls of at least 2 seconds still exceed 60 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Hand the paging to a separate agent that holds the carrier's MCP tools and reports only the shipments lacking a scan, keeping the pages out of the assistant's own context.",
+      "why_wrong": "That agent still makes one Claude call per page, at least 2 seconds each, so 40 pages alone exceed 60 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S85",
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Programmatic tool calling",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+    },
+    {
+      "title": "Anthropic: Code execution with MCP",
+      "url": "https://www.anthropic.com/research/code-execution-with-mcp"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item with the options that look best without the stem made wrong by stem facts (lesson 1): keeping the MCP server (fewer turns, or a local copy) is the modern default; it is wrong only because of the cursor rule and the computed round trips. Delegating to another agent looks like good context hygiene; it is wrong by the same arithmetic. Do not hint in the stem that model calls are the bottleneck; give the figures only.",
+    "Arithmetic (check when writing): today 41 x 2-4 s + 40 x 0.3 s = 94-176 s (trace: about 100 s). Several pages per turn: impossible with cursors, still >= 41 x 2 + 40 x 0.3 = 94 s. Local server copy: >= 41 x 2 + 40 x 0.2 = 90 s. Separate agent: >= 40 page calls x 2 s = 80 s for the pages alone, plus its final call and the assistant's own calls. Script: at most 3 Claude calls (write, read the result, answer) x 4 s = 12 s + 1 s start + 40 x 0.3 s = 12 s -> at most 25 s <= 60 s. The 2-second floor holds on every tier the team measured (stated), so a faster tier for the separate agent is closed.",
+    "G-3.6-f: this is the one 3.6 item where an agent-run script is correct; the stem shows the sandbox and tool already in place and the cursor as a fixed rule (not reasoning). Describe it by effect; no 'programmatic tool calling', 'code mode', `allowed_callers`, or container terms. G-3.6-e: no transport names; 'hosted' versus 'on the assistant's own host' in plain words. G-3.6-d: the direct call is named by who makes it.",
+    "Right in another stem: several pages per turn when pages are independent (page numbers known); a local server copy when network time dominates; a separate agent when the pages flood the assistant's context and time is loose.",
+    "Not CCDV-F 8.3's code-execution item (large intermediate data between two servers' tools); not 3.3-003 (running independent calls concurrently) or 3.5-003 (agentic search over live systems). No credential or permission question: the read-only token is background (3.2)."
+  ]
+}

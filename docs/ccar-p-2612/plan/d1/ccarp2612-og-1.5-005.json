@@ -1,0 +1,66 @@
+{
+  "id": "ccarp2612-og-1.5-005",
+  "setting": "eng-platform",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "missing-element",
+  "situation": "An internal engineering platform team has drafted a decision memo choosing among three designs for a Claude assistant that reviews pull requests, about 12,000 a month, a volume flat for two years and planned flat. Summarize the stakeholder notes the memo is meant to satisfy: engineering leadership wants the most reviewer hours saved, and review comments must be posted within 10 minutes of a pull request opening for 95% of pull requests; finance caps spend at $8,000 a month. Then the memo in prose: for each design, its monthly cost at 12,000 pull requests, the reviewer hours saved and the share of seeded defects caught in a 300-pull-request trial; it recommends design C, which saves the most hours at $7,500 a month. Do not mention timing data, the trial's logs, or what is missing. Keep the stem near 100 words. End with a question such as 'What is missing from the memo before design C can be approved?'",
+  "tests": "A value-based decision must check every stated ceiling: the memo checks the spend limit and maximizes the stated outcome (hours saved) but never measures each design against the performance SLA (comments within 10 minutes for 95% of pull requests), so the recommendation may break a stated ceiling. Converting hours to dollars is not needed when the stated outcome is hours under a dollar limit; volume growth is not needed when volume is planned flat; cost against the limit is already there.",
+  "correct": [
+    {
+      "point": "Each design's time from a pull request opening to its review comments being posted, measured in the trial at the 95th percentile.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Each design's reviewer hours saved expressed in dollars, so the designs can be ranked by their return on monthly spend.",
+      "why_wrong": "Leadership's stated outcome is hours saved under a dollar cap; a dollar return does not change the ranking it asks for.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Each design's monthly cost projected for growth in pull-request volume over the next two years.",
+      "why_wrong": "Volume has been flat for two years and is planned to stay flat.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Each design's monthly cost at the planned volume, compared with the spend cap that finance has set.",
+      "why_wrong": "The memo already gives each design's monthly cost at 12,000 pull requests, and C's $7,500 is under the cap.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Direct pattern: the gap is visible by comparing the stakeholder notes with the memo's contents; the stem lists both but must not say that timing is missing or mention logs or timestamps.",
+    "Each wrong option is ruled out by a stated fact: the dollar return by leadership's stated outcome (hours) and the cap given in dollars; the growth projection by the flat, planned-flat volume; the cost comparison by its presence in the memo. Lesson 1 (option that looks best without the stem is wrong): without the stem, a dollar return on spend reads as the standard missing piece of a business case; only the stated outcome rule rules it out. Each would be right in another stem (outcome stated as net value; volume growing; memo without costs).",
+    "Neutral wording (coordinator's b10 lesson, 2026-12-14): options are noun phrases of similar length (about 15 to 22 words) and form ('Each design's ...'); no option hints that it is already present or unneeded; the correct option is not the only measured or specific one.",
+    "G-1.5-a: the outcome, the SLA, and the cap are the stakeholders' own statements; no pillar name decides. G-1.5-b: costs are the team's figures; no model or price. Not 6.2 (the memo is not judged for overstated certainty or missing alternatives; the gap is a stated ceiling the comparison never checks). Not 6.1 (the SLA is not questioned as unsupportable). Not 2.1-003 (a tier selection record).",
+    "Not 7.3 or CCDV-F 2612 code-review items: the review assistant is only the setting; nothing about review quality or accountability is asked."
+  ]
+}

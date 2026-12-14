@@ -18,7 +18,7 @@ import {
   setChecks,
   setLastResult,
 } from "../storage.js";
-import { isCorrect, summarize, questionState, MODES } from "../quiz.js";
+import { isCorrect, summarize, questionState, selectionCount, rowAnswers, MODES } from "../quiz.js";
 import { questionCard, emptyState, sessionLabel, tick } from "../components.js";
 
 const MARKS = { correct: "○", wrong: "×", draft: "•", none: "" };
@@ -45,7 +45,9 @@ export async function quizView(ctx) {
   const isChecked = (id) => (isMock ? Boolean(session.checks[id]) : Boolean(savedChecks[id]));
 
   const save = () => setSession(session);
-  const selOf = (id) => session.sel[id] || [];
+  // 選んでいるもの。選択肢の問題は id の配列、ドロップダウンの問題は { 行の id: 答えの id }
+  const selOf = (id) => session.sel[id] || (data.byId.get(id)?.type === "dropdown" ? {} : []);
+  const answered = (id) => selectionCount(selOf(id)) > 0;
 
   /** 練習で1問を採点する。取り消せるように、採点前の学習記録を残しておく */
   const grade = (id) => {
@@ -71,7 +73,7 @@ export async function quizView(ctx) {
       const at = Date.now();
       for (const id of session.ids) {
         const sel = selOf(id);
-        if (!sel.length) continue;
+        if (!answered(id)) continue;
         const correct = isCorrect(data.byId.get(id), sel);
         recordAnswer(exam.id, id, correct, at);
         session.graded[id] = { correct, prev: null };
@@ -86,13 +88,13 @@ export async function quizView(ctx) {
 
   const bulkGrade = () => {
     if (isMock) {
-      const un = session.ids.filter((id) => !selOf(id).length).length;
+      const un = session.ids.filter((id) => !answered(id)).length;
       const msg = `${un ? `未回答が ${un}問あります。` : ""}採点して、この模試の結果とチェックの状態で学習記録を上書きしますか？`;
       if (!confirm(msg)) return;
     } else {
       // 全問を採点し終えていれば、確認せずに結果画面へ進む
-      const drafts = session.ids.filter((id) => !session.graded[id] && selOf(id).length);
-      const un = session.ids.filter((id) => !session.graded[id] && !selOf(id).length).length;
+      const drafts = session.ids.filter((id) => !session.graded[id] && answered(id));
+      const un = session.ids.filter((id) => !session.graded[id] && !answered(id)).length;
       if (drafts.length || un) {
         const msg = `${drafts.length ? `選んだまま正解を表示していない ${drafts.length}問を採点します。` : ""}${un ? `未回答の ${un}問は未回答のままです。` : ""}結果画面へ進みますか？`;
         if (!confirm(msg)) return;
@@ -188,6 +190,17 @@ export async function quizView(ctx) {
       draw();
     };
 
+    // ドロップダウンの問題で、行の答えを選ぶ（空を選んだら、その行は未回答に戻す）
+    const choose = (rowId, choiceId) => {
+      const next = { ...rowAnswers(sel) };
+      if (choiceId) next[rowId] = choiceId;
+      else delete next[rowId];
+      if (Object.keys(next).length) session.sel[id] = next;
+      else delete session.sel[id];
+      save();
+      draw();
+    };
+
     // 問題番号の帯
     const strip = el(
       "nav",
@@ -270,6 +283,7 @@ export async function quizView(ctx) {
       selected: sel,
       reveal,
       onToggle: reveal ? null : toggle,
+      onChoose: reveal ? null : choose,
     });
 
     // 画面の下に固定する操作
@@ -277,17 +291,19 @@ export async function quizView(ctx) {
     // 最後の問題では「次へ」の代わりに「結果へ」を出す（押したときは一括採点と同じ）。
     // 最後の問題を終えたら（練習は採点、模試は選択肢を選んだら）、主ボタンの色にする
     const next = last
-      ? el("button", { type: "button", class: `btn${(feedback ? reveal : sel.length > 0) ? " btn--primary" : ""}`, onclick: bulkGrade }, "結果へ")
+      ? el("button", { type: "button", class: `btn${(feedback ? reveal : selectionCount(sel) > 0) ? " btn--primary" : ""}`, onclick: bulkGrade }, "結果へ")
       : el("button", { type: "button", class: "btn", onclick: () => go(session.index + 1) }, "次へ");
     let middle = null;
     let hint = "";
     if (feedback) {
       if (reveal) {
-        hint = "取り消すと、選んだ選択肢はそのままで採点前に戻ります";
+        hint = `取り消すと、選んだ${q.type === "dropdown" ? "答え" : "選択肢"}はそのままで採点前に戻ります`;
         middle = el("button", { type: "button", class: "btn", onclick: () => { ungrade(id); save(); draw(); } }, "採点取消");
       } else {
-        const need = q.select - sel.length;
-        if (q.type === "multi" && need > 0 && sel.length > 0) hint = `あと${need}つ選んでください`;
+        const count = selectionCount(sel);
+        const need = q.select - count;
+        if (q.type === "multi" && need > 0 && count > 0) hint = `あと${need}つ選んでください`;
+        if (q.type === "dropdown" && need > 0 && count > 0) hint = `あと${need}行選んでください`;
         if (need < 0) hint = `${q.select}つまで選べます`;
         middle = el(
           "button",

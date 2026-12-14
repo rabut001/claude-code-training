@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.1-004",
+  "setting": "public-sector",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A state benefits agency built a caseworker assistant with the Claude Agent SDK. Describe the design in prose: the main agent answers caseworkers' questions about open cases; a `records-retrieval` subagent fetches scanned documents through the agency's archive MCP server, whose 30 tools include search, retrieve, redact, export, and purge. The subagent's definition already lists only the archive's search and retrieve tools, and it fetches about 40 documents per caseworker request; nothing else needs the archive. The archive server is configured for the whole session, so its 30 tool definitions (about 9,000 tokens) go with every main-agent request, and last week the main agent called the archive's export tool itself when a caseworker asked for a copy of a file. Do not name the fix. End with a question such as 'Which change best fits this design?'",
+  "tests": "Put a connection where it is used: a server that only one subagent needs belongs in that subagent's own definition, so it connects for that subagent alone; the main agent then neither holds its tools nor carries their definitions, which reduces reach and context together. Loading definitions on demand would cut tokens but leave every tool callable.",
+  "correct": [
+    {
+      "point": "Declare the archive server only in the retrieval subagent's definition, so the main agent no longer has its tools.",
+      "basis": [
+        "S112",
+        "S85"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the archive server configured for the session, and load its tool definitions only when the main agent searches for a matching tool.",
+      "why_wrong": "Definitions arrive later, but the main agent can still find and call the export tool, as it did last week.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S43"
+      ]
+    },
+    {
+      "point": "Remove the archive server from the assistant, and have caseworkers download case documents from the archive's own web portal.",
+      "why_wrong": "The retrieval subagent fetches about 40 documents per request through that server; removing it ends that work.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Instruct the main agent in its system prompt to leave all archive work, including copies, to the records-retrieval subagent.",
+      "why_wrong": "The main agent keeps the export tool and its definitions; an instruction removes neither.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S52",
+        "S112"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option it can; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "G-3.1-a: options describe the effect ('declare the server only in that subagent's definition, so the main agent no longer has its tools'), never a field name (`mcpServers`, `tools`), `.mcp.json`, rule syntax, or MCP patterns. G-3.1-c: on-demand loading appears only as this wrong option, in words, because the stem shows excess capability (the main agent's own export call); no type strings, thresholds, or the name 'tool search'. The 9,000-token figure is a stem fact only; no option turns on it, and no model is named (the conclusion does not depend on a model).",
+    "The subagent already has a narrow tool list (stated in the stem), so the single remaining excess is where the server is connected; do not add a fact that makes scoping the subagent's tools a competing answer. Not 3.7 (progressive discovery vs monolithic loading): the decisive fact is the main agent's own call to a tool it does not need. Not 3.2: no credential or identity in any option.",
+    "Stem facts that rule out each wrong option: on-demand loading by the main agent's own export call last week (right in another stem with a large multi-service library where every tool is needed and only definition cost matters); removing the server by the subagent's 40 retrievals per request (right in another stem where nothing uses the server); the prompt by principle (right in another stem as routing guidance once the tools are placed correctly).",
+    "Lesson from the pilot: the option a token-minded reader might pick without the stem (load definitions on demand) is wrong because of the stated call the main agent made itself."
+  ]
+}

@@ -70,11 +70,11 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `domain` | 文字列 | ✅ | 分野ID。`data/exams/<exam>.json` の `domains[].id` のどれか |
 | `scenario` | 文字列 | 試験による | シナリオID（`s1` など）。試験ファイルに `scenarios` がある試験では必須、ない試験では書かない。`domain` は、そのシナリオの主な分野（`scenarios[].domains`）のどれか（「4-2」） |
 | `subdomain` | 文字列 / null | ✅ | 分野の中の小項目（英語のまま）。なければ `null` |
-| `type` | 文字列 | ✅ | `single`（1つ選ぶ）/ `multi`（複数選ぶ） |
-| `select` | 整数 | ✅ | 選ぶ数。`single` なら `1`、`multi` なら `answer` の数と同じ（2以上） |
+| `type` | 文字列 | ✅ | `single`（1つ選ぶ）/ `multi`（複数選ぶ）/ `dropdown`（行ごとにドロップダウンで選ぶ。「2-5」） |
+| `select` | 整数 | ✅ | 選ぶ数。`single` なら `1`、`multi` なら `answer` の数と同じ（2以上）、`dropdown` なら行の数（`en.options` の数） |
 | `difficulty` | 整数 / null | ✅ | `1`（基礎）・`2`（標準）・`3`（応用）。元データにない場合は `null` |
 | `tags` | 文字列の配列 | ✅ | 元データのタグ。なければ `[]` |
-| `answer` | 文字列の配列 | ✅ | 正解の選択肢の `id`。**番号ではなく id で持つ**（シャッフルしてもずれないように） |
+| `answer` | 文字列の配列 / オブジェクト | ✅ | 正解の選択肢の `id`。**番号ではなく id で持つ**（シャッフルしてもずれないように）。`dropdown` では、行の `id` から答えの `id` への対応（「2-5」） |
 | `en` | オブジェクト | ✅ | 英語の原文（「2-1」）。取り込んだ問題は元の問題集のまま。自作の問題はこのアプリの作成者が書いたもの |
 | `ja` | オブジェクト | ✅ | 日本語訳（「2-2」） |
 | `supplement` | オブジェクト | 任意 | このアプリの作成者による補足（「2-4」）。補足がない問題では書かない |
@@ -89,7 +89,8 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | フィールド | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `question` | 文字列 | ✅ | 問題文（空にしない） |
-| `options` | 配列 | ✅ | 選択肢。2〜6個 |
+| `choices` | 配列 | `dropdown` だけ必須 | ドロップダウンに出す答えの一覧（「2-5」）。ほかの型では書かない |
+| `options` | 配列 | ✅ | 選択肢。2〜6個（`dropdown` では行。3〜6個） |
 | `options[].id` | 文字列 | ✅ | `a`, `b`, `c`, … の順に付ける（元の並び順のまま） |
 | `options[].text` | 文字列 | ✅ | 選択肢の文（空にしない） |
 | `options[].note` | 文字列 | ✅ | その選択肢が正しい・誤りである理由。なければ `""` |
@@ -107,6 +108,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 |---|---|---|---|
 | `status` | 文字列 | ✅ | `todo`（未訳）/ `draft`（訳した）/ `reviewed`（人が確認した） |
 | `question` | 文字列 | `todo` 以外で必須 | 問題文の訳 |
+| `choices` | 配列 | `dropdown` で `todo` 以外は必須 | `en.choices` と**同じ数・同じ id・同じ順番**。`text` だけを訳す（「2-5」） |
 | `options` | 配列 | `todo` 以外で必須 | `en.options` と**同じ数・同じ id・同じ順番** |
 | `options[].text` | 文字列 | `todo` 以外で必須 | 選択肢の訳 |
 | `options[].note` | 文字列 | `todo` 以外で必須 | `en` の `note` が空でなければ、訳も空にしない |
@@ -126,7 +128,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `orig_id` | 元データでの ID |
 | `license` | `MIT` |
 
-**自作の問題**（このアプリの作成者が、公式資料をもとに書いた問題。CCAR-F と CCDV-F の 2026/12/07 以降の版。AGENTS.md の「3-1」）は、次の形にします。
+**自作の問題**（このアプリの作成者が、公式資料をもとに書いた問題。CCAR-F と、CCDV-F・CCAR-P の 2026/12/07 以降の版。AGENTS.md の「3-1」）は、次の形にします。
 
 ```json
 "source": { "kind": "original", "license": "MIT" }
@@ -163,6 +165,65 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 - **選択肢を指すときは `{a}`・`{b}` のように、波かっこで選択肢の `id` を囲みます。** アプリは選択肢の並び順を入れ替えて A, B, C, … と振り直すので、表示のときに、いま画面に出ている記号に置き換えます。「c」のように直接書くと、並びが変わったときに別の選択肢を指してしまいます。
 - 取り込みスクリプトをもう一度実行しても、補足は消えません。
 
+### 2-5. ドロップダウンの問題（`dropdown`）
+
+問題文のあとに**行**（短い文）が並び、学習者は**行ごとに、共通の答えの一覧からドロップダウンで1つ選ぶ**問題です。
+本番の試験（CCAR-P の 2026/12/07 以降の版）にある形式に合わせたものです（`docs/tasks/claude-004-ccar-p-2612-roadmap.md` の「1」）。
+
+```json
+{
+  "type": "dropdown",
+  "select": 5,
+  "answer": { "a": "yes", "b": "no", "c": "no", "d": "no", "e": "yes" },
+  "en": {
+    "question": "... For each proposed change, select Yes if you would adopt it, or No if you would not.",
+    "choices": [
+      { "id": "yes", "text": "Yes" },
+      { "id": "no", "text": "No" }
+    ],
+    "options": [
+      { "id": "a", "text": "Generate the key once for each label request ...", "note": "The tool can then recognize a repeat ..." },
+      { "id": "b", "text": "Raise the wrapper's timeout ...", "note": "Fewer timeouts make duplicates rarer ..." }
+    ],
+    "explanation": "..."
+  },
+  "ja": {
+    "status": "draft",
+    "question": "…",
+    "choices": [
+      { "id": "yes", "text": "Yes" },
+      { "id": "no", "text": "No" }
+    ],
+    "options": [ { "id": "a", "text": "…", "note": "…" } ],
+    "explanation": "…"
+  }
+}
+```
+
+答えの一覧（`choices`）は、次の2つの形のどちらかです。
+
+| 形 | `choices` | 使う場面 |
+|---|---|---|
+| YES/NO | `yes`（`Yes`）と `no`（`No`）の2つ。この順番 | 行で述べた判断や対策が妥当か（効果があるか、採用するか）を問う |
+| 選択 | 3〜4個 | 行が、処理のどの段階に当たるか、どの主体（人、システム、Claude など）が受け持つかを問う |
+
+| フィールド | 決まり |
+|---|---|
+| `select` | 行の数（`en.options` の数） |
+| `answer` | オブジェクト。キーは**すべての行**の `id`（`a`, `b`, …）、値はその行の正解の答えの `id` |
+| `en.choices[].id` | YES/NO は `yes` と `no`。選択の形は、英小文字で始まり、英小文字・数字・ハイフンだけの2〜24文字（`auth-server` など）。1文字の id は使わない（行の `id` と区別するため） |
+| `en.choices[].text` | ドロップダウンに出す短い言葉（空にしない）。YES/NO は `Yes` と `No` |
+| `ja.choices[].text` | 答えの訳。YES/NO は訳さず、`Yes` と `No` のまま（本番の試験の表示に合わせる。ユーザーの決定。2026-12-14）。問題文や行の訳の中でも "Yes"・"No" と書く |
+| `en.options` | 行。3〜6個。`id` は `a` から順に付ける |
+| `en.options[].note` | その行の答えの理由 |
+
+- 同じ答えを何行で使ってもかまいません。使われない答えがあってもかまいません。
+- 採点は、**すべての行が合ったときだけ正解**です。行ごとの部分点はありません。アプリは、答え合わせのときに行ごとの正誤を表示します。
+- アプリは行の並び順を入れ替えます。答えの一覧の並び順は入れ替えません（書いた順に出します）。
+- `explanation` が `""` の場合は、すべての行に `note` が必要です。
+- 補足（「2-4」）では、行を `{a}`・`{b}` のように指せます。アプリは、いま画面に出ている行の番号（「行1」、英語では "row 1"）に置き換えます。
+- 問題文の最後に、何をどう選ぶかを短く書きます（YES/NO は "select Yes if ..., or No if ..."、選択の形は "For each ..., select ..."）。決まった文は、試験ごとの作問ガイドにあります。
+
 ## 3. ID の決め方
 
 `<試験の略号>-<出典の略号>-<元のIDを小文字にしたもの>` とします。使える文字は `a-z 0-9 . -` だけです。
@@ -177,13 +238,14 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 
 **自作の問題**は、`<試験の略号>-<出典の略号>-<TS>-<3桁の連番>` とします。TS は試験ガイドの Task Statement の番号（`1.2` など）で、先頭の数字は分野の番号と同じにします。連番は TS ごとに `001` から振ります。
 
-試験ガイドの項目に番号がない試験（CCDV-F の 2026/12/07 以降の版。項目は「スキル」と呼ばれている）では、分野ごとに、ガイドに載っている順で `1.1`、`1.2`、… と番号を振り、TS の代わりに使います。
-番号とスキルの対応は、その試験の指示書（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の「2-1」）に書き、一度決めたら変えません。
+試験ガイドの項目に番号がない試験（CCDV-F と CCAR-P の 2026/12/07 以降の版。項目は「スキル」と呼ばれている）では、分野ごとに、ガイドに載っている順で `1.1`、`1.2`、… と番号を振り、TS の代わりに使います。
+番号とスキルの対応は、その試験の指示書（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md`、`docs/tasks/claude-004-ccar-p-2612-roadmap.md` の「2-1」）に書き、一度決めたら変えません。
 
 | 試験 | 出典 | TS（スキル） | 問題ID |
 |---|---|---|---|
 | CCAR-F（`ccarf`） | 自作（`og`） | 1.2 の3問目 | `ccarf-og-1.2-003` |
 | CCDV-F 2026/12/07 以降（`ccdvf2612`） | 自作（`og`） | 2.1（Messages API Mechanics）の1問目 | `ccdvf2612-og-2.1-001` |
+| CCAR-P 2026/12/07 以降（`ccarp2612`） | 自作（`og`） | 3.8（Production Reliability Controls）の1問目 | `ccarp2612-og-3.8-001` |
 
 ## 4. 試験ファイル（`data/exams/<exam>.json`）
 
@@ -193,7 +255,7 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 | `name.en` / `name.ja` | 試験名 |
 | `edition.from` / `edition.until` | その試験ガイドで受験できる期間（`YYYY-MM-DD`、両端を含む）。決まっていない側は `null`（「4-1」） |
 | `id_prefix` | 問題IDの先頭に付ける試験の略号（`ccdvf` など）。試験ごとに重複しない |
-| `exam.questions` / `exam.minutes` | 本番の問題数と制限時間。問題数は、採点されない問題も含めた本番の数（CCDV-F の 2026/12/07 以降の版は70問。うち採点は60問） |
+| `exam.questions` / `exam.minutes` | 本番の問題数と制限時間。問題数は、採点されない問題も含めた本番の数（CCDV-F と CCAR-P の 2026/12/07 以降の版は70問。うち採点は60問） |
 | `exam.pass_scaled` / `scale_min` / `scale_max` | 合格ライン（スケールスコア） |
 | `exam.pass_raw_estimate` | 正答率で見た合格の目安（`(720-100)/900`。公式の値ではない） |
 | `domains[]` | 分野。`id`、`name.en` / `name.ja`、`weight`（配分 %）、`mock_items`（模試での出題数。合計は `exam.questions` と同じ） |
@@ -213,6 +275,7 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 |---|---|---|---|
 | CCDV-F（2026/12/06 以前） | `ccdv-f` | `ccdvf` | `{ "from": null, "until": "2026-12-06" }` |
 | CCDV-F（2026/12/07 以降。試験ガイド v1.1） | `ccdv-f-2612` | `ccdvf2612` | `{ "from": "2026-12-07", "until": null }` |
+| CCAR-P（2026/12/07 以降。試験ガイド v1.1） | `ccar-p-2612` | `ccarp2612` | `{ "from": "2026-12-07", "until": null }` |
 | CCAR-F（試験ガイド v1.1。次の改訂は未定） | `ccar-f` | `ccarf` | `{ "from": null, "until": null }` |
 
 - アプリは `edition` から「2026/12/06 以前」「2026/12/07 以降」のような表示を作り、試験名に添えます。

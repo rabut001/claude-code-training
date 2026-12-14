@@ -10,19 +10,19 @@ Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の�
 
 - 本番の試験は英語なので、アプリでは英語の原文も表示できるようにします。
 - CCDV-F と CCAR-P（2026/12/06 以前の試験ガイド）の問題の出典は、MIT ライセンスで公開されている2つの問題集**だけ**です（「3. 問題の出典」を参照）。
-- CCAR-F と CCDV-F（2026/12/07 以降の試験ガイド）の問題は、公式資料をもとに**このプロジェクトで自作**します（「3-1. 自作の問題」を参照）。
+- CCAR-F と、CCDV-F・CCAR-P（2026/12/07 以降の試験ガイド）の問題は、公式資料をもとに**このプロジェクトで自作**します（「3-1. 自作の問題」を参照）。
 
 ## 2. 分担（並行開発）
 
 | 担当 | 主な作業 | 編集してよい場所 |
 |---|---|---|
-| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題（「3-1」）の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`・`docs/ccdv-f-2612/`（`authoring-guide.md` を除く） |
+| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題（「3-1」）の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`・`docs/ccdv-f-2612/`・`docs/ccar-p-2612/`（`authoring-guide.md` を除く） |
 | **Codex** | 問題の取り込みと和訳。自作の問題の作問 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
 | **ユーザー** | 方針の決定、`main` へのマージ | すべて |
 
 - **担当外のファイルは編集しない**でください。必要なら `docs/tasks/` に依頼を書くか、ユーザーに相談します。
 - 次のファイルは**共通の取り決め**です。変える場合は、先にユーザーの承認を得てください。
-  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`docs/ccdv-f-2612/authoring-guide.md`、`schema/`、`data/exams/`
+  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`docs/ccdv-f-2612/authoring-guide.md`、`docs/ccar-p-2612/authoring-guide.md`、`schema/`、`data/exams/`
 
 ### ブランチ
 
@@ -87,7 +87,7 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 - clone 先は `.cache/upstream/`（git の管理対象外）にします。
 - 問題の著作権表示は `NOTICE.md` にあります。出典を増やしたら `NOTICE.md` も更新が必要です。
 
-### 3-1. 自作の問題（CCAR-F、CCDV-F 2026/12/07 以降）
+### 3-1. 自作の問題（CCAR-F、CCDV-F・CCAR-P 2026/12/07 以降）
 
 次の試験には、条件を満たす既存の問題集がないため、**公式資料をもとに英語の問題を自作**し、そのあとは他の試験と同じルールで和訳します。
 
@@ -95,10 +95,11 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 |---|---|---|---|---|---|
 | CCAR-F（`ccar-f`） | v1.1（次の改訂は未定） | 180 | `og` | `docs/ccar-f/` | `docs/tasks/claude-001-ccar-f-roadmap.md` |
 | CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 180 | `og` | `docs/ccdv-f-2612/` | `docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
+| CCAR-P（`ccar-p-2612`） | v1.1（2026/12/07 以降） | 180 | `og` | `docs/ccar-p-2612/` | `docs/tasks/claude-004-ccar-p-2612-roadmap.md` |
 
 以下の `<資料のフォルダ>` は、上の表の「資料のフォルダ」です。
 
-- 根拠にしてよいのは**公式資料だけ**です：その試験の試験ガイド（上の表の版）、Anthropic の公式ドキュメント（Claude Code、Agent SDK、Claude API）、MCP の仕様、Anthropic のエンジニアリング記事。
+- 根拠にしてよいのは**公式資料だけ**です：その試験の試験ガイド（上の表の版）、Anthropic の公式ドキュメント（Claude Code、Agent SDK、Claude API）、MCP の仕様、Anthropic のエンジニアリング記事と研究記事（anthropic.com の engineering と research）。
   使う資料は `<資料のフォルダ>/sources.md` の台帳に載せ、`.cache/<試験ID>/sources/` に取得します。
   取得は `tools/fetch_sources.py` で行い、資料は同時に作られる `chunks/` のファイルを索引（`index/`）から選んで読みます（読み方の決まりは `docs/ccar-f/batches.md` の「7」）。
 - 正解は**試験ガイドに合わせます**。現行のドキュメントとの違いは、書き換えずに `<資料のフォルダ>/notes/` に記録します。
@@ -139,6 +140,7 @@ docs/
     batches.md         量産の手順（バッチ、Codex の起動、止まったときの再開）
     review/            レビューの記録（判定の一覧は verdicts.json）
   ccdv-f-2612/         CCDV-F（2026/12/07 以降）の自作の問題を作るための資料（「3-1」）。ccar-f/ と同じ構成（シナリオの資料はない）
+  ccar-p-2612/         CCAR-P（2026/12/07 以降）の自作の問題を作るための資料（「3-1」）。ccdv-f-2612/ と同じ構成
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）

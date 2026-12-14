@@ -11,6 +11,7 @@
 
 import { el, richText } from "./util.js";
 import { textOf } from "./data.js";
+import { rowAnswers } from "./quiz.js";
 
 export function domainLabel(exam, domainId) {
   const d = exam.domains.get ? exam.domains.get(domainId) : exam.exam.domains.find((x) => x.id === domainId);
@@ -118,11 +119,63 @@ export function tick(on) {
  *   selected    選んでいる選択肢の id の配列
  *   reveal      正解と解説を表示するか
  *   onToggle    選択肢を押したときに呼ぶ（id を渡す）。null なら押せない
+ *   onChoose    ドロップダウンの問題で、行の答えを選んだときに呼ぶ（行の id、答えの id を渡す。空に戻したら ""）。null なら選べない
+ * ドロップダウンの問題（type: dropdown）では、選択肢（options）が行になり、selected は { 行の id: 答えの id }
  */
-export function questionCard(exam, q, { lang, order, selected = [], reveal = false, onToggle = null }) {
+export function questionCard(exam, q, { lang, order, selected = [], reveal = false, onToggle = null, onChoose = null }) {
   const t = textOf(q, lang);
-  const optById = new Map(t.options.map((o) => [o.id, o]));
   const ids = order && order.length ? order : t.options.map((o) => o.id);
+  const dropdown = q.type === "dropdown";
+  const list = dropdown
+    ? dropdownRows(q, t, ids, rowAnswers(selected), reveal, onChoose)
+    : optionList(q, t, ids, Array.isArray(selected) ? selected : [], reveal, onToggle);
+  // 複数選ぶ問題だけ、選ぶ数を添える（ドロップダウンの問題は、問題文の最後に選び方が書いてある）
+  const need = q.type === "multi" ? `選択肢から${q.select}つ選ぶ` : null;
+
+  let explanation = null;
+  if (reveal) {
+    const refs = q.references && q.references.length
+      ? el(
+          "ul",
+          { class: "refs" },
+          q.references.map((r) => el("li", {}, el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title))),
+        )
+      : null;
+    explanation = t.explanation || refs
+      ? el("section", { class: "explain" }, el("h3", { text: "解説" }), t.explanation ? el("p", {}, richText(t.explanation)) : null, refs ? el("h3", { text: "参考資料" }) : null, refs)
+      : null;
+  }
+
+  // このアプリの作成者による補足（元の問題集の文章とは区別して表示する）。表示中の言語に合わせる
+  let supplement = null;
+  if (reveal && q.supplement) {
+    const supLang = t.lang === "en" && q.supplement.en ? "en" : "ja";
+    const body = q.supplement[supLang];
+    if (body) {
+      supplement = el(
+        "aside",
+        { class: "supplement", lang: supLang },
+        el("h3", { text: supLang === "en" ? "Supplement (added by the author of this app)" : "補足（このアプリの作成者による追記）" }),
+        el("p", {}, richText(resolveOptionRefs(body, ids, { numbered: dropdown, lang: supLang }))),
+      );
+    }
+  }
+
+  return el(
+    "article",
+    { class: "qcard", lang: t.lang },
+    t.fallback ? el("p", { class: "qnote", lang: "ja", text: "未訳のため英語で表示しています" }) : null,
+    el("p", { class: "qtext" }, richText(t.question)),
+    need ? el("p", { class: "qneed", lang: "ja", text: need }) : null,
+    list,
+    explanation,
+    supplement,
+  );
+}
+
+/** 選択肢の問題（single・multi）の選択肢。押して選ぶ */
+function optionList(q, t, ids, selected, reveal, onToggle) {
+  const optById = new Map(t.options.map((o) => [o.id, o]));
   const multi = q.type === "multi";
   const chosen = new Set(selected);
   const answer = new Set(q.answer);
@@ -163,56 +216,92 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
     const note = reveal && o.note ? el("p", { class: "option__note" }, richText(o.note)) : null;
     list.append(el("div", { class: "option-wrap" }, btn, note));
   });
+  return list;
+}
 
-  let explanation = null;
-  if (reveal) {
-    const refs = q.references && q.references.length
-      ? el(
-          "ul",
-          { class: "refs" },
-          q.references.map((r) => el("li", {}, el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title))),
-        )
-      : null;
-    explanation = t.explanation || refs
-      ? el("section", { class: "explain" }, el("h3", { text: "解説" }), t.explanation ? el("p", {}, richText(t.explanation)) : null, refs ? el("h3", { text: "参考資料" }) : null, refs)
-      : null;
-  }
+// ドロップダウンを文の横に置く、答えの名前の幅の上限（半角を1、全角を2として数える。"選択" と同じくらいまで）
+const SIDE_CHOICE_WIDTH = 6;
 
-  // このアプリの作成者による補足（元の問題集の文章とは区別して表示する）。表示中の言語に合わせる
-  let supplement = null;
-  if (reveal && q.supplement) {
-    const supLang = t.lang === "en" && q.supplement.en ? "en" : "ja";
-    const body = q.supplement[supLang];
-    if (body) {
-      supplement = el(
-        "aside",
-        { class: "supplement", lang: supLang },
-        el("h3", { text: supLang === "en" ? "Supplement (added by the author of this app)" : "補足（このアプリの作成者による追記）" }),
-        el("p", {}, richText(resolveOptionRefs(body, ids))),
+/** 文字列の見た目の幅（半角を1、全角を2として数える） */
+function textWidth(text) {
+  let n = 0;
+  for (const ch of String(text)) n += ch.charCodeAt(0) > 0xff ? 2 : 1;
+  return n;
+}
+
+/**
+ * ドロップダウンの問題（docs/data-format.md「2-5」）の行。行には 1, 2, … と番号を振り、
+ * 行ごとに答えの一覧（choices）からドロップダウンで選ぶ。答えの一覧の並び順は入れ替えない。
+ * 答え合わせでは、行ごとに ✓／✗ と正しい答えを出す（採点は、すべての行が合ったときだけ正解）。
+ */
+function dropdownRows(q, t, ids, selected, reveal, onChoose) {
+  const rowById = new Map(t.options.map((o) => [o.id, o]));
+  const choiceText = new Map(t.choices.map((c) => [c.id, c.text]));
+  // 答えの名前が短ければ（Yes・No など）、ドロップダウンを文の横に置いて行を低くする。
+  // 長いときは横に置くと文の幅が狭くなってかえって高くなるので、文の下に置く
+  const side = Math.max(...t.choices.map((c) => textWidth(c.text))) <= SIDE_CHOICE_WIDTH;
+  const list = el("div", { class: `rows${side ? " rows--side" : ""}`, role: "group", "aria-label": "行" });
+  ids.forEach((id, i) => {
+    const row = rowById.get(id);
+    if (!row) return;
+    const mine = selected[id] || "";
+    const right = q.answer[id];
+    const ok = mine === right;
+    let control;
+    if (reveal) {
+      control = el(
+        "p",
+        { class: "row__result" },
+        el("span", { class: "row__you" }, `あなたの回答：${mine ? choiceText.get(mine) || mine : "未回答"}`),
+        ok ? null : el("span", { class: "row__right" }, `正解：${choiceText.get(right) || right}`),
       );
+    } else {
+      const select = el(
+        "select",
+        {
+          class: `row__select${mine ? " is-chosen" : ""}`,
+          "aria-label": `行${i + 1}の答え`,
+          disabled: !onChoose,
+          onchange: onChoose ? (e) => onChoose(id, e.target.value) : null,
+        },
+        el("option", { value: "", text: "選択" }),
+        t.choices.map((c) => el("option", { value: c.id, text: c.text })),
+      );
+      select.value = mine;
+      control = select;
     }
-  }
-
-  return el(
-    "article",
-    { class: "qcard", lang: t.lang },
-    t.fallback ? el("p", { class: "qnote", lang: "ja", text: "未訳のため英語で表示しています" }) : null,
-    el("p", { class: "qtext" }, richText(t.question)),
-    multi ? el("p", { class: "qneed", lang: "ja", text: `選択肢から${q.select}つ選ぶ` }) : null,
-    list,
-    explanation,
-    supplement,
-  );
+    let cls = "row";
+    if (reveal) cls += ok ? " is-correct" : " is-wrong";
+    const mark = reveal ? (ok ? "✓" : "✗") : String(i + 1);
+    const note = reveal && row.note ? el("p", { class: "option__note" }, richText(row.note)) : null;
+    list.append(
+      el(
+        "div",
+        { class: "option-wrap" },
+        el(
+          "div",
+          { class: cls },
+          el("span", { class: "option__key", "aria-hidden": "true" }, mark),
+          el("div", { class: "row__body" }, el("p", { class: "row__text" }, richText(row.text)), control),
+        ),
+        note,
+      ),
+    );
+  });
+  return list;
 }
 
 /**
  * 補足の中の {a}・{b} などを、画面に出ている選択肢の記号（A, B, …）に置き換える。
  * 選択肢は並び順を入れ替えて表示するので、id ではなく表示した位置で記号が決まる。
+ * ドロップダウンの問題（numbered）では、行の番号（「行1」、英語では "row 1"）に置き換える。
  */
-export function resolveOptionRefs(text, displayedIds) {
+export function resolveOptionRefs(text, displayedIds, { numbered = false, lang = "ja" } = {}) {
   return String(text).replace(/\{([a-z])\}/g, (whole, id) => {
     const i = displayedIds.indexOf(id);
-    return i >= 0 ? String.fromCharCode(65 + i) : whole;
+    if (i < 0) return whole;
+    if (numbered) return lang === "en" ? `row ${i + 1}` : `行${i + 1}`;
+    return String.fromCharCode(65 + i);
   });
 }
 

@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-3.7-003",
+  "setting": "eng-platform",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An internal platform team runs a developer-help agent that answers engineers' questions in chat, in its own loop on the Claude API. Its 180 tool definitions for nine internal services, about 45,000 tokens, are kept out of context: the agent searches the catalogue and loads the tools it finds. The team caps input at 40,000 tokens per request; requests use up to 20,000 today. The target is 95% of questions answered within 10 seconds; 58% are. Then present a trace summary of 1,000 questions in prose: 95% began with a catalogue search step of about 3 seconds; the first search returned the needed tools 97% of the time; 96% of questions used only `get_service_owner`, `get_build_status`, and `search_runbooks`, which belong to the service registry, CI, and the wiki; 70% called two of those three; apart from the search, those questions took 6 to 9 seconds. Keep the stem near 110 words; do not name the cause (a search step spent finding the same few tools), compute the times, or say what the team plans. End with a question such as 'Which change most directly brings answers within the target without exceeding the input cap?'",
+  "tests": "Read a trace for discovery overhead: when nearly every request spends a lookup step finding the same few tools, those tools belong in context from the start while the rarely used rest stays behind the search; this removes the lookup step for most requests at the cost of a few hundred tokens each, and keeps the large catalogue out of context. Loading the whole catalogue breaks the input cap, better search wording does not remove a step that already succeeds, and routing by service fails questions that span services.",
+  "correct": [
+    {
+      "point": "Keep the three tools most questions use loaded with every request, and leave the other definitions behind the catalogue search.",
+      "basis": [
+        "S44",
+        "S12",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Load all 180 definitions with every request so that no question has to wait for a catalogue search before calling a tool.",
+      "why_wrong": "The definitions alone are about 45,000 tokens, over the team's 40,000-token cap per request.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S145"
+      ]
+    },
+    {
+      "point": "Rewrite the tool names and descriptions in the words engineers use, so the catalogue search finds the right tool on the first try.",
+      "why_wrong": "The first search already finds the needed tools 97% of the time; the 3-second search step itself remains.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S44"
+      ]
+    },
+    {
+      "point": "Route each question to one of the nine services first, and give that service's agent its own tools loaded up front.",
+      "why_wrong": "70% of questions call two of the three common tools, which belong to different services, so one service's tools are not enough.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S43"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; options are of similar length and none gives a reason the others lack (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the trace and figures only; it never says the search step is spent on tools that are always used or that the catalogue is the cause. The solver infers it from 95% searching, 97% first-search success, and 96% using the same three tools.",
+    "Lesson 1: without the stem, improving tool names and descriptions (the documented advice when discovery struggles) or loading everything so nothing waits look like professional answers; the first is wrong because searches already succeed (97%), the second because of the 40,000-token cap. Routing is wrong because 70% of questions combine tools of two services.",
+    "Arithmetic (check when writing): 45,000 / 180 = 250 tokens per definition; three tools add about 750 tokens: 20,000 + 750 <= 40,000. Common questions: 6 to 9 s + 3 s search = 9 to 12 s now (hence 58% within 10 s); without the search 6 to 9 s, all within 10 s, so at least 96% of questions meet it (>= 95%). The 4% of other questions still search; they do not affect the 95% target. Loading all: 45,000 > 40,000 before any history.",
+    "Right in another stem: loading everything when the set is small and fits the cap; better names and descriptions when traces show searches missing or repeating; routing per service when each question concerns one service.",
+    "G-3.7-d: the hybrid is correct here only because the trace shows a core (96% of questions use three tools) and a large rarely used remainder; do not add a pure on-demand or pure up-front option that could tie. G-3.7-b: no 'tool search', `defer_loading`, variant name, result count, or the 3-to-5-tools advice; the three tools come from the trace. G-3.7-f: selection reliability comes from the trace (97%), not from a docs threshold. No model is named; the cap is the team's own. G-3.7-g: no programmatic-calling or clearing option.",
+    "Not 3.6-001 (a script that pages through a cursor), not 3.3-003 (concurrent independent calls), not 3.1-004 (a server placed on the subagent that uses it). Different from 3.7-001: there no tool is used in more than 8% of tasks; here three tools dominate."
+  ]
+}

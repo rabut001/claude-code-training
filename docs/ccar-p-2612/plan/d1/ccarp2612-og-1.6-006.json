@@ -1,0 +1,91 @@
+{
+  "id": "ccarp2612-og-1.6-006",
+  "setting": "saas-tenant",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "yes-no-valid",
+  "situation": "A B2B SaaS vendor's draft decision record moves its tenant report agent from the vendor's own Messages API loop to the hosted agent runtime with sandboxes the provider runs. Facts for the stem: runs last up to 90 minutes and users often close the browser mid-run; the runtime runs each session on the provider's side, starts a fresh container for each session, and keeps each session's history and files until the vendor deletes the session; the vendor's tenant contracts let the provider store uploaded files and session history; in a trial the first progress update arrived in 2.8 s at p95, against the product's 4-second target. Requirement sentence, early in the stem: a tenant's deletion request must remove all of that tenant's data within 7 days. Then say the rows are statements from the record's trade-offs section, and end with the yes-no-valid instruction (authoring guide 4-2), with no condition in it. 50 to 90 words.",
+  "tests": "Justify the trade-offs a runtime choice imposes, one dimension at a time, from the stated facts: with a hosted runtime and provider-run sandboxes the vendor operates no hosts for the agent's code (hosting), runs continue server-side and can be rejoined (session state), a measured time inside the target keeps latency from ruling it out, each session gets its own container (sandboxing), and the provider keeps session history until the vendor deletes the session, so deleting files alone does not complete a tenant's deletion (data custody).",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "The vendor no longer operates any hosts that run the agent's code.",
+      "answer": "yes",
+      "why": "The provider runs the sandboxes; with a provider-run environment the vendor operates nothing for tool execution.",
+      "kind": "judgment",
+      "basis": [
+        "S71"
+      ]
+    },
+    {
+      "point": "A run keeps going when the user closes the browser, and the user can rejoin it.",
+      "answer": "yes",
+      "why": "The session runs on the provider's side and its history is kept, so it continues and can be resumed.",
+      "kind": "judgment",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "The time to the first progress update stays within the product's target.",
+      "answer": "yes",
+      "why": "The trial measured 2.8 seconds at p95, inside the 4-second target.",
+      "kind": "judgment",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Deleting a tenant's uploaded files at the provider completes that tenant's deletion request.",
+      "answer": "no",
+      "why": "Session history stays with the provider until the vendor deletes the sessions, so the tenant's data is not all removed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S70",
+        "S71"
+      ]
+    },
+    {
+      "point": "Each session's code runs apart from other sessions without isolation the vendor builds.",
+      "answer": "yes",
+      "why": "Each session gets a fresh container that the provider runs.",
+      "kind": "judgment",
+      "basis": [
+        "S71"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    },
+    {
+      "title": "Managed Agents: Choose an environment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation, then the requirement as a short fact early in the stem, then the fixed yes-no-valid instruction with no condition in it. Rows 8 to 20 words, one statement each, similar length (12 to 15 words); the yes rows are not longer or more detailed than the no row; rows begin differently.",
+    "Yes count 4 of 5 (existing YES/NO items: 2.2-003 and 3.8-004 have 2, 3.1-005 has 3). The no row (deleting files) is decided by the stated deletion requirement together with the stated fact that the runtime keeps each session's history until the vendor deletes the session; an options-only reader is likely to accept it. No row's answer follows from another row's: each covers a different trade-off (hosting, session state, latency, data custody, sandboxing).",
+    "Every row is decided by a stem fact: row 1 by 'sandboxes the provider runs', row 2 by 'runs each session on the provider's side' and 'keeps each session's history', row 3 by 2.8 s against 4 s, row 4 by the requirement and the history fact, row 5 by 'a fresh container for each session'. The stem states these as facts about the vendor's chosen runtime; no row turns on remembering a feature, an eligibility, a limit, a beta header, or a platform list (G-1.6-b).",
+    "The no row is right in another stem (where the provider keeps only files, or the vendor deletes sessions as well). Do not write its flaw into the row text. Do not mention zero data retention, compliance coverage, or any named regulation (G-1.6-c); the deletion requirement is the vendor's contract.",
+    "G-1.6-e: the 2.8 s is this vendor's trial, not a product property. Not 004 of this skill (duties with a self-hosted sandbox) and not 001 (custody rule on agent state). Not sample New Q1 (no residency, no cloud surface, no feature lag). Not 3.1-005 or the other dropdown items' set-ups."
+  ]
+}

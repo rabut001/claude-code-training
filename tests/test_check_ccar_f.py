@@ -598,5 +598,222 @@ class Main(unittest.TestCase):
             self.assertIn("問題フォルダがありません", str(cm.exception.code))
 
 
+class Ccarp2612(unittest.TestCase):
+    """--exam ccar-p-2612：現場と材料があり、1つ選ぶ問題とドロップダウンの問題。問い方と誤りの手口が増え、語数の目安が違う。"""
+
+    PID = "ccarp2612-og-3.8-001"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        for rel in ("docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
+            src, dst = ROOT / rel, self.tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        self.qroot = self.tmp / "questions"
+        self.qroot.mkdir()
+        self.path = self.tmp / "docs/ccar-p-2612/plan/d3" / f"{self.PID}.json"
+
+    def run_check(self):
+        return check_ccar_f.run(self.tmp, self.qroot, None, exam="ccar-p-2612")
+
+    def edit(self, **kw):
+        it = json.loads(self.path.read_text(encoding="utf-8"))
+        it.update(kw)
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        return it
+
+    def test_repository_plan_has_no_errors(self):
+        r, _ = self.run_check()
+        self.assertEqual(r.errors, [])
+
+    def test_no_multi(self):
+        self.edit(type="multi", select=2, ask="select-n")
+        self.assertTrue(any("type は single か dropdown" in e for e in self.run_check()[0].errors))
+
+    def test_extra_ask_and_trap_are_accepted(self):
+        it = self.edit(ask="binding-constraint")
+        it["wrong"][0]["trap"] = "control-for-other-property"
+        self.path.write_text(json.dumps(it), encoding="utf-8")
+        self.assertEqual(self.run_check()[0].errors, [])
+
+    def test_extra_ask_is_not_shared_with_other_exams(self):
+        self.assertNotIn("binding-constraint", check_ccar_f.EXAMS["ccdv-f-2612"].asks)
+        self.assertIn("rarer-not-removed", check_ccar_f.EXAMS["ccar-p-2612"].traps)
+        self.assertEqual(check_ccar_f.EXAMS["ccar-p-2612"].stem_words, (50, 110))
+
+
+class Ccarp2612Dropdown(unittest.TestCase):
+    """--exam ccar-p-2612 のドロップダウンの問題（作問ガイドの「4-6」）。計画と問題は、サンプル問題（tests/fixtures）から作る。"""
+
+    DID = "ccarp2612-og-3.8-004"
+    FIXTURE = ROOT / "tests/fixtures/questions/ccar-p-2612/d3/ccarp2612-og-3.8-900.json"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        for rel in ("docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
+            src, dst = ROOT / rel, self.tmp / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        # 実際の計画に左右されないように、スキル 3.8 の計画と YES/NO のドロップダウンの計画は外してから、このテストの計画を置く
+        for path in (self.tmp / "docs/ccar-p-2612/plan").glob("d*/ccarp2612-og-*.json"):
+            p = json.loads(path.read_text(encoding="utf-8"))
+            if p.get("ts") == "3.8" or (p.get("type") == "dropdown" and str(p.get("ask", "")).startswith("yes-no")):
+                path.unlink()
+        self.qroot = self.tmp / "questions"
+        self.q = json.loads(self.FIXTURE.read_text(encoding="utf-8"))
+        self.q["id"] = self.DID
+        self.q["ja"] = {"status": "todo"}
+        self.plan = {
+            "id": self.DID, "setting": "retail", "material": "trace", "verified": "2026-12-14",
+            "domain": "d3", "ts": "3.8", "type": "dropdown", "select": 5, "difficulty": 2,
+            "pattern": "tradeoff", "ask": "yes-no-effective",
+            "situation": "A carrier tool creates a label per call; the wrapper makes a new key per attempt.",
+            "tests": "One idempotency key per action, reused on retries; read-only calls need no guard.",
+            "choices": [{"id": "yes", "text": "Yes"}, {"id": "no", "text": "No"}],
+            "rows": [
+                {"point": o["text"], "answer": self.q["answer"][o["id"]], "why": o["note"], "kind": "judgment", "basis": ["S01", "S47"]}
+                for o in self.q["en"]["options"]
+            ],
+            "references": self.q["references"],
+        }
+        self.plan["rows"][1]["trap"] = "rarer-not-removed"
+        self.save_plan()
+
+    def save_plan(self):
+        path = self.tmp / "docs/ccar-p-2612/plan/d3" / f"{self.DID}.json"
+        path.write_text(json.dumps(self.plan), encoding="utf-8")
+
+    def save_question(self):
+        path = self.qroot / "ccar-p-2612/d3" / f"{self.DID}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.q, ensure_ascii=False), encoding="utf-8")
+
+    def run_check(self):
+        return check_ccar_f.run(self.tmp, self.qroot, None, exam="ccar-p-2612")
+
+    def assertError(self, fragment):
+        errs = self.run_check()[0].errors
+        self.assertTrue(any(fragment in e for e in errs), f"'{fragment}' を含むエラーがありません: {errs}")
+
+    def test_plan_has_no_errors(self):
+        r, summary = self.run_check()
+        self.assertEqual(r.errors, [])
+        self.assertRegex(summary, r"ドロップダウン: [0-9]+/13（yes-no 1/7")
+
+    def test_rows_required(self):
+        del self.plan["rows"]; self.save_plan()
+        self.assertError("rows がありません")
+
+    def test_correct_not_allowed(self):
+        self.plan["correct"] = [{"point": "x", "basis": ["S01"]}]; self.save_plan()
+        self.assertError("correct は dropdown の問題には書きません")
+
+    def test_ask_must_be_dropdown_ask(self):
+        self.plan["ask"] = "most-effective"; self.save_plan()
+        self.assertError("ドロップダウンの問題の ask は")
+
+    def test_select_is_row_count(self):
+        self.plan["select"] = 1; self.save_plan()
+        self.assertError("select を行の数（5）にしてください")
+
+    def test_row_count(self):
+        self.plan["rows"] = self.plan["rows"][:3]; self.plan["select"] = 3; self.save_plan()
+        self.assertError("行は4〜6個にしてください")
+
+    def test_not_all_yes(self):
+        for x in self.plan["rows"]:
+            x["answer"] = "yes"
+        self.save_plan()
+        self.assertError("すべて Yes・すべて No にしない")
+
+    def test_every_row_needs_basis(self):
+        self.plan["rows"][2]["basis"] = []; self.save_plan()
+        self.assertError("basis が空です")
+
+    def test_selection_needs_three_or_four_choices(self):
+        self.plan["ask"] = "phase"; self.save_plan()
+        self.assertError("yes・no 以外")  # 段階の問題に Yes/No の一覧は使えない
+        self.plan["choices"] = [{"id": "intake", "text": "Intake"}, {"id": "model", "text": "Model call"}]
+        for x in self.plan["rows"]:
+            x["answer"] = "intake"
+        self.plan["rows"][0]["answer"] = "model"
+        self.save_plan()
+        self.assertError("選択の形の choices は3〜4個にしてください")
+
+    def test_selection_answer_concentration_warns(self):
+        self.plan["ask"] = "actor"
+        self.plan["choices"] = [{"id": "agent", "text": "Agent"}, {"id": "tool", "text": "Tool"}, {"id": "person", "text": "Person"}]
+        for x, a in zip(self.plan["rows"], ["agent", "agent", "agent", "agent", "tool"]):
+            x["answer"] = a
+        self.save_plan()
+        r, _ = self.run_check()
+        self.assertEqual(r.errors, [])
+        self.assertTrue(any("答え agent に 4 行が集まっています" in w for w in r.warnings))
+
+    def test_six_rows_over_limit(self):
+        targets_path = self.tmp / "docs/ccar-p-2612/plan/targets.json"
+        t = json.loads(targets_path.read_text(encoding="utf-8")); t["dropdown"]["six_rows_max"] = 0
+        targets_path.write_text(json.dumps(t), encoding="utf-8")
+        self.plan["rows"].append(dict(self.plan["rows"][0])); self.plan["select"] = 6; self.save_plan()
+        self.assertError("6行のドロップダウンの問題は 0 問までです")
+
+    def test_question_matches_plan(self):
+        self.save_question()
+        r, _ = self.run_check()
+        self.assertEqual(r.errors, [])
+
+    def test_question_answer_must_follow_rows(self):
+        self.q["answer"]["a"] = "no"; self.save_question()
+        self.assertError("answer は計画の rows の順に")
+
+    def test_question_choices_must_match_plan(self):
+        self.q["en"]["choices"][0]["text"] = "YES"; self.save_question()
+        self.assertError("en.choices は計画の choices をそのまま写してください")
+
+    def test_question_needs_instruction(self):
+        self.q["en"]["question"] = self.q["en"]["question"].replace("select Yes", "choose Yes"); self.save_question()
+        r, _ = self.run_check()
+        self.assertTrue(any("select Yes if" in w for w in r.warnings))
+
+    def test_condition_in_instruction_warns(self):
+        q = self.q["en"]["question"]
+        self.q["en"]["question"] = q.replace("if it is effective for this problem", "if it would stop duplicates without losing recovery")
+        self.assertNotEqual(self.q["en"]["question"], q)
+        self.save_question()
+        r, _ = self.run_check()
+        self.assertTrue(any("最後の指示の文に条件（'without'）" in w for w in r.warnings), r.warnings)
+
+    def test_new_fixture_has_no_length_warnings(self):
+        self.save_question()
+        r, _ = self.run_check()
+        self.assertEqual([w for w in r.warnings if self.DID in w], [])
+
+    def test_blind_and_grade(self):
+        self.save_question()
+        out = self.tmp / "blind"
+        check_ccar_f.blind(self.tmp, self.qroot, out, None, "t", "ccar-p-2612")
+        sheet = (out / "sheet.md").read_text(encoding="utf-8")
+        only = (out / "options-only.md").read_text(encoding="utf-8")
+        key = json.loads((out / "key.json").read_text(encoding="utf-8"))["Q1"]
+        self.assertEqual(key["type"], "dropdown")
+        self.assertIn("Answers: Yes / No", sheet)
+        self.assertNotIn(self.q["en"]["question"], only)
+        text = {o["id"]: o for o in self.q["en"]["options"]}
+        for n, oid in key["rows"].items():
+            self.assertIn(f"{n}. {text[oid]['text']}", sheet)
+            self.assertNotIn(text[oid]["note"], sheet)
+            self.assertEqual(key["answer"][n], "Yes" if self.q["answer"][oid] == "yes" else "No")
+        flipped = dict(key["answer"]); flipped["1"] = "No" if flipped["1"] == "Yes" else "Yes"
+        (out / "answers.json").write_text(json.dumps({
+            "full": {"Q1": {"choice": key["answer"], "confidence": 4}},
+            "options_only": {"Q1": {"choice": flipped, "confidence": 2}},
+        }), encoding="utf-8")
+        row = check_ccar_f.grade(out)[1]
+        self.assertIn("○ 5/5行", row)
+        self.assertIn("4/5行（2）", row)
+
+
 if __name__ == "__main__":
     unittest.main()

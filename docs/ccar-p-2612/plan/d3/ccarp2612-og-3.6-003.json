@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-3.6-003",
+  "setting": "knowledge-base",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A company's analytics team runs an internal assistant for business users. For data questions, the assistant calls the team's analysis service, which explores the warehouse from scratch on every request (finds tables, tries and fixes queries: about 4 minutes and about 120,000 tokens of intermediate work, well within one model context) and returns only the result table, under 2,000 tokens. Users ask three to five follow-ups per question ('now by region', 'exclude returns'); each needs the tables, joins, and filters found earlier, and an analysis that already knows them answers a refinement in under 30 seconds. Requirements: follow-ups answered within 1 minute; the assistant's context leaves about 40,000 tokens per question for data work. Then summarize the team's proposal in prose: expose the analysis service as an MCP server so other assistants can use it too, and send each follow-up to it as a new question that states the refinement. Keep the stem near 110 words; do not say which requirement decides or what any option would take. End with a question such as 'How should the architect respond to the proposal?'",
+  "tests": "Select a handoff when the deciding constraint is statefulness: follow-ups need the working state of an earlier exploration (tables, joins, filters found), which a stateless service recreates from scratch on every request and which the delegating assistant cannot hold within its budget; handing each question to an analysis agent and sending its follow-ups to that same agent keeps that state in the agent's own history while only results return to the assistant. The trade-off is keeping one agent's history alive, and paying for its tokens, per open question. Wrapping the stateless service in an MCP server changes who can reach it, not what it keeps.",
+  "correct": [
+    {
+      "point": "Decline it and hand each data question to an analysis agent that also receives that question's follow-ups and keeps its earlier exploration; one agent's history stays alive per open question.",
+      "basis": [
+        "S78",
+        "S85"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it: one MCP server makes the analysis available to every assistant in the company, and each follow-up reaches the service as a new question that states the refinement.",
+      "why_wrong": "The service explores from scratch on every request, so each follow-up takes about 4 minutes, past the 1-minute limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S68",
+        "S145"
+      ]
+    },
+    {
+      "point": "Decline it and give the assistant direct query access to the warehouse, so it explores the data itself and answers each follow-up from its own conversation history.",
+      "why_wrong": "An exploration takes about 120,000 tokens; the assistant has about 40,000 per question for data work.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S85"
+      ]
+    },
+    {
+      "point": "Keep calling the service's API instead, attaching the previous result table to each follow-up so the service can refine its earlier answer rather than start over.",
+      "why_wrong": "The result table holds no tables, joins, or filters, and the service explores from scratch on every request.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase beyond the evaluate-proposal form ('Adopt it' / 'Decline it and …' / 'Keep calling … instead'); every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item, statefulness decides (lesson 1): the proposal (one MCP server reused by every assistant) is the option a reader would pick without the stem; it is wrong only because the service starts from scratch on every request, so the 4-minute exploration repeats for each follow-up. The direct-access option is wrong only by the 40,000-token budget; the result-table option only because the table lacks the working state. Do not say in the stem that state is the problem; give the figures and what the service returns.",
+    "Arithmetic (check when writing): follow-up through the service = about 4 min > 1 min; through the same analysis agent, under 30 s <= 1 min; exploration 120,000 tokens > 40,000 budget in the assistant; result table under 2,000 tokens fits the assistant. The 120,000 tokens fit one agent's context (stated), so the analysis agent's history is not a capacity problem.",
+    "G-3.6-b: no option or explanation relies on MCP protocol sessions; the proposal fails because of the service behind the server, which the stem says starts from scratch. G-3.6-c / G-3.6-g: the handoff is described by effect (a separate analysis agent that keeps its own history and receives the follow-ups); no product, thread, resume, fork, or workflow terms. CCDV-F G-1.3-c: context figures are in the stem; subagents are not presented as the default fix for context.",
+    "Right in another stem: the proposal when questions have no follow-ups and reuse across assistants matters; direct warehouse access when the exploration fits the assistant's budget; attaching the previous result when a refinement needs only that result (re-sorting, formatting).",
+    "Not 1.4's decomposition angle (how to split a workload, where synthesis fails): the item compares three ways of reaching one capability. Not 3.5-003 (agentic search over live systems) or 3.3 items; no retrieval index or model tier options."
+  ]
+}

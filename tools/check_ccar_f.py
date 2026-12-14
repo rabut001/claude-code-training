@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""自作の問題（CCAR-F、CCDV-F 2612）の出題計画と問題を確かめ、進み具合を集計する。
+"""自作の問題（CCAR-F、CCDV-F 2612、CCAR-P 2612）の出題計画と問題を確かめ、進み具合を集計する。
 
 作問ガイド（docs/<試験ID>/authoring-guide.md）と指示書（CCAR-F は docs/tasks/claude-001-ccar-f-roadmap.md、
-CCDV-F 2612 は docs/tasks/claude-003-ccdv-f-2612-roadmap.md）の工程4・7・8で使う。
+CCDV-F 2612 は docs/tasks/claude-003-ccdv-f-2612-roadmap.md、CCAR-P 2612 は docs/tasks/claude-004-ccar-p-2612-roadmap.md）
+の工程4・7・8で使う。
 試験は --exam で選ぶ（既定は ccar-f）。計画の状況の軸は、CCAR-F がシナリオ（scenario）、
-CCDV-F 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
+CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
 「計画どおりか」「作問ガイドの目安に合うか」を確かめる。
 
 使い方（開発用コンテナ経由）:
     ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
     ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
     ./dev py tools/check_ccar_f.py --exam ccdv-f-2612   # docs/ccdv-f-2612/plan/ と data/questions/ccdv-f-2612/
+    ./dev py tools/check_ccar_f.py --exam ccar-p-2612   # docs/ccar-p-2612/plan/ と data/questions/ccar-p-2612/
 
 量産（docs/ccar-f/batches.md）で使う機能:
     ./dev ccarf-status                              # Codex のブランチの問題を取り出して --status を実行する
@@ -51,6 +53,19 @@ class Exam:
     axes: tuple[str, ...]          # 計画の1問のファイルにある、状況の軸の項目（最初のものでまとめて集計する）
     ccar_f_policies: bool = False  # CCAR-F の差の方針（G-1.3-a・b）を問題で確かめる
     no_invented_names: bool = False  # 誤りの選択肢に存在しない名前を作らない（CCDV-F 2612 の作問ガイドの「3-2」）
+    types: tuple[str, ...] = ("single", "multi")  # 作る問題の型（CCAR-P 2612 は single と dropdown）
+    extra_asks: frozenset = frozenset()   # この試験の作問ガイドで足した問い方
+    extra_traps: frozenset = frozenset()  # この試験の作問ガイドで足した誤りの手口
+    stem_words: tuple[int, int] = (30, 100)   # 問題文の語数の目安（警告だけ）
+    option_words: tuple[int, int] = (8, 35)   # 選択肢の語数の目安（警告だけ）
+
+    @property
+    def asks(self) -> set[str]:
+        return ASKS | self.extra_asks | (DROPDOWN_ASKS if "dropdown" in self.types else set())
+
+    @property
+    def traps(self) -> set[str]:
+        return TRAPS | self.extra_traps
 
     @property
     def id_re(self) -> re.Pattern:
@@ -64,10 +79,16 @@ class Exam:
 EXAMS = {
     "ccar-f": Exam("ccar-f", "ccarf", ("scenario",), ccar_f_policies=True),
     "ccdv-f-2612": Exam("ccdv-f-2612", "ccdvf2612", ("setting", "material"), no_invented_names=True),
+    "ccar-p-2612": Exam("ccar-p-2612", "ccarp2612", ("setting", "material"), no_invented_names=True,
+                        types=("single", "dropdown"),
+                        extra_asks=frozenset({"binding-constraint", "fails-first", "missing-element"}),
+                        extra_traps=frozenset({"rarer-not-removed", "control-for-other-property", "after-the-fact",
+                                               "no-tradeoff-claimed"}),
+                        stem_words=(50, 110), option_words=(10, 35)),
 }
 AXIS_LABELS = {"scenario": "シナリオ", "setting": "現場", "material": "材料"}
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
-SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
+SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 # 問題の型（作問ガイドの「3-1」）。配分の目安は plan/targets.json の patterns
 PATTERNS = ("direct", "symptom", "tradeoff", "knowledge")
 ASKS = {"first-step", "most-effective", "root-cause", "best-approach", "evaluate-proposal", "select-n"}
@@ -82,8 +103,26 @@ TRAPS = {
     "nonexistent-feature", "wrong-scope", "wrong-mechanism", "false-limitation",
 }
 ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "pattern", "ask", "situation", "tests",
-             "correct", "wrong", "references", "avoid"}
-ITEM_REQUIRED = ITEM_KEYS - {"avoid"}
+             "correct", "wrong", "choices", "rows", "references", "avoid"}
+ITEM_REQUIRED = ITEM_KEYS - {"avoid", "correct", "wrong", "choices", "rows"}  # 型ごとの項目は TYPE_KEYS
+TYPE_KEYS = {"single": {"correct", "wrong"}, "multi": {"correct", "wrong"}, "dropdown": {"choices", "rows"}}
+# ドロップダウンの問題（CCAR-P 2612 の作問ガイドの「4-6」、docs/data-format.md の「2-5」）
+YES_NO_ASKS = {"yes-no-effective", "yes-no-valid", "yes-no-adopt"}
+DROPDOWN_ASKS = YES_NO_ASKS | {"phase", "actor"}
+YES_NO_CHOICES = [{"id": "yes", "text": "Yes"}, {"id": "no", "text": "No"}]
+CHOICE_ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,23}$")
+ROW_KEYS = {"point", "answer", "why", "kind", "trap", "basis"}
+ROW_REQUIRED = ROW_KEYS - {"trap"}
+ROWS = (4, 6)              # 行の数
+CHOICES = (3, 4)           # 選択の形の答えの数
+CHOICE_WORDS = 4           # 答えの名前の語数の上限（ドロップダウンに出る）
+ROW_WORDS = (8, 20)        # 行の語数の目安（警告だけ）
+DROPDOWN_STEM_WORDS = (50, 90)  # 問題文の語数の目安（警告だけ。行を読む分だけ短くする）
+# 最後の指示の文に、基準や条件を入れない（条件は問題文の前半に要件の文として書く。作問ガイドの「4-6」）
+INSTRUCTION_CONDITION = re.compile(r"\b(without|while|so that|in order to|to stop|to keep|to prevent|to avoid)\b", re.I)
+ROW_RATIO = 2.0            # 1問の中の行の長さの差の上限（警告だけ）
+ROW_NOTE_WORDS = 20        # 行の note の語数の上限
+ROW_FEEDBACK = (15, 30)    # 理由と解説の合計の上限：行の数 × 15 ＋ 30（目安は 行の数 × 15 ＋ 20）
 PLAN_FILE_KEYS = {"verified"}                   # 1問ずつのファイルにだけある項目（と状況の軸。check_item の前に外す）
 SETTING_PER_TS = 2       # 1つの TS で同じ現場を使う問題の数の上限（CCDV-F 2612）
 SETTING_SHARE = 0.15     # 計画全体で1つの現場が占める割合の上限（40問以上で確かめる）
@@ -93,9 +132,7 @@ WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
 WRONG_REQUIRED = WRONG_KEYS - {"trap"}
 NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
 
-# 作問ガイドの目安（警告だけ）
-STEM_WORDS = (30, 100)
-OPTION_WORDS = (8, 35)
+# 作問ガイドの目安（警告だけ。問題文と選択肢の語数は試験ごと：Exam.stem_words・option_words）
 OPTION_RATIO = 1.5
 NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
 EXPLANATION_WORDS = 30                      # 解説の語数の上限
@@ -221,10 +258,13 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
     if not isinstance(it, dict):
         r.err(where, "計画の1問はオブジェクトにしてください")
         return
-    for k in sorted(ITEM_REQUIRED - it.keys()):
+    typ = it.get("type")
+    for k in sorted((ITEM_REQUIRED | TYPE_KEYS.get(typ, set())) - it.keys()):
         r.err(where, f"{k} がありません")
     for k in sorted(it.keys() - ITEM_KEYS):
         r.err(where, f"知らない項目 {k} があります")
+    for k in sorted((it.keys() & (ITEM_KEYS - ITEM_REQUIRED - {"avoid"})) - TYPE_KEYS.get(typ, set())):
+        r.err(where, f"{k} は {typ} の問題には書きません")
     iid, ts, dom = it.get("id"), it.get("ts"), it.get("domain")
     m = exam.id_re.match(iid) if isinstance(iid, str) else None
     if not m:
@@ -239,23 +279,29 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
             r.err(where, f"domain は d{ts[0]} にしてください（TS {ts} の分野）")
         if "scenarios" in tsinfo and scenario not in tsinfo["scenarios"]:
             r.err(where, f"TS {ts} はシナリオ {scenario} に置けません（置けるのは {', '.join(tsinfo['scenarios'])}）")
-    typ, sel = it.get("type"), it.get("select")
+    sel = it.get("select")
     correct, wrong = it.get("correct"), it.get("wrong")
-    if typ not in ("single", "multi"):
-        r.err(where, "type は single か multi にしてください")
+    if typ not in exam.types:
+        r.err(where, f"type は {' か '.join(exam.types)} にしてください（この試験の作問ガイド）")
     if it.get("difficulty") not in (1, 2, 3):
         r.err(where, "difficulty は 1・2・3 のどれかにしてください")
     pattern = it.get("pattern")
     if pattern not in PATTERNS:
         r.err(where, f"pattern は {', '.join(PATTERNS)} のどれかにしてください")
     ask = it.get("ask")
-    if ask not in ASKS:
-        r.err(where, f"ask は {', '.join(sorted(ASKS))} のどれかにしてください")
+    if ask not in exam.asks:
+        r.err(where, f"ask は {', '.join(sorted(exam.asks))} のどれかにしてください")
     elif (ask == "select-n") != (typ == "multi"):
         r.err(where, "複数選ぶ問題（multi）の ask は select-n、1つ選ぶ問題では select-n 以外にしてください")
+    elif (ask in DROPDOWN_ASKS) != (typ == "dropdown"):
+        r.err(where, f"ドロップダウンの問題の ask は {', '.join(sorted(DROPDOWN_ASKS))} のどれか、ほかの問題ではそれ以外にしてください")
     for k in ("situation", "tests"):
         if k in it and not nonempty(it[k]):
             r.err(where, f"{k} が空です")
+    if typ == "dropdown":
+        check_dropdown_item(r, where, it, sources, exam)
+        check_item_tail(r, where, it, sources)
+        return
     if not isinstance(correct, list) or not correct:
         r.err(where, "correct は1つ以上の要素を持つ配列にしてください")
         correct = []
@@ -297,16 +343,89 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
                 r.err(w, f"{k} が空です")
         if x.get("kind") not in KINDS:
             r.err(w, "kind は judgment か knowledge にしてください")
-        if "trap" in x and x["trap"] not in TRAPS:
-            r.err(w, f"trap {x['trap']!r} は作問ガイドの「5」の一覧にありません")
-        if exam.no_invented_names and x.get("trap") == "nonexistent-feature":
-            r.warn(w, "この試験では、存在しない名前の誤り（nonexistent-feature）を使いません（作問ガイドの「3-2」）")
+        if "trap" in x:
+            check_trap(r, w, x["trap"], exam)
         check_basis(r, w, x.get("basis", []), sources, required=x.get("kind") == "knowledge")
+    check_item_tail(r, where, it, sources)
+
+
+def check_item_tail(r: Report, where: str, it: dict, sources: dict[str, tuple[str, str]]) -> None:
     if "references" in it:
         check_references(r, where, it["references"], sources)
     avoid = it.get("avoid", [])
     if not isinstance(avoid, list) or not all(nonempty(a) for a in avoid):
         r.err(where, "avoid は空でない文字列の配列にしてください")
+
+
+def check_trap(r: Report, w: str, trap, exam: Exam) -> None:
+    if trap not in exam.traps:
+        r.err(w, f"trap {trap!r} は作問ガイドの「5」の一覧にありません")
+    if exam.no_invented_names and trap == "nonexistent-feature":
+        r.warn(w, "この試験では、存在しない名前の誤り（nonexistent-feature）を使いません（作問ガイドの「3-2」）")
+
+
+def check_dropdown_item(r: Report, where: str, it: dict, sources: dict[str, tuple[str, str]], exam: Exam) -> None:
+    """ドロップダウンの問題の計画（choices と rows。CCAR-P 2612 の作問ガイドの「4-6」）。"""
+    ask, choices, rows = it.get("ask"), it.get("choices"), it.get("rows")
+    yes_no = ask in YES_NO_ASKS
+    ids: list[str] = []
+    if not isinstance(choices, list) or not all(isinstance(c, dict) and set(c) == {"id", "text"} for c in choices):
+        r.err(where, "choices は { \"id\", \"text\" } の配列にしてください")
+    elif yes_no:
+        if choices != YES_NO_CHOICES:
+            r.err(where, "YES/NO の問題の choices は [{\"id\": \"yes\", \"text\": \"Yes\"}, {\"id\": \"no\", \"text\": \"No\"}] にしてください")
+        ids = ["yes", "no"]
+    else:
+        ids = [c["id"] for c in choices]
+        if not CHOICES[0] <= len(choices) <= CHOICES[1]:
+            r.err(where, f"選択の形の choices は{CHOICES[0]}〜{CHOICES[1]}個にしてください（いまは {len(choices)} 個）")
+        if len(set(ids)) != len(ids):
+            r.err(where, "choices の id が重複しています")
+        for c in choices:
+            if not isinstance(c["id"], str) or not CHOICE_ID_RE.match(c["id"]) or c["id"] in ("yes", "no"):
+                r.err(where, f"choices の id {c['id']!r} は、英小文字で始まる2〜24文字の名前（yes・no 以外）にしてください")
+            if not nonempty(c["text"]):
+                r.err(where, f"choices の {c['id']} の text が空です")
+            elif len(words(c["text"])) > CHOICE_WORDS:
+                r.warn(where, f"choices の {c['id']} の text が長い（{len(words(c['text']))} 語。ドロップダウンに出すので {CHOICE_WORDS} 語まで）")
+    if not isinstance(rows, list) or not rows:
+        r.err(where, "rows は1つ以上の要素を持つ配列にしてください")
+        return
+    if not ROWS[0] <= len(rows) <= ROWS[1]:
+        r.err(where, f"行は{ROWS[0]}〜{ROWS[1]}個にしてください（いまは {len(rows)} 個）")
+    if it.get("select") != len(rows):
+        r.err(where, f"ドロップダウンの問題は select を行の数（{len(rows)}）にしてください")
+    answers = []
+    for i, x in enumerate(rows):
+        w = f"{where} rows[{i}]"
+        if not isinstance(x, dict):
+            r.err(w, "オブジェクトにしてください")
+            continue
+        for k in sorted(ROW_REQUIRED - x.keys()):
+            r.err(w, f"{k} がありません")
+        for k in sorted(x.keys() - ROW_KEYS):
+            r.err(w, f"知らない項目 {k} があります")
+        for k in ("point", "why"):
+            if not nonempty(x.get(k)):
+                r.err(w, f"{k} が空です")
+        if ids and x.get("answer") not in ids:
+            r.err(w, f"answer {x.get('answer')!r} は choices の id（{', '.join(ids)}）ではありません")
+        answers.append(x.get("answer"))
+        if x.get("kind") not in KINDS:
+            r.err(w, "kind は judgment か knowledge にしてください")
+        if "trap" in x:
+            check_trap(r, w, x["trap"], exam)
+        check_basis(r, w, x.get("basis", []), sources, required=True)
+    counts = Counter(answers)
+    if yes_no:
+        if counts["yes"] in (0, len(rows)):
+            r.err(where, "YES/NO の問題を、すべて Yes・すべて No にしないでください")
+    elif answers:
+        if len(counts) < 2:
+            r.err(where, "選択の形の問題で、すべての行が同じ答えになっています")
+        top, n = counts.most_common(1)[0]
+        if n > -(-len(rows) // 2):
+            r.warn(where, f"答え {top} に {n} 行が集まっています（行の半分まで）")
 
 
 def load_plans(r: Report, plan_dir: Path, choices: dict[str, set[str]], targets: dict,
@@ -377,6 +496,7 @@ def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict, e
         for sc, n in (info.get("allocation") or {}).items():
             if by_ts_sc[(ts, sc)] > n:
                 r.err("計画", f"TS {ts} の {sc} の問題が配分（{n}問）より多い（{by_ts_sc[(ts, sc)]}問）")
+    check_dropdown_counts(r, items, targets)
     by_pattern = Counter(it.get("pattern") for _, it in items.values())
     for pat, n in targets.get("patterns", {}).items():
         if by_pattern[pat] > n:
@@ -389,6 +509,37 @@ def check_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict, e
     for ts, ns in seqs.items():
         if sorted(ns) != list(range(1, len(ns) + 1)):
             r.warn("計画", f"TS {ts} の連番が 001 から続いていません（{', '.join(f'{n:03d}' for n in sorted(ns))}）")
+
+
+def dropdown_form(it: dict) -> str:
+    return "yes-no" if it.get("ask") in YES_NO_ASKS else str(it.get("ask"))
+
+
+def check_dropdown_counts(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -> None:
+    """ドロップダウンの問題の数（targets.json の dropdown）と、YES/NO の Yes の数の偏り。"""
+    dd = [it for _, it in items.values() if it.get("type") == "dropdown"]
+    t = targets.get("dropdown")
+    if not dd and not t:
+        return
+    if not isinstance(t, dict):
+        r.err("plan/targets.json", "ドロップダウンの問題があるので、dropdown（total、six_rows_max、forms）を書いてください")
+        return
+    if len(dd) > t.get("total", 0):
+        r.warn("計画", f"ドロップダウンの問題が目安（{t.get('total')}問）より多い（{len(dd)}問）")
+    six = sum(1 for it in dd if isinstance(it.get("rows"), list) and len(it["rows"]) == 6)
+    if six > t.get("six_rows_max", 0):
+        r.err("計画", f"6行のドロップダウンの問題は {t.get('six_rows_max')} 問までです（いま {six} 問）")
+    by_form = Counter(dropdown_form(it) for it in dd)
+    for form, n in (t.get("forms") or {}).items():
+        if by_form[form] > n:
+            r.warn("計画", f"ドロップダウンの {form} の問題が目安（{n}問）より多い（{by_form[form]}問）")
+    yes_counts = Counter(sum(1 for x in it["rows"] if isinstance(x, dict) and x.get("answer") == "yes")
+                         for it in dd if dropdown_form(it) == "yes-no" and isinstance(it.get("rows"), list))
+    n_yn = sum(yes_counts.values())
+    if n_yn >= 4:
+        k, n = yes_counts.most_common(1)[0]
+        if n > n_yn / 2:
+            r.warn("計画", f"YES/NO の問題の Yes の数が {k} に偏っています（{n}/{n_yn}問）")
 
 
 def check_spread(r: Report, items: dict[str, tuple[str, dict]], targets: dict) -> None:
@@ -436,6 +587,9 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
         r.err(w, f"置き場所は data/questions/{exam.name}/{it.get('domain')}/{it.get('id')}.json にしてください")
     en = q.get("en") or {}
     opts = en.get("options") or []
+    if it.get("type") == "dropdown":
+        check_dropdown_question(r, w, q, it, samples, exam)
+        return None
     n_plan = len(it.get("correct", [])) + len(it.get("wrong", []))
     if len(opts) != n_plan:
         r.err(w, f"選択肢の数が計画（{n_plan}個）と違います（{len(opts)}個）")
@@ -446,23 +600,18 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
             r.err(w, f"選択肢 {o.get('id')} に note がありません")
     if not nonempty(en.get("explanation")):
         r.err(w, "explanation が空です")
-    if q.get("references") != it.get("references"):
-        r.err(w, "references は計画の references をそのまま写してください")
-    src = q.get("source") or {}
-    if src.get("kind") != "original":
-        r.err(w, "source は { \"kind\": \"original\", \"license\": \"MIT\" } にしてください")
-    if (q.get("ja") or {}).get("status") is None:
-        r.err(w, "ja.status がありません")
+    check_question_common(r, w, q, it)
 
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
     nw = len(words(stem))
-    if not STEM_WORDS[0] <= nw <= STEM_WORDS[1]:
-        r.warn(w, f"問題文が {nw} 語です（目安は {STEM_WORDS[0]}〜{STEM_WORDS[1]} 語）")
+    lo, hi = exam.stem_words
+    if not lo <= nw <= hi:
+        r.warn(w, f"問題文が {nw} 語です（目安は {lo}〜{hi} 語）")
     lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
     for oid, n in lens.items():
-        if not OPTION_WORDS[0] <= n <= OPTION_WORDS[1]:
-            r.warn(w, f"選択肢 {oid} が {n} 語です（目安は {OPTION_WORDS[0]}〜{OPTION_WORDS[1]} 語）")
+        if not exam.option_words[0] <= n <= exam.option_words[1]:
+            r.warn(w, f"選択肢 {oid} が {n} 語です（目安は {exam.option_words[0]}〜{exam.option_words[1]} 語）")
     if lens and min(lens.values()) > 0 and max(lens.values()) / min(lens.values()) > OPTION_RATIO:
         r.warn(w, f"選択肢の長さの差が大きい（最長 {max(lens.values())} 語、最短 {min(lens.values())} 語）")
     sel = q.get("select")
@@ -490,17 +639,93 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
         first = next((t for t in seq if "Task tool" in t), None)
         if first is not None and not TASK_TOOL_FIRST.search(first[:first.index("Task tool") + 80]):
             r.warn(w, "Task ツールの初出に \"Task tool (named `Agent` in current versions of the Agent SDK)\" と書いていません（G-1.3-a）")
-    if samples:
-        mine = shingles(words(" ".join([stem] + [o.get("text", "") for o in opts])))
-        if mine:
-            best = max(samples, key=lambda s: len(mine & samples[s]))
-            share = len(mine & samples[best]) / len(mine)
-            if share > SHINGLE_SHARE:
-                r.warn(w, f"公式サンプル {best} と言い回しが重なっています（{SHINGLE}語の並びの {share:.0%}）")
+    check_sample_overlap(r, w, [stem] + [o.get("text", "") for o in opts], samples)
     if q.get("type") == "single" and lens and q.get("answer"):
         a = q["answer"][0]
         return all(lens[a] > n for oid, n in lens.items() if oid != a)
     return None
+
+
+def check_question_common(r: Report, w: str, q: dict, it: dict) -> None:
+    if q.get("references") != it.get("references"):
+        r.err(w, "references は計画の references をそのまま写してください")
+    src = q.get("source") or {}
+    if src.get("kind") != "original":
+        r.err(w, "source は { \"kind\": \"original\", \"license\": \"MIT\" } にしてください")
+    if (q.get("ja") or {}).get("status") is None:
+        r.err(w, "ja.status がありません")
+
+
+def check_sample_overlap(r: Report, w: str, texts: list[str], samples: dict) -> None:
+    if not samples:
+        return
+    mine = shingles(words(" ".join(texts)))
+    if mine:
+        best = max(samples, key=lambda s: len(mine & samples[s]))
+        share = len(mine & samples[best]) / len(mine)
+        if share > SHINGLE_SHARE:
+            r.warn(w, f"公式サンプル {best} と言い回しが重なっています（{SHINGLE}語の並びの {share:.0%}）")
+
+
+def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict, exam: Exam) -> None:
+    """ドロップダウンの問題を計画と突き合わせる（CCAR-P 2612 の作問ガイドの「4-6」）。"""
+    en = q.get("en") or {}
+    rows = [x for x in it.get("rows") or [] if isinstance(x, dict)]
+    opts = [o for o in en.get("options") or [] if isinstance(o, dict)]
+    if en.get("choices") != it.get("choices"):
+        r.err(w, "en.choices は計画の choices をそのまま写してください")
+    if len(opts) != len(rows):
+        r.err(w, f"行の数が計画（{len(rows)}行）と違います（{len(opts)}行）")
+    want = {chr(ord("a") + i): x.get("answer") for i, x in enumerate(rows)}
+    if q.get("answer") != want:
+        r.err(w, f"answer は計画の rows の順に {json.dumps(want)} にしてください")
+    for o in opts:
+        if not nonempty(o.get("note")):
+            r.err(w, f"行 {o.get('id')} に note がありません")
+    if not nonempty(en.get("explanation")):
+        r.err(w, "explanation が空です")
+    check_question_common(r, w, q, it)
+
+    # 作問ガイドの目安（警告）
+    stem = en.get("question", "")
+    nw = len(words(stem))
+    lo, hi = DROPDOWN_STEM_WORDS
+    if not lo <= nw <= hi:
+        r.warn(w, f"問題文が {nw} 語です（ドロップダウンの問題の目安は {lo}〜{hi} 語）")
+    # 最後の指示の文（作問ガイドの「4-2」の決まった短い文）
+    at = stem.rfind("For each")
+    instruction = stem[at:] if at >= 0 else ""
+    if it.get("ask") in YES_NO_ASKS:
+        if not re.search(r"\bselect Yes if\b", instruction) or not re.search(r"\bor No if\b", instruction):
+            r.warn(w, "問題文の最後に \"For each ..., select Yes if ..., or No if ...\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+    elif not re.search(r"^For each [^.]*, select (the|who|which)\b", instruction):
+        r.warn(w, "問題文の最後に \"For each ..., select the ... / who ... / which ... .\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+    m = INSTRUCTION_CONDITION.search(instruction)
+    if m:
+        r.warn(w, f"最後の指示の文に条件（{m.group(0)!r}）があります。条件は問題文の前半に要件の文として書いてください（作問ガイドの「4-6」）")
+    lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
+    for oid, n in lens.items():
+        if not ROW_WORDS[0] <= n <= ROW_WORDS[1]:
+            r.warn(w, f"行 {oid} が {n} 語です（目安は {ROW_WORDS[0]}〜{ROW_WORDS[1]} 語）")
+    if lens and min(lens.values()) > 0 and max(lens.values()) / min(lens.values()) > ROW_RATIO:
+        r.warn(w, f"行の長さの差が大きい（最長 {max(lens.values())} 語、最短 {min(lens.values())} 語）")
+    answer = q.get("answer") if isinstance(q.get("answer"), dict) else {}
+    yes = [lens[i] for i, a in answer.items() if a == "yes" and i in lens]
+    no = [lens[i] for i, a in answer.items() if a == "no" and i in lens]
+    if yes and no and min(yes) > max(no):
+        r.warn(w, "Yes の行がどれも No の行より長い（Yes の行だけが詳しくならないように）")
+    for o in opts:
+        n = len(words(o.get("note", "")))
+        if n > ROW_NOTE_WORDS:
+            r.warn(w, f"行 {o.get('id')} の note が {n} 語です（{ROW_NOTE_WORDS} 語まで）")
+    n_exp = len(words(en.get("explanation", "")))
+    if n_exp > EXPLANATION_WORDS:
+        r.warn(w, f"explanation が {n_exp} 語です（{EXPLANATION_WORDS} 語まで）")
+    total = n_exp + sum(len(words(o.get("note", ""))) for o in opts)
+    limit = ROW_FEEDBACK[0] * len(opts) + ROW_FEEDBACK[1]
+    if total > limit:
+        r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
+    check_sample_overlap(r, w, [stem] + [o.get("text", "") for o in opts], samples)
 
 
 def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], targets: dict,
@@ -660,17 +885,27 @@ def summarize(items: dict[str, tuple[str, dict]], written: dict[str, str], targe
         by_sc[sc].append((iid, it))
     width = max([8] + [len(str(sc)) for sc in by_sc])
     label = AXIS_LABELS[exam.axes[0]]
-    lines = [f"{label}{' ' * (width - 2 * len(label))}  計画  配分  作問済み  複数選ぶ"]
+    other = "dropdown" if "dropdown" in exam.types else "multi"  # 表の最後の列に数える型
+    lines = [f"{label}{' ' * (width - 2 * len(label))}  計画  配分  作問済み  "
+             f"{'ドロップダウン' if other == 'dropdown' else '複数選ぶ'}"]
     for sc in sorted(set(by_sc) | set(alloc)):
         its = by_sc.get(sc, [])
         lines.append(f"{sc:<{width}}  {len(its):>4}  {alloc[sc] or '-':>4}  {sum(i in written for i, _ in its):>8}  "
-                     f"{sum(it.get('type') == 'multi' for _, it in its):>8}")
+                     f"{sum(it.get('type') == other for _, it in its):>8}")
     lines.append(f"{'計':<{width - 1}}  {len(items):>4}  {sum(alloc.values()) or '-':>4}  {len(written):>8}  "
-                 f"{sum(it.get('type') == 'multi' for _, it in items.values()):>8}   （目標 {targets['total']}問）")
+                 f"{sum(it.get('type') == other for _, it in items.values()):>8}   （目標 {targets['total']}問）")
     by_dom = Counter(it.get("domain") for _, it in items.values())
     lines.append("分野: " + "、".join(f"{d} {by_dom[d]}/{n}" for d, n in targets["domains"].items()))
     by_pattern = Counter(it.get("pattern") for _, it in items.values())
     lines.append("型: " + "、".join(f"{p} {by_pattern[p]}/{n}" for p, n in targets.get("patterns", {}).items()))
+    dd_t = targets.get("dropdown")
+    if isinstance(dd_t, dict):
+        dd = [it for _, it in items.values() if it.get("type") == "dropdown"]
+        by_form = Counter(dropdown_form(it) for it in dd)
+        six = sum(1 for it in dd if isinstance(it.get("rows"), list) and len(it["rows"]) == 6)
+        lines.append(f"ドロップダウン: {len(dd)}/{dd_t.get('total')}（"
+                     + "、".join(f"{f} {by_form[f]}/{n}" for f, n in (dd_t.get("forms") or {}).items())
+                     + f"、6行 {six}/{dd_t.get('six_rows_max')}）")
     by_ts = Counter(it.get("ts") for _, it in items.values())
     done = [f"{ts} {by_ts[ts]}/{info['items']}" for ts, info in targets["task_statements"].items() if by_ts[ts]]
     lines.append("計画のある TS: " + ("、".join(done) if done else "なし"))
@@ -728,24 +963,28 @@ Answer every question below. For each one:
 - For every option, give a one-sentence reason why you chose it or did not.
 - Say whether any option you did not choose could also be defended as correct, and why.
 - Give your confidence in your choice from 1 (guess) to 5 (certain).
+- Some questions have numbered rows and a list of answers instead of lettered options. For those, choose one answer from the list for every row (an answer can be used for more than one row), give a reason for each row, and list in "also_defensible" the rows whose answer could also be defended differently.
 
 Work only from the text below. Do not read files or search for anything.
 
 Reply with a single JSON object, with no other text:
 
-{"Q1": {"choice": ["B"], "confidence": 4, "reasons": {"A": "...", "B": "...", "C": "...", "D": "..."}, "also_defensible": []}}
+{"Q1": {"choice": ["B"], "confidence": 4, "reasons": {"A": "...", "B": "...", "C": "...", "D": "..."}, "also_defensible": []},
+ "Q2": {"choice": {"1": "Yes", "2": "No", "3": "No", "4": "Yes"}, "confidence": 3, "reasons": {"1": "...", "2": "...", "3": "...", "4": "..."}, "also_defensible": ["3"]}}
 """
 SOLVER_OPTIONS_ONLY = """# Options without questions
 
 Each block below lists only the answer options of a multiple-choice question; the question itself is hidden.
 Guess which option is the correct answer (or which options, if the block says to choose more than one), using only the options themselves.
 Explain briefly what made you pick it, and give your confidence from 1 (guess) to 5 (certain).
+Some blocks list numbered rows and a list of answers instead of options. For those, guess one answer from the list for every row.
 
 Work only from the text below. Do not read files or search for anything.
 
 Reply with a single JSON object, with no other text:
 
-{"Q1": {"choice": ["B"], "confidence": 2, "why": "..."}}
+{"Q1": {"choice": ["B"], "confidence": 2, "why": "..."},
+ "Q2": {"choice": {"1": "Yes", "2": "No", "3": "No", "4": "Yes"}, "confidence": 2, "why": "..."}}
 """
 
 
@@ -771,13 +1010,24 @@ def blind(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | None
         label = f"Q{n}"  # 問題IDは TS の番号を含み、手がかりになるので用紙には出さない
         opts = list(q["en"]["options"])
         random.Random(f"{seed}:{q['id']}").shuffle(opts)
-        letters = {LETTERS[i]: o["id"] for i, o in enumerate(opts)}
-        key[label] = {"id": q["id"], "letters": letters, "answer": sorted(l for l, oid in letters.items() if oid in q["answer"]),
-                        "select": q["select"]}
         sc = scen.get(q.get("scenario"))
         if sc and q.get("scenario") != current:
             current = q.get("scenario")
             full.append(f"## Scenario: {sc['name']['en']}\n\n{sc['description']['en']}\n")
+        if q.get("type") == "dropdown":
+            # 行は 1, 2, … と番号を振り、答えは答えの名前（Yes、MCP server など）で書いてもらう
+            names = {c["id"]: c["text"] for c in q["en"]["choices"]}
+            rows = {str(i + 1): o["id"] for i, o in enumerate(opts)}
+            key[label] = {"id": q["id"], "type": "dropdown", "rows": rows,
+                          "answer": {k: names[q["answer"][oid]] for k, oid in rows.items()}}
+            listed = "Answers: " + " / ".join(names.values())
+            lines = "\n".join(f"{i + 1}. {o['text']}" for i, o in enumerate(opts))
+            full.append(f"### {label}\n\n{q['en']['question']}\n\n{listed}\n\n{lines}\n")
+            only.append(f"### {label}\n\nChoose one answer for every row. {listed}\n\n{lines}\n")
+            continue
+        letters = {LETTERS[i]: o["id"] for i, o in enumerate(opts)}
+        key[label] = {"id": q["id"], "letters": letters, "answer": sorted(l for l, oid in letters.items() if oid in q["answer"]),
+                        "select": q["select"]}
         lines = "\n".join(f"{LETTERS[i]}. {o['text']}" for i, o in enumerate(opts))
         full.append(f"### {label}\n\n{q['en']['question']}\n\n{lines}\n")
         how_many = "Choose one option." if q["select"] == 1 else f"Choose {q['select']} options."
@@ -798,10 +1048,22 @@ def grade(out_dir: Path) -> list[str]:
         iid = k["id"]
         f = ans.get("full", {}).get(label, {})
         o = ans.get("options_only", {}).get(label, {})
+        others = ",".join(f.get("also_defensible", [])) or "-"
+        if k.get("type") == "dropdown":
+            # 行ごとに見て、合った行の数を出す（採点はすべての行が合ったときだけ ○）
+            want = k["answer"]
+            choice = f.get("choice") if isinstance(f.get("choice"), dict) else {}
+            ochoice = o.get("choice") if isinstance(o.get("choice"), dict) else {}
+            hit = sum(str(choice.get(i, "")).strip().lower() == a.lower() for i, a in want.items())
+            ohit = sum(str(ochoice.get(i, "")).strip().lower() == a.lower() for i, a in want.items())
+            mark = "○" if hit == len(want) else "×"
+            omark = ("当たり" if ohit == len(want) else f"{ohit}/{len(want)}行") if ochoice else "-"
+            rows.append(f"{label:<4}  {iid:<18}  {len(want)}行   {mark} {hit}/{len(want)}行  "
+                        f"{f.get('confidence', '-')!s:<6}  {others:<8}  {omark}（{o.get('confidence', '-')}）")
+            continue
         choice, ochoice = sorted(f.get("choice", [])), sorted(o.get("choice", []))
         mark = "○" if choice == k["answer"] else "×"
         omark = "当たり" if ochoice == k["answer"] else "外れ" if ochoice else "-"
-        others = ",".join(f.get("also_defensible", [])) or "-"
         rows.append(f"{label:<4}  {iid:<18}  {''.join(k['answer']):<5}  {mark} {''.join(choice) or '-':<3}  "
                     f"{f.get('confidence', '-')!s:<6}  {others:<8}  {omark}（{o.get('confidence', '-')}）")
     return rows

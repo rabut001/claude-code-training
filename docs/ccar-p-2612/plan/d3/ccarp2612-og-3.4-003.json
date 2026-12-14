@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-3.4-003",
+  "setting": "retail",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An online retailer's support assistant handles about 50,000 conversations a day. A coordinator routes each conversation to subagents for orders, returns, and product questions; all of them use the same model and the same API key. Cost monitoring in prose: finance reads the provider's usage report grouped by model and by API key, and an alert fires when daily spend exceeds its 30-day average by 30%; daily spend normally swings by up to 25% with promotions. Cost telemetry from a later trace analysis: after a release, the returns subagent's input tokens per conversation rose from about 18,000 to about 95,000; returns handle about 8% of conversations; total daily tokens rose from about 2.0 billion to about 2.3 billion and daily spend by about 12%; output tokens did not change. Nobody noticed for 26 days, until the monthly invoice review. Do not say why the returns subagent's input grew. End with a question such as 'Which monitoring change would most likely have surfaced this within a day of the release?'",
+  "tests": "A cost runaway in one component hides in totals that already swing: attribute token use to each subagent and alert against each component's own baseline; breakdowns by model or key cannot separate components that share them, and caps act on a quantity that did not change.",
+  "correct": [
+    {
+      "point": "Attribute token use to each subagent and alert when any subagent's tokens per conversation rise well above that subagent's own recent level.",
+      "basis": [
+        "S121",
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Alert on daily spend for each model and for each API key, comparing each series with its own 30-day average.",
+      "why_wrong": "Every subagent shares one model and one key, so each series is the total, whose 12% rise hides in promotion swings.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Review the provider's usage report every week instead of every month, comparing each week's spend with the week before.",
+      "why_wrong": "Weekly totals still mix the 12% rise with promotion swings of up to 25%, and arrive days after the release.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Set a limit on output tokens per turn for every subagent, so that no single component can run up costs unnoticed.",
+      "why_wrong": "Output tokens did not change; the growth was in input, and a cap would bound effects rather than report them.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S77"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage"
+    },
+    {
+      "title": "Claude API: Usage and Cost Analytics API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short purpose of similar weight (plan/README.md, authoring guide 4-3).",
+    "Lesson from the pilot and b01: the option a best-practice reader picks without the stem is the per-model and per-key breakdown (attribution looks right); it is wrong because of the stated fact that all subagents share one model and one API key, so each series equals the total. Right in another stem: components on different models or keys. Weekly review: right in another stem with a stable baseline and no time pressure; ruled out by promotion swings and the 'within a day' ask. Output cap: right in another stem where output runs away and the ask is to bound cost; ruled out by 'output tokens did not change' and by the detection ask.",
+    "Arithmetic (check when writing): 8% of 50,000 = 4,000 returns conversations; (95,000 - 18,000) x 4,000 = 308 million extra tokens a day; 2.0 billion + 0.31 billion = about 2.3 billion (+15%). Daily spend +12% is a stated figure (input tokens are priced below output tokens; do not derive it in the item). 12% is below the 30% alert and inside the usual 25% promotion swing. For the returns subagent alone, tokens per conversation rose about fivefold (18,000 to 95,000), which a per-subagent alert catches on the first day.",
+    "Symptom item: the stem shows the existing cost monitoring and the trace-analysis figures; it does not say that nothing attributes cost to subagents, and does not explain the returns subagent's change.",
+    "G-3.4-c: attribution in words; no report names, grouping fields, freshness figures, or list prices; a budget or cap is never the answer to a detection question. G-3.3-a: no model names. Do not reuse 3.3-004's cache-telemetry set-up or old sample Q2 (repeated system prompt, caching)."
+  ]
+}

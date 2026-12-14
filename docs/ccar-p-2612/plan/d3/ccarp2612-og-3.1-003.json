@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-3.1-003",
+  "setting": "legal-compliance",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A law firm runs two agents on its document-management MCP server, which offers 12 tools. The clause-extraction agent reads contracts that counterparties send in and fills a clause table; it searches and reads documents and never changes them. The drafting agent uses all 12 tools (search, read, redline, comment, save draft, save version, compare, delete draft, and others); its evaluation shows that 14% of runs pick the wrong one of the similar saving and versioning tools, and rewriting those tools' descriptions last quarter left the rate unchanged. The platform team's proposal, summarized in prose: replace the 12 tools with one `manage_documents` tool that takes an `action` parameter (search, read, redline, save, delete, and so on) and give that one tool to both agents, to cut wrong tool choices and tool-definition tokens. Do not say which agent's facts decide the answer. End with a question such as 'How should the firm respond to the proposal?'",
+  "tests": "Consolidation and least privilege are both sound but decide per role: a consolidated tool with an action parameter reduces selection errors where one agent uses most operations, but given to a read-only agent that processes untrusted documents it hands over write and delete actions; consolidate for the drafting agent, give the extraction agent separate read tools, and accept maintaining two tool surfaces.",
+  "correct": [
+    {
+      "point": "Adopt the consolidated tool for the drafting agent only, and give the extraction agent separate search and read tools; the firm accepts maintaining two tool surfaces for one server.",
+      "basis": [
+        "S42",
+        "S143",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the 12 separate tools and give each agent only the tools it uses; least privilege outweighs the drafting agent's tool-choice errors.",
+      "why_wrong": "The drafting agent would still choose among the similar saving and versioning tools behind its 14% wrong picks.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S42",
+        "S143"
+      ]
+    },
+    {
+      "point": "Give both agents the consolidated tool, and limit the extraction agent to the search and read actions through its prompt; one tool surface is simpler to maintain.",
+      "why_wrong": "The extraction agent would hold redline and delete actions while reading counterparty documents; a prompt does not remove them.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S52",
+        "S82"
+      ]
+    },
+    {
+      "point": "Roll out the single tool to both agents, and log every non-read action by the extraction agent for the weekly compliance review, which catches any misuse.",
+      "why_wrong": "The log shows a changed or deleted document after it happened; the extraction agent still holds those actions.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option it can; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short justification or trade-off of similar weight, in the new samples' 'action; trade-off' form (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item: two generally correct approaches (consolidate related operations into fewer tools [S42]; give each role only the tools it uses [S03 TS 2.3]) and the stem's facts decide per agent: the drafting agent's measured selection errors favor consolidation; the extraction agent's untrusted input and read-only job favor separate read tools. The stem must not rank the two agents' facts or say which decides. The correct option names its cost (two tool surfaces).",
+    "Lesson from the pilot: the option a least-privilege reader would pick without the stem (keep separate tools, scope per agent) is wrong because of the stated 14% wrong picks among the drafting agent's similar tools. The prompt and logging options are ruled out by principle (an instruction or a log does not remove a capability).",
+    "G-3.1-c: no tool search, deferred loading, caching, or other context feature in any option; the token saving is the proposal's stated motive only. G-3.1-a: no field, rule, or permission-mode names. Avoid CCAR-F 2.3 set-ups (18 tools vs 4-5; a synthesis agent doing web searches; `fetch_url` → `load_document`); the 12-tool count is not the decisive fact. Not 3.2: no credentials or identities.",
+    "Right in another stem: separate tools scoped per agent when no agent shows selection errors; one consolidated tool for every agent when all agents need every action; logging as a detective layer next to removed capabilities.",
+    "Review b01 (2026-12-14): the first version said the drafting agent used 10 of 12 tools, so the consolidated tool (which exposes every action) widened the drafting agent's reach and the blind solver chose 'keep separate tools' (also arguing clearer descriptions could fix the 14%). The stem now says the drafting agent uses all 12 tools, so consolidation adds no capability for it, and that rewritten descriptions did not lower the rate, so the separate-tools option is ruled out by stem facts."
+  ]
+}

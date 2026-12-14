@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-3.2-002",
+  "setting": "knowledge-base",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An analytics team runs a nightly job in the company's Kubernetes cluster that summarizes support tickets with the Claude API. The cluster already gives each workload an identity token from the company's identity provider, which other teams use to reach cloud services without stored secrets. Show the job's credential settings as short fields: an API key scoped to the analytics workspace only, `expires: never`, stored as a CI secret and injected as an environment variable. A security review found the key in a build-log export shared with a vendor three months ago; usage records show no misuse. The review asks the team to remove the risk that a copied credential stays usable indefinitely, with the least ongoing manual work. End with a question such as 'Which approach best addresses the review's finding?'",
+  "tests": "Short-lived federated credentials (G-3.2-b): when an identity provider already issues workload identities and the risk is the static key's lifetime, authenticate with short-lived tokens from the workload identity and delete the static key; rotation, storage changes and narrower scope do not end indefinite validity.",
+  "correct": [
+    {
+      "point": "Authenticate the job with short-lived tokens issued from its workload identity for the analytics workspace, then delete the static key.",
+      "basis": [
+        "S64",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rotate the key every 90 days with an automated job that writes each new key to the CI secret store.",
+      "why_wrong": "Each key stays valid until the next rotation, so a copied key remains usable for months; the cluster can already issue short-lived tokens.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Move the key from the CI secret store into the company's secrets manager and mask it in all build logs.",
+      "why_wrong": "It stops this leak path, but the key still never expires, so any copy, including the vendor's export, stays usable.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Replace the key with separate keys for each stage of the job, each scoped to the narrowest workspace it needs.",
+      "why_wrong": "The key is already limited to the analytics workspace; more keys that never expire keep the lifetime risk the review named.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63",
+        "S62"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Workload identity federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation"
+    },
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "G-3.2-b (decided by the user 2026-12-14): the correct option says 'short-lived tokens issued from its workload identity' in plain words; the stem says an identity provider issues workload identities and the decisive risk is the key's lifetime; no option turns on the feature name, token lifetimes, precedence between credentials, or the provider list. G-3.2-a: write 'an API key scoped to the analytics workspace', never 'workspace key'. G-3.2-g: no IP allowlisting in this item (the copy is outside the company).",
+    "Do not reuse CCDV-F 2612 7.3 angles (key in a browser bundle, per-environment workspace keys, rotation after a leak in a web app).",
+    "Stem facts that rule out each wrong option: rotation by 'copied credential stays usable' (months between rotations) and the identity provider already available; secrets manager by the key never expiring and the existing copy at the vendor; per-stage keys by the key already being scoped to one workspace. Each is right in another stem: automated rotation when no identity provider exists, a secrets manager when the risk is the storage path, narrower keys when the risk is scope."
+  ]
+}

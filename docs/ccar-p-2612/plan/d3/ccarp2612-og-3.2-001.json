@@ -1,0 +1,69 @@
+{
+  "id": "ccarp2612-og-3.2-001",
+  "setting": "saas-tenant",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A B2B invoicing platform gives each customer tenant an assistant that calls the platform's billing MCP server over HTTP. Describe the design in prose: users sign in through the platform's identity provider; the client obtains a token issued for the billing MCP server on the signed-in user's behalf; the server verifies the token's signature and that it was issued for this server, does not forward it, and then calls the internal billing API with one integration account that can read every tenant's invoices, passing a `customer_id` argument that the model fills in from the conversation. Symptom: a user at tenant A asked about invoices for a company that is a customer of tenant B and received tenant B's invoice totals; the billing API's audit log shows the integration account's call with tenant B's `customer_id`. Do not name the cause (the server acting with its own all-tenant rights on a model-supplied ID). End with a question such as 'Which change most directly closes this path?'",
+  "tests": "Privilege escalation through a server acting with its own broader rights: the MCP server must authorize each call as the verified user (derive tenant and user from the token, use that user's scoped access or check the grant every call), not trust an ID from the model with an all-tenant account.",
+  "correct": [
+    {
+      "point": "Have the billing MCP server derive the tenant and user from the verified token and check that user's access to the requested customer on every call.",
+      "basis": [
+        "S132",
+        "S131"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the client request tokens bound to the billing MCP server's address, and have the server reject tokens issued for other services.",
+      "why_wrong": "The server already accepts only tokens issued for it; the leak came from the server's own all-tenant account, not a misdirected token.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S131"
+      ]
+    },
+    {
+      "point": "Shorten the lifetime of the tokens the client obtains for the billing MCP server, so that any token in circulation is usable only briefly.",
+      "why_wrong": "No token was stolen; a signed-in user's valid token led to the access, which shorter lifetimes do not prevent.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S132"
+      ]
+    },
+    {
+      "point": "Record every `customer_id` the assistant passes to the billing tools, and alert security when an ID belongs to another tenant.",
+      "why_wrong": "An alert arrives after another tenant's invoices were already disclosed; the server still grants the access.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP: Security best practices",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Authorization security considerations",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "G-3.2-e: options state principles in words (accept only tokens issued for this server; never forward the caller's token; check access per call); no RFC numbers, OAuth parameter or claim names decide an option. One decisive detail per stem: here the server's own all-tenant rights with a model-supplied ID; the stem rules out audience and passthrough explicitly. G-3.2-h: the answer is a control where access is granted, never a prompt instruction.",
+    "Do not reuse: guide sample 3 or old sample 1; notes 3.2 rows 7, 8 and 10 decisive details (passthrough, wrong audience, sequential state handles).",
+    "Stem facts that rule out each wrong option: audience binding by 'verifies ... that it was issued for this server'; shorter tokens by the access coming from a valid signed-in user's token; alerting by the disclosure having already happened (and alerting not preventing). Each is right in another stem: audience binding when a token for another service is accepted, short lifetimes when a token leaks, alerting as a detective layer when prevention exists."
+  ]
+}

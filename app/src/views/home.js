@@ -3,7 +3,7 @@
 import { el } from "../util.js";
 import { loadIndex, loadExam } from "../data.js";
 import { getProgress, getSession } from "../storage.js";
-import { overallStats } from "../quiz.js";
+import { overallStats, selectionCount } from "../quiz.js";
 import { card, countText, editionLabel, editionNotice, emptyState, examTitle, sessionLabel } from "../components.js";
 
 export async function homeView(ctx) {
@@ -17,7 +17,7 @@ export async function homeView(ctx) {
     if (entry) {
       const exam = await loadExam(entry.id);
       const done = session.mode === "mock"
-        ? `${session.ids.filter((id) => (session.sel[id] || []).length).length} / ${session.ids.length}問 回答済み`
+        ? `${session.ids.filter((id) => selectionCount(session.sel[id])).length} / ${session.ids.length}問 回答済み`
         : `${Object.keys(session.graded).length} / ${session.ids.length}問 採点済み`;
       resume = card(
         { href: "#/quiz", className: "card--resume" },
