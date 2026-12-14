@@ -1,0 +1,75 @@
+{
+  "id": "ccarp2612-og-6.1-001",
+  "setting": "it-ops",
+  "material": "discovery-notes",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "evaluate-proposal",
+  "situation": "An IT operations team has drafted a 12-month internal SLA for its Claude incident-triage assistant. Describe the design in prose: for each alert the assistant makes four model calls in sequence, each taking 8 to 11 seconds in the pilot, and runbook and log lookups add about 5 seconds per alert; the team's API limits are 100 requests and 400,000 input tokens a minute, and a call averages 4,000 input tokens; the configured model version, the one tested in the pilot, is listed as active with retirement not sooner than 20 months from now; the team's provider workspace runs inference and stores data only in the US. Quote the four draft clauses inline: a triage note within 30 seconds of the alert for 95% of alerts; up to 300 alerts an hour, at most 15 in any minute; the pilot-tested model version for the whole term; alert content processed only in the US. Do not compute any total or say which clause fails. End with a question such as 'Which clause can the proposed design not meet?' Stay within 110 words.",
+  "tests": "Read each commitment against the stated design figures: four sequential calls of at least 8 seconds plus 5 seconds of lookups take at least 37 seconds, so no alert can get its note within 30 seconds; the clauses that sound bold (a fixed version for the term, a peak volume, a data-location rule) are supported by the stated retirement bound, the computed load against the team's limits, and the workspace's stated processing location.",
+  "correct": [
+    {
+      "point": "The clause promising a triage note within 30 seconds of the alert for 95% of alerts.",
+      "basis": [
+        "S01",
+        "S17"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The clause promising the pilot-tested model version for the whole 12-month term.",
+      "why_wrong": "Retirement is not sooner than 20 months away, beyond the 12-month term.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S15",
+        "S14"
+      ]
+    },
+    {
+      "point": "The clause promising up to 300 alerts an hour with at most 15 in any minute.",
+      "why_wrong": "15 alerts use 60 requests and 240,000 input tokens a minute, within the 100 and 400,000 limits.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "The clause promising that alert content is processed only in the United States.",
+      "why_wrong": "The team's workspace runs inference and stores data only in the US.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    },
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    }
+  ],
+  "avoid": [
+    "Symptom item (lesson 1, lesson 10): without the stem, the fixed-version clause reads as the classic unsupportable commitment (models retire) and the data-location clause as the risky one; the stated retirement bound (not sooner than 20 months, term 12 months) and the workspace's stated US-only processing rule them out. The answer comes only from adding the stated per-call times. Do not state the end-to-end time, a percentile of the total, or that the calls could run in parallel.",
+    "Arithmetic (check when writing): latency at least 4 x 8 + 5 = 37 s and up to 4 x 11 + 5 = 49 s, against 30 s; even the fastest alert misses by 7 s (23%). Peak load 15 alerts x 4 calls = 60 requests a minute (60% of 100) and 60 x 4,000 = 240,000 input tokens (60% of 400,000). The minute cap in the clause closes the burst argument (300 an hour arriving in a few minutes).",
+    "Airtight check: 'not sooner than 20 months' is a lower bound, so the version cannot retire inside the 12-month term; the clause promises the version, not identical outputs (G-6.1-b, G-6.1-d). A reader might argue overload errors could break the volume clause; the clause promises handling the volume, not availability, and the load is 60% of the team's limits. A reader might argue tool execution elsewhere breaks the US clause; the design has no provider-side tool execution and the workspace stores data in the US.",
+    "Options are noun phrases of the same form ('The clause promising ...') and similar length; no option carries a reason or a stem figure the others lack; options differ only in which clause they name. Keep the clause wording neutral (no 'only', 'always', 'guaranteed' beyond what the draft says).",
+    "G-6.1-c: limits and call times are the team's figures; no tier, RPM default, or product latency figure. G-6.1-b: no real model, ID, date, or status label beyond 'active'. G-6.1-e: no geo value or parameter name. Not 1.2 (which component fails first under load): the question is which written commitment the design cannot meet, and the failing one is latency, not a capacity. Not 1.5-005 (a memo that never measured the SLA). Not 3.3 (no fix is asked)."
+  ]
+}

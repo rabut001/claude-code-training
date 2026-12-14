@@ -10,42 +10,41 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An insurer's six product lines each send customers a letter explaining a premium change at renewal, about 20,000 letters a month in all, and want to use Claude to write them. State the requirements note in prose: every letter must contain the disclosure paragraphs the compliance team mandates for its product and state, and a sent letter cannot be recalled; the compliance team must approve every change to how letters are produced before it takes effect; each line's engineers change their own systems weekly without compliance review; each line can send the policy data and the reason for the change; in a pilot, two lines' general-purpose agents loaded a compliance-published package of disclosure instructions for 372 of 400 letters, and the other 28 letters lacked at least one mandated disclosure. Do not say which fact decides. Keep the stem near 110 words. End with a question such as 'Which design should the insurer adopt?'",
-  "tests": "Select the pattern by the risk profile and governance, not by reuse alone: when every output must carry mandated content, outputs cannot be recalled, and one team must approve every change, the shared capability is a fixed code path that the governing team owns and every line calls with self-contained inputs. The mandated content is inserted and checked in code; Claude writes only the free text. A package each line's agent loads leaves its use to the model, and the measured shortfall shows it does not hold on every letter. The trade-off is that the lines cannot change their letters themselves.",
+  "situation": "An insurer will use Claude to produce renewal letters that explain each customer's premium change. State only the facts below, in prose; the stem should contain nothing that no option's judgement uses (user's review, 2026-12-14). (1) Every letter must contain the disclosure paragraphs that compliance has approved for its product and state; compliance keeps them as fixed text. (2) A sent letter cannot be recalled. (3) Every letter goes through the same steps: read the policy data and the reason for the change, write the explanation, add the disclosures, send. (4) Pilot: a general-purpose letter agent loaded compliance's disclosure instructions and paragraphs when it judged them relevant; it loaded them for 372 of 400 letters, and the other 28 lacked at least one disclosure; of the 372 letters with the instructions and paragraphs in context, 9 still lacked one. Do not mention product lines, ownership, change approval, or letter volume. Do not say which fact decides. Keep the stem near 90 words. End with a question such as 'Which architecture should the insurer use to produce the letters?'",
+  "tests": "Select among the four patterns (workflow, Skills-based, augmented LLM, agentic) by the risk profile and justify the delegation boundary: when every output must carry fixed mandated content, outputs cannot be recalled, and every output follows the same steps, the pattern is a workflow, a fixed code path in which code inserts and checks the mandated content and Claude writes only the free text. A skill leaves loading to the model (28 of 400 not loaded); having the content in context with an instruction still leaves inclusion to the model (9 of 372); an agent chooses its own steps although the steps never vary.",
   "correct": [
     {
-      "point": "Run one letter service the compliance team owns, where code inserts the approved disclosures, Claude writes only the explanation, and a check confirms each disclosure before sending; accept that lines cannot change letters themselves.",
+      "point": "Build a fixed code path that reads the policy data, has Claude write only the explanation, then inserts the approved disclosure paragraphs and checks them before sending; accept that every letter follows one fixed sequence.",
       "basis": [
-        "S01",
         "S140"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Publish the disclosure rules and templates as one skill the compliance team reviews and versions, loaded by each line's agent when it writes a letter; accept testing each version before release.",
-      "why_wrong": "The agent decides when to load it; the pilot missed it on 28 of 400 letters, and sent letters cannot be recalled.",
+      "point": "Package the disclosure instructions and paragraphs as a skill that compliance versions, loaded by the letter agent when a letter needs it; accept testing each version before release.",
+      "why_wrong": "The agent decides when to load the skill; the pilot left it unloaded on 28 of 400 letters, which then lacked disclosures, and sent letters cannot be recalled.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
         "S33",
-        "S35"
+        "S144"
       ]
     },
     {
-      "point": "Give each line its own letter workflow with the approved disclosure templates copied into its code; accept six copies to update whenever the compliance team changes a template.",
-      "why_wrong": "Each line's engineers change their own systems weekly without compliance review, so changes to letter production escape approval.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": [
-        "S01"
-      ]
-    },
-    {
-      "point": "Run one agent the compliance team owns that reads each line's data, chooses which disclosures apply, and is instructed to include every mandated one; accept a higher cost per letter.",
-      "why_wrong": "Content every letter must carry is left to an instruction the model follows most of the time, and errors cannot be recalled.",
+      "point": "Make one model call per letter with the applicable disclosure paragraphs retrieved into the prompt and an instruction to include each one; accept a longer prompt for every letter.",
+      "why_wrong": "Having the paragraphs in context does not ensure they appear: 9 of the 372 pilot letters with them in context still lacked one, and letters cannot be recalled.",
       "kind": "judgment",
       "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Give an agent tools to read policy data, look up the disclosure rules, and write and send each letter, choosing its own steps; accept a higher cost per letter.",
+      "why_wrong": "Every letter follows the same steps, so there is nothing for the model to plan; the agent also leaves inclusion of the disclosures to the model.",
+      "kind": "judgment",
+      "trap": "over-engineered",
       "basis": [
         "S140"
       ]
@@ -57,17 +56,15 @@
       "url": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
-      "title": "Claude API: Skills for enterprise",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+      "title": "Claude API: Agent Skills overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
     }
   ],
   "avoid": [
-    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option names who owns it, where the disclosures come from, and what it accepts, in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Do not label any option 'Skills-based', 'workflow', 'agent', or 'augmented LLM' alone (G-1.3-a).",
-    "One stem fact per wrong option: the skill fails on the pilot's measured shortfall (28 of 400 letters without the package and missing disclosures) with letters that cannot be recalled; the per-line copies fail because each line's engineers change their own systems weekly without compliance review, against the rule that compliance approves every change; the compliance-owned agent fails because the mandated content depends on an instruction (P3), on letters that cannot be recalled. The correct option meets all: the lines send self-contained inputs (policy data and the reason), compliance owns the only code path, disclosures come from approved templates and are checked before sending.",
-    "Lesson 1 (option that looks best without the stem is wrong): without the stem, one skill that compliance reviews and versions, reused by all six lines, looks like the modern, reuse-friendly answer (and it is the answer in 001). Only the pilot figure and the rule that every letter must carry the disclosures rule it out here. Contrast with 001: there the work needs each team's own repository; here the inputs can be sent to a shared service.",
-    "Arithmetic (check when writing): 400 - 372 = 28 letters (7%) without the package; at 20,000 letters a month, about 1,400 letters a month would be at risk. The stem gives 372 of 400 and 28; it need not give the monthly projection.",
-    "Right in another stem: the skill when the content is guidance rather than mandated in every output, or the work needs each consumer's own context (001); per-line workflows when each line's code changes go through compliance review; a compliance-owned agent when letters vary so much that no fixed sequence covers them and a person reviews each before sending.",
-    "G-1.3-c: the measured triggering shortfall is a stem fact; no claim that skills are unreliable in general; no version default, scanning, cap, or surface. G-1.3-b: the boundary in each option is stated as who owns the path and what Claude writes. Insurance claims are not the subject (the user's reference question: claims assigned to Claude, a deterministic system, and a privileged human); no option assigns work to people.",
-    "Not sample New Q1 or New Q3; not 1.2-004 (loan applications, rules table, regional access: there the decision was about scale, maintainability, and access); not 1.1-003 (payroll payments)."
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Do not label any option 'Skills-based', 'workflow', 'agent', or 'augmented LLM' alone (G-1.3-a): describe each by its behaviour.",
+    "One option per pattern, each ruled out by its own stem fact: the skill by 28 of 400 not loaded; the single call with retrieved paragraphs by 9 of 372 with them in context still missing one; the agent by every letter following the same steps. The correct option meets all: fixed text inserted and checked in code before an unrecallable send; Claude writes only the explanation. Arithmetic: 372 + 28 = 400; 9 of 372.",
+    "Right in another stem: the skill when the content is guidance rather than mandated in every output, or many teams need it in their own context (001); the single call with retrieved content when a person reviews each letter before sending or the content need not be verbatim; the agent when letters need different steps that cannot be predicted.",
+    "User's review (2026-12-14): the earlier version mixed in who owns and approves changes (compliance-owned service vs product lines' own workflows). Approval can be met by a review process without moving ownership, so ownership did not follow from the facts, and the extra facts were noise. Keep this item to pattern selection and the delegation boundary only. The user accepted that the correct option reads as the principle (code ensures mandated content), so an options-only solver may find it; clarity of the stem comes first here.",
+    "G-1.3-c: the measured loading shortfall is a stem fact; no claim that skills are unreliable in general. Insurance claims are not the subject (the user's reference question); no option assigns work to people. Not sample New Q1 or New Q3; not 1.2-004 (loan applications); not 1.1-003 (payroll payments); distinct from 1.3-004 (a fixed order left to an agent, root cause)."
   ]
 }

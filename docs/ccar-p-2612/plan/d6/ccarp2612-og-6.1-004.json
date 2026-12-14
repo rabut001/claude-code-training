@@ -1,0 +1,66 @@
+{
+  "id": "ccarp2612-og-6.1-004",
+  "setting": "knowledge-base",
+  "material": "throughput",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal knowledge assistant answers support agents' questions from company documents. Its draft SLA with the support organization promises answers within 20 seconds at up to 150 questions a minute, the support organization's measured peak, which lasts about 10 minutes at each shift change. Give the throughput data in prose: each question makes 5 model calls and takes about 12 seconds; the team's limit is 600 requests a minute, used by no other workload; a piloted two-call variant takes about 9 seconds and scored 1 point lower on the team's 400-question suite, within the support organization's accepted 2-point tolerance; the provider's account team can raise the limit to 620 requests a minute. Do not compute request rates, queue lengths, or waits. End with a question such as 'Which change best lets the assistant meet the draft SLA as written?' Stay within 110 words.",
+  "tests": "Check a throughput commitment against the stated limit and resolve it with the change whose computed load fits: 150 questions x 5 calls = 750 requests a minute against 600; the offered raise to 620 still leaves 750 over; a queue at the limit serves 120 questions a minute, so a 10-minute peak builds a backlog of about 300 questions and waits of about 2.5 minutes against 20 seconds; restating the peak to 120 drops the measured peak the support organization asked to cover; two calls per question make 300 requests a minute, half the limit, within the accepted quality tolerance.",
+  "correct": [
+    {
+      "point": "Adopt the two-call variant for every question and keep the draft SLA unchanged; accept the variant's suite score in place of the current design's.",
+      "basis": [
+        "S01",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Take the account team's raised request limit and keep the five-call design; accept the terms that come with the higher limit.",
+      "why_wrong": "750 requests a minute at peak still exceed the raised 620.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "Put a shared queue in front of the model calls that releases them at the team's request limit; accept a queue to operate at shift change.",
+      "why_wrong": "At 120 questions a minute, a 10-minute peak of 150 leaves about 300 queued, waiting minutes.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "Restate the peak in the draft SLA as 120 questions a minute and keep the five-call design; accept a lower promised peak.",
+      "why_wrong": "The support organization's measured peak is 150 a minute, which the SLA must cover.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    }
+  ],
+  "avoid": [
+    "Lesson 1 and 10: without the stem, a higher limit and a queue that smooths bursts read as the textbook fixes for a throughput clause, and restating the promise reads as the textbook clarification; the stated figures rule out all three. The correct option needs the computed load (300 of 600) and the stated tolerance.",
+    "Arithmetic (check when writing): current 150 x 5 = 750 requests a minute against 600 (25% over) and against the raised 620 (21% over). Queue at 600 a minute serves 600 / 5 = 120 questions a minute; over a 10-minute peak 150 - 120 = 30 more each minute, about 300 queued by the end, about 300 / 120 = 2.5 minutes of wait, far over 20 seconds. Two-call variant 150 x 2 = 300 requests a minute (50% of 600); answer time about 9 s within 20 s; score 1 point lower within the 2-point tolerance. 120 x 5 = 600 is the whole limit. Write no computed figure in the stem.",
+    "Airtight check: a reader might argue the raise plus a queue; no option combines them, and the raise alone leaves the peak over. A reader might argue the variant's quality loss; the stem states the support organization's accepted tolerance. A reader might argue bursts within a minute on the variant; 300 is half the limit. No caching, model-class, or tier argument appears: the stem does not mention caching or another model, and the limit is the team's figure (G-1.2-b, G-6.1-c).",
+    "Every option has the 'action; accept ...' form with neutral accept clauses ('a queue to operate', 'the terms that come with', 'a lower promised peak', 'the variant's suite score in place of'); options 21 to 26 words; wrong options start differently (Take / Put / Restate); the correct option cites no stem figure.",
+    "Not 1.2 (which component fails first under load): the question is the change that lets a written commitment hold. Not 3.3 (latency lever in a running system) or 1.4-005 (decomposition granularity). Not 3.8-004 (pacing within a per-minute limit enforced over shorter intervals): here the sustained peak exceeds the limit, so smoothing cannot help."
+  ]
+}
