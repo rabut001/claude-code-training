@@ -10,40 +10,40 @@
   "tags": [],
   "answer": ["b"],
   "en": {
-    "question": "A city's nightly Claude Agent SDK permit job processes 300 applications sequentially: read the file, check zoning, then reserve a slot through `book_inspection`. Each application takes about 35 seconds and is recorded as done when booking returns. The SDK retries failed model calls with backoff, honoring suggested waits; remaining errors reach the job. Schedules are due at 07:00. Logs show `run 1 01:00–03:04: apps 1–212 booked; app 213 model call overloaded after SDK retries`; `run 2 03:04–04:54: apps 1–188 booked; app 189 overloaded`; `run 3 04:54–07:49: apps 1–300 booked`. The scheduling system has three bookings for applications 1–188, two for 189–212. No booking call failed or timed out. Which change most effectively meets the publication deadline without duplicate bookings?",
+    "question": "A security firm's Claude API pipeline summarizes customers' vulnerability scans containing exploit names, proof-of-concept snippets, and affected hosts. Summaries are due 15 minutes after each scan. Its wrapper retries rate-limit and server errors with backoff, honoring `retry-after`; after three failed attempts it routes to a second model qualified for these reports. Error alerts stay quiet: 0.3% errors, all recovered. Analysts find 4% of ticket summaries empty. Recovered call: `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}`, then `HTTP 200 \"stop_reason\": \"end_turn\"`. Empty ticket: `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []`. Which change most effectively restores the missing summaries?",
     "options": [
       {
         "id": "a",
-        "text": "Make `book_inspection` return an application's existing reservation on a repeated call, using the application identifier to recognize a booking it has already completed.",
-        "note": "Deduplicating bookings leaves repeated file reading and zoning checks, so the recorded reruns still finish after 07:00."
+        "text": "Retry requests with empty responses on the same model, using backoff and a three-attempt limit while keeping the existing handling of request errors.",
+        "note": "The trace shows a refusal; resending the same request to the same model usually earns another refusal."
       },
       {
         "id": "b",
-        "text": "Use the job's completion records to skip finished applications and continue at the first unfinished application after an error reaches the job.",
-        "note": "Resuming preserves completed work and bookings; with no ambiguous booking failures, the unfinished application has no reservation to repeat."
+        "text": "Check each successful response's stop reason, route refusals to the second qualified model, and count refusals separately while keeping the existing handling of request errors.",
+        "note": "Route refusals by their stop reason rather than HTTP errors, preserving error recovery and measuring refusals separately."
       },
       {
         "id": "c",
-        "text": "Raise the SDK's retry limit for model calls, retaining backoff and server-suggested waits before the job receives an error after the last attempt.",
-        "note": "More attempts may reduce escaping errors, but any error that still reaches the job repeats completed work and bookings."
+        "text": "Raise the output token limit for summary requests to accommodate reports containing many findings, while keeping the existing retry and routing rules for request errors.",
+        "note": "The stop reason is refusal, not an output limit; the model declined before producing summary text."
       },
       {
         "id": "d",
-        "text": "Divide each night's applications into ten jobs of 30 applications, and start an affected job again from its first application after an error.",
-        "note": "Smaller jobs reduce repeated processing time, but their completed applications are still booked again after an error."
+        "text": "Send requests to the second qualified model after the first failed attempt instead of the third, while keeping backoff for retries on that model.",
+        "note": "The empty tickets' calls return HTTP 200; moving an error-triggered fallback earlier still misses these refusals."
       }
     ],
-    "explanation": "Resume long-running work from recorded progress after transient failures, preserving completed steps and their effects instead of executing them again."
+    "explanation": "Choose reliability controls from response semantics: refusal requires routing to another qualified model, while transient errors call for bounded retries."
   },
   "ja": {"status": "todo"},
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
     },
     {
-      "title": "Claude API: Handle errors",
-      "url": "https://platform.claude.com/docs/en/api/handle-errors"
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
     }
   ],
   "source": {"kind": "original", "license": "MIT"}
