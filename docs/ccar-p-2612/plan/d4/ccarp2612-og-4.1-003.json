@@ -1,0 +1,95 @@
+{
+  "id": "ccarp2612-og-4.1-003",
+  "setting": "retail",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "yes-no-effective",
+  "situation": "An online retailer's support chat assistant. Requirement sentence, early in the stem: the chat window closes any reply not completed within 10 seconds. Release 12 added a delivery-estimate tool that calls a carrier's service, which takes 4 to 9 seconds per call. Pre-release suite: 400 past chats, a quarter about delivery dates, run against the same tools as production; a judge grades each reply for resolution (93%, as in release 11), and tokens per chat are recorded (unchanged). Throughput after release, in words: 18% of replies to delivery questions were cut off at 10 seconds; replies that completed were correct, and traces show the tool was called on every delivery question. Then say the team has listed candidate metrics for the pre-release suite, and end with the yes-no-effective instruction (authoring guide 4-2; the noun may be 'metric'), with no condition in it. 50 to 90 words.",
+  "tests": "Latency is its own dimension: a suite that grades resolution and records tokens cannot see replies that are correct but too slow; the metric that would have caught it times each case end to end on a harness that calls the same tools as production and gates on the stated limit. Metrics on dimensions that did not move (tokens, resolution, the tool call itself, more cases graded the same way) detect nothing.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Time each chat from question to completed reply, and fail the release if over 1% exceed 10 seconds.",
+      "answer": "yes",
+      "why": "The suite already calls the slow carrier service, so timing each reply exposes the cut-offs before release.",
+      "kind": "judgment",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    },
+    {
+      "point": "Record tokens per chat, and fail the release if the average rises 20% above release 11's.",
+      "answer": "no",
+      "why": "Tokens per chat stayed unchanged; the delay came from the carrier service, not from longer requests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Grade resolution with a second, independent judge, and fail the release if either judge scores below 90%.",
+      "answer": "no",
+      "why": "Completed replies were correct and resolution held at 93%; another judge measures the same dimension.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Check in each transcript that the delivery-estimate tool is called for every delivery question.",
+      "answer": "no",
+      "why": "Traces show the tool was called on every delivery question; the call itself was not the failure.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Add 200 recent delivery-question chats to the suite, graded for resolution like the existing cases.",
+      "answer": "no",
+      "why": "More cases graded for resolution still record no response time, so slow replies still pass.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6, plan/README 'ドロップダウンの問題'): situation, then the requirement (10-second limit) as a short fact early in the stem, then the fixed yes-no-effective instruction; no condition inside the instruction. Rows 8 to 20 words, one metric each, similar length, all starting with a verb; the yes row is not longer or more detailed than the no rows. Yes count 1 (earlier yes-no items have 4, 2, 3 and 2).",
+    "Stem facts and the row each decides: 'run against the same tools as production', 'carrier service takes 4 to 9 seconds per call', and '18% cut off at 10 seconds' make row 1 yes (a quarter of 400 chats = 100 delivery chats; 18% of them is about 18 replies, 4.5% of the suite, above the 1% gate); 'tokens per chat recorded (unchanged)' makes row 2 no (the stated-fact No row); 'resolution 93%, as in release 11' and 'replies that completed were correct' make row 3 no (93% is above the 90% bar); 'the tool was called on every delivery question' makes row 4 no; 'graded for resolution' with no time recorded makes row 5 no. Rows do not decide each other.",
+    "Each no row is right in another stem: a token gate when a change lengthens requests; a second judge when one judge's scores drift from human ratings; a tool-call check when the tool is skipped; more delivery cases when delivery questions were absent from the set.",
+    "Direct item: the suite's list of what it measures visibly lacks time. G-4.1-a: the limit is the team's own figure; no model speed or tool latency default. G-4.1-c: no production monitor row and no row that fixes the tool (caching, timeouts, a faster carrier); the harness is stated to match production.",
+    "Not 3.3 (relieving the binding latency constraint) and not 4.6 (latency optimization): the question is the missing eval metric, not how to make replies faster. Not 3.4-001 (fallback share) or 3.8-004."
+  ]
+}
