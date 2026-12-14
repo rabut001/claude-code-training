@@ -191,8 +191,8 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
     "status": "draft",
     "question": "…",
     "choices": [
-      { "id": "yes", "text": "はい" },
-      { "id": "no", "text": "いいえ" }
+      { "id": "yes", "text": "Yes" },
+      { "id": "no", "text": "No" }
     ],
     "options": [ { "id": "a", "text": "…", "note": "…" } ],
     "explanation": "…"
@@ -213,7 +213,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `answer` | オブジェクト。キーは**すべての行**の `id`（`a`, `b`, …）、値はその行の正解の答えの `id` |
 | `en.choices[].id` | YES/NO は `yes` と `no`。選択の形は、英小文字で始まり、英小文字・数字・ハイフンだけの2〜24文字（`auth-server` など）。1文字の id は使わない（行の `id` と区別するため） |
 | `en.choices[].text` | ドロップダウンに出す短い言葉（空にしない）。YES/NO は `Yes` と `No` |
-| `ja.choices[].text` | 答えの訳。YES/NO は `はい` と `いいえ` |
+| `ja.choices[].text` | 答えの訳。YES/NO は訳さず、`Yes` と `No` のまま（本番の試験の表示に合わせる。ユーザーの決定。2026-12-14）。問題文や行の訳の中でも "Yes"・"No" と書く |
 | `en.options` | 行。3〜6個。`id` は `a` から順に付ける |
 | `en.options[].note` | その行の答えの理由 |
 

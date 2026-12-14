@@ -46,6 +46,7 @@
 - 製品名・機能名：Claude、Claude Code、Messages API、Message Batches API、Agent SDK、MCP、Skills など
 - モデル名、ファイル名（`CLAUDE.md`、`.claude/settings.json`）、CLI のコマンドやフラグ、HTTP ステータス（`429`）
 - 原文でバッククォートに囲まれている部分は、そのまま残す。原文で囲まれていない識別子も、訳さずに残す（バッククォートは足さない）
+- ドロップダウンの問題（`docs/data-format.md` の「2-5」）の答え Yes・No。`ja.choices` は `Yes`・`No` のままにし、問題文や行の訳でも「Yes」「No」と書く（「はい」「いいえ」にしない）。本番の試験の表示に合わせるため。ほかの答えの一覧（段階や主体の名前）は訳す
 
 ## 4. 表記
 

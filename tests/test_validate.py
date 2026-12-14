@@ -239,8 +239,8 @@ class Dropdown(Base):
         self.assertError("yes・no の2つを、この順番で")
 
     def test_yes_no_text(self):
-        q = self.load(YES_NO); q["ja"]["choices"][0]["text"] = "Yes"; self.save(YES_NO, q)
-        self.assertError("'はい' にしてください")
+        q = self.load(YES_NO); q["ja"]["choices"][0]["text"] = "はい"; self.save(YES_NO, q)
+        self.assertError("'Yes' にしてください")
 
     def test_two_choices_must_be_yes_no(self):
         q = self.load(PHASE)
