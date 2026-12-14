@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.3-001",
+  "setting": "public-sector",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A state benefits agency's assistant answers citizens' eligibility questions. For each question it retrieves passages from the policy manual and passes the five highest-ranked passages to Claude, which writes the answer. Requirements: at least 90% correct on the agency's 500-question evaluation set, and answers within 6 seconds at p95. Show the evaluation results in prose: 84% correct; p95 2.8 seconds, of which the model call is about 2.5 seconds. Error analysis of the 80 wrong answers, by the retriever's rank of the passage that contains the answer: ranks 6 to 15 in 58 cases, ranks 1 to 5 in 12 cases, below rank 50 in 10 cases. Load tests show each additional passage in the prompt adds about 0.05 seconds at p95. Do not say that passages ranked 6 to 15 never reach the model, or name the cause. End with a question such as 'Which change most effectively brings accuracy to the target without breaking the response-time requirement?'",
+  "tests": "Relieve the binding constraint where the errors are: accuracy binds and latency has room; most wrong answers had the needed passage ranked just below the cut-off, so passing more retrieved passages (retrieval depth) raises accuracy for a small, computable latency cost, while a stronger model cannot use passages it never receives and multi-round searching breaks the latency limit.",
+  "correct": [
+    {
+      "point": "Pass the 15 highest-ranked passages to the model instead of five; each answer's prompt grows, adding about half a second at p95.",
+      "basis": [
+        "S146",
+        "S17"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Let the model run follow-up searches until it finds a supporting passage, typically three extra search-and-read rounds per question; answers take longer but reach passages the first search ranked low.",
+      "why_wrong": "Three extra rounds of about 2.5 seconds take p95 to about 10.3 seconds, past the 6-second limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Move the answer step to a more capable model tier; answers take somewhat longer, but the model reasons more carefully over the passages it receives.",
+      "why_wrong": "Only 12 wrong answers had the passage in the prompt; even fixing all of them reaches 86.4%, below 90%.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S146",
+        "S11"
+      ]
+    },
+    {
+      "point": "Cache the system prompt and answer instructions, which are identical on every request; the repeated part of each prompt is not reprocessed, so answers arrive sooner.",
+      "why_wrong": "Response time already meets its limit; caching changes nothing the model reads, so accuracy stays at 84%.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26",
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short effect or trade-off of similar weight (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the rank distribution and the 'five highest-ranked passages' configuration but never says the needed passages were cut off or names retrieval depth as the cause.",
+    "Arithmetic (check when writing): 500 questions, 84% correct = 420, 80 wrong (58 + 12 + 10). Target 90% = 450, so at least 30 more correct. Passing 15 passages puts the answer-bearing passage in the prompt for up to 58 more questions (at most 478, 95.6%); 10 extra passages x 0.05 s = +0.5 s, p95 about 3.3 s, within 6 s. Follow-up searches: 2.8 + 3 x 2.5 = 10.3 s > 6 s. More capable tier: at most the 12 rank-1-to-5 cases, 432/500 = 86.4% < 90%. Caching: no change in what the model reads. The correct option does not claim to reach exactly 90%; 'most effectively' rests on it being the only option that can reach the target within the time limit.",
+    "Lesson from the pilot: the options a best-practice reader would pick without the stem (a stronger model for accuracy; letting the model search again) are wrong because of stated figures (only 12 failures had the passage; 2.5 s per round against a 6 s limit). Right in another stem: a more capable tier when failures have the evidence in the prompt (item 3.3-002); iterative search when the latency limit is loose; caching when a long repeated prefix makes latency the binding constraint (item 3.3-004).",
+    "G-3.3-a: 'a more capable model tier' in relative terms; no model names, speeds, or prices. G-3.3-b: no effort or fast-mode option. G-3.3-c: caching is a wrong option and the explanation claims no speed-up figure. G-3.3-d: depth effects only from the stem's figures; no article figures (top 20, 49%, 67%), no reranker, contextual retrieval, hybrid search, or embedding model (3.5). G-3.3-g: dollar cost not mentioned.",
+    "Do not reuse old sample Q3 (confident wrong answers after a document refresh; investigate retrieval first): here nothing changed in the corpus and the question asks for the change that relieves the binding constraint, with figures."
+  ]
+}
