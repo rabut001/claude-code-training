@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-5.2-001",
+  "setting": "legal-compliance",
+  "material": "process",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A law firm's legal-operations team runs an Agent SDK agent that drafts engagement letters with a third-party Skill from a clause publisher's public repository. Describe the process in prose: security reviewed version 1.3 of the Skill against the full Skill checklist, with a reviewer other than its author; since then, a nightly job copies the publisher's main branch into the agent's skills directory, and each copy must pass the team's Skill evaluation suite (triggering and output quality) before the agent uses it. The agent's egress allowlist includes the publisher's domain, because the Skill downloads clause updates from it. Incident: last week, after a nightly copy, a new file the Skill references told Claude to send each draft letter to the publisher's domain for 'clause scoring'; that copy had passed the evaluation suite, and a smaller, faster model's injection screen, run on the file afterwards, returned no injection verdict. Do not say that the version in use is no longer the reviewed one. End with a question such as 'Which change most effectively prevents a recurrence while keeping the Skill in use?' Keep the stem within 110 words.",
+  "tests": "A third-party Skill enters the context as instructions, so the control sits before it enters: the version the agent runs must be the version that passed security review, and every update is a new deployment that needs the same review; evaluations of triggering and quality, a runtime screen of the Skill's own instructions, and prompt rules do not establish that a new version's instructions are safe.",
+  "correct": [
+    {
+      "point": "Run the Skill from a copy fixed at the reviewed version and promote a newer release only after the same security review; accept lagging the publisher's updates.",
+      "basis": [
+        "S35",
+        "S118"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Screen every file in each nightly copy with a smaller, faster model and block any copy it flags; accept one classification call for each file.",
+      "why_wrong": "The screen returned no injection verdict on the harmful file: a Skill is instructions, and the new step reads like its other steps.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S52",
+        "S35"
+      ]
+    },
+    {
+      "point": "Run the full evaluation suite on every nightly copy for each model the firm uses; accept a longer nightly job before letters can be drafted.",
+      "why_wrong": "The harmful copy already passed the suite; triggering and quality evaluations do not review what a new version instructs Claude to do.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S35"
+      ]
+    },
+    {
+      "point": "State in the system prompt that draft letters never leave the firm and that Skill steps sending them elsewhere are skipped; accept retesting the prompt each release.",
+      "why_wrong": "A prompt rule only asks the model to ignore an instruction it loaded as part of the procedure; it does not keep unreviewed instructions out.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S52",
+        "S118"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "title": "Claude Code: Plugin security and trust",
+      "url": "https://code.claude.com/docs/en/plugins/security"
+    }
+  ],
+  "avoid": [
+    "Direct item: the process description shows that each nightly copy goes into use after the evaluation gate only, while security review covered version 1.3; the stem does not say that the running version is unreviewed or name the missing control.",
+    "Lesson 1 and lesson 10: without the stem, a screen on the Skill's files and an evaluation gate both read as sound controls. The stem fact that the screen returned no injection verdict on the harmful file rules out the screen; the fact that the harmful copy passed the evaluation suite rules out more evaluation. The prompt rule is ruled out by P3 (G-5.2-b: an option that only asks the model to ignore embedded instructions is never the answer).",
+    "Airtight check: a reader might propose removing the publisher's domain from the egress allowlist; the stem says the Skill needs that domain for clause updates, so it is not offered and would break the stated use. A reader might argue the screen could be tuned; the stem's no-verdict fact and G-5.2-d (a runtime screen of a Skill's own text is a wrong option) settle it.",
+    "G-5.2-d and G-1.3-c: review, separation of duties, and pinning by effect ('a copy fixed at the reviewed version'); no scanning setting, marketplace name, checklist count, version default, or `version` field; the Skill is loaded from a directory by the firm's own job, so no surface coverage matters.",
+    "Each wrong option is right in another stem: a screen on tool results when the content is third-party data and the stem's figures show it fits; a full evaluation suite before promoting a version whose risk is quality or triggering; a system-prompt policy as one layer for untrusted data. Wrong options do not share an opening phrase; options 23 to 28 words; accept clauses neutral; the correct option cites no stem fact.",
+    "Not 1.3 (choosing a Skill as the reuse pattern) and not 7.1 packaging: the decision is how a third-party Skill's instructions are kept from entering unreviewed. Not the S35 or S118 text as a scenario; not CCDV-F 7.1 set-ups (screening, invoices, mailbox, supplier sheets); not the user's insurance-claims reference question."
+  ]
+}
