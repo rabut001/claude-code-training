@@ -183,7 +183,7 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 6. この後（この指示書の範囲の外）
 
-- 和訳（Codex。今までと同じ流れ）。和訳の指示書には、`docs/ccar-p-2612/review/supplements.md` の「確認済み」の補足を `supplement` に書くことを入れる。また、`docs/ccar-p-2612/review/translation-notes.md`（和訳への申し送り。例：4.1-001 の obligation は「債権」）に従うことを入れる
+- 和訳（Codex。今までと同じ流れ）。和訳の指示書には、`docs/ccar-p-2612/review/supplements.md` の「確認済み」の補足を `supplement` に書くことを入れる。また、`docs/ccar-p-2612/review/translation-notes.md`（和訳への申し送り。例：4.1-001 の obligation は最初を「契約上の義務」、以降を「義務」）に従うことを入れる
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）。そのときに、ライセンス表示（`NOTICE.md`、`README.md`）を、CCAR-P（2026/12/07 以降）の英文が自作であることに合わせて直す
 
 ## 作業メモ
