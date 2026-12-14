@@ -188,6 +188,17 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 作業メモ
 
+- 2026-12-14：引き継ぎ（2回目）。D4 と D5 を、分野ごとのブランチと worktree で並行して進める（ユーザーの指示）。決まりは `docs/ccar-p-2612/batches.md` の「分野ごとに並行して作るとき」。
+  - D4：Claude は `app/ccar-p-2612-d4`（`~/repos/claude-code-training.claude-d4`）、Codex は `content/ccar-p-2612-author`（`.codex`）、指示書 `codex-170`〜`199`、バッチ `b50`〜`b69`。
+  - D5：Claude は `app/ccar-p-2612-d5`（`~/repos/claude-code-training.claude-d5`）、Codex は `content/ccar-p-2612-author-d5`（`~/repos/claude-code-training.codex-d5`）、指示書 `codex-200`〜`229`、バッチ `b70`〜`b89`。
+  - 入力のまとめ（`.cache/ccar-p-2612/notes-input/`）は D4・D5 の分がまだない。各セッションが D2 と同じ作り方で作る。`_brief.md` と取得済みの資料は、それぞれの worktree の `.cache/` に写してある。
+  - ドロップダウンの残り（6問）：D4 に YES/NO を1〜2問、D5 に段階（5.1）と主体（5.4）を1問ずつと YES/NO を1問まで。残りは D6・D7。
+  - 各分野の記録は、ぶつからないように、この作業メモの下の「D4 の作業メモ」「D5 の作業メモ」に書く。分野が終わったら、その分野のセッションが `app/ccar-p-2612-batches` へのマージをユーザーに頼まずに報告し、マージは元のセッション（または Claude）が行う。
+
+### D4 の作業メモ
+
+### D5 の作業メモ
+
 - 2026-12-14：D2 の23問を終えた（`app/ccar-p-2612-batches`、`content/ccar-p-2612-author`。D1 のセッションと並行）。D2 は23問すべてが計画・作問・レビュー済みで、23問とも合格（直しは1問、捨てはなし）。
   - 入力のまとめ：`.cache/ccar-p-2612/notes-input/2.1.md`〜`2.6.md` を、ガイドの文・`index/skills.md`・CCDV-F（5.1〜5.3、6.1〜6.3）と CCAR-F（4.1〜4.3、5.1、5.4）の方針の表・キーワードで選んだ行・避ける切り口（古い公式サンプル Q2 は 2.4・2.5 に近い、など）から作った。
   - まとめ資料：`ts/2.1.md`〜`ts/2.6.md` を、サブエージェントが1スキルずつ書いた。CHANGED・INVERTED の差はなかった（2.3 の思考、2.6 の context editing・compaction・memory tool・effort は、現行ドキュメントが詳しく足しているだけで EXTENDED）。
