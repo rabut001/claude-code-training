@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.2-005",
+  "setting": "it-ops",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An IT department runs an employee service-desk agent on its own deployment of Claude Managed Agents; the agent turns chat requests into tickets through the IT team's ticketing MCP server. Describe the design in prose: the MCP server runs on the IT team's own hosts and calls the ticketing system's API with one service token, valid for 12 months, that can create, edit, and close any ticket; the credential the agent uses to connect to the MCP server is held in the platform's credential vault and added when the agent connects, so the agent's sandbox holds no ticketing credential. Then show the incident finding: a quarterly review of stored sessions found the ticketing service token in about 2,300 sessions, always inside the results of `create_ticket` calls, in every session since a server release six weeks ago, and new sessions still contain it. Sessions are kept 90 days; the service-desk analytics team reads them and has already copied samples into its evaluation dataset. Do not name the cause (the MCP server writes its own upstream token into its tool results). End with a question such as 'Which response most directly ends this exposure?'",
+  "tests": "Credential exposure through tool results: a token an MCP server writes into a tool result joins the session history and reaches everyone who can read it; the mitigation closes the path at the server and then revokes the exposed token, because rotation alone leaks the next token the same way and cleaning stored copies leaves the token valid.",
+  "correct": [
+    {
+      "point": "Change the ticketing server so its tool results never include its service token, then issue it a new token and revoke the old one.",
+      "basis": [
+        "S73",
+        "S131"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the ticketing credential into the platform's credential vault, so that it is added only when the agent connects and never enters the sandbox.",
+      "why_wrong": "The sandbox already holds no ticketing credential; the token reaches sessions through the server's own tool results, which a vault does not change.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S76",
+        "S73"
+      ]
+    },
+    {
+      "point": "Replace the service token now and on a weekly schedule, so that any copy held in a stored session stops working within days.",
+      "why_wrong": "The server still writes the current token into every new ticket result, so each replacement token reaches the sessions as soon as it is used.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S73",
+        "S131"
+      ]
+    },
+    {
+      "point": "Scrub tokens from every stored session before analysts can open it, and shorten session retention from 90 days to 7 days.",
+      "why_wrong": "The token stays valid for months and copies already sit in the evaluation dataset; new results still carry it to the model and the platform.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S73",
+        "S131"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Self-hosted data and access",
+      "url": "https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Authorization security considerations",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Not the angles of 3.2-001 (server acting with its own all-tenant rights), 3.2-002 (never-expiring key and short-lived tokens), 3.2-003 (credentials inside the container of untrusted code), or 3.2-004 (which component requests, injects, and limits a token). This item is notes 3.2 row 4 (token echoed into tool results). Do not reuse CCDV-F 2612 7.3 set-ups: the decisive point is the open path at the MCP server, not the rotation procedure; rotation appears only as a wrong option.",
+    "G-3.2-c: Managed Agents concepts in plain words (credential vault, session, sandbox, stored sessions); no field names, credential type strings, beta headers, or retention settings. G-3.2-g: the correct option closes the path and revokes; rotation without closing the path is wrong; no IP allowlisting option. G-3.2-e: no OAuth parameter or RFC names; the tool name `create_ticket` is stem material only.",
+    "Correctness decided by stem facts (lesson 1): the textbook exposure fix (keep the credential outside the agent's boundary in a vault) is wrong only because the stem says the connection credential is already in the vault and the sandbox holds no ticketing credential; the token is found inside tool results that the server produces.",
+    "Stem facts that rule out each wrong option: vault by 'held in the platform's credential vault ... the agent's sandbox holds no ticketing credential' and 'always inside the results of create_ticket calls'; weekly replacement by 'new sessions still contain it' (the path is still open, so each new token leaks too); scrubbing and shorter retention by 'valid for 12 months' and the samples already copied into the evaluation dataset (copies outside the sessions stay usable until the token is revoked). Each is right in another stem: a vault when the sandbox holds the credential, scheduled replacement for a long-lived credential with no open leak path, shorter retention and scrubbing when stored sessions hold data that is no longer valid or must be minimized."
+  ]
+}
