@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-4.5-005",
+  "setting": "knowledge-base",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An analytics team's internal assistant turns employees' questions into SQL against the data warehouse and explains the results. Questions arrive through two entry points: a dashboard (about 90,000 a month, mostly single-table) and the finance-close workbook (about 6,000 a month, multi-table reconciliations). To meet a new spend cap of $1,500 a month, the team moved both entry points from the larger model tier to the smaller one; the team's measured cost per question is $0.06 on the larger tier and $0.01 on the smaller. Since the move, workbook answers that finance marks wrong rose from 3% to 19%; dashboard answers stayed at 2%. Present the trace review in prose: the system prompt and the retrieved schema excerpts are unchanged, and the excerpts include every join key the wrong queries needed; the wrong queries omit a join condition or double-count rows; replaying 200 wrong workbook questions on the larger tier with the same prompt and inputs gave 188 correct answers; adding twelve worked reconciliation examples to the prompt on the smaller tier brought workbook errors to 16%. Finance requires workbook errors at or below 5%. End with a question such as 'Which change best meets both the spend cap and finance's requirement?'",
+  "tests": "Model mismatch isolated from the trace (errors follow the tier on one request type with the same prompt and inputs, and a replay on the larger tier passes), and the corrective action chosen within the binding limits: routing only the request type that needs the larger tier, known at its entry point, meets both the error ceiling and the spend cap, while moving everything back breaks the cap and prompt or retrieval changes do not address the cause.",
+  "correct": [
+    {
+      "point": "Send workbook questions to the larger tier and keep dashboard questions on the smaller one; accept running and watching two model configurations.",
+      "basis": [
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move both entry points back to the larger tier, as before the cap; accept a higher monthly spend on the assistant.",
+      "why_wrong": "96,000 questions at $0.06 cost about $5,760 a month, far above the $1,500 cap.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Keep both entry points on the smaller tier and add more worked reconciliation examples to the prompt; accept a longer prompt on every request.",
+      "why_wrong": "Twelve worked examples already brought workbook errors only to 16%, far above finance's 5% ceiling.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Retrieve fuller schema documentation, with table relationships, for workbook questions on the smaller tier; accept larger requests for those questions.",
+      "why_wrong": "The excerpts already include every needed join key, and the larger tier answers correctly from the same inputs.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Arithmetic (write it in the explanation or notes, not the options): all on the larger tier 96,000 x $0.06 = $5,760 > $1,500; split 90,000 x $0.01 + 6,000 x $0.06 = $900 + $360 = $1,260 <= $1,500; all on the smaller tier $960 (current). Workbook errors were 3% on the larger tier before the move and 188 of 200 (94%) of the failing questions pass there, so the split meets the 5% ceiling; examples reached 16%.",
+    "Stem facts that rule out each wrong option: moving back (the best-practice 'revert the change' a reader picks) by the cap; prompt examples (prompt class; 'improve the prompt before changing models') by the measured 16%; fuller schema (retrieval class) by 'the excerpts include every join key' and the passing replay with the same inputs. Each is right in another stem: reverting when no cap binds, examples when they reach the ceiling, fuller schema when keys were missing.",
+    "G-4.5-d and G-2.1-a/c/e: tiers only as 'larger' and 'smaller'; costs are the team's measured cost per question, not prices; the request type is known at its entry point, and the split is the only option meeting both limits; no effort, fast mode, model names, advisor or orchestrator products. No class label in options (G-4.5-a).",
+    "Not 2.1 (choosing a tier from measurements without a failure to diagnose): here the trace isolates the model as the cause first. Not 3.3 or 4.6 cost optimization. Not 4.2-003 (fin-services test mix)."
+  ]
+}
