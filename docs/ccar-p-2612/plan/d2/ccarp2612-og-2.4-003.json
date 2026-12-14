@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.4-003",
+  "setting": "knowledge-base",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An analytics team's assistant serves two call types from one prompt-assembly configuration. Quote it in short backticked names: every call gets the same system prompt, `core_rules` (600 tokens), `report_style_guide` (2,400), and `tag_taxonomy` (900). Tagging calls add an incoming data request (about 300 tokens) and return one tag from the taxonomy; 80,000 run a day, and every tag is in use. Report calls add query results (about 40,000 tokens) and write a monthly narrative; 1,000 run a day, and editors reject any narrative that breaks a style-guide rule. The team's own budget is 300 million input tokens a day, and usage runs about 380 million. Keep the stem near 100 words; do not compute any option's total or say which block a call type does not use. End with a question such as 'Which change best brings the assistant within its daily token budget without losing anything either call type uses?'",
+  "tests": "Weigh a component by the volume of the calls that carry it: a 2,400-token block sent with 80,000 tagging calls a day that never use it costs more than halving the 40,000-token data of 1,000 report calls; sending each block only to the call type that uses it closes the gap with nothing lost, while condensing the style guide also meets the budget but removes rules the report calls are held to.",
+  "correct": [
+    {
+      "point": "Send the report style guide only with report calls by assembling the prompt per call type; accept maintaining two configurations.",
+      "basis": [
+        "S142",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the report calls' raw query results with summary tables about half the size; accept adding a summarizing step before each report.",
+      "why_wrong": "It saves 1,000 x 20,000 = 20 million a day; about 360 million is still over 300 million.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Condense the report style guide to about 800 tokens of its main rules; accept rewriting the condensed guide when editors add rules.",
+      "why_wrong": "It meets the budget (about 250 million), but editors reject narratives that break any rule, so the dropped rules are used.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Cut the tag taxonomy to the 20 most-used tags, about 300 tokens; accept routing requests for other tags to a general tag.",
+      "why_wrong": "Every tag is in use, and it saves about 48.6 million a day; about 331 million is still over the budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142",
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Direct item: the configuration shows one system prompt for both call types; the stem says what each call type returns and what editors check, but never says the tagging calls do not need the style guide.",
+    "Arithmetic (check when writing): tagging 80,000 x (600 + 2,400 + 900 + 300 = 4,200) = 336 million; reports 1,000 x (3,900 + 40,000 = 43,900) = 43.9 million; total 379.9 million (stem: 'about 380 million') > 300 million. Correct: tagging 80,000 x (600 + 900 + 300 = 1,800) = 144 million + 43.9 million = 187.9 million <= 300 million. Summary tables: 379.9 - 20 = 359.9 million > 300 (the largest per-call component, the option a reader picks without the volumes). Condensed guide: tagging 80,000 x 2,600 = 208 million; reports 1,000 x 42,300 = 42.3 million; 250.3 million <= 300, ruled out by 'editors reject any narrative that breaks a style-guide rule'. Taxonomy: (900 - 300) x 81,000 = 48.6 million saved; 331.3 million > 300; also ruled out by 'every tag is in use'.",
+    "Right in another stem: smaller data for report calls when they dominate the volume; a condensed guide when editors check only a few rules; a shorter taxonomy when most tags are unused.",
+    "G-2.4-a: the budget is the team's own limit with the stated volume; figures are the team's measurements; no model named; the arithmetic decides. G-2.4-b: no price, multiplier, lifetime, minimum length, or breakpoint rule; caching is not the answer. G-2.4-c: no tokenizer or counting endpoint. G-2.4-d: cuts described by effect; no compaction, context editing, window size, larger-window, or tier option.",
+    "Not 3.7 (no catalogue or lookup step; both blocks are needed in full by their call type). Not 2.3 (no examples or reasoning step cut). Not old Q2 (no caching option)."
+  ]
+}
