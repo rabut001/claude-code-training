@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.2-001",
+  "setting": "logistics",
+  "material": "process",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A freight forwarder handles carrier delay notices in four steps; describe them as a team process in prose: Claude reads each emailed notice and extracts the shipment ID and the new arrival date; a rules engine recalculates the customer's delivery date; Claude drafts the customer notice from that date; a coordinator reviews, edits, and sends it. When an extracted date is wrong, the coordinator corrects it in the shipment system, so every stored notice since January has a confirmed shipment ID and arrival date. Coordinators also reword about 30% of drafts for tone, and edits are not recorded with a reason. The team has rewritten only the extraction prompt, so that it reads a notice format one carrier introduced in March; about 1,200 stored notices use that format. Keep the stem near 100 words; do not say which step to evaluate. End with a question such as 'Which evaluation best supports the decision to ship the new extraction prompt?'",
+  "tests": "A valid evaluation for a prompt change exercises the step the change touches and grades it against the record the business keeps of the right answer: replaying stored inputs through the extraction step with each prompt and checking the result against the confirmed values isolates the change; an end-to-end edit rate mixes unrelated edits into the figure, agreement with the current prompt is not correctness where the current prompt fails, and a judge's plausibility rating is weaker than a check against confirmed values.",
+  "correct": [
+    {
+      "point": "Rerun the stored notices through the extraction step alone with each prompt and check every extracted ID and date against the confirmed values; accept that drafting and review are left out.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run 300 recent notices through all four steps with the new prompt and compare the share of drafts that coordinators send unedited; accept the coordinators' review time.",
+      "why_wrong": "About 30% of drafts are reworded for tone and edits carry no reason, so the share cannot isolate extraction.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Run the new prompt beside the current one on live notices for two weeks and ship it if both extract the same values on 98% of notices; accept the wait.",
+      "why_wrong": "The new prompt is meant to differ on the March format; matching the current prompt does not show either is correct.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    },
+    {
+      "point": "Have a model grade each date the new prompt extracts for whether it is plausible for the shipment's route; accept some variation between grading runs.",
+      "why_wrong": "Confirmed IDs and dates exist for every stored notice, so an exact check is faster and decides correctness.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the end-to-end option names the coordinators, the side-by-side option the live notices); wrong options do not share an opening phrase; every option ends with a neutral 'accept ...' clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3, lesson 10).",
+    "Stem facts that rule out each wrong option: the end-to-end edit share (the best-practice-looking option: 'test the whole process') by 'about 30% of drafts reworded for tone' and 'edits are not recorded with a reason' (right in another stem where downstream people do not alter outputs or edits carry a reason); the side-by-side agreement by 'rewritten so that it reads a notice format introduced in March' (right in another stem where a prompt is refactored and must behave the same); the plausibility judge by 'every stored notice since January has a confirmed shipment ID and arrival date' (right in another stem with no confirmed record). The correct option is airtight because only extraction changed and the confirmed values are the business's record of the right answer.",
+    "Direct item: the stem names the changed step and the records, but not which portion to evaluate. G-4.2-a: no label for the portion; the steps are described by what they do. No option mentions held-out sets, regression, or a method name as the deciding word.",
+    "Not 4.1 (no production failure, no missing dimension); not 4.4 (no trial counts); not 1.5-003 (logistics quote turnaround and feature proposals). Not CCDV-F 4.1 items (booking outcome, broken task path). Not old sample Q3 (no retrieval)."
+  ]
+}
