@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-6.2-004",
+  "setting": "legal-compliance",
+  "material": "adr",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A bank's compliance team reviews employees' gift and entertainment disclosures; analysts have reviewed every one so far. Summarize the team's draft architecture decision record for a three-year program in prose. Decision: Claude rates each disclosure, and those rated low-risk are cleared without an analyst. Context as recorded: 97% agreement with analysts on the team's 800-disclosure set, using the configured model version. Quote the consequences sentence inline: 'Pinning the configured version keeps classification behavior constant for the program's three years.' Then give, as facts outside the record: the provider's model-status page lists that version's retirement date 10 months from now; the chief compliance officer requires that, at any time during the program, automatic clearing can be switched off within one business day, sending disclosures back to analysts. Do not say which part of the record falls short. End with a question such as 'Which revision of the record meets the compliance officer's requirement without overstating certainty about the model's classifications?' Stay within 110 words.",
+  "tests": "A record's residual risk includes behavior change over the decision's life: the configured version retires in 10 months, inside the 36-month program, so classifications will come from a successor that may classify differently and has no measured agreement yet; the fallback the compliance officer requires must exist for the whole program, so it is the analysts, not the current version, which stops answering at retirement.",
+  "correct": [
+    {
+      "point": "Replace the pinning sentence: the version retires in 10 months, its successor may classify differently and is measured on the 800 disclosures before use, and a switch sends disclosures to analysts within a day.",
+      "basis": [
+        "S01",
+        "S15",
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a switch that sends disclosures back to analysts within a day, and state that the 97% agreement carries over to later versions because the prompt and the 800-disclosure set stay unchanged.",
+      "why_wrong": "Agreement was measured on one version; a successor may classify differently, so the carry-over claim overstates what was measured.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "point": "Rewrite the consequence: the version retires in 10 months, its successor may classify differently, and agreement on the 800 disclosures will be re-measured after the switch and reported each quarter.",
+      "why_wrong": "It states the uncertainty but gives no way to switch automatic clearing off within a day, the compliance officer's requirement.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Revise the consequence: the successor may classify differently and is measured on the 800 disclosures before use; if agreement then falls, the team returns to the current version within a day.",
+      "why_wrong": "The current version retires in 10 months, so this fallback is gone for the remaining 26 months of the three-year program.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; wrong options start differently (Add / Rewrite / Revise; the correct option uses Replace); options about 30 to 33 words, the correct option not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Lesson 1 and 10 (stem fact decides): the most complete-sounding revision (successor measured before use, plus a one-day fallback to the current version) reads as textbook practice without the stem; the stated 10-month retirement date against the three-year program rules out its fallback. The overstating revision meets the switch-off requirement and is ruled out by 'carries over to later versions' (G-6.2-b side condition). The hedge-only revision is ruled out because it gives no way to switch automatic clearing off.",
+    "Arithmetic (check when writing; no computed figure in the stem): program 36 months; version retires at month 10; 36 - 10 = 26 months without the current version.",
+    "Airtight check: a reader might argue the correct option leaves analysts unable to absorb every disclosure; the compliance officer's own requirement is to send disclosures back to analysts, so the record states that path. A reader might argue the measured 97% is itself overstated in the correct option; the correct option does not restate it as a guarantee.",
+    "G-6.2-c and G-4.7-a/b: the retirement date is the team's stated fact; no real model name, ID format, lifecycle label, the 60-day figure, or error code; how to migrate (the timing and test plan) is 4.7 and is not asked. Different from 6.1-005 (education; a contract clause promising a version for a term is restated): here every option already deals with later versions, and the fallback the stakeholder requires decides. Not the legal-compliance set-ups 1.1-002, 1.6-002, 2.2-004, 3.1-003, 3.3-002, 3.7-002, 4.1-001, 4.5-001, 4.7-002, 5.5-003 (contract, docketing, policy, and marketing systems)."
+  ]
+}
