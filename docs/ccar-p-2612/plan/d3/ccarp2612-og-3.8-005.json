@@ -1,6 +1,6 @@
 {
   "id": "ccarp2612-og-3.8-005",
-  "setting": "public-sector",
+  "setting": "it-ops",
   "material": "trace",
   "verified": "2026-12-14",
   "domain": "d3",
@@ -10,66 +10,62 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A city's building-permit office runs a nightly job built on the Claude Agent SDK that works through the day's permit applications (about 300) one at a time: for each application the agent reads the file, checks it against the zoning rules, and, as its last step, calls `book_inspection`, which reserves a slot in the inspection scheduling system. The SDK retries failed model calls with backoff, honoring the server's suggested wait; an error that remains reaches the job. The job records an application as done when its booking call returns. Inspection schedules must be published by 07:00. Show one night's run log as short backticked fields: `run 1 01:00–03:04: apps 1–212 booked; app 213 model call overloaded after SDK retries`; `run 2 03:04–04:54: apps 1–188 booked; app 189 overloaded`; `run 3 04:54–07:49: apps 1–300 booked`. The scheduling system shows three bookings for applications 1–188 and two for 189–212. State that no `book_inspection` call failed or timed out. Do not name the cause (after an error the job starts the run again from the first application) and do not describe the job's own retry behavior in words. End with a question such as 'Which change most directly gets the schedules published on time without causing duplicate bookings?'",
-  "tests": "Retry at the right layer: restarting a long agent run from the beginning repeats hours of completed work and every side effect already made; resuming from the last completed step (a checkpoint) recovers from the transient error without repeating either. Idempotent booking alone stops the duplicates but not the lost time.",
+  "situation": "A security company's vulnerability-triage pipeline calls the Claude API to turn each customer's scan report (exploit names, proof-of-concept snippets, affected hosts) into a ticket summary for analysts. Its client wrapper retries rate-limit and server errors with backoff, honoring `retry-after`; after three failed attempts it sends the request to a second Claude model that the team has already qualified for these reports. Error-rate alerts are quiet: 0.3% of calls fail, and all recover. Analysts report that about 4% of tickets have an empty summary. Show two trace excerpts as short backticked fields. A recovered call: `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}`, then on retry `HTTP 200 \"stop_reason\": \"end_turn\"`. An empty ticket's call: `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []`. State the requirement that every report needs a summary within 15 minutes of the scan. Do not name the cause in words (that a refusal arrives as a normal response, not an error, so the wrapper treats it as success); the reader must read it from the excerpts. End with a question such as 'Which change most effectively restores the missing summaries?'",
+  "tests": "Read the failure from Claude's own response format: a refusal is a successful HTTP 200 response with `stop_reason: \"refusal\"` and empty content, not an error, so retry logic and fallback triggered by errors never see it, and resending to the same model usually earns another refusal. The reliability control is fallback routing triggered by the refusal stop reason, to another model already qualified for the work.",
   "correct": [
     {
-      "point": "Have the job skip applications already recorded as done, so that after an error the run continues from the first unfinished application.",
+      "point": "Check the stop reason of every successful response, and send any response that reports a refusal to the second qualified model, counting refusals separately from errors.",
       "basis": [
-        "S141",
-        "S48"
+        "S50",
+        "S51"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Have `book_inspection` return the existing slot when an application already has a booking, so that a rerun of the job creates no second booking.",
-      "why_wrong": "Duplicates stop, but each rerun still redoes every completed application, so the night still ends at 07:49, after the 07:00 deadline.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Have the wrapper resend a request to the same model with backoff whenever a successful response has empty content, up to three times, so that temporarily failed summaries are produced on a later attempt.",
+      "why_wrong": "The empty content comes from a refusal, not a transient failure; resending the same request to the same model usually earns another refusal.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S141",
-        "S01"
+        "S50"
       ]
     },
     {
-      "point": "Raise the SDK's retry limit for model calls, so that overloaded errors are retried longer and far fewer of them reach the job.",
-      "why_wrong": "Errors reach the job less often, but any that does still starts the run over from the first application and books it again.",
-      "kind": "judgment",
-      "trap": "rarer-not-removed",
+      "point": "Raise the output token limit for summary requests, so that long scan reports with many findings can produce a complete summary.",
+      "why_wrong": "The trace shows the refusal stop reason, not the output-limit stop reason; the model declined before writing anything, so a larger limit changes nothing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S01",
-        "S48"
+        "S51"
       ]
     },
     {
-      "point": "Split each night's applications into ten jobs of 30, each started again from its own first application when one of its calls fails.",
-      "why_wrong": "Each error now repeats at most 29 applications, so schedules are on time, but those applications are booked a second time.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "Send a failing request to the second qualified model after its first failed attempt instead of its third, so that problem reports reach the other model sooner.",
+      "why_wrong": "A refusal arrives as an HTTP 200 success, so a fallback triggered by failed attempts never fires for these reports.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S141",
-        "S01"
+        "S50"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
     },
     {
-      "title": "Claude API: Handle errors",
-      "url": "https://platform.claude.com/docs/en/api/handle-errors"
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
     }
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
-    "Do not reuse guide sample 2 (payment tool, rate-limit burst, client timeout after execution, double payment): here the error is an overloaded model call, no booking call timed out, and the answer is resuming, not an idempotency key. Do not use the words 'payment' or 'refund'. Not the angles of 3.8-001 (stacked retry layers), 3.8-002 (regional vs global routing), 3.8-003 (proposal to disable all retries; idempotency scope), or 3.8-004 (sub-minute bursts and caching). No model fallback option (already a wrong option in 3.8-001 and 3.8-002).",
-    "G-3.8-b: the stem states the SDK's retry behavior in words and shows the job's restarts only in the run log; no option depends on a retry count, backoff value, or SDK setting name. G-3.8-c: idempotency appears only as a wrong option; its why_wrong is the deadline, not a flaw in idempotency; never say 'exactly-once'. G-3.8-d: no fallback in this item.",
-    "Correctness decided by stem facts (lesson 1): the guide's named control for duplicate effects (an idempotent booking tool) is wrong here only because of the stated deadline and run times; the duplicates are not the only failure.",
-    "Why the correct option introduces no duplicate: booking is the last step of each application and the job records an application as done when its booking call returns; no booking call failed or timed out; the failures were model calls. So the application in progress at the error (213, 189) had no booking yet, and every recorded application is skipped.",
-    "Arithmetic (about 35 seconds per application): run 1 212 apps ≈ 2 h 04 min (01:00–03:04); run 2 188 apps ≈ 1 h 50 min (03:04–04:54); run 3 300 apps ≈ 2 h 55 min (04:54–07:49). Bookings: apps 1–188 booked in all three runs (three), 189–212 in runs 1 and 3 (two), 213–300 once. Resuming: 300 apps ≈ 2 h 55 min plus the retry waits, so the night ends around 04:00, before 07:00. Idempotent booking with restarts: same run times, ends 07:49. Ten jobs of 30: each error repeats at most 29 applications (about 17 minutes), so the night ends well before 07:00, but the repeated applications are booked again.",
-    "Stem facts that rule out each wrong option: idempotent booking by the 07:00 deadline and the run log (restarts redo completed applications, ending at 07:49); a higher SDK retry limit by the run log (any error that reaches the job still starts over from the first application; P2, as in guide sample 2's rejected timeout change); ten jobs of 30 by the 'without causing duplicate bookings' condition (it meets the deadline but rebooks the repeated applications). Each is right in another stem: an idempotent tool when a call may repeat after it completed, a higher retry limit when errors are transient and nothing restarts, smaller restartable jobs when the work is read-only."
+    "User's decision (2026-12-14, review/b07.md): this item replaces the earlier 3.8-005 (a nightly job's invented run log). Trace items show Claude's own formats (response and error bodies, `stop_reason`, `stop_details`, error `type`) so that reading them is the skill; G-3.8-f. Show the excerpts exactly as in the situation (the field names and values are real); do not add fields that are not in the docs.",
+    "The stem shows the facts that decide each option: the second model is already qualified (so routing there meets the constraints, G-3.8-d); the empty ticket's excerpt shows `stop_reason: \"refusal\"` with empty content (rules out the output limit and the error-triggered fallback); the recovered call shows that errors are already retried and recovered (the wrapper works for errors). The rule that the same model usually refuses again is general knowledge from the refusal docs; the explanation and the note state it.",
+    "Options describe the control in words. Never name the `fallbacks` parameter, a beta header, the SDK middleware, a model name, refusal billing, or fallback credit; no option depends on which refusal categories have a recommended fallback. Do not use the `reasoning_extraction` category (it has no fallback model). Write 'output token limit', not `max_tokens`, in the option.",
+    "Not the angles of 3.8-001 (stacked retry layers on overload; model fallback is a wrong option there), 3.8-002 (regional vs global routing), 3.8-003 (idempotency scope), 3.8-004 (sub-minute bursts and caching). Not 3.4: the failure is already detected (analysts see empty tickets); the item asks for the control, not for the missing monitoring. Do not reuse guide sample 2 (payment tool, timeout, idempotency key).",
+    "Do not state in words that the wrapper treats every HTTP 200 response as a success; the quiet error alerts and the empty tickets show it."
   ]
 }

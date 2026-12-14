@@ -202,6 +202,7 @@ CCAR-P（試験ID `ccar-p-2612`）の自作の問題で根拠にする公式資�
 | S162 | Anthropic: Evaluating and Mitigating Discrimination in Language Model Decisions（Policy Memo。S153 の本文） | https://assets.claude.com/f0dfb70b9b309d7c52845f73da8d964140669ff7.pdf | 研究記事 | 5.6 |
 | S163 | Anthropic: Building strong safety evaluations | https://www.anthropic.com/research/building-strong-safety-evaluations | 研究記事 | 4.3, 4.4 |
 | S164 | Anthropic: Bloom: automated behavioral evaluations | https://www.anthropic.com/research/bloom | 研究記事 | 4.3 |
+| S165 | Claude API: Handle tool calls | https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md | Claude API | 3.4, 3.1 |
 
 ## スキルごとの資料
 
