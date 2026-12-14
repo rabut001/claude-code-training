@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.8-005",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.8 Production Reliability Controls",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A security firm's Claude API pipeline summarizes customers' vulnerability scans containing exploit names, proof-of-concept snippets, and affected hosts. Summaries are due 15 minutes after each scan. Its wrapper retries rate-limit and server errors with backoff, honoring `retry-after`; after three failed attempts it routes to a second model qualified for these reports. Error alerts stay quiet: 0.3% errors, all recovered. Analysts find 4% of ticket summaries empty. Recovered call: `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}`, then `HTTP 200 \"stop_reason\": \"end_turn\"`. Empty ticket: `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []`. Which change most effectively restores the missing summaries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retry requests with empty responses on the same model, using backoff and a three-attempt limit while keeping the existing handling of request errors.",
+        "note": "The trace shows a refusal; resending the same request to the same model usually earns another refusal."
+      },
+      {
+        "id": "b",
+        "text": "Check each successful response's stop reason, route refusals to the second qualified model, and count refusals separately while keeping the existing handling of request errors.",
+        "note": "Route refusals by their stop reason rather than HTTP errors, preserving error recovery and measuring refusals separately."
+      },
+      {
+        "id": "c",
+        "text": "Raise the output token limit for summary requests to accommodate reports containing many findings, while keeping the existing retry and routing rules for request errors.",
+        "note": "The stop reason is refusal, not an output limit; the model declined before producing summary text."
+      },
+      {
+        "id": "d",
+        "text": "Send requests to the second qualified model after the first failed attempt instead of the third, while keeping backoff for retries on that model.",
+        "note": "The empty tickets' calls return HTTP 200; moving an error-triggered fallback earlier still misses these refusals."
+      }
+    ],
+    "explanation": "Choose reliability controls from response semantics: refusal requires routing to another qualified model, while transient errors call for bounded retries."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

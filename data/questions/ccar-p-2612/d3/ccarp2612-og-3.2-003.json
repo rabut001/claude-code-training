@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.2-003",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.2 Authentication and Authorization Posture",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "A platform team runs an Agent SDK reviewer in a fresh container for each open-source pull request, including external submissions. Its configuration includes `MODEL_API_KEY`, scoped to the review workspace with a spend limit, and `REPO_TOKEN`, permitted only to post review comments. Egress allows only the model API and git host; the checkout is read-only. A security review notes that the shell tool executes build scripts that contributors can change. Posting review comments is the agent's only intended output. What change would most effectively remove credential exposure while preserving this workflow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restrict the container's outbound network access to the model API and git host, blocking connections to other destinations from the build scripts.",
+        "note": "Those egress restrictions already exist and still let scripts read credentials or use them on the allowed hosts."
+      },
+      {
+        "id": "b",
+        "text": "Issue fresh credentials for each review with a one-hour expiry, replacing the injected values whenever a new pull-request container starts its run.",
+        "note": "Shorter lifetimes narrow the misuse window but leave both credentials readable by contributor-controlled scripts during the review."
+      },
+      {
+        "id": "c",
+        "text": "Reduce the repository token to read-only access, retaining the model key's existing workspace scope and spend limit for the container's review requests.",
+        "note": "A read-only repository token prevents the required review comments while leaving both credential values inside the container."
+      },
+      {
+        "id": "d",
+        "text": "Route service calls through a proxy outside the container that adds both credentials to outgoing requests, keeping their values outside the agent's environment.",
+        "note": "An external proxy preserves authenticated calls while ensuring that code executing inside the agent's boundary cannot read either credential."
+      }
+    ],
+    "explanation": "Credentials needed for authenticated service calls belong outside the boundary that executes untrusted code, rather than in that code's environment."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

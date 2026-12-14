@@ -1,6 +1,6 @@
 # codex-133：CCAR-P 2612 の問題を直す（b31 の1回目の直し：スキル 2.2）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/ccar-p-2612-author`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
@@ -27,4 +27,9 @@
 
 | 順 | 問題ID | 状態 | メモ |
 |---|---|---|---|
-| 1 | `ccarp2612-og-2.2-003` | | |
+| 1 | `ccarp2612-og-2.2-003` | 完了 | option `a` の `text` だけを16語の打つ手に変更し、表示事情を理由にする句を削除。答え・note・ほかの行・問題文は変更なし。修正コミット：`34f9d2a`。 |
+
+- 前提確認：`content/ccar-p-2612-author`、未コミットの変更なし。`git merge --no-edit app/ccar-p-2612-batches` は Already up to date。
+- 検証：`./dev validate`、`./dev py tools/check_ccar_f.py --exam ccar-p-2612`、`./dev check` がすべて成功。修正コミット後の最終 `./dev check` も成功（159テスト）。対象問題のエラー・警告なし。
+- 残った警告：作問途中の問題数 71/180 による警告1件。別問題の語数警告4件（`3.6-001` の問題文119語、`3.8-004` の explanation 48語と理由・解説合計129語、`3.8-005` の問題文135語）は今回の対象外のため変更しない。
+- 計画への申し送り：計画 rows[0] と avoid は理由を添える設計だが、今回のレビューと指示書を優先して option `a` の理由を削除した。根拠は既存の note に残っている。再レビューを依頼する。push は行っていない。

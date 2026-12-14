@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-1.6-003",
+  "exam": "ccar-p-2612",
+  "domain": "d1",
+  "subdomain": "1.6 Deployment Surface and Agent Runtime Selection",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "An SRE team's incident-triage agent uses the self-hosted Agent SDK in containers that autoscale and shrink overnight. Engineers resume each incident's session by ID. Monday's incident report shows that 14 of 31 resumed sessions had no earlier turns and requested the incident again. All 14 had run on containers removed overnight. The other 17, idle just as long on surviving containers, resumed with full history. Logs confirm the correct session ID in every resume request. All 31 showed near-zero prompt-cache reads on their first call after the night. What is the most likely root cause?",
+    "options": [
+      {"id": "a", "text": "The session transcripts existed only on each container's local disk, so removing those containers during scale-down also removed the history needed to resume them.", "note": "Self-hosting makes transcript durability the team's responsibility; losing the container loses history held only on its local disk."},
+      {"id": "b", "text": "The sessions' cached prompt prefixes expired during the overnight idle period, leaving the model without access to the earlier turns when the sessions resumed.", "note": "All 31 had near-zero cache reads, yet 17 retained history; cache expiry changes processing cost, not request content."},
+      {"id": "c", "text": "Context compaction replaced the sessions' earlier turns with summaries, and the resumed agent processes could no longer load those summaries into the model's context.", "note": "The history loss follows container removal, whereas sessions idle just as long on surviving containers retained their full history."},
+      {"id": "d", "text": "The resume requests supplied session identifiers that did not match the stored transcripts, causing the agent to start fresh sessions rather than restore earlier turns.", "note": "The incident logs confirm the correct session identifier in every resume request, ruling out the proposed identifier mismatch."}
+    ],
+    "explanation": "Diagnose a runtime's state loss by comparing affected and unaffected hosts; prompt caching cannot replace durable session history across container removal."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {"title": "Agent SDK: Hosting", "url": "https://code.claude.com/docs/en/agent-sdk/hosting"},
+    {"title": "Agent SDK: Work with sessions", "url": "https://code.claude.com/docs/en/agent-sdk/sessions"}
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}

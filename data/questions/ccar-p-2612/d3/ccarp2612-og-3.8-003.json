@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.8-003",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.8 Production Reliability Controls",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "An insurer's claims-intake agent uses `search_policy` and `get_claim` for reads, `send_claim_email` for claimant emails, and `update_claim_status` for claims-system writes. A wrapper retries any failed or timed-out tool call. An incident review records two acknowledgment emails: the provider accepted the first, its client timed out, and the wrapper resent it. Read-only calls fail transiently about 1% of the time at peak and succeed on retry. Acknowledgments are due within minutes. The team proposes disabling automatic retries for all four tools. How should the architect evaluate this proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adopt the proposal for all four tools and surface failures to a claims handler, letting a person decide whether to repeat each failed call.",
+        "note": "This removes effective recovery for the transient read failures, turning safe automatic retries into unnecessary manual decisions."
+      },
+      {
+        "id": "b",
+        "text": "Retain backoff retries for reads and make email and status tools deduplicate at the effect boundary, reusing one key per intended action across retries.",
+        "note": "Reads can safely recover through retries; tools that change external state must recognize repeated actions before applying their effects again."
+      },
+      {
+        "id": "c",
+        "text": "Require a claims handler to approve each acknowledgment email before sending, while keeping the wrapper's existing retry behavior for approved emails and other tools.",
+        "note": "Approval precedes the tool call, so the wrapper can still repeat an approved email after a client timeout."
+      },
+      {
+        "id": "d",
+        "text": "Lengthen the email tool's client timeout so the provider's acceptance usually arrives before the wrapper abandons the call, retaining the existing retries for all tools.",
+        "note": "Waiting longer may reduce timeouts, but an acceptance arriving after the timeout can still result in another email."
+      }
+    ],
+    "explanation": "Preserve recovery for operations safe to repeat, and make retries of external effects safe through deduplication at the tool boundary."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
