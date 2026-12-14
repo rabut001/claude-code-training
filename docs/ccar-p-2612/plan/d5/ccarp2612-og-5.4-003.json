@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-5.4-003",
+  "setting": "public-sector",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A city's building-permit agent runs as one session each morning that works through the day's applications in submission order, about 400 a day: it checks documents, computes fees, and issues permits. City rule, as a short fact: a building officer must approve every demolition permit before it is issued, because work can start the moment a permit is issued and a demolition cannot be undone; about 12 applications a day are demolitions. Figures as the team's measurements: since the approval step went live, officers answer each request in a median of 20 minutes, and the session now finishes the day's applications about 4 hours later than before, including the roughly 388 that need no approval. Trace excerpt from the session's event stream, several times each morning: `{\"type\": \"session.status_idle\", \"stop_reason\": {\"type\": \"requires_action\", \"event_ids\": [\"sevt_01...\"]}}`. Do not say that the session waits on each approval before moving on, and do not compute 12 x 20. End with a question such as 'Which change most effectively restores processing times without weakening the city's rule?' Keep the stem within 110 words.",
+  "tests": "A gate should pause the call it protects, not the workflow: when one session works through items in order, every pending approval idles the session and delays the items behind it that need no approval (12 approvals x 20 minutes = 4 hours); holding only the gated permit while other applications continue removes the stall and keeps the officer's approval before issue; faster approvals shorten the stall without removing it, and automatic approval or review after issue breaks the rule.",
+  "correct": [
+    {
+      "point": "Hold each demolition permit until its officer approves, while the agent goes on with the following applications; accept that permits are no longer issued in submission order.",
+      "basis": [
+        "S75",
+        "S84"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add officers to the morning rota so that each approval is answered within 10 minutes; accept the cost of the extra officer time.",
+      "why_wrong": "Twelve 10-minute waits still delay every later application by about 2 hours, because the session still stops on each request.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S75"
+      ]
+    },
+    {
+      "point": "Have a rules check in the permit system approve demolition permits whose documents are complete, and send only incomplete ones to officers; accept that officers see fewer cases.",
+      "why_wrong": "The city requires an officer's approval for every demolition permit, and an automated check is not a person's approval.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S75",
+        "S01"
+      ]
+    },
+    {
+      "point": "Issue demolition permits at once and have officers review each one later the same day, revoking any found wrong; accept that review follows issue.",
+      "why_wrong": "Work can start as soon as a permit is issued and demolition cannot be undone, so a later review cannot prevent the harm.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Permission policies",
+      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies"
+    },
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the in-order design, the rule, the officers' 20-minute median, the 4-hour delay that also hits applications needing no approval, and the idle event; it never says that the session stops on each approval request or that applications queue behind it. The candidate reads the `requires_action` idle event and the arithmetic to find that the gate stalls the whole run.",
+    "Claude output in the documented format (authoring guide 4-1): the `session.status_idle` event with `stop_reason.type` `requires_action` and `stop_reason.event_ids` as in S75 ('If a call is still waiting when the session has nothing else to do, the session emits a session.status_idle event whose stop_reason.type is requires_action'); event IDs in the `sevt_...` form; no invented fields. Reading the event is allowed as a deciding fact; no option names a policy, async tools, a callback, or deferral (G-5.4-d); the correct option is described by effect.",
+    "Arithmetic (check when writing): 12 demolitions x 20 minutes = 240 minutes = about 4 hours of idle time a day, matching the 4-hour later finish; 400 - 12 = 388 applications need no approval; at 10 minutes, 12 x 10 = 120 minutes = about 2 hours of delay remains.",
+    "Lesson 10: adding officers and automating approval of complete files read as reasonable ways to cut delay; the stem's arithmetic rules out the first and the city rule rules out the second. The narrowing move a reader would expect ('gate fewer steps') is already done: only 12 of 400 applications are gated. Keep every 'accept' clause neutral; options 24 to 30 words; the correct option cites no stem figure.",
+    "Airtight check: a reader might say the correct option changes the order in which permits are issued; the stem states no ordering requirement, and the option accepts it neutrally. A reader might say an officer could approve the day's demolition list before the session starts; that option is not offered (it would also meet the rule). A reader might say the rules check is safe for complete files; the rule says every demolition permit needs an officer (G-5.4-c).",
+    "Not 1.1-005 (a city's records office; delegation of process components). Not sample New Q3 (account changes, a gate before every tool call). Not 3.8 items (no retries or duplicates). Not 1.2 (which stage fails first under load): the decisive fact is that the approval pause holds the whole run."
+  ]
+}
