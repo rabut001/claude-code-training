@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.5-003",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.5 Retrieval Architecture Selection",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": ["d"],
+  "en": {
+    "question": "An SRE assistant uses a nightly index for incident questions. Discovery notes list 6 million tokens across tickets and change logs; open tickets plus the last day's changes total 900,000. Records change every few minutes; both search APIs reflect edits immediately, responding in 2 seconds. Answers must reflect edits within one minute. Of 30 questions, 22 required dependent lookups: find services in tickets, then those services' changes. Limits: two minutes, $0.50/question, 200,000 input tokens/request. A live-search loop prototype answered the sample in 30 to 90 seconds at $0.15/question. Which architecture should the redesign use, and what trade-off is required?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Index each ticket and change on save, keeping the index seconds behind the sources; retrieve top passages once per question to combine freshness with small requests.",
+        "note": "A current index searched once cannot perform the dependent follow-up lookup required by 22 of the 30 questions."
+      },
+      {
+        "id": "b",
+        "text": "Expose the nightly index through a search tool; let the assistant issue follow-up queries based on earlier results while retaining the established nightly indexing process.",
+        "note": "Follow-up queries support dependent lookups, but a nightly index cannot reflect changes within the required one minute."
+      },
+      {
+        "id": "c",
+        "text": "Export open tickets and the last day's changes into each request, refreshing every minute and caching between refreshes; accept cache rebuilding for a single-call answer.",
+        "note": "The current-state export alone needs 900,000 tokens, exceeding the 200,000-token request cap even when cached."
+      },
+      {
+        "id": "d",
+        "text": "Let the assistant call both live search APIs in a loop, shaping each lookup from previous results; accept slower, costlier answers than a single retrieval.",
+        "note": "Live tools provide current records and dependent exploration; the prototype fits both limits despite the extra runtime work."
+      }
+    ],
+    "explanation": "Use runtime exploration for current data and result-dependent lookups when its measured latency and cost fit the stated limits."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
