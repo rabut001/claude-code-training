@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.3-005",
+  "setting": "logistics",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A freight forwarder's dispatch assistant picks a carrier for each urgent shipment. Summarize its requirements note in prose: the dispatcher's console must show the carrier code within 4 seconds at p95; the decision record keeps only the carrier code and a one-sentence reason; at least 94% of picks must match senior dispatchers' choices on the evaluation set. Each request sends about 2,000 input tokens (the shipment record and the routing rules). The prompt, unchanged since early debugging, asks Claude to restate every field of the shipment record word for word (about 1,000 tokens) and then give the carrier code and reason. Current measurements: p95 7.5 seconds, about 90% of it spent generating output; 96% match. A tier comparison found a smaller model tier about twice as fast, with a 90% match. Keep the stem near 110 words; do not say where the time could be saved. End with a question such as 'Which change best meets the console's time requirement without giving up the accuracy requirement?'",
+  "tests": "Match the latency lever to where the time goes: generation takes about 90% of the time and most of the output is a verbatim restatement nobody uses, so returning only the carrier code and reason removes most of the time with no accuracy cost; a faster tier breaks the accuracy floor, caching acts only on the small input share, and streaming does not bring forward a code that comes last.",
+  "correct": [
+    {
+      "point": "Drop the field-by-field restatement from the required output so that each call returns only the carrier code and reason, the parts the console and record use.",
+      "basis": [
+        "S17",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the dispatch step to the smaller, faster model tier; at about twice the speed, each carrier code reaches the console inside the time limit.",
+      "why_wrong": "It meets the time (about 3.75 seconds), but the tier comparison put its match rate at 90%, below 94%.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S17",
+        "S11"
+      ]
+    },
+    {
+      "point": "Cache the routing rules and instructions that open every request; that shared part is not processed again, so the carrier code reaches the console sooner.",
+      "why_wrong": "Input processing is at most about 10% of the time; saving all of it still leaves about 6.75 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26",
+        "S17"
+      ]
+    },
+    {
+      "point": "Stream each response to the console as it is generated, so the dispatcher sees the model's output from its first token instead of waiting for all of it.",
+      "why_wrong": "The carrier code comes after the restatement, so it appears no sooner; streaming does not shorten generation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short effect of similar weight (plan/README.md, authoring guide 4-3).",
+    "Lesson from the pilot: the options a best-practice reader would pick for latency without the stem (a faster tier; caching the repeated rules) are wrong because of stated facts (90% match against a 94% floor; about 90% of the time in output generation). The correct option is chosen only by reading where the time goes and what the console uses.",
+    "Arithmetic (check when writing): 7.5 s x 90% = 6.75 s generating about 1,060 output tokens; without the about 1,000-token restatement, about 60 tokens remain, roughly 0.4 s, plus about 0.75 s before the first token: about 1.2 s <= 4 s. Smaller tier: 7.5 / 2 = 3.75 s <= 4 s but 90% < 94%. Caching: at most the 0.75 s input share, leaving about 6.75 s > 4 s; the conclusion holds whether or not the about 2,000-token input reaches a model's minimum cacheable length (pilot lesson on numeric effects). Streaming: the code arrives after about 1,000 tokens of restatement, so no sooner.",
+    "Accuracy of the correct option: the removed text is a word-for-word copy of the input that no consumer reads; [S12] lists shorter answers with no quality cost and [S17] says fewer generated tokens mean a faster response. Write 'word for word' in the stem so the restatement cannot be read as the model's reasoning. Do not offer a hard output-token cap (G-3.3-f: it truncates).",
+    "Right in another stem: a smaller tier when its measured accuracy clears the floor; caching when a long repeated prefix dominates the time before the first token (item 3.3-004); streaming when a person reads the output as it arrives and the needed part comes first.",
+    "G-3.3-a: tiers in relative terms; the 'twice as fast' figure is the team's own measurement. G-3.3-b: no effort or fast-mode option. G-3.3-c: no cache lifetime, minimum, or price in options. G-3.3-g: dollar cost not mentioned. Not 2.2 (system prompt diagnosis): the question is the latency change, not a prompt defect."
+  ]
+}
