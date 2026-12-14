@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-4.5-001",
+  "setting": "legal-compliance",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company's legal team runs a contract-question assistant for in-house lawyers over about 2,300 signed supplier contracts. For each question, Claude calls the team's `search_contracts` tool, which returns the five passages closest in meaning to the question, and answers from them, naming the clause it relied on. Present the monthly review in prose: reviewers graded 400 answers against the signed contracts and found 61 wrong. In 57 of the 61, the question named a clause by number (for example, clause 11.4 of one supplier's agreement); every search returned a `tool_result` without `is_error`, holding similarly worded passages from other clauses (such as 11.7 and 1.4) but not the named one; and the answer restated a returned passage accurately. In 49 of the 57, the named clause ranked below 50th in the search's own ranking. When the team replayed the 57 questions with the named clause's text supplied in the request, the same model and prompt answered 55 correctly. Do not name the cause (that meaning-based search cannot match an exact clause number). End with a question such as 'Which change most directly removes the cause of these wrong answers?'",
+  "tests": "Retrieval failure isolated from the trace: the answers faithfully restate what the search returned, the search returned the wrong clauses, and the same model answers correctly once given the right clause; the corrective action fixes what retrieval returns for questions that name an exact identifier, by adding exact matching on the identifier alongside meaning-based search.",
+  "correct": [
+    {
+      "point": "Add exact matching on clause numbers and agreement names to the search and merge its hits with the meaning-based results; accept maintaining a keyword index beside the embeddings.",
+      "basis": [
+        "S146",
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude quote a supporting passage for every statement in the answer and withdraw any statement it cannot support with a quote; accept somewhat longer answers.",
+      "why_wrong": "The wrong answers already restate a returned passage accurately, so every statement has a supporting quote; the passages were the wrong clauses.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Move the assistant to the more capable model tier; accept a higher cost for each question answered.",
+      "why_wrong": "With the named clause supplied, the same model and prompt answered 55 of the 57 correctly; the model is not the cause.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Return the 25 closest passages instead of five for every question; accept larger requests and more text for Claude to read.",
+      "why_wrong": "The named clause ranked below 50th in 49 of the 57 failures, so 25 passages would still miss it in most of them.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S146"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Stem facts that rule out each wrong option: quote-and-withdraw (hallucination class, the textbook fix a quick reader picks for 'confident wrong answers') by 'the answer restated a returned passage accurately'; a more capable tier (model class) by the replay (55 of 57 correct with the same model and prompt); 25 passages by 'below 50th in 49 of the 57' (at most 8 of 57 could be reached). Each is right in another stem: grounding when the passages were right and the answer added to them; a larger tier when a replay with correct inputs still fails; more passages when the right one ranks just below the cut-off.",
+    "G-4.5-a: the class (retrieval) is decided only from the review facts; no option names a class label. G-4.5-c: the grounding option is described by effect; never the citations feature. G-3.5-c / G-3.5-e: exact matching is described by trigger and effect; no vendor, embedding model, rank-fusion name, chunk size, or top-K figure as a rule. G-2.1-a: no model names.",
+    "Do not reuse old sample Q3 (confident wrong answers after a document refresh; investigate the index): there is no refresh here, and the deciding fact is exact clause numbers. Do not reuse CCDV-F 2612 4.2-001 (a lease assistant citing a nonexistent 'clause 14.3', a hallucination): use other clause numbers and keep the answers faithful to the returned passages. Not 3.5-004 (chunks that do not name their subject; contextual retrieval) and not 4.1-001 (a groundedness metric).",
+    "Write 'tool result' details exactly as in the situation; do not add JSON fields. The `is_error` mention only shows that the search itself did not fail."
+  ]
+}
