@@ -16,7 +16,7 @@
 | ccarp2612-og-3.8-001 | 合格 | |
 | ccarp2612-og-3.8-002 | 合格 | |
 | ccarp2612-og-3.8-003 | 合格 | |
-| ccarp2612-og-3.8-004 | 直す | 共通の指示が約3,000トークンで、キャッシュの最低の長さ（モデルによって4,096トークン）に届かないことがある（計画の誤り。計画を直した） |
+| ccarp2612-og-3.8-004 | 直す → 合格（2回目） → 直す（ユーザーの指摘で解説に例を足す） | 共通の指示が約3,000トークンで、キャッシュの最低の長さ（モデルによって4,096トークン）に届かないことがある（計画の誤り。計画を直した） |
 
 - 機械的な確認：`./dev validate` と `check_ccar_f.py --exam ccar-p-2612` はエラー0件・警告0件（公式サンプルとの言い回しの重なりも含む）。
 - 正解を隠して解く：8問とも正解（確信度 4〜5）。ドロップダウンの2問は全行正解。ほかの候補を挙げたのは 3.2-004 の行4・5と、3.8-004 の行5だけ。
@@ -144,3 +144,25 @@
 - 直すこと：
   - 問題文の「a 3,000-token tagging guide」を「a 6,000-token tagging guide」にする。モデルの名前は書かない。ほかの文は変えない（語数の目安の90語を超えないこと）。
   - 行 b（キャッシュ）の `note` と、ほかの行・`explanation` は変えない。
+
+## 2回目（ccarp2612-og-3.8-004）
+
+- レビューしたコミット：`content/ccar-p-2612-author` の `aefa324`（指示書 `codex-089-ccar-p-2612-pilot-fix1.md`。直しは `04f9c6f`）
+- 日付：2026-12-14
+- 変わったのは問題文の「3,000-token」→「6,000-token」だけ（`git diff`）。行・`note`・`explanation` は変わっていない。
+- 6,000トークンは、S26 のどのモデルの最低の長さ（最大 4,096 トークン）も超えるので、行 b（キャッシュ）はモデルによらず Yes に決まる。
+- 機械的な確認：エラー0件・警告0件。問題文は90語以内のまま。
+- 判定：合格
+
+## ユーザーの確認（作風）
+
+### ccarp2612-og-3.8-004（直す：解説に例を足す。2026-12-14）
+
+- ユーザーの質問：「2分以内に必要で、毎分エラーが出ているなら、キューで均しても1分あたりのリクエストは減らせないのでは」。答え：1分の合計は上限の半分で、減らす必要はない。上限が1分より短い間隔でもかかるため、毎分の最初の数秒にまとめて送ると超える。均せば同じ量で超えない。
+- ユーザーの決定：**問題文はこのままにする。** 代わりに、解説に「1分あたり60回の上限でも、1秒に2回送るだけで制限にかかることがあり、1秒に1回ずつ送れば避けられる」という例を入れる（文章の校正は Claude に任された）。
+- 直すこと（Codex）：`en.explanation` を次の文に置き換える。ほかは変えない（問題文、行、`note`、`answer`、`references`）。
+
+  > Rate limits can be enforced over intervals shorter than a minute: a limit of 60 requests per minute may act as one request per second, so two requests in the same second can be rejected while one request each second passes. Pace requests evenly, and cache repeated input.
+
+- 根拠：S49「a rate of 60 requests per minute (RPM) might be enforced as 1 request per second. Short bursts of requests can exceed the limit」。
+- 残る警告：`explanation が 48 語です（30 語まで）` と `理由と解説の合計が 129 語です（105 語まで）`。ユーザーの決定で例を入れるためなので、このままにする。
