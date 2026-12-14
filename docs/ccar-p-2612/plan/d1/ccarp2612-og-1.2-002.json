@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.2-002",
+  "setting": "insurance",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "fails-first",
+  "situation": "A commercial insurer's underwriting assistant reviews broker submissions. Describe the path in prose: each submission opens its own sandbox session in which Claude reads the schedule of insured locations and runs code over it; a session lasts 5 to 7 minutes and makes about 12 Claude calls of about 30,000 input tokens (no caching) and 800 output tokens each; at the end it writes one summary to the underwriters' workbench. Quote the team's capacity settings as a short config excerpt in backticks: `sandbox_max_sessions: 80`, `workspace_requests_per_minute: 1000`, `workspace_input_tokens_per_minute: 2000000`, `workspace_output_tokens_per_minute: 400000`, `workbench_writes_per_minute: 60` (the team's own settings and limits, not tier values). Then the load: today about 3 submissions a minute run without errors; at quarter-end about 8 a minute are expected for two days. Do not compute any use or say which setting is short. Keep the stem near 100 words. End with a question such as 'Which component will fail first at quarter-end?'",
+  "tests": "Compute each component's demand from the load and the work per item: a modest rate of submissions becomes a large token rate through fan-out (many calls per item, long inputs per call), so the workspace's input-token limit is exceeded while the session pool, the request limit, and the downstream workbench keep room. Concurrent sessions are arrivals times session length, not arrivals alone.",
+  "correct": [
+    {
+      "point": "The workspace's input-token limit; the sessions running together would send more input tokens a minute than it allows.",
+      "basis": [
+        "S49",
+        "S62"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The sandbox pool; the sessions open at the same time would exceed the number of sessions it can host.",
+      "why_wrong": "8 a minute for at most 7 minutes is at most 56 sessions open at once, under the 80 allowed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The workspace's request limit; the calls each session makes would exceed the number of requests it allows a minute.",
+      "why_wrong": "8 x 12 = 96 calls a minute against 1,000 allowed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "The underwriters' workbench; the summaries written at the end of sessions would exceed the writes it accepts a minute.",
+      "why_wrong": "About 8 summaries a minute reach a workbench that accepts 60.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option names one component and the same kind of claimed mechanism (what would exceed what), in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). No option proposes a remedy (caching, a larger pool, a higher limit).",
+    "Arithmetic (check when writing): at 8 a minute: calls 8 x 12 = 96 a minute (requests 96 of 1,000, about 10%); input tokens 96 x 30,000 = 2,880,000 of 2,000,000 (144%, fails); output tokens 96 x 800 = 76,800 of 400,000 (19%); open sessions at most 8 x 7 = 56 of 80 (70%); workbench 8 of 60 (13%). Today at 3 a minute: input tokens 36 x 30,000 = 1,080,000 (54%), sessions at most 21: consistent with 'without errors'. Once the input limit throttles calls, sessions run longer, so the pool fills only after and because of the token limit; the token limit is still the first failure.",
+    "Distractor plausibility: the sandbox pool looks like the bottleneck (8 sessions a minute against 80 looks fine, but 'long sessions' invite the concurrency guess) and 12 calls per submission invites the request-limit guess; both are ruled out by computation. The correct option is decided by fan-out: 8 items a minute look small next to every limit.",
+    "G-1.2-b: every capacity is the team's own setting shown in the config (workspace limits the team set, its sandbox host's pool, the workbench's limit); 'no caching' is stated; the failing component is at 144% and the holding ones at or below 70%; no tier value, ramp limit, model, or product setting name decides. The config keys are the team's own names, not an Anthropic setting; Codex may rename them but keeps them obviously the team's.",
+    "Right in another stem: the sandbox pool when sessions last longer or the pool is smaller; the request limit when calls are many and short; the workbench when each session writes many records.",
+    "Not sample New Q2 (rate-limit burst with double payment); not 3.8-004 (bunched requests, cache-aware input counting); not 3.3 items (relieving a constraint); not 001 (feedback-stage moderators). Not insurance claims (the user's reference question): this is commercial underwriting."
+  ]
+}
