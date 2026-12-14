@@ -1,6 +1,6 @@
 # codex-089：CCAR-P 2612 の試作を直す（1回目：ccarp2612-og-3.8-004）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/ccar-p-2612-author`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
@@ -39,4 +39,11 @@ git merge --no-edit app/ccar-p-2612-batches      # レビューの記録・直�
 
 | 順 | 問題ID | 状態 | メモ |
 |---|---|---|---|
-| 1 | `ccarp2612-og-3.8-004` | | |
+| 1 | `ccarp2612-og-3.8-004` | 完了 | レビュー指示どおり、問題文の `a 3,000-token tagging guide` を `a 6,000-token tagging guide` に変更。問題文は78語で、モデル名は追加していない。数値1か所以外（行 b の `note`、ほかの行、`explanation` を含む）は変更なし。問題の修正コミット：`04f9c6f`。 |
+
+- 2026-12-14：前提（`content/ccar-p-2612-author`、未コミットの変更なし）を確認し、`app/ccar-p-2612-batches` を取り込んだ。
+- 修正は1問。合格済みの7問は変更していない。計画からの変更・判断に迷う点・計画への追加の申し送りはなし。
+- `./dev validate`、`./dev py tools/check_ccar_f.py --exam ccar-p-2612`、`./dev check` がすべて成功（159テスト、検証、ビルド）。作問チェックはエラー0件・警告0件。最終の `./dev check` も成功。
+- 残る警告：`ccar-p-2612` の問題数が8問（予定180問）。試作段階のため、今回の修正では増やさない。
+- 補助の差分確認は、コンテナに `git` がないため初回は失敗。Linux側の `git show` で比較用JSONを `.cache/ccar-p-2612/` に置き、コンテナ内で再実行し、指定の数値1か所以外が一致することと78語であることを確認した。
+- 再レビューを依頼する。push はしていない。
