@@ -698,8 +698,8 @@ def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict,
     if it.get("ask") in YES_NO_ASKS:
         if not re.search(r"\bselect Yes if\b", instruction) or not re.search(r"\bor No if\b", instruction):
             r.warn(w, "問題文の最後に \"For each ..., select Yes if ..., or No if ...\" の形で選び方を書いてください（作問ガイドの「4-2」）")
-    elif not instruction or "can be used more than once" not in instruction:
-        r.warn(w, "問題文の最後に \"For each ..., select ... . ... can be used more than once.\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+    elif not re.search(r"^For each [^.]*, select (the|who|which)\b", instruction):
+        r.warn(w, "問題文の最後に \"For each ..., select the ... / who ... / which ... .\" の形で選び方を書いてください（作問ガイドの「4-2」）")
     m = INSTRUCTION_CONDITION.search(instruction)
     if m:
         r.warn(w, f"最後の指示の文に条件（{m.group(0)!r}）があります。条件は問題文の前半に要件の文として書いてください（作問ガイドの「4-6」）")

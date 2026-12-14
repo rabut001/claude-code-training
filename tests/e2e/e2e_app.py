@@ -411,7 +411,7 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".qneed")).to_have_count(0)  # 選び方は問題文の最後に書いてある
         # ドロップダウンには、和訳した答えの一覧が書いた順に出る
         labels = self.page.locator(".row__select").nth(0).locator("option")
-        expect(labels).to_have_text(["選んでください"] + [c["text"] for c in q["ja"]["choices"]])
+        expect(labels).to_have_text(["選択"] + [c["text"] for c in q["ja"]["choices"]])
         expect(self.btn("正解を表示")).to_be_disabled()
 
         first = q["en"]["options"][0]["id"]

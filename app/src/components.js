@@ -219,6 +219,16 @@ function optionList(q, t, ids, selected, reveal, onToggle) {
   return list;
 }
 
+// ドロップダウンを文の横に置く、答えの名前の幅の上限（半角を1、全角を2として数える。"選択" と同じくらいまで）
+const SIDE_CHOICE_WIDTH = 6;
+
+/** 文字列の見た目の幅（半角を1、全角を2として数える） */
+function textWidth(text) {
+  let n = 0;
+  for (const ch of String(text)) n += ch.charCodeAt(0) > 0xff ? 2 : 1;
+  return n;
+}
+
 /**
  * ドロップダウンの問題（docs/data-format.md「2-5」）の行。行には 1, 2, … と番号を振り、
  * 行ごとに答えの一覧（choices）からドロップダウンで選ぶ。答えの一覧の並び順は入れ替えない。
@@ -227,7 +237,10 @@ function optionList(q, t, ids, selected, reveal, onToggle) {
 function dropdownRows(q, t, ids, selected, reveal, onChoose) {
   const rowById = new Map(t.options.map((o) => [o.id, o]));
   const choiceText = new Map(t.choices.map((c) => [c.id, c.text]));
-  const list = el("div", { class: "rows", role: "group", "aria-label": "行" });
+  // 答えの名前が短ければ（Yes・No など）、ドロップダウンを文の横に置いて行を低くする。
+  // 長いときは横に置くと文の幅が狭くなってかえって高くなるので、文の下に置く
+  const side = Math.max(...t.choices.map((c) => textWidth(c.text))) <= SIDE_CHOICE_WIDTH;
+  const list = el("div", { class: `rows${side ? " rows--side" : ""}`, role: "group", "aria-label": "行" });
   ids.forEach((id, i) => {
     const row = rowById.get(id);
     if (!row) return;
@@ -251,7 +264,7 @@ function dropdownRows(q, t, ids, selected, reveal, onChoose) {
           disabled: !onChoose,
           onchange: onChoose ? (e) => onChoose(id, e.target.value) : null,
         },
-        el("option", { value: "", text: "選んでください" }),
+        el("option", { value: "", text: "選択" }),
         t.choices.map((c) => el("option", { value: c.id, text: c.text })),
       );
       select.value = mine;

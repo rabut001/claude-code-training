@@ -120,8 +120,8 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 | `yes-no-effective` | "For each measure, select Yes if it is effective for this problem, or No if it is not." | ドロップダウン（YES/NO）。行の対策が、問題文の課題と要件に照らして有効か |
 | `yes-no-valid` | "For each statement, select Yes if it is valid, or No if it is not." | ドロップダウン（YES/NO）。行の判断や見立てが、問題文の事実から妥当か |
 | `yes-no-adopt` | "For each proposal, select Yes if you would adopt it, or No if you would not." | ドロップダウン（YES/NO）。行の提案を、問題文の課題と要件に照らして採用するか |
-| `phase` | "For each step, select the stage where it belongs. A stage can be used more than once." | ドロップダウン（選択）。行が処理の流れのどの段階に当たるか |
-| `actor` | "For each task, select who should perform it. An answer can be used more than once." | ドロップダウン（選択）。行をだれ（どの部品・人・Claude）が受け持つか |
+| `phase` | "For each step, select the stage where it is performed." | ドロップダウン（選択）。行が処理の流れのどの段階に当たるか |
+| `actor` | "For each task, select who should perform it."（人以外が受け持つ問題は "select which tool should perform it" のように、who を which ＋名詞にする） | ドロップダウン（選択）。行をだれ（どの部品・人・Claude）が受け持つか |
 
 ドロップダウンの問いの文は、この表の**決まった短い文**を使います（「4-6」の「問題文」）。
 
@@ -176,7 +176,8 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 - 問題文は **「状況 → 要件 → 指示」** の順に書きます。
   - **要件**（守らなければならない条件、変えてはいけないこと）は、問題文の前半に**短い事実の文**で書きます。例："These retries must stay in place."（「この再試行は続ける必要があります。」）。
   - **指示**は、最後に「4-2」の表の**決まった短い文**を使います。指示の文に、基準や条件（"without ..."、"while keeping ..."、"to stop ..."）を入れません。条件は要件の文に書きます（ユーザーの決定。2026-12-14）。
-  - 指示の文の名詞（measure、step、task、stage など）は、問題に合わせて言い換えてかまいません。文の形は変えません。
+  - 指示の文の名詞（measure、step、task、stage など）は、問題に合わせて言い換えてかまいません。`actor` の who は、受け持つものが人でなければ which ＋名詞（which tool、which application、which component など）にします。文の形は変えません。
+  - 同じ答えを何度選んでもよいことは、指示の文に書きません（ユーザーの決定。2026-12-14）。
   - 和訳では、指示の文を次のように訳します（`docs/translation-guide.md`）。
 
 | `ask` | 指示の文の和訳 |
@@ -184,8 +185,8 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 | `yes-no-effective` | この課題に対して有効な対策には Yes、そうでないものには No を選んでください。 |
 | `yes-no-valid` | 妥当なものには Yes、そうでないものには No を選んでください。 |
 | `yes-no-adopt` | 採用するものには Yes、採用しないものには No を選んでください。 |
-| `phase` | それぞれの処理について、行う段階を選んでください。同じ段階を何度選んでもかまいません。 |
-| `actor` | それぞれの作業について、担当を選んでください。同じ担当を何度選んでもかまいません。 |
+| `phase` | それぞれの処理が実施される段階を選んでください。 |
+| `actor` | それぞれの作業について、担当を選んでください。（「担当」は、問題に合わせて「ツール」「アプリ」「部品」などに置き換えてよい） |
 
 - 選択の形では、**答えの一覧の段階や主体が何をするかを問題文で説明します**（例：「認可サーバーはサインインとトークンの発行をする」）。ドロップダウンには短い名前しか出ないので、その名前で何を指すかが問題文から分かるようにします。
 
