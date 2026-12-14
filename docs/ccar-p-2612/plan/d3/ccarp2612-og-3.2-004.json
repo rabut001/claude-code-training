@@ -1,0 +1,92 @@
+{
+  "id": "ccarp2612-og-3.2-004",
+  "setting": "fin-services",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.2",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "actor",
+  "situation": "A wealth-management firm runs a hosted Claude agent that updates client records in the firm's CRM for each financial advisor. Describe three components in prose: the firm's application, which starts an agent session for an advisor and holds the firm's CRM client secret; the platform's credential vault, which sessions reference; and the CRM, which issues access tokens and decides what each token may read or change. Requirement sentence, early in the stem: the agent runs code it writes, so no secret or token may be readable inside its sandbox. Do not say which component adds credentials to outbound requests or where the token exchange happens. End with the actor instruction, using which component (authoring guide 4-2).",
+  "tests": "Place each credential duty where it holds: exchanges happen in the application because a token fetched inside the sandbox arrives there unredacted; the vault stores credentials and adds them to outbound requests at egress so the agent never sees them; permissions are limited and enforced at the service that issued the credential.",
+  "choices": [
+    {
+      "id": "application",
+      "text": "Firm's application"
+    },
+    {
+      "id": "vault",
+      "text": "Credential vault"
+    },
+    {
+      "id": "crm",
+      "text": "CRM"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Exchange the firm's client secret for a short-lived CRM access token before each session starts.",
+      "answer": "application",
+      "why": "A token fetched inside the sandbox arrives there unredacted, so the exchange happens in the application.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Keep each advisor's CRM access token where the advisor's sessions can reference it.",
+      "answer": "vault",
+      "why": "The vault stores credentials once so that sessions reference them by ID.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Add the access token to the agent's outbound requests to the CRM host.",
+      "answer": "vault",
+      "why": "The vault's value is substituted at egress, so the agent never sees the secret.",
+      "kind": "knowledge",
+      "basis": [
+        "S76"
+      ]
+    },
+    {
+      "point": "Limit each token to the records of the advisor's own clients.",
+      "answer": "crm",
+      "why": "A credential's permissions are limited at the service that issued it.",
+      "kind": "judgment",
+      "basis": [
+        "S79"
+      ]
+    },
+    {
+      "point": "Reject a request whose token does not allow access to the requested record.",
+      "answer": "crm",
+      "why": "Only the issuing service decides what a token allows; limiting hosts does not.",
+      "kind": "judgment",
+      "basis": [
+        "S79"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Authenticate with vaults",
+      "url": "https://platform.claude.com/docs/en/managed-agents/vaults"
+    },
+    {
+      "title": "Managed Agents: Risks and boundaries",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation with what each component is, then the requirement as a short fact, then the fixed actor instruction ('For each task, select which component should perform it.'). Rows 8 to 20 words, one task each. The choice labels are short names; the stem explains them.",
+    "G-3.2-c: Managed Agents concepts in plain words (credential vault, session, sandbox, outbound requests); no field names, credential types, or API parameter names. No OAuth grant names.",
+    "Not the pilot items 3.2-001 (MCP server acting with its own account for every tenant), 3.2-002 (never-expiring key and federated tokens), or 3.2-003 (container that holds credentials for a code-review agent), nor the test sample 3.2-900 (clinic MCP server and token audience). Not the user's reference example (insurance claims assigned to Claude, a deterministic system, or a person).",
+    "Each row has one owner: do not write rows that two components could perform (for example, 'log each request')."
+  ]
+}
