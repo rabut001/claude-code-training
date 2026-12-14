@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.4-006",
+  "setting": "knowledge-base",
+  "material": "handoff",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "missing-element",
+  "situation": "A software company's support-enablement team is handing its weekly release digest over to the platform operations team. Summarize the handoff document in prose: an orchestrator agent assigns one subagent to each of 12 product areas, each with its objective, the release-note sources and tools to use, and a return format of change lines, each line with a link to the release note it came from; the orchestrator merges the lines, removes duplicates, and publishes the digest that about 300 support agents read; a run may start at most 20 subagents and spend at most $40; the run log keeps the published digest and the run's total cost. Then state the operations team's requirement: when support reports a wrong line, operations must find within a day which subagent produced it and what task that subagent was given. Do not say what is missing. Keep the stem near 105 words. End with a question such as 'What is missing from the handoff package that would block the operations team?'",
+  "tests": "Evaluate a decomposition against a stated observability requirement: to trace a wrong output to the subagent and task that produced it, each run must keep a record of every delegation (which subagent, the task it was given, what it returned) that the merged output can be traced back to. A source link per line identifies the source document, not the subagent or its task, and a log of only the final output and the total cost cannot recover either.",
+  "correct": [
+    {
+      "point": "A record kept for each run of every delegation: which subagent ran, the task it was given, and the lines it returned.",
+      "basis": [
+        "S01",
+        "S141",
+        "S78"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "A return format for the subagents that ties each change line to the release note it was taken from.",
+      "why_wrong": "The return format already links each line to its release note; that identifies the source, not the subagent or its task.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "A review step in which a support lead checks the merged digest each week before it is published to support agents.",
+      "why_wrong": "A review may catch wrong lines, but it does not show which subagent produced a line or what it was asked.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "A rule telling the orchestrator how to settle two subagents' lines that describe the same change differently.",
+      "why_wrong": "A merge rule decides what is published; it does not let operations trace a reported line to its subagent and task.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+    }
+  ],
+  "avoid": [
+    "Direct item: the handoff document may show plainly that the run log keeps only the published digest and the total cost; the requirement names what operations must find. The candidate reads that nothing ties a line to a delegation.",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact or the stated requirement must rule out every wrong option; options are noun phrases naming one element of similar length (about 15 to 22 words); the correct option is not the longest by a clear margin and does not repeat the requirement's wording ('which subagent produced it and what task') more closely than the others repeat the stem (plan/README.md lesson 4, authoring guide 4-2, 4-3). Codex may vary the correct option's wording (for example 'a per-run log of each delegation and its result') to avoid an echo of the requirement.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, per-line source links are the textbook traceability fix; the stated return format already has them, and they identify the source note, not the subagent or its task. The review step and the merge rule are real gaps in another stem but do not serve the stated requirement.",
+    "Airtight check: a reader could argue that source links plus the product-area split already identify the subagent (one subagent per area). They do not: the orchestrator removes duplicates across areas, and the requirement also asks for the task the subagent was given, which the package does not keep. Codex must keep 'removes duplicates' and 'what task that subagent was given' in the stem.",
+    "G-1.4-a: the record is described by what it holds, never by a span, event, trace, or attribute name, and no observability product is named; the cap and spend limit are the team's own (G-1.4-b), not a product default. Not 3.4 (which signal or alert detects a failure): the missing element is the delegation record that the decomposition must keep. Not 3.6-004 (what a delegated task must carry). Not CCDV-F 2612 1.3-007 (relaying subagent tables) and not CCAR-F's research report citations. Not 3.4-001 or 3.5 / 3.7 knowledge-base items (question-answering assistants)."
+  ]
+}
