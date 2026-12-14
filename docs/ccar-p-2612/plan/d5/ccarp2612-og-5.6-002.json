@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-5.6-002",
+  "setting": "education",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "An online tutoring company's math assistant gives students step-by-step hints. Its offline evaluation has 300 cases from the main course and 300 from the bilingual course, and a script marks a hint correct when it matches the case's reference next step. Give the figures in prose as the team's own: the script scores 91% of main-course hints and 73% of bilingual-course hints correct. Two teachers graded a random 100 hints from each set without knowing the course: 90% and 89% correct. In production last month, students who received a hint solved the problem 64% of the time in the main course and 63% in the bilingual course. Do not mention who wrote the reference steps, how the script matches, or which fact decides. End with a question such as 'What most likely produces the 18-point gap?' Keep the stem within 110 words.",
+  "tests": "A disparity that only one way of measuring shows is in the measurement, not the outputs: the script's 18-point gap (91% vs 73%) is absent when teachers grade the same hints blind to course (90% vs 89%) and in real outcomes (64% vs 63% solved), so the source is the evaluation's reference steps or scoring for the bilingual cases (evaluation-design bias); prompt wording, examples, or the model's reading of the input would show in the teachers' grading and the outcomes.",
+  "correct": [
+    {
+      "point": "The evaluation's reference steps or matching rules for the bilingual-course cases, which mark that set differently from the main-course set.",
+      "basis": [
+        "S149",
+        "S54",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Wording in the prompt that describes bilingual-course students, which leads the assistant to give them less precise hints.",
+      "why_wrong": "Teachers grading blind found the hints equally correct, so the outputs carry no gap for the wording to cause.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S162"
+      ]
+    },
+    {
+      "point": "Example hints in the prompt drawn mostly from main-course sessions, which steer the assistant toward that course's style of explanation.",
+      "why_wrong": "Equal blind grades and equal solve rates show the hints are not worse for bilingual students.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "The model's handling of questions that mix English with a student's first language, which makes its hints less accurate for those students.",
+      "why_wrong": "If the model's hints were less accurate, teachers and solve rates would show it; both show no gap.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Symptom item (evaluation-design source; G-5.6-e): the stem shows the script's score, the teachers' blind grades, and the solve rates per course, never that the bilingual reference steps or matching rules are off. The grader is a script against reference steps, not an LLM judge: no position, verbosity, self-preference, or drift angle (4.3), and no missing-case angle (4.1).",
+    "Textbook option ruled out by stem figures: 'the model handles mixed-language questions less accurately' reads as the usual explanation for a language-group gap; the teachers' 90% vs 89% and the solve rates 64% vs 63% rule it out, as they rule out the prompt-wording and example options. Each wrong option is right in a stem where the teachers' grading also shows the gap.",
+    "Arithmetic (check when writing): 91 - 73 = 18 points in the script; 90 - 89 = 1 point by teachers; 64 - 63 = 1 point in outcomes. Teachers' sample is 100 of 300 per set; do not add a significance test or a confidence figure.",
+    "Airtight check: a reader might say the teachers could also be wrong; the production solve rates agree with them, so two independent measures show no gap. A reader might say the bilingual set has harder problems; harder problems would lower the teachers' grades too, and the correct option names the set's reference steps or matching rules, which covers both. Do not give a breakdown by unit (that is 5.6-004's angle).",
+    "Options are statements of a cause, each with a same-weight 'which ...' clause; 18 to 22 words; the correct option is not the longest; options begin differently (The evaluation's / Wording / Example / The model's). The correct option cites no stem figure.",
+    "Not 5.2-002 or 5.4-005 (education items on injection and approvals). No demographic statistic or fairness metric; the courses are the groups (G-5.6-a)."
+  ]
+}

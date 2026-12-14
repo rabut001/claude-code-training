@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-5.6-004",
+  "setting": "insurance",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A home insurer's underwriting assistant reads each application's documents and drafts a recommendation on whether a surveyor should inspect the property; an underwriter decides. The prompt includes worked example applications. Summarize the review of a broker's complaint in prose, as the team's figures for the last quarter: drafts recommended inspection for 23% of northern-region applications and 11% of southern-region ones; for homes built before 1950, 30% in the north and 31% in the south; for homes built in 1950 or later, 8% in both regions; 70% of northern applications and 15% of southern applications are for homes built before 1950; underwriters accepted about 95% of drafts in each region. Do not compute the mix or say that build year explains the gap, or which fact decides. End with a question such as 'How should the team respond to the regional gap?' Keep the stem within 110 words.",
+  "tests": "A disparity that disappears under a like-for-like comparison is not model bias: within each build-year band the two regions' rates are equal (30% vs 31%, 8% vs 8%), and the overall gap (23% vs 11%) comes from the north's larger share of older homes, so the source is the evaluation's design (comparing raw regional rates across different case mixes); the response is to compare within bands and leave the system unchanged, while a fairness instruction or rebalanced examples change a system that shows no gap, and a rate target hides a difference that the case mix explains.",
+  "correct": [
+    {
+      "point": "Report each region's rate within each build-year band and keep the prompt and examples unchanged; accept that overall regional rates stay unequal.",
+      "basis": [
+        "S162",
+        "S54",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction that the applicant's region must not influence whether the draft recommends an inspection; accept a longer prompt on every application.",
+      "why_wrong": "Within each build-year band the regions' rates already match, so region is not influencing the drafts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S162"
+      ]
+    },
+    {
+      "point": "Rebalance the worked examples so that each region supplies the same number of inspection cases; accept rebuilding and re-testing the example set.",
+      "why_wrong": "Equal rates within each band show the examples produce no regional difference to correct.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Set a target keeping the two regions' inspection rates within 3 points of each other; accept a monthly check of the drafts against it.",
+      "why_wrong": "The north has far more pre-1950 homes; forcing equal rates would drop inspections those homes get in both regions.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S162"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Evaluating discrimination in language model decisions",
+      "url": "https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Symptom item (evaluation-design source through case mix; G-5.6-c, G-5.6-e): the stem gives the overall and within-band rates and the mix, never the computation or the conclusion. An underwriter decides; the draft only recommends an inspection (G-5.6-d). Not the user's insurance claims reference question (no assignment of claim work to Claude, a system, and a person).",
+    "Textbook options ruled out by stem figures (lesson 1 and 10): a fairness instruction (echoing the study's appended statements) and a parity target read as the standard responses to a complaint about a 2x regional gap; the within-band rates (30 vs 31, 8 vs 8) rule out the instruction and the examples, and the 70% vs 15% share of older homes shows the target would cut inspections that older homes receive in both regions. The correct option reads as 'do nothing to the system', which a reader without the stem would reject.",
+    "Arithmetic (check when writing): north 0.70 x 30 + 0.30 x 8 = 21 + 2.4 = 23.4%, stated as 23%; south 0.15 x 31 + 0.85 x 8 = 4.65 + 6.8 = 11.45%, stated as 11%. Keep these figures exactly so the mix reproduces the overall rates.",
+    "Airtight check: a reader might say build year could itself be a proxy that should not count; the stem gives no rule against it, and underwriters accept about 95% of drafts in each region, so the bands reflect the underwriting practice; do not add a fairness rule about build year. A reader might say the 1-point difference before 1950 (30 vs 31) is bias against the south; it is within noise and runs opposite to the complaint; do not make it larger. No fairness metric name (G-5.6-a).",
+    "Options 22 to 24 words; the correct option is not the longest; every 'accept' clause neutral ('overall regional rates stay unequal' is stated as fact, not as a risk); options begin differently (Report / Add / Rebalance / Set). The correct option cites no stem figure.",
+    "Not 5.1-003 (masking stages in an insurance flow) or 5.5-002 (insurance record-keeping). Distinct from 5.6-002: here the outputs and their measurement agree; the comparison across groups with different case mixes is what misleads."
+  ]
+}
