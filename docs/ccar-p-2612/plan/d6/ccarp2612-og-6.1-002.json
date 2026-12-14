@@ -1,0 +1,75 @@
+{
+  "id": "ccarp2612-og-6.1-002",
+  "setting": "fin-services",
+  "material": "discovery-notes",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "evaluate-proposal",
+  "situation": "A consumer lender is planning a Claude assistant that writes a plain-language summary of each customer's monthly statement. Describe the proposed design in prose: at month-end an overnight job starting at 20:00 calls the model once per statement for about 40,000 statements, paced at the team's limit of 200 requests a minute; each summary is checked against a schema requiring the lender's five template headings, re-requested once on failure, then written by staff; regenerating a summary sends the statement to the model again; in the pilot, staff found a figure error in 0.6% of 3,000 summaries. Quote four commitments from the discovery notes inline: all summaries in online banking by 07:00; every summary uses the five template headings; figure errors in at most 2% of a monthly 500-summary sample; a summary regenerated at a customer's request matches the original word for word. Do not compute the job's duration or say which commitment fails. End with a question such as 'Which commitment can the proposed design not meet?' Stay within 110 words.",
+  "tests": "Commitments about the model's content are supportable as measured rates and format rules, not as identical text: regenerating calls the model again, and its output can differ between runs with the same input, so a word-for-word match cannot be promised (it could be met only by returning the stored summary). A format rule is met by schema checking with a fallback; a measured error rate with margin is a supportable commitment; the overnight deadline follows from the stated volume and pace.",
+  "correct": [
+    {
+      "point": "The commitment that a summary regenerated at a customer's request matches the original word for word.",
+      "basis": [
+        "S01",
+        "S141",
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The commitment that every summary uses the lender's five template headings.",
+      "why_wrong": "Schema checking with one re-request and a staff fallback gives every summary the headings.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S37"
+      ]
+    },
+    {
+      "point": "The commitment that figure errors appear in at most 2% of the monthly 500-summary sample.",
+      "why_wrong": "A measured rate is supportable, and the pilot's 0.6% sits well under 2%.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S54",
+        "S38"
+      ]
+    },
+    {
+      "point": "The commitment that all month-end summaries are in online banking by 07:00.",
+      "why_wrong": "40,000 calls at 200 a minute take about 200 minutes, finishing near 23:20.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the answer follows from the principle that content cannot be promised identical (G-6.1-d) plus the stated fact that regenerating calls the model again; the other three commitments are ruled out by stem facts (schema check with staff fallback; 0.6% measured against 2%; 40,000 / 200 = 200 minutes from 20:00 = about 23:20, more than 7 hours before 07:00). This item is principle-led; the other 6.1 items carry lesson 1. Keep 'every' and 'at most 2%' in the wrong options so that absolute or numeric wording does not mark the answer.",
+    "Airtight check: a reader might argue 'every summary uses the headings' fails when the model output fails the schema; the staff fallback closes it. A reader might argue a 2% accuracy promise is unsupportable in principle; it is a measured rate on a stated sample with a margin (G-6.1-d), not an 'always' promise. A reader might argue rate-limit or overload errors could delay the job; the pace is at the team's limit and the job has over 7 hours of slack. Do not say the regeneration returns the stored summary, and do not mention sampling settings.",
+    "Do not use deferred (batch) processing in this design: a reader who knows its storage and up-to-24-hour bound could then argue the 07:00 or a data clause too. No data-retention clause for the same reason (G-6.1-e).",
+    "Options are noun phrases of the same form ('The commitment that ...') and similar length (about 14 to 18 words); no option carries a reason. G-6.1-d: no option or stem fact claims a setting gives identical outputs; no parameter name. Not 4.4 (run-to-run variance in evaluation); not 3.8 (idempotency of a side effect): the issue is a written commitment about regenerated text. Not 1.6-005 or 5.4-004 (other fin-services set-ups)."
+  ]
+}
