@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-2.6-003",
+  "setting": "education",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An online university's course-building agent drafted a 12-module course, one module per working session over 12 weeks. The instructional designer starts each session as a new conversation with the course outline and that module's brief; the session ends when the module is approved. Sessions peak at about 60,000 input tokens and turns stay fast; summarizing older turns is set to start at 150,000 tokens. The team's own limit is 200,000 input tokens per request. Summarize the post-course review: module 7 reused a quiz format the designer rejected in session 2; modules 8 to 11 used a grading scale replaced in session 4; in session 9 the agent asked again three questions settled earlier. Add that one week run at a higher reasoning-effort setting showed the same repeats. Do not say that earlier decisions are missing from later sessions or name a cause. Keep the stem near 105 words. End with a question such as 'Which change would most effectively stop these repeats in the next course?'",
+  "tests": "Facts that a later session needs must be kept outside the conversation: each session starts a new conversation, so decisions made in earlier sessions reach it only if the agent records them in a store it reads at the start of each session. Summarizing or clearing works only inside one conversation's window, carrying every earlier transcript breaks the per-request limit, and more effort cannot recall decisions that are not in the context.",
+  "correct": [
+    {
+      "point": "Have the agent record each decision in a store outside the conversation and read the store when every session starts; accept keeping its entries current when decisions change.",
+      "basis": [
+        "S32",
+        "S147"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Lower the point where older turns are summarized so that decisions are condensed before the context fills; accept less detail late in long sessions.",
+      "why_wrong": "Sessions peak at 60,000 tokens, and a summary lives inside one conversation; each session starts a new one.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S31",
+        "S32"
+      ]
+    },
+    {
+      "point": "Open each session with the full transcripts of all earlier sessions so nothing is lost between them; accept larger and slower requests.",
+      "why_wrong": "At about 60,000 tokens each, the fifth session would carry 240,000 tokens of transcripts, over the 200,000-token limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S31",
+        "S142"
+      ]
+    },
+    {
+      "point": "Run module drafting at a higher reasoning-effort setting so earlier decisions are weighed more carefully; accept longer drafting time per module.",
+      "why_wrong": "A week at a higher setting showed the same repeats; the decisions are absent from the context, not misreasoned.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S25",
+        "S32"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Memory tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+    },
+    {
+      "title": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Have the agent record', 'Lower the point', 'Open each session', 'Run module drafting').",
+    "Symptom item: the stem shows the design (each session a new conversation with the outline and the brief) and the repeats; it never states that earlier decisions are missing from later sessions. Stem facts rule out each wrong option: the 60,000-token peak and the 150,000 start (summarizing never runs, and would stay inside one conversation), the 200,000-token limit (full transcripts), the trial week (effort).",
+    "Arithmetic (check when writing): earlier transcripts at about 60,000 each: session 4 carries 3 x 60,000 = 180,000 plus its own input, session 5 carries 240,000 > 200,000; session 9 would carry 480,000.",
+    "Right in another stem: earlier summarizing when one long session fills its window; full transcripts when there are few short sessions within the limit; higher effort when the decisions are in the context but misapplied.",
+    "G-2.6-d: the memory store by effect ('a store outside the conversation ... read when every session starts'); no memory tool type string, path, command, or product; no CLAUDE.md, auto memory, or Claude Code feature. G-2.6-a: effort by effect, no level name. G-2.6-c: no trigger value as the decider (150,000 is the team's own setting stated as a fact). G-2.6-e: no option combines strategies; no subagent, larger-window, or tier option.",
+    "Not CCAR-F 5.4 (codebase exploration with a scratchpad file and /compact); not S147's coding set-up (progress file, feature list, git); not CCDV-F 1.3 items. Not the user's insurance reference question."
+  ]
+}
