@@ -29,6 +29,7 @@ CCDV-F 2612 のまとめ資料（`docs/ccdv-f-2612/notes/README.md`）と同じ�
 | スキル | 状態 | verified |
 |---|---|---|
 | 1.1 | 作成済み（量産。CHANGED・INVERTED の差はない。差の方針は Claude が決定。G-1.1-b は CCDV-F G-7.1-f・G-8.1-l と同じく、人が効果の前に承認する形を正解にしてよい） | 2026-12-14 |
+| 2.1 | 作成済み（量産。CHANGED・INVERTED の差はない。差の方針は Claude が決定。G-2.1-f は G-3.3-g と違い、費用（金額）で正誤を決める） | 2026-12-14 |
 | 3.1 | 作成済み（量産。CHANGED・INVERTED の差はない。差の方針は Claude が決定。G-3.1-c は CCAR-F G-2.3-i と違う） | 2026-12-14 |
 | 3.2 | 作成済み（試作の準備。CHANGED・INVERTED の差はない。差の方針を決定済み。CCDV-F と違う方針の G-3.2-b はユーザーが決定） | 2026-12-14 |
 | 3.3 | 作成済み（量産。CHANGED・INVERTED の差はない。差の方針は Claude が決定。G-3.3-b は CCDV-F G-5.2-d・G-5.1-g と同じく、努力度と fast mode を選択肢にしない） | 2026-12-14 |
