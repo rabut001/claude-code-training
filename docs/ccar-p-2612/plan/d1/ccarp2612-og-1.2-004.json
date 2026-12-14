@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-1.2-004",
+  "setting": "fin-services",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A consumer lender is choosing among four proposed architectures for checking loan applications with Claude. State the requirements and facts in prose: volume grows from 2,000 to 10,000 applications a day within a year; credit-policy analysts, who do not write code, change the eligibility rules about once a month; two engineers maintain the system and must be able to trace any decision back to its inputs; underwriters may see only applications from their own region; uploaded documents can contain text written to manipulate the review; about 5% of applications are unusual cases the rules do not cover; underwriters have 300 hours a day for this work, and reviewing one application with Claude in a chat tool takes them about 6 minutes. Do not say which requirement decides. Keep the stem near 105 words. End with a question such as 'Which architecture should the lender adopt?'",
+  "tests": "Evaluate each proposed end-to-end architecture against every stated requirement: scalability (people's hours against growing volume), maintainability (rules owned and changed by people who do not code; a small team that must trace each decision), and access control (regional visibility; untrusted documents). Only a fixed sequence with the rules in a table the analysts edit and each run limited to its own application meets all of them; the simpler workflow is preferred over an agent or framework unless the added complexity is needed, and it accepts sending unusual cases to people.",
+  "correct": [
+    {
+      "point": "Run a fixed sequence: Claude extracts each application's figures, code applies rules from a table analysts edit, Claude drafts a summary for that region's queue; accept routing unusual cases to underwriters.",
+      "basis": [
+        "S01",
+        "S140",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give one agent search tools over all applications and the eligibility rules in a prompt analysts edit, letting it choose its own steps; accept a higher cost per application.",
+      "why_wrong": "An agent reading manipulative documents can reach every region's applications, breaking the regional access rule.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": [
+        "S82",
+        "S140"
+      ]
+    },
+    {
+      "point": "Build an orchestrator on an agent framework that routes each application among six subagents, with the rules in the framework's configuration code; accept a longer build.",
+      "why_wrong": "Analysts who do not write code cannot change rules held in code, and two engineers must trace model-chosen paths.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Have underwriters check each application with Claude in a chat tool under their own regional access, with rules in a shared prompt; accept more underwriter time per application.",
+      "why_wrong": "10,000 applications at 6 minutes take about 1,000 hours a day against 300 available.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (each option names where the rules live, what the access is, and what it accepts); options in the same 'design; accept ...' form and similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3, b06). Codex may shorten the correct option (for example 'a summary to the region's queue') to keep lengths within 1.5x.",
+    "One requirement per wrong option: the single agent fails access control (all regions' applications within reach of manipulative documents); the framework orchestrator fails maintainability (rules in code the analysts cannot change; model-chosen paths for two engineers to trace); the chat tool fails scalability at the stated growth. The correct option meets all: rules in an analyst-edited table, each run limited to its own application with output to that region's queue, a fixed path the engineers can trace, unusual cases (about 5% = 500 a day x 6 min = 50 hours) within the underwriters' 300 hours. Manipulative text can still distort what any design reads from a document; in the correct option it reaches only an extraction step with no tools and no other application, and the rules run in code, so it cannot widen access; no option claims to stop manipulation entirely.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, the chat tool under each underwriter's own access looks safest and already works today (2,000 x 6 min = 200 hours <= 300); only the stated growth to 10,000 (1,000 hours) rules it out. The agent with a prompt analysts edit also looks maintainable and flexible; only the regional rule with untrusted documents rules it out.",
+    "G-1.2-d: maintainability is stated as facts (analysts who do not code change rules monthly; two engineers must trace each decision); the framework option is wrong because of those facts, not because frameworks are bad; no framework product is named. G-1.2-c: the stem states who may see what and that documents are untrusted; no proxy product or workspace role. 1.3 (workflow vs agent for a task) is not the angle: every option is judged against all three stated requirements, and the agent option fails on access, not on the pattern label (G-1.2-a).",
+    "Right in another stem: the single agent when documents are trusted and data is not partitioned; the framework orchestrator for open-ended tasks with a larger engineering team and rules owned by engineers; the chat tool when volume stays within underwriters' hours.",
+    "Not sample New Q1 (residency vs features vs hosted loop); not 1.1-003 (payroll payments, assignment by error cost); not 3.1-003 (consolidated tools and least privilege); not 3.6 items (connection mechanism)."
+  ]
+}
