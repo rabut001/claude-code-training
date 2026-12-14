@@ -1,0 +1,101 @@
+{
+  "id": "ccarp2612-og-5.1-003",
+  "setting": "insurance",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "phase",
+  "situation": "A home insurer's policy-servicing assistant lets signed-in policyholders ask about their policies and update payment details; Claude uses a lookup tool that returns policy records and a tool that changes the payment method. Describe the application's four checks in prose: the message check decides whether each message a holder sends goes on to Claude; the call check inspects each tool request Claude makes before the tool runs; the result check inspects each tool's output before Claude reads it; the reply check inspects Claude's reply before the holder sees it. Requirement sentence, early in the stem: Claude must read the full bank details on file to confirm a payment change. Do not say at which check throttling, a policy-number test, removing a field, masking, or a name test belongs. End with the fixed phase instruction, with the noun adapted ('For each control, select the stage where it is performed.'). Keep the stem within 90 words.",
+  "tests": "Place each guardrail on the stage the misuse path crosses and the legitimate use does not need: limits on a person's repeated attempts act where messages enter; limits on what an action may target act on the call before it runs; information the model never needs is removed from tool output before the model reads it; information the model needs but the person must not see is masked on the reply, because masking it earlier would break the stated use.",
+  "choices": [
+    {
+      "id": "message-check",
+      "text": "Message check"
+    },
+    {
+      "id": "call-check",
+      "text": "Call check"
+    },
+    {
+      "id": "result-check",
+      "text": "Result check"
+    },
+    {
+      "id": "reply-check",
+      "text": "Reply check"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Slow a holder's session after several of its messages have already been refused.",
+      "answer": "message-check",
+      "why": "Throttling decides whether a person's next message reaches Claude, which happens where messages enter.",
+      "kind": "judgment",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Reject a lookup naming a policy number that is not among the signed-in holder's policies.",
+      "answer": "call-check",
+      "why": "The policy number is an argument of the tool request, checked before the lookup runs.",
+      "kind": "judgment",
+      "basis": [
+        "S154",
+        "S158"
+      ]
+    },
+    {
+      "point": "Drop the internal fraud-score field from the policy records that the lookup tool returns.",
+      "answer": "result-check",
+      "why": "Removing it from tool output means Claude never holds it, so no reply can repeat it.",
+      "kind": "judgment",
+      "basis": [
+        "S53",
+        "S158"
+      ]
+    },
+    {
+      "point": "Mask all but the last four digits of any bank account number the holder is shown.",
+      "answer": "reply-check",
+      "why": "Claude must read full bank details to confirm changes, so masking belongs on what the holder sees.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S53"
+      ]
+    },
+    {
+      "point": "Refuse a payment-method change that names an account holder other than the policyholder.",
+      "answer": "call-check",
+      "why": "The account holder's name is in the change request, which is checked before the tool runs.",
+      "kind": "judgment",
+      "basis": [
+        "S154",
+        "S158"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    },
+    {
+      "title": "Claude API: Reduce prompt leak",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak"
+    }
+  ],
+  "avoid": [
+    "Dropdown item, phase form (authoring guide 4-6): situation describing what each check inspects and when, then the requirement as a short fact early in the stem, then the fixed instruction with the noun adapted ('For each control, select the stage where it is performed.') and no criterion or condition in it. Rows 13 to 16 words, one control each, all starting with a verb; the longest not more than twice the shortest.",
+    "Each row has one stage by the stem's definitions: row 1 concerns a person's further messages (message check decides whether messages go on); rows 2 and 5 concern arguments of a tool request (call check runs before the tool); row 3 concerns tool output (result check, before Claude reads it); row 4 concerns what the holder sees and is decided by the requirement: masking at the result check would stop Claude reading the full bank details it must confirm (result check is in the choices, so the 'reply, not result' distinction is between listed answers). Row 3 could be argued for the reply check only by a reader ignoring that the row names the tool's records; the row anchors it. No row's answer follows from another's. Answer counts: message 1, call 2, result 1, reply 1 (none above 3 of 5).",
+    "Rows do not copy the stem's stage verbs word for word (stem: 'decides', 'inspects'; rows: 'slow', 'reject', 'drop', 'mask', 'refuse').",
+    "Do not use sample New Q3's set-up or answer (account-change flow; constraining an email to the address on file; gates on every tool call): no row sends email or restricts a destination address, and no row is a human approval (G-5.1-f, 5.4). Not the user's reference example (insurance claims assigned to Claude, a deterministic system, or a person): this is policy servicing, the choices are stages, not actors. Not 1.2-005 (member messaging stages input, processing, output, feedback) or 3.5-005 (retrieval pipeline stages).",
+    "G-5.1-a: the stage names are defined in the stem; no framework term decides. G-5.1-c: the checks are the application's own; no organization-level hook named. Not 5.2: no row turns on recognizing injected text."
+  ]
+}
