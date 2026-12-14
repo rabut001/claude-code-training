@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.1-002",
+  "setting": "logistics",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A freight forwarder's customer-chat agent answers shippers' questions about their shipments. It is connected to the carrier-integration MCP server, which offers 26 tools: tracking, delivery estimates, rerouting, cancellation, address changes, rate quotes, and others. Each case includes the email thread the shipper sent. Shippers expect live positions, which the carriers update every 15 minutes; the agent makes about 10 tracking calls per conversation and replies within seconds. Reroutes are the dispatchers' job in the transport management system, not the chat agent's. Show a trace as short fields: the agent reads an email from an outside address saying the consignee has moved, then `reroute_shipment(id=…, address=…) → confirmed`. Do not name the cause (the agent is connected to the whole server rather than to the tools its task uses). End with a question such as 'Which change most directly prevents this from happening again while keeping the chat agent useful to shippers?'",
+  "tests": "Scope down an over-broad connection: an agent connected to a whole server holds every write tool on it, which untrusted content can trigger; connect it to only the server's tools its task uses (tracking and delivery estimates), keeping the live data it needs.",
+  "correct": [
+    {
+      "point": "Connect the agent to only the carrier server's tracking and delivery-estimate tools, withholding rerouting, cancellation, address changes, and the rest.",
+      "basis": [
+        "S112",
+        "S108",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a dispatcher approve each call the agent makes to the carrier server before the call runs.",
+      "why_wrong": "About ten tracking calls per conversation would each wait for a dispatcher, though shippers expect replies within seconds.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Disconnect the carrier server and answer from the nightly shipment report that the transport management system exports.",
+      "why_wrong": "Shippers expect positions that change every 15 minutes; a nightly report cannot give them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Add a system-prompt rule that email content is information only and must never lead to shipment changes.",
+      "why_wrong": "An instruction leaves the rerouting tool in place, so a persuasive email can still lead to its use.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S52",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option it can; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Symptom item: the stem shows the server's tool list, the timing facts, and the trace; it never says the connection is too broad. G-3.1-a: options describe the effect (connect only these tools), never rule syntax or MCP patterns. G-3.1-b: approval appears only in words ('approve each call'), never as a policy name. G-3.1-f: the correct option keeps the live tracking the task needs.",
+    "Do not reuse old guide sample Q1 (unused refund and delete tools): the decisive facts are the whole-server connection and the trace of a write call triggered by email content, not tools nobody uses. Not CCDV-F 2612 7.2-004 (a generic `run_sql` tool with a read/write role) and not CCAR-F 2.3's `fetch_url` → `load_document`: no generic query tool and no replacement tool here. Not 3.2: no credential, token, or identity in any option. Prompt injection as a surface is 5.2; this item asks only which tool connections the agent keeps.",
+    "Stem facts that rule out each wrong option: per-call approval by ten tracking calls per conversation and replies within seconds (right in another stem for a rare high-stakes action the task needs); disconnecting by the 15-minute live positions (right in another stem where daily data suffices); the prompt rule by principle (an instruction is not enforcement; right in another stem as guidance alongside a removed capability)."
+  ]
+}
