@@ -1,0 +1,77 @@
+{
+  "id": "ccarp2612-og-7.2-005",
+  "setting": "healthcare",
+  "material": "config",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A hospital's clinical-apps engineering team runs Claude Code in auto mode for hands-off work on its patient-portal repository. State the guardrails as short facts: every push to the shared remote must be confirmed by the developer at the moment it happens; all other work stays free of prompts. Show the project settings excerpt as one backticked field: `\"ask\": [\"Bash(git push *)\"]`. Summarize last month's transcript review in prose: Claude pushed 64 times, every time with a git command it wrote directly; the 51 written as `git push ...` prompted; 13 ran without a prompt, written in four other forms, including `git -C services/portal push origin` and `bash -c \"git push origin HEAD\"`; two of the four forms first appeared in the last week. Do not explain why the 13 did not prompt. End with a question such as 'Which change makes every push wait for the developer's confirmation while keeping other work free of prompts?' Keep the stem within 110 words.",
+  "tests": "A permission rule matches the command text as Claude writes it, so an ask rule covers the usual form and misses other forms of the same program; adding rules for the forms already seen only makes misses rarer. A check that runs before each tool call and reads the whole command can ask for confirmation for every form of a push, and in auto mode its request for confirmation goes to the developer instead of the classifier, so the checkpoint holds while other work stays without prompts.",
+  "correct": [
+    {
+      "point": "Add a check that runs before each shell command, reads the whole command, and asks the developer to confirm whenever that command would push.",
+      "basis": [
+        "S108",
+        "S110",
+        "S109"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add ask rules for each of the four other forms found in the review, alongside the existing rule for commands that start with `git push`.",
+      "why_wrong": "Rules match the forms written in them; new forms keep appearing, as two did last week, and would push unprompted.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S108"
+      ]
+    },
+    {
+      "point": "Replace the ask rule with a deny rule for commands that start with `git push`, so that developers push Claude's commits from their own terminals.",
+      "why_wrong": "Pushes must still happen with confirmation, and a rule on the `git push` prefix misses the other forms just as the ask rule did.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S108"
+      ]
+    },
+    {
+      "point": "Switch the team's sessions to Manual mode, so that shell commands, including every push in any form, need the developer's approval before they run.",
+      "why_wrong": "Other work would prompt too, against the guardrail that everything except pushes stays free of prompts.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S107"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    },
+    {
+      "title": "Claude Code: Configure auto mode",
+      "url": "https://code.claude.com/docs/en/auto-mode-config.md"
+    }
+  ],
+  "avoid": [
+    "Direct item: the stem shows the ask rule and which push forms prompted and which did not; the reader sees that the rule covers only the usual form. Do not state that rules match command text as written or that a hook can read the whole command; the forms and their outcomes in the review are the evidence.",
+    "Which stem fact rules out which option: 'two of the four forms first appeared in the last week' rules out adding rules for the forms seen (new forms keep coming; the option reads as the natural fix and is ruled out only by this fact); 'every push ... must be confirmed' (pushes still wanted) and the 13 unprompted forms rule out the prefix deny rule; 'all other work stays free of prompts' rules out Manual mode. 'Every time with a git command it wrote directly' closes the script route, so a check on the command text covers every push.",
+    "Arithmetic (check when writing): 51 prompted + 13 unprompted = 64 pushes; four other forms among the 13.",
+    "Airtight check: a reader might say the hook check could also miss a form; it reads the whole command, including a `bash -c` string, and the stem says every push was a git command Claude wrote directly. A reader might ask whether auto mode's classifier overrides the check; the correct option says the check asks the developer, and in auto mode such a request goes to the prompt (G-7.2-b), so no option needs to mention the classifier. A reader might suggest the sandbox; it limits network and writes, not a confirmation step, and no option offers it.",
+    "G-7.2-b: the hook is described by effect (runs before each shell command, reads the whole command, asks); no event name, decision field, exit code, or version in options. G-7.2-a: Manual mode named with its effect. Rules appear only as the stem's one backticked excerpt; options describe rules by what they match ('commands that start with `git push`').",
+    "Options 24 to 27 words; the correct option cites no stem fact and is not the longest by a clear margin; wrong options do not share an opening.",
+    "Not CCDV-F 2612 1.2-002 (a hook matcher on file tools misses shell commands) or 7.2-001 (command-text checks miss what scripts do; use the sandbox): here the decision is replacing a prefix rule with a full-text check that asks, under auto mode, to keep a human checkpoint. Not CCAR-P 5.4 items (where approval sits in a business process) or 7.2-003 (where a guard is defined)."
+  ]
+}

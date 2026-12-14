@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-7.3-003",
+  "setting": "it-ops",
+  "material": "process",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An SRE team's Claude Code agent turns each ticket into one pull request of infrastructure configuration, opened with a summary the agent writes; merging needs an automated AI review with no high-severity findings and one SRE's approval. Tickets touch three to eight services each. Give the team's dashboard over three months in prose: median pull request size rose from 180 to 1,900 changed lines, median time to approval fell from 40 to 9 minutes, and reverts within a week rose from 2% to 9%. Summarize the revert reviews: approvers could not say which part of a change caused the failure and said they had read the summary rather than the diff. Add one fact: a two-approval pilot on one repository last month left its revert rate at 9%. Requirement as a short fact: the agent keeps writing the changes. Do not say that the changes are too large to understand or that approval has become a formality. End with a question such as 'Which change most directly makes each approval reflect what the approver understands while the agent keeps writing the changes?' Keep the stem within 110 words.",
+  "tests": "An approval preserves ownership only when the approver can understand what they approve in the time they spend: a 1,900-line change approved in 9 minutes is approved from a summary, not understood. Bounding each change a person approves (one service per pull request, with its intended effect stated) restores a reviewable unit while the agent keeps writing. More approvers doing the same reading, a better agent-written summary, or a stricter AI review add checks or activity but do not make the approver understand the change.",
+  "correct": [
+    {
+      "point": "Have the agent split each ticket's work into pull requests that each change one service and state the intended effect; accept more pull requests and approvals for each ticket.",
+      "basis": [
+        "S161",
+        "S120",
+        "S114"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Require approvals from two SREs on every pull request the agent opens; accept that each pull request waits for a second reviewer before it can merge.",
+      "why_wrong": "The two-approval pilot kept reverts at 9%; a second reader of the same large change adds a count, not understanding.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S160",
+        "S156"
+      ]
+    },
+    {
+      "point": "Have the agent write a fuller summary of each pull request, listing every changed file and its risks, for the approver to read; accept longer pull request descriptions.",
+      "why_wrong": "Approvers already approved from the agent's summary instead of the diff; a fuller summary deepens that reliance.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S161",
+        "S120"
+      ]
+    },
+    {
+      "point": "Raise the automated review to its most thorough level and block merging on any of its findings; accept the higher review cost on each pull request.",
+      "why_wrong": "It adds a machine check but leaves the approver signing a change they do not understand.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S124"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Claude Code best practices",
+      "url": "https://www.anthropic.com/research/claude-code-best-practices"
+    },
+    {
+      "title": "Claude Code: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review.md"
+    },
+    {
+      "title": "Claude Code: Security",
+      "url": "https://code.claude.com/docs/en/security.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem gives the process, the team's own dashboard figures, the revert reviews, the pilot, and the requirement; it never says the changes are too large to understand, that approval became a formality, or that the summary replaced reading. No article figure (G-7.3-c): understanding is shown by the team's own figures (1,900 lines in 9 minutes; approvers could not say which part failed).",
+    "Which stem fact rules out which option: 'a two-approval pilot ... left its revert rate at 9%' rules out a second approver; 'said they had read the summary rather than the diff' rules out a fuller agent-written summary; the question's criterion (each approval reflects what the approver understands) and 'could not say which part of a change caused the failure' rule out a stricter AI review, which adds a check but not understanding; 'the agent keeps writing the changes' rules out moving work back to people (not offered; do not add it). 'Tickets touch three to eight services' makes the one-service split concrete.",
+    "Airtight check: a reader might say a stricter AI review would have caught the faults; the question asks for approvals that reflect understanding, and the AI review never owns the change (G-7.3-a, G-7.3-d). A reader might say smaller pull requests could still be approved from a summary; with one service per change and its intended effect stated, the diff is a readable unit, and no stem fact shows small changes approved unread (before adoption, 180 lines took 40 minutes with 2% reverts). A reader might worry about more approvals overloading SREs; no capacity figure is given and the accept clause states it neutrally; do not add one.",
+    "Lesson 10: the second-approver option reads as the safe default and is ruled out only by the pilot figure; the fuller summary reads as helpful and is ruled out only by the revert reviews. Correct option shape differs from 7.3-001 (owning tests), 7.3-002 (where AI review replaces a second reading), and 7.3-004 (routing to owners).",
+    "Options 26 to 30 words, each 'action; accept ...'; neutral accept clauses (no 'delay' or 'burden'); the correct option cites no stem figure; wrong options do not share an opening (Require, Have, Raise; the correct option also starts with 'Have', which is fine since it differs from the summary option after the verb). The AI review is described by effect; no review level or product name (G-7.3-b).",
+    "Not 4.1 (eval coverage) or 3.4 (monitoring signals): the dashboard is the team's review process, and the decision is the unit a person approves. Not 1.4 (task decomposition across subagents): the split is of what a person approves, not of the agent's work for context reasons. Not 7.2-* (modes, hooks, CI configuration)."
+  ]
+}

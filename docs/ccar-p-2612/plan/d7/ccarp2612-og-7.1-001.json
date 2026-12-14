@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-7.1-001",
+  "setting": "it-ops",
+  "material": "config",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An IT operations group's on-call team runs a Claude Code workflow unattended every night: it reads the day's alerts, updates runbook pages, and opens a pull request. Twelve more teams will adopt it. Summarize the proven team's repository settings in prose: deny rules for pushing to the main branch and for reading the `secrets/` folder, a hook that removes credentials from the run's log, the team's test command, and its runbook folder. Facts: in the other teams, runbook folders and test commands differ and change about weekly, and teams want such a change live the same day; the platform team applies organization-policy changes in a five-business-day window; any team member can merge changes to a repository's settings file; the deny rules and the log hook must hold in every team's runs. State as a fact that repository settings cannot override or remove organization policy. End with a question such as 'Which way of rolling the workflow out best keeps every run safe while letting teams keep their own set-up?' Keep the stem within 110 words.",
+  "tests": "Decide which controls are enforced centrally and which are left to teams: what must hold in every unattended run and must not be weakened by any team (the deny rules, the credential-removing hook) goes into organization policy, which repository settings cannot override or remove; what differs by team and changes often (folders, test commands) stays in each team's repository settings. Centralizing everything makes weekly team changes wait for a five-day window; copying the safeguards into repository files leaves them editable by any team member; a nightly comparison only finds a weakened safeguard after a run used it.",
+  "correct": [
+    {
+      "point": "Deliver the deny rules and the log hook through organization policy, and keep each team's runbook folder and test command in its own repository settings; accept that repository settings differ from team to team.",
+      "basis": [
+        "S01",
+        "S104",
+        "S110"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Deliver the whole configuration through organization policy, each team's folder and test command included, so every run is set in one place; accept that changes follow the platform team's release window.",
+      "why_wrong": "Teams change folders and commands weekly and want them live the same day, but policy changes take up to five business days.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S104"
+      ]
+    },
+    {
+      "point": "Copy the proven settings, deny rules and log hook included, into each team's repository settings from a shared template; accept that each team maintains its own copy of the file.",
+      "why_wrong": "Any team member can merge changes to that file, so the safeguards that must hold in every run can be weakened by a team.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S104"
+      ]
+    },
+    {
+      "point": "Keep the settings in each repository and add a nightly job that compares them with the template and opens a ticket for each difference; accept that differences are reported the next morning.",
+      "why_wrong": "A weakened deny rule or hook is found only after a night's run has already used it.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01",
+        "S104"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Settings files and precedence",
+      "url": "https://code.claude.com/docs/en/settings.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem (all-central when teams' settings rarely change; repository copies when only trusted maintainers can change the file; a drift check when the safeguard is not needed in every run); do not write its flaw into the option text; no option carries a reason; wrong options do not share an opening; every option has the 'action; accept ...' form with a neutral accept clause; options 25 to 35 words; the correct option is not the longest by a clear margin.",
+    "Which stem fact rules out which option: 'change about weekly ... live the same day' against the five-business-day window rules out all-central (the option a safety-minded reader picks without the stem, lesson 10); 'any team member can merge changes to a repository's settings file' together with 'must hold in every team's runs' rules out the template copies; 'must hold in every team's runs' rules out the nightly comparison (found after the run). The stated fact that repository settings cannot override or remove organization policy makes the correct split hold; do not leave it for the reader to recall (G-7.1-b).",
+    "Airtight check: a reader might say teams could still add allow rules that widen the central rules; deny rules are not overridden by allow rules, and the stem states repository settings cannot remove policy, so the safeguards hold. A reader might say the correct option still makes the twelve teams wait for the window once at rollout; the window concerns changes, and rollout is a one-time step. Do not add figures about how often the safeguards change.",
+    "G-7.1-c: central vs team decided by stem facts; interactive approval is not an option (the runs are unattended). G-7.1-b: no key names, file names, managed-only locks, merge rules, or precedence levels in options; say 'organization policy' and 'repository settings'. No option claims a prompt or CLAUDE.md enforces anything.",
+    "Not 7.1-003 (release channels) or 7.1-005 (hosted sessions); not 2.5-003 (shared guidance maintained once), 1.3-001 (procedure packaged as a Skill), or 3.1-005 (a subagent's tool list). Not CCDV-F 2612 2.3/3.2 configuration set-ups: the decision here is which layer owns each control across thirteen teams."
+  ]
+}

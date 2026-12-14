@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-7.1-003",
+  "setting": "saas-tenant",
+  "material": "process",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A SaaS company's developer-tools team publishes an internal Claude Code plugin (review skills, a subagent, and hooks that check database migrations) from the company's marketplace. Forty product teams run it unattended every night, and each release reaches all of them through automatic updates. Describe the release process and one incident in prose: last month a release that passed the plugin's tests stopped every team's nightly run for one night; the post-incident review found that the plugin team's tests cannot reproduce the teams' repositories and runners. Requirements as short facts: a security fix to the plugin must reach every team within 2 days; a faulty release may stop the nightly runs of at most 5 teams. Add one survey figure: teams that update tools by hand take a median of 3 weeks. Do not compute which option meets which requirement. End with a question such as 'Which release process best meets both requirements?' Keep the stem within 110 words.",
+  "tests": "Distribution decides the blast radius of a release: with automatic updates every team receives a release at once, so a faulty one stops all forty; release channels give an early group each release first and the rest after it has run there, which limits a faulty release to the early group and still delivers fixes to everyone within a day. Leaving updates to each team stops the blast but misses the fix deadline; more tests before release do not reproduce the teams' environments; a week of internal use misses the deadline.",
+  "correct": [
+    {
+      "point": "Put 4 teams on an early channel that gets each release at once and the other 36 on one that gets it a night later; accept that most teams receive releases a day later.",
+      "basis": [
+        "S117",
+        "S118"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Turn off automatic updates and let each team move to a new release after checking it in its own repository; accept that teams update on their own schedules.",
+      "why_wrong": "Teams that update by hand take a median of 3 weeks, far past the 2-day deadline for security fixes.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S117",
+        "S118"
+      ]
+    },
+    {
+      "point": "Keep automatic updates for all 40 teams and run each release against a set of sample repositories before publishing it; accept a longer release preparation.",
+      "why_wrong": "The review found the plugin team's tests cannot reproduce teams' repositories and runners, so a faulty release still reaches all 40.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S117"
+      ]
+    },
+    {
+      "point": "Use each release on the plugin team's own repositories for a week, then publish it to all 40 teams together; accept that releases reach teams a week after they are built.",
+      "why_wrong": "A week of internal use misses the 2-day deadline for security fixes, and the team's own repositories do not reproduce the others'.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S117"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Manage plugins for your organization",
+      "url": "https://code.claude.com/docs/en/plugins/org.md"
+    },
+    {
+      "title": "Claude Code: Plugin security and trust",
+      "url": "https://code.claude.com/docs/en/plugins/security.md"
+    }
+  ],
+  "avoid": [
+    "Arithmetic (check when writing): early channel 4 teams <= 5, so a faulty release stops at most 4 teams' runs for one night; a security fix reaches the 4 at once and the other 36 after one night, within 2 days. Manual updates: median 3 weeks > 2 days. Sample-repository tests: still 40 teams exposed > 5. One week internal: 7 days > 2 days. 4 + 36 = 40.",
+    "Which stem fact rules out which option: the 3-week median rules out manual updates after each team's own check (the 'pin to a reviewed version' option a reader picks without the stem, lesson 10); 'tests cannot reproduce the teams' repositories and runners' plus the 5-team limit rule out more pre-release testing; the 2-day fix deadline rules out a week of internal use. Each is right in another stem (manual updates when fixes may wait; more testing when failures are reproducible; internal soak when there is no fix deadline).",
+    "Airtight check: a reader might say the early teams may not reveal a failure that affects only some other teams; the incident stopped every team's run and the requirement is about at most 5 teams, so the writer keeps the incident as 'stopped every team's nightly run'. Do not add a fact about the early teams' repositories beyond 'early channel'.",
+    "G-7.1-a, G-7.1-f: channels, automatic updates, and the marketplace by effect; no key names, marketplace source types, refs, version formats, or how groups receive separate policies. Keep 'accept' clauses neutral (no 'late', 'stale', 'risky'); options 25 to 35 words; the correct option is not the longest by a clear margin; no reason clauses.",
+    "Not 5.2-001 or 5.3-004 (a reviewed version pinned after a security review; the decision there is content review): here no review is in question and the deciding facts are the fix deadline and the blast-radius limit. Not 7.1-001 (central vs team settings)."
+  ]
+}

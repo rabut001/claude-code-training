@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-7.3-001",
+  "setting": "retail",
+  "material": "incident",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An online retailer's checkout team uses Claude Code for pricing changes. State the process as short facts: a developer describes the change, Claude writes the code and its unit tests in the same pull request, and merging requires passing tests, an automated AI review with no high-severity findings, and one teammate's approval. Summarize the incident review in prose: a bundle-discount change applied coupons before the bundle discount, although the merchandising team's pricing policy (kept outside the repository) says coupons apply after it; Claude's tests asserted the implemented order, so they passed; the AI review posted no findings; the author confirmed the tests passed; the approver spent 25 minutes and left three comments; 4,100 orders were mispriced before finance reconciliation found it. Requirement as a short fact: Claude keeps writing the implementation code. Do not say that the tests encoded the wrong rule as the cause, or who should own the tests. End with a question such as 'Which change most directly prevents a repeat while Claude keeps writing the implementation?' Keep the stem within 110 words.",
+  "tests": "When Claude writes both the code and the tests that check it, passing tests and a clean AI review only show that code and tests agree; they do not show that the change follows the rule the team answers for. Keeping human ownership means the person owns the specification: the developer writes or approves the tests that encode the business rule before Claude implements, and a check that runs before Claude's edits keeps Claude from changing them, so the person's intent stays the standard the code must meet.",
+  "correct": [
+    {
+      "point": "Have the developer write or approve the tests that encode each pricing rule before Claude implements, with a hook refusing Claude's edits to those tests; accept an extra step before coding starts.",
+      "basis": [
+        "S161",
+        "S111",
+        "S120"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the AI review of pricing pull requests to its most thorough level and add a second, independent AI reviewer; accept the higher review cost for each pricing change.",
+      "why_wrong": "Code and tests agreed and the policy is outside the repository, so a deeper code review had nothing to flag.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S124",
+        "S161"
+      ]
+    },
+    {
+      "point": "Add a required checkbox in which the author confirms having reviewed all AI-generated code and tests before requesting review; accept one more step in each pull request.",
+      "why_wrong": "The author already believed the change was checked once tests passed; a confirmation records that belief without changing what was checked.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S120",
+        "S124"
+      ]
+    },
+    {
+      "point": "Flag for audit any approval of a pricing pull request given in under ten minutes or with no comments; accept that some careful quick approvals are audited too.",
+      "why_wrong": "The approver spent 25 minutes and commented; time and comment counts measure activity, not whether the rule was checked.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Claude Code best practices",
+      "url": "https://www.anthropic.com/research/claude-code-best-practices"
+    },
+    {
+      "title": "Claude Code: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide.md"
+    },
+    {
+      "title": "Claude Code: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the process, the incident facts, and the requirement; it never says the tests encoded the wrong rule as the cause, that Claude wrote the specification, or that the developer should own the tests. The AI review is described by effect ('an automated AI review'); no product, review level, or guidance-file name (G-7.3-b).",
+    "Which stem fact rules out which option: 'Claude's tests asserted the implemented order, so they passed' and 'pricing policy (kept outside the repository)' rule out the deeper and second AI review (it reads code and tests that agree and never sees the policy); 'the author confirmed the tests passed' rules out the author's checkbox (the author would have ticked it); 'the approver spent 25 minutes and left three comments' rules out auditing quick or comment-free approvals; 'Claude keeps writing the implementation code' rules out moving implementation back to people (not offered; do not add it).",
+    "Airtight check: a reader might say a deeper AI review could infer the right order from naming; the stem says the policy is outside the repository and the tests asserted the implemented order, so nothing in what the review reads contradicts the change. A reader might say the correct option adds work the developer might skip; the hook makes the tests binding on Claude and the step happens before implementation, which the accept clause states neutrally. A reader might propose giving the policy to the AI review; no option offers it, and do not add one.",
+    "Lesson 10: the deeper or independent AI review reads as current best practice (G-7.3-d) and is ruled out only by the stated facts that code and tests agreed and the policy is outside the repository. No article figure (G-7.3-c): the time-and-comment option is ruled out by the stem's own 25 minutes and three comments.",
+    "Options 27 to 33 words, each 'action; accept ...'; the correct option cites no stem fact as its reason and is not the longest by a clear margin; wrong options do not share an opening. The hook is described by effect ('refusing Claude's edits to those tests'); no event or matcher name.",
+    "Not CCAR-F 3.6/4.6 (independent review instance vs self-review): the independent AI review is only a wrong option here, ruled out by what it can see. Not 4.1-005 (security dimension in a code-generation eval gate) or any 4.1 coverage item: the decision is who owns the specification, not what an eval measures. Not 1.1-001…005 (assigning process components)."
+  ]
+}
