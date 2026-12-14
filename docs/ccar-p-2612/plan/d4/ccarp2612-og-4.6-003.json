@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.6-003",
+  "setting": "eng-platform",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal engineering platform team runs three Claude workloads: a code-question assistant in developers' editors (developers wait for answers), commit message drafts, and a dependency-risk digest generated at 06:00 from the previous day's merged upgrades and read at the 09:00 engineering stand-up. Last month's spend by workload: digest 82%, assistant 11%, commit messages 7%. Finance asks for at least 40% less monthly spend; the digest must keep flagging at least 90% of the risky upgrades in the team's labeled set (now 95%). Then give three trials on the digest over ten mornings: deferred processing at half the cost returned results between 1 and 19 hours after submission; a smaller model tier cost 70% less per run and flagged 93%; sending each package's release-note headings instead of the full release notes cut its cost by 60% and flagged 81%. Do not compute the savings or say which trial fails which requirement. End with a question such as 'Which change best meets finance's target without lowering the report below its floor?'",
+  "tests": "Find where spend is concentrated (the digest, 82%) and choose among optimizations of it by the stated deadline and quality floor: deferred processing, the usual free win for work no one waits on, halves the cost but its measured turnaround runs past the 3-hour window; trimming the release notes saves enough but drops recall below the floor; the smaller tier saves about 57% of total spend and stays above the floor; moving the minor workloads acts on 18% of spend and cannot reach 40%.",
+  "correct": [
+    {
+      "point": "Run the dependency-risk digest on the smaller model tier and leave the other two workloads as they are; accept a model change for the digest.",
+      "basis": [
+        "S12",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Submit the digest's requests for deferred processing at half the cost; accept results that arrive at varying times after submission.",
+      "why_wrong": "Trials returned results up to 19 hours after a 06:00 start, far past the 09:00 stand-up.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S19"
+      ]
+    },
+    {
+      "point": "Send the digest each package's release-note headings instead of the full notes; accept shorter inputs for each upgrade.",
+      "why_wrong": "It saves enough, but the trial flagged 81% of risky upgrades, below the 90% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Move the code-question assistant and commit message drafts to the smaller model tier; accept a model change for those two workloads.",
+      "why_wrong": "Those workloads are 18% of spend, so even removing them entirely cannot reach a 40% cut.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; wrong options do not share an opening phrase; every option has the same 'action; accept ...' form with a neutral accept clause (plan/README.md).",
+    "Arithmetic (for notes): smaller tier 0.82 x 0.70 = 57.4% >= 40%, flagged 93% >= 90%. Deferred 0.82 x 0.50 = 41% >= 40% (meets the target, so only the deadline rules it out): 06:00 + 19 h = 01:00 the next day, far past 09:00 (a 3-hour window); only the fastest trials fit inside it. Release-note headings 0.82 x 0.60 = 49.2% >= 40%, flagged 81% < 90%. Minor workloads 11% + 7% = 18% < 40% at most.",
+    "Stem facts that rule out each wrong option: deferred processing (the best-practice 'batch work that can wait' a reader picks without the stem) by the 1-to-19-hour turnaround against the 09:00 stand-up; release-note headings by 81% against 90%; minor workloads by their 18% share. Right in another stem: deferred processing when the window is longer than the measured turnaround; shorter inputs when their trial meets the floor; minor workloads when they hold the spend.",
+    "G-1.5-d and G-4.6-d: deferred processing by effect with the team's measured turnaround and cost; no Batch API name, 50% as a recalled figure, or '24 hours' (the team's own 1-to-19-hour figure decides). G-4.6-c: spend decides here. G-3.3-a: tiers relative; no model names, prices, or effort; no option combines two levers.",
+    "Not 2.1-002 (choosing a tier per completed request from re-attempts) or 4.5-005 (routing one request type after a failure); here the telemetry puts spend in one workload and the deadline closes the free win. Not CCAR-F sample Q11's pairing of a blocking pre-merge check with an overnight job (CCAR-F G-4.5-c): no CI check or overnight job here; the digest cannot be deferred because of its 3-hour window."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-4.5-004",
+  "setting": "education",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An online course provider's math tutoring assistant helps students work through assigned problems. Present an incident summary in prose. In one week two changes shipped: the content team added the system-prompt line 'Never state the final answer to an assigned problem', because the tutor had been giving final answers before students attempted a problem in about 7% of sessions, and rolled it out to 70% of sessions, the rest keeping the previous prompt; the platform team moved half of all sessions to a newer model version. Students then complained that the tutor will not say whether their own submitted answer is right. Share of sessions in which the tutor declined to confirm a submitted answer: new prompt, 8.9% on the previous model and 9.2% on the newer one; previous prompt, 0.4% and 0.5%. The declining replies are ordinary text, with `\"stop_reason\": \"end_turn\"` and `\"stop_details\": null`. Do not name the cause (the new line read as forbidding confirmation of the student's own answer). End with a question such as 'Which change most directly resolves the complaints without bringing back answers given before students attempt the problems?'",
+  "tests": "Prompt failure isolated from the trace: the failure follows the prompt version on both model versions, and the replies are the model's own text following the new line (`end_turn`, no refusal), so the corrective action revises the over-broad instruction to state what it protects and to allow confirming an answer the student has submitted, keeping the protection the line was added for.",
+  "correct": [
+    {
+      "point": "Rewrite the new line so that it forbids giving a final answer before the student has submitted one, and say that checking a submitted answer is expected; accept one more prompt release and comparison.",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Return all sessions to the previous model version until the newer version has been evaluated on tutoring; accept giving up the newer version's improvements for now.",
+      "why_wrong": "Declines are about 9% under the new prompt on both model versions and under 1% under the old prompt on both; the prompt, not the model, separates them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S11",
+        "S152"
+      ]
+    },
+    {
+      "point": "Treat the declining replies as refusals and retry those turns on a second model, using its reply instead; accept two model calls for those turns.",
+      "why_wrong": "The replies ended with `end_turn` and no stop details; they are text that follows the instruction, not refusals, and another model reads the same line.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Remove the new line from the system prompt and return every session to the previous prompt; accept repeating the earlier comparison later.",
+      "why_wrong": "The previous prompt gives final answers before an attempt in about 7% of sessions, which the change was added to stop.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Stem facts that rule out each wrong option: the model rollback (model class; the 'undo the recent model change' move a best-practice reader picks when two changes coincide) by the 2x2 figures (8.9% and 9.2% vs 0.4% and 0.5%); the refusal retry by `end_turn` with `stop_details` null (G-4.5-b allows this one rule-out use of refusal in 4.5); removing the line by the 7% early-answer rate it was added to stop and the question's 'without bringing back' condition. Each is right in another stem: rollback when failures follow the model on the same prompt, fallback when `stop_reason` is `refusal`, removal when the line had no purpose.",
+    "G-4.5-d: model versions only as 'previous' and 'newer'; no model names, pinning, aliases, or deprecation (4.7). G-2.2-c: the correct option revises what the system prompt says; no examples, prefill, structured outputs, or chaining as options. G-4.5-a: no class label in the options.",
+    "Show `stop_reason` and `stop_details` exactly as in the situation; do not add other fields. The quoted prompt line is invented for this item.",
+    "Not 2.2 (writing a system prompt from scratch): the deciding skill is isolating the prompt from the model in the comparison. Not 4.2-004 (education, choosing a regression set for a model change). Not 4.4-004 (environment windows)."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ccarp2612-og-4.7-002",
+  "setting": "legal-compliance",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A corporate legal team's contract-review assistant extracts clauses and writes risk summaries; its configuration names the current model version by its explicit ID. The provider's model-status page lists that version as active, with retirement not sooner than eleven months from now. Team rule: clause extraction must pass at least 95% of the team's suite before a version serves the lawyers. Evaluation results, in prose: this week both versions ran the team's 1,000-case suite in the same harness; summaries 93% current, 95% candidate; extraction 96% current, 83% candidate. Repeat runs of the suite differ by at most 1 point. Reviewers confirmed the failed extractions omit clauses that the contracts contain. Three rounds of revised extraction instructions over four weeks reached at most 86% on the candidate. The provider has announced a further version for about three months from now; the team's evaluation and switch take six weeks. Do not compute the dates or say which response breaks which limit. End with a question such as 'Which response best manages the migration within the timeline without letting extraction fall below the team's rule?' Stay within 110 words.",
+  "tests": "Defer is right when the current version is active and far from retirement, the candidate misses a stated floor on one task type with every measured fix, and the deferred plan still ends well before retirement. Switching with the best revised instructions breaks the floor; more runs of a comparison whose gap (13 points) dwarfs run-to-run variation (1 point) add nothing; changing the grading cannot help when reviewers confirmed the failures are real omissions.",
+  "correct": [
+    {
+      "point": "Keep both tasks on the current version and run the suite on the next version when it ships; accept several more months on the older version.",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch both tasks to the candidate with the best revised extraction instructions; accept the candidate's extraction in place of the current version's.",
+      "why_wrong": "The best revision reached 86% extraction, below the 95% the team requires.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Run the full suite on both versions three more times and decide from the averages; accept several days of added runs.",
+      "why_wrong": "Both ran the same cases in the same harness; a 13-point gap against 1-point variation is already clear.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Revise the extraction grading to match the candidate's clause formatting and re-score both versions; accept an updated grading rubric.",
+      "why_wrong": "Reviewers confirmed the failures are clauses the candidate left out, not a grading artifact.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; wrong options do not share an opening phrase; every option has the same 'action; accept ...' form with a neutral accept clause; the correct option is not the longest by a clear margin (plan/README.md).",
+    "Arithmetic (for notes): extraction 96% - 83% = 13 points against at most 1 point between repeat runs. Best revision 86% < 95%. Next version in about 3 months (about 90 days) + 6 weeks (42 days) = about 132 days, far inside 'not sooner than eleven months' (about 330 days); even a second attempt after that fits. Current extraction 96% >= 95%, so staying keeps the rule.",
+    "Stem facts that rule out each wrong option: switching with the revised instructions (the best-practice 're-tune prompts and migrate' that a reader picks without the stem, and the docs' 'migrate as soon as possible') by 86% against 95%; more runs (the best-practice 're-run evaluations before migrating') by the same-harness run and the 1-point variation; revised grading by the reviewers' confirmation. Right in another stem: switching when the revision passes; more runs when the gap is within run-to-run variation; re-grading when failures are formatting differences.",
+    "G-4.7-d: defer is correct only because the stem states the current version is active with a tentative retirement not sooner than eleven months away (not deprecated) and the deferred plan's durations end long before it; keep 'active' and the eleven months in the stem. G-4.7-a: the configuration already names an explicit ID, so no pin option (it would overlap with keeping the current version). No option splits tasks between versions (summaries on the candidate): it would be defensible and is left out.",
+    "G-4.7-b/c: no real model names, IDs, or dates; no effort, sampling, or tokenizer option. 'Three more runs' is a 4.7 distractor, not a 4.4 trial-design item: the stem gives the variation, and the question is the migration response. Not CCDV-F 5.2-005 (CI bot, benchmark lead) or 2.3-005; not 4.3-005 (judge changed between runs); not 4.2-004."
+  ]
+}

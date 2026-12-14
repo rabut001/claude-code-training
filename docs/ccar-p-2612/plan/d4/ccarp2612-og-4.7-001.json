@@ -1,0 +1,66 @@
+{
+  "id": "ccarp2612-og-4.7-001",
+  "setting": "healthcare",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A health plan's prior-authorization assistant extracts fields from incoming requests and drafts determination letters to members; its configuration names the current model version by its explicit ID. The provider has deprecated that version; it retires in 50 days, after which requests to it fail. Plan rule: a version serves members only after its letters pass at least 94% of the team's suite. Evaluation results, in prose: last week both versions ran the team's 800-case suite (500 extraction, 300 letters) in the same harness with the same checks: extraction 97% on both; letters 96% current, 84% candidate. A revised set of letter instructions, written against 50 separate drafts, passed 95% of the 300 letter cases on the candidate; finishing it, re-running the full suite, and switching take 21 days in total. Clinical reviewers propose labeling 1,000 more letter cases first, which would take them 8 weeks. Do not compute the days or say which response breaks which limit. End with a question such as 'Which response best manages the move to the candidate within the timeline without letting letters fall below the plan's rule?' Stay within 110 words.",
+  "tests": "Selecting the migration response from the timeline and the regression results: the candidate regressed on one task type only, and a measured prompt revision restores it above the rule; finishing it takes 21 of the 50 days left, so re-tuning the letter instructions and switching is the response. A larger evaluation set cannot finish before retirement, staying on the current version runs past retirement, and switching now puts letters at 84% in front of members.",
+  "correct": [
+    {
+      "point": "Adopt the revised letter instructions on the candidate, re-run the full suite, and then switch both tasks; accept maintaining a second prompt version until the switch.",
+      "basis": [
+        "S16",
+        "S15"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have clinical reviewers label 1,000 more letter cases and decide after scoring both versions on them; accept a larger suite to maintain.",
+      "why_wrong": "Labeling takes 8 weeks, longer than the 50 days before requests to the current version fail.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Keep both tasks on the current version and revisit the migration in 90 days; accept postponing the candidate work.",
+      "why_wrong": "The current version retires in 50 days, so requests fail before the revisit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Switch both tasks to the candidate this week and refine the letter instructions from reviewer feedback; accept reviewer edits to some letters.",
+      "why_wrong": "Letters pass 84% on the candidate, below the 94% the plan requires before serving members.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; wrong options do not share an opening phrase; every option has the same 'action; accept ...' form with a neutral accept clause; the correct option is not the longest by a clear margin (plan/README.md).",
+    "Arithmetic (for notes): re-tune path 21 days < 50 days left; 95% >= 94%. Reviewer labeling 8 weeks = 56 days > 50 days, and the option decides only after labeling. Revisit in 90 days > 50 days (retired by then). Switching now: letters 84% < 94%. Extraction 97% on both versions: no regression there.",
+    "Stem facts that rule out each wrong option: the larger labeled set (the best-practice 'gather more evaluation evidence before migrating' that a reader picks without the stem) by 8 weeks against 50 days; staying on the current version (the cautious-looking defer) by the 50-day retirement; switching now by 84% against the 94% rule. Right in another stem: more labeled cases when the suite lacks the regressed type and time allows; deferring when retirement is far; switching at once when the candidate passes.",
+    "The 'written against 50 separate drafts' detail keeps the 95% from being a score tuned on the suite itself; do not drop it. The suite ran both versions in the same harness with the same checks, so the comparison is readable and no option re-runs it (G-4.7-c, G-4.7-f).",
+    "G-4.7-a/b: no real model names, IDs, or dates; the stem states deprecation and the 50 days; no 60-day figure or 404 code. G-4.7-c: no effort, sampling, thinking, or tokenizer option; the re-tune is described by effect. Not CCDV-F 2.3-005 (law firm, 60-day retirement, run the eval on the replacement) or 5.2-006 (overtriggering prompts); not 4.2-004 or 4.3-004/005 (judge drift). Healthcare: letters are administrative determinations; no diagnosis or treatment advice."
+  ]
+}

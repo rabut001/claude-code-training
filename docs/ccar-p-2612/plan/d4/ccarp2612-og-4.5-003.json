@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-4.5-003",
+  "setting": "it-ops",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An SRE team's incident-summary agent works as a coordinator with subagents: each affected service goes to one subagent, which queries that service's logs through the team's `search_logs` tool and returns a numbered list of findings; the coordinator merges the lists into the summary for the on-call engineer. In 14 of last month's 90 summaries, the postmortem later found the causal error in one service's logs but not in the summary. Show one such run's trace as short backticked fields: the payments-gateway subagent made four `search_logs` calls whose `tool_result` blocks had no `is_error` and included the causal error lines; its last response had `\"stop_reason\": \"max_tokens\"` and `\"usage\": {\"input_tokens\": 41200, \"output_tokens\": 2000}`, the team's output limit for subagents being 2,000 tokens, and its text ended partway through finding 7; the coordinator's summary listed that service's six complete findings as returned. State in prose: in all 14 runs one subagent's last response ended this way, and in none of the other 76; re-running those 14 subagents on the same tool results with a 6,000-token limit produced the causal finding in 13. Do not name the cause (a cut-off subagent report passed on as complete). End with a question such as 'Which change most directly prevents these omissions?'",
+  "tests": "Subagent error isolated from the trace: a subagent's response that stopped with `max_tokens` is truncated, so the finding after the cut was never generated; neither the coordinator nor retrieval lost it. The corrective action checks each subagent's stop reason in the orchestration code and continues (or re-runs) a truncated report before merging, marking it incomplete if it cannot finish.",
+  "correct": [
+    {
+      "point": "Check each subagent's stop reason in the orchestration code; when a report stopped at the output limit, continue it before the merge, and label that service's findings incomplete if it cannot finish; accept longer runs for busy services.",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Instruct the coordinator to confirm, before finishing, that every service it handed out appears in the summary; accept a slightly longer coordinator turn.",
+      "why_wrong": "The payments gateway did appear with its six findings; the causal finding was never produced by the subagent.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S141",
+        "S51"
+      ]
+    },
+    {
+      "point": "Require the coordinator to copy every subagent finding verbatim instead of restating it; accept a longer summary for the on-call engineer.",
+      "why_wrong": "The summary already carried the returned findings as given; nothing was altered or invented in the merge.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S38"
+      ]
+    },
+    {
+      "point": "Have each subagent fetch more log lines per `search_logs` call so less evidence is left unread; accept larger tool results in each subagent's context.",
+      "why_wrong": "The tool results already held the causal lines, and a re-run on the same results found the cause in 13 of 14.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; if one option gives a reason, all give one of similar weight (plan/README.md).",
+    "Stem facts that rule out each wrong option: the coordinator check (prompt class) by 'listed that service's six complete findings'; verbatim copying (hallucination class) by 'as returned'; more log lines (retrieval class) by the `tool_result` blocks holding the causal lines and the 13-of-14 re-run on the same results. Each is right in another stem: a coverage check when a service is missing, verbatim copying when the merge altered findings, more lines when the evidence was never fetched.",
+    "Arithmetic: 2,000 output tokens equals the stated limit, so the response was cut; 14 truncated runs vs 0 of 76 good runs; 13 of 14 recovered with a higher limit on the same inputs (the 14th need not be explained).",
+    "G-4.5-b: show the excerpts exactly as in the situation; do not add fields; in options write 'output limit', not `max_tokens`. The deciding reading: `max_tokens` means the text was cut off, not that the model left something out. G-4.5-e: no span or attribute name; the trace is described in prose apart from Claude's own fields. No option on retrying API errors, model tiers, or restarting the whole run.",
+    "Not 1.4 (the decomposition, boundaries, and merge are sound; the evidence is the subagent's own stop reason) and not 1.4-001 (legal subagents per document). Not 3.4-002 (a tool failing inside a successful run, missing monitoring). Not 3.8-005 (a refusal read as success)."
+  ]
+}

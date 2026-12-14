@@ -1,0 +1,67 @@
+{
+  "id": "ccarp2612-og-4.6-004",
+  "setting": "insurance",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An insurer's servicing agent handles brokers' policy-change requests (adding a driver, changing an address) in a loop of tool calls against the policy system; sessions it does not complete go to the servicing desk. Summarize a trace review of last month's 10,000 sessions in prose: cache reads are 91% of input tokens; the instructions and tool definitions resent every turn are 6% of spend; 86% of sessions complete within 12 turns, 9% complete in turns 13 to 20, 1% complete after turn 20, and 4% never complete; the 5% of sessions that pass turn 20 account for 38% of spend in their turns after the 20th, and turns after the 12th make up 61% of spend. Targets: at least 30% less spend, while the agent still completes at least 90% of sessions (now 96%). A trial on a smaller model tier cut spend by 60% and completed 82%. Do not compute any option's result or say which target binds. End with a question such as 'Which change best meets the spend target without letting completions fall below the floor?'",
+  "tests": "Find the concentration in the tail: a few long sessions spend most in their late turns while caching already covers the resent prefix; stopping sessions at the turn where completions have almost all happened (20) removes 38% of spend and costs only the 1% that complete later, so completions stay at 95%; stopping earlier (12) saves more but loses the 9% that complete in turns 13 to 20, the smaller tier breaks the completion floor, and trimming the cached instructions acts on a 6% share.",
+  "correct": [
+    {
+      "point": "End each session after its 20th turn and pass it to the servicing desk with the agent's notes; accept desk handling for those sessions.",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Hand a session to the servicing desk once it reaches 12 turns, with the agent's notes; accept desk handling for those sessions.",
+      "why_wrong": "It saves 61%, but the 9% completing in turns 13 to 20 are lost, leaving 86%, below the 90% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Run the servicing agent on the smaller model tier from the trial; accept a model change for every session.",
+      "why_wrong": "The trial completed 82% of sessions, below the 90% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S11"
+      ]
+    },
+    {
+      "point": "Shorten the instructions and tool definitions that open every turn by half; accept a more compact prompt for the agent.",
+      "why_wrong": "That prefix is 6% of spend and already read from the cache; halving it saves about 3%.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12",
+        "S26"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; the two turn-limit options use different openings ('End each session after …' / 'Hand a session … once it reaches …'); every option has the same 'action; accept ...' form with a neutral accept clause (plan/README.md).",
+    "Arithmetic (for notes): completions now 86 + 9 + 1 = 96%. Stop at 20 turns: saves the 38% spent after turn 20 (>= 30%); loses the 1% completing after turn 20, leaving 95% >= 90%. Stop at 12: saves 61%; loses 9% + 1%, leaving 86% < 90%. Smaller tier: saves 60%, completes 82% < 90%. Halving the instructions and tools: at most about 3% of spend (< 30%).",
+    "Stem facts that rule out each wrong option: smaller tier (the best-practice 'try a cheaper tier for high-volume work' a reader picks without the stem) by its 82% trial; 12-turn limit (the larger saving) by the 9% completing in turns 13 to 20; shorter instructions by their 6% share and the 91% cache read share. Right in another stem: a 12-turn limit when few sessions complete after turn 12; a smaller tier when its trial meets the floor; a shorter prefix when uncached instructions dominate.",
+    "G-4.6-d and CCDV-F G-5.3-c: a turn limit with handoff, described by effect; no session-budget feature, Managed Agents, task budget, `budget_tokens`, effort, or fast mode; tiers relative. G-4.6-c: spend decides together with the completion floor. G-4.6-b: the read share is a stem figure that closes caching as the lever; no caching option is the answer here.",
+    "Do not use the user's reference question (insurance claim processing split between Claude, a deterministic system, and a privileged human): this item is policy changes, and the desk only receives sessions the agent stops. Not 2.6-002 (context lifecycle for long sessions) or 3.4-003 (detecting a cost runaway); here the long sessions are a known share and the question is the limit."
+  ]
+}
