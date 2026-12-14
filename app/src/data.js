@@ -1,5 +1,7 @@
 // 問題データの読み込み（build.py が生成した app/data/ を読む）
 
+import { QUESTION_TYPES } from "./quiz.js";
+
 let indexCache = null;
 const examCache = new Map();
 
@@ -32,6 +34,8 @@ export async function loadExam(examId) {
     const entry = index.exams.find((e) => e.id === examId);
     if (!entry) throw new Error(`試験 ${examId} が見つかりません`);
     const bundle = await fetchJson(`data/${entry.file}`);
+    // このアプリが知らない型の問題（データだけ新しくなったとき）は出題しない
+    bundle.questions = bundle.questions.filter((q) => QUESTION_TYPES.has(q.type));
     const byId = new Map(bundle.questions.map((q) => [q.id, q]));
     const domains = new Map(bundle.exam.domains.map((d) => [d.id, d]));
     examCache.set(examId, { ...bundle, byId, domains });
@@ -61,6 +65,7 @@ export function textOf(question, wantLang) {
     lang: useJa ? "ja" : "en",
     fallback: wantLang === "ja" && !useJa,
     question: t.question,
+    choices: t.choices || [],
     options: t.options,
     explanation: t.explanation,
   };

@@ -4,7 +4,8 @@
 
 サンプル問題（tests/fixtures/questions）でビルドしたアプリを一時フォルダに用意し、
 スマホと同じ画面幅（390×844）のブラウザで操作して確かめる。
-サンプルは CCDV-F が2問（d2-001：1つ選ぶ、d7-005：2つ選ぶ）、CCAR-P が1問（未訳）。
+サンプルは CCDV-F が2問（d2-001：1つ選ぶ、d7-005：2つ選ぶ）、CCAR-P が1問（未訳）、
+CCAR-P 2026/12/07 以降がドロップダウンの2問（3.2-900：答えが3つ・6行、3.8-900：YES/NO・5行）。
 """
 import functools
 import http.server
@@ -174,7 +175,7 @@ class AppTest(unittest.TestCase):
         expect(cards.nth(2).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
         expect(cards.nth(3).locator(".card__code")).to_have_text("CCAR-P")
         expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
-        expect(cards.nth(3).locator(".card__count")).to_have_text("0問 (回答済: 0問)")
+        expect(cards.nth(3).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
         expect(cards.nth(3).locator(".card__alert")).to_have_count(0)
         # 自作の問題の試験（CCAR-F）。並び順を決めていない試験は後ろに並ぶ
         expect(cards.nth(4).locator(".card__code")).to_have_text("CCAR-F")
@@ -389,6 +390,77 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".qtext")).to_have_text(q["en"]["question"])
         expect(self.page.locator(".qcard")).to_have_attribute("lang", "en")
         expect(toggle).to_have_text("日本語")
+
+    # ---- ドロップダウンの問題（docs/data-format.md「2-5」） ----
+    def choose_rows(self, q, wrong_rows=()):
+        """行ごとに答えを選ぶ（行の並びは固定）。wrong_rows の行はわざと別の答えにする"""
+        choices = [c["id"] for c in q["en"]["choices"]]
+        for i, o in enumerate(q["en"]["options"]):
+            right = q["answer"][o["id"]]
+            value = next(c for c in choices if c != right) if o["id"] in wrong_rows else right
+            self.page.locator(".row__select").nth(i).select_option(value)
+
+    def start_dropdown(self):
+        self.start_quick("ccar-p-2612")
+        return self.current_question()
+
+    def test_dropdown_all_rows_right_is_correct(self):
+        q = self.start_dropdown()
+        rows = self.page.locator(".row")
+        expect(rows).to_have_count(len(q["en"]["options"]))
+        expect(self.page.locator(".qneed")).to_have_text("それぞれの行について、ドロップダウンから選ぶ")
+        # ドロップダウンには、和訳した答えの一覧が書いた順に出る
+        labels = self.page.locator(".row__select").nth(0).locator("option")
+        expect(labels).to_have_text(["選んでください"] + [c["text"] for c in q["ja"]["choices"]])
+        expect(self.btn("正解を表示")).to_be_disabled()
+
+        first = q["en"]["options"][0]["id"]
+        self.page.locator(".row__select").nth(0).select_option(q["answer"][first])
+        expect(self.page.locator(".bottombar__hint")).to_have_text(f"あと{len(rows.all()) - 1}行選んでください")
+        expect(self.nums().nth(0)).to_have_attribute("aria-label", "問1、選択中")
+        expect(self.btn("正解を表示")).to_be_disabled()
+        self.assertEqual(self.session()["sel"][q["id"]], {first: q["answer"][first]})
+
+        self.choose_rows(q)
+        expect(self.btn("正解を表示")).to_be_enabled()
+        self.btn("正解を表示").click()
+        expect(self.page.locator(".verdict")).to_have_text("○ 正解")
+        expect(self.page.locator(".row.is-correct")).to_have_count(len(q["en"]["options"]))
+        expect(self.page.locator(".row__select")).to_have_count(0)
+        expect(self.page.locator(".row__right")).to_have_count(0)
+        expect(self.page.locator(".option__note").first).to_have_text(q["ja"]["options"][0]["note"])
+        self.assertTrue(self.stored("progress:ccar-p-2612")[q["id"]]["last"])
+
+        # 採点取消で、選んだ答えが残ったまま選び直せる
+        self.btn("採点取消").click()
+        expect(self.page.locator(".row__select").nth(0)).to_have_value(q["answer"][first])
+
+    def test_dropdown_one_wrong_row_is_wrong(self):
+        q = self.start_dropdown()
+        wrong = q["en"]["options"][1]["id"]
+        self.choose_rows(q, wrong_rows=(wrong,))
+        self.btn("正解を表示").click()
+        expect(self.page.locator(".verdict")).to_have_text("× 不正解")
+        expect(self.page.locator(".row.is-wrong")).to_have_count(1)
+        bad = self.page.locator(".row").nth(1)
+        expect(bad).to_have_class("row is-wrong")
+        names = {c["id"]: c["text"] for c in q["ja"]["choices"]}
+        expect(bad.locator(".row__right")).to_have_text(f"正解：{names[q['answer'][wrong]]}")
+        expect(bad.locator(".option__key")).to_have_text("✗")
+        self.assertFalse(self.stored("progress:ccar-p-2612")[q["id"]]["last"])
+
+    def test_dropdown_in_result_review(self):
+        q = self.start_dropdown()
+        self.choose_rows(q)
+        self.btn("次へ").click()
+        self.btn("一括採点").click()
+        expect(self.page).to_have_url(self.url + "#/result")
+        expect(self.page.locator(".score__num")).to_have_text("50")
+        # 見返しでは、答えた問題の行はすべて ✓、答えていない問題の行はすべて ✗ になる
+        expect(self.page.locator(".review .row.is-correct")).to_have_count(len(q["en"]["options"]))
+        other = next(x for x in self.questions.values() if x["exam"] == "ccar-p-2612" and x["id"] != q["id"])
+        expect(self.page.locator(".review .row.is-wrong")).to_have_count(len(other["en"]["options"]))
+        expect(self.page.locator(".review .row__you").filter(has_text="未回答")).to_have_count(len(other["en"]["options"]))
 
     # ---- 模試 ----
     def test_mock_hides_states_and_overwrites_records(self):
