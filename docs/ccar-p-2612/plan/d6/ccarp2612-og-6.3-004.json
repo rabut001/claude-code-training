@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-6.3-004",
+  "setting": "saas-tenant",
+  "material": "handoff",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A help-desk software company's build team is handing its Claude reply-drafting feature, which drafts replies for its customers' support agents, to the platform operations team. Quote the handoff package's entries inline as short sentences: the feature runs in its own workspace; finance sets that workspace's monthly spend limit of $6,240 in finance's console and reviews raise requests every Monday; runbook: on `rate_limit_error`, the client retries with backoff and drafts wait in the queue until requests succeed. State the forecast from the package: the feature spends about $260 a day. Quote the build lead's review comment: 'No spend-limit entry is needed; the retry runbook covers any limit.' Do not say what happens when the workspace reaches its spend limit, what error it returns, or which day the forecast reaches it. End with a question such as 'Which assessment of the lead's comment is correct?' Stay within 110 words.",
+  "tests": "A spend limit is a dependency held by whoever sets it: once a workspace reaches its monthly spend limit, its requests fail until the limit is raised or the period resets, and retrying does not recover them; it neither slows requests like a rate limit nor borrows from the organization's remaining spend. At $260 a day the $6,240 limit is reached on day 24, so drafts stop for the rest of the month unless finance raises the limit; the package must name the limit, its holder, when the forecast reaches it, and what stops.",
+  "correct": [
+    {
+      "point": "The comment is wrong; at the spend limit, requests fail until finance raises it or the month resets, so the package must name the limit, its holder, and the forecast date.",
+      "basis": [
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The comment is right; requests over a spend limit are slowed the way requests over a rate limit are, so backoff retries finish the queued drafts as spending continues.",
+      "why_wrong": "At a spend limit requests are refused until the limit is raised or the period resets; retries keep failing.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "The comment holds for a workspace; once its spend limit is reached, the workspace draws on the organization's remaining spend, so drafts continue and only the overage needs reporting.",
+      "why_wrong": "A spend limit set on a workspace stops that workspace's requests; it does not draw on the organization's spend.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "The comment misses a different gap; the runbook needs a cap on retry attempts so the queue cannot grow without bound, while the spend limit itself needs no entry.",
+      "why_wrong": "A retry cap ends the retries but drafts still stop from day 24 until finance raises the limit, which only an entry about the limit lets operations arrange.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S49",
+        "S47"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Claude API: Spend Limits API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/spend-limits-api"
+    }
+  ],
+  "avoid": [
+    "Knowledge item (authoring guide 3-2, G-6.3-c, G-5.3-c): the answer turns on how a spend limit behaves (requests fail until the limit is raised or the period resets; retries do not recover them; a workspace limit does not borrow from the organization), not on a name, code, header, tier, or reset time. The stem must not state that behaviour, the error type or status a spend limit returns, or the day the forecast reaches the limit.",
+    "Arithmetic (check when writing; no computed figure in the stem): $6,240 / $260 = 24, so the limit is reached on day 24; in a 30- or 31-day month drafts stop for 6 to 7 days unless finance raises the limit, and finance reviews raises only on Mondays. The $6,240 limit is the team's own figure, not a provider cap.",
+    "Lesson 10: the retry-cap option reads as a sound runbook improvement (bounded retries); the computed day-24 stop rules it out as the assessment, because capping retries does not keep drafts flowing. The 'slowed like a rate limit' option reads as consistent with the existing runbook entry; it is the misconception being tested.",
+    "Airtight check: a reader might say the runbook entry for `rate_limit_error` already covers a spend limit; the comment's claim is exactly what the knowledge rules out. A reader might say operations could watch spend; no option offers monitoring, and the forecast already tells when the limit is reached. The correct option names finance because the package states finance sets the limit; every option carries a reason of the same weight.",
+    "Options use the same 'assessment; mechanism, consequence' form, 29 to 31 words; wrong options start differently (The comment is right / The comment holds / The comment misses) and the correct one 'The comment is wrong'. Not 5.3-002 (two workloads sharing one organization limit) and not 3.8-004 (pacing under a per-minute limit); the question is what the receiving team must have written down about a limit another team holds."
+  ]
+}

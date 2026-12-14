@@ -1,0 +1,67 @@
+{
+  "id": "ccarp2612-og-6.3-002",
+  "setting": "insurance",
+  "material": "config",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A commercial insurer's build team hands its Claude underwriting-summary service, which drafts submission summaries for underwriters, to the platform operations team on 15 December. Show the service's configuration inline as short backticked values from the team's own config file: the model setting (the evaluated version), `api_key_secret: uw-summary/claude-key`, and the workspace `underwriting`. Say the handoff note lists these settings, the evaluation suite, and a runbook for overload errors. Then state: the provider's key list shows the key was created by the build lead on 1 November and expires on 30 January; the provider emails a key's creator before the key expires; the build lead leaves the company on 31 December; the insurer's security policy allows API keys to last at most 90 days; operations already pages on any authentication error from any service. Do not say what happens when the key expires or what the note lacks. End with a question such as 'Which addition to the handoff best lets operations keep summaries flowing after the build team leaves?' Stay within 110 words.",
+  "tests": "A credential is a dependency the receiving team must own: a key's expiry is fixed when it is created, the reminder goes to its creator, and an expired key cannot be turned back on, so a new key must be created and deployed before the date. When the creator leaves and the policy caps every key's lifetime, the package must state the expiry date, name operations as the owner, and give the steps to create, deploy, and retire each replacement, a cycle that recurs at least every 90 days. The gap is documentation of the dependency, not a new control or a longer-lived key.",
+  "correct": [
+    {
+      "point": "Add a key-renewal entry giving the current key's expiry date, operations as its owner, and the steps to create, deploy, and retire each new key; operations renews on that cycle.",
+      "basis": [
+        "S01",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the key now with one that never expires, kept in the secrets manager and rotated by operations; operations rotates it on its own schedule.",
+      "why_wrong": "The insurer's policy caps API keys at 90 days, so a key that never expires is not allowed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Add a runbook entry that, on authentication errors, pages the build lead who created the key to issue a new one; operations escalates key problems to the build lead.",
+      "why_wrong": "The build lead leaves on 31 December, a month before the key expires on 30 January.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Set a low-threshold alert on the service's authentication-error rate, routed to the operations on-call; operations investigates each alert the same day.",
+      "why_wrong": "Operations already pages on any authentication error, and a page after expiry comes once summaries have already stopped.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S63",
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: API keys",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (lesson 1, lesson 10): without the stem, the never-expiring key kept in a secrets manager and rotated by the team reads as the documented good practice for a long-running service; the insurer's 90-day policy rules it out. The page-the-creator entry reads as natural because the creator receives the reminder; the lead's leaving date rules it out. The alert reads as prudent; the existing page on any authentication error rules it out, and it is after the fact.",
+    "Dates (check when writing): 1 November + 90 days = 30 January; handover 15 December; the lead leaves 31 December, 30 days before expiry; the reminder would reach an address of someone who has left. Every replacement also expires within 90 days, so the entry is a recurring cycle, not a one-off.",
+    "Airtight check: a reader might say operations could re-create the key under its own name so the reminder reaches it; no option offers that alone, and it would still expire within 90 days without the steps written down. A reader might argue for workload identity instead of keys; no option offers it (3.2 owns credential security). A reader might say the entry should also cover the model version; the stem gives no retirement fact and the question is what keeps summaries flowing past the lead's departure.",
+    "Options use the same 'action; operations ...' form, 25 to 30 words; the correct option does not quote the 30 January date or the 90-day figure (it says 'the current key's expiry date' and 'each new key'); wrong options start differently (Replace / Add a runbook entry / Set an alert) and the correct one is 'Add a key-renewal entry'; no option states its own flaw.",
+    "G-6.3-d: the stem states expiry, reminder recipient, and policy; no preset, the 3-day reminder rule, or a 401 code decides; keys described by owner and lifetime, no key-type names. Not 3.2-002 (federated short-lived credentials) or 3.2-005 (token exposure): the question is what the receiving team must have written down. Not the user's insurance-claims reference question (no claims, no assignment of work to Claude, a system, and a person)."
+  ]
+}
