@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-3.4-002",
+  "setting": "it-ops",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "missing-element",
+  "situation": "An SRE team's incident-triage agent handles about 900 alerts a day. A coordinator delegates to three subagents (log search, recent-change lookup against the change-management system, runbook lookup) and posts a triage summary to the ticket. Monitoring in prose: the tracing backend records every run and every tool call with its outcome and error category; alerts fire when run completion falls below 98%, when the model API error rate across all subagents exceeds 2%, and when tokens per run move more than 20% from the weekly baseline. Incident: for nine days every change-lookup tool call failed with an authorization error; that subagent told the coordinator 'no recent changes', a genuine result for about 40% of alerts, so the summaries read normally; a post-incident review found that two summaries had missed the deployment behind an outage. During the nine days: run completion 99.5%, model API error rate 0.3% for each subagent, tokens per run down 4%. Show one trace excerpt inline, for example `run=8812 status=completed`, `tool=change_lookup success=false error=authorization`, `tool=log_search success=true`. End with a question such as 'What was missing from the team's monitoring that let this go unnoticed for nine days?'",
+  "tests": "A run can succeed while a step inside it fails: when an agent works around a failing tool, run-level completion, model errors, and token use stay normal; the missing element is an alert on each tool's own failure rate, which the existing call-outcome records already support.",
+  "correct": [
+    {
+      "point": "An alert on each tool's failure rate, computed from the call outcomes and error categories that the tracing backend already records.",
+      "basis": [
+        "S121",
+        "S77"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "An alert on the model API error rate of each subagent separately, instead of one rate across all three subagents.",
+      "why_wrong": "Each subagent's model API error rate stayed at 0.3%; the failing calls were tool calls, not model requests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "An alert when tokens per run move more than 10% from the weekly baseline, half the current threshold, to catch smaller shifts.",
+      "why_wrong": "Tokens per run fell only 4% during the incident, so even the tighter threshold would not have fired.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "A weekly review by the on-call lead of a sample of triage summaries, checking each one for missing context.",
+      "why_wrong": "The summaries read normally, and 'no recent changes' is a genuine result for about 40% of alerts.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage"
+    },
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; options are noun phrases of similar length (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: per-subagent model API error alert by '0.3% for each subagent' (right in another stem where one subagent's model requests fail and the overall rate dilutes it); tighter token alert by 'tokens per run down 4%' (right in another stem where a failing step loops and inflates tokens); weekly summary review by 'summaries read normally' and 'a genuine result for about 40% of alerts' (right in another stem with low volume and visible gaps in the output). The correct option uses data the stem says is already recorded, so the gap is the missing alert, not missing collection.",
+    "Arithmetic: 10% threshold vs a 4% drop does not fire; run completion 99.5% stays above the 98% alert.",
+    "Direct item: the trace excerpt may show `success=false` for the change-lookup tool; the stem lists the existing alerts but does not say that none of them looks at tool outcomes. Do not name the expired credential as the cause (the stem says 'authorization error' only); credential handling is 3.2 and adding retries is 3.8, so neither is an option.",
+    "G-3.4-a: describe signals in words; trace fields in the excerpt are illustrative, and no option turns on an event, attribute, or span name. G-3.4-e: the subagent's 'no recent changes' message masks the error (CCAR-F G-2.2-b spirit), but the answer is the monitoring signal, not a rewrite of the error message."
+  ]
+}
