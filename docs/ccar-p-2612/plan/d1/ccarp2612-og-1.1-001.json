@@ -1,0 +1,100 @@
+{
+  "id": "ccarp2612-og-1.1-001",
+  "setting": "logistics",
+  "material": "process",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.1",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "actor",
+  "situation": "A customs brokerage is redesigning, with Claude, how it handles import entries for client shipments, about 900 entries a day. First say what the three answers mean: Claude (Claude does the task; no person acts before it takes effect), Human (a person does the task without Claude preparing it), Claude with human approval (Claude prepares the task and a person approves it before it takes effect). Then state these facts as short sentences, in the stem's first half: an entry stays an editable draft until it is filed; the client tracking page can be corrected at any time; every filing must carry a licensed broker's signature; duty payments to customs cannot be recalled; staff can review about 900 prepared items a day but could not prepare them all themselves; the firm's policy is that whether to report a past error to customs is decided by the compliance director from her own analysis, without a prepared recommendation. Do not say which fact applies to which task. End with the actor instruction ('For each task, select who should perform it.'). Keep the stem near 90 words (shorten wording; keep every fact).",
+  "tests": "Assign each component of the process by its own facts: work whose effect can be undone and costs little to correct goes to Claude; a component that a person must sign or whose effect cannot be undone goes to Claude preparing and a person approving before the effect, when the volume is beyond people's preparation capacity; a judgment call the organization requires to be a person's own analysis stays with that person.",
+  "choices": [
+    {
+      "id": "claude",
+      "text": "Claude"
+    },
+    {
+      "id": "human",
+      "text": "Human"
+    },
+    {
+      "id": "approval",
+      "text": "Claude with human approval"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Extract each invoice line's description, quantity, and value into the draft entry.",
+      "answer": "claude",
+      "why": "The draft can be edited until filing, so an extraction error is corrected before it takes effect.",
+      "kind": "judgment",
+      "basis": [
+        "S01",
+        "S155"
+      ]
+    },
+    {
+      "point": "Update the client tracking page when customs reports that a shipment is released.",
+      "answer": "claude",
+      "why": "The page can be corrected at any time, so approving each update adds delay without adding safety.",
+      "kind": "judgment",
+      "basis": [
+        "S155"
+      ]
+    },
+    {
+      "point": "File each completed import entry with customs so the goods can be released.",
+      "answer": "approval",
+      "why": "A licensed broker must sign every filing, and staff cannot prepare 900 entries a day themselves.",
+      "kind": "judgment",
+      "basis": [
+        "S01",
+        "S154"
+      ]
+    },
+    {
+      "point": "Pay the duty on each filed entry from the client's deposit account.",
+      "answer": "approval",
+      "why": "Payments cannot be recalled, so a person approves each one, which staff can do at this volume.",
+      "kind": "judgment",
+      "basis": [
+        "S154",
+        "S155"
+      ]
+    },
+    {
+      "point": "Decide whether to report a past tariff misclassification to customs.",
+      "answer": "human",
+      "why": "Policy requires the director's own analysis; a prepared recommendation she signs would not be her own judgment.",
+      "kind": "judgment",
+      "basis": [
+        "S156"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Anthropic: Trustworthy agents in practice",
+      "url": "https://www.anthropic.com/research/trustworthy-agents"
+    },
+    {
+      "title": "Anthropic: How AI agents shape experts' judgment calls",
+      "url": "https://www.anthropic.com/research/agents-judgment-calls"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation (the process and what each answer means), then the facts as short sentences, then the fixed actor instruction. Rows 8 to 20 words, one component each, each starting with a verb. The choice labels are short names; the stem explains them. Answers: Claude 2 rows, Claude with human approval 2 rows, Human 1 row.",
+    "Each row is decided by one stated fact: row 1 by the editable draft; row 2 by the correctable tracking page; row 3 by the broker's signature (rules out Claude) and the staff's preparation capacity (rules out Human); row 4 by payments that cannot be recalled (rules out Claude) and the same capacity (rules out Human); row 5 by the policy requiring the director's own analysis (rules out Claude with human approval). Every answer that a row is decided against is in the choices.",
+    "Rows describe components of the process (the 1.1 unit), not single tool calls; do not reword them so that one row reads as shared by two answers (for example, do not write 'review the entry'). Do not name the broker or the director in rows 3 to 5.",
+    "Not the user's reference question: no insurance claims, and not the list Claude / deterministic system / privileged human. Not sample New Q3 (an agent's six-step account-change flow with a gate before every tool call; gate placement is 5.4). Not 3.2-004 (components holding credentials). Not S156's set-up (analysts advising a farming cooperative).",
+    "G-1.1-a: the signature and the director policy are stated as the firm's rules and obligations in plain words; no law, regulation, or agency program is named. G-1.1-b: no product feature or permission setting; 'Claude with human approval' means approval before the effect. G-1.1-c: no study figure."
+  ]
+}
