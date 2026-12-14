@@ -1,0 +1,74 @@
+{
+  "id": "ccarp2612-og-7.2-004",
+  "setting": "knowledge-base",
+  "material": "process",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "An internal knowledge team keeps its help-center articles in a repository whose committed MCP configuration connects the help-center server; writers use its search and draft tools every day, and sessions can publish only through its `publish_article` tool. Summarize the team's working agreement in prose: each writer chooses the permission mode for their own sessions — some work in Manual mode, most in auto mode, and two run `bypassPermissions` inside dev containers for bulk link fixes; the repository's shared settings load in all of these sessions; articles are published only by the editorial release pipeline, never from a Claude session. Do not say which controls hold in which mode. End with a question such as 'Which configuration enforces the publishing rule in every writer's sessions?' Keep the stem within 90 words.",
+  "tests": "A permission mode is a per-session baseline that each person chooses and can change; a deny rule (like a hook's deny) holds in every mode, including `bypassPermissions`, so a must-never that must hold whatever mode people pick is a deny rule (or blocking hook) in settings every session loads. Leaving a tool off the allow list restricts nothing (allow rules only pre-approve, and have no effect in `bypassPermissions`); a Manual starting mode only makes the call ask, and the person can approve or switch modes; a CLAUDE.md line is guidance the model and the classifier read, not enforcement.",
+  "correct": [
+    {
+      "point": "Deny the `publish_article` tool in the repository's shared settings, so that calls to it are refused whichever permission mode a session runs in.",
+      "basis": [
+        "S107",
+        "S108",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set the repository's starting permission mode to Manual, so that each `publish_article` call needs the writer's approval in every session.",
+      "why_wrong": "A starting mode is only where a session begins; writers can switch modes, and a writer can approve the call.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S107"
+      ]
+    },
+    {
+      "point": "Leave `publish_article` off the allow list in the repository's shared settings, so that no session can call the tool without an explicit grant.",
+      "why_wrong": "An allow list only pre-approves; unlisted calls go to the mode, and in `bypassPermissions` they run.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S107",
+        "S83"
+      ]
+    },
+    {
+      "point": "Add a line to the project-root CLAUDE.md saying `publish_article` must never be called, so that Claude and the auto-mode classifier both read the rule.",
+      "why_wrong": "CLAUDE.md is guidance the model reads, not enforcement, and no classifier runs in Manual or `bypassPermissions` sessions.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S109",
+        "S107"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Choose a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    },
+    {
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
+    }
+  ],
+  "avoid": [
+    "Knowledge item (G-7.2-a, G-7.2-e): what it tests is how configuration behaves across modes — a deny rule holds in every mode including `bypassPermissions`, a starting mode is only a baseline, an allow list only pre-approves. It must be answerable by an architect who knows the documented behaviour, not by recalling a key name, rule syntax, or default; options describe effects and show no rule syntax.",
+    "Which stem fact rules out which option: 'each writer chooses the permission mode' and the mix of Manual, auto, and `bypassPermissions` sessions rule out the Manual starting mode (writers choose their own mode; a prompt can be approved) and the CLAUDE.md line (no classifier in Manual or bypass sessions, and guidance is not enforcement); the `bypassPermissions` sessions rule out leaving the tool off the allow list (unlisted calls run in that mode). 'The repository's shared settings load in all of these sessions' makes the deny rule reach every session. 'Sessions can publish only through its `publish_article` tool' closes other routes (no shell-command form of publishing to discuss).",
+    "Airtight check: a reader might say a writer could delete the deny rule from the shared settings; that is a central-control question (7.1) and no option offers managed settings; do not add one. A reader might suggest removing the help-center server; writers need its search and draft tools every day, so it is not an option. A reader might argue the Manual starting mode plus a person's refusal meets the rule; the rule is 'never from a Claude session', and a prompt can be approved.",
+    "Do not put `autoMode` block rules in an option: the classifier does not read `autoMode` from project settings, and that detail would make the option turn on recall. The CLAUDE.md option uses only the documented fact that the classifier reads the project-root CLAUDE.md that loads at launch.",
+    "Options 22 to 27 words, each 'action ..., so that <effect>'; the correct option is not the longest by a clear margin; wrong options do not share an opening; no 'because' clause in the correct option.",
+    "Not CCDV-F 2612 1.2-004 (an allow list does not restrict; a permissive mode approves unlisted tools): here the deciding fact is that writers choose different modes, and the answer is the control that holds in all of them. Not 7.1-001/002 (central vs team, merged allow entries) or 3.1 (which tools a workload needs)."
+  ]
+}
