@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.6-003",
+  "setting": "it-ops",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "An SRE team runs its incident-triage agent on the self-hosted Agent SDK, in containers that scale with load and scale down overnight; on-call engineers open one session per incident and resume it by session ID over the following hours. Present the evidence as an incident summary in prose: on Monday morning, 14 of 31 resumed sessions started with no earlier turns and asked engineers to restate the incident; all 14 had last run on containers that the overnight scale-down removed; the other 17, idle just as long on containers that stayed up, resumed with their full history; the logs show every resume request carried the session's correct ID; the prompt-cache read rate for all 31 resumed sessions was near zero on their first call after the night. Do not say where the session transcripts are stored or mention any persistence setting. Keep the stem near 100 words. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Read a session-state trade-off of a self-hosted runtime from production evidence: the SDK keeps each session's transcript on the local disk of the container that ran it, so a scale-down that removes the container removes the history unless it was saved to durable storage; the split between removed and surviving containers, with equal idle time, separates this from cache expiry or compaction, and the logged IDs rule out a lookup error.",
+  "correct": [
+    {
+      "point": "Each session's transcript was kept only on the local disk of the container that ran it, and the scale-down removed it with the container.",
+      "basis": [
+        "S81",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The cached prompt prefix for each session expired during the idle night, so the earlier turns were no longer available to the model.",
+      "why_wrong": "The 17 sessions with the same near-zero cache reads kept their history; caching changes cost and speed, not what the request contains.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S26"
+      ]
+    },
+    {
+      "point": "Context compaction replaced the earlier turns of the long sessions with a summary, which the resumed sessions then failed to load.",
+      "why_wrong": "Only sessions whose containers were removed lost history; equally long sessions on surviving containers resumed with everything.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S81"
+      ]
+    },
+    {
+      "point": "The resume requests looked up the sessions under IDs that did not match their transcripts, so each request started a new session.",
+      "why_wrong": "The logs show every resume request carried the session's correct ID.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S88"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    },
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the evidence (which sessions lost history, their containers' fate, equal idle time, correct IDs, cache reads) but never names the cause or says where transcripts live. Which stem fact rules out which option: the removed-vs-surviving split with equal idle time rules out cache expiry and compaction; the logged IDs rule out the lookup error.",
+    "Lesson 1 (the option that looks best without the stem is wrong): the cache-expiry option reads as the expert diagnosis because the stem shows near-zero cache reads after idle; it is ruled out because the surviving 17 show the same cache figure and kept their history (and caching never removes content from a request).",
+    "Arithmetic and consistency: 14 + 17 = 31; all 31 idle overnight; only the 14 on removed containers lost history. Do not give message counts or window sizes (no compaction figures, G-1.2-e). The cache figure must be equal across both groups.",
+    "G-1.6-d: no option, variable, interface, or pattern name (no 'SessionStore', no transcript path, no 'hybrid pattern'); the cause is described by effect. Headless Claude Code would behave the same; keep the SDK as stated. No option proposes a remedy.",
+    "Each wrong option is right in another stem: cache expiry for a latency or cost jump after idle; compaction for a long session that lost early detail; ID mismatch when the logs show wrong IDs. Options name one cause each, in similar length (about 20 to 26 words); the correct option is not the longest by a clear margin.",
+    "Not 3.4 items (monitoring gaps) and not 3.6-003 (statefulness of a handoff). Not CCDV-F 2612 items on resuming sessions across hosts."
+  ]
+}
