@@ -1,0 +1,79 @@
+{
+  "id": "ccarp2612-og-7.2-002",
+  "setting": "eng-platform",
+  "material": "proposal",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal engineering platform team proposes that Claude Code fix issues labelled `auto-fix` without a person: each run is headless, in a fresh container per issue holding only the repository, with network access only to the package registry and the code host, and a token that can only push to `claude/*` branches and open pull requests. Issues often quote text from external bug reports. State the security team's rule as a short fact: in runs that read outside text, every shell command other than read-only ones must be checked before it runs, by a person or by an automated review. Summarize the pilot in prose: 30 runs in Manual mode with an on-call engineer answering approvals; 1,140 approval prompts, median answer 9 minutes; 26 of the 30 runs needed a command that no earlier run had used; the work itself took 20 to 35 minutes per run. Target: a pull request within one hour of the label. Do not compute per-run figures for the reader. End with a question such as 'Which configuration should the team adopt for these runs?' Keep the stem within 110 words.",
+  "tests": "Choose the unattended mode by how predictable the work is and by the stated guardrails: when the commands vary from run to run, a pre-approved list refuses commands the work needs; when a rule requires each non-read-only command to be checked before it runs, skipping checks fails it even inside isolation; when no person may wait on each action, per-action approval misses the target. Auto mode reviews each such command with a separate model and needs no list, so it fits, provided every must-never is enforced deterministically elsewhere (here by the token's scope); its cost is a review round-trip per command and runs that stop after repeated refusals.",
+  "correct": [
+    {
+      "point": "Run headless in auto mode in the per-issue container; accept a classifier review before each shell command and runs that end early when its refusals repeat.",
+      "basis": [
+        "S107",
+        "S113",
+        "S159"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run headless in `dontAsk` mode in the per-issue container with the pilot's commands pre-approved; accept adding new commands to the list as later runs use them.",
+      "why_wrong": "26 of 30 pilot runs needed a command no earlier run had used, so most runs would have a needed command refused.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S107"
+      ]
+    },
+    {
+      "point": "Run headless in `bypassPermissions` mode in the per-issue container; accept the container's limits as the boundary for every action the run takes.",
+      "why_wrong": "No command is checked before it runs, which the security rule requires for runs that read outside text.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S107",
+        "S161"
+      ]
+    },
+    {
+      "point": "Run headless in Manual mode with the on-call engineer answering the approvals; accept that each run's commands are approved one at a time by a person.",
+      "why_wrong": "About 38 prompts per run at a 9-minute median is over five hours, far beyond the one-hour target.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S107",
+        "S113"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Choose a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    },
+    {
+      "title": "Claude Code: Run Claude Code programmatically",
+      "url": "https://code.claude.com/docs/en/headless.md"
+    },
+    {
+      "title": "Anthropic: How we built Claude Code auto mode",
+      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item where the option that reads as best practice for CI (`dontAsk` with a pre-approved list, the docs' 'locked-down CI' set-up) is wrong by a stem figure: 26 of 30 runs needed a command no earlier run used. Lesson 10: the correct option (auto mode) is not the textbook CI answer; keep every wrong option's 'accept' clause neutral (no 'wait', 'risk', or 'stall' wording).",
+    "Which stem fact rules out which option: '26 of the 30 runs needed a command that no earlier run had used' rules out `dontAsk` with the pilot's list; the security rule (each non-read-only shell command checked before it runs, by a person or an automated review) rules out `bypassPermissions` even in the isolated container; '1,140 approval prompts, median answer 9 minutes' with the one-hour target rules out Manual mode with the on-call approver. The token's scope (push only to `claude/*`, open pull requests) is why no must-never needs a deny rule in the options; keep it in the stem so auto mode is not the only protection for a must-never (G-7.2-f).",
+    "Arithmetic (check when writing; the stem gives only the pilot totals): 1,140 / 30 = 38 prompts per run; 38 x 9 minutes = 342 minutes, about 5.7 hours per run, against a 60-minute target. The work itself took 20 to 35 minutes, so a review round-trip per command keeps auto-mode runs near the work time; do not state a classifier latency figure unless the stem stays within 110 words and it is given as the team's own trial figure.",
+    "Airtight check: a reader might say auto mode does not check read-only commands or in-directory file edits; the rule covers only shell commands other than read-only ones, which auto mode sends to its classifier. A reader might argue `dontAsk` plus list maintenance is acceptable; the figure says most runs needed a new command, so most runs would fail to finish. A reader might argue the container makes `bypassPermissions` safe (as in CCDV-F 7.2-005); the stated rule requires a check before each command, which isolation does not provide. A reader might say auto mode is a model judgment; the rule accepts an automated review, and the must-nevers (protected branches, other repositories) are already impossible for the token.",
+    "G-7.2-a: modes named with their config value; no start default, flag spelling, or version decides. G-7.2-f: auto mode described by behaviour (a separate model reviews each command; runs stop after repeated refusals); no denial count, classifier setting, or article figure. G-7.2-d: the stem says the runs are headless; no flag spelling.",
+    "Options 24 to 30 words, each 'Run headless in <mode> in/with ...; accept <consequence>'; the correct option cites no stem figure and is not the longest by a clear margin; wrong options do not share an opening beyond 'Run headless in'.",
+    "Not CCDV-F 2612 7.2-005 (nightly ETL repair on a long-lived host with credentials; answer: isolate and skip checks): here isolation already exists and the decision is which mode meets a per-command review rule and the varied commands. Not CCAR-F 3.6 (`-p` in CI basics) or 7.1-001 (central vs team controls)."
+  ]
+}

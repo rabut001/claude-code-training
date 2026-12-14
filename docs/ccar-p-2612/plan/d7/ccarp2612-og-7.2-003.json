@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-7.2-003",
+  "setting": "legal-compliance",
+  "material": "trace",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A law firm's compliance-engineering team uses Claude Code interactively in its repository of regulatory-filing scripts. State the rule and the need as short facts: Claude must never submit a live filing; dry runs (`efile submit --dry-run ...`) are run many times a day, both from the main conversation and from the `filing-prep` subagent. Show the configuration as short backticked fields: the subagent's definition file `.claude/agents/filing-prep.md` lists tools `Read, Grep, Bash` and defines a `PreToolUse` command hook that refuses any `efile submit` command without `--dry-run`; the project settings file defines no hooks. That check refused two live submissions in the subagent's runs this month. Summarize the session transcript in prose: last week a live filing went out from an auto-mode session; the main conversation itself called the Bash tool with `efile submit --batch q3-notices`, no subagent was started in that session, and no hook output appears. Do not say where hooks apply or why the check did not run. End with a question such as 'Which change most directly prevents another live submission while keeping dry runs available?' Keep the stem within 110 words.",
+  "tests": "Where a hook is defined decides where it applies: a hook in a subagent's definition runs only while that subagent is active, so a command the main conversation runs itself is never checked; hooks in settings files fire in the main conversation and inside every subagent. A guard that must cover every route goes where every route passes, and a check that reads the whole command can refuse live submissions while letting dry runs through.",
+  "correct": [
+    {
+      "point": "Move the dry-run check from the subagent's definition into the project settings, so it runs before every shell command in the main conversation and each subagent.",
+      "basis": [
+        "S112",
+        "S110"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the subagent's description so that Claude hands every filing task to `filing-prep`, whose definition already runs the dry-run check before each of its shell commands.",
+      "why_wrong": "Delegation is Claude's choice from the description; the main conversation can still run the command itself, unchecked.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S112"
+      ]
+    },
+    {
+      "point": "Add a deny rule to the project settings for commands that start with `efile submit`, so that sessions refuse those commands in every permission mode.",
+      "why_wrong": "Dry runs also start with `efile submit`, so the rule refuses the dry runs the team needs.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S107",
+        "S108"
+      ]
+    },
+    {
+      "point": "Have developers switch the session to Manual mode for filing work, so that every `efile` command needs the developer's approval before it runs.",
+      "why_wrong": "A prompt can be approved, so a live submission can still run from Claude, and the mode can be switched back.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S107",
+        "S111"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the definition, the empty project hooks, the check working in the subagent's own runs, and the transcript (main conversation called Bash itself, no subagent started, no hook output); it never states that a definition's hooks run only while that subagent is active or that settings hooks apply inside subagents. The transcript is summarized in prose with the command as a backticked value; no invented log line.",
+    "Which stem fact rules out which option: 'refused two live submissions in the subagent's runs' shows the check itself works (no option about fixing its logic or a failing hook is needed; do not add one); 'the main conversation itself called the Bash tool ... no subagent was started' rules out relying on delegation (the description option); 'dry runs ... start with `efile submit`' (the stem's `efile submit --dry-run ...`) rules out the deny rule; the rule 'Claude must never submit a live filing' rules out Manual mode, where a person can approve the call.",
+    "Airtight check: a reader might say the deny rule could be written to exclude dry runs; a deny rule that matches `efile submit` also matches the dry-run form, and deny takes precedence over any allow, so keep the option's wording 'commands that start with `efile submit`'. A reader might ask whether the moved check still covers the subagent; the correct option says it runs in each subagent, which settings hooks do. A reader might blame auto mode's classifier for allowing the call; no option offers classifier configuration, and the guard's scope is what the stem shows missing.",
+    "Lesson 10: the deny rule reads as best practice for a must-never and is ruled out only by the stated dry-run need; the description option reads as tidy routing. G-7.2-b and G-7.2-c: the hook is described by effect (refuses `efile submit` without `--dry-run`); `PreToolUse` appears only as the configured event in the stem; no option turns on trust rules, field names, or exit codes. G-7.2-a: Manual mode named with its effect.",
+    "Options 23 to 28 words, each 'action ..., so <effect>'; the correct option cites no stem fact as its reason and is not the longest by a clear margin; wrong options do not share an opening.",
+    "Not CCAR-P 3.1-001/004/005 (which tools or servers a subagent needs) or CCDV-F 2612 1.2-008 (read-only reviewer subagent) or 1.2-002 (matcher on tool names): the decision here is where a guard is defined. Not 7.1-001 (central vs team controls)."
+  ]
+}

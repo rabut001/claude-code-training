@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-7.3-004",
+  "setting": "fin-services",
+  "material": "trace",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A payments company runs a scheduled CI job in which Claude Code, run headless, opens pull requests that upgrade libraries across 30 service repositories, about 60 a week; the platform engineer who set up the job approves nearly all of them. Each repository's owner file names the team that owns each service. Summarize one pull request's history in prose (no invented log line): opened by the job, tests passed, the automated AI review reported no findings, the platform engineer approved, merged; two days later the settlement service's batch failed; on-call traced it to that pull request within 20 minutes, but the platform engineer could not explain the settlement code it changed and the settlement team had never seen it. Summarize the proposal: auto-merge the job's pull requests once tests pass and the AI review reports no findings, to free the platform engineer's time. Do not say who should own the job's changes. End with a question such as 'Which revision of the proposal should the company adopt?' Keep the stem within 110 words.",
+  "tests": "A change opened by an unattended run still needs a person who understands it and answers for it. Routing each pull request to the team that owns the touched service, with that team's approval required by the repository's merge rules, gives every merged change an accountable owner and frees the platform engineer; at about 60 a week over 30 services, each team sees about two. Auto-merging on tests and a clean AI review leaves no owner (and this change passed both); a single approver who does not know the code signs without understanding; attribution helps find a change, not answer for it.",
+  "correct": [
+    {
+      "point": "Route each job pull request to the team that owns the touched service and require that team's approval through the repository's merge rules; accept that upgrades wait for each team's review.",
+      "basis": [
+        "S114",
+        "S120",
+        "S124"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt auto-merge once tests pass and the AI review reports no findings, and revert a job's change automatically when a service's batch fails; accept that some upgrades are reverted.",
+      "why_wrong": "The failing change passed tests and the AI review, so nobody would own merged changes; reverting comes after the batch fails.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S124",
+        "S114"
+      ]
+    },
+    {
+      "point": "Keep the platform engineer as the approver of every job pull request and reserve one day a week for these reviews; accept that upgrades merge once a week.",
+      "why_wrong": "The platform engineer could not explain the settlement code; more time does not make them the owner of thirty services' changes.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S120",
+        "S160"
+      ]
+    },
+    {
+      "point": "Add a commit trailer naming Claude and the job to every job commit, and page the platform engineer for failures traced to those commits; accept more pages for that engineer.",
+      "why_wrong": "On-call already traced the change in 20 minutes; the gap was that nobody who understood the code had approved it.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S114"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: GitHub Actions",
+      "url": "https://code.claude.com/docs/en/github-actions.md"
+    },
+    {
+      "title": "Claude Code: Security",
+      "url": "https://code.claude.com/docs/en/security.md"
+    },
+    {
+      "title": "Claude Code: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review.md"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (evaluate a proposal): the stem gives the job, the approval rule, the owner files, one pull request's history in prose, and the proposal; it never says who should own the job's changes or that approval without understanding is the gap. The CI history is an external system's record, so it is prose, not an invented log line; the run is described as 'Claude Code, run headless' with no flag or Action input (G-7.2-d, G-7.3-b).",
+    "Which stem fact rules out which option: 'tests passed, the automated AI review reported no findings' on the failing change rules out auto-merge on those checks (and the revert comes after the batch failed); 'the platform engineer could not explain the settlement code' rules out keeping that engineer as the approver with more time (and the proposal's aim is to free that engineer's time); 'on-call traced the failure to that pull request within 20 minutes' rules out attribution and paging as the fix. 'Each repository's owner file names the team that owns each service' makes the correct option feasible.",
+    "Arithmetic (check when writing): about 60 pull requests a week over 30 services is about two per service team a week; do not add review-time figures. A reader might say service teams will be slow; the accept clause states the wait neutrally, and no stated deadline for upgrades exists; do not add one.",
+    "Airtight check: a reader might say the auto-merge with automatic revert limits harm; the settlement batch had already failed when the revert would fire, and nobody would own the merged change. A reader might say the platform engineer with a reserved day could learn the services; the stem shows thirty services and an engineer who could not explain one, and the proposal's aim is to free that engineer. A reader might say the trailer adds accountability; it names Claude and the job, not a person who understood the change.",
+    "Lesson 10: auto-merge on green checks reads as modern automation and is ruled out only by the stated history (the failing change passed both). Options 27 to 31 words, each 'action; accept ...'; neutral accept clauses; the correct option cites no stem fact; wrong options do not share an opening (Adopt, Keep, Add; correct starts with Route). G-7.3-e: the gate is the repository's merge rule requiring the owning team's approval, described by effect; no hosting-platform setting name (no CODEOWNERS or branch-protection setting names in options).",
+    "Not 7.2-* (configuring the CI run's modes or tools) or 7.1-* (central versus team controls, release channels): the decision is who answers for the job's merged changes. Not CCAR-F 3.6 (CI review posting inline comments). Not 1.1 (whether to delegate upgrades to Claude): the job stays."
+  ]
+}
