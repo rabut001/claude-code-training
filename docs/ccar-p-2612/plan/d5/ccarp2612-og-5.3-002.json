@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.3-002",
+  "setting": "saas-tenant",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A B2B SaaS vendor that embeds a Claude chat assistant for its 1,200 tenants reviews the risks of adding a month-end report job before launch. Give the usage figures in prose as the team's own measurements, with no prompt caching: the chat assistant peaks at 1,200,000 input tokens a minute on weekdays from 13:00 to 17:00 UTC; the report job would send 1,300,000 input tokens a minute from 14:00 to 18:00 UTC on the first weekday of each month; both run in one workspace that has no limit of its own, under the organization's limit of 2,000,000 input tokens a minute. Other facts as short statements: tenant users upload documents that the assistant reads; the assistant's only tool reads the asking tenant's own records, and its answers go only to that tenant's users; the report job's PDF library is installed at a version the security team reviewed. Do not compute the overlap, mention 429 errors, or say which fact decides. Keep the stem within 110 words. End with a question such as 'Which change should the vendor make first?'",
+  "tests": "Rank by exposure across categories: two workloads sharing one organization-level input-token limit with no workspace limit of their own exceed it together (2,500,000 against 2,000,000 for three hours each month), so chat stops for all 1,200 tenants; that blast radius outranks injection through uploads whose effect stays inside one tenant's read-only session, a reviewed library, and a cross-tenant leak the tool already prevents; a lower workspace limit on the new job caps it and leaves the rest of the organization's limit to chat.",
+  "correct": [
+    {
+      "point": "Give the report job its own workspace with a lower input-token limit; accept that month-end reports take longer to finish.",
+      "basis": [
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Screen each uploaded document with a smaller, faster model before the assistant can read it; accept a short delay before new uploads become available.",
+      "why_wrong": "An injected upload reaches only its own tenant's read-only session and users, while the shared limit would stop chat for all 1,200 tenants every month.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158",
+        "S79"
+      ]
+    },
+    {
+      "point": "Run the report job's PDF library in an isolated container with no network access; accept a separate step that delivers the finished reports.",
+      "why_wrong": "The library runs a version the security team reviewed, so its exposure is far below an outage for every tenant each month.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158"
+      ]
+    },
+    {
+      "point": "Add a per-tenant filter to the records tool so that answers cannot mix tenants' data; accept one more lookup on every tool call.",
+      "why_wrong": "The tool already reads only the asking tenant's records, so this risk is already closed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item: every option is a sound control for its own risk; the stem's figures decide which risk has the highest exposure. Lesson 1 and lesson 10: without the stem, injection through tenant uploads and cross-tenant mixing read as the most alarming risks for a multi-tenant product, and the correct option reads as routine capacity housekeeping; injection is ruled down by the stated blast radius (own tenant, read-only tool, own users) and the cross-tenant option by the stated per-tenant tool.",
+    "Arithmetic (check when writing): overlap 14:00 to 17:00 UTC, three hours on the first weekday of each month; 1,200,000 + 1,300,000 = 2,500,000 input tokens a minute = 125% of the 2,000,000 limit (G-1.2-b: the failing stage exceeds by 20% or more). Each workload alone stays at 60% and 65% (holding at or below about 80%). A job limited to at most 800,000 (2,000,000 - 1,200,000) needs about 1,300,000 / 800,000 = 1.6 times as long during the overlap; no exact figure in the option. 'No prompt caching' is stated so cache-aware counting cannot change the answer.",
+    "Which stem fact rules out which option: the read-only per-tenant tool and answers going only to that tenant's users rule down the upload screen; the reviewed library version rules down isolating the library; the tool already reading only the asking tenant's records rules out the per-tenant filter. The shared workspace with no limit of its own under one organization limit makes exhaustion the highest exposure.",
+    "Airtight check: a reader might say the organization could ask for a higher limit; no option offers it, and the stem gives the limit as the organization's. A reader might say injection can still mislead one tenant's users; it ranks lower because its radius is one tenant and nothing is written, against all 1,200 tenants losing chat for three hours each month. The correct option needs the stem to say the two workloads share one workspace with no limit of its own; do not name a tier, error code, header, or ramp limit (G-5.3-c, G-3.8-a).",
+    "G-5.3-a: ranking follows from stated reach, frequency, and blast radius. G-5.3-c: capacities are the team's figures; the mechanism used is that a workspace limit caps one workload and the rest of the organization's limit stays available to others (stated by effect in the option). G-5.2-c: 'a smaller, faster model', no model name.",
+    "Not 1.2-003 or 1.2-004 (which stage fails first under a load, a single pipeline) and not 3.8-004 (pacing requests and caching under rate limits); here the decision is which of several risk categories to address first. Not 1.6-006 (tenant report agent runtime). Options use the same 'action; accept ...' form without a 'Rank' opening, unlike 5.3-001; options 21 to 25 words; wrong options do not share an opening; the correct option cites no stem figure."
+  ]
+}
