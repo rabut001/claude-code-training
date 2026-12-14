@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-3.4-004",
+  "setting": "saas-tenant",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "missing-element",
+  "situation": "A B2B help-desk platform runs an agent that turns customer emails into structured tickets for about 400 tenant companies, about 240,000 tasks a day. Each ticket is checked against that tenant's own field configuration, and the platform counts the share that passes. The platform calls the agent with one service credential, so its telemetry records carry the platform's identity, not the tenant's. Monitoring: a fleet-wide pass-rate alert at 96.5% (daily values normally between 96.8% and 97.6%), plus latency, model API errors, and token use. Throughput data in prose: one tenant with about 1,200 tasks a day changed its own field configuration; its pass rate fell from 96% to 58% and stayed there for five weeks until its account manager escalated; over the same weeks the fleet-wide rate went from 97.2% to 97.0%; that tenant's task volume and tokens per task did not change; the platform shipped no release in that period. Do not say that the fleet-wide figure hid the tenant or that nothing is broken down by tenant. End with a question such as 'What was missing from the platform's monitoring that let this go undetected for five weeks?'",
+  "tests": "Aggregates hide segments: a failure in one tenant barely moves a fleet-wide rate that already varies day to day; attach tenant identity to each task's telemetry and alert on each tenant's own rate against its baseline. Per-tenant breakdowns help only for the signal that moved.",
+  "correct": [
+    {
+      "point": "The tenant's identity on each task's telemetry, with an alert when any tenant's pass rate falls well below that tenant's own recent level.",
+      "basis": [
+        "S86",
+        "S121",
+        "S152"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "An alert on each tenant's token use and task volume, with each tenant compared against its own recent level.",
+      "why_wrong": "The tenant's task volume and tokens per task did not change; only its pass rate moved.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "A tighter fleet-wide alert that fires whenever the daily pass rate drops by 0.3 points from the previous day.",
+      "why_wrong": "The fleet-wide rate dropped only 0.2 points, while normal days already vary by up to 0.8 points.",
+      "kind": "judgment",
+      "basis": [
+        "S152"
+      ]
+    },
+    {
+      "point": "An evaluation run on sampled tasks from every tenant before each platform release, with a minimum pass rate to ship.",
+      "why_wrong": "The platform shipped no release; the failure began with the tenant's own configuration change in production.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; options are noun phrases of similar length (plan/README.md, authoring guide 4-3).",
+    "Lesson from the pilot and b01: the option a best-practice reader picks without the stem may be the per-tenant usage alert (it is also per tenant); it is wrong because of the stated fact that the tenant's volume and tokens per task did not change. Right in another stem: a tenant whose usage runs away. Tighter fleet-wide alert: right in another stem with a stable baseline and a fleet-wide failure; ruled out by the 0.2-point drop against 0.8-point daily variation. Pre-release evaluation: right in another stem where a platform release caused the regression; ruled out by 'no release' and the tenant-side change.",
+    "Arithmetic (check when writing): 1,200 / 240,000 = 0.5% of tasks; a 38-point drop in that share lowers the fleet rate by about 0.19 points (97.2% to about 97.0%), above the 96.5% alert and inside the normal 96.8% to 97.6% band. The tenant's own rate (96% to 58%) is a large, immediate change on 1,200 tasks a day, so a per-tenant alert fires on the first day.",
+    "Symptom item: the stem states that telemetry carries the platform's identity (needed for the answer and equally for the per-tenant usage option), but does not say the aggregate hid the tenant. Do not explain why the configuration change caused failures.",
+    "G-3.4-a: options in words; no attribute names (no `tenant.id`), no variables. G-3.4-d: the pre-release evaluation is 4.1 territory and a wrong option because the failure began in production. Do not reuse 3.2-001 (tenant data leak through an MCP server); this item concerns a quality signal per tenant, not access."
+  ]
+}

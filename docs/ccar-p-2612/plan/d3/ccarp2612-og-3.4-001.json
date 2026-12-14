@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-3.4-001",
+  "setting": "knowledge-base",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company's internal analytics assistant answers about 6,000 employee questions a day on sales and inventory. Describe the design in prose: Claude writes a query against the data warehouse; a validator checks it against the current warehouse schema; when validation fails, the orchestrator answers instead from a summary table refreshed once a week, and the answer looks the same either way. Normally about 4% of questions are answered from the summary table. Monitoring: traces store each question and the full answer text; dashboards and alerts cover availability, p95 latency, model API error rate, and the thumbs-down rate on rated answers, whose usual weekly range is 6% to 10%. Incident: starting the day a warehouse change shipped, 58% of questions were answered from the summary table, with figures up to a week old, for five weeks; latency, error rate, and availability did not change, and the thumbs-down rate stayed at 8% to 9%; a finance analyst found it when an answer contradicted a live report. Do not name the gap (nothing records or alerts on which path produced an answer) and do not say why validation failed. End with a question such as 'Which monitoring addition would most likely have surfaced this within a day or two?'",
+  "tests": "Monitor the path that served the work: a fallback that returns answers in the same form hides the primary path's failure from error, latency, and availability signals; record which path produced each answer and alert when the fallback's share departs from its normal level.",
+  "correct": [
+    {
+      "point": "Record whether each answer came from a live query or the weekly summary, and alert when the summary share rises well above its usual 4%.",
+      "basis": [
+        "S121",
+        "S152"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Alert when the weekly thumbs-down rate moves outside its usual 6% to 10% range, and send that week's rated answers to the analytics team.",
+      "why_wrong": "The thumbs-down rate stayed at 8% to 9%; week-old figures looked plausible, so this alert would not have fired.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S152"
+      ]
+    },
+    {
+      "point": "Store each employee's question and the full text of every answer in the traces, so that analysts can review any answer after a complaint.",
+      "why_wrong": "The traces already store both; stored text without a signal or alert still waits for someone to notice.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S86"
+      ]
+    },
+    {
+      "point": "Tighten the validator so that it rejects any generated query that refers to a table or column missing from the current schema.",
+      "why_wrong": "This changes what fails validation rather than detecting anything; stricter checks would send even more questions to the summary path.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short purpose or effect of similar weight (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: thumbs-down alert by 'stayed at 8% to 9%' inside the stated 6% to 10% range (right in another stem where users can see the answer is wrong and ratings move); storing text by 'traces store each question and the full answer text' (right in another stem where content is not yet captured and is needed for scoring or debugging); tightening the validator by the design sentence that a failed validation sends the question to the summary table, and because it detects nothing (right in another stem where invalid queries ran and returned wrong data). The correct option is airtight because the summary share moved from about 4% to 58% from the first day, so an alert on it fires within a day.",
+    "Symptom item: the stem gives the design, what is monitored, and the incident figures, but never says that no signal records which path answered, and never names the warehouse change's effect on validation. The ask concerns detection; no option fixes the warehouse change or removes the fallback.",
+    "G-3.4-a: options describe the signal in words (which path produced each answer, its share, an alert); no span, event, metric, or attribute names. G-3.4-e: one decisive gap (the served path), detection not fix. Boundary: the fallback design itself is 3.8 territory; this item asks only what would have surfaced it.",
+    "Do not reuse old sample Q3 (RAG answers wrong after a document refresh; investigate retrieval): this assistant generates warehouse queries, there is no retrieval or document refresh, and the question is the monitoring signal. Do not copy the postmortem's specifics (routing to wrong server pools, TPU compiler, character corruption)."
+  ]
+}

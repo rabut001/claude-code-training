@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.4-005",
+  "setting": "healthcare",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A health plan's member-services assistant answers members' questions about coverage, claims, and prior-authorization requirements (no clinical advice): about 30,000 conversations a day, about 12,000 of them with a coverage answer. Data rule: conversation content may be processed and stored only inside the plan's own cloud environment; the plan's third-party observability platform is approved for metadata only (timing, status, token counts). Today's monitoring: availability, latency, error, and cost dashboards on that platform. Incident report in prose: after the new plan year's benefit documents were loaded, the assistant told members of one plan family that some services needed no prior authorization when they did, in about 5% of coverage answers, for three weeks; members could not tell anything was wrong until claims were denied weeks later; infrastructure dashboards stayed normal. The plan now requires such errors to be detected within two days. End with a question such as 'Which monitoring strategy best meets the plan's requirements, and what does the plan accept with it?'",
+  "tests": "Choose the quality signal that meets the binding data rule and the detection deadline: an automated check of a daily sample of answers against current plan documents, run where content may be processed, exporting only scores to the observability platform; the trade-off is that investigations need access inside the environment and grading has a running cost.",
+  "correct": [
+    {
+      "point": "Grade 1,000 coverage answers a day against current plan documents inside the environment and alert on drops, exporting only scores; investigations must happen there.",
+      "basis": [
+        "S152",
+        "S65",
+        "S86"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Export full conversation content to the observability platform and alert on its built-in quality scores; the vendor then stores member conversations under its own retention.",
+      "why_wrong": "Content may be processed only inside the plan's environment, and the platform is approved for metadata only.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Have member-services staff review 50 sampled conversations each week inside the plan's environment; content stays in place, at the cost of reviewer time.",
+      "why_wrong": "A weekly review cannot meet the two-day detection requirement, and 50 conversations is a thin sample of 30,000 a day.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S152"
+      ]
+    },
+    {
+      "point": "Add a rating button to every answer and alert when the share of negative ratings rises; this needs no conversation content outside the environment.",
+      "why_wrong": "Members could not tell the answers were wrong until claims were denied, so ratings would not have moved in time.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Claude API: OpenTelemetry",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a trade-off clause of similar weight (plan/README.md, authoring guide 4-3). The correct option must not be the longest by a clear margin.",
+    "Tradeoff item: three options are generally sound monitoring strategies (full-content scoring on an observability platform, staff review of samples, user ratings). Binding constraints from stem facts: the data rule (content only inside the plan's environment; platform approved for metadata only) rules out the export; the two-day requirement rules out the weekly review; 'members could not tell anything was wrong until claims were denied weeks later' rules out ratings. Right in another stem: export where the platform is approved for content; weekly review at low volume with no deadline; ratings where users can see errors. Lesson from the pilot and b01: the full-content export is the option a best-practice reader may pick without the stem (it is what the docs describe for building evals from real traces); the stated data rule makes it wrong.",
+    "Arithmetic (check when writing): 5% of about 12,000 coverage answers = about 600 wrong answers a day; a sample of 1,000 a day contains about 50 (assuming the sample is drawn from all coverage answers), enough to show on the first day's scores. 50 conversations a week is about 0.02% of 210,000.",
+    "G-3.4-f: state the obligation (where content may be processed and stored), never a regulation name (no HIPAA), content-mode name, or size limit. G-3.4-d: the quality signal runs continuously on production traffic, not as a pre-release test; numbers come from the stem. G-3.4-a: no span, attribute, or variable names. Healthcare setting: no diagnosis or treatment advice; the assistant answers coverage and authorization questions only.",
+    "Do not reuse the postmortem's specifics (server routing, TPU compiler) or guide sample 1 (residency inside a cloud provider with attestations, feature lag): here the decision is a monitoring strategy under a stated data rule, not a deployment surface."
+  ]
+}
