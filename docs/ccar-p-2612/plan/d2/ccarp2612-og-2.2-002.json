@@ -1,6 +1,6 @@
 {
   "id": "ccarp2612-og-2.2-002",
-  "setting": "it-ops",
+  "setting": "knowledge-base",
   "material": "trace",
   "verified": "2026-12-14",
   "domain": "d2",
@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "An SRE team's chat assistant turns engineers' messages into change requests for the change board. Its system prompt lists four required fields (service, change window, risk level, rollback plan) and says `Produce a complete change request from the engineer's message.` Two weeks of run logs, 300 requests: 210 messages held all four fields and were drafted in one turn, and the board accepted their layout; 90 lacked at least one field: in 58 runs the assistant wrote a value itself (for example `window: Sat 02:00`, `rollback: redeploy previous build`), and the board rejected 31 of those as wrong for the service; in 32 runs it asked the engineer. Facts: each engineer sets the window and rollback plan for their own service, and there is no team-wide default; engineers want complete messages drafted without questions. Keep the stem near 110 words; do not say what the prompt fails to specify (what to do when a field is missing). End with a question such as 'Which revision to the system prompt best fixes this without slowing the requests that already work?'",
-  "tests": "Diagnose a behavior gap from inconsistent runs: the prompt asks for a complete request but never says what to do when a required value is missing, so some runs invent it and some ask; the revision states the behavior (ask for the missing field, draft complete messages directly) without adding a step to the inputs that already work.",
+  "situation": "A company's internal sales-analytics chat assistant answers employees' questions from the sales database. The fiscal year starts in April. Finance reports by fiscal quarter; sales and marketing report by calendar quarter; both are legitimate, and there is no company-wide convention. Describe the system prompt in words with one short quoted line, `Answer employees' sales questions from the sales database.`, and state that the prompt already defines both fiscal and calendar quarters. Replies give the quarter's name (such as `Q3`) and the figure. One month of run logs, 1,000 questions: 700 said fiscal or calendar, gave dates, or named no quarter or year, and were answered correctly in one turn; 300 named a quarter or year without saying which kind: in 180 runs the assistant answered with one kind, and 70 of those later turned out to use the kind the employee did not mean (each figure was correct for the kind used); in 120 runs it asked which kind was meant. An earlier trial of the line `If a question is unclear, ask before answering.` also asked on 140 of the 700 clear questions. Requirement: clear questions are still answered in one turn. Keep the stem near 110 words; do not say what the prompt fails to specify. End with a question such as 'Which revision to the system prompt best fixes this without slowing the questions that already work?'",
+  "tests": "Diagnose a behavior gap from inconsistent runs: the prompt never says what to do when a question names a quarter or year without saying fiscal or calendar, so some runs pick one and some ask; the revision states that specific condition and the behavior (ask which kind; answer other questions directly), rather than a vague 'ask when unclear' rule that over-triggers, a single default that removes legitimate variation, or more definitions the prompt already has.",
   "correct": [
     {
-      "point": "State that when a required field is missing, the assistant asks the engineer for that field and drafts once it arrives; accept one more turn on incomplete messages.",
+      "point": "State that when a question names a quarter or year without saying fiscal or calendar, the assistant asks which one the employee means, and answers all other questions directly; accept one more turn on those questions.",
       "basis": [
         "S37",
         "S21"
@@ -23,8 +23,17 @@
   ],
   "wrong": [
     {
-      "point": "Have the assistant confirm all four fields with the engineer before it drafts any change request; accept a confirmation turn on every request it handles.",
-      "why_wrong": "The 210 complete messages would gain a turn, against the stated wish to draft them without questions; it over-constrains the case that works.",
+      "point": "Add an instruction to ask the employee before answering whenever a question is unclear; accept one more turn on the questions the assistant judges unclear.",
+      "why_wrong": "The earlier trial of this line also asked on 140 of the 700 clear questions, against the requirement to answer them in one turn; it names no condition for asking (G-2.2-d).",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Answer every question by fiscal quarter, finance's reporting basis, and say so in each reply; accept that teams reporting by calendar quarter convert the figures themselves.",
+      "why_wrong": "Departments legitimately report by both kinds and there is no company-wide convention; a single default over-constrains that variation (G-2.2-a).",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -32,21 +41,12 @@
       ]
     },
     {
-      "point": "Fill a missing window or rollback plan with the team's standard values and label them as assumed; accept that board reviewers check every labelled value.",
-      "why_wrong": "Each engineer sets these for their own service and there is no team-wide default, so filled values stay wrong.",
-      "kind": "judgment",
-      "trap": "guesses-instead-of-asking",
-      "basis": [
-        "S37"
-      ]
-    },
-    {
-      "point": "Give the request a fixed layout with the four fields in a set order and a word limit for each; accept less free text from the assistant.",
-      "why_wrong": "The board accepted the layout; the rejections were invented values, which a fixed layout still allows.",
+      "point": "Expand the prompt's definitions of fiscal and calendar quarters, listing the months of each quarter under both; accept a longer system prompt on every request.",
+      "why_wrong": "The prompt already defines both kinds, and each of the 70 figures was correct for the kind used; the gap is which kind the employee means, not what the kinds are.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
-        "S37"
+        "S21"
       ]
     }
   ],
@@ -62,10 +62,10 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
-    "Symptom item: the prompt is described in words with one short quoted line; the stem never says the prompt lacks a rule for missing fields, and never calls the written values guesses or inventions (show them as values the assistant wrote).",
-    "Stem facts and the option each rules out: '210 complete messages drafted in one turn' and 'engineers want complete messages drafted without questions' rule out confirming every field (the cautious option a reader might pick without the stem); 'each engineer sets the window and rollback plan for their own service; no team-wide default' rules out standard values; 'the board accepted their layout' and 'rejected 31 as wrong for the service' rule out the fixed layout. Arithmetic: 210 + 90 = 300; 58 + 32 = 90; 31 of 58 rejected.",
-    "Right in another stem: confirming every field when most messages are incomplete or a wrong field is very costly; standard values when the team has a default window and rollback; a fixed layout when the board rejects layouts.",
-    "G-2.2-a: the over-constraint (confirm every field) is wrong only because of the stated 210 and the engineers' wish. G-2.2-c: no examples, structured output, or schema validation option (the request is read by the board, not parsed). G-2.2-d: no 'do not guess' wording-only option. G-2.2-e: no model or setting option.",
-    "Distinct from 2.2-001 (scope: what the assistant answers vs refers) and from 1.1 (who decides): here the behavior gap is ask vs proceed on missing input. Not 5.4: no approval gate placement; the change board's review stays as it is. Do not reuse CCAR-F or CCDV-F 2612 set-ups on clarifying questions."
+    "Symptom item: the prompt is described in words with one short quoted line; the stem never says the prompt lacks a rule for unstated quarter kinds, and never calls the answers guesses (show them as runs that answered with one kind).",
+    "Stem facts and the option each rules out: 'an earlier trial of the unclear-question line also asked on 140 of the 700 clear questions' and 'clear questions are still answered in one turn' rule out the vague ask rule; 'finance by fiscal, sales and marketing by calendar; both legitimate; no company-wide convention' rules out the fiscal default; 'the prompt already defines both' and 'each figure was correct for the kind used' rule out expanding the definitions. Arithmetic: 700 + 300 = 1,000; 180 + 120 = 300; 70 of 180.",
+    "Right in another stem: the vague ask rule when no trial showed over-asking and ambiguity takes many unpredictable forms; the fiscal default when the company had one reporting convention; expanding definitions when the wrong figures were miscalculated quarters.",
+    "Realism (user's review, 2026-12-14): the ambiguity is in free-text questions, so a form with required fields cannot remove it; employees cannot see which kind was used because replies show only the quarter's name and the figure. Do not add an option that states the kind used in every reply as the only change (it is a reasonable fix in practice, so it cannot be ruled out cleanly). Do not bring back gross and net sales or a second ambiguity: the correct option names one specific condition.",
+    "G-2.2-c: no examples, structured output, or schema option; listing each quarter's months is a definition in the prompt, not a worked example. G-2.2-e: no model or setting option. Distinct from 2.2-001 (scope), 2.2-003 (format), 2.2-004 (blanket rule boundary): here the behavior gap is ask vs proceed. Do not reuse CCAR-F or CCDV-F 2612 set-ups on clarifying questions."
   ]
 }
