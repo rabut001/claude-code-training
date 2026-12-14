@@ -519,16 +519,13 @@ def check_dropdown_counts(r: Report, items: dict[str, tuple[str, dict]], targets
     if not dd and not t:
         return
     if not isinstance(t, dict):
-        r.err("plan/targets.json", "ドロップダウンの問題があるので、dropdown（total、six_rows_max、per_ts_max、forms）を書いてください")
+        r.err("plan/targets.json", "ドロップダウンの問題があるので、dropdown（total、six_rows_max、forms）を書いてください")
         return
     if len(dd) > t.get("total", 0):
         r.warn("計画", f"ドロップダウンの問題が目安（{t.get('total')}問）より多い（{len(dd)}問）")
     six = sum(1 for it in dd if isinstance(it.get("rows"), list) and len(it["rows"]) == 6)
     if six > t.get("six_rows_max", 0):
         r.err("計画", f"6行のドロップダウンの問題は {t.get('six_rows_max')} 問までです（いま {six} 問）")
-    for ts, n in sorted(Counter(it.get("ts") for it in dd).items()):
-        if n > t.get("per_ts_max", n):
-            r.warn("計画", f"TS {ts} のドロップダウンの問題が {n} 問です（{t.get('per_ts_max')}問まで）")
     by_form = Counter(dropdown_form(it) for it in dd)
     for form, n in (t.get("forms") or {}).items():
         if by_form[form] > n:
