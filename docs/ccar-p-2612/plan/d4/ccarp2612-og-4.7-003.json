@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-4.7-003",
+  "setting": "logistics",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A freight forwarder's assistant drafts shipment-exception emails to customers. Its deployment configuration sets the `model` field to an alias that, as the provider documents, points to the most recent dated snapshot of the model version (say this in prose; do not write a model name or ID). Team rule: a model change reaches customers only after passing the team's 300-case evaluation. On Tuesday the provider released a new dated snapshot of that version. Since then, the share of drafts passing the team's format check has fallen from 98% to 91%. The same day, a teammate's test requests naming the earlier snapshot's explicit dated ID passed 98%. Neither snapshot has a deprecation notice. Do not say why the share fell or what the alias now serves. End with a question such as 'Which change most effectively keeps model changes behind the team's evaluation?' 50 to 110 words.",
+  "tests": "A model ID fixes the model for the ID's lifetime, while an alias moves to the newest snapshot; with an alias configured, a new snapshot reaches customers without the team's evaluation. Naming the explicit ID that passed and moving it deliberately after a candidate passes is the pin response. Infrastructure updates explain minor differences on an unchanged ID, not a change that the earlier explicit ID does not show; re-tuning or nightly evaluation leaves the alias free to move again.",
+  "correct": [
+    {
+      "point": "Set the `model` field to the earlier snapshot's explicit ID and change it only after a newer snapshot passes the evaluation; accept tracking new snapshots by hand.",
+      "basis": [
+        "S14"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Open a support case about a serving-infrastructure update and leave the `model` field as it is; accept the current drafts until the case is resolved.",
+      "why_wrong": "The earlier explicit ID still passes 98%; the drop follows the alias's move to the new snapshot.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S14"
+      ]
+    },
+    {
+      "point": "Revise the email instructions until the new snapshot's drafts pass the evaluation, leaving the alias configured; accept a revised prompt.",
+      "why_wrong": "The alias moves again with the next snapshot, which reaches customers before any evaluation.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S14"
+      ]
+    },
+    {
+      "point": "Run the 300-case evaluation against the alias every night and alert when it falls below 98%; accept a nightly evaluation run.",
+      "why_wrong": "It finds a changed snapshot only after customers have received its drafts.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S14"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; no option carries a reason; wrong options do not share an opening phrase (do not open them all with 'Keep the alias'); every option has the same 'action; accept ...' form with a neutral accept clause; the correct option is not the longest by a clear margin (plan/README.md).",
+    "Knowledge item, so the correct option may read as the principle (pinning); the other single-choice items of 4.7 (001, 002) make the best-practice option wrong by a stem figure. The knowledge point: an explicit ID holds the model constant and an alias moves to the newest snapshot (S14); the docs name an infrastructure update as the most likely cause of unexpected differences on a previously stable ID, which a reader who takes the alias for a stable ID would pick; the teammate's 98% on the earlier explicit ID the same day rules that out.",
+    "Right in another stem: an infrastructure support case when the drop appears on an unchanged explicit ID; revising instructions when the configuration already names an explicit ID and the team chose to move; nightly evaluation as monitoring beside a pinned ID.",
+    "G-4.7-a and CCDV-F G-2.3-d: the stem states that the configured name is an alias that moves to the newest dated snapshot (a pre-4.6-style alias); no dateless ID is called an alias; no real model name, ID, ID format, or date; no Claude Code alias. G-4.7-b: no deprecation in play (stated). G-4.7-e: drift comes from the alias moving, shown by the explicit-ID comparison; the infrastructure option is a wrong option ruled out by the stem.",
+    "No sampling-parameter, effort, or 'newest dateless ID' option (G-4.7-c, G-2.3-d). Not CCDV-F 2.3-005 (configure an explicit ID before a retirement) or its alias-to-newest-model distractor as a whole: here no retirement, and the alias has already moved."
+  ]
+}
