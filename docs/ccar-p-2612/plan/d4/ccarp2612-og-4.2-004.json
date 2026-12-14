@@ -1,0 +1,64 @@
+{
+  "id": "ccarp2612-og-4.2-004",
+  "setting": "education",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "An online tutoring company's marking assistant scores students' short-answer quiz responses for teachers. Its evaluation has two sets: 400 past responses that the current model marks as teachers did (it passes 396), and 150 multi-step math responses it usually marks wrongly (it passes 46). The team wants a new model to fix multi-step marking without changing marks that are right today. A candidate model passes 372 of the 400 and 87 of the 150. Quote an engineer's proposal: 'Adopt the candidate; its score over all 550 responses rose from 80.4% to 83.5%.' Give the counts as above; do not state per-set percentages or say which set should decide. Keep the stem near 95 words. End with a question such as 'Which evaluation should decide whether to switch models?'",
+  "tests": "For a model change, the part of past work the current system already handles is the set that shows breakage: it should stay near 100%, and a drop means something that worked has broken; the set the current system fails measures gains. A combined score can rise while previously right marks break (gains on hard cases offset losses), a gain on hard cases does not show easier cases still pass, and user reports after launch are sparse, self-selected, and arrive after users are affected.",
+  "correct": [
+    {
+      "point": "Require the 400 responses marked right today to stay nearly all right and treat the 150 as the gain to look for, because a drop on the 400 means marking that worked has broken.",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Decide on the combined score over all 550 responses, because a single score across every response falls whenever a mark that is right today turns wrong.",
+      "why_wrong": "Gains on the 150 can outweigh losses on the 400: the combined score rose while 24 right marks broke.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Decide on the 150 multi-step responses alone, because a model that marks the hardest responses better also keeps marking the simpler responses correctly.",
+      "why_wrong": "Gains on hard cases do not show easier cases still pass; the candidate lost 24 of the 400.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Switch and decide from teachers' reports of wrong marks in the first month, because reports arrive for every kind of response the new model marks differently.",
+      "why_wrong": "User reports are sparse and self-selected and come only after students and teachers are affected.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Do not write the flaw into a wrong option beyond its stated belief; stem details are not listed only in the correct option (the combined option names the 550, the multi-step option the 150, the reports option the teachers); wrong options do not share an opening phrase; every option carries a 'because' clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Knowledge item (the only one in 4.2): each wrong option is a real practice (a combined score, a hard-case set, user feedback) whose behaviour is misunderstood; none is a nonexistent feature. G-4.2-d: the sets are described by content and the current model's pass counts, never by the words capability or regression; no option names them. Arithmetic: current 396 + 46 = 442 of 550 = 80.4%; candidate 372 + 87 = 459 of 550 = 83.5%; on the 400 the candidate drops from 99.0% to 93.0% (24 fewer right marks); on the 150 it rises from 30.7% to 58.0%. So the candidate fails the stated requirement, which the combined score hides.",
+    "Lesson 1 applies through the stem's counts: the best-practice-looking option (the engineer's combined score, one number over all cases) is refuted by the stem's arithmetic, not by a recalled rule. Correct option form differs from 001 (rerun one step), 002 (count whole packets), 003 (stratified set): here it chooses which existing set decides.",
+    "Not 4.7 (no deprecation timeline, no pin/re-tune/re-baseline/defer choice), not 4.4 (no trial counts or variance), not 4.3 (teachers' marks are the reference; no judge). Not CCDV-F 4.1 items (saturated suite, pass@k vs pass^k). Do not mention model names or versions."
+  ]
+}
