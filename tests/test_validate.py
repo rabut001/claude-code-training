@@ -22,6 +22,8 @@ SINGLE = "ccdv-f/d2/ccdvf-bz-d2-001.json"
 MULTI = "ccdv-f/d7/ccdvf-bz-d7-005.json"
 TODO = "ccar-p/d1/ccarp-bj-1.1-outcome-before-interface.json"
 ORIGINAL = "ccar-f/d1/ccarf-og-1.3-900.json"
+YES_NO = "ccar-p-2612/d3/ccarp2612-og-3.8-900.json"
+PHASE = "ccar-p-2612/d3/ccarp2612-og-3.2-900.json"
 
 
 class Base(unittest.TestCase):
@@ -204,6 +206,81 @@ class Scenarios(Base):
         self.assertError("ID の TS（2.x）と分野（d1）が一致しません")
 
 
+
+class Dropdown(Base):
+    """行ごとにドロップダウンで答えを選ぶ問題（docs/data-format.md の「2-5」）。"""
+
+    def test_answer_must_cover_every_row(self):
+        q = self.load(YES_NO); del q["answer"]["e"]; self.save(YES_NO, q)
+        self.assertError("すべての行（a, b, c, d, e）の答えを1つずつ")
+
+    def test_answer_must_be_a_choice(self):
+        q = self.load(PHASE); q["answer"]["a"] = "gateway"; self.save(PHASE, q)
+        self.assertError("行 a の答え 'gateway' は en.choices にありません")
+
+    def test_answer_must_be_object(self):
+        q = self.load(YES_NO); q["answer"] = ["a"]; self.save(YES_NO, q)
+        self.assertError("行の id から答えの id へのオブジェクト")
+
+    def test_select_is_row_count(self):
+        q = self.load(YES_NO); q["select"] = 1; self.save(YES_NO, q)
+        self.assertError("select を行の数（5）にしてください")
+
+    def test_choices_required(self):
+        q = self.load(YES_NO); del q["en"]["choices"]; self.save(YES_NO, q)
+        self.assertError("必須フィールド 'choices'")
+
+    def test_choices_only_for_dropdown(self):
+        q = self.load(SINGLE); q["en"]["choices"] = [{"id": "yes", "text": "Yes"}, {"id": "no", "text": "No"}]; self.save(SINGLE, q)
+        self.assertError("choices は dropdown の問題だけに書きます")
+
+    def test_yes_no_order(self):
+        q = self.load(YES_NO); q["en"]["choices"].reverse(); q["ja"]["choices"].reverse(); self.save(YES_NO, q)
+        self.assertError("yes・no の2つを、この順番で")
+
+    def test_yes_no_text(self):
+        q = self.load(YES_NO); q["ja"]["choices"][0]["text"] = "Yes"; self.save(YES_NO, q)
+        self.assertError("'はい' にしてください")
+
+    def test_two_choices_must_be_yes_no(self):
+        q = self.load(PHASE)
+        for lang in ("en", "ja"):
+            q[lang]["choices"] = q[lang]["choices"][:2]
+        q["answer"]["f"] = "mcp-server"
+        self.save(PHASE, q)
+        self.assertError("3〜4個にしてください（いま 2 個）")
+
+    def test_single_letter_choice_id(self):
+        q = self.load(PHASE)
+        for lang in ("en", "ja"):
+            q[lang]["choices"][0]["id"] = "a"
+        q["answer"] = {k: ("a" if v == "auth-server" else v) for k, v in q["answer"].items()}
+        self.save(PHASE, q)
+        self.assertError("2〜24文字にしてください")
+
+    def test_ja_choices_must_match_en(self):
+        q = self.load(PHASE); q["ja"]["choices"][2]["id"] = "api"; self.save(PHASE, q)
+        self.assertError("答えの id が en と一致しません")
+
+    def test_row_count(self):
+        q = self.load(YES_NO)
+        for lang in ("en", "ja"):
+            q[lang]["options"] = q[lang]["options"][:2]
+        q["answer"] = {"a": "yes", "b": "no"}; q["select"] = 2
+        self.save(YES_NO, q)
+        self.assertError("dropdown の行は3〜6個にしてください（いま 2 個）")
+
+    def test_every_row_note_when_no_explanation(self):
+        q = self.load(YES_NO); q["en"]["explanation"] = ""; q["ja"]["explanation"] = ""
+        q["en"]["options"][1]["note"] = ""; q["ja"]["options"][1]["note"] = ""
+        q["source"] = {"kind": "original", "license": "MIT"}
+        self.save(YES_NO, q)
+        self.assertError("dropdown ではすべての行")
+
+    def test_supplement_can_point_to_rows(self):
+        q = self.load(PHASE); q["supplement"] = {"ja": "{f} の補足。", "en": "About {f}."}; self.save(PHASE, q)
+        self.assertEqual(self.errors(), [])
+
 class Exams(Base):
     """試験ファイル（data/exams/）の検証。data/ を一時フォルダに複製して書き換える。"""
 
@@ -282,7 +359,7 @@ class Build(Base):
         self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
-        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (0, 0), "ccar-f": (1, 0)})
+        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
         self.assertEqual(editions["ccar-f"], {"from": None, "until": None})

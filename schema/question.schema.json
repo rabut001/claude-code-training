@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/schema/question.schema.json",
   "title": "Question (schema 1)",
-  "description": "1問分のデータ。説明は docs/data-format.md、検証の正本は tools/validate.py（ファイル間の整合性チェックはこのスキーマでは表せない）。",
+  "description": "1問分のデータ。説明は docs/data-format.md、検証の正本は tools/validate.py（ファイル間の整合性チェックはこのスキーマでは表せない）。dropdown の細かい決まり（choices の形、answer がすべての行を持つこと、ja.choices が en と同じ id であること）も tools/validate.py で確認する。",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "exam", "domain", "subdomain", "type", "select", "difficulty", "tags", "answer", "en", "ja", "references", "source"],
@@ -13,13 +13,24 @@
     "domain": { "type": "string", "pattern": "^d[0-9]+$" },
     "scenario": { "type": "string", "description": "シナリオの id（s1 など）。試験ファイルに scenarios がある試験では必須、ない試験では書かない。domain はそのシナリオの主な分野にする（tools/validate.py で確認）", "pattern": "^s[0-9]+$" },
     "subdomain": { "type": ["string", "null"] },
-    "type": { "enum": ["single", "multi"] },
-    "select": { "type": "integer", "minimum": 1 },
+    "type": { "enum": ["single", "multi", "dropdown"], "description": "dropdown は行ごとにドロップダウンで答えを選ぶ問題（docs/data-format.md「2-5」）" },
+    "select": { "type": "integer", "minimum": 1, "description": "single は 1、multi は answer の数、dropdown は行（en.options）の数" },
     "difficulty": { "enum": [1, 2, 3, null] },
     "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "answer": {
-      "type": "array", "minItems": 1, "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-f]$" }
+      "oneOf": [
+        {
+          "description": "single・multi：正解の選択肢の id",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-f]$" }
+        },
+        {
+          "description": "dropdown：行の id → 正解の答えの id。すべての行を書く",
+          "type": "object", "minProperties": 3, "maxProperties": 6,
+          "propertyNames": { "pattern": "^[a-f]$" },
+          "additionalProperties": { "$ref": "#/$defs/choiceId" }
+        }
+      ]
     },
     "en": {
       "type": "object",
@@ -27,6 +38,7 @@
       "required": ["question", "options", "explanation"],
       "properties": {
         "question": { "type": "string", "minLength": 1 },
+        "choices": { "$ref": "#/$defs/choices" },
         "options": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/option" } },
         "explanation": { "type": "string" }
       }
@@ -38,6 +50,7 @@
       "properties": {
         "status": { "enum": ["todo", "draft", "reviewed"] },
         "question": { "type": "string", "minLength": 1 },
+        "choices": { "$ref": "#/$defs/choices" },
         "options": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/option" } },
         "explanation": { "type": "string" }
       },
@@ -94,7 +107,40 @@
       ]
     }
   },
+  "allOf": [
+    {
+      "description": "dropdown だけが choices を持ち、answer をオブジェクトにする",
+      "if": { "required": ["type"], "properties": { "type": { "const": "dropdown" } } },
+      "then": {
+        "properties": {
+          "answer": { "type": "object" },
+          "en": { "required": ["question", "choices", "options", "explanation"] }
+        }
+      },
+      "else": {
+        "properties": {
+          "answer": { "type": "array" },
+          "en": { "not": { "required": ["choices"] } },
+          "ja": { "not": { "required": ["choices"] } }
+        }
+      }
+    }
+  ],
   "$defs": {
+    "choiceId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,23}$" },
+    "choices": {
+      "description": "dropdown の答えの一覧。YES/NO は yes・no の2つ、選択の形は3〜4個（docs/data-format.md「2-5」）",
+      "type": "array", "minItems": 2, "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "$ref": "#/$defs/choiceId" },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "option": {
       "type": "object",
       "additionalProperties": false,
