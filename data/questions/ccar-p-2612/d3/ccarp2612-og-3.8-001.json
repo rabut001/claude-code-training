@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-3.8-001",
+  "exam": "ccar-p-2612",
+  "domain": "d3",
+  "subdomain": "3.8 Production Reliability Controls",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A retailer's support agent handles order status and returns. During a 25-minute provider overload incident, 6% of model calls returned overloaded errors, but outbound request volume tripled. Rate-limit usage stayed below 50%. A turn's retry log shows the configured SDK client making up to three attempts per call, a wrapper retrying failed calls up to four times at one-second intervals, and the orchestrator rerunning the turn up to twice after wrapper failure, repeating earlier model calls and read-only order lookups. What change would most effectively reduce the extra traffic while retaining recovery from transient errors?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retain one capped retry layer with exponential backoff honoring the server's suggested wait, removing wrapper retries and whole-turn reruns for overload errors.",
+        "note": "A single retry budget prevents attempts from multiplying across layers while preserving bounded recovery from transient provider failures."
+      },
+      {
+        "id": "b",
+        "text": "Route calls returning overloaded errors to a second Claude model, keeping the primary model available for subsequent requests as the provider recovers.",
+        "note": "These are transient overload errors rather than refusals; changing models leaves repeated attempts and changes the serving path."
+      },
+      {
+        "id": "c",
+        "text": "Shorten the client timeout so a slow attempt is abandoned sooner and the next configured attempt can begin earlier during the incident.",
+        "note": "The provider returned overload errors rather than hanging; earlier abandonment can increase attempts without removing the retry layers."
+      },
+      {
+        "id": "d",
+        "text": "Request a higher organizational rate limit to provide enough allowance for the service's increased request volume throughout periods of elevated provider errors.",
+        "note": "Usage remained below half the current allowance, so a higher organizational limit does not address this provider overload."
+      }
+    ],
+    "explanation": "Retry transient failures within one bounded layer that backs off and respects server guidance, avoiding additional retries around the same operation."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
