@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-3.6-002",
+  "setting": "public-sector",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A state benefits agency runs three Claude-based assistants built by different teams (case summaries for caseworkers, appeal drafting, call-center support). They run on different platforms, all of which can connect to MCP servers, and each passes the signed-in staff member's verified identity to the servers it calls. Each assistant now needs to read benefit case records: one to three cases per turn, each read returned within 2 seconds. Then summarize the records team's requirements note in prose: an assistant may read only cases assigned to the staff member it serves; that check must be code the records team owns and tests, applied the same way for every assistant; the case-database credential stays within the records team. Add as background: the records team already runs a case-review agent, with database access and the assignment rules, that answers case questions in 8 to 15 seconds. Keep the stem near 100 words; do not say which requirement decides or name a preferred mechanism. End with a question such as 'Which connection mechanism best meets these requirements, and what does it trade away?'",
+  "tests": "Select an MCP server when the security requirement is that the data owner keeps the credential and enforces access in code it owns for every consumer: one server the owner hosts holds the credential, applies the assignment check before returning each case, and serves every assistant that can connect to MCP servers; the trade-off is that the owner runs the server for all consumers. Direct calls from each consumer spread the credential and the check; a rule in the assistants' instructions is not enforcement; a handoff to the owner's agent adds an agent loop that breaks the read time.",
+  "correct": [
+    {
+      "point": "The records team hosts one MCP server whose case-read tool checks each case against the staff member's assignments before returning it, and takes on running it for all three assistants.",
+      "basis": [
+        "S145",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Each assistant team calls the case database's API from its own code with a read-only account and the records team's check library, keeping each integration under that team's control.",
+      "why_wrong": "The credential leaves the records team, and the check runs in code other teams deploy.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S145"
+      ]
+    },
+    {
+      "point": "Route every assistant's case questions to the records team's case-review agent, which already holds database access and the assignment rules, and relay its answer, so nothing new is built.",
+      "why_wrong": "That agent answers in 8 to 15 seconds; each read must return within 2 seconds.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "Expose a general case-query tool on one MCP server the records team hosts, and have each assistant's instructions limit it to cases assigned to the staff member it serves.",
+      "why_wrong": "An instruction to the assistant is not a check in code the records team owns and tests.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Code execution with MCP",
+      "url": "https://www.anthropic.com/research/code-execution-with-mcp"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option ('staff member's assignments' also appears in the instructions option; 'records team' in three options); wrong options do not share an opening phrase (the two MCP options are worded differently: 'The records team hosts …' versus 'Expose a general case-query tool …'); every option carries a short reason or trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item, security decides (lesson 1): a read-only account per consuming team with a shared check library looks like least privilege and team autonomy, and reusing the existing case-review agent looks efficient; the first is wrong only because the requirements keep the credential and the check with the records team, the second only because of the 2-second read time. Two options use an MCP server, so 'pick MCP' does not answer the item; the check's location decides between them.",
+    "Make the deciding facts airtight: the stem says every platform can connect to MCP servers (so the server reaches all three) and that each passes the staff member's verified identity (so the server can apply the check without a 3.2 question). Arithmetic: 8 to 15 s > 2 s for every handoff read.",
+    "G-3.6-c: the handoff is described by effect (hand questions to the records team's agent and relay its answer); G-3.6-e: no transport or connector; 'hosts' in plain words. No identity verification, token audience, or credential storage question (3.2, item 3.2-001 owns the server authorizing each call as the verified user); no tool-scoping question (3.1).",
+    "Right in another stem: per-team direct calls with read-only accounts when one team owns both data and assistant, or the owner issues accounts and accepts a shared library; the case-review agent when questions need its reasoning and a slower answer is acceptable; a general query tool when every staff member may read every case.",
+    "Not sample Old Q1 (removing refund and delete tools) or 3.1-002 (connecting to only the tools a task uses); no write operations in this item."
+  ]
+}
