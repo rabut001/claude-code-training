@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.6-004",
+  "setting": "saas-tenant",
+  "material": "config",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A B2B SaaS platform's support coordinator agent chats with tenant administrators and hands billing disputes to a billing agent. Show the configuration as short backticked fields: the coordinator's instructions receive the tenant's ID for each session (`tenant_id: t-4821`); the billing agent is a separately defined agent with its own instructions (`Resolve the billing dispute described in your task.`) and tools `get_invoices` and `issue_credit`, both of which need a tenant ID and an invoice number. Admins state the invoice number and the disputed amount in the chat. Then the trace: the coordinator delegates with the task `Resolve this customer's billing dispute`; in 37 of 40 disputes, the billing agent's report asked for the tenant ID, invoice number, and amount, and the coordinator asked the admin for them again. Keep the stem near 100 words; do not say what the billing agent receives or why it asked. End with a question such as 'Which change most effectively lets the billing agent act on a dispute without asking again?'",
+  "tests": "What a handoff carries: a delegated agent that is not a fork starts with its own instructions, its own tools, and the task it is given; it does not receive the delegator's conversation, instructions, or tool results, and only its final report returns. Facts the receiving agent needs (here the tenant ID from the coordinator's instructions and the invoice number and amount from the chat) must be written into the delegated task.",
+  "correct": [
+    {
+      "point": "Have the coordinator write the tenant ID, invoice number, and disputed amount into the task it delegates, because that task is all of the conversation the billing agent receives.",
+      "basis": [
+        "S85",
+        "S78"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the invoice number and amount to the coordinator's instructions next to the tenant ID, because a delegated agent works under the coordinator's instructions as well as its own.",
+      "why_wrong": "A delegated agent does not receive the delegator's instructions; it starts with its own instructions and its task.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S85"
+      ]
+    },
+    {
+      "point": "Tell the billing agent to read the earlier turns of the chat before acting, because agents working on one conversation share its message history.",
+      "why_wrong": "Each delegated agent has its own conversation history; it cannot read the coordinator's turns.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S85",
+        "S78"
+      ]
+    },
+    {
+      "point": "Give the billing agent the coordinator's tools as well, because an agent holding the same tools can read what those tools returned earlier in the session.",
+      "why_wrong": "Sharing tools does not pass the coordinator's tool results, and the invoice details came from the chat.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S85"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+    }
+  ],
+  "avoid": [
+    "Do not write the flaw into a wrong option beyond its stated belief; stem details are not listed only in the correct option (the instructions option also names the tenant ID, invoice number, and amount; the history option names the chat); wrong options do not share an opening phrase; every option carries a 'because' clause of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Knowledge item (G-3.6-h, at most one in 3.6): each wrong option is a real mechanism (the delegator's instructions, the conversation history, the tools) whose reach is misunderstood; none is a nonexistent feature. The stem says the billing agent is separately defined, so it is not a fork (G-3.6-c, CCDV-F G-1.3-h); no option mentions forks, resumption, shared files, or a protocol.",
+    "G-3.6-c / G-3.6-g: no Agent tool, prompt-string, `AgentDefinition`, thread, or session-override terms in options or stem; the delegation is described as 'the task it delegates'. The backticked tool names and the tenant ID are stem material only; no option turns on them (as CCAR-F G-1.4-d: bare names in prose).",
+    "Lesson 1 does not apply in full here: this is the skill's knowledge item, and the three tradeoff items (3.6-001 to 003) carry the stem-decided answers. Correct option form differs from 001 (an agent-run script), 002 (who hosts a server), 003 (declining a proposal): here it changes what the delegation contains.",
+    "Not 3.6-003 (follow-ups to a persistent agent): this item is about what reaches a new delegated agent, not what it keeps. Not 3.2-001 (the same saas-tenant setting, an MCP server authorizing per user): no authorization, credentials, or cross-tenant access in this item; `issue_credit` is background and is not the subject (5.4 owns approval gates)."
+  ]
+}
