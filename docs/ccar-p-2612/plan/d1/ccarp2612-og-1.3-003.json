@@ -1,0 +1,68 @@
+{
+  "id": "ccarp2612-og-1.3-003",
+  "setting": "logistics",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A freight forwarder's integration team maintains parsers for about 60 carriers' tracking files; carriers change their formats without notice, breaking a parser a few times a week. Present the team's trial on 40 past format changes in prose: a fixed sequence (Claude classifies the change, edits the parser, then a gate runs the parser's tests) fixed 14; one Claude call drafting a patch from the error message and the parser file fixed 8; Claude working in a sandbox with the repository and sample files, choosing its own edits and test runs, fixed 33, taking between 1 and 14 edit-and-test rounds and about $6 per break. Then state the requirements: at least 75% of breaks fixed without an engineer writing code; an engineer approves every change to a production parser before it is merged; up to $25 per break is acceptable; the sandbox holds no production credentials. Do not say which figure decides. Keep the stem near 110 words. End with a question such as 'Which design should the team adopt?'",
+  "tests": "Choose model-directed steps when the work is open-ended and verifiable and its risk is contained: the number and kind of edits vary per break, so a fixed sequence and a single call fall short of the stated target, while Claude choosing its own edits and test runs in a sandbox meets it. The delegation boundary: Claude decides its steps inside a sandbox with no production credentials, tests give ground truth at each step, and an engineer approves each change before it reaches production. The trade-off is a variable number of rounds and a higher cost per break, within the stated limit.",
+  "correct": [
+    {
+      "point": "Let Claude choose its own edits and test runs in the sandbox until the tests pass, then open a change an engineer approves; accept a varying number of rounds and cost per break.",
+      "basis": [
+        "S01",
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the fixed sequence of classifying the change, editing the parser, and testing it at a gate, with failures sent to engineers; accept engineers fixing the breaks it cannot.",
+      "why_wrong": "It fixed 14 of 40 breaks (35%), far below the 75% target.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Have one Claude call draft a patch from the error message and the parser file for an engineer to apply and test; accept engineers running the tests themselves.",
+      "why_wrong": "It fixed 8 of 40 breaks (20%); fixes need several edit-and-test rounds one call cannot run.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Allow Claude to merge its parser fix to production once the tests pass in the sandbox; accept engineers reviewing merged changes the next morning.",
+      "why_wrong": "An engineer must approve every change to a production parser before it is merged; review afterwards breaks that rule.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": [
+        "S140"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option names who decides the steps, who approves, and what it accepts, in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Do not label any option 'agent', 'workflow', or 'augmented LLM' alone (G-1.3-a); the correct option describes Claude choosing its own steps in the sandbox. Wrong options do not start with the same words.",
+    "One stem fact per wrong option: the fixed sequence fails the 75% target (35%); the single call fails it (20%); merging without approval breaks the rule that an engineer approves every change before merge. The correct option meets all: 33 of 40 = 82.5% >= 75%; about $6 <= $25 per break; an engineer approves each change; the sandbox has no production credentials, so model-chosen steps cannot reach production.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, the fixed sequence with a test gate looks like the simplest, most predictable and governable choice (start simple); only the trial figure (14 of 40) rules it out. The varying 1 to 14 rounds show why a fixed path cannot cover the work.",
+    "Arithmetic (check when writing): 14/40 = 35%; 8/40 = 20%; 33/40 = 82.5%; target 75% = 30 of 40. Cost $6 against a $25 limit. The costs are the team's own measurement; no model or price is named.",
+    "Right in another stem: the fixed sequence when breaks follow a few known patterns and it meets the target; the single call when most fixes are one-line edits; merging after tests when changes are reversible and no approval rule exists.",
+    "G-1.3-b: the boundary is stated as who chooses the steps (Claude, inside the sandbox) and who approves the change (an engineer); the approval is a fixed fact of the stem, not the angle (people's share is 1.1). G-1.3-d: no framework, product, or article figure. Not 1.4 (no split among subagents).",
+    "Not CCDV-F 2612 1.1-003 (monorepo API migrations) or 1.1-008 (spreadsheet cleaning); not 3.6-001 (dispatcher questions over tracking data); not 1.1-001 (logistics process assignment); not sample New Q1."
+  ]
+}
