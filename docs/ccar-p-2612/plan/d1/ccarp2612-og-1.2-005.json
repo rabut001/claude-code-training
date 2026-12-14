@@ -1,0 +1,97 @@
+{
+  "id": "ccarp2612-og-1.2-005",
+  "setting": "healthcare",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.2",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "phase",
+  "situation": "A health plan's member-messaging assistant answers members' questions about their benefits and claims (no medical advice). Describe its four stages in prose: input receives each message from the member portal, checks it, and places it in a queue; processing takes a queued message, and Claude reads it and the member's plan records through read-only tools and drafts a reply; output delivers the reply to the portal and logs it; feedback, after a conversation closes, gathers members' ratings and staff corrections and feeds them into the team's evaluation set. Requirement sentence, early in the stem: a reply may draw on and reach only the records of the member who wrote. Do not say at which stage a session check, a lookup scope, a delivery check, a rating, or a test case belongs. End with the fixed phase instruction ('For each step, select the stage where it is performed.'). Keep the stem within 90 words.",
+  "tests": "Lay out an end-to-end architecture by stage: checks on who sent a request belong where requests enter, before they are queued; the scope of what the model's tools can read belongs where the model works; where results go is decided where they are delivered; outcomes after delivery (ratings, corrections) are collected in the feedback stage, which also turns them into test cases that guard later changes. Each control sits in the stage that holds what it governs.",
+  "choices": [
+    {
+      "id": "input",
+      "text": "Input"
+    },
+    {
+      "id": "processing",
+      "text": "Processing"
+    },
+    {
+      "id": "output",
+      "text": "Output"
+    },
+    {
+      "id": "feedback",
+      "text": "Feedback"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Reject a message whose portal session does not belong to a signed-in member, before it is queued.",
+      "answer": "input",
+      "why": "Checking who sent a message happens where messages arrive, before anything is queued.",
+      "kind": "judgment",
+      "basis": [
+        "S01",
+        "S82"
+      ]
+    },
+    {
+      "point": "Restrict the record lookups for each drafted reply to the member who wrote the message.",
+      "answer": "processing",
+      "why": "Lookups happen while Claude drafts, so their scope is set on the tools it uses there.",
+      "kind": "judgment",
+      "basis": [
+        "S82"
+      ]
+    },
+    {
+      "point": "Confirm that each reply goes only to the portal inbox of the member who wrote.",
+      "answer": "output",
+      "why": "Where a reply goes is decided when it is delivered to the portal.",
+      "kind": "judgment",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Gather each closed conversation's member rating together with any correction staff made to the reply.",
+      "answer": "feedback",
+      "why": "Ratings and corrections exist only after the reply was delivered and the conversation closed.",
+      "kind": "judgment",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Turn replies that staff corrected into test cases re-run before every prompt change.",
+      "answer": "feedback",
+      "why": "Corrections feed the evaluation set, which guards later changes against repeating the error.",
+      "kind": "judgment",
+      "basis": [
+        "S140"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Dropdown item, phase form (authoring guide 4-6): situation with what each stage does, then the requirement as a short fact early in the stem, then the fixed instruction 'For each step, select the stage where it is performed.' with no criterion or condition in it. The choice labels are short names; the stem explains each stage (what it takes in, what it does, when it runs). Rows 8 to 20 words, one step each, all starting with a verb; the longest row not more than twice the shortest.",
+    "Each row has one stage by the stem's definitions: row 1 says 'before it is queued' (input checks and queues); row 2 concerns lookups while Claude drafts (processing reads records through tools); row 3 concerns where a reply goes (output delivers); row 4 needs a closed conversation (feedback runs after closing); row 5 turns corrections into the evaluation set (feedback feeds it). No row could be done at two stages; no row's answer follows from another's. Rows do not repeat the stem's stage verbs word for word (the stem says 'checks', 'reads', 'delivers', 'gathers'; Codex may vary either side). Answer counts: input 1, processing 1, output 1, feedback 2 (none above 3 of 5).",
+    "Not 3.5-005 (indexed retrieval pipeline stages: indexing, retrieval, after retrieval); not 1.1-001 (actor form, customs brokerage); not 3.2-004 (actor form, credential duties). Not the user's reference example (insurance claims assigned to Claude, a deterministic system, or a person). Not a code-review pipeline (CCAR-F CI set-ups). No diagnosis or treatment advice in the setting.",
+    "G-1.2-a: the stage names are defined in the stem; no row turns on a framework label. G-1.2-c: rows describe controls by effect; no proxy product, variable, flag, or workspace role. No guardrail-placement angle beyond stage (5.1) and no approval gate (5.4): staff corrections happen after delivery, as the stem states."
+  ]
+}
