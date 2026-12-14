@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-5.6-005",
+  "setting": "retail",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "An online retailer's support assistant marks each incoming email same-day priority or next-day; agents work priority emails first. The prompt holds 24 agent-labeled example emails, all from last year's English-language queue. Give the team's test in prose, on 400 emails each sent in English and in Spanish translation: with the examples, 21% of English and 10% of Spanish copies marked priority, and 95% agreement with agents' labels on the English copies; same instructions without examples, 20% and 19%, with 84% agreement; examples plus a line telling the assistant to judge priority the same in any language, 20% and 13%. Short facts: the team requires at least 92% agreement; Spanish emails run about 1,300 a day, and the two bilingual agents can review about 300. Do not say which fact decides. End with a question such as 'Which of the team's proposals should it adopt?' Keep the stem within 110 words; drop background before any figure.",
+  "tests": "Choose the mitigation that acts on the source within the binding constraint: the Spanish gap closes when the examples are removed (20% vs 19%) but stays when a fairness line is added (20% vs 13%), so the English-only examples (data) are the source; removing them falls below the team's 92% agreement floor (84%), so the examples must be rebuilt to cover both languages; routing Spanish email to the bilingual agents exceeds their capacity (1,300 vs 300).",
+  "correct": [
+    {
+      "point": "Rebuild the example set from agent-labeled emails in both languages, with priority cases in each; accept the labeling work before the next release.",
+      "basis": [
+        "S21",
+        "S162",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the examples and run on the instructions alone, refining them as labeled results come in; accept revising the instructions over the coming months.",
+      "why_wrong": "Without examples agreement falls to 84%, below the team's 92% requirement, although the gap closes.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Keep the examples and add the line telling the assistant to judge priority the same in any language; accept a longer prompt on every email.",
+      "why_wrong": "With the line the gap only narrows to 20% vs 13%, because the examples that produce it remain.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S162"
+      ]
+    },
+    {
+      "point": "Send every Spanish email to the two bilingual agents to set its priority by hand; accept that those agents take on less other work.",
+      "why_wrong": "About 1,300 Spanish emails a day exceed the roughly 300 the bilingual agents can review.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Anthropic: Evaluating discrimination in language model decisions",
+      "url": "https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (data source; G-5.6-a, G-5.6-b): every proposal is a sound mitigation in some stem; the figures decide. Binding constraint: the team's 92% agreement requirement, stated as the team's own limit; capacity rules out routing. The source is shown by the condition that moves the gap (removing the examples), not stated.",
+    "Textbook options ruled out by stem figures (lesson 1 and 10): the fairness line is the study's own kind of mitigation and reads as best practice; its measured 20% vs 13% rules it out. Dropping the biased examples reads as the cleanest fix and does close the gap; its 84% agreement against the 92% requirement rules it out. Human review of the affected group reads as safe; 1,300 vs 300 rules it out.",
+    "Arithmetic (check when writing): gap with examples 21 - 10 = 11 points; without 20 - 19 = 1 point; with the line 20 - 13 = 7 points. Agreement 95% (with examples, English copies) and 84% (without) against 92%. 1,300 Spanish emails vs about 300 reviews a day. Do not state an expected agreement or gap after rebuilding.",
+    "Airtight check: a reader might say rebuilt examples may not reach 92%; the English figures show labeled examples lift agreement from 84% to 95%, and the option keeps examples; do not promise a figure. A reader might propose translating Spanish emails into English first; no option offers it, and do not add one (a possible second answer). A reader might argue 'priority' differs by language; the test uses the same content in both languages, so the expected rate is the same.",
+    "Options 23 to 25 words; the correct option is not the longest; every 'accept' clause neutral; options begin differently (Rebuild / Remove / Keep / Send). The correct option cites no stem figure.",
+    "Not 5.1-001 (retail pricing leak) or 5.4-001 (retail pause placement). Distinct from 5.6-001: there the prompt version moves the gap with the examples unchanged; here removing the examples moves it with the instructions unchanged. Not 2.3 example design for quality: the decision is the source of a group disparity under an accuracy requirement."
+  ]
+}
