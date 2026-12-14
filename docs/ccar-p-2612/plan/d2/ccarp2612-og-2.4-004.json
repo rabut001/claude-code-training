@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.4-004",
+  "setting": "retail",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A retailer's returns chat assistant runs its own loop on the Claude API. Its instructions have the agent look up the order before every reply; orders are locked while a return session is open, so each lookup returns the same 1,500-token record. Sessions average 12 calls. Input per session averages 212,400 tokens: instructions and return policy 72,000, order-lookup results 117,000, conversation messages 23,400. In 60% of sessions the refund step uses the defect description the customer gave in the first two turns. At 30,000 sessions a day the team's own budget is 4.5 billion input tokens. Summarize a draft decision record that proposes sending only the last three turns of history with each call to meet the budget. Keep the stem near 110 words; do not total any option or say the lookups are duplicates. End with a question such as 'How should the team evaluate this proposal, given the budget and what the refund step uses?'",
+  "tests": "Two cuts meet the budget, and what the task uses decides between them: a window over the last turns drops the first-turn details the refund step reads, while the same locked record appended on every turn is duplicated content that can be included once per session without losing anything; trimming the instructions or summarizing the messages cuts too little.",
+  "correct": [
+    {
+      "point": "Replace it: look up the order once per session and include that record with every call; accept no re-check of the order mid-session.",
+      "basis": [
+        "S142",
+        "S29"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it as written: send the instructions, policy, and last three turns with each call; accept a shorter view of the conversation per call.",
+      "why_wrong": "It meets the budget (about 131,400 per session), but drops the first turns the refund step uses in 60% of sessions.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142",
+        "S29"
+      ]
+    },
+    {
+      "point": "Keep the full history and halve the instructions and return policy instead; accept re-testing the agent against the shortened policy text.",
+      "why_wrong": "It saves 36,000 per session; 176,400 x 30,000 = 5.3 billion, still over 4.5 billion.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Leave the order lookups as they are and replace older messages with a running summary; accept one summarizing call every four turns.",
+      "why_wrong": "Messages are only 23,400 per session; even removing them all leaves 189,000 x 30,000 = 5.7 billion, over the budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Options open differently ('Replace it', 'Adopt it', 'Keep full history', 'Leave the order lookups').",
+    "Tradeoff item: windowing history (generally right for growing sessions) and including the record once both meet the budget; the deciding stem fact is that the refund step uses the first two turns in 60% of sessions; the lock makes every lookup identical, so including it once loses nothing.",
+    "Arithmetic (check when writing): 72,000 = 6,000 x 12; call k carries k lookups, so 1,500 x (1 + ... + 12) = 1,500 x 78 = 117,000; messages 300 x 78 = 23,400; total 212,400; x 30,000 = 6.37 billion > 4.5 billion (150,000 per session). Correct: 72,000 + 1,500 x 12 = 18,000 + 23,400 = 113,400 <= 150,000. Three-turn window: lookups 1,500 x (1 + 2 + 3) + 9 x 4,500 = 49,500; messages 300 x 6 + 9 x 900 = 9,900; 72,000 + 49,500 + 9,900 = 131,400 <= 150,000 (meets the budget; the 'without loss' decider is the 60% fact; the option a reader picks without the stem). Halved policy: 212,400 - 36,000 = 176,400 > 150,000. Summary: at best 212,400 - 23,400 = 189,000 > 150,000.",
+    "Right in another stem: a three-turn window when later steps use only recent turns; a shorter policy when it dominates; summarizing messages when they dominate and the task needs no exact wording.",
+    "G-2.4-a: the budget is the team's own limit with the stated volume; figures are the team's measurements; no model named; the arithmetic decides. G-2.4-b: no price, multiplier, lifetime, minimum length, or breakpoint rule; caching is not the answer. G-2.4-c: no tokenizer or counting endpoint. G-2.4-d: cuts described by effect; no compaction, context editing, window size, larger-window, or tier option. Including the record once is a change to how the agent assembles calls, described by effect; no tool result clearing, context editing, or compaction by name.",
+    "Not CCAR-F 5.1 (tool results with many fields trimmed to the relevant ones; a case-facts block outside summarized history): here every lookup is the same whole record and the saving is the repetition; do not mention fields or a facts block. Not 3.7 (no catalogue). Not the user's insurance reference question."
+  ]
+}
