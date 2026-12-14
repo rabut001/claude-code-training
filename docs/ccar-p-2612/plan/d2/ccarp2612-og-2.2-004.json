@@ -1,0 +1,66 @@
+{
+  "id": "ccarp2612-og-2.2-004",
+  "setting": "legal-compliance",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "evaluate-proposal",
+  "situation": "A company's employee policy assistant retrieves the relevant employee-handbook sections for each question; its system prompt includes `Never give legal advice. Refer legal questions to the legal team.` In four weeks it referred 41% of 5,200 questions to the legal team. The legal team reviewed 200 referrals: in 140, the retrieved handbook section already held the answer (expense limits, gift thresholds, leave rules), across 90 different sections; 60 concerned an employee's own dispute, a contract they were asked to sign, or a regulator's letter, and were rightly referred. Requirement: questions like those 60 must still reach the legal team. Proposal: replace the rule with a list of the 25 most-asked handbook topics the assistant may answer, referring everything else; 63 of the 140 fall outside those topics. Keep the stem near 110 words; do not say why the rule over-refers (it does not say what counts as legal advice). End with a question such as 'How should the team evaluate this proposal?'",
+  "tests": "A blanket rule without its boundary is underspecified in the other direction: Claude applies 'never give legal advice' to anything legal-sounding and refers questions the handbook answers. The revision states the rule's boundary (applying the law to an employee's own situation goes to the legal team; what the handbook states is answered), keeping the rule's purpose and the wide spread of legitimate questions.",
+  "correct": [
+    {
+      "point": "Reject it; instead define legal advice in the rule as applying the law to an employee's own situation, and answer what the handbook states; accept spot-checking borderline referrals.",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it; the assistant answers the 25 most-asked handbook topics and refers everything else; accept that rarer handbook questions still go to the legal team.",
+      "why_wrong": "63 of the 140 wrongly referred questions fall outside the 25 topics, so the list still over-refers and blocks legitimate answers spread across 90 sections.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Reject it; instead delete the legal-advice rule so the assistant answers every question from the handbook; accept that the legal team sees far fewer questions.",
+      "why_wrong": "Questions about an employee's own dispute, contract, or regulator's letter must still reach the legal team; deleting the rule drops that purpose.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Reject it; instead retrieve more handbook sections for each question so the assistant sees fuller policy text; accept a longer prompt on every request.",
+      "why_wrong": "The retrieved section already held the answer in all 140; the rule, not missing text, caused the referrals.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not list the stem's three referral examples (it states the boundary as a principle) and does not cite stem figures; 'Reject it; instead …' three times and 'Adopt it; …' once is the evaluate-proposal form; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem quotes the rule and shows the referral rate and the review counts; it never says the rule lacks a definition of legal advice, and never calls the rule too broad.",
+    "Stem facts and the option each rules out: '63 of the 140 fall outside those topics' and 'across 90 different sections' rule out adopting the topic list (the over-constraint: it removes some over-referral but blocks legitimate answers and still leaves 63 of 140 wrongly referred, about 45%); 'questions like those 60 must still reach the legal team' rules out deleting the rule (the option that removes the symptom fastest); 'the retrieved section already held the answer' rules out more retrieval (the option a reader might pick without the stem). Arithmetic: 140 + 60 = 200; 41% of 5,200 = about 2,130 referrals; 63 / 140 = 45%.",
+    "Right in another stem: a topic allowlist when nearly all legitimate questions fall in a few topics; deleting the rule when no question needs the legal team; more retrieval when the answers were missing from the retrieved text.",
+    "G-2.2-a: the topic list is wrong only because of the stated 63 and 90 sections; the deleted rule is wrong only because of the stated requirement. G-2.2-d: no option only adds emphasis, a role, or a reason; the correct option may be read as including the rule's purpose. G-2.2-c: no examples, classifier, or structured output option. G-2.2-e: no model or setting option.",
+    "Distinct from 2.2-001 (scope missing entirely: the assistant answers what it should refer); here a rule exists and over-triggers. Not 5.1 (guardrail against a misuse path): no misuse or attacker. Not 4.x: the review is given, not designed. No law or regulation named."
+  ]
+}
