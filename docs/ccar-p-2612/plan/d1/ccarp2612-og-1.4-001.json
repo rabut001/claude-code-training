@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.4-001",
+  "setting": "legal-compliance",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A corporate legal team builds a register of supplier obligations with an orchestrator agent. Describe the design in prose: for each supplier's contract file, the orchestrator delegates one subagent per document (the master agreement, each amendment, each statement of work); each task names the document, the fields to return for each obligation (party, duty, deadline, clause), the tools to use, and says to report only obligations stated in that document; the orchestrator adds every returned obligation to the register as returned. Then summarize a trace review of 200 supplier files in prose: the register holds 3,100 obligations, 64 of them wrong; 58 of the wrong ones are master-agreement entries for clauses that a later amendment changed or deleted; every wrong entry matches the text of the document its subagent was given; no subagent reached its turn limit; no two subagents returned entries for the same document. Do not name the cause or say which fact decides. Keep the stem near 110 words. End with a question such as 'What is the most likely root cause?'",
+  "tests": "Locate a decomposition failure at the task boundary: when each subagent's output is correct for the document it was given and the merge kept it unchanged, yet the combined result is wrong exactly where one document changes another, the split itself is at fault. Splitting by document sends a clause and the amendment that changes it to different subagents, so no subagent can see both; detailed task descriptions remove duplication and gaps but cannot repair a split that separates dependent pieces.",
+  "correct": [
+    {
+      "point": "The split by document gives no subagent both a clause and the amendment that changes it, so entries correct for one document are wrong for the contract.",
+      "basis": [
+        "S01",
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The tasks do not define each subagent's scope precisely enough, so subagents report overlapping obligations from the same documents.",
+      "why_wrong": "Each task names its one document, and no two subagents returned entries for the same document.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "The orchestrator changes obligations while adding them to the register, so the register differs from what the subagents returned.",
+      "why_wrong": "The orchestrator adds entries as returned, and every wrong entry matches its subagent's document text.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "Subagents stop before finishing long documents, so obligations later in a document are missing or cut short in the register.",
+      "why_wrong": "No subagent reached its turn limit, and the wrong entries concentrate on amended clauses, not on late parts of documents.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S85"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the split, the tasks, the merge, and the trace figures; it does not say that the split separates dependent documents, that the merge is fine, or which fact decides. The candidate infers the cause by ruling out vague tasks (each names one document; no overlap), the merge (entries added as returned; each matches its document), and early stops (no turn limit reached).",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; options are root-cause statements of similar length (about 18 to 25 words), none naming a remedy; the correct option is not the longest by a clear margin and does not quote the stem's figures (plan/README.md, authoring guide 4-2, 4-3).",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, vague task descriptions causing overlap is the textbook multi-agent failure (S141); only the stated tasks (one document each, fields, scope) and 'no two subagents returned entries for the same document' rule it out.",
+    "Airtight check: a reader could say the merge should have reconciled amendments, but no option claims a missing reconciliation; the merge option claims the orchestrator changed entries, which the trace rules out. The correct option names the split, which is the only option consistent with every stated fact.",
+    "Arithmetic (check when writing): 64/3,100 = about 2%; 58/64 = about 91% of the wrong entries are on amended clauses. Figures are the team's own review.",
+    "Right in another stem: vague tasks when subagents return overlapping entries for the same document; the merge when register entries differ from the returns; early stops when subagents hit their turn limit and wrong entries come from the ends of long documents.",
+    "G-1.4-d: options name different failure points by effect, never by the labels 'task boundary', 'control flow', or 'synthesis'. G-1.4-b: subagents are non-fork; no turn-limit default, cap, or product feature decides. Not 3.6-004 (what a delegated task must carry): every task here carries what its document needs. Not CCAR-F's research system or CCDV-F 2612 1.3-003 (vague prompts, duplicate searches). Not 1.1-002 (legal calendar deadlines)."
+  ]
+}

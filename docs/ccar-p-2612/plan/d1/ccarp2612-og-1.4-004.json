@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.4-004",
+  "setting": "fin-services",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A bank's market-risk team sends its trading desks a daily exposure summary built by an orchestrator agent. Describe the design in prose: at 05:30 the orchestrator delegates one subagent per desk (nine desks), each reading that morning's positions from the desk's own risk system and returning the desk's exposures; the orchestrator then writes one summary for all desk heads. State the requirements as short facts: the summary reaches desk heads by 07:30 every trading day; no figure may come from positions older than that morning's; desk heads must be able to see which desks, if any, the summary does not cover. Then an incident note: last Tuesday one desk's risk system was down from 05:00 to 11:00; the other eight desks' results were ready by 06:10; the orchestrator kept re-delegating the ninth desk until 09:40 and sent no summary. Do not say which requirement decides. Keep the stem near 110 words. End with a question such as 'How should the orchestrator handle a desk whose subagent cannot complete?'",
+  "tests": "Design error recovery into the decomposition so that one failed part neither blocks the whole result nor is hidden: when a deadline applies every day and a part's source can be down for hours, the orchestrator proceeds with the parts that completed and states explicitly, in the result, each part not covered and why. Substituting older data is excluded when the requirement forbids it; waiting or retrying on a long outage misses the deadline.",
+  "correct": [
+    {
+      "point": "Send the summary on time from the desks that completed and name each desk not covered, with the failure reason, in its place; accept summaries with gaps on such days.",
+      "basis": [
+        "S01",
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Retry the failed desk's subagent with increasing waits until it succeeds, then send the full summary; accept a later summary on days a desk system is slow.",
+      "why_wrong": "The outage lasted until 11:00, so waiting for the desk misses the 07:30 deadline, as it did on Tuesday.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "Fill the failed desk's section with its exposures from the previous day's summary, marked with their date; accept one day of staleness for that desk.",
+      "why_wrong": "No figure may come from positions older than that morning's, even when marked.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "Re-delegate the failed desk once to a fresh subagent, then stop the run and alert the on-call analyst; accept no summary on the rare failure days.",
+      "why_wrong": "The summary must reach desk heads every trading day, and eight desks' results were ready by 06:10.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option says what the orchestrator does with the failed desk and what it accepts ('action; accepted trade-off'), in similar length (about 25 to 30 words); the correct option is not the longest by a clear margin and does not cite the deadline or the rules as its reason (plan/README.md lesson 4, authoring guide 4-3).",
+    "Each wrong option is ruled out by a different stated fact: retrying until success by the outage to 11:00 against 07:30; the previous day's figures by the rule that no figure may come from positions older than that morning's; stopping the run by 'every trading day' and the eight desks ready by 06:10. The correct option meets all three requirements: on time, only that morning's figures, the uncovered desk named.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, filling a gap with the last known figures clearly dated looks like the careful, professional choice, and retrying with backoff looks like standard resilience; only the freshness rule and the outage length rule them out.",
+    "Arithmetic (check when writing): results ready 06:10, deadline 07:30 (80 minutes of slack); outage 05:00 to 11:00, so no retry before 11:00 succeeds; Tuesday's run gave up at 09:40, 2 h 10 min after the deadline.",
+    "Right in another stem: retrying when outages last minutes and the deadline leaves room; the previous day's figures when the requirement allows dated figures; stopping the run when a partial summary would mislead and no daily deadline applies.",
+    "G-1.4-a: the requirements are stated facts; the stem says what happened when the subagent failed (it ended with an error, the orchestrator re-delegated); no option depends on how a product reports a failed subagent. Not 3.8 (retry layers, backoff values, idempotency, fallback models): retrying is a wrong option only because of the stated outage and deadline, and no option names a retry count or a status code. Not 3.4 (which signal or alert to add). Not CCAR-F's research report coverage annotations (different system; the decisive facts are the daily deadline and the freshness rule). Not 3.8-005 (nightly permit job, bookings, run log)."
+  ]
+}

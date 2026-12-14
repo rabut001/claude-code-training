@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-1.4-003",
+  "setting": "retail",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "fails-first",
+  "situation": "A grocery chain's operations team proposes a quarterly shelf-compliance review across its 140 stores. Describe the design in prose: an orchestrator agent delegates one subagent per store; each subagent reads its store's planogram and photo-audit records, about 60,000 tokens, and returns its full findings, about 3,500 tokens, to the orchestrator; when all have returned, the orchestrator writes the chain-wide report in one pass from all the returns. Then state the team's own limits in prose: at most 20 subagents run at once; a subagent takes about 6 minutes; no single agent's context may exceed 400,000 tokens; the run must finish within 60 minutes; spend per run is capped at $300, and the team estimates about $200 per run. Do not compute any use or say which limit is short. Keep the stem near 105 words. End with a question such as 'Which part of this design will fail first?'",
+  "tests": "Evaluate a decomposition against its stated limits by computing each part's demand: fanning out to many subagents keeps each subagent's context small and the run within its time, but every return lands in the orchestrator's context, so the synthesis step must hold the sum of all returns. With many units, that sum exceeds the per-agent budget even when each return is small; result synthesis is the first part to fail.",
+  "correct": [
+    {
+      "point": "The orchestrator's synthesis; the returns from all stores together would exceed what a single agent's context may hold.",
+      "basis": [
+        "S01",
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The run time; the stores processed in groups of 20 would take longer than the hour the run is allowed.",
+      "why_wrong": "140 stores in groups of 20 is 7 rounds of about 6 minutes, about 42 of the 60 minutes.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S85"
+      ]
+    },
+    {
+      "point": "Each store's subagent; one store's planogram and photo-audit records would exceed what a single agent's context may hold.",
+      "why_wrong": "About 60,000 tokens per store is about 15% of the 400,000-token limit.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S85"
+      ]
+    },
+    {
+      "point": "The spend cap; the subagents' and orchestrator's model calls together would cost more than a run is allowed.",
+      "why_wrong": "The team's estimate of about $200 a run is about two-thirds of the $300 cap.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S85"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option names one part of the design and the same kind of claimed mechanism (what would exceed what), in similar length; the correct option is not the longest by a clear margin. No option proposes a remedy (storing findings and returning references, fewer stores per run, a larger limit) (plan/README.md, authoring guide 4-3).",
+    "Arithmetic (check when writing): run time ceil(140/20) = 7 rounds x 6 min = 42 min of 60 (70%); one subagent about 60,000 of 400,000 tokens (15%, plus its instructions, still far below); orchestrator 140 x 3,500 = 490,000 tokens of returns before its own instructions, over 400,000 (about 123%, fails); spend about $200 of $300 (67%). The failing part exceeds its limit by more than 20%, and every holding part stays at or below 70% (G-1.2-b style margins).",
+    "Lesson 1 (option that looks best without the stem is wrong): with 140 subagents, run time under a concurrency limit and spend look like the obvious bottlenecks, and 60,000-token store records look like the context risk; each is ruled out by computation. The small per-store return (3,500 tokens) hides that their sum is the failure.",
+    "G-1.4-d and G-1.2-e: context fails here only because the stem gives token figures against the team's own per-agent limit; it is not presented as the usual failure, and no model's window, auto-compaction default, or product limit decides. G-1.4-b: the concurrency limit, time limit, spend cap, and context limit are the team's own; no SDK default or environment variable is named. G-1.4-c: no article figure.",
+    "Right in another stem: run time when units are many and slow or concurrency is low; each subagent's context when one unit's data is large; spend when per-subagent cost is high.",
+    "Not 1.2-002 (fan-out token rate against workspace rate limits under load: here the failing part is the synthesis step's context, and there is no rate limit). Not 3.7 (up-front vs on-demand loading) and not 3.3 (relieving a constraint). Not 1.2-001 (retail listing moderation). Not CCDV-F 2612 1.3-007 (subagents returning detailed tables for the lead to merge): different domain and the item asks which limit breaks first, not how to return results."
+  ]
+}

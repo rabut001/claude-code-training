@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-1.4-005",
+  "setting": "saas-tenant",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A B2B scheduling platform must convert every tenant's notification rules to a new format, about 2,000 tenants, using an orchestrator agent and subagents; the team is choosing how to split the work. State the requirements as short facts: a tenant already converted must not be touched again in this run; the on-call engineer must see each tenant's outcome; the run must finish within an 8-hour window and stay within 30 million tokens (the team's own budget). Then the trial measurements in prose: converting one tenant takes about 1.5 minutes and 8,000 tokens; each subagent also uses about 25,000 tokens to read the format guide and its tools before its first tenant; about 1 tenant in 100 fails on the first attempt; at most 20 subagents run at once. Do not compute anything or rank the proposals. Keep the stem near 110 words. End with a question such as 'Which way of splitting the work should the team adopt?'",
+  "tests": "Choose the granularity of a decomposition from stated figures and recovery requirements: each subagent carries a fixed start-up cost, so one subagent per item multiplies that cost by the item count and can break a token budget; batches that return each item's outcome keep per-item visibility and let the orchestrator re-delegate only the failed items, so completed items are not touched again; rerunning whole batches repeats completed items; a single sequential agent cannot finish in the window.",
+  "correct": [
+    {
+      "point": "Give each subagent a batch of 50 tenants and have it report every tenant's outcome; the orchestrator re-delegates only the failed tenants in a new batch; accept a status list per batch.",
+      "basis": [
+        "S01",
+        "S85",
+        "S141"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give each tenant its own subagent that reports that tenant's outcome; the orchestrator re-delegates only failed tenants; accept many short-lived subagents.",
+      "why_wrong": "2,000 x (25,000 + 8,000) = 66 million tokens, over the 30 million budget.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S85",
+        "S141"
+      ]
+    },
+    {
+      "point": "Give each subagent a batch of 50 tenants and have it report every tenant's outcome; the orchestrator reruns the whole batch when any of its tenants fails; accept occasional repeated batches.",
+      "why_wrong": "About 40% of batches contain a failure, and rerunning them converts already-converted tenants again.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    },
+    {
+      "point": "Have a single agent convert the tenants in order and record each outcome in a progress file as it goes; accept a longer run with no parallel work.",
+      "why_wrong": "2,000 x 1.5 minutes is about 50 hours, far beyond the 8-hour window.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S141"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Arithmetic (check when writing): per-tenant subagents 2,000 x 33,000 = 66,000,000 tokens (220% of 30M), time 2,000/20 = 100 rounds x 1.5 min = 150 min. Batches of 50 with per-tenant re-delegation: 40 x 25,000 = 1,000,000 start-up + 2,000 x 8,000 = 16,000,000 work = 17,000,000; about 20 failures re-delegated in one batch, about 25,000 + 160,000 = 185,000, total about 17.2M (57%); time 40 batches / 20 at once = 2 rounds x 50 x 1.5 min = 150 min, plus about 30 min for the retry batch = about 3 h of 8. Rerun whole batches: P(at least one failure in 50) = 1 - 0.99^50 = about 39.5%, about 16 of 40 batches rerun, about 16 x 425,000 = 6.8M extra, about 23.8M (79%, within budget) but it converts about 790 tenants a second time. Single agent: 2,000 x 1.5 min = 3,000 min = 50 h.",
+    "Each wrong option is ruled out by a different stated fact: per-tenant subagents by the token budget (start-up cost); whole-batch reruns by 'a tenant already converted must not be touched again' (they stay within budget, so only the requirement rules them out); the single agent by the 8-hour window. The correct option meets every requirement: per-tenant outcomes, no repeats, about 17.2M tokens, about 3 hours.",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, one subagent per tenant looks like the cleanest isolation and the best per-tenant visibility; only the start-up figure (25,000 tokens per subagent) against the 30M budget rules it out.",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; options describe the split, what the orchestrator does with failures, and what it accepts, in similar length (about 25 to 32 words); the batch-with-rerun option shares the correct option's opening by design (it differs only in how failures are handled), so Codex keeps both parallel but must not make the other two options start the same way; the correct option is not the longest by a clear margin and does not cite stem figures (plan/README.md lessons 3 and 4, authoring guide 4-3).",
+    "G-1.4-b: the token budget, concurrency, and window are the team's own; no SDK cap, default, environment variable, or product name decides; subagents are non-fork. G-1.4-c: no article figure; the start-up cost is the team's measurement. Not 3.8 (no idempotency key or retry policy as an option: 'must not be touched again' is a stated rule of the run, satisfied by re-delegating only failed tenants). Not 1.2-002 (rate-limit fan-out under load). Not 3.4-004 (tenant telemetry) or 1.1-003 (off-cycle payroll payments)."
+  ]
+}

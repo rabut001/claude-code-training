@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.3-004",
+  "setting": "insurance",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An insurer's policy-servicing inbox uses Claude to route each customer email to one of six servicing queues; only the queue name is used. Requirements: at least 97% routed correctly; the team's own limit of 2,000 tokens per email, input and output combined. Usage telemetry, per email: 10,220 tokens, made up of the queue definitions (1,100), the email (about 700), 40 worked examples (8,000), a written reasoning step (400), and the queue name (20). Routing accuracy is 98.1%. The examples and the reasoning step were added when two queues' definitions overlapped; those definitions have since been rewritten. Last week's evaluation of the current definitions alone, without examples or a reasoning step, routed 97.6% of 1,000 emails correctly. Keep the stem near 110 words; do not compute any option's tokens or say which parts are unneeded. End with a question such as 'Which change most effectively brings the inbox within the token limit while keeping routing accuracy at the requirement?'",
+  "tests": "Techniques added for a failure that no longer occurs are token cost with nothing behind them: when the task is simple and an evaluation shows clear instructions alone meet the floor, the right technique is zero-shot, and keeping part of the examples or the reasoning step still breaks the stated token limit.",
+  "correct": [
+    {
+      "point": "Remove the worked examples and the reasoning step, keeping the current queue definitions as the prompt; accept slightly lower routing accuracy than today.",
+      "basis": [
+        "S21",
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the worked examples but keep the reasoning step before the queue name; accept longer responses than a queue name alone.",
+      "why_wrong": "1,100 + 700 + 400 + 20 = 2,220 tokens per email, over the 2,000 limit, for a task the definitions alone route at 97.6%.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21",
+        "S23"
+      ]
+    },
+    {
+      "point": "Keep five of the worked examples and drop the reasoning step; accept a longer prompt than the definitions alone.",
+      "why_wrong": "Five examples at about 200 tokens each give 1,100 + 700 + 1,000 + 20 = 2,820 tokens, over the 2,000 limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Return the queue through structured output restricted to the six queue names, dropping the reasoning step but keeping the examples; accept a fixed output form.",
+      "why_wrong": "The 8,000 tokens of examples stay, so each email still uses about 9,820 tokens; the queue name was never the problem.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (every option names examples, the reasoning step, or the queue names); the correct option does not cite the 97.6% evaluation as its reason (put that in note); the correct option and one wrong option both open 'Remove the worked examples' (selection form), and the wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin; its shape differs from 2.3-001 to 2.3-003 (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the token breakdown, the limit, the accuracy, the history of the examples and reasoning step, and the definitions-only evaluation; it never says which parts are unneeded and never computes an option's total.",
+    "Stem facts and the option each rules out (arithmetic): breakdown 1,100 + 700 + 8,000 + 400 + 20 = 10,220 (matches telemetry). Correct: 1,100 + 700 + 20 = 1,820 <= 2,000 and 97.6% >= 97%. Keep reasoning: 2,220 > 2,000. Five examples (8,000 / 40 = 200 each): 2,820 > 2,000 (the option a reader who trusts few-shot picks without the stem). Structured output with examples: 1,100 + 700 + 8,000 + 20 = 9,820, plus the injected format prompt, > 2,000. The 97.6% figure and 'definitions since rewritten' show that the failure the techniques were added for no longer occurs.",
+    "Right in another stem: keeping the reasoning step when the limit allows it and the definitions alone fall below the floor; a few examples when their tokens fit and they are needed for accuracy; structured output when a parser fails on the queue name.",
+    "G-2.3-d: tokens are the team's own figures and limit; no prices; the arithmetic decides. G-2.3-a: the written reasoning step is wrong because of the tokens, never because a model declines written reasoning; no native-thinking option here (its token use is not given, so it could not be ruled out). G-2.3-b: the five-example option is wrong by tokens computed from the stem, not by a recommended count. G-2.3-c: no 'guarantees'. G-2.3-e: no effort, steering, or model-tier option.",
+    "Do not reuse the user's insurance-claims reference question or any claims subject: this is routing of servicing emails (address, billing, cancellation and the like), with no assignment of work to Claude, a system, and a person. Not 2.4 (the email and definitions are unchanged; the cut is the technique). Not CCDV-F 2612 4.1-002 (ticket routing judged by an LLM): no evaluation design, no judge. Do not reuse old Q2: no caching option."
+  ]
+}
