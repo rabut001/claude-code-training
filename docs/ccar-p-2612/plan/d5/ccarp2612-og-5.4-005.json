@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-5.4-005",
+  "setting": "education",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A university's registrar agent acts on students' chat requests, about 1,500 a day. State as short facts: a student can undo a section switch in the portal until the add deadline; a course withdrawal after week 4, about 40 a day, records a W grade and forfeits that course's tuition, and cannot be reversed. A registrar clerk approves every action before it runs; by the registrar's own audit, clerks approve 99.6% of requests in a median of 6 seconds, and students wait a median of 2 hours. Incident summary in prose: last term 31 withdrawals went through that the students had not meant; the agent had logged each of those requests as clear, and clerks re-reading the chats could not tell what the student intended in 26 of them. Do not say who could have caught the errors. End with a question such as 'Which change best prevents unintended withdrawals without holding up students' other requests?' Keep the stem within 110 words.",
+  "tests": "A checkpoint works only if the person at it can judge what decides the risk: a clerk who approves 99.6% in seconds and cannot tell the student's intent from the chat adds delay without safety, even when the gate is narrowed to the irreversible step; the person affected knows what they meant, so a pause that shows the student the withdrawal's effect and waits for their confirmation protects the irreversible step, while reversible switches run without approval.",
+  "correct": [
+    {
+      "point": "Let section switches run unapproved, and carry out each withdrawal only after the student confirms a summary of its grade and tuition effects; accept one more step for withdrawing students.",
+      "basis": [
+        "S84",
+        "S154",
+        "S158"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep a clerk's approval only on withdrawals, and let section switches run without any approval; accept that withdrawing students wait for a clerk's decision.",
+      "why_wrong": "Clerks could not tell the student's intent from the chat in 26 of the 31 cases, so a narrower gate still misses them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158",
+        "S01"
+      ]
+    },
+    {
+      "point": "Remove clerk approvals, and instruct the agent to ask the student a clarifying question whenever a request seems unclear; accept longer chats for unclear requests.",
+      "why_wrong": "The agent judged every one of the 31 requests clear, so its own sense of ambiguity would not have stopped them.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S155",
+        "S01"
+      ]
+    },
+    {
+      "point": "Run every request without approval, and have clerks audit a sample of each week's withdrawals with the students involved; accept that audits follow the change.",
+      "why_wrong": "A withdrawal after week 4 cannot be reversed, so an audit afterwards cannot undo the grade or the lost tuition.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Anthropic: Trustworthy agents in practice",
+      "url": "https://www.anthropic.com/research/trustworthy-agents"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item where 'gate the irreversible step' is insufficient by a stem figure (G-5.4-e, G-5.4-f; lesson 10): keeping the clerk's approval on withdrawals only reads as the textbook revision (it mirrors the principle and removes the delay on switches), and is ruled out by the audit: clerks could not tell intent in 26 of 31 cases. The approval figures (99.6% in 6 seconds) are the registrar's own audit, not an article figure.",
+    "Which stem fact rules out which option: '26 of them' rules out the clerk gate on withdrawals; 'the agent had logged each of those requests as clear' rules out the agent's clarifying question (G-5.4-c: the model's own pausing is not the checkpoint); 'cannot be reversed' rules out the weekly audit. 'Can undo a section switch until the add deadline' lets switches run in every option except the audit, where all requests run.",
+    "Airtight check: a reader might argue that students also confirm without reading; the stem gives no such figure, and the confirmation shows the effects the student cares about (grade and tuition), which only the student can judge against what they meant. A reader might argue that clerks with fewer prompts would read more carefully; they still lacked what decides, the student's intent, in 26 of 31. Do not let the correct option cite the audit or the 26 cases; the reason goes in its note.",
+    "Arithmetic (check when writing): 31 unintended withdrawals; 26 of 31 = about 84% that clerks could not resolve from the chat; about 40 withdrawals a day of 1,500 requests (under 3%).",
+    "Keep every 'accept' clause neutral ('one more step', 'wait for a clerk', 'longer chats', 'audits follow the change'); options 25 to 30 words; wrong options open differently (Keep / Remove / Run). Item 002 in this skill has the affected person's confirmation as a wrong option (customers cannot see depot clashes); here the affected person is the one who can judge: keep both decided by their own stem facts.",
+    "Not sample New Q3 (account-change agent; gate the immediately charged step, constrain the email, rely on the audit log). Not 1.1-004 (a person's own judgment shown Claude's recommendation first) or 5.2-002 (student-services assistant and an injection surface). Not CCAR-F 5.2 escalation set-ups (explicit request for a human, sentiment, self-reported confidence)."
+  ]
+}
