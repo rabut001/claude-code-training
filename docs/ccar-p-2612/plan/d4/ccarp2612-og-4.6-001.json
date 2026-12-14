@@ -1,0 +1,77 @@
+{
+  "id": "ccarp2612-og-4.6-001",
+  "setting": "saas-tenant",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A B2B SaaS platform embeds an admin assistant in each tenant's console. Each request sends, in this order, the tools array (the definitions of the tenant's enabled integrations), a system prompt holding the platform rules (9,000 tokens, identical for every tenant), then the conversation, with a cache mark on the newest message. The app builds the tools array on each request by querying the tenant's enabled integration services concurrently and appending each service's definitions as its response arrives. Quote two typical late-turn `usage` excerpts: a tenant with one integration, `\"cache_read_input_tokens\": 15800, \"cache_creation_input_tokens\": 900, \"input_tokens\": 120`; a tenant with four, `\"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 21400, \"input_tokens\": 120`. Tenants with three or more integrations are 30% of tenants and 72% of the assistant's spend; in their spend, cache writes are 70% and output 11%. The floor: at least 85% of conversations rated resolved for every tenant (now 88%). A trial replacing the rules with a 3,000-token summary for those tenants resolved 79% of their conversations. Do not say that the tool order changes between requests or name the cause. End with a question such as 'Which change most effectively reduces the assistant's spend without breaking the resolution floor?'",
+  "tests": "Read the cache hit rate from the usage fields and find what breaks the prefix: the same tools, rules, and history are resent seconds apart, yet tenants with several integrations read nothing from the cache because their tool definitions arrive in a different order on each request, and the prefix is matched in order from the tools onward; a fixed order turns those writes into reads with no change to what the model reads, so the floor holds, while a second cache mark after the rules still sits behind the changing tools, a shorter rules summary breaks the floor, and shorter replies act on a small share.",
+  "correct": [
+    {
+      "point": "Sort each tenant's tool definitions into one fixed order before the request is sent; accept an ordering step in the request builder.",
+      "basis": [
+        "S12",
+        "S27",
+        "S26"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a second cache mark at the end of the platform rules so they can be read on their own; accept one more mark on every request.",
+      "why_wrong": "The rules come after the tools, so a tool list in a new order still invalidates them and they are written again.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S12",
+        "S26"
+      ]
+    },
+    {
+      "point": "Replace the platform rules with a 3,000-token summary for tenants with three or more integrations; accept a shorter rule text for those tenants.",
+      "why_wrong": "The trial resolved 79% of those tenants' conversations, below the 85% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Instruct the assistant to answer in fewer sentences, cutting output tokens by about a third; accept briefer answers for administrators.",
+      "why_wrong": "Output is 11% of those tenants' spend; cache writes, at 70%, are untouched.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12",
+        "S17"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Cache diagnostics",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the same 'action; accept ...' form with a neutral accept clause (plan/README.md).",
+    "Symptom item: the stem shows the request order, how the tools array is built (concurrent queries, appended as responses arrive), and the usage contrast; it never says the order varies, never names a cache miss reason, and never says 'tools changed'.",
+    "Arithmetic (for notes): one-integration tenant total input 15,800 + 900 + 120 = 16,820, read share about 94%; four-integration tenant 0 + 21,400 + 120 = 21,520, read share 0%. Shorter replies: a third of 11% is about 4% of those tenants' spend. The fixed order leaves the tokens the model reads unchanged and turns the repeated prefix into reads, as with one-integration tenants; no price or multiplier is needed (reads cost less than writes, G-4.6-b).",
+    "Stem facts that rule out each wrong option: second cache mark (the best-practice 'add a breakpoint' a reader picks without the stem) by the stated order tools → rules → conversation and the zero read for multi-integration tenants; summary by the 79% trial against the 85% floor; shorter replies by the 11% output share. Right in another stem: a second mark when the tools are stable and only the conversation changes; a summary when its trial meets the floor; shorter replies when output dominates.",
+    "G-4.6-b: no lifetime, minimum, multiplier, cache diagnostics, or pre-warming in options; usage quoted in documented form (S26). G-4.6-d: no feature names (tool search, deferred loading). Not 2.5-001 (saas-tenant breakpoints across tenants with a per-tenant guide): here caching is placed correctly and the cause is a nondeterministic tool order; not 2.4-002 (cache already read, output repeats text); not old sample Q2 (caching is already on; no 'cache the system prompt' answer)."
+  ]
+}
