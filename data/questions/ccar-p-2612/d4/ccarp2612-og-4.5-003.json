@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-4.5-003",
+  "exam": "ccar-p-2612",
+  "domain": "d4",
+  "subdomain": "4.5 Root-Cause Isolation from Logs and Traces",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "An SRE incident agent assigns each service to a subagent, then merges numbered findings. Postmortems found causal errors missing from 14 of 90 summaries. Complete traces show one payments-gateway subagent's four `search_logs` calls returned `tool_result` blocks without `is_error`, including the causal lines. Its report ended midway through finding 7 with `\"stop_reason\": \"max_tokens\"` and `\"usage\": {\"input_tokens\": 41200, \"output_tokens\": 2000}` against a 2,000-token output limit. The summary included its six complete findings as returned. One subagent ended this way in all 14 affected runs, none of the other 76. Replaying those 14 with identical tool results and a 6,000-token limit recovered the causal finding in 13. Which change most directly prevents these omissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check subagent stop reasons in code and continue reports stopped at the output limit before merging, marking unfinished reports incomplete; accept longer runs for busy services.",
+        "note": "A report stopped at its output limit is incomplete; continue it before merging or explicitly preserve its incomplete status."
+      },
+      {
+        "id": "b",
+        "text": "Instruct the coordinator to check that every service assigned to a subagent appears in the final summary before finishing; accept a longer coordinator turn for this check.",
+        "note": "The service already appeared with six findings; checking service coverage does not recover a finding the subagent never finished."
+      },
+      {
+        "id": "c",
+        "text": "Require the coordinator to copy every subagent's findings verbatim into the incident summary rather than restating them in its own words; accept longer summaries for on-call engineers.",
+        "note": "The summary already included the six complete findings as returned; the merge did not alter or lose those findings."
+      },
+      {
+        "id": "d",
+        "text": "Increase the log lines fetched by each subagent's `search_logs` calls so it examines more evidence before writing its numbered findings; accept larger tool results in subagent contexts.",
+        "note": "The causal lines were already fetched; replaying identical results with more output space recovered the finding in 13 cases."
+      }
+    ],
+    "explanation": "Inspect intermediate responses for completion before blaming later synthesis; correct downstream processing cannot recover findings that an upstream response never produced."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
