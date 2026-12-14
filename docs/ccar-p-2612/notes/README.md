@@ -28,6 +28,7 @@ CCDV-F 2612 のまとめ資料（`docs/ccdv-f-2612/notes/README.md`）と同じ�
 
 | スキル | 状態 | verified |
 |---|---|---|
+| 3.1 | 作成済み（量産。CHANGED・INVERTED の差はない。差の方針は Claude が決定。G-3.1-c は CCAR-F G-2.3-i と違う） | 2026-12-14 |
 | 3.2 | 作成済み（試作の準備。CHANGED・INVERTED の差はない。差の方針を決定済み。CCDV-F と違う方針の G-3.2-b はユーザーが決定） | 2026-12-14 |
 | 3.8 | 作成済み（試作の準備。CHANGED・INVERTED の差はない。差の方針を決定済み） | 2026-12-14 |
 
