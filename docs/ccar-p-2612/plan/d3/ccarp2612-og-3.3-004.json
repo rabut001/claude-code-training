@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.3-004",
+  "setting": "fin-services",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "binding-constraint",
+  "situation": "An asset manager's research assistant answers analysts' questions about one annual report at a time. Each request sends the whole report (about 90,000 tokens) plus the question; analysts ask 10 to 30 questions per report, usually one to three minutes apart. Requirements: follow-up answers within 5 seconds at p95 (the first question on a report may take longer), and at least 92% correct on the team's evaluation set. Show usage telemetry in prose: follow-up requests average about 90,400 input tokens with zero cache reads and about 150 output tokens; p95 11 seconds; about 85% of each request's time passes before the first output token. Accuracy is 94%. Earlier trials: sending only the ten most relevant report sections scored 85%; a smaller model tier scored 87%. Keep the stem near 110 words; do not say which requirement binds. End with a question such as 'Which option names the change the binding requirement calls for and the trade-off the team accepts?'",
+  "tests": "Latency binds and the time is spent processing the same long document before the first token on every follow-up; caching the document after the first question lets follow-ups resume from it with no change to what the model reads, so accuracy keeps its margin; the trade-off is that the first question still pays the full processing time. Cutting the document or the tier relieves latency but breaks the accuracy floor; shorter answers act only on the small output share.",
+  "correct": [
+    {
+      "point": "Cache the report after a session's first question so that follow-ups resume from it; the team accepts that each first question still takes as long as today.",
+      "basis": [
+        "S26",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send only the ten report sections most relevant to each question; the team accepts that answers lose some context from the rest of the report.",
+      "why_wrong": "The trial put that change at 85% correct, below the 92% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S146",
+        "S17"
+      ]
+    },
+    {
+      "point": "Move the assistant to a smaller, faster model tier; the team accepts somewhat less accurate answers in exchange for the speed it gains.",
+      "why_wrong": "The trial put the smaller tier at 87% correct, below the 92% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S17",
+        "S11"
+      ]
+    },
+    {
+      "point": "Limit answers to two sentences each; the team accepts terser answers, while every request keeps the full report so that accuracy holds.",
+      "why_wrong": "About 85% of the time passes before the first token; even no output at all leaves about 9.4 seconds.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the 'change; the team accepts …' form with a trade-off of similar weight (binding-constraint ask; plan/README.md, authoring guide 4-3). Do not open every option with 'Latency binds'.",
+    "Tradeoff item: three options relieve or touch latency; the stem's figures decide. Arithmetic (check when writing): 11 s x 85% = about 9.35 s before the first token, about 1.65 s generating; shorter answers can save at most about 1.65 s, leaving about 9.4 s > 5 s. Ten sections 85% < 92%; smaller tier 87% < 92%. Caching changes nothing the model reads, so accuracy stays at 94%.",
+    "Numeric effects (pilot lesson): the report (about 90,000 tokens) is far above every model's minimum cacheable length; follow-ups arrive one to three minutes apart, inside the default cache lifetime, so no option or explanation needs the lifetime value. The explanation says follow-ups resume from the cached report instead of reprocessing it [S26] and claims no speed-up figure (G-3.3-c); the other three options are ruled out with certainty by the stem's figures, so the item does not depend on how close to 5 seconds caching lands.",
+    "Do not reuse old sample Q2 (the same long system prompt on every request; static content first and caching): here the repeated content is a per-session document the analyst loads, the issue is follow-up latency not cost, and no option is about prompt order or breakpoint placement (2.5). Do not reuse pilot 3.8-004 (caching to stay under an input-token rate limit): no rate limits here.",
+    "Right in another stem: ten relevant sections when questions are local to one section (accuracy measured above the floor); a smaller tier when its measured accuracy clears the floor; shorter answers when generation dominates the time (item 3.3-005).",
+    "G-3.3-a: tiers in relative terms. G-3.3-b: no effort or fast-mode option. G-3.3-c: no cache lifetime, minimum, price multiplier, or `cache_control` in options. G-3.3-g: dollar cost not mentioned (do not mention cache write or read prices)."
+  ]
+}
