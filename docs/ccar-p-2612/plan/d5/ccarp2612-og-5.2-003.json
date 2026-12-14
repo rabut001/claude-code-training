@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-5.2-003",
+  "setting": "knowledge-base",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A company's knowledge-base team runs a competitive-pricing agent. Each run researches one competitor: it fetches about 20 of that competitor's public web pages and updates the competitor's price table in the internal knowledge base through a page-editing tool that can edit any page. Fetched text already arrives JSON-encoded in tool results labeled with its URL, and the system prompt says fetched content is data. Last month, hidden text on a competitor's page led a run to rewrite the internal sales-playbook page. Requirements, as short facts: each run may change only the price table of the competitor it was started for; about 350 updates a day must reach the knowledge base within an hour; the knowledge-base team can review at most 40 edits a day. Red-team result in prose: a smaller, faster model's injection screen flagged 188 of 200 planted pages. End with a question such as 'Which approach best meets these requirements?' Keep the stem within 110 words.",
+  "tests": "When the agent that reads untrusted pages also holds a tool whose effect must never follow from page text, the control that holds is structural: the reading agent loses the effectful tool and returns only fixed fields, and deterministic code applies them to the one target the run was started for, so injected text has no route to another page; a screen lowers the rate, review breaks the volume, and a section-wide scope still reaches other competitors.",
+  "correct": [
+    {
+      "point": "Remove the editing tool from the agent, which returns prices in a fixed schema that application code writes to that competitor's table; accept losing free-text notes.",
+      "basis": [
+        "S52",
+        "S79"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Screen every fetched page with a smaller, faster model before the agent reads it and withhold the flagged pages; accept one more call per page.",
+      "why_wrong": "It missed 12 of 200 planted pages, so a page could still steer an edit beyond the run's own table.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S52",
+        "S157"
+      ]
+    },
+    {
+      "point": "Send each knowledge-base edit the agent proposes to the knowledge-base team for approval before it is applied; accept a reviewer's sign-off on every edit.",
+      "why_wrong": "About 350 updates a day against a review capacity of 40 a day cannot meet the one-hour requirement.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S134"
+      ]
+    },
+    {
+      "point": "Restrict the editing tool so that it can change only pages in the knowledge base's competitor section; accept maintaining that section's page list over time.",
+      "why_wrong": "Injected text could still change another competitor's table, and each run may change only its own competitor's table.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S52",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    },
+    {
+      "title": "Managed Agents: Risks and boundaries",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item: three options are sound in general (screen tool output, human approval, narrowing a tool's scope); the stem's requirements and figures decide. The binding requirement is 'each run may change only the price table of the competitor it was started for'; the volume and review figures rule out approval; the red-team figure rules out the screen as the control that holds.",
+    "Arithmetic (check when writing): 200 - 188 = 12 planted pages missed (6%); 350 updates a day > 40 reviews a day; about 350 runs x 20 pages = about 7,000 fetched pages a day, so even a small share of hostile pages meets the screen often. Do not put the 7,000 in the stem unless needed.",
+    "Lesson 1 and lesson 10: the textbook answers are a screen on tool results and placement with labeling and policy; placement is already in place (stem fact), the screen is ruled out by the miss figure. The tool-scope option reads as least privilege and is ruled out only by the per-competitor requirement. Accept clauses are neutral ('a reviewer's sign-off on every edit', not 'edits wait').",
+    "Airtight check: the stem must say the editing tool can edit any page and that each run targets one competitor named when it starts, so code can write to that one table. A reader might say the fixed-schema output can still carry a false price: the requirement concerns which table changes, not price accuracy, and the item does not claim injection becomes impossible (G-5.2-b). No stated requirement needs free-text notes.",
+    "G-5.2-b: 'prevent' comes from a structural control (the reading agent has no editing tool; code writes to one target). G-5.2-c: 'a smaller, faster model', the team's own figures, never the only control for an effect that must not happen. G-5.1-f and 5.4: approval appears only as a wrong option ruled out by volume.",
+    "Not 3.1-001 or 3.1-003 (removing tools a subagent or read-only agent never uses): here the write is needed, so it moves to deterministic code that applies fixed fields. Not CCDV-F 7.1-004 or 7.1-005 (screen misses in contract review, invoices marked ready to pay). Wrong options do not share an opening phrase; options 25 to 26 words; the correct option cites no stem fact as its reason."
+  ]
+}
