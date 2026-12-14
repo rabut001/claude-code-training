@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.1-002",
+  "setting": "healthcare",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A health plan's prior-authorization intake uses Claude to extract fields from 20,000 faxed request forms a day; a schema check rejects an invalid extraction and the form is attempted again, up to four attempts. Requirements: at least 97% of forms extracted and validated without staff entry; each form done within 60 seconds at p95; spend under $400 a day. The team chose the smallest tier: $0.012 per attempt, against $0.017 for the middle tier and $0.05 for the most capable tier. Show first-week telemetry in prose: $420 a day; p95 72 seconds; about 18 seconds per attempt; validated by the first attempt 55%, by the second 80%, by the third 90%, by the fourth 97%. Trials at each tier's best setting: middle tier 96% by the first attempt, 99% by the second, 25 seconds per attempt; most capable tier 99% by the first, 40 seconds per attempt. Keep the stem near 110 words; do not compute average attempts or cost per completed form, and do not say that re-attempts cause the overspend or the slow forms. End with a question such as 'Which change brings the intake within all three requirements?'",
+  "tests": "Compare tiers on cost and time per completed request, not per call: the smallest tier's re-attempts multiply its price and its time per form, so the middle tier, dearer per attempt but rarely re-attempted, is the only option inside the floor, the latency limit, and the budget; each rejected alternative breaks one stated limit.",
+  "correct": [
+    {
+      "point": "Move extraction to the middle tier; accept paying more for each attempt than the current tier charges.",
+      "basis": [
+        "S12",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move extraction to the most capable tier; accept the highest price per attempt for the best first-attempt validation rate.",
+      "why_wrong": "About 20,000 x 1.01 x $0.05 = about $1,010 a day, far over the $400 budget.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Keep the current tier and stop after the second attempt, routing the remaining forms to staff for manual entry; accept more staff work.",
+      "why_wrong": "Only 80% are validated by the second attempt, below the 97% floor for forms done without staff entry.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Keep the current tier but send four attempts at once and keep the first that validates; accept the calls whose output is discarded.",
+      "why_wrong": "Every form then costs 4 x $0.012 = $0.048, about $960 a day, over the $400 budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase ('Move …' twice and 'Keep the current tier …' twice is the selection form; vary the rest); every option carries a trade-off of similar weight; the correct option is not the longest (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the spend, the p95, the per-attempt prices and times, and the cumulative validation shares, but never says that re-attempts cause the overspend or the slow forms, and never gives average attempts or cost per completed form.",
+    "Arithmetic (check when writing): smallest tier shares by attempt 55 / 25 / 10 / 10 (the last 10% includes the 3% never validated); average attempts 0.55 + 0.50 + 0.30 + 0.40 = 1.75; 20,000 x 1.75 x $0.012 = $420 (matches telemetry); p95 falls in the four-attempt group, 4 x 18 = 72 s (matches). Middle tier: 96% at one attempt, 3% at two, 1% at up to four: average at most 0.96 + 0.06 + 0.04 = 1.06; 20,000 x 1.06 x $0.017 = about $360 <= $400; p95 in the one-attempt group, 25 s (two attempts 50 s) <= 60 s; 99% >= 97%. Most capable: about 1.01 attempts x $0.05 x 20,000 = about $1,010 > $400; 40 s; 99%. Stop after two: 80% < 97%; spend 20,000 x 1.45 x $0.012 = $348; 36 s. Four at once: 20,000 x 4 x $0.012 = $960 > $400; about 18 s; about 97% validated.",
+    "Stem-fact lesson: the option a best-practice reader keeps without the stem (the smallest tier for high-volume extraction with checkable outputs, fixed by capping or parallelizing attempts) is wrong because of the stated attempt shares and prices; the correct option is a tier dearer per attempt. Write 'without staff entry' into the requirement so routing leftovers to staff cannot count toward the 97%.",
+    "Right in another stem: the most capable tier when the budget allows about $1,010; stopping early when the floor is lower; parallel attempts when time binds and the budget has room; the smallest tier when its first-attempt rate is high.",
+    "G-2.1-d: costs are per attempt as measured; no per-token prices; explanations cite cost per completed task [S12] as the principle. G-2.1-a: tiers in relative terms. G-2.1-c: 'each tier's best setting' folds effort in; no effort, re-run-at-higher-effort, or fast-mode option. G-2.1-f: explanations name the limit each rejected option breaks. No diagnosis or treatment content: the forms are administrative requests.",
+    "Not 3.3 (3.3 does not let dollar cost decide) and not 4.6 (spend and latency reduced from telemetry with levers such as caching or batching): every option here keeps or changes the tier for the whole workload. Do not reuse 3.8 set-ups on retries after timeouts; nothing here concerns duplicates or idempotency."
+  ]
+}

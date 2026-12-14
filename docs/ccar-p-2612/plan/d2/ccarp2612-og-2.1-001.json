@@ -1,0 +1,77 @@
+{
+  "id": "ccarp2612-og-2.1-001",
+  "setting": "retail",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An online retailer's support team is choosing the model tier for an assistant that drafts replies to customer messages. Summarize their discovery notes in prose: 50,000 messages a day; customers pick a category on the contact form, and 80% are order-status or returns questions, 20% damage or warranty disputes. Requirements: at least 92% of drafts correct over that mix; each draft within 5 seconds at p95 in every category; spend under $600 a day. Trial on 1,000 messages weighted like real traffic, each tier at its best setting (status-and-returns / disputes accuracy, p95, cost per message): smallest tier 95% / 70%, 1.5 s, $0.004; middle tier 96% / 85%, 3 s, $0.014; most capable tier 97% / 94%, 7 s, $0.03. Keep the stem near 110 words; do not compute any blended figure or say which configuration passes. End with a question such as 'Which tier selection meets every requirement in the notes?'",
+  "tests": "Select the tier configuration that satisfies every binding latency, cost, and quality limit for the workload profile: only routing by the known category (smallest tier for status and returns, middle tier for disputes) meets the accuracy floor, the per-category latency limit, and the daily budget; each rejected alternative breaks one stated limit.",
+  "correct": [
+    {
+      "point": "Route order-status and returns messages to the smallest tier and disputes to the middle tier; accept running and evaluating two tier configurations.",
+      "basis": [
+        "S140",
+        "S12",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run every message on the middle tier; accept a higher cost per message in exchange for one configuration that handles both categories.",
+      "why_wrong": "It meets accuracy (93.8%) and time, but 50,000 x $0.014 = $700 a day exceeds the $600 budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Route order-status and returns messages to the smallest tier and disputes to the most capable tier; accept the highest cost per message on disputes.",
+      "why_wrong": "Accuracy (94.8%) and spend ($460) pass, but disputes take 7 seconds at p95, past the 5-second limit.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Run every message on the smallest tier; accept weaker dispute drafts in exchange for the fastest and cheapest replies across both categories.",
+      "why_wrong": "Over the mix it reaches 0.8 x 95% + 0.2 x 70% = 90%, below the 92% floor.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S11",
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Choosing a model",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase beyond the tier verb ('Run every message on …' / 'Route … to …' is the selection form; vary the trade-off clauses); every option carries a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Arithmetic (check when writing): mix 80/20 of 50,000 = 40,000 + 10,000. Smallest all: 0.8 x 95 + 0.2 x 70 = 90% < 92%; $200; 1.5 s. Middle all: 76.8 + 17 = 93.8%; 3 s; 50,000 x 0.014 = $700 > $600. Correct split: 0.8 x 95 + 0.2 x 85 = 93% >= 92%; slowest route 3 s <= 5 s; 40,000 x 0.004 + 10,000 x 0.014 = $160 + $140 = $300 <= $600. Smallest + most capable: 76 + 18.8 = 94.8%; $160 + $300 = $460; disputes p95 7 s > 5 s. Most capable for everything (not an option): 7 s and $1,500, both over.",
+    "Stem-fact lesson: the options a best-practice reader picks without the stem (one middle tier as the safe compromise; route the hard category to the most capable tier) are wrong because of stated figures ($700 against $600; 7 s against 5 s in every category). Write 'in every category' so the latency limit clearly applies to disputes alone.",
+    "Right in another stem: the middle tier alone when the budget allows $700; the most capable tier for disputes when the latency limit is looser; the smallest tier alone when its dispute accuracy lifts the mix above the floor.",
+    "G-2.1-e: the split is the answer only because the figures make it the only option meeting all three limits, and the category is known up front (customers pick it on the form), so routing needs no classifier; describe the split by effect; no advisor, orchestrator, or Managed Agents wording. G-2.1-a: tiers in relative terms (smallest, middle, most capable); all figures are the team's own trial. G-2.1-c: 'each tier at its best setting' folds effort in; no effort or fast-mode option. G-2.1-d: cost per message as measured, no per-token prices. G-2.1-f: explanations name the limit each rejected option breaks.",
+    "Not 3.3 (one lever under a binding accuracy or latency limit, dollar cost never decides): here every option is a tier selection and the budget decides one rejection. Do not reuse 3.3-002 (rule-group chain vs a more capable tier) or 3.3-005 (faster tier vs shorter output), or new sample Q1's three-way conflict."
+  ]
+}
