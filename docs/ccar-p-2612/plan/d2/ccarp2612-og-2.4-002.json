@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.4-002",
+  "setting": "legal-compliance",
+  "material": "cost-telemetry",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A legal team's contract-review service sends each vendor contract to Claude in a single call, with the team's negotiation guidelines as a cached prefix, and gets back the full contract revised with tracked changes plus a short rationale per change. The document system applies changes by clause number; lawyers accept the proposed wording unchanged for 80% of changes and read every rationale. Present usage telemetry over 4,000 contracts a month in prose: output averages 28,000 tokens per contract (26,000 revised text, 2,000 rationale); on average 9 clauses change, about 6% of the text; share of spend is output 72%, uncached input (the contract) 20%, cache writes 4%, cache reads 4%. Monthly spend runs 50% over the team's limit. Keep the stem near 105 words; do not compute any option's saving or say which share is the problem. End with a question such as 'Which change most effectively brings spend within the limit without losing anything the lawyers use?'",
+  "tests": "Read cache behavior and spend shares before proposing caching: the repeated guidelines are already read from the cache and the contract is read once per call, so the gap sits in output, most of which repeats unchanged contract text; returning only the changed clauses with their numbers, wording, and rationale closes the gap and keeps everything the lawyers use, while a list without wording meets the budget but removes the wording they accept.",
+  "correct": [
+    {
+      "point": "Return only the changed clauses, each with its number, proposed wording, and rationale; accept no full revised copy from Claude.",
+      "basis": [
+        "S13",
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Extend caching from the guidelines to the contract text as well; accept a cache write for each contract the service reviews.",
+      "why_wrong": "Each contract is read in one call, so nothing reuses the entry; even removing all uncached input saves at most 20% of spend, short of the third needed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S26",
+        "S29"
+      ]
+    },
+    {
+      "point": "Drop the rationale and return the revised contract with tracked changes alone; accept that lawyers work out the reason for each change.",
+      "why_wrong": "Rationale is 2,000 of 28,000 output tokens, about 5% of spend, far short of a third; lawyers read every rationale.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S13"
+      ]
+    },
+    {
+      "point": "Return only a list of the clauses that need changes, with a rationale for each; accept that lawyers draft the new wording themselves.",
+      "why_wrong": "It meets the limit, but lawyers accept the proposed wording for 80% of changes and the system applies it, so the wording is used.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the spend shares, the output breakdown, how changes are applied and used, and the overrun; it never says output is the problem or that caching already works.",
+    "Arithmetic (check when writing): 50% over means spend must fall by at least 1/3 (33.3%). Correct: output 9 clauses ~ 6% x 26,000 = 1,560 + 2,000 rationale = 3,560 (about 3,600 with clause numbers); output falls by about 87%; spend falls by about 0.72 x 0.87 = 63% >= 33%. Caching the contract: the uncached input share is 20%, so at most 20% (and with one call per contract there is no read, only a write that costs more) < 33%; this is the option a best-practice reader picks without the stem, ruled out by 'single call' and the shares. Drop rationale: 0.72 x 2,000 / 28,000 = 5.1% < 33%. List without wording: output falls to about 2,000 tokens, meets the limit, ruled out by '80% accepted unchanged' and 'the system applies changes' (the 'without loss' decider).",
+    "Right in another stem: caching the contract when several calls read it within the lifetime; dropping the rationale when output is mostly rationale; a list of clauses when lawyers write their own wording.",
+    "G-2.4-a: the budget is the team's own limit with the stated volume; figures are the team's measurements; no model named; the arithmetic decides. G-2.4-b: no price, multiplier, lifetime, minimum length, or breakpoint rule; caching is not the answer. G-2.4-c: no tokenizer or counting endpoint. G-2.4-d: cuts described by effect; no compaction, context editing, window size, larger-window, or tier option. Output is billed more than input but the item never needs that fact: the stem gives spend shares.",
+    "Not 3.7-002 (playbooks loaded up front under a latency limit): call the reference 'negotiation guidelines', no latency limit, no on-demand loading. Not 3.3-004 (caching a long document across follow-ups): one call per contract, no follow-ups. Not New Q1 (contract analysis with residency): no residency, surface, or runtime."
+  ]
+}
