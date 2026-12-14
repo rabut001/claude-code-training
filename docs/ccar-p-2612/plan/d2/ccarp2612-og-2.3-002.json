@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-2.3-002",
+  "setting": "education",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A school district's writing-feedback assistant gives each student essay a level from 1 to 4 on the rubric's use-of-evidence criterion, with comments; students see only the level and the comments. The system prompt defines each level in two sentences; the model's native thinking is on. Evaluation against 400 teacher-scored essays: 95% agreement on the 310 clear essays; 58% on the 90 essays that fall between two adjacent levels, where two teachers agree with each other 92% of the time. Re-running a borderline essay changed the assistant's level in 35% of runs. The team has rewritten the definitions twice, the second time stating what separates each pair of adjacent levels; borderline agreement stayed between 56% and 61%. Thinking summaries on borderline essays show the model weighing the essay against both adjacent definitions. Every response returned a level from 1 to 4. Keep the stem near 110 words; do not say what the prompt lacks or mention examples. End with a question such as 'Which change most effectively brings the borderline levels in line with the teachers' without unnecessary token cost?'",
+  "tests": "When outputs split on boundary cases although the definitions are explicit and the reasoning already weighs them, the words do not settle where the line lies; a few examples of scored boundary cases show it, which instructions, more reasoning, or a constrained output format cannot.",
+  "correct": [
+    {
+      "point": "Add a few teacher-scored essays from each boundary between adjacent levels, each with its level and a one-line reason; accept a longer prompt on every request.",
+      "basis": [
+        "S21",
+        "S37"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite each level's definition to spell out what separates it from the levels on either side; accept a longer rubric in the prompt.",
+      "why_wrong": "The team already rewrote the definitions that way, and borderline agreement stayed between 56% and 61%.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S21",
+        "S37"
+      ]
+    },
+    {
+      "point": "Instruct the assistant to compare the essay with both adjacent definitions in writing before the level, removed before students see it; accept longer responses.",
+      "why_wrong": "The thinking already weighs both adjacent definitions; written reasoning repeats that comparison at extra output tokens.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S21",
+        "S23"
+      ]
+    },
+    {
+      "point": "Return the level through structured output restricted to the values 1 to 4, with the comments in their own field; accept a fixed response layout.",
+      "why_wrong": "Every response already returned a level from 1 to 4; the failure is which level, not its form.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S22"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Increase output consistency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (each option names definitions, levels, or comments); wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin; its shape differs from 2.3-001's 'Revise the record to turn on …' (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the definitions, the thinking setting, the agreement figures, the re-run instability, the two rewrites, and what the thinking summaries show; it never says the prompt has no examples or that the line between levels is unsettled by words.",
+    "Stem facts and the option each rules out: 'rewritten twice, the second time stating what separates each pair of adjacent levels; stayed 56–61%' rules out the definition rewrite (the option a reader who favours clear instructions picks without the stem); 'thinking summaries show the model weighing the essay against both adjacent definitions' rules out prompted written comparison (the reasoning already happens; the written copy only adds output tokens, the 'without unnecessary token cost' side condition); 'every response returned a level from 1 to 4' rules out structured output. Teachers' 92% mutual agreement shows the boundary is learnable from their scoring. Arithmetic: 310 + 90 = 400.",
+    "Right in another stem: a definition rewrite when the definitions were vague and never revised; prompted reasoning when thinking is off and the errors are reasoning slips; structured output when a parser fails on the level's form.",
+    "G-2.3-b: 'a few' examples, with a one-line reason each; no count or tag decides. G-2.3-a: no model name; prompted reasoning is wrong because the reasoning already happens, never because a model declines written reasoning; no 'adaptive', 'display', or budget wording ('thinking summaries' only as observed evidence). G-2.3-c: structured output is wrong only because forms were already valid. G-2.3-e: no effort, steering, sampling, or model-tier option.",
+    "Not 2.2 (the stem says the definitions were already revised; the answer adds a technique, not a scope, format, or behavior rule). Not 4.x (the evaluation is given, not designed); no judge. Not CCAR-F 4.1 / 4.2 (severity examples for code review) or CCDV-F 2612 4.1 judge items. No diagnosis-like student data; the setting is grading assistance with teacher review."
+  ]
+}
