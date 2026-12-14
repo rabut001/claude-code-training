@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-6.2-003",
+  "setting": "logistics",
+  "material": "requirement",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "An airline's airport kiosks run a rebooking assistant for passengers whose flights were cancelled: it proposes new flights and checks each offer with a fare-rules tool before showing it. State airport operations' requirement in prose: every passenger gets an offer, or is handed to the agent queue, within 10 seconds of asking. Give the team's load test at peak volume in prose: of 2,000 requests, 96% of offers arrived within 10 seconds and the rest took 10 to 19 seconds; in an earlier run without the fare-rules check, 6% of offers broke fare rules, and the kiosk may not show such an offer. Kiosks handle about 3,000 requests on a disruption day. Quote the draft decision record's consequences sentence inline: 'Response times meet operations' 10-second requirement.' Do not compute the daily count over 10 seconds. End with a question such as 'Which revision of the record best addresses operations' requirement without overstating certainty about the assistant's behavior?' Stay within 110 words.",
+  "tests": "A record must not claim a requirement is met when its own measurement shows a share that misses it: 4% of load-test requests took over 10 seconds, so the revision states that share and adds what happens to those passengers (a 10-second handoff to the agent queue), accepting about 3,000 x 4% = 120 extra handoffs on a disruption day; latency is a measured distribution, not a promise.",
+  "correct": [
+    {
+      "point": "Add a 10-second cutoff that hands the passenger to the agent queue, and state that 4% of load-test requests took longer; accept about 120 extra handoffs on a disruption day.",
+      "basis": [
+        "S01",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Shorten the offer prompt so the assistant replies within 10 seconds, and state that every passenger now receives an offer in time; accept shorter offer explanations at the kiosk.",
+      "why_wrong": "No measurement shows the shorter prompt brings every request under 10 seconds; the claim promises behavior the team has not measured.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S141"
+      ]
+    },
+    {
+      "point": "State that 4% of load-test requests took 10 to 19 seconds and that times on disruption days may differ; accept a weekly latency report to operations.",
+      "why_wrong": "Passengers past 10 seconds still get neither an offer nor a handoff, so operations' requirement stays unmet.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Run the fare-rules check after the offer is displayed so offers arrive sooner, and state the share the check rejects; accept correcting rejected offers at the gate.",
+      "why_wrong": "Unchecked offers broke fare rules 6% of the time, and the kiosk may not show such an offer.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; wrong options start differently (Shorten / State / Run; the correct option uses Add); every option has a neutral 'accept ...' clause; options about 26 to 30 words, the correct option not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Direct item: the defect is visible in the record (the consequence sentence says the requirement is met; the team's own load test shows 4% over 10 seconds). The stem quotes the sentence and the figures and does not comment on them.",
+    "Side condition (G-6.2-b): the shorter-prompt revision addresses the requirement by claim but overstates certainty (no measurement after the change; right in another stem where a re-run shows all requests within the limit); the report-only revision states uncertainty and leaves the passengers past 10 seconds without an offer or handoff (right in another stem where the requirement is a target to track, not a per-passenger rule). Moving the check after display is right in another stem where fare-rule breaks can be fixed later; the stated 6% and 'may not show such an offer' rule it out.",
+    "Arithmetic (check when writing; no computed figure in the stem): 3,000 x 4% = 120 handoffs on a disruption day. Load-test 2,000 x 4% = 80 requests took 10 to 19 seconds.",
+    "Not 6.1-001 (it-ops alert notes with a 30-second commitment computed from sequential calls): here a decision record's consequence sentence is corrected against the team's own load test. Not 3.3 (relieving a binding constraint) or 4.6 (cost and latency attribution). Not the logistics set-ups 1.3-003, 1.5-003, 2.3-001, 2.6-004, 3.3-005, 5.4-002 (freight forwarder and parcel carrier systems)."
+  ]
+}

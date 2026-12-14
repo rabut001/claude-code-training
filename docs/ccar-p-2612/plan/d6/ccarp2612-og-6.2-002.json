@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-6.2-002",
+  "setting": "healthcare",
+  "material": "eval-results",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A hospital network's release-of-information office sends clinical notes to outside researchers, about 500 records a week. Claude removes patient identifiers, then a pattern check catches identifier formats (record numbers, phone numbers, dates). Give the evaluation results in prose: 1,200 typed notes, 3 identifiers missed after both steps; scanned faxes, 18% of weekly releases, were not in the evaluation set. State the privacy officer's sign-off condition: a record type may skip the manual redaction pass only if its miss rate has been measured. Staff can hand-redact up to 120 records a week. Quote the draft decision record's consequences inline: 'Automated redaction replaces the manual pass for all releases; 3 identifiers were missed in 1,200 evaluated notes.' Do not compute the weekly fax count in the stem. End with a question such as 'Which revision of the record meets the privacy officer's condition without overstating certainty about the model's redaction?' Stay within 110 words.",
+  "tests": "A residual-risk statement is bounded by what the evaluation covered: the 3-in-1,200 rate was measured on typed notes only, so it says nothing measured about scanned faxes, and the privacy officer's condition keeps unmeasured types on the manual pass. Faxes are 18% of 500 = 90 records a week, within the staff's 120; all 500 are not. The revision states the trade-off (90 manual redactions a week) and the measured rate for the type it covers.",
+  "correct": [
+    {
+      "point": "Limit automated redaction to typed notes, citing 3 missed identifiers in 1,200 evaluated notes, and keep scanned faxes on the manual pass until measured; accept about 90 manual redactions a week.",
+      "basis": [
+        "S01",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep scanned faxes on the manual pass until measured, and state that typed-note releases leave no identifiers because the pattern check catches whatever the model misses; accept about 90 manual redactions a week.",
+      "why_wrong": "Three identifiers were missed after both steps in the evaluation, so 'no identifiers' overstates what was measured.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S38",
+        "S54"
+      ]
+    },
+    {
+      "point": "Automate all releases, stating 3 missed identifiers in 1,200 typed notes, that faxes were not evaluated and may miss more, and that staff audit a sample of fax releases; accept a weekly sampling effort.",
+      "why_wrong": "The privacy officer lets a record type skip the manual pass only once its miss rate is measured, and faxes have none.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S54"
+      ]
+    },
+    {
+      "point": "Run the manual pass on every release after the automated steps, recording 3 missed identifiers in 1,200 typed notes as the residual rate; accept a second pass on all 500 weekly releases.",
+      "why_wrong": "Staff can hand-redact 120 records a week, far fewer than 500.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option cites the 3-in-1,200 figure, so it does not mark the correct one; wrong options start differently (Keep / Automate / Run; the correct option uses Limit); every option has a neutral 'accept ...' clause; options about 30 to 34 words, the correct option not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Lesson 1 and 10 (stem fact decides): the hedge-heavy revision (measured count, 'faxes were not evaluated and may miss more', a sampling audit) reads as the most careful without the stem; the privacy officer's stated condition rules it out. The overstating revision meets the condition (faxes stay manual) and is ruled out by 'no identifiers' against the 3 measured misses (G-6.2-b side condition). Manual review of everything reads as the safest; the staff capacity of 120 a week rules it out (right in another stem with enough staff).",
+    "Arithmetic (check when writing; no computed figure in the stem): faxes 0.18 x 500 = 90 a week <= 120; all releases 500 > 120. Typed notes 410 a week go automated.",
+    "Airtight check: a reader might argue the pattern check makes faxes safe; the stem says faxes were not in the evaluation, and the condition is about a measured rate, not the steps used. A reader might argue the correct option still lets typed notes carry identifiers; the condition allows skipping the manual pass once the rate is measured, and the record states that rate.",
+    "G-6.2-a/b: residual risk as counts on the stated set; no confidence interval, test name, or regulation name (5.5 owns obligations to controls; here the condition is a stated sign-off rule). No diagnosis or treatment content. Not 5.1-004, 5.6-001, 4.4-001, 4.7-001 (other healthcare set-ups); not a 4.2 item about what to evaluate: the question is what the record states and where the automated path applies."
+  ]
+}
