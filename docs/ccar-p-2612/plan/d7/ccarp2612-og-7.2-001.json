@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-7.2-001",
+  "setting": "insurance",
+  "material": "config",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An insurer's claims-analytics team runs an Agent SDK app that analysts use during the day; its approval callback posts every tool call that needs approval to the team's on-call channel, which is staffed 08:00 to 18:00. Show its current settings as short backticked fields: `permission_mode=\"default\"` and an approval callback that posts to the on-call channel. The team now wants the same app to build the claims-backlog report at 01:00 each night: read the claims extract in the repository, run three report scripts (name them, for example `python scripts/aging.py`), and write the output under `reports/`. State the guardrails as short facts: the report must be ready by 06:00 with nobody present; apart from reading files, the nightly run may only run the three scripts and write under `reports/`; any other call must be refused at once, not held for someone to approve. End with a question such as 'How should the team configure the nightly run?' Keep the stem within 110 words.",
+  "tests": "Configure an unattended run by its guardrails: when the work is a fixed, known set of actions and anything else must be refused without waiting for a person, the mode that refuses every call not pre-approved (`dontAsk`) with exactly those actions pre-approved fits. In Manual mode (`default`) a call nobody pre-approved goes to the app's approval callback, which here reaches a channel nobody staffs at night; auto mode approves other actions its classifier judges safe; `acceptEdits` approves edits anywhere in the working directory.",
+  "correct": [
+    {
+      "point": "Run the nightly job in `dontAsk` mode with the three script commands and file writes under `reports/` pre-approved; accept that every other call is refused and the run continues without it.",
+      "basis": [
+        "S107",
+        "S83",
+        "S108"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep Manual mode (`default`) for the nightly job with the three script commands and file writes under `reports/` pre-approved; accept that any other call goes through the app's approval callback.",
+      "why_wrong": "An unlisted call goes to the callback, which posts to a channel nobody staffs at 01:00, so it is held instead of refused at once.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S83",
+        "S113"
+      ]
+    },
+    {
+      "point": "Run the nightly job in auto mode with the three script commands pre-approved; accept that a classifier model reviews every other action before it runs.",
+      "why_wrong": "The classifier lets through other actions it judges safe, so calls beyond the three scripts and `reports/` can run.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S107"
+      ]
+    },
+    {
+      "point": "Run the nightly job in `acceptEdits` mode with the three script commands pre-approved; accept that file edits in the working directory run without approval.",
+      "why_wrong": "Edits anywhere in the working directory are approved, not only under `reports/`, and other calls still go to the callback.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S107"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Choose a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+    }
+  ],
+  "avoid": [
+    "Direct item: the stem shows the current daytime configuration and the nightly guardrails; the reader picks the configuration that meets all of them. Do not say what Manual mode does with an unlisted call; the stem says only that the callback posts every call that needs approval to the channel and when the channel is staffed.",
+    "Which stem fact rules out which option: 'staffed 08:00 to 18:00' with 'refused at once, not held' rules out Manual mode with the same pre-approvals (the unlisted call goes to the callback and is held); 'may only run the three scripts' rules out auto mode (its classifier approves other actions it judges safe); 'write under `reports/`' rules out `acceptEdits` (edits anywhere in the working directory). The correct option keeps reads (needed for the extract) because reading needs no approval in any of these modes.",
+    "Airtight check: a reader might say Manual mode in a headless run denies unlisted calls by itself; that holds only without an approval host, and the stem states that this app has a callback that posts to the channel (G-7.2-d). A reader might say `dontAsk` lets read-only shell commands run; the guardrail says 'apart from reading files', so reads are allowed. A reader might say the report could miss its deadline if a needed call is refused; the three scripts and the writes are pre-approved, which is all the job does.",
+    "G-7.2-a: mode names appear with their config value or effect; no item fact turns on a default start mode, a flag spelling, the never-auto-approved list, or a version. G-7.2-f: auto mode is described by behaviour; no classifier setting. No option uses an SDK option name other than the mode values; options do not show rule syntax.",
+    "Options 26 to 32 words, each 'run in <mode> with <pre-approvals>; accept <neutral consequence>'; the correct option cites no stem fact as its reason and is not the longest by a clear margin; wrong options do not share an opening word.",
+    "Not CCDV-F 2612 1.2-004 (allow list not a restriction; a permissive mode approves unlisted tools) or 1.2-005 (auto-approved calls skip the callback): the deciding fact here is the approval callback reaching an unstaffed channel at night. Not CCAR-F 3.6 (`-p` in CI). Not 7.1-002 (merged allow entries across settings files)."
+  ]
+}
