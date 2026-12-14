@@ -1,0 +1,69 @@
+{
+  "id": "ccarp2612-og-1.3-005",
+  "setting": "it-ops",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d1",
+  "ts": "1.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "An IT operations team is reviewing a decision record that proposes a Claude agent for routing monitoring alerts: for each alert, the agent may query the configuration database and recent logs, choose its own steps, and return one owning team and one severity from fixed lists; code then pages that team. Summarize the record's evaluation in prose: on 2,000 past alerts, one Claude call given the alert and 20 similar past alerts with their correct labels (retrieved by the routing code) was right on 96.1% in about 2 seconds; the agent was right on 96.4% in about 15 seconds at about 10 times the cost; repeated runs of each varied by about half a point; the target is 95% within 30 seconds; no other system uses the label lists. The record's reason for the agent is flexibility for future tasks. Keep the stem near 105 words. End with a question such as 'Which revision to the record should the reviewer require?'",
+  "tests": "Start with the simplest pattern that meets the stated target and add complexity only when it demonstrably improves outcomes: the record's own evaluation shows one call with retrieved labelled examples meets the target, and the agent's gain is within run-to-run variation at about ten times the cost. The single call sets a narrow boundary: the routing code decides what Claude sees and acts on its answer; Claude only chooses a label from the fixed lists.",
+  "correct": [
+    {
+      "point": "Replace the agent with one call that receives the alert and the retrieved labelled examples and returns a team and severity from the fixed lists; accept revisiting the design when a task needs more steps.",
+      "basis": [
+        "S01",
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the agent and add a maximum number of steps per alert and a log of every tool call it makes; accept the higher cost for the flexibility it offers.",
+      "why_wrong": "The agent's 0.3-point gain is within the half-point run-to-run spread, so the tenfold cost buys nothing measured.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Split routing into a chain of two calls, one choosing the team and one the severity, with a check between them; accept a second call for every alert.",
+      "why_wrong": "One call already meets the 95% target within seconds; a second step adds work without a measured need.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S140"
+      ]
+    },
+    {
+      "point": "Package the label lists and the past examples as a skill the agent loads whenever it routes an alert; accept a review of each new version of the lists.",
+      "why_wrong": "No other system uses the lists, so packaging adds no reuse, and the costly agent stays in place.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S144",
+        "S140"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Direct item: the record's own figures show that the single call meets the target and that the agent's gain is within run-to-run variation; the stem need not hide this. Do not say in the stem that the agent is unnecessary or over-engineered.",
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option names the revised design and what it accepts, in similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3). Do not label any option 'augmented LLM', 'agent', 'workflow', or 'Skills-based' alone (G-1.3-a).",
+    "One stem fact per wrong option: the bounded agent fails because its 0.3-point gain (96.4 vs 96.1) is within the half-point spread at about 10 times the cost; the two-call chain fails because one call already meets 95% (96.1%); the skill fails because no other system uses the lists (no reuse) and it keeps the agent. The correct option meets the target (96.1% >= 95%, about 2 s <= 30 s) and leaves the paging decision in code.",
+    "Arithmetic (check when writing): 96.4 - 96.1 = 0.3 points < 0.5-point run-to-run variation; 2,000 alerts x 0.3% = about 6 alerts, within noise. Cost ratio about 10x is the team's own measurement; no model or price is named.",
+    "Right in another stem: bounding the agent with a step limit and logs when the agent is warranted (open-ended investigation); a chain with a check when one call misses the target and the task splits cleanly; a skill when several agents or teams need the same lists.",
+    "G-1.3-b: the boundary is stated as what the routing code decides (retrieval, paging) and what Claude chooses (a label from fixed lists). G-1.3-c, G-1.3-d: no skill mechanics, version default, framework, or article figure. Not 3.3 (latency levers) or 2.1 (tier choice): latency and cost are inputs, not the angle; no tier is named.",
+    "Not CCDV-F 2612 6.3-006 (alert labels without structured outputs); not 3.1-001, 3.4-002, 3.5-003 (incident-triage agents and assistants); not 2.1-003 (decision record on tier selection); not CCDV-F 2612 1.1-006 (help-center assistant)."
+  ]
+}
