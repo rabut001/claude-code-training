@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.1-001",
+  "setting": "legal-compliance",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A law firm's contract-review assistant reads each contract a lawyer supplies and lists the obligations it contains. Summaries are expected to list every obligation in the contract: the eight obligation types the firm tracks plus, typically, 10 to 20 others. Pre-release suite, as eval results in prose: 300 past contracts, each with a lawyer-written reference list of its tracked obligations; the metric is the share of reference obligations that appear in the summary, and a release needs 90%; release 6 scored 96%, with every contract type above 93%. Production: after release 6 shipped, lawyers found that about 7% of summaries stated an obligation the contract does not contain (for example an automatic renewal), usually one per summary; the tracked obligations were still found as before. Do not name the gap (nothing in the suite checks what a summary says against the contract) and do not say why the assistant added the obligations. End with a question such as 'Which metric, added to the pre-release suite, would most likely have detected this before release?'",
+  "tests": "Groundedness is a separate dimension from coverage: a recall score against a reference list passes summaries that also state things the source does not contain; the missing metric checks each stated claim against the supplied contract and gates on the share of outputs with an unsupported claim. Precision against a partial reference list cannot separate invented claims from valid ones beyond the list.",
+  "correct": [
+    {
+      "point": "Have a grader check every listed obligation against the contract's text, and gate on the share of summaries with one the contract lacks.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add precision against the lawyers' reference lists beside the existing recall score, and gate the release on both scores.",
+      "why_wrong": "Summaries rightly list 10 to 20 obligations beyond the lists, so one invented item barely moves precision.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    },
+    {
+      "point": "Add 200 recent contracts with reference lists, so that the recall score covers more contract types and drafting styles.",
+      "why_wrong": "Recall held above 93% for every type and tracked obligations were still found; invented items never lower it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Run each contract five times and require every run to find all of its reference obligations before a release.",
+      "why_wrong": "This tests consistency of finding tracked obligations, which held; extra invented obligations do not affect it.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short purpose or effect of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: precision by 'typically 10 to 20 other obligations' beyond the eight tracked types (the best-practice-looking option; right in another stem where the reference list is complete). Arithmetic: a summary with 8 tracked + 15 others has precision 8/23 = 34.8%; with one invented item 8/24 = 33.3%; at 7% of summaries the mean moves about 0.1 point, while normal variation from 10 to 20 extras spans 8/18 = 44% to 8/28 = 29%. More contracts by 'every contract type above 93%' and 'tracked obligations were still found' (right in another stem where a type was missing from the set). Five-trial rule by the same facts (right in another stem where obligations were found inconsistently). The correct option is airtight because every invented obligation is, by the stem, absent from the contract.",
+    "Symptom item: the stem shows the suite's single metric and the production finding, but never says that nothing checks claims against the contract. The ask is pre-release detection; no option fixes the prompt or adds a production review.",
+    "G-4.1-d: no option mentions the citations feature or what it guarantees; the grader is described by what it checks. G-4.1-a: dimensions described by what is counted. G-4.1-c: more cases and stricter gating on the metric that held are ruled out by stated facts.",
+    "Do not reuse old sample Q3 (RAG confident wrong answers after a document refresh; investigate retrieval): here there is no retrieval and no refresh; the contract is supplied whole, and the question is the missing eval metric. Not CCDV-F 4.1-001 (turning a vague goal into per-dimension criteria) or CCDV-F 4.2-001 (fixing hallucination by quoting clauses)."
+  ]
+}

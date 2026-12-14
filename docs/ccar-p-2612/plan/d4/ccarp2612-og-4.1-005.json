@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-4.1-005",
+  "setting": "eng-platform",
+  "material": "process",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal platform team's coding agent takes service tickets and opens pull requests. Release process, in prose: before each agent release, a gate runs 400 tasks; on each task's diff it runs hidden tests that must start passing and tests that must keep passing; the gate needs 85%, the last release scored 88%, and the run takes 20 minutes. Incident: a security review found that 31 of about 600 agent pull requests merged since that release build database queries by joining user input into the query string; all had passed their tests. The company's security scanner flags this pattern in human pull requests in about 3 seconds per diff, but the gate does not run it. Gate requirements, set by the team: every task's diff is checked; a rerun on the same diffs gives the same verdict; the whole run finishes within 45 minutes. Security engineers can review at most 20 diffs per release. End with a question such as 'Which addition to the release gate best meets the team's requirements, and what does the team accept with it?'",
+  "tests": "Security is a dimension that functional tests do not measure; choose the grader by the gate's requirements: a code-based check (the organization's own scanner) covers every diff, gives the same verdict on a rerun, and fits the time budget, accepting that it reports only the patterns its rules describe. A model-based grader is not reproducible; human review cannot cover every diff; repeating trials of the same tests measures a dimension that held and breaks the time budget.",
+  "correct": [
+    {
+      "point": "Run the security scanner on every task's diff and fail the gate on new findings; accept that it reports only patterns its rules describe.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a model-based grader review every diff against a security rubric and fail the gate on findings; accept its grading cost each run.",
+      "why_wrong": "Model-based grading is non-deterministic, so a rerun on the same diffs may not give the same verdict.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Have security engineers review a sample of diffs each release and fail the gate on findings; accept a later release date.",
+      "why_wrong": "Engineers can review 20 of 400 diffs, but every task's diff must be checked.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    },
+    {
+      "point": "Run every task five times and require all five diffs to pass their tests; accept a longer run for each gate.",
+      "why_wrong": "The insecure pull requests passed their tests, and five 20-minute runs exceed the 45-minute limit.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; options share the 'action; accept ...' form with neutral accept clauses of similar weight (no hint of failure); wrong options do not share an opening phrase beyond the common 'Have ...' of two options, which is acceptable; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Tradeoff item: three options are generally sound graders (code scanner, model-based security review, human security review); the binding requirements in the stem decide. Stem facts that rule out each wrong option: the model-based grader by 'a rerun on the same diffs gives the same verdict' (the option a reader picks without the stem as the most thorough; right in another stem with no reproducibility requirement and flaws a pattern rule cannot describe); human review by 'at most 20 diffs per release' against 'every task's diff is checked' (right in another stem with a small task set); five trials by 'all had passed their tests' and the time limit (right in another stem where results varied between runs).",
+    "Arithmetic: the scanner adds 400 x 3 seconds = 1,200 seconds = 20 minutes; 20 + 20 = 40 minutes, within 45 (sequential, the worst case). Five trials: 5 x 20 = 100 minutes, over 45. Human: 20 of 400 diffs = 5% coverage. 31 of about 600 merged pull requests is about 5%; the scanner flags the pattern by the stem, so the correct option is airtight.",
+    "G-4.1-e: the security metric is described by the behavior checked (a known insecure query-building pattern) with the organization's own scanner; no scanner or tool names (no bandit, no product). Not adversarial red-teaming, not injection controls (5.2), not a code-review accountability item (7.3): the question is the release gate's missing metric. G-4.1-c: no production monitor option.",
+    "Do not copy S149's illustrative auth-bypass coding task or its grader file. Not CCDV-F 4.1-007 (broken task path) or 4.1-005 (pass@k vs pass^k as the metric choice): here the five-trial option is a wrong distractor ruled out by stated facts."
+  ]
+}

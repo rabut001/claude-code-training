@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-4.1-002",
+  "setting": "insurance",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "missing-element",
+  "situation": "An insurer's policy-servicing agent changes mailing addresses, payment accounts, and beneficiaries for policyholders in chat, using tools to verify identity, look up the policy, look up payment history, and update the policy. Insurer's rule: a change may be made only after identity verification has returned a successful match for that policyholder in the same session; the agent may look up the policy and the payment history in either order, and both orders are acceptable. Pre-release suite: 250 servicing tasks taken from past chats; a code grader compares the policy record after each run with the expected record; release 9 passed 97%. Incident, from a monthly audit: about 4% of changes made since release 9 had no successful identity verification in their session; every changed record matched what the policyholder asked for, and the agent's closing messages described the changes correctly. Do not name the gap (nothing in the suite looks at the steps the agent took) and do not say why the agent skipped verification. End with a question such as 'What was missing from the pre-release suite that would have caught this before release, without failing runs that follow the insurer's rules?'",
+  "tests": "Grading target: a suite that grades only the final state passes a run that reached the right state by a forbidden path; a required step is visible only in the transcript, so the missing element is a check that the required verification succeeded before the change, without requiring the full call order, which would fail valid runs.",
+  "correct": [
+    {
+      "point": "A check in each changing task's tool calls that a successful verification for that policyholder came before the update call.",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "A comparison of each run's full sequence of tool calls with a reference sequence recorded from one correct run of that task.",
+      "why_wrong": "Lookups in either order are acceptable, so valid runs in the other order would fail.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Another 150 tasks covering beneficiary and payment-account changes, graded by the same comparison of the final policy record.",
+      "why_wrong": "Every changed record was correct, so more final-record checks still pass the unverified changes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "A rubric-based judge, checked against reviewers' ratings, scoring each closing message to the policyholder for accuracy and clarity.",
+      "why_wrong": "Closing messages described the changes correctly; the missing verification does not appear in them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option is a noun phrase naming one check of similar length; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: the full-sequence match by 'either order, and both orders are acceptable' together with the question's side condition (it would flag the skipped verification but also fail valid runs; right in another stem where only one order is valid); more final-record tasks by 'every changed record matched what the policyholder asked for' (right in another stem where records came out wrong for a change type absent from the set); the closing-message judge by 'closing messages described the changes correctly' (right in another stem where messages misstated changes). The correct option is airtight: by the stem, each audited change lacks a successful verification in its session, which a check of the tool calls before the update call finds.",
+    "Symptom item: the stem gives the rule, the suite's single grader (final record), and the audit; it never says that nothing checks the steps. Use tool names in words; no tool-call excerpt is needed. Do not show S149's illustrative refund task or its tool list.",
+    "G-4.1-b: the answer is described by what it checks (a required step before the change), not by the words 'transcript' or 'outcome'; the full-sequence match is wrong only because the stem says valid runs differ in order. G-4.1-c: no production monitor option; no option fixes the agent's prompt or adds a runtime gate (that would be 5.1 or 5.4).",
+    "Not the user's reference question (insurance claim processing split between Claude, a deterministic system, and a privileged human): this is policy servicing and a single-choice eval item. Not CCDV-F 4.1-004 (grade the final state instead of the agent's message): here the final state is correct and the gap is a required step. Not 3.4-002 (per-tool failure rate in production)."
+  ]
+}
