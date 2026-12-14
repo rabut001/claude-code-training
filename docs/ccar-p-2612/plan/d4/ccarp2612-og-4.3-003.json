@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-4.3-003",
+  "setting": "knowledge-base",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An analytics team's internal knowledge assistant answers employees' questions. To choose between retrieval set-ups X (current) and Y (new), a pairwise LLM judge picks the better of the two answers for 600 questions; it preferred X on 62%. Give the eval results in prose: analysts, blind to the judge, picked the better answer for 120 of them and preferred Y on 52%, against the judge's 38%; re-running those 120 unchanged gave the same verdicts; re-running them with the two answers in reverse order raised the judge's Y share to 63%. Both set-ups' answers are of similar length and written by the same model; the judge runs on another model. Do not name a bias or say in which order the judge saw the answers originally. End with a question such as 'Which change would most likely make the judge's choices match the analysts' before the team picks a set-up?'",
+  "tests": "When reversing only the order of the same two answers moves the judge's preference while people's picks stay put, the judge favors whichever answer it sees first (position bias); the correction is to judge each pair in both orders and count a preference only when both verdicts agree. A length rule addresses verbosity, periodic re-calibration addresses drift, and a majority of repeated runs addresses random variation; similar lengths, the unchanged judge within one run, and identical verdicts on an unchanged re-run rule each out.",
+  "correct": [
+    {
+      "point": "Judge every question twice with the answers in each order, and count a preference only when both verdicts agree; accept twice the judge calls.",
+      "basis": [
+        "S163"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add yes/no criteria stating that longer or more detailed answers earn no extra credit; accept rewriting the rubric before the comparison.",
+      "why_wrong": "Both set-ups' answers are of similar length, and reversing the order alone moved the verdicts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163"
+      ]
+    },
+    {
+      "point": "Compare the judge each week with a fixed set of analyst-labelled questions and re-tune it when agreement drops; accept the weekly labelling.",
+      "why_wrong": "Nothing about the judge changed; its verdicts shifted within one run when only the order changed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163",
+        "S149"
+      ]
+    },
+    {
+      "point": "Run the judge three times on each question and keep the majority choice; accept three times the judge calls.",
+      "why_wrong": "An unchanged re-run gave the same verdicts; repeating the same order repeats the same preference.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S163"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: the length rule by 'of similar length' and by the order reversal moving verdicts on the same answers (right in another stem where longer answers win); weekly re-calibration (the best-practice-looking option without the stem) by the verdicts shifting within one run with the judge unchanged (right in another stem where agreement fell after the judge changed); majority of three runs by 're-running them unchanged gave the same verdicts' (right in another stem where verdicts vary between runs). Arithmetic: on the 120 questions the judge's Y share is 38% in the original order and 63% reversed, analysts 52%; the judge's choice follows the answer shown first (X first originally, which the reader infers from the rise). A self-preference option is not used because the stem says both answers come from one model and the judge runs on another (an 'already done' option would be implausible).",
+    "Symptom item: the stem shows the reversal result but never says the judge favors the first answer, never names position bias, and does not state the original order.",
+    "Do not reuse the CCDV-P sample (pairwise LLM-judge release gate passing every prompt, low human agreement, position bias; first step randomize order, re-measure agreement, withhold gating): here the decision is a choice between two retrieval set-ups, the order effect is shown by a reversal on human-labelled questions, there is no gate, and no option randomizes order or withholds gating. Not old sample Q3 (RAG after a document refresh): retrieval is the compared configuration, not the fault.",
+    "G-4.3-a: no option or stem names a bias. G-4.3-b: no statistic name or threshold; no thinking or effort option."
+  ]
+}
