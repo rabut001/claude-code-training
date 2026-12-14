@@ -117,11 +117,13 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 | `binding-constraint` | "Which option correctly identifies the constraint that decides the design and the trade-off to accept?" | 条件が複数あり、どれが拘束になるかを選ぶ。「どの条件も満たせてトレードオフはない」は、条件がぶつかる問題文では誤り |
 | `fails-first` | "Which component will fail first under this load?" | 設計の弱いところを1つ答える。全体の改善策は答えにならない |
 | `missing-element` | "What is missing from the package that would block the receiving team?" | 成果物（引き継ぎの資料、設計記録、評価、監視など）に欠けているものを答える |
-| `yes-no-effective` | "For each change, select Yes if it would ..., or No if it would not." | ドロップダウン（YES/NO）。行の対策が、問いの基準（と「〜せずに」の条件）で効果があるか |
-| `yes-no-valid` | "For each statement, select Yes if it is a valid conclusion from ..., or No if it is not." | ドロップダウン（YES/NO）。行の判断や見立てが、問題文の事実から妥当か |
-| `yes-no-adopt` | "For each proposed change, select Yes if you would adopt it ..., or No if you would not." | ドロップダウン（YES/NO）。行の提案を、問いの基準で採用するか |
-| `phase` | "For each step, select the stage of the pipeline where it belongs. A stage can be used more than once." | ドロップダウン（選択）。行が処理の流れのどの段階に当たるか |
-| `actor` | "For each task, select who should perform it. An owner can be used more than once." | ドロップダウン（選択）。行をだれ（どの部品・人・Claude）が受け持つか |
+| `yes-no-effective` | "For each measure, select Yes if it is effective for this problem, or No if it is not." | ドロップダウン（YES/NO）。行の対策が、問題文の課題と要件に照らして有効か |
+| `yes-no-valid` | "For each statement, select Yes if it is valid, or No if it is not." | ドロップダウン（YES/NO）。行の判断や見立てが、問題文の事実から妥当か |
+| `yes-no-adopt` | "For each proposal, select Yes if you would adopt it, or No if you would not." | ドロップダウン（YES/NO）。行の提案を、問題文の課題と要件に照らして採用するか |
+| `phase` | "For each step, select the stage where it belongs. A stage can be used more than once." | ドロップダウン（選択）。行が処理の流れのどの段階に当たるか |
+| `actor` | "For each task, select who should perform it. An answer can be used more than once." | ドロップダウン（選択）。行をだれ（どの部品・人・Claude）が受け持つか |
+
+ドロップダウンの問いの文は、この表の**決まった短い文**を使います（「4-6」の「問題文」）。
 
 ### 4-3. 選択肢（`en.options`）
 
@@ -170,8 +172,21 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 
 **問題文**
 
-- 50〜110語が目安です（最後の指示の文を含む）。状況から始め、1問で完結させるのは1つ選ぶ問題と同じです（「4-1」）。
-- 最後に、何をどう選ぶかを書きます。YES/NO は基準を入れて "For each ..., select Yes if ..., or No if ..." の形にします。選択の形は "For each ..., select the ... . A ... can be used more than once." の形にします。
+- 行を読む分だけ長くなるので、**50〜90語**が目安です（最後の指示の文を含む）。状況から始め、1問で完結させるのは1つ選ぶ問題と同じです（「4-1」）。
+- 問題文は **「状況 → 要件 → 指示」** の順に書きます。
+  - **要件**（守らなければならない条件、変えてはいけないこと）は、問題文の前半に**短い事実の文**で書きます。例："These retries must stay in place."（「この再試行は続ける必要があります。」）。
+  - **指示**は、最後に「4-2」の表の**決まった短い文**を使います。指示の文に、基準や条件（"without ..."、"while keeping ..."、"to stop ..."）を入れません。条件は要件の文に書きます（ユーザーの決定。2026-12-14）。
+  - 指示の文の名詞（measure、step、task、stage など）は、問題に合わせて言い換えてかまいません。文の形は変えません。
+  - 和訳では、指示の文を次のように訳します（`docs/translation-guide.md`）。
+
+| `ask` | 指示の文の和訳 |
+|---|---|
+| `yes-no-effective` | この課題に対して有効な対策には Yes、そうでないものには No を選んでください。 |
+| `yes-no-valid` | 妥当なものには Yes、そうでないものには No を選んでください。 |
+| `yes-no-adopt` | 採用するものには Yes、採用しないものには No を選んでください。 |
+| `phase` | それぞれの処理について、行う段階を選んでください。同じ段階を何度選んでもかまいません。 |
+| `actor` | それぞれの作業について、担当を選んでください。同じ担当を何度選んでもかまいません。 |
+
 - 選択の形では、**答えの一覧の段階や主体が何をするかを問題文で説明します**（例：「認可サーバーはサインインとトークンの発行をする」）。ドロップダウンには短い名前しか出ないので、その名前で何を指すかが問題文から分かるようにします。
 
 **答えの一覧（`en.choices`）**
@@ -182,12 +197,13 @@ CCAR-P（試験ID `ccar-p-2612`）の英語の問題を作るときの**共通�
 
 **行（`en.options`）**
 
-- 1行に、提案・判断・手順・仕事を**1つだけ**書きます。10〜25語が目安で、1問の中で長さをそろえます（最も長い行が最も短い行の2倍を超えない）。文体もそろえます（すべて動詞で始める、など）。
+- 1行に、提案・判断・手順・仕事を**1つだけ**書きます。8〜20語が目安で、1問の中で長さをそろえます（最も長い行が最も短い行の2倍を超えない）。文体もそろえます（すべて動詞で始める、など）。
 - **行どうしで答えが決まらないようにします。** 「a が Yes なら b は No」のように、ほかの行の答えから推し量れる組み合わせにしません。
 - YES/NO：
   - **Yes の数は問題ごとに変えます。** 決まった数にしません。ただし、すべて Yes・すべて No の問題は作りません。
   - No の行は、1つ選ぶ問題の誤りの選択肢と同じく、**1つのはっきりした理由**で No にします（手口は「5」のメニュー）。理由は問題文の事実か資料の事実で言えることが必要です。
-  - Yes の行も、問題文の基準と「〜せずに」の条件をすべて満たすことが、問題文から言える必要があります。
+  - Yes の行も、問題文の課題を解決し、要件をすべて満たすことが、問題文から言える必要があります。要件を破る行は No です（例：「再試行は続ける必要がある」のに再試行をやめる行）。
+  - 要件を守るだけで課題を解決しない行（「今のままにする」など）は使いません。「有効な対策か」の答えが決まらないためです。
   - Yes の行だけが長く詳しくならないようにします。
 - 選択の形：
   - どの行も、問題文の説明から段階や主体が1つに決まるようにします。2つの段階でできてしまう行は使いません。

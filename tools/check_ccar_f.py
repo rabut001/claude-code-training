@@ -116,7 +116,10 @@ ROW_REQUIRED = ROW_KEYS - {"trap"}
 ROWS = (4, 6)              # 行の数
 CHOICES = (3, 4)           # 選択の形の答えの数
 CHOICE_WORDS = 4           # 答えの名前の語数の上限（ドロップダウンに出る）
-ROW_WORDS = (10, 25)       # 行の語数の目安（警告だけ）
+ROW_WORDS = (8, 20)        # 行の語数の目安（警告だけ）
+DROPDOWN_STEM_WORDS = (50, 90)  # 問題文の語数の目安（警告だけ。行を読む分だけ短くする）
+# 最後の指示の文に、基準や条件を入れない（条件は問題文の前半に要件の文として書く。作問ガイドの「4-6」）
+INSTRUCTION_CONDITION = re.compile(r"\b(without|while|so that|in order to|to stop|to keep|to prevent|to avoid)\b", re.I)
 ROW_RATIO = 2.0            # 1問の中の行の長さの差の上限（警告だけ）
 ROW_NOTE_WORDS = 20        # 行の note の語数の上限
 ROW_FEEDBACK = (15, 30)    # 理由と解説の合計の上限：行の数 × 15 ＋ 30（目安は 行の数 × 15 ＋ 20）
@@ -686,14 +689,20 @@ def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict,
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
     nw = len(words(stem))
-    lo, hi = exam.stem_words
+    lo, hi = DROPDOWN_STEM_WORDS
     if not lo <= nw <= hi:
-        r.warn(w, f"問題文が {nw} 語です（目安は {lo}〜{hi} 語）")
+        r.warn(w, f"問題文が {nw} 語です（ドロップダウンの問題の目安は {lo}〜{hi} 語）")
+    # 最後の指示の文（作問ガイドの「4-2」の決まった短い文）
+    at = stem.rfind("For each")
+    instruction = stem[at:] if at >= 0 else ""
     if it.get("ask") in YES_NO_ASKS:
-        if not re.search(r"\bselect Yes\b", stem) or not re.search(r"\bor No\b", stem):
-            r.warn(w, "問題文の最後に \"select Yes if ..., or No if ...\" の形で選び方を書いてください")
-    elif "more than once" not in stem:
-        r.warn(w, "問題文の最後に、同じ答えを何度選んでもよいこと（\"... can be used more than once.\"）を書いてください")
+        if not re.search(r"\bselect Yes if\b", instruction) or not re.search(r"\bor No if\b", instruction):
+            r.warn(w, "問題文の最後に \"For each ..., select Yes if ..., or No if ...\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+    elif not instruction or "can be used more than once" not in instruction:
+        r.warn(w, "問題文の最後に \"For each ..., select ... . ... can be used more than once.\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+    m = INSTRUCTION_CONDITION.search(instruction)
+    if m:
+        r.warn(w, f"最後の指示の文に条件（{m.group(0)!r}）があります。条件は問題文の前半に要件の文として書いてください（作問ガイドの「4-6」）")
     lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
     for oid, n in lens.items():
         if not ROW_WORDS[0] <= n <= ROW_WORDS[1]:

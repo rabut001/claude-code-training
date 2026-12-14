@@ -408,7 +408,7 @@ class AppTest(unittest.TestCase):
         q = self.start_dropdown()
         rows = self.page.locator(".row")
         expect(rows).to_have_count(len(q["en"]["options"]))
-        expect(self.page.locator(".qneed")).to_have_text("それぞれの行について、ドロップダウンから選ぶ")
+        expect(self.page.locator(".qneed")).to_have_count(0)  # 選び方は問題文の最後に書いてある
         # ドロップダウンには、和訳した答えの一覧が書いた順に出る
         labels = self.page.locator(".row__select").nth(0).locator("option")
         expect(labels).to_have_text(["選んでください"] + [c["text"] for c in q["ja"]["choices"]])

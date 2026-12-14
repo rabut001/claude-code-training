@@ -129,9 +129,8 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
   const list = dropdown
     ? dropdownRows(q, t, ids, rowAnswers(selected), reveal, onChoose)
     : optionList(q, t, ids, Array.isArray(selected) ? selected : [], reveal, onToggle);
-  let need = null;
-  if (q.type === "multi") need = `選択肢から${q.select}つ選ぶ`;
-  if (dropdown) need = "それぞれの行について、ドロップダウンから選ぶ";
+  // 複数選ぶ問題だけ、選ぶ数を添える（ドロップダウンの問題は、問題文の最後に選び方が書いてある）
+  const need = q.type === "multi" ? `選択肢から${q.select}つ選ぶ` : null;
 
   let explanation = null;
   if (reveal) {

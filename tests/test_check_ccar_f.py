@@ -663,7 +663,7 @@ class Ccarp2612Dropdown(unittest.TestCase):
         self.plan = {
             "id": self.DID, "setting": "retail", "material": "trace", "verified": "2026-12-14",
             "domain": "d3", "ts": "3.8", "type": "dropdown", "select": 5, "difficulty": 2,
-            "pattern": "tradeoff", "ask": "yes-no-adopt",
+            "pattern": "tradeoff", "ask": "yes-no-effective",
             "situation": "A carrier tool creates a label per call; the wrapper makes a new key per attempt.",
             "tests": "One idempotency key per action, reused on retries; read-only calls need no guard.",
             "choices": [{"id": "yes", "text": "Yes"}, {"id": "no", "text": "No"}],
@@ -771,6 +771,19 @@ class Ccarp2612Dropdown(unittest.TestCase):
         self.q["en"]["question"] = self.q["en"]["question"].replace("select Yes", "choose Yes"); self.save_question()
         r, _ = self.run_check()
         self.assertTrue(any("select Yes if" in w for w in r.warnings))
+
+    def test_condition_in_instruction_warns(self):
+        q = self.q["en"]["question"]
+        self.q["en"]["question"] = q.replace("if it is effective for this problem", "if it would stop duplicates without losing recovery")
+        self.assertNotEqual(self.q["en"]["question"], q)
+        self.save_question()
+        r, _ = self.run_check()
+        self.assertTrue(any("最後の指示の文に条件（'without'）" in w for w in r.warnings), r.warnings)
+
+    def test_new_fixture_has_no_length_warnings(self):
+        self.save_question()
+        r, _ = self.run_check()
+        self.assertEqual([w for w in r.warnings if self.DID in w], [])
 
     def test_blind_and_grade(self):
         self.save_question()
