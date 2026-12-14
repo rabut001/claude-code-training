@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-3.3-003",
+  "setting": "insurance",
+  "material": "throughput",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A life insurer's underwriting assistant prepares a risk summary while the underwriter is on the phone with the applicant. Show the latency data in prose: four Claude calls run one after another, with p95 times of 3 seconds (extract details from the application form), 4 seconds (summarize the medical records), 3 seconds (check the claims history against the underwriting guidelines), and 3 seconds (compose the summary from the three outputs). The first three calls each read a different document and none uses another's output. Requirements: the summary ready within 10 seconds at p95, and at least 93% of summaries rated accurate in the underwriters' audit. Current: 13 seconds, 95% accurate. A tier comparison last quarter found the smaller model tier about 40% faster per call, with 89% of summaries rated accurate. Keep the stem near 110 words. End with a question such as 'Which change most effectively meets the time requirement without giving up the accuracy requirement?'",
+  "tests": "Relieve latency with the call pattern when the time is in a sequence of independent calls: running the three independent calls concurrently makes wall-clock time the slowest branch plus the compose step, with the same prompts and model, so accuracy is untouched; a faster tier meets the time but breaks the accuracy floor, and improving accuracy (already passing) leaves the time limit failing.",
+  "correct": [
+    {
+      "point": "Run the form, medical-records, and claims-history calls at the same time and start the compose call when all three return; prompts and model stay unchanged.",
+      "basis": [
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move all four calls to the smaller, faster model tier; each call then finishes about 40% sooner, which brings the whole summary inside the time limit.",
+      "why_wrong": "It meets the time (about 7.8 seconds) but the audit rated that tier's summaries 89% accurate, below 93%.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S17",
+        "S12"
+      ]
+    },
+    {
+      "point": "Add two worked examples of strong risk summaries to the compose call's prompt, so that underwriters receive summaries of more consistent quality.",
+      "why_wrong": "Accuracy already meets its requirement; the summary still takes about 13 seconds against a 10-second limit.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S17"
+      ]
+    },
+    {
+      "point": "Submit the three document calls together as one asynchronous batch, so they are processed side by side, and compose the summary from the batch results.",
+      "why_wrong": "Batch results arrive whenever processing ends, up to 24 hours later, with no response time guarantee; the underwriter is waiting on the call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S19"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a short effect or reason of similar weight (plan/README.md, authoring guide 4-3).",
+    "Direct item: the per-call times and the statement that the first three calls are independent are visible in the stem; the stem does not say 'run them in parallel' or compute any total.",
+    "Arithmetic (check when writing): sequential 3 + 4 + 3 + 3 = 13 s > 10 s. Concurrent: max(3, 4, 3) + 3 = 7 s <= 10 s; same prompts and model, so accuracy stays at 95% >= 93%. Smaller tier: 13 x 0.6 = about 7.8 s <= 10 s, but 89% < 93%. Worked examples: no change to the 13 s.",
+    "Right in another stem: the smaller tier when its measured accuracy clears the floor; worked examples when accuracy binds; a batch when no one waits for the result (G-3.3-e; explanations say results within 24 hours, no latency guarantee, never 'most finish within an hour' as a reason; CCAR-F G-4.5-b). Do not name the Message Batches API, its price, or its limits in the option; 'one asynchronous batch' is enough.",
+    "G-3.3-a: tiers in relative terms; no model names or speed figures beyond the stem's measured 40%. G-3.3-b: no effort or fast-mode option. G-3.3-f: no streaming option here (the summary is read when complete; streaming is used in item 3.3-005). G-3.3-g: dollar cost not mentioned.",
+    "Not 1.3 or 1.4: the question is which configuration change relieves the time limit, not which workflow pattern or decomposition fits; do not discuss orchestrators or subagents."
+  ]
+}
