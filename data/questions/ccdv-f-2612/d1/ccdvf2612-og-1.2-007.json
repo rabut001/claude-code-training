@@ -38,7 +38,35 @@
     "explanation": "A custom harness must define its own bounded retry and termination conditions, preserving error information when it cannot recover."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "CIジョブが、手書きのMessages APIループでビルドの失敗を修正します。`stop_reason` が `tool_use` の間、要求ツールの実行、結果の送信、次の応答の要求を繰り返します。昨夜は `run_build` を300回呼び、各結果は `is_error` を設定して、同じ依存関係の不足を報告しました。CIのタイムアウトが2時間後に実行を終了させました。他の実行は5〜15呼び出しで完了します。チームは復旧不能な実行を早く止め、理由を報告させたいと考えています。最も効果的に対処する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "モデル応答ごとの `max_tokens` を増やし、Claudeが次のビルドを要求する前に、依存関係の失敗を診断して修正を考える余地を増やす",
+        "note": "出力許容量を増やしても、エラーを返し続ける繰り返しの呼び出しに停止条件は設けられません。"
+      },
+      {
+        "id": "b",
+        "text": "ビルドの失敗をエラーフラグのない通常のツール出力として返し、Claudeが呼び出しを繰り返し失敗として扱う代わりに、その応答の処理を継続できる状態にする",
+        "note": "エラーの信号を除くとビルド失敗を隠すだけで、ループに停止条件は加わりません。"
+      },
+      {
+        "id": "c",
+        "text": "ループ内に反復回数の上限と繰り返す失敗の再試行上限を加え、いずれかに達したら未解決の失敗の説明を報告して実行を終える",
+        "note": "カスタムループの実行はアプリケーションが制御します。明示的な反復と再試行の上限で、繰り返す失敗を抑え、意味のある終了状態を提供します。"
+      },
+      {
+        "id": "d",
+        "text": "CIのタイムアウトを2時間から20分へ減らし、ジョブの実行基盤に行き詰まった修正セッションを早く終了させ、ビルド資源を他の作業へ解放する",
+        "note": "外部のタイムアウトなら早くプロセスを終了できますが、ループが失敗の報告とともに終わることにはなりません。"
+      }
+    ],
+    "explanation": "カスタムの実行基盤には、自ら回数を制限した再試行と終了条件を定め、復旧できない場合もエラー情報を残す必要があります。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
   },
   "references": [
     {

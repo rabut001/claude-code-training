@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A support platform routes tickets using structured outputs with a six-name queue enum, including 'Account access' and 'Billing dispute'. The router uses an exact-match switch and sends unmatched values to a default queue without reporting an error. Logs show that 0.4% of tickets reach that queue with values such as 'Account Access' or 'Billing Dispute'. Every response ends with `end_turn` and parses as valid JSON. What is the most likely cause, and the corresponding fix?",
     "options": [
@@ -35,12 +37,41 @@
     ],
     "explanation": "Validate structured values against application expectations, including permitted case variations, before using them to select a downstream route."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "サポート基盤が構造化出力でチケットを振り分けます。キューは「Account access」「Billing dispute」など6名称の列挙値です。ルーターは完全一致のswitchを使い、不一致ならエラーを報告せず既定のキューへ送ります。ログでは0.4%のチケットが「Account Access」「Billing Dispute」などの値でそこへ届いています。応答はすべて `end_turn` で終わり、有効なJSONとして解析できます。最も可能性の高い原因と対応する修正はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "一部のチケットでモデルがキューのリストを無視している。プロンプトで明示的な完全一致の指示を加え、許可された名称を強調する",
+        "note": "ログの値は大文字と小文字だけが違います。名称をプロンプトで繰り返してもルーターの比較は変わりません。"
+      },
+      {
+        "id": "b",
+        "text": "一部の応答がキュー名を完成させる前に停止している。振り分けリクエストの `max_tokens` を上げ、モデルが選択した値を最後まで書ける状態にする",
+        "note": "応答は正常終了し、完全なキュー名を含みます。ログに出力上限の停止や値の途切れはありません。"
+      },
+      {
+        "id": "c",
+        "text": "列挙値の大文字と小文字が変わり、完全一致で有効な名称を見逃す。大文字と小文字を区別せず比較し、標準のキュー名に対応付ける",
+        "note": "構造化した列挙値の大文字と小文字は変わることがあるため、黙って既定値へ送らず、認識した名称を標準化して振り分けます。"
+      },
+      {
+        "id": "d",
+        "text": "列挙型がデコーダーの実用的な複雑さの限界を超えている。3キューずつの2回の呼び出しに分け、それぞれで小さいスキーマを扱う",
+        "note": "6名称の列挙値と完全な大小文字の違いからは、複数の呼び出しを必要とするスキーマの複雑さの失敗は示されません。"
+      }
+    ],
+    "explanation": "後続の経路選択に使う前に、許容される大文字と小文字の違いも含め、構造化した値をアプリケーションの期待に照らして検証します。"
+  },
   "references": [
     {
       "title": "Claude API: Structured outputs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

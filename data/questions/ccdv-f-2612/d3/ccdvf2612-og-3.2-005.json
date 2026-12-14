@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A health-notes team runs a weekly dependency audit with Claude Code, reading 300 manifest and lock files against a 30-point checklist kept as a project skill. Developers need only the findings, but the file-by-file reading clutters their conversations. Compliance requires that the auditor cannot modify any file. Every developer takes a turn; new engineers join the rotation each quarter. Anyone cloning the repository must be able to run the audit without per-person setup. Which approach best isolates the reading, enforces the restriction, and shares the audit?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Delegate self-contained audits to a shared subagent whose tool list enforces the required boundary while its separate context contains the reading."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "医療記録チームは毎週、プロジェクトのスキルにある30項目のチェックリストで、Claude Codeに300の構成一覧ファイルとロックファイルの依存関係監査を行わせます。必要なのは指摘だけですが、各ファイルの読み取りが会話を埋めます。監査担当はどのファイルも変更できてはいけません。全開発者が交代で担当し、四半期ごとに新人も参加します。cloneだけで個別設定なく実行する必要があります。読み取りの分離、制限の強制、共有を最もよく実現する方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "フォークしたコンテキストでチェックリストのスキルを実行し、Read、Grep、Globを事前承認する（`allowed-tools: Read Grep Glob`）",
+        "note": "フォークは読み取りを分離しますが、事前承認は他のツールへのアクセスを除きません。"
+      },
+      {
+        "id": "b",
+        "text": "メインの会話の中でチェックリストのスキルを実行し、Claudeが依存関係の監査を行っている間はファイルの編集を禁止する指示を、プロジェクトのCLAUDE.mdへ追加する",
+        "note": "読み取りはメインの会話に残り、編集を禁じる指示もツールを制限しません。"
+      },
+      {
+        "id": "c",
+        "text": "`.claude/agents/` にプロジェクトのサブエージェントをコミットし、Read、Grep、Globに制限し（`tools`）、スキルを事前読み込みして監査を委任する",
+        "note": "プロジェクトのサブエージェントは、別コンテキスト、強制されるツール境界、リポジトリでの配布を兼ね、スキルの事前読み込みがチェックリストを渡します。"
+      },
+      {
+        "id": "d",
+        "text": "各開発者に `~/.claude/agents/` 内で監査用サブエージェントを定義させ、そのツールをRead、Grep、Globに制限し（`tools`）、チェックリストのスキルを事前読み込みする",
+        "note": "個人のサブエージェントは各人がインストールする必要があり、cloneだけで監査の準備はできません。"
+      }
+    ],
+    "explanation": "自己完結した監査を共有サブエージェントへ委任し、ツール一覧で必要な境界を強制し、別コンテキストに読み取りを収めます。"
   },
   "references": [
     {

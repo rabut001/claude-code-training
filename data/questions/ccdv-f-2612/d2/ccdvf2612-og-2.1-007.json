@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A company's HR assistant sends employee questions to the Messages API with unchanged tools. Its system prompt starts with 'Current date and time:' and a timestamp to the second, followed by a 22,000-token employee handbook. `cache_control` marks the last system block, at the handbook's end. Across 3,000 daily questions arriving every few seconds, usage shows about 22,000 `cache_creation_input_tokens` and 0 `cache_read_input_tokens` on nearly every request. The assistant needs the current date for leave and payroll deadlines. What change would most effectively enable cache reads?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Keep shared content before the cache breakpoint and changing content after it, so prefix matching works without removing information the application needs."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "ある企業の人事アシスタントが、ツールを変えずに、従業員の質問をMessages APIへ送ります。システムプロンプトは「現在の日付と時刻：」と秒単位のタイムスタンプで始まり、その後に22,000トークンの従業員ハンドブックが続きます。`cache_control` は、ハンドブック末尾の最後のシステムブロックに付いています。1日3,000件の質問が数秒おきに届きますが、ほぼすべてのリクエストで使用量は `cache_creation_input_tokens` が約22,000、`cache_read_input_tokens` が0です。休暇や給与の締め切りに答えるため、アシスタントには現在の日付が必要です。キャッシュの読み取りを最も効果的に可能にする変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "キャッシュ済みのハンドブックのエントリーが、勤務時間中の従業員の質問に使える十分な時間残るように、ハンドブックのブロックのキャッシュの `ttl` を `1h` に設定する",
+        "note": "リクエストは数秒間隔で届きます。有効期間を延ばしても、タイムスタンプが異なるプレフィックスはキャッシュのエントリーと一致しません。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeが引き続き日付を受け取りつつ、キャッシュするプレフィックスが同一に保たれるように、日付と時刻の行を、ハンドブックの区切りより後にあるユーザーメッセージへ移す",
+        "note": "キャッシュの読み取りには、区切りまで同一のプレフィックスが必要です。変化する内容をその後に置けば、再利用と最新情報の両方を保てます。"
+      },
+      {
+        "id": "c",
+        "text": "チームがブロックの境界を管理せずにAPIが再利用可能なプレフィックスを選ぶように、明示的な区切りをトップレベルの `cache_control` フィールドによる自動キャッシュに置き換える",
+        "note": "自動キャッシュでも、変化するタイムスタンプがプレフィックスに含まれるため、区切りの自動選択では一致の問題を解消しません。"
+      },
+      {
+        "id": "d",
+        "text": "各リクエストが、キャッシュから読み取れる同一のツール定義とハンドブックの内容で始まるように、日付と時刻の行を完全に削除する",
+        "note": "日付を除けば再利用は可能ですが、締め切りの質問に必要な最新情報がアシスタントから失われます。"
+      }
+    ],
+    "explanation": "共通の内容をキャッシュの区切りより前に、変化する内容をその後に置き、アプリケーションが必要とする情報を除かずにプレフィックスが一致するようにします。"
   },
   "references": [
     {

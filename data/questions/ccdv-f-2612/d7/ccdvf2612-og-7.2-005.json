@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A data team runs Claude Code nightly to repair transformations: it reads logs and untrusted partner samples, edits code, and runs whatever project scripts it chooses to verify fixes. Samples may contain instructions; nobody is awake to approve actions. The job needs only the repository and package registry; tests use a local database. Current setup: `bypassPermissions` on a long-lived ETL host holding warehouse admin credentials, unrestricted network, and deny rules against reading the credentials file and running `curl`. Which setup best supports this work while containing malicious instructions?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "For unattended work with open-ended script execution, constrain the execution environment before skipping prompts; narrow command lists suit tasks with known operations."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "データチームが夜間Claude Codeで変換処理を修復します。ログと信頼できない提携先サンプルを読み、コードを編集し、選んだ任意のプロジェクトスクリプトで検証します。サンプルには指示が入り得ますが、承認する人は起きていません。必要なのはリポジトリとパッケージレジストリだけで、テストはローカルDBを使います。現在はウェアハウスの管理者認証情報を持つ長寿命のETLホストで `bypassPermissions`、無制限のネットワーク、認証ファイルの読み取りと `curl` の拒否ルールです。悪意ある指示を封じつつ作業を最もよく支える構成はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "既存ジョブを `dontAsk` と過去に使ったコマンドの固定許可リストに切り替え、既知の操作は自動で実行し、リスト外を拒否する",
+        "note": "任意のスクリプトを選ぶため、固定リストは必要な作業を止めるか、ホストへ広く届くスクリプトを許してしまいます。"
+      },
+      {
+        "id": "b",
+        "text": "ホストとモードを保ち、ウェアハウス設定の読み取りと `wget` や `nc` の拒否ルールを加え、追加のファイル・転送コマンドを権限で制御する",
+        "note": "コマンドのルールでは、認証情報のあるホストでの任意のスクリプトによるファイル・通信の影響を封じ込められません。"
+      },
+      {
+        "id": "c",
+        "text": "リポジトリとテストDBを持ち、ホストの認証情報なしで、外向き接続をレジストリだけにした分離コンテナへ移し、その境界内で確認不要の実行を保つ",
+        "note": "分離は任意のスクリプトが届く範囲を制限し、ホストの認証情報や無制限のネットワークをさらさずに無人修復を保ちます。"
+      },
+      {
+        "id": "d",
+        "text": "既存ジョブをManual mode（設定値 `default`）へ切り替え、危険なコマンドを承認必須にし、提案された操作がホストへ影響する前に担当者がレビューできる状態にする",
+        "note": "夜間は承認に答える人がいないため、修復ジョブは停止します。"
+      }
+    ],
+    "explanation": "無人で自由なスクリプト実行を行う場合、確認を省く前に実行環境を制限します。狭いコマンドリストは既知の操作のタスクに適します。"
+  },
   "references": [
     {
       "title": "Claude Code: Permission modes",
@@ -50,5 +78,8 @@
       "url": "https://code.claude.com/docs/en/permissions"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

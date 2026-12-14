@@ -266,3 +266,18 @@
 | liability cap | 責任上限額 | |
 | payment intent | 決済インテント | |
 | partial capture | 部分売上確定 | |
+| structured outputs | 構造化出力 | |
+| strict tool use | 英語のまま | |
+| Managed Agents | 英語のまま | |
+| protected health information | 保護医療情報 | 略語PHIは英語のまま |
+| zero data retention | ゼロデータ保持 | |
+| tool result clearing | ツール結果の消去 | |
+| constrained decoding | 制約付きデコーディング | |
+| adaptive thinking | 英語のまま | |
+| LLM judge | LLMの採点役 | |
+| identity provider | アイデンティティープロバイダー | |
+| bearer token | bearerトークン | |
+| Auto mode / Manual mode | 英語のまま | |
+| server-managed settings | サーバー管理設定 | |
+| path-scoped rules | パスで範囲を絞るルール | |
+| formatter | フォーマッター | |

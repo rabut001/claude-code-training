@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A consulting firm's research assistant generates client briefings with non-streaming Messages API calls using `max_tokens: 3000` and automatically publishes response text to the project wiki. Partners report briefings ending mid-sentence. Among 40 stored responses, all 6 incomplete briefings have `stop_reason: max_tokens` and `usage.output_tokens: 3000`; the others have `stop_reason: end_turn`. The firm requires that only complete briefings be published and that long projects still receive full briefings. Which change best meets this requirement?",
     "options": [
@@ -36,7 +38,35 @@
     "explanation": "Use the response's stop condition to gate publication; recover from truncation by allowing or requesting more output rather than repeating unchanged requests."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "コンサルティング会社の調査アシスタントが、`max_tokens: 3000` を使うストリーミングなしのMessages API呼び出しで顧客向け報告書を生成し、応答テキストをプロジェクトのwikiへ自動公開します。パートナーは、報告書が文の途中で終わると報告しています。保存した40応答のうち、不完全な6件はすべて `stop_reason: max_tokens` と `usage.output_tokens: 3000` で、残りは `stop_reason: end_turn` です。会社は完全な報告書だけを公開し、長いプロジェクトにも全文の報告書を提供するよう求めています。この要件に最もよく合う変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "出力の完了まで公開を待つように、公開前に `stop_reason` を確認し、`max_tokens` の報告書は保留して、`end_turn` まで続きを生成するか上限を増やす",
+        "note": "成功した応答も使用前に出力の途切れを確認し、上限に達した場合は出力の許容量を増やすか、生成を続けます。"
+      },
+      {
+        "id": "b",
+        "text": "見た目に未完了のテキストが置き換わるように、報告書が文の途中で終わっているリクエストを最大3回まで再送し、最初に句点で終わった応答を公開する",
+        "note": "同じ再試行では出力上限が変わらず、句点も報告書の完全性を保証しません。"
+      },
+      {
+        "id": "c",
+        "text": "生成される報告書が設定済みの出力の許容量内で完了できるように、すべての報告書を2,000語未満に保つシステム指示を追加し、自動的な公開は維持する",
+        "note": "長さの指示は完了を検証せず、長いプロジェクトで必要な全文の報告書を短くする可能性があります。"
+      },
+      {
+        "id": "d",
+        "text": "報告書がwikiに届く前に一時的な失敗が解消されるように、`stop_reason: max_tokens` の応答をAPIエラーハンドラーへ送り、指数バックオフで再試行する",
+        "note": "出力上限による停止は成功した応答です。バックオフでは、出力の途切れを起こした上限を除けません。"
+      }
+    ],
+    "explanation": "応答の停止条件で公開を制御します。同じリクエストを繰り返すのではなく、追加の出力を許可または要求して出力の途切れから復旧します。"
+  },
+  "supplement": {
+    "ja": "{a} の「続きを生成する」は、モデルのバージョンによって指定方法が異なります。Claude 4.5 以前は、途中までの応答を、`messages` の最後の assistant のメッセージとして送ります。Claude 4.6 以降は、その assistant のメッセージのあとに、「Please continue from where you left off.」などの user のメッセージを足して送ります。Claude 4.6 以降に前者の形式で送ると、会話の最後が user のメッセージではないため、400 エラーになります。",
+    "en": "How to continue the response in {a} depends on the model version. For Claude 4.5 and earlier, send the partial response as the final assistant message in `messages`. For Claude 4.6 and later, add a user message such as 'Please continue from where you left off.' after that assistant message. If you send the former format to Claude 4.6 or later, the request fails with a 400 error because the conversation does not end with a user message."
   },
   "references": [
     {

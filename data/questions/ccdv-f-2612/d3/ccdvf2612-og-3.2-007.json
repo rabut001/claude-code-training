@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A data-pipeline team installs an internal plugin containing `agents/db-reader.md`. Its frontmatter declares `name: db-reader` and a `hooks` entry with a shell check that runs before each Bash command and blocks SQL other than SELECT. The plugin contains no other hook configuration. A trace shows Claude delegating warehouse investigation to `db-reader`, which executes an UPDATE through Bash without being blocked. In testing, the identical agent file in the project's `.claude/agents/` folder blocked the UPDATE. What is the most likely reason for this difference?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "When packaging extensions, check which component settings remain supported; plugin subagents rely on the plugin's hook configuration rather than frontmatter hooks."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "データパイプラインのチームが `agents/db-reader.md` を含む社内プラグインを入れます。フロントマターには `name: db-reader` と、Bashコマンドの前にシェルで確認してSELECT以外のSQLをブロックする `hooks` 項目があります。他にフック設定はありません。トレースではClaudeがウェアハウスの調査を `db-reader` へ委任し、BashでUPDATEをブロックされず実行します。テストでは同じファイルをプロジェクトの `.claude/agents/` に置くと防げました。違いの最も可能性が高い理由はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "プラグインのサブエージェントはフロントマターのhooksを無視し、確認が読み込まれなかった。プラグイン自身のフック設定で提供する必要がある",
+        "note": "プラグインのサブエージェントはフロントマターのフックを無視します。`hooks/hooks.json` にまとめれば対応する設定で提供できます。"
+      },
+      {
+        "id": "b",
+        "text": "サブエージェントのフロントマターのフックは開発者が名前を指定して開始した場合に適用され、Claudeによる自動的な委任では、そのフロントマターの確認を読み込まずに開始する",
+        "note": "委任でもフックの読み込みは妨げられません。関係する違いはエージェントファイルの場所です。"
+      },
+      {
+        "id": "c",
+        "text": "プラグインのサブエージェントがメインセッションの権限モードを継承し、そのモードが、サブエージェントで宣言された確認を通さずにBashコマンドを直接実行することを許可する",
+        "note": "権限モードは有効なフックを迂回しないため、継承では確認の欠落を説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "フックのBashマッチャーはメインの会話で発行されたコマンドを選択し、委任されたサブエージェントの別のコンテキストで発行するBashコマンドは、マッチャーの範囲外となる",
+        "note": "同じ確認がプロジェクトのサブエージェント内のBashを止めたため、別コンテキストでも一致は妨げられません。"
+      }
+    ],
+    "explanation": "拡張をまとめる際は、どの構成要素の設定に対応しているか確認します。プラグインのサブエージェントはフロントマターでなくプラグインのフック設定に依存します。"
   },
   "references": [
     {

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An order-intake pipeline uses structured outputs with a schema specifying `quantity` and `minimum: 1`. Its schema helper removes unsupported constraints such as `minimum`, adds them to field descriptions, and does not validate responses. The loader forwards parsed records directly to the warehouse. Logs show quantities of 0 and -2 reaching it, despite responses matching the transmitted schema. Staff must check orders with wrong quantities against the customer's original message before shipping. Which approach best prevents invalid quantities from reaching the warehouse?",
     "options": [
@@ -35,12 +37,41 @@
     ],
     "explanation": "A record matching the transmitted schema may violate original value constraints; validate those constraints before downstream code uses the record."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "受注パイプラインが、`quantity` と `minimum: 1` を指定したスキーマで構造化出力を使います。スキーマのヘルパーは `minimum` などの非対応の制約を除いてフィールドの説明へ加え、応答は検証しません。取り込み処理は解析済みレコードを倉庫へ直接送ります。ログでは送信したスキーマに合う応答でも、数量0と-2が届いています。誤った数量の注文は、出荷前に担当者が顧客の元のメッセージと照合する必要があります。不正な数量が倉庫へ届くのを最もよく防ぐ方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "抽出したレコードを元の数量制約に照らしてコードで検証し、失敗したものを担当者のレビューまで保留してから倉庫へ送る",
+        "note": "デコーディングのスキーマから除かれた制約をコードで検証し、未確認の数量を送らず、失敗したレコードを保留します。"
+      },
+      {
+        "id": "b",
+        "text": "送信する数量スキーマに `minimum: 1` を戻し、取り込み前の制約付きデコーディングで倉庫の下限を満たす数量の注文を生成する",
+        "note": "数値の最小値はデコーディングの制約として非対応です。キーワードを戻しても値の検証は制約付きデコーディングへ移りません。"
+      },
+      {
+        "id": "c",
+        "text": "数量は少なくとも1とする明示的な指示を抽出プロンプトに加え、倉庫の取り込み処理へ届く前に要件を強調する",
+        "note": "説明はすでに制約を示していますが、不正な数量が通っています。指示の追加は値を確認しません。"
+      },
+      {
+        "id": "d",
+        "text": "取り込み処理で1未満の数量を1に正規化し、倉庫の処理開始前に、各抽出注文を正の数量にする",
+        "note": "下限への補正は疑わしい数量を未確認の値で置き換え、必要な顧客の元の注文との照合を迂回します。"
+      }
+    ],
+    "explanation": "送信したスキーマに合うレコードも元の値の制約に違反する可能性があります。後続コードで使う前に、その制約を検証します。"
+  },
   "references": [
     {
       "title": "Claude API: Structured outputs",
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

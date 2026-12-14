@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "An invoice-matching agent uses the Messages API with two client tools, `get_invoice` and `get_vendor`. When Claude requests both, the application executes them in parallel. During nightly maintenance, the vendor registry often times out for several minutes; the follow-up request then includes only the `get_invoice` result. Each such request returns HTTP 400 with `error.type: invalid_request_error`, leaving 4% of nightly invoices unmatched. What change would most effectively fix these failures?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Preserve the assistant message and return a result for each tool call, including failures, rather than leaving the tool exchange incomplete."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "請求書の照合エージェントが、2つのクライアント側ツール `get_invoice` と `get_vendor` を使ってMessages APIを呼び出します。Claudeが両方を要求すると、アプリケーションは並列に実行します。夜間メンテナンス中は、取引先台帳へのアクセスが数分間にわたってタイムアウトすることが多く、その後のリクエストには `get_invoice` の結果だけを含めています。このようなリクエストは毎回、`error.type: invalid_request_error` を伴うHTTP 400を返し、夜間の請求書の4%が未照合のままになります。この失敗を最も効果的に解消する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "結果が得られている呼び出しだけをリクエストに含めるように、アシスタントのメッセージを再送する前に、その中の `get_vendor` の `tool_use` ブロックを削除する",
+        "note": "呼び出しを削除するとアシスタントの内容が変わり、検索の失敗をClaudeに報告せずに隠すことになります。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeが両結果を受け取り続行できるように、`get_vendor` の `tool_result` に `tool_use_id`、タイムアウトの詳細、`is_error: true` を含める",
+        "note": "すべてのツール呼び出しに、次のユーザーメッセージ内の対応する結果が必要です。失敗した呼び出しも `is_error: true` で明示的に報告します。"
+      },
+      {
+        "id": "c",
+        "text": "Claudeがターンごとに1つのツールを要求し、アプリケーションがそれぞれの結果を個別に返すように、`tool_choice` 内の `disable_parallel_tool_use` をtrueに設定する",
+        "note": "タイムアウトした取引先の呼び出しには依然として結果がありません。呼び出しを直列化しても、結果の欠落は解消しません。"
+      },
+      {
+        "id": "d",
+        "text": "Claudeが両方の呼び出しの成功した出力を一緒に受け取るように、どちらの結果を送るよりも前に、取引先台帳が応答するまで `get_vendor` の再試行を続ける",
+        "note": "明示的なエラー結果があれば処理を続けられるのに、台帳を待つとエージェントが数分間停止します。"
+      }
+    ],
+    "explanation": "ツールとのやり取りを未完了のままにせず、アシスタントのメッセージを保持し、失敗も含めてツール呼び出しごとに結果を返します。"
   },
   "references": [
     {

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A retailer's nightly pipeline generates descriptions for 40,000 products through the Message Batches API. It moved from realtime calls for the 50% discount; the budget now requires that discount. The code assigns each request a fresh UUID as `custom_id` without storing it. After the batch has ended, it reads the results file and writes the Nth result line to the Nth product record. A spot check finds 31 of 500 descriptions attached to the wrong product. What change would most effectively fix the mismatches?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Match batch results to requests by the caller-assigned `custom_id`, since even a completed batch can return results in a different order from the requests."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "小売業者の夜間パイプラインが、Message Batches APIを使って40,000商品の説明を生成します。50%割引を受けるためにリアルタイム呼び出しから移行しており、現在の予算ではその割引が必要です。コードは各リクエストの `custom_id` に新しいUUIDを割り当てますが、保存していません。バッチ終了後に結果ファイルを読み、N番目の結果行をN番目の商品レコードに書き込みます。抜き取り確認では500件中31件の説明が別の商品に付いていました。この対応のずれを最も効果的に解消する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "小さいバッチではリクエストと同じ順序で結果が返るように、1つの大きなバッチではなく1,000商品ずつのバッチを送信する",
+        "note": "小さいバッチでも結果は任意の順序で返ります。バッチサイズを減らしても順序は保証されません。"
+      },
+      {
+        "id": "b",
+        "text": "各結果行が最終的な位置に収まってから商品レコードに対応付けられるように、バッチの `processing_status` が `ended` になるまで結果を読まずに待つ",
+        "note": "このジョブはすでにバッチ終了後に結果を読んでいます。完了しても結果の順序がリクエストの順序と一致するわけではありません。"
+      },
+      {
+        "id": "c",
+        "text": "説明が対応する商品に届くように、商品レコードIDを `custom_id` に使い、その値で結果を対応付け、エラーや期限切れの結果は別に処理する",
+        "note": "呼び出し側が割り当てる `custom_id` を使い、結果の位置とは無関係に、各結果と元のレコードを対応付けます。"
+      },
+      {
+        "id": "d",
+        "text": "説明がそのレコードに対応するアプリケーションの呼び出しに直接返るように、商品ごとに個別のリアルタイムMessages API呼び出しを送る",
+        "note": "リアルタイム呼び出しなら応答を正しく対応付けられますが、このパイプラインの予算に必要なバッチ割引を失います。"
+      }
+    ],
+    "explanation": "完了したバッチでもリクエストとは異なる順序で結果が返ることがあるため、呼び出し側が割り当てた `custom_id` で結果とリクエストを対応付けます。"
   },
   "references": [
     {

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A company must rotate its Claude API key quarterly. Its runbook says: (1) delete the old key in the Console; (2) create a replacement; (3) store it in the secrets manager. Steps 2–3 require another person's approval and took 50 minutes last time. Two scheduled CI jobs read the key at startup and retain it throughout runs lasting up to three hours. Last rotation's logs show 401 `authentication_error` from step 1 until both jobs' next runs, about three hours later. Which change best prevents another rotation outage?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "Rotation without interruption requires overlapping valid credentials until every consumer has switched, followed by verification before permanently deleting the old key."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "会社は四半期ごとにClaude APIキーのローテーションが必要です。手順書は、（1）Consoleで旧キーを削除、（2）代替を作成、（3）シークレットマネージャーへ保存、です。手順2〜3には別の人の承認が必要で、前回は50分かかりました。定期CIジョブ2つは開始時にキーを読み、最大3時間の実行中保持します。前回のログは手順1から、約3時間後の両ジョブの次回実行まで401 `authentication_error` です。次の停止を最もよく防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "新しいキーを先に作成して保存し、すべてのジョブがそのキーを使うまで待って、旧キーを無効にし、リクエストの成功を検証してから旧キーを削除する",
+        "note": "実行全体でキーを保持するジョブも含め、旧認証情報の失効前に全利用側へ代替を配布します。"
+      },
+      {
+        "id": "b",
+        "text": "両ジョブの失敗したAPIリクエストへ指数バックオフを追加し、失敗を起こしている状態が解消した時点で、待機している作業を自動で完了できる状態にする",
+        "note": "実行中のジョブは削除したキーを保持しています。それで待機・再試行しても有効性は戻りません。"
+      },
+      {
+        "id": "c",
+        "text": "有効期限のない代替のAPIキーを作成し、チームが2つのジョブの認証情報を交換しなければならない頻度を減らせる状態にする",
+        "note": "期限によらず四半期の交換は必須です。期限変更では停止を起こした順序は直りません。"
+      },
+      {
+        "id": "d",
+        "text": "両ジョブにリクエストのたびにシークレットマネージャーからキーを読ませ、代替キーが保存されるとすぐに、それぞれのジョブが取得する構成にする",
+        "note": "再読み込みでも旧キー削除から利用可能な代替保存までの50分は埋められません。"
+      }
+    ],
+    "explanation": "中断のないローテーションには、全利用側の切り替えまで有効な認証情報を重ね、旧キーの完全な削除前に検証する必要があります。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
   "references": [
     {
       "title": "Claude API: API keys",
@@ -46,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/api/errors"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

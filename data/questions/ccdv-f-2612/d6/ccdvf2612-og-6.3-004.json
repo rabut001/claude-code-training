@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A finance pipeline extracts invoices using structured outputs. Every response matches the schema, but validation code comparing the sum of line-item amounts with the stated total reports mismatches in 2% of records. The JSON schema cannot express this cross-field rule. Resending a failing invoice unchanged usually returns the same mismatch. Passing records post automatically to the ledger; correcting a posted entry requires a manual audit adjustment. Which approach best handles records that fail the sum check before posting?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Business validation belongs before downstream writes; bounded retries should carry the specific error, with persistent failures held for review."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "財務パイプラインが構造化出力で請求書を抽出します。全応答がスキーマに合いますが、明細金額の合計と記載された総額を比較する検証コードが、レコードの2%で不一致を報告します。JSONスキーマではこのフィールド間のルールを表せません。失敗した請求書を変えずに再送しても通常は同じ不一致です。合格レコードは台帳へ自動転記され、転記後の訂正には手作業の監査上の調整が必要です。合計の確認に失敗したレコードを転記前に扱う最もよい方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "合計の確認に合格するまで、失敗した請求書を元の抽出リクエストで再送し、その結果得られたレコードが台帳への自動転記の経路に加わることを許可する",
+        "note": "同じリクエストは通常同じ不一致を繰り返します。再送を続けても修正情報は与えられず、停止条件もありません。"
+      },
+      {
+        "id": "b",
+        "text": "不一致のレコードをブロックし、具体的な検証エラーとともに抽出を最大2回再試行して、失敗が続く請求書は台帳への転記前にレビューへ送る",
+        "note": "スキーマ外のルールはコードで強制し、行動につながる再試行のフィードバックを与え、未解決の失敗を見える経路へ回します。"
+      },
+      {
+        "id": "c",
+        "text": "請求書の金額についてスキーマの型と必須フィールドをより厳しくし、制約付きデコーディングを利用して、自動転記の前に生成される明細と総額を一致させる",
+        "note": "型と必須フィールドはすでに合格しています。厳しくしても、示されたフィールド間の算術関係は強制できません。"
+      },
+      {
+        "id": "d",
+        "text": "不一致の請求書を記載された総額で台帳へ転記し、差額は月末のレビュー用に記録して、経理担当者がまとめて不一致を調査する間も台帳の処理を進め続ける",
+        "note": "既知の不一致を転記すると、転記前の確認で避けられる手作業の監査上の調整を生みます。"
+      }
+    ],
+    "explanation": "業務の検証は後続の書き込み前に行います。回数制限付きの再試行には具体的なエラーを渡し、失敗が続くものはレビューまで保留します。"
+  },
   "references": [
     {
       "title": "Claude API: Handle tool calls",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

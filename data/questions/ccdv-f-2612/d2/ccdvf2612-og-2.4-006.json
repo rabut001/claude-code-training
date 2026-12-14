@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A nightly enrichment job sends 50,000 product records to the Messages API. Its retry policy applies to every failure: five retries with exponential backoff from 2 to 60 seconds. Last night, 0.4% of requests returned HTTP 400 with `error.type: invalid_request_error` for malformed image data; all still failed after five retries. Another 1.1% returned HTTP 529 with `error.type: overloaded_error`; nearly all later succeeded. The job ran two hours longer than usual. The team wants to stop wasting time on failures that cannot recover while retaining recovery from temporary failures. Which retry policy best meets this goal?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Spend retry time on failures that can recover without changing the request; route deterministic input failures to correction instead."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "夜間の情報補完ジョブが50,000件の商品レコードをMessages APIへ送ります。再試行方針は全失敗共通で、2〜60秒の指数バックオフで5回再試行します。昨夜はリクエストの0.4%が不正な画像データで `error.type: invalid_request_error` を伴うHTTP 400を返し、5回後もすべて失敗しました。別の1.1%は `error.type: overloaded_error` を伴うHTTP 529を返し、ほぼすべてが後に成功しました。ジョブは通常より2時間長くかかりました。チームは一時的な失敗からの復旧を保ちつつ、復旧不能な失敗で時間を浪費したくありません。この目的に最もよく合う再試行方針はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "繰り返す失敗に使う処理時間が減るように、全失敗共通の方針は保ち、再試行を2回、最大待ち時間を10秒に減らす",
+        "note": "不正なリクエストへの無駄な再試行は続き、試行回数と待ち時間を減らすと一時的な過負荷からの復旧が弱まります。"
+      },
+      {
+        "id": "b",
+        "text": "不正なレコードが復旧処理を遅らせないように、529などの一時的な失敗を回数制限付きの指数バックオフで再試行し、400の失敗は直接修正用キューへ送る",
+        "note": "再試行前に失敗を分類します。一時的な過負荷は復旧できますが、不正なリクエストには同じ試行の繰り返しではなく修正が必要です。"
+      },
+      {
+        "id": "c",
+        "text": "最初のモデルが繰り返し処理に失敗するレコードを別のモデルで処理できるように、2回失敗したリクエストを設定済みのフォールバックモデルへ送る",
+        "note": "別のモデルでも不正な画像データは修復できません。拒否向けのフォールバックは、これらのAPIエラーの分類の代わりになりません。"
+      },
+      {
+        "id": "d",
+        "text": "容量を奪い合うリクエストを減らしてジョブ全体のエラー頻度が下がるように、共通の再試行方針を保ち、ジョブの並行数を半分にする",
+        "note": "並行数を下げると過負荷は減るかもしれませんが、不正なレコードは失敗し続け、レコードごとに同じ5回の再試行を浪費します。"
+      }
+    ],
+    "explanation": "リクエストを変えずに復旧できる失敗に再試行の時間を使い、決定論的な入力の失敗は修正へ回します。"
   },
   "references": [
     {

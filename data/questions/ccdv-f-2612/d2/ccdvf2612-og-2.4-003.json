@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A hospital's documentation tool uploads discharge summaries through the Files API, then references each `file_id` in a `document` block to generate a structured handover note. Most departments export PDFs; cardiology exports text-only Word (.docx) files under 300 KB each. PDF requests succeed. Every cardiology request returns HTTP 400 with `error.type: invalid_request_error`, including requests for files uploaded in the same minute as working PDFs. What change would most effectively make the cardiology files work?",
     "options": [
@@ -36,7 +38,35 @@
     "explanation": "Use a format the content block supports; sending a file's bytes instead of its uploaded reference does not change which formats are accepted."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "病院の文書作成ツールが、退院要約をFiles APIでアップロードし、各 `file_id` を `document` ブロックで参照して、構造化した引き継ぎ記録を生成します。大半の診療科はPDFを出力しますが、循環器科は各300KB未満の、テキストだけのWord（.docx）ファイルを出力します。PDFのリクエストは成功します。循環器科のリクエストは、成功するPDFと同じ分にアップロードしたファイルも含め、すべて `error.type: invalid_request_error` を伴うHTTP 400を返します。循環器科のファイルを最も効果的に利用可能にする変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "参照する `file_id` が新しく、期限切れや削除済みのファイルを使わずに済むように、各循環器科ファイルをMessagesリクエストの直前に再アップロードする",
+        "note": "成功するPDFと同時にアップロードした循環器科ファイルも失敗するため、アップロードからの経過時間では説明できません。"
+      },
+      {
+        "id": "b",
+        "text": "APIが保存済みのアップロードを取得せずにファイルのバイト列を直接読むように、`file_id` の参照ではなく、各Wordファイルを `document` ブロック内のbase64ソースとして送る",
+        "note": "`document` ブロックは、base64でも `file_id` でも.docxを拒否します。"
+      },
+      {
+        "id": "c",
+        "text": "内容が対応する入力表現を使うように、テキストだけの.docxファイルをプレーンテキストに変換し、そのテキストを各Messagesリクエストに直接含める",
+        "note": "`document` ブロックはPDFとプレーンテキストに対応します。非対応のWord文書は、アップロードを参照せず、テキストへ変換します。"
+      },
+      {
+        "id": "d",
+        "text": "各 `document` ブロックがAPIのファイルサイズ上限を十分下回るファイルを参照するように、各循環器科のWord文書を小さいWordファイルに分割してアップロードする",
+        "note": "300KB未満のファイルはすでに小さく、Wordファイルを分割しても非対応の形式は変わりません。"
+      }
+    ],
+    "explanation": "コンテンツブロックが対応する形式を使います。アップロードした参照の代わりにバイト列を送っても、受け入れられる形式は変わりません。"
+  },
+  "supplement": {
+    "ja": "base64 は、画像などのバイナリーデータを、テキストとして送信・保存できる文字列に変換する符号化方式です。",
+    "en": "base64 is an encoding that converts binary data, such as an image, into a character string that can be transmitted or stored as text."
   },
   "references": [
     {

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A billing SaaS uses a hand-written Messages API loop; application code executes requested tools. Its assistant answers only invoice, payment, and seat-usage questions for the signed-in user's company. The tool `run_sql(query: string)`, described as 'Run SQL against the billing database,' uses a role with read/write access to every company's tables. The system prompt says 'Only query rows for the current user's company.' A user's instructions induced a schema-valid query returning another company's invoices. Which tool design best makes cross-company reads impossible while preserving the assistant's function?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "In a custom loop, enforce authorization where application code executes tools, using narrow operations and database privileges bound to the authenticated caller."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "請求SaaSが手書きのMessages APIループを使い、コードが要求ツールを実行します。アシスタントはログインしたユーザーの会社の請求書、支払い、利用席数だけに答えます。`run_sql(query: string)` の説明は「請求DBでSQLを実行」で、全社のテーブルへ読み書きできるロールを使います。システム指示は「現在のユーザーの会社の行だけ問い合わせる」ですが、ユーザーの指示で、スキーマに合うクエリーが他社の請求書を返しました。機能を保ち、他社の読み取りを最もよく不可能にするツール設計はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`run_sql` の説明で会社の制限を繰り返し、各ユーザーメッセージの後にも追加して、次のクエリーの計画と選択時にモデルに範囲のルールを示す",
+        "note": "既存のシステムルールでも防げませんでした。繰り返してもDBのアクセスを強制できません。"
+      },
+      {
+        "id": "b",
+        "text": "`run_sql` を請求書、支払い、利用席数のツールに置き換え、認証済みセッションから会社を決め、呼び出し元の会社だけに範囲を絞る読み取り専用のDBロールでコードが実行する",
+        "note": "会社の範囲を強制するのはコードとDBです。モデルが選ぶ会社や汎用のSQLツールにアクセスを制御させません。"
+      },
+      {
+        "id": "c",
+        "text": "小さく高速なモデルでユーザーメッセージを審査し、他社の請求情報にアクセスする試みを止め、審査を通った要求を既存の問い合わせツールへ渡す",
+        "note": "審査は敵対的な要求を見逃し得て、広い権限のツールも呼べるままなので、他社の読み取りは可能なままです。"
+      },
+      {
+        "id": "d",
+        "text": "`run_sql` のstrict tool useを有効にし、実行前に宣言した入力スキーマで各呼び出しを検証して、ツール定義に合う呼び出しだけをアプリケーションで受け入れる",
+        "note": "観測された呼び出しもスキーマに合います。確認するのは入力構造であり、選んだ行へのアクセスではありません。"
+      }
+    ],
+    "explanation": "カスタムループでは、コードがツールを実行する場所で認可を強制し、狭い操作と、認証済みの呼び出し元に結び付くDB権限を使います。"
+  },
   "references": [
     {
       "title": "Claude API: Handle tool calls",
@@ -50,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A SaaS research assistant caches long Messages API conversations. To control context growth, the team enabled tool result clearing at a low trigger; it now removes one or two old results almost every turn. In comparable sessions, cache reads fell from 80% to 10% of input and session cost rose. Input tokens per request decreased, while output tokens stayed flat. Requests remain tens of thousands of tokens long, and turns still arrive seconds apart. Nothing else changed. What most likely explains the cache-read decline, and what should the team change?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Balance context reduction against cache invalidation by clearing enough old results per operation to avoid repeatedly rewriting nearly the same prefix."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "SaaSの調査アシスタントが、長いMessages APIの会話をキャッシュしています。コンテキスト増加の制御のため、低い発動しきい値でツール結果の消去を有効にし、ほぼ毎ターン、古い結果を1〜2件除くようになりました。同程度のセッションで、キャッシュ読み取りは入力の80%から10%へ下がり、セッション費用は増えました。リクエストあたりの入力トークンは減り、出力は横ばいです。リクエストは依然として数万トークンで、ターンも引き続き数秒おきです。他は変わっていません。キャッシュ読み取りの低下の最も可能性が高い説明と、行うべき変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "連続するターンの間にキャッシュのエントリーが期限切れになり、アシスタントによる再書き込みが必要になっている。リクエスト間の時間をカバーするまでキャッシュの期間を延ばす",
+        "note": "ターンは、読み取りが多かったときと同じ数秒間隔です。有効期限の変化ではこの低下を説明できません。"
+      },
+      {
+        "id": "b",
+        "text": "消去によってリクエストがキャッシュ可能な最小の長さ未満に短縮され、再利用できなくなっている。対象となる十分な入力が会話に再び蓄積するまで消去を停止する",
+        "note": "消去後もリクエストは数万トークンを含み、キャッシュできないほど短くなっていません。"
+      },
+      {
+        "id": "c",
+        "text": "消去がキャッシュ済みプレフィックスを繰り返し変えて再書き込みを強いる。消去の頻度が下がるように、1回の消去で除く最小量を増やす",
+        "note": "消去はキャッシュ済みプレフィックスを無効にします。一度に十分な量を除くと、キャッシュを再構築する頻度を下げられます。"
+      },
+      {
+        "id": "d",
+        "text": "キャッシュの区切りに毎ターン変化するブロックが含まれ、プレフィックスが一致しない。変わらずに保たれる最後のブロックへ、キャッシュの区切りを移す",
+        "note": "再利用が減った際に区切りの位置は変わっていません。新しい挙動は古いツール結果の頻繁な消去です。"
+      }
+    ],
+    "explanation": "1回で十分な量の古い結果を消去し、ほぼ同じプレフィックスの再書き込みを繰り返さずに、コンテキスト縮小とキャッシュ無効化のバランスを取ります。"
+  },
   "references": [
     {
       "title": "Claude API: Context editing",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

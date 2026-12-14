@@ -38,7 +38,31 @@
     "explanation": "Usage separates uncached input, cache writes, cache reads, and output; an accurate cost estimate prices every category rather than treating input_tokens as total input."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "財務ダッシュボードが `cost = usage['input_tokens'] * input_rate + usage['output_tokens'] * output_rate` でAPI費用を見積もります。応答はゼロではない `cache_creation_input_tokens` と `cache_read_input_tokens` も返します。製品はプロンプトキャッシュを多用しますが、月額集計は請求より約40%低い状況です。Message Batchesは使わず、コードは割引なしの標準単価を適用し、出力料金は請求と一致します。差の最も可能性が高い原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "出力カウンターが思考トークンを省いている。各思考ブロックの長さを課金出力数へ加えれば不足料金を説明できる",
+        "note": "思考は課金される出力数にすでに含まれ、出力料金も請求と一致しています。"
+      },
+      {
+        "id": "b",
+        "text": "使用量フィールドは入力の概算である。代わりにトークンカウント用エンドポイントで各リクエストを計算すれば請求と一致する",
+        "note": "トークンカウント用エンドポイントはキャッシュを適用せず入力を見積もるため、別料金の読み取りと書き込みを照合できません。"
+      },
+      {
+        "id": "c",
+        "text": "入力カウンターがキャッシュの読み取りと書き込みを含まない。両フィールドをそれぞれの単価で加えれば不足する入力料金を説明できる",
+        "note": "非キャッシュ入力、キャッシュ作成、読み取りの各入力区分を別々に計算します。それぞれ異なる使用量カウンターと単価があります。"
+      },
+      {
+        "id": "d",
+        "text": "計算が標準リクエストにバッチ料金を適用している。単価からバッチ割引を除けば入力合計が請求と一致する",
+        "note": "示された式は割引なしの標準単価を使っており、見積もりから除けるバッチ割引はありません。"
+      }
+    ],
+    "explanation": "使用量は非キャッシュ入力、キャッシュ書き込み、読み取り、出力を分けます。正確な見積もりでは、input_tokensを総入力とみなさず各区分を計算します。"
   },
   "references": [
     {

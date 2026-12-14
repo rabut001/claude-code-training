@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 1,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "An online retailer's support chat calls the Messages API through a Python handler. The handler builds `messages` from the incoming request body, which contains only the current customer message; the system prompt and tools stay unchanged. Customers report being asked again for order numbers they already supplied, in 20% of chats longer than three turns. Responses finish with `stop_reason: end_turn` and use fewer than 600 of the 2,000 `max_tokens`. What change would most effectively fix this behavior?",
     "options": [
@@ -36,7 +38,31 @@
     "explanation": "Continuing a conversation requires sending its accumulated messages on every call; the API does not retain them between requests."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "オンライン小売業者のサポートチャットが、Pythonのハンドラーを介してMessages APIを呼び出します。ハンドラーは、現在の顧客メッセージだけを含む受信リクエストの本文から `messages` を作り、システムプロンプトとツールは変えません。3ターンを超えるチャットの20%で、顧客はすでに伝えた注文番号を再び聞かれると報告しています。応答は `stop_reason: end_turn` で終わり、`max_tokens` の2,000のうち600未満しか使っていません。この挙動を最も効果的に解消する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "以前の顧客のターンからのコンテキストがAPIへのリクエストと次のリクエストの間でも保持されるように、システムプロンプトとツール定義のプロンプトキャッシュを有効にする",
+        "note": "キャッシュはリクエストにすでにあるプレフィックスを再利用するもので、アプリケーションが省いた顧客ターンを補えません。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeが顧客に同じ情報を繰り返し尋ねないように、すでに伝えられている注文番号やその他の詳細を把握しておくことを求めるシステム指示を追加する",
+        "note": "注文番号を伝えたターンがリクエストに含まれていなければ、指示でその番号を復元することはできません。"
+      },
+      {
+        "id": "c",
+        "text": "長い会話が利用可能な入力と出力の上限内に収まるように、`max_tokens` を8,000に増やし、より大きいコンテキストウィンドウを持つモデルを選択する",
+        "note": "応答は出力上限未満で完了しており、容量を増やしても以前のターンはリクエストに追加されません。"
+      },
+      {
+        "id": "d",
+        "text": "Claudeが会話を受け取れるように、各チャットのユーザーメッセージと応答の `content` を `assistant` メッセージとして保存し、新しいユーザーメッセージを末尾に加えてリストを送る",
+        "note": "Messages APIはステートレスです。アプリケーションは各リクエストに、以前のユーザーとアシスタントのターンを含める必要があります。"
+      }
+    ],
+    "explanation": "会話を続けるには呼び出しのたびに蓄積したメッセージを送る必要があり、APIはリクエスト間でそれらを保持しません。"
   },
   "references": [
     {

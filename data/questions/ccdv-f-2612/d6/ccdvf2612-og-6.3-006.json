@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An operations assistant classifies alerts on a platform without structured outputs. Its prompt requests one of five labels: Disk, Network, CPU, Memory, or Other. About 1% of replies are unlisted labels or sentences such as 'This looks like a disk issue' and 'Not a network fault, probably disk'. The routing code maps unrecognized replies to Other, which pages no one. Misrouted alerts have delayed incident response twice. Which parsing approach best protects alert routing on this platform?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "When output must remain free text, validate it against an allowlist and route unrecognized values visibly instead of guessing their meaning."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "運用アシスタントが構造化出力に非対応の基盤でアラートを分類します。プロンプトはDisk、Network、CPU、Memory、Otherの5ラベルから1つを求めます。返信の約1%はリスト外のラベルや、「ディスクの問題に見える」「ネットワークの障害ではなく、おそらくディスク」といった文です。振り分けコードは認識できない返信をOtherへ対応付け、誰にも呼び出し通知をしません。誤った振り分けで障害対応が2回遅れました。この基盤で振り分けを最もよく保護する解析方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "空白や既知の囲みを除き、完全なリスト内ラベルだけを受け入れ、それ以外の返信は振り分けのために人のレビュー用キューへ送る",
+        "note": "検証済みのラベルだけを受け入れると、曖昧な返信を自動振り分けから外し、レビューで拒否した分類を可視化して対応可能にします。"
+      },
+      {
+        "id": "b",
+        "text": "大文字と小文字を区別しない部分文字列として各返信からリスト内ラベルを探し、文を含む応答でも最初の一致でアラートの経路を選ぶ",
+        "note": "記録された文はnetworkとdiskの両方に言及するため、部分文字列一致では文が否定するラベルを選ぶ可能性があります。"
+      },
+      {
+        "id": "c",
+        "text": "5ラベルを列挙値に持つ構造化出力を設定し、分類器から既存の振り分けコードへ、スキーマで制約された値を渡す",
+        "note": "対応する基盤なら構造化出力は分類に適していますが、示された基盤はその機能を提供していません。"
+      },
+      {
+        "id": "d",
+        "text": "認識できない返信のOtherへの対応付けを続け、そのアラートを週次で集計し、運用チームが時間を追って分類の失敗を監視できる状態にする",
+        "note": "週次集計では該当アラートに呼び出し通知も適時のレビューもなく、障害対応を遅らせた経路が残ります。"
+      }
+    ],
+    "explanation": "出力を自由文に保つ必要がある場合、許可リストで検証し、認識できない値を推測で解釈せず、可視化された経路へ回します。"
+  },
   "references": [
     {
       "title": "Claude API: Working with messages",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
