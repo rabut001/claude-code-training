@@ -1,0 +1,78 @@
+{
+  "id": "ccarp2612-og-3.7-002",
+  "setting": "legal-compliance",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d3",
+  "ts": "3.7",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A law firm's contract-review assistant flags clause issues inside the drafting editor while lawyers wait; the firm's limit is 8 seconds at p95, and it runs at 5.5 seconds now, with several hundred requests an hour. It applies nine review playbooks, about 14,000 tokens in all, held in its system prompt as a cached prefix. The general counsel requires each playbook to be applied as written; playbooks change about once a quarter, and the practice group expects to add at most two next year. The team caps input at 60,000 tokens per request; requests peak at 38,000 now. A review of 300 requests found that 7 to 9 of the nine playbooks applied to each. Then present the proposal in prose: an engineer proposes moving each playbook to a file the assistant reads with its file tool, keeping only a one-line description of each in the prompt, 'as current practice recommends'; in a pilot, p95 rose to 11 seconds and input tokens per request fell by 9%. Keep the stem near 110 words (shorten wording, keep every figure); do not say which fact decides or that the proposal should be rejected. End with a question such as 'How should the team evaluate this proposal?'",
+  "tests": "Loading everything up front fits a small, bounded set of instructions that nearly every request uses, under a tight latency limit: reading them on demand adds read steps on nearly every request and saves few tokens, so the cached up-front prefix stays. The trade-off is paying for the playbooks' tokens on every request, which the budget easily holds. On-demand loading is the better fit only for a large set of which each request needs a small, varying part, with room for the extra steps.",
+  "correct": [
+    {
+      "point": "Reject it: nearly every playbook applies to each request, so on-demand reads save little and break the 8-second limit; keep all nine loaded and cached.",
+      "basis": [
+        "S44",
+        "S43",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it: a context holding only the playbooks each clause calls for keeps the assistant focused, which is worth a few more seconds per response.",
+      "why_wrong": "The pilot's 11-second p95 breaks the firm's 8-second limit, and with 7 to 9 of nine playbooks read, the context barely shrinks.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S43",
+        "S142"
+      ]
+    },
+    {
+      "point": "Adopt it now: the set of playbooks will grow, and reading them on demand keeps each request small however many the practice group adds later.",
+      "why_wrong": "At most two more playbooks are expected; requests peak at 38,000 of 60,000 tokens, so growth does not justify breaking the 8-second limit.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S44"
+      ]
+    },
+    {
+      "point": "Reject it, and condense the nine playbooks into one short checklist so that each request carries far fewer tokens at today's response time.",
+      "why_wrong": "The general counsel requires each playbook applied as written; a condensed checklist no longer is.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Agent Skills best practices",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; every option gives a verdict with one reason of similar weight; the 'Adopt it' openings differ in what follows; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Lesson 1 (option that looks best without the stem is wrong): without the stem, adopting the proposal (load on demand, 'current practice') looks like the professional answer; it is wrong only because nearly every playbook is used on each request (7 to 9 of nine), the pilot's p95 is 11 s against an 8 s limit, and requests have room in the budget. The growth argument is wrong only because of the stated growth (at most two) and the headroom; the checklist only because of the general counsel's as-written requirement. Do not hint that the team prefers the current design.",
+    "Arithmetic (check when writing): 14,000 / 9 = about 1,560 tokens per playbook; two more add about 3,100: 38,000 + 3,100 = 41,100 <= 60,000. Pilot: 11 s > 8 s. Saving: reading 7 to 9 of nine leaves 78% to 100% of the playbook tokens in context; a 9% fall in input per request matches that. Several hundred requests an hour against quarterly changes: the cached prefix is reused hundreds of times between changes (G-3.3-c, G-3.7-e).",
+    "Right in another stem: adopting on-demand reading when each request needs one or two of dozens of playbooks and the latency tolerance has room (3.7-001's logic); the growth argument when the set is about to outgrow the budget; a condensed checklist when no as-written requirement exists and tokens are the problem.",
+    "G-3.7-c / G-3.7-b: the proposal is described in words (a file the assistant reads, a one-line description in the prompt); no 'skill', frontmatter field, line limit, 'tool search', or doc figure. G-3.7-d: no hybrid option (no playbook subset is unused on most requests). G-3.7-e: caching is described as keeping the cached prefix; no claim that on-demand reading breaks the cache, and no cache lifetime or price figure. G-3.7-h: this is the skill's up-front-wins item. No model is named; the 60,000 cap is the team's own.",
+    "Not old sample Q2 (the same long system prompt on every request, fixed by caching): here caching is already in place and the question is whether to move to on-demand loading. Not CCAR-F 3.2-005/006 (CLAUDE.md versus skills in Claude Code), not 3.3-004 (caching a long document for follow-ups), not 3.5-001 (a course sent whole)."
+  ]
+}
