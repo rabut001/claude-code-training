@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-6.2-001",
+  "setting": "retail",
+  "material": "adr",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "An online retailer generates product descriptions for new listings from supplier spec sheets. Summarize the team's draft architecture decision record in prose. Decision: a second model call checks each description against its spec sheet before publishing. Context as recorded: merchandising requires spec errors in under 1% of published descriptions; on the team's 600-listing evaluation, descriptions without the check had 9 spec errors and with the check 3. Quote the consequences sentence inline: 'Spec errors fall below merchandising's limit.' Then give, as facts outside the record: cost per listing is $0.03 without the check and $0.05 with it; about 40,000 listings arrive in a typical month and 70,000 in November; finance caps the program at $2,500 a month, and the record does not mention cost. Do not compute any monthly cost in the stem. End with a question such as 'Which revision of the record addresses the constraint it leaves out without overstating certainty about the model's output?' Stay within 110 words.",
+  "tests": "A decision record must state the trade-off against every stakeholder constraint in the stakeholder's terms and the residual risk as measured: checking costs 40,000 x $0.05 = $2,000 in a typical month but 70,000 x $0.05 = $3,500 in November, over the $2,500 cap, so November's excess needs finance's approval; the check still left 3 spec errors in 600 evaluated listings, a measured rate, not a guarantee.",
+  "correct": [
+    {
+      "point": "State that checking costs $2,000 in a typical month and $3,500 in November, over finance's $2,500 cap and needing its approval, and that 3 of 600 evaluated descriptions still had spec errors.",
+      "basis": [
+        "S01",
+        "S54",
+        "S140"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add that checking costs about $2,000 a month, within finance's $2,500 cap, and that 3 of 600 evaluated descriptions still had spec errors, so the production rate is an estimate to be sampled monthly.",
+      "why_wrong": "November's 70,000 listings cost $3,500 with the check, over the $2,500 cap, so the cost claim is false for that month.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S54"
+      ]
+    },
+    {
+      "point": "Record that checking costs $2,000 in a typical month and $3,500 in November, over finance's $2,500 cap and needing its approval, and that the check guarantees spec errors stay under 1%.",
+      "why_wrong": "Three errors remained in 600 evaluated listings; a measured rate on a sample cannot guarantee the published rate.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S38",
+        "S150"
+      ]
+    },
+    {
+      "point": "Revise the consequences to say that 3 of 600 evaluated descriptions still had spec errors, that the rate on new suppliers' sheets may run higher, and that merchandising reviews a monthly sample.",
+      "why_wrong": "It states the uncertainty but never puts the decision's cost against finance's $2,500 monthly cap, the constraint the record leaves out.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; every option carries figures of similar weight, so stem figures do not mark the correct one; wrong options start differently (Add / Record / Revise; the correct option uses State); the correct option is not the longest by a clear margin (options about 30 to 34 words) (plan/README.md, authoring guide 4-3).",
+    "Lesson 1 and 10 (stem fact decides): the most complete-sounding revision (cost within the cap, measured count, 'an estimate to be sampled monthly') reads as best practice without the stem; the stated 70,000 listings in November rule it out. The overstating revision answers the cost constraint correctly and is ruled out only by 'guarantees' against the measured 3 in 600 (G-6.2-b side condition). The hedge-only revision is ruled out because the stem says finance caps the program and the record does not mention cost.",
+    "Arithmetic (check when writing; no computed figure in the stem): with the check 40,000 x $0.05 = $2,000 <= $2,500; November 70,000 x $0.05 = $3,500 > $2,500. Without the check November would cost 70,000 x $0.03 = $2,100, but 9 of 600 = 1.5% is over merchandising's 1%, so switching November to no check is not a way out; no option offers it, and the correct option's 'needing its approval' is the only route that keeps the decision. With the check 3 of 600 = 0.5% < 1%, so the record's consequence sentence is supported by the measurement; only cost is missing.",
+    "Airtight check: a reader might argue 'needing its approval' shifts the burden to finance; the cap is finance's own figure and the decision exceeds it in one month, so the record must say who accepts the excess. A reader might argue the overstating option is fine because 0.5% is well under 1%; 3 errors in 600 is a sample, and the stem gives no basis for 'guarantees'.",
+    "G-6.2-a/b: the record described in prose, no ADR template; residual risk as '3 of 600', no confidence interval or test name; prices are the team's own figures per listing, no model or tier name. Not 2.1-003 (tier choice in an ADR), not 1.5 (choosing by value), not 6.1 (a pre-signature commitment). Not 2.4-004 (another retail ADR: returns chat) or 2.1-001 (retail support replies)."
+  ]
+}

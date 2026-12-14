@@ -1,0 +1,70 @@
+{
+  "id": "ccarp2612-og-6.3-001",
+  "setting": "public-sector",
+  "material": "handoff",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "missing-element",
+  "situation": "A state labor department's vendor team is handing its Claude letter-drafting job to the department's operations team, which runs it alone from January. State as a design fact (not as a package entry) that each letter takes three model calls. Quote the handoff package's entries inline as short sentences: the job runs nightly from 22:00 and must finish by 06:00, when letters go to print for mailing that morning, as the law requires; the job's workspace limit is 50 requests a minute, set by operations within the organization's 400, of which other workloads use at most 200; the configured model version's retirement is not sooner than 26 months away; the client retries overload errors; letters ending in a refusal go to a caseworker queue. Then state operations' plan: from March the job also drafts appeal letters, raising nightly volume from 4,000 to 10,000. Do not compute any duration or capacity, and do not say the package lacks anything. End with a question such as 'Which missing entry would block operations from taking on the March volume?' Stay within 110 words.",
+  "tests": "A handoff package must state the load the design was sized for and the limit that caps it, so the receiving team can see when its own plans leave that envelope: at three calls per letter and 50 requests a minute the 8-hour window holds 8,000 letters; today's 4,000 take 4 hours, but March's 10,000 need 10 hours. The gap is documentation of the sizing assumption, not a new control; the other entries are not what blocks March (the retirement bound lies far beyond it, a carry-over breaks the mailing rule, and the organization's limit leaves room for operations to raise the workspace limit itself).",
+  "correct": [
+    {
+      "point": "An entry stating the nightly letter volume the job was sized for and the limit that caps it; operations checks each planned volume change against that figure.",
+      "basis": [
+        "S01",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "An entry naming who receives the model version's retirement notices and who tests a replacement on the evaluation suite; operations owns the version migration.",
+      "why_wrong": "The stated retirement bound is at least 26 months away, so it does not block the change in March.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "A runbook step that carries letters still unfinished at 06:00 into the next night's run, ahead of that night's letters; operations clears the backlog before new work.",
+      "why_wrong": "Letters must print and mail the morning after the run, so carrying them over breaks the stated legal requirement.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "An entry naming whom to ask at the provider for a higher organization limit and how long a raise takes; operations files the request before March.",
+      "why_wrong": "The job needs about 63 requests a minute in March, and the organization's 400 leaves at least 200 free, so operations can raise the workspace limit itself.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S49"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Claude API: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (lesson 1, lesson 10): without the stem, the retirement-ownership entry reads as the textbook handoff gap (models retire, someone must own migration); the stated bound of at least 26 months against a change in March rules it out. The provider-raise entry reads as the natural response to a capacity problem; the organization's 400 with at most 200 used by others rules it out (the workspace limit is set by operations). The carry-over step reads as a sensible runbook element; the legal next-morning mailing rules it out. Only the computation shows the sized volume is what blocks.",
+    "Arithmetic (check when writing; no computed figure in the stem): capacity = 50 requests a minute / 3 calls = 16.7 letters a minute x 480 minutes = 8,000 letters. Today 4,000 x 3 = 12,000 requests / 50 = 240 minutes (4 h, 50% of the window). March 10,000 x 3 = 30,000 / 50 = 600 minutes (10 h), 25% over the 8-hour window. Needed rate 30,000 / 480 = 62.5, about 63 requests a minute; organization headroom at least 400 - 200 = 200.",
+    "Airtight check: a reader might say operations can compute the capacity from the package; the package quotes the limit but not the calls per letter (a design fact the stem states outside the package), so it cannot. A reader might say the retirement entry is also missing; it is, but the question asks what blocks the March volume. A reader might say a page at 06:00 is missing; no option offers monitoring, and the ask is what operations must know before March. Overload retries and the refusal queue are present and unrelated to volume.",
+    "Options are entries of the same form ('An entry ... ; operations ...' / 'A runbook step ...') and similar length (about 24 to 28 words); the correct option cites no stem figure; no option states its own flaw (the carry-over step does not mention late printing; the stem's mailing rule rules it out). Wrong options start differently enough (naming, carrying, naming whom) and the correct one uses 'stating'.",
+    "G-6.3-a: the answer is documentation; G-6.3-b: retirement bound stated, no real date or label; G-6.3-c: limits are the team's figures, no tier or code. Not 6.1-001 (a latency clause in an SLA) or 1.2 (which component fails first): the question is what the package must say. Not 5.3-001 (risk ranking from a handoff) or 1.4-006. No dropdown in D6."
+  ]
+}

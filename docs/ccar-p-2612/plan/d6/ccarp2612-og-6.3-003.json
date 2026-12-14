@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-6.3-003",
+  "setting": "it-ops",
+  "material": "incident",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A company's IT service desk took over its Claude ticket-routing agent from the build team in October. Quote the handoff runbook's two API-error entries inline: on `rate_limit_error`, ask the platform team to raise the workspace limit; on `authentication_error`, rotate the key. Say the package's evaluation summary records the smaller model's routing accuracy as 91%, against 98% for the configured model. Then summarize the incident review in prose: on 3 December, for 40 minutes, about 30% of requests returned HTTP 529 with error type `overloaded_error`; the client's retries completed every request and every ticket was routed within its 5-minute target; on-call was paged within 3 minutes, had the workspace limit raised (the error share did not change), then switched the agent to the smaller model, and 60 tickets were misrouted before the switch was reversed. Do not say what overload errors mean or that the runbook lacks an entry. End with a question such as 'What gap in the handoff package most likely led to the misrouted tickets?' Stay within 110 words.",
+  "tests": "A runbook must say what each known failure means and what operators do about it: an overload error is a temporary provider-side condition that can occur across all users, not the team's own limit, and the client already retries it; with no entry for it, on-call acted on its nearest look-alike (the rate-limit entry, raising the limit) and then changed the model, which caused the only harm, while retries had been routing every ticket on time. The gap is a missing runbook element, not detection, limit turnaround, or fallback data.",
+  "correct": [
+    {
+      "point": "The runbook had no entry for overload errors, so on-call treated them as the team's own limit and then changed the agent's configuration.",
+      "basis": [
+        "S01",
+        "S47"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The smaller model's accuracy on the routing suite was not in the package, so on-call could not weigh what the switch would cost.",
+      "why_wrong": "The evaluation summary in the package records the smaller model's 91% against 98%.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "No alert on the share of failed requests was set up, so on-call learned of the errors only after tickets were affected.",
+      "why_wrong": "On-call was paged within 3 minutes, and no ticket missed its target until the model switch.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "The platform team's turnaround for limit raises was not documented, so on-call could not tell how long the raise would take to help.",
+      "why_wrong": "The raise was made and the error share did not change, so its turnaround was not what failed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S49",
+        "S47"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    }
+  ],
+  "avoid": [
+    "Symptom item (lesson 1, lesson 10): without the stem, the missing fallback accuracy reads as the classic handoff gap (an unevaluated fallback caused misroutes); the stated 91% in the package's evaluation summary rules it out. The cause (no overload entry, so on-call followed the rate-limit entry and then changed the model) is not stated; the stem shows only the two quoted entries and what on-call did.",
+    "Error format (authoring guide 4-1): show the incident's responses as 'HTTP 529 with error type `overloaded_error`' and the runbook keys as the official error types `rate_limit_error` and `authentication_error` [S47]; no invented log line. The meaning of `overloaded_error` (temporary, can occur across all users) is what the solver reads; do not paraphrase it in the stem. No status number alone decides: the same answer follows from the error type and from the fact that the limit raise changed nothing.",
+    "Airtight check: a reader might say the fallback should not have been used at all and so the gap is a fallback rule; that is what the overload entry says (configuration stays as it is while the client retries), and the stem shows retries routed every ticket on time. A reader might blame on-call; the question asks for the gap in the package. A reader might argue the alert was too slow; paging took 3 minutes and no ticket was late before the switch.",
+    "Options are gap statements of the same form (what was missing, then a 'so ...' consequence of the same weight) and similar length (22 to 26 words); the correct option cites no stem figure; wrong options start differently (The smaller model's accuracy / No alert / The platform team's turnaround) and the correct one starts 'The runbook had no entry'.",
+    "G-6.3-e and G-3.8-d: a limit raise or a model fallback is never the runbook answer to temporary overload; no retry count or header decides. Not 3.8-001 (stacked retry layers) or 3.8-005 (refusal in an it-ops trace); not 3.4 (no signal is missing: on-call was paged); not 3.2-005 or 1.6-003 (other it-ops incidents). Distinct from 6.3-004, whose gap is a limit held by another team."
+  ]
+}
