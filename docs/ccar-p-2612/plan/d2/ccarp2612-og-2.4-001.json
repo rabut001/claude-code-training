@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-2.4-001",
+  "setting": "healthcare",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d2",
+  "ts": "2.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A health plan's prior-authorization team uses Claude to draft a determination for each request; a nurse reviewer signs it. Reviewers require every draft to quote, word for word, each policy criterion it applies. Show a trace of a typical request in prose, input tokens by component: instructions 2,500; tool definitions 1,500; the full medical policy for the requested procedure 16,000; the member's record extract 5,000. Telemetry over 2,000 drafts: every quoted criterion came from the policy's criteria section for the procedure (about 2,000 tokens); drafts cite record entries up to 12 months old. The plan handles 9,000 requests a day; the team's own budget is 150 million input tokens a day. Keep the stem near 100 words; do not total the tokens, say which component is unused, or name a fix. End with a question such as 'Which change most effectively brings the drafting service within its token budget without losing information the drafts use?'",
+  "tests": "Read a per-request breakdown against a daily budget at the stated volume: the full policy is the largest component and only its criteria section is ever quoted, so sending that section alone closes the gap with nothing the drafts use removed; a policy summary also meets the budget but loses the verbatim criteria the drafts must quote, and trimming the record or the instructions either removes cited entries or cuts too little.",
+  "correct": [
+    {
+      "point": "Send only the procedure's criteria section instead of the whole policy; accept keeping a section index for each policy version.",
+      "basis": [
+        "S142",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace each policy with a summary of about 1,000 tokens prepared once per policy version; accept re-summarizing whenever a policy is revised.",
+      "why_wrong": "It meets the budget (10,000 x 9,000 = 90 million), but drafts must quote criteria word for word, which a summary does not keep.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Limit the member's record extract to the last three months of entries; accept re-running the extract when a reviewer asks for more history.",
+      "why_wrong": "Drafts cite entries up to 12 months old; even with no record at all, 20,000 x 9,000 = 180 million is over the budget.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S142",
+        "S01"
+      ]
+    },
+    {
+      "point": "Rewrite the instructions and tool definitions at half their current length; accept re-testing the drafts against the rewritten prompt.",
+      "why_wrong": "It saves 2,000 tokens per request: 23,000 x 9,000 = 207 million, still over 150 million.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; the correct option does not cite a stem fact as its reason (reasons go in note); stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option has the form 'action; trade-off accepted' with a trade-off of similar weight; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Symptom item: the stem shows the breakdown, what drafts quote and cite, the volume, and the budget; it never says the rest of the policy is unused in those words, never totals the tokens, and never names a fix.",
+    "Arithmetic (check when writing): today 2,500 + 1,500 + 16,000 + 5,000 = 25,000 per request; x 9,000 = 225 million > 150 million (150 million / 9,000 = about 16,667 per request). Correct: 2,500 + 1,500 + 2,000 + 5,000 = 11,000; 99 million <= 150 million. Summary: 10,000; 90 million, meets the budget but ruled out by 'quote word for word' (the 'without loss of task-relevant information' decider; a reader who trusts summarization picks it without the stem). Record: ruled out by '12 months' and by arithmetic even at zero record (180 million). Halved instructions and tools: 207 million.",
+    "Right in another stem: a policy summary when drafts only need the gist; a shorter record window when drafts cite recent entries only; a shorter prompt when it is the largest component.",
+    "G-2.4-a: the budget is the team's own limit with the stated volume; figures are the team's measurements; no model named; the arithmetic decides. G-2.4-b: no price, multiplier, lifetime, minimum length, or breakpoint rule; caching is not the answer. G-2.4-c: no tokenizer or counting endpoint. G-2.4-d: cuts described by effect; no compaction, context editing, window size, larger-window, or tier option.",
+    "Not 3.5 (retrieval architecture): the policy for the procedure is already identified; the cut is which part of it is sent. Not 3.7 (no catalogue, no lookup step). Healthcare: drafting for a reviewer's signature, no diagnosis or treatment advice; no assignment of work between Claude, a system, and a person (user's reference question). Old Q2: no caching option."
+  ]
+}
