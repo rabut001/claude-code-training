@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "ccarp2612-og-4.6-002",
+  "exam": "ccar-p-2612",
+  "domain": "d4",
+  "subdomain": "4.6 Cost and Latency Optimization",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["a"],
+  "en": {
+    "question": "A retailer's returns portal prefixes requests with a 6,000-token policy and displays JSON eligibility and refund amounts only when complete. Requirements: p95 decision time ≤15 seconds and audit agreement ≥97% (currently 98%). Weekly traces show 88% finish in one call, median 6 seconds. The other 12% end with `\"stop_reason\": \"max_tokens\"` at the 1,024-token limit after 9 seconds; resending with 4,096 takes 12 seconds and ends with `\"stop_reason\": \"end_turn\"`. Current p95 is 21 seconds. Time before the first token is under 1 second per call; the longest decision was 2,600 tokens. A smaller tier achieved p95 9 seconds and 93% agreement. Which change most effectively meets the latency requirement while maintaining the agreement floor?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send the initial request with the repeat's output limit of 4,096 tokens; accept a higher output ceiling for every decision.",
+        "note": "A ceiling covering observed outputs lets slow requests finish in about 12 seconds without generating their decisions twice."
+      },
+      {
+        "id": "b",
+        "text": "Stream each decision to the portal as Claude generates its contents; accept handling partial JSON in the portal's response reader.",
+        "note": "The portal waits for complete decisions, so earlier partial output leaves the slow requests' 21-second completion time unchanged."
+      },
+      {
+        "id": "c",
+        "text": "Cache the returns policy at the start of each request to Claude; accept managing a cache mark in the request template.",
+        "note": "Saving under one second per call still leaves the two-call requests above the 15-second requirement."
+      },
+      {
+        "id": "d",
+        "text": "Run return decisions on the smaller model tier used in the trial; accept changing the model configuration for the portal.",
+        "note": "The trial's 93% audit agreement falls below the required 97%, despite meeting the latency target."
+      }
+    ],
+    "explanation": "When repeated generation dominates tail latency, let measured outputs finish in one call rather than optimizing time before the first token."
+  },
+  "ja": {"status": "todo"},
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+    },
+    {
+      "title": "Claude API: Stop reasons and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+    }
+  ],
+  "source": {"kind": "original", "license": "MIT"}
+}
