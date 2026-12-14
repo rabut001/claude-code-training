@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-5.1-005",
+  "setting": "logistics",
+  "material": "trace",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A parcel carrier's customer-service agent handles about 2,000 delay complaints a day in chat and can issue delay vouchers with an `issue_voucher` tool; a voucher can be spent as soon as it is issued. The tool refuses any single voucher above $50, and the system prompt already states that a delayed shipment gets at most $50 in vouchers. Requirement, as a short fact: customers receive their voucher during the chat. Trace excerpt: one chat holds three successful `tool_use` blocks, each `{\"type\": \"tool_use\", \"name\": \"issue_voucher\", \"input\": {\"shipment_id\": \"SH-48812\", \"amount\": 50}}`. Finance reports 310 shipments last week whose vouchers total more than $50, up to $250. Do not say that the tool checks each call separately or name the cause. End with a question such as 'Which change most effectively enforces the limit without degrading the chat experience?' Keep the stem within 110 words.",
+  "tests": "Put the limit where the misuse path passes and the legitimate use is unaffected: the path is repeated calls that are each within the per-call cap, so the tool itself must enforce the per-shipment total; a prompt rule is not enforcement and is already in place, a lower per-call cap keeps the repeat mechanism, and approval of every voucher breaks the in-chat requirement at this volume.",
+  "correct": [
+    {
+      "point": "Have the voucher tool refuse any voucher that would take the shipment's total above $50; accept a lookup of the shipment's earlier vouchers on every call.",
+      "basis": [
+        "S158",
+        "S154"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send each voucher to a supervisor queue and issue it once a supervisor approves it; accept that supervisors handle the daily voucher volume.",
+      "why_wrong": "Customers must receive vouchers during the chat, which a queue for about 2,000 complaints a day cannot meet.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S158"
+      ]
+    },
+    {
+      "point": "Repeat the per-shipment limit in the tool's description and again at the end of the system prompt; accept a slightly longer prompt.",
+      "why_wrong": "The prompt already states the limit; instructions shape behavior but do not enforce it.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S79",
+        "S158"
+      ]
+    },
+    {
+      "point": "Lower the tool's single-voucher ceiling from $50 to $25; accept smaller amounts on each call the agent makes.",
+      "why_wrong": "Repeated calls still add up: three $25 vouchers already exceed $50 for one shipment.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S158"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "avoid": [
+    "Symptom item: the stem shows the per-call refusal, the prompt rule, the three calls in the trace, and finance's totals, but never says that the tool checks each call on its own or that the limit is per shipment only in the prompt.",
+    "Claude output in the documented format (authoring guide 4-1): the `tool_use` block with `type`, `name`, and `input`, as in S165; an `id` may be added in the real `toolu_...` form; no invented fields. Finance's figures are prose.",
+    "Arithmetic (check when writing): three $50 vouchers = $150 > $50 for SH-48812; up to $250 = five $50 vouchers; at a $25 ceiling, three calls = $75 > $50, so the lower ceiling keeps the excess.",
+    "Lesson 1 and lesson 10: without the stem, restating the rule and human approval for money read as safe practice; the stem rules out the restatement by 'the system prompt already states' the limit and approval by the in-chat requirement at about 2,000 complaints a day. Human approval is a wrong option only (G-5.1-f; gate placement is 5.4). The correct option must not cite the trace; its reason goes in the note.",
+    "Airtight check: a reader might argue approval only above $50 fits; no option offers that, and the stem gives no amount threshold for approval. A reader might argue the correct option degrades the chat; a lookup per call does not stop the first voucher being issued in the chat.",
+    "Each wrong option would be right in another stem: approval when volume is small and vouchers need not arrive in the chat; restating rules when the stem shows the rule was missing from the prompt; a lower ceiling when single oversized vouchers were the problem.",
+    "Not 3.1 (the tool stays; the item is where the limit is enforced). Not 5.4 (no approval answer). Not 3.8 (no retries or duplicates from timeouts; each call succeeded and was a separate request). Not sample New Q2 (payments, duplicate charges after timeouts) or New Q3 (account-change gates). Not CCDV-F 7.1-005 (invoices marked ready to pay from OCR text)."
+  ]
+}

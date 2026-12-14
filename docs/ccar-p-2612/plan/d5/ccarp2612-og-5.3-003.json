@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.3-003",
+  "setting": "eng-platform",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "An engineering platform team's draft decision record for rolling out Claude Code to 3,000 developers ranks four risks, with the plugin first. Summarize the record's facts in prose: a third-party code-formatting plugin whose hooks run on every session start, pinned to a commit the security team reviewed, with auto-update off; a gateway the platform team built so that Claude Code can call internal services, which listens on the corporate network that 9,000 employees' and contractors' devices can reach, accepts requests without checking who sent them, and calls services with one shared token that can merge changes into every repository; token spend, with a monthly spend limit for each developer; deletion of files by Claude Code's shell commands, which the sandbox confines to the developer's checkout, kept in git. Do not say which risk is worst or which fact decides. Keep the stem within 110 words. End with a question such as 'Which revision of the draft ranking is correct?'",
+  "tests": "Rank attack surface by who can reach it and what it can do, and treat components the team built itself and listeners on an internal network like any inbound request: an unauthenticated gateway reachable by 9,000 devices that acts with one token able to merge into every repository has the widest reach and blast radius; a third-party plugin that runs code with user permissions is lower when the version that runs is the one reviewed and cannot change, a per-developer spend limit bounds spend per developer, and file deletion confined to a checkout in git is recoverable.",
+  "correct": [
+    {
+      "point": "Rank the gateway first; it accepts calls from any device on the corporate network and acts on them with one shared service token.",
+      "basis": [
+        "S158"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the plugin first; its hooks run code outside the sandbox with each developer's own permissions on all 3,000 laptops.",
+      "why_wrong": "The plugin is pinned to the commit the security team reviewed and cannot update itself, so the code that runs is the code reviewed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S118",
+        "S158"
+      ]
+    },
+    {
+      "point": "Rank token spend first; a runaway session can keep consuming tokens until its developer's monthly spend limit stops it.",
+      "why_wrong": "Each developer's limit bounds the loss to one developer's budget, far below anyone on the network merging into every repository.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S67"
+      ]
+    },
+    {
+      "point": "Rank file deletion first; Claude Code runs shell commands in every developer's checkout many times each working day.",
+      "why_wrong": "The sandbox confines deletions to the checkout, which is kept in git, so a deletion can be restored.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Claude Code: Plugin security and trust",
+      "url": "https://code.claude.com/docs/en/plugins/security"
+    }
+  ],
+  "avoid": [
+    "Direct item: the record's facts show each risk's reach and limits plainly; the reader ranks them. Lesson 1 and lesson 10: without the stem, the plugin option reads as the most alarming risk (code outside the sandbox with user permissions on every laptop), and the gateway option is written mildly ('any device on the corporate network', 'one shared service token'); the stem facts decide: the plugin is pinned to a reviewed commit with auto-update off, while the gateway is reachable by 9,000 devices including contractors' with no check of the sender and a token that can merge into every repository.",
+    "Every option names one risk and gives a reason of the same weight drawn from the record; the correct option's reason is not more specific than the others'. Options 19 to 22 words. The plugin option's 'outside the sandbox' is a documented fact about plugin hooks (S118), true and not the reason it is wrong.",
+    "Which stem fact rules out which option: pinned reviewed commit and auto-update off rule down the plugin; a per-developer monthly limit rules down spend; sandbox confined to a checkout kept in git rules down file deletion. The gateway's reach (9,000 devices, no sender check) and power (merge into every repository) make it first.",
+    "Airtight check: a reader might say a reviewed plugin could still hide malicious code; the item ranks exposure, and a reviewed, fixed version run by the team's own developers is far below an open endpoint usable by anyone on the network with merge rights everywhere. A reader might argue total spend across 3,000 developers is large; the harm is bounded money per developer, not code integrity. Do not add an organization-wide spend figure.",
+    "G-5.3-b: the surface is described by effect (who can send what to which component); no framework or list name; not the S158 pre-trust-dialog or allowlist incidents. G-5.3-d: pinning and auto-update by effect; no marketplace name or tier, pin format, setting key, or command. G-3.2-d and D3 3.2 items: the answer ranks the gateway, it does not choose how the token is held or which identity it uses; no proxy design in the options.",
+    "Not 3.2-003 (credentials outside the agent's container via a proxy) and not 5.2-001 (pinning a third-party Skill as an injection control); here pinning already exists and lowers a dependency's rank. No option proposes a fix, unlike 5.3-001 and 5.3-002, so the correct option's shape differs."
+  ]
+}

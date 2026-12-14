@@ -1,0 +1,66 @@
+{
+  "id": "ccarp2612-og-5.5-004",
+  "setting": "knowledge-base",
+  "material": "incident",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company's internal knowledge assistant answers 2,400 employees' questions from an index of resolved customer support tickets; each response shows the answer and previews of the cited tickets. Privacy rule: customers' phone numbers and home addresses may be seen only by the 60-person support team. A redaction step the team built checks each response before display; on a labeled test set it removed 99.4% of phone numbers from answers. Incident summary in prose: an audit of 500 responses found customer phone numbers in 37; in each of the 37 the number appeared in a ticket preview, and the answer text contained none; the redaction log shows 500 checks, one per response, each recording the answer text and its length. Do not say that previews skip the redaction step. End with a question such as 'Which change most directly stops this exposure while keeping the assistant open to all employees?' Keep the stem within 110 words.",
+  "tests": "Redaction evidences a visibility rule only for the paths that pass through it: the redactor checks answer text, which was clean in every exposed response, while the numbers reached employees in ticket previews that it never receives; extending the step to the previews closes the path the data took, whereas a stronger detector on answers, redacting questions, or reviewing a log of views leaves that path open.",
+  "correct": [
+    {
+      "point": "Apply the redaction step to the ticket previews as well as the answer text before display; accept checking more text per response.",
+      "basis": [
+        "S145",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the redaction step's detector with a stronger model and re-test it on a larger labeled sample of answers; accept slower responses.",
+      "why_wrong": "The answer text was clean in all 37 exposed responses; the numbers came through previews.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Redact phone numbers and addresses from each employee's question before retrieval so they never reach the index search; accept a check on every question.",
+      "why_wrong": "The exposed numbers came from the indexed tickets, not from employees' questions.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Log each response with its previews and the viewing employee, and have the privacy team review the log weekly; accept a weekly review.",
+      "why_wrong": "A weekly review finds exposures after employees have already seen the numbers.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Code execution with MCP",
+      "url": "https://www.anthropic.com/research/code-execution-with-mcp"
+    }
+  ],
+  "avoid": [
+    "Symptom item (G-5.5-d): the stem shows the audit figures and the redaction log, never the cause (previews do not pass through the redactor). The redactor is a component the team built; its 99.4% is the team's own test figure. No product, entity list, or placeholder format; no regulation name.",
+    "Textbook option ruled out by stem facts: a stronger detector reads as the usual fix for missed personal data; 'the answer text contained none' in all 37 and the log recording only answer text show the detector never received the leaking text. Redacting questions is right where questions carry the data; reviewing a view log is right where a rule asks for a record of access.",
+    "Airtight check: a reader might prefer redacting tickets when they are indexed; no option offers it, and do not add it (it would be a second correct answer). A reader might argue a stronger detector also helps previews; the option re-tests on answers and does not change what the step receives. Arithmetic: 37 of 500 responses = 7.4%; write no rate in the stem.",
+    "Options 22 to 24 words; the correct one is not the longest; every 'accept' clause neutral ('checking more text per response', 'slower responses', 'a check on every question', 'a weekly review'); options begin differently (Apply / Replace / Redact / Log). The correct option cites no stem figure.",
+    "Not 5.1-003 (masking stages in an insurance flow) or 5.1-004 (pre-inference check on pasted record numbers): here the obligation is visibility within the company, and the deciding fact is which path the redactor sees. Not 5.2-002 (wiki retrieval injection). Not 3.5 retrieval quality."
+  ]
+}

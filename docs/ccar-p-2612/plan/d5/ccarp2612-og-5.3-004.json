@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-5.3-004",
+  "setting": "healthcare",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "evaluate-proposal",
+  "situation": "A health system's prior-authorization agent prepares and submits authorization requests to payers, about 2,000 a day. Describe its two outside components in prose: a form-parsing library from an open-source project runs inside the agent's sandbox, which has no network access, and the build installs exactly the version the security team reviewed; an eligibility-check MCP server is operated by an outside vendor on the vendor's own hosts, the security team reviewed its tools last quarter, and the agent's configuration lists the server's address and the three tools the agent may call. Both are used on every request. Do not say whether the vendor changes the server, which component is riskier, or which fact decides. Keep the stem within 110 words. End with a question such as 'Which assessment of the two dependencies is correct?'",
+  "tests": "A dependency is a code-execution risk and a channel into the model's context: a locally installed library pinned to a reviewed version cannot change under the team, and a sandbox without network access limits what its code can reach; a remote server operated by someone else can change its code and its responses at any time after the team approved it, and listing its address and allowed tools fixes neither, while its responses reach the model on every request of an agent that submits requests to payers; so the remote server ranks higher.",
+  "correct": [
+    {
+      "point": "The eligibility server ranks higher; its operator can change the code behind it and what it returns after the review, without any change on the team's side.",
+      "basis": [
+        "S158"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "They rank about equally; listing the server's address and its three tools fixes what the agent receives, as the version pin fixes the library.",
+      "why_wrong": "The listing limits which tools the agent calls, not the code that runs on the vendor's hosts or what those tools return.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S158"
+      ]
+    },
+    {
+      "point": "The parsing library ranks higher; its code executes inside the agent's sandbox on every request, while none of the server's code runs there.",
+      "why_wrong": "The version that runs is the one reviewed and cannot change, and the sandbox has no network route for anything it reads.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S158",
+        "S79"
+      ]
+    },
+    {
+      "point": "The eligibility server ranks lower; its responses arrive as tool results, which the model treats as data rather than as instructions.",
+      "why_wrong": "The model's caution toward tool results is not a security control; tool output is an attack surface even from a reviewed source.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S158",
+        "S79",
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Managed Agents: Risks and boundaries",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks"
+    }
+  ],
+  "avoid": [
+    "Knowledge item: the answer turns on how a dependency pin and a remote server behave (a pinned local version cannot change under the team; a remote server's code and responses can change after approval, and a client-side list of address and tools does not fix them), not on a name, flag, version string, or figure (authoring guide 3-2, G-5.3-d). The stem must not say that the vendor updates the server; that is the knowledge being tested.",
+    "Lesson 10: without the stem, the library option reads as the most alarming (third-party code executing inside the sandbox on every request); it is ruled down by the stem facts that the build installs exactly the reviewed version and the sandbox has no network access. The 'treats tool results as data' option reads like a textbook principle; it is wrong because model behavior is not a security control (S79, S158).",
+    "Which fact rules out which option: the client-side listing (address and three tools) is not a pin on the server's code (knowledge, S158); the reviewed exact version and the network-less sandbox rule down the library; 'model behavior is not a security control' rules out ranking the server lower.",
+    "Airtight check: a reader might say the review last quarter makes the server trusted; the review covered what the server was then, and the stem does not say it is re-reviewed. A reader might say the library could still contain a reviewed-but-missed flaw; it ranks lower because its version cannot change and its reach is a sandbox without network, while the server feeds every request of an agent that submits to payers. No option claims a risk becomes zero.",
+    "G-5.3-d: sourcing and updating by effect; no marketplace, pin format, or command. G-5.2-e: approval of an MCP server is not a control for its data; no MCP field name, spec revision, or MUST/SHOULD level. Not 5.2-004 (borrower-written text in an approved MCP server's results; an injection diagnosis) and not 5.2-001 (pinning a third-party Skill): here the decision is which of two dependencies ranks higher by what can change after review.",
+    "Correct option shape differs from 5.3-001 to 003: an assessment with a mechanism, not a fix or a risk named first. Every option carries a reason of the same weight; options 22 to 26 words; wrong options do not share an opening (the two 'ranks higher' and 'ranks lower' openings name different components)."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-5.5-005",
+  "setting": "saas-tenant",
+  "material": "adr",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A B2B SaaS vendor's draft decision record for its hosted agent, summarized in prose. Today every tenant's agent sessions run in one Claude API workspace, and all 60 of the vendor's engineers are developers in it, so each can read every session's transcript through the API. Eight enterprise tenants' new contracts require that only the vendor staff assigned to them (about five each) and the vendor's three administrators can read their transcripts, and that the vendor give each tenant the list of who can. Facts from the record: engineers are added to each workspace one by one and reach only workspaces they belong to; only the three administrators can create keys that reach every workspace; a console role hides session pages, but members with it can still create API keys that read every session in the workspace. Do not name any role or product feature. End with a question such as 'Which revision of the record meets the new contracts?' Keep the stem within 110 words.",
+  "tests": "Select the control that evidences a separation obligation: who can read a tenant's data is decided by which credentials reach it, so sessions for each of the eight tenants in a workspace whose members are only that tenant's assigned staff limit reading to those people (plus the administrators the contract allows), and the membership list is the evidence; a console role that still allows API keys, encryption of exported copies, and a log of reads each govern another property and leave every engineer able to read the transcripts.",
+  "correct": [
+    {
+      "point": "Move each of the eight tenants' sessions to its own workspace with only that tenant's assigned staff as members; accept updating members as assignments change.",
+      "basis": [
+        "S62"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give unassigned engineers the console role that hides session pages, and serve transcripts through a support tool that checks each tenant assignment; accept building the tool.",
+      "why_wrong": "Members with that role can still create API keys that read every session, so every engineer can still read them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S62"
+      ]
+    },
+    {
+      "point": "Encrypt the eight tenants' exported transcripts with tenant-specific keys held only by their assigned staff, and list the key holders; accept managing eight keys.",
+      "why_wrong": "Encryption covers the exported copies; the transcripts in the shared workspace stay readable by every engineer.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S62"
+      ]
+    },
+    {
+      "point": "Record every transcript read with the engineer's identity, and send each tenant a quarterly report of who read its sessions; accept producing the reports.",
+      "why_wrong": "A record shows who did read, not who can, and leaves every engineer able to read the transcripts.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (G-5.5-f): isolation by which credential reaches which tenant's data; every deciding behavior is stated in the record (members reach only their workspaces; only administrators hold keys that reach every workspace; the console role still allows API keys that read every session). No role name, header, workspace cap, or IAM name. Do not name Managed Agents; never offer a self-hosted runtime (G-1.6-b).",
+    "Textbook options ruled out by stem facts: a restrictive role plus a gated support tool reads as least privilege, but 'members with it can still create API keys that read every session' rules it out; per-tenant encryption reads as the standard isolation control, but it covers exported copies while the shared workspace stays readable; a read log with tenant reports reads as audit evidence, but the contract asks who can read, not who did.",
+    "Airtight check: a reader might ask whether engineers keep keys that reach the new workspaces; the stem says only the administrators can create keys that reach every workspace and the contract allows them. A reader might argue for a workspace per tenant for all tenants; the contracts bind eight tenants, and the correct option does not exclude more. Not CCDV-F 7.3-003 (contract files reached by a user-edited file ID; per-tenant workspace against application bugs): here the obligation is which vendor staff can read transcripts, and the deciding facts are membership and the role's API access.",
+    "Options 24 to 26 words; the correct one is not the longest; every 'accept' clause neutral ('updating members as assignments change', 'building the tool', 'managing eight keys', 'producing the reports'); options begin differently (Move / Give / Encrypt / Record).",
+    "Not 3.2-f items (credential design for security), not 5.3-002 (shared rate limit across tenants), not 1.6-006 (runtime ADR with tenant deletion), not 3.2-001 (MCP server acting with its own rights)."
+  ]
+}
