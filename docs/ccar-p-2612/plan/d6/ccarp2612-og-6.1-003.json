@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-6.1-003",
+  "setting": "saas-tenant",
+  "material": "requirement",
+  "verified": "2026-12-15",
+  "domain": "d6",
+  "ts": "6.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A B2B customer-feedback platform generates reports for its tenants from survey uploads, using deferred processing; over the last 90 days the team measured results arriving 1 to 8 hours after submission, whatever the batch size. Tenants upload between 01:00 and 02:00 after their nightly exports; each day brings about 2,000 trend reports, read at weekly review meetings, and about 150 escalation digests, which list complaints for the morning call-back shift. Each report takes 10 model calls; synchronous calls are limited to the team's 80 requests a minute, which no other workload uses. State a large tenant's requirement for the draft SLA in prose: every report within 2 hours of upload, because the call-back shift starts from the digests. Do not compute call totals or durations. End with a question such as 'Which change to the draft SLA or the design best resolves the commitment the platform cannot meet as written?' Stay within 110 words.",
+  "tests": "A commitment the architecture cannot meet is resolved by restating it to the need behind it or changing the architecture where the need lies: deferred results can take up to the measured 8 hours, so the 2-hour promise fails for every report; only the 150 escalation digests need it (1,500 calls, about 19 minutes at 80 a minute), while moving all 2,150 reports to synchronous calls needs 21,500 calls, about 4.5 hours at the limit; smaller batches do not shorten a turnaround the team measured regardless of size; a next-day promise drops the stated need.",
+  "correct": [
+    {
+      "point": "Restate the 2-hour clause for escalation digests only and generate them with synchronous calls, keeping trend reports on deferred processing; accept running two processing paths.",
+      "basis": [
+        "S01",
+        "S19",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move every report to synchronous calls paced at the team's request limit and keep the 2-hour clause as written; accept the higher per-call price.",
+      "why_wrong": "21,500 calls at 80 a minute take about 4.5 hours, well past 2 hours.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S49"
+      ]
+    },
+    {
+      "point": "Keep deferred processing for every report and submit uploads in smaller batches every 15 minutes; accept more batch jobs to track.",
+      "why_wrong": "The team measured up to 8 hours whatever the batch size, so smaller batches miss 2 hours.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S19"
+      ]
+    },
+    {
+      "point": "Restate the clause to promise every report by the next business day and keep deferred processing; accept a longer promised time for the tenant.",
+      "why_wrong": "The call-back shift needs the escalation digests within 2 hours of upload.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    }
+  ],
+  "avoid": [
+    "Lesson 1 and 10: without the stem, 'move the time-bound work off deferred processing to synchronous calls' reads as the textbook fix; the stated 10 calls per report and the team's 80-a-minute limit rule it out for all reports. Smaller, more frequent batches read as the usual refinement; the measured 1-to-8-hour turnaround 'whatever the batch size' rules it out. The next-day restatement reads as the safe clarification; the stated call-back need rules it out.",
+    "Arithmetic (check when writing): all reports 2,000 + 150 = 2,150 x 10 = 21,500 calls / 80 a minute = about 269 minutes (4.5 hours) > 2 hours, even with all uploads in by 02:00 the last report finishes near 05:30; digests only 150 x 10 = 1,500 calls / 80 = about 19 minutes (well within 2 hours, 16% of the window); trend reports deferred up to 8 hours are ready long before a weekly meeting. Write no computed figure in the stem.",
+    "Airtight check: a reader might argue the digests' synchronous calls compete with nothing; the stem says no other workload uses the limit. A reader might argue the tenant asked for every report; the tenant's stated reason is the call-back shift, and trend reports are read weekly, so restating the clause per report type meets the need. A reader might argue for asking the provider for a higher limit; no option does, and the correct option stays within the stated limit.",
+    "G-6.1-c and G-1.5-d: deferred processing by effect with the team's measured turnaround; no Batch API name, discount, 24-hour or 1-hour figure; the limit is the team's figure, no tier. Every option has the 'action; accept ...' form with a neutral accept clause (no 'wait', 'delay', 'risk'); options 22 to 27 words; the correct option cites no stem figure and is not the longest by a clear margin; wrong options start differently (Move / Keep / Restate) and the correct option shares 'Restate' with one wrong option so the verb does not mark it.",
+    "Not CCAR-F batch-window arithmetic (G-4.5-f: longest submission interval within an SLA); not 3.3 (relieving a binding constraint in a running system); not 1.5 (choosing an architecture by value): here a draft SLA clause is restated and the design changed only where the stated need lies. Not 1.1-003 or 1.4-005 (other saas-tenant set-ups)."
+  ]
+}
