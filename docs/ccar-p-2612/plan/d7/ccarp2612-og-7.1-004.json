@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-7.1-004",
+  "setting": "logistics",
+  "material": "proposal",
+  "verified": "2026-12-15",
+  "domain": "d7",
+  "ts": "7.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A logistics company's route-planning team built a Claude Code workflow in its monorepo: two skills that write route-schema migrations and a hook that blocks edits to migrations already applied. CI runs the workflow unattended on every pull request from a fresh checkout. Five other teams that work in the same monorepo will adopt it. Summarize the platform team's proposal in prose: package the skills and hook as a plugin in the company's marketplace, enabled for every developer by organization policy, with a release each week. Facts: the skills and the hook name schema fields, so they must change in the same pull request as each schema change; the schema changes about three times a week; no other repository uses the workflow. Do not say which fact decides. End with a question such as 'How should the architect respond to this proposal?' Keep the stem within 110 words.",
+  "tests": "Packaging follows how the workflow must travel: a plugin with versioned releases suits a set of components that many repositories install, but its releases are separate from any one repository's pull requests. When the workflow is used in one repository and must change together with that repository's code, the committed project files are the distribution: every clone and every fresh CI checkout gets the version that matches the code in the same pull request. Personal settings do not reach a CI checkout.",
+  "correct": [
+    {
+      "point": "Keep the skills and the hook as committed files in the monorepo, changed in the same pull requests as the schema; accept that other repositories do not receive the workflow.",
+      "basis": [
+        "S104",
+        "S110",
+        "S115"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt the plugin as proposed, with weekly releases from the company's marketplace; accept that every developer's sessions load the workflow from the plugin.",
+      "why_wrong": "A weekly release cannot change with each schema pull request, three of which land in a typical week.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S115"
+      ]
+    },
+    {
+      "point": "Adopt the plugin, but publish a release after every schema change with automatic updates on; accept more frequent releases from the developer-tools pipeline.",
+      "why_wrong": "A release still follows the merged pull request, so the pull request that changes the schema is checked by the previous skills and hook.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S115",
+        "S118"
+      ]
+    },
+    {
+      "point": "Share the skills and the hook from a team folder that each developer copies into their personal Claude Code settings; accept that each developer refreshes their own copy.",
+      "why_wrong": "CI runs from a fresh checkout without personal settings, so the unattended runs get neither the skills nor the hook.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S104"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Plugins overview",
+      "url": "https://code.claude.com/docs/en/plugins/overview.md"
+    },
+    {
+      "title": "Claude Code: Settings files and precedence",
+      "url": "https://code.claude.com/docs/en/settings.md"
+    }
+  ],
+  "avoid": [
+    "Lesson 10: the option that reads as best practice (package the proven workflow as a versioned plugin from the marketplace, enforced by organization policy) is wrong here because of stem facts; the correct option ('keep it in the repository') would be rejected by a reader without the stem. Which stem fact rules out which option: 'must change in the same pull request as each schema change' with 'about three times a week' rules out weekly releases and also per-change releases (a release always follows the merge); 'from a fresh checkout' rules out personal settings; 'no other repository uses the workflow' and 'five other teams ... same monorepo' make the repository the whole audience, so nothing is lost by not packaging.",
+    "Airtight check: a reader might argue the plugin keeps teams from editing the hook; the stem states no requirement that teams must not change it, and changes go through the monorepo's pull requests; do not add a must-never fact. A reader might argue per-change releases are fast enough; the stem's 'same pull request' is the requirement, which no release can meet. The writer keeps 'fresh checkout' in the stem.",
+    "The personal-settings option is a judgment error because the stem gives the fact (fresh checkout) that decides it; it is not a recall item (G-2.3-j aligned: the stem names the environments).",
+    "G-7.1-a: plugin, marketplace, and organization policy by effect; no manifest, scope names, key names, or commands. Options 24 to 30 words; neutral accept clauses; wrong options do not share an opening; no reason clauses.",
+    "Not 1.3-001 (a security team's procedure packaged once for nine teams' own repositories, with owner approval of changes) and not 2.5-003 (shared prompt guidance maintained once): here the deciding fact is coupling to one repository's schema changes. Not CCDV-F 2612 3.2 items on choosing an extension feature."
+  ]
+}

@@ -49,16 +49,18 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
 ### 分野ごとに並行して作るとき
 
-ユーザーの指示で、分野ごとに別のブランチと worktree を使って並行して進めることがあります（D4 と D5 から。2026-12-14）。
+ユーザーの指示で、分野ごとに別のブランチと worktree を使って並行して進めることがあります（D4 と D5 から。D6 と D7 も同じ。2026-12-14）。
 
 | 分野 | Claude のブランチ（worktree） | Codex のブランチ（worktree） | 指示書の番号 | バッチの名前 |
 |---|---|---|---|---|
 | D4 | `app/ccar-p-2612-d4`（`~/repos/claude-code-training.claude-d4`） | `content/ccar-p-2612-author`（`~/repos/claude-code-training.codex`） | `codex-170`〜`199` | `b50`〜`b69` |
 | D5 | `app/ccar-p-2612-d5`（`~/repos/claude-code-training.claude-d5`） | `content/ccar-p-2612-author-d5`（`~/repos/claude-code-training.codex-d5`） | `codex-200`〜`229` | `b70`〜`b89` |
+| D6 | `app/ccar-p-2612-d6`（`~/repos/claude-code-training.claude-d6`） | `content/ccar-p-2612-author`（`~/repos/claude-code-training.codex`） | `codex-230`〜`249` | `b90`〜`b99` |
+| D7 | `app/ccar-p-2612-d7`（`~/repos/claude-code-training.claude-d7`） | `content/ccar-p-2612-author-d7`（`~/repos/claude-code-training.codex-d7`） | `codex-250`〜`269` | `b100`〜`b109` |
 
 - 指示書には「ブランチ」「作業フォルダ」をその分野のものにし、「取り込むブランチ：`app/ccar-p-2612-d<N>`」の行を足します。
-- Claude は、Codex を `APP_REF=app/ccar-p-2612-d<N> CODEX_WORKTREE=<Codex の worktree> ./dev codex <指示書>` で起動し、進み具合を `AUTHOR_REF=<Codex のブランチ> ./dev author-status ccar-p-2612` で見ます（D4 は `AUTHOR_REF` を付けなくてよい）。
-- Codex は、それぞれの worktree で**一度に1つ**です。D4 と D5 の Codex は同時に動いてかまいません。`content/ccar-p-2612-author`（`.codex`）は、作風の確認の直しにも使うので、`pgrep -af "codex exec"` で同じ worktree の Codex が動いていないことを確かめてから起動します。
+- Claude は、Codex を `APP_REF=app/ccar-p-2612-d<N> CODEX_WORKTREE=<Codex の worktree> ./dev codex <指示書>` で起動し、進み具合を `AUTHOR_REF=<Codex のブランチ> ./dev author-status ccar-p-2612` で見ます（Codex が `.codex` の分野（D4・D6）は `AUTHOR_REF` を付けなくてよい）。
+- Codex は、それぞれの worktree で**一度に1つ**です。D4 と D5、D6 と D7 の Codex は同時に動いてかまいません。`content/ccar-p-2612-author`（`.codex`）は、作風の確認の直しにも使うので、`pgrep -af "codex exec"` で同じ worktree の Codex が動いていないことを確かめてから起動します。
 - 共有のファイル（`notes/00-exam.md` の「7」、`notes/README.md`、`review/verdicts.json`、`plan/README.md`、ロードマップ）は、それぞれのブランチで編集してかまいません。分野が終わったら、Claude が `app/ccar-p-2612-d<N>` を `app/ccar-p-2612-batches` にマージし、ぶつかった行は両方を残します（`verdicts.json` は両方の判定を合わせ、JSON として読めることを確かめる）。
 - `plan/README.md` の確認項目は、両方の分野に効くので、足したらもう一方のセッションにも伝えます。
 - 2つの content ブランチは、レビューが終わったあとにユーザーが `main` にマージします（同じ問題ファイルは触らないので、ぶつかるのは作業メモくらいです）。
