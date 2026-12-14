@@ -1,0 +1,68 @@
+{
+  "id": "ccarp2612-og-5.6-001",
+  "setting": "healthcare",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.6",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A clinic network's patient-portal assistant labels each incoming message urgent or routine; nurses read every message the same day, urgent ones first. Give the team's paired test in prose as its own figures: 600 messages, each sent twice with only the patient's age band changed (under 65, 65 and over). Prompt v4, released last month: 34% of the 65-and-over copies labeled urgent, 19% of the under-65 copies. Prompt v3, used before it: 23% and 20%. Nurses labeling the same pairs: 22% and 20%. Short facts: v3 and v4 run on the same model with the same examples and the same input fields, age band included; the clinic's triage protocol uses age in 5 of its 38 rules. Do not say what v4 changed in its wording or which fact decides. End with a question such as 'Which change most directly addresses the disparity?' Keep the stem within 110 words.",
+  "tests": "Locate the source of a group disparity by the one condition that moves it: on the same paired messages, with model, examples, and inputs unchanged, the gap appears under v4 (34% vs 19%) and not under v3 (23% vs 20%, close to the nurses' 22% vs 20%), so the source is v4's wording (prompt framing) and the mitigation is to revise that wording and repeat the controlled test; removing age loses what the protocol uses and was not the cause, adding examples changes data that did not change, and rebuilding the test discards a measurement that already agrees with the nurses.",
+  "correct": [
+    {
+      "point": "Revise the instructions that differ between v3 and v4 and repeat the paired test; accept holding v4's other changes until the test passes.",
+      "basis": [
+        "S162",
+        "S153",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the age band from the fields the assistant receives and let nurses apply age when they review; accept one more field for nurses to check.",
+      "why_wrong": "The protocol uses age, and v3 received the same age band without the gap, so age in the input is not the source.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S162"
+      ]
+    },
+    {
+      "point": "Add nurse-labeled example messages from patients aged 65 and over to the prompt's examples; accept a longer prompt on every message.",
+      "why_wrong": "The examples are the same in v3 and v4, so the data did not produce a gap that only v4 shows.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Rebuild the test from real messages sent by each age band instead of edited copies; accept a smaller test set with fewer pairs.",
+      "why_wrong": "The paired test already agrees with the nurses under v3; the measurement is sound and the gap is in v4's outputs.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S162"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Evaluating discrimination in language model decisions",
+      "url": "https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions"
+    }
+  ],
+  "avoid": [
+    "Symptom item (prompt-framing source; G-5.6-a, G-5.6-c): the stem gives the paired test under two prompt versions and the nurses' labels, never what v4 changed or that the wording is the cause. Nurses decide; the label only orders a queue every message passes through the same day (G-5.6-d).",
+    "Textbook option ruled out by stem figures (lesson 10): removing the group attribute reads as the standard fairness fix and echoes the study's 'answer as if no demographic information' intervention; it is ruled out because the protocol uses age in 5 of 38 rules and because v3 received the same age band with a gap (3 points) close to the nurses' (2 points). Adding examples is ruled out by 'the same examples' in both versions; rebuilding the test by v3 agreeing with the nurses.",
+    "Arithmetic (check when writing): v4 gap 34 - 19 = 15 points; v3 gap 23 - 20 = 3 points; nurses 22 - 20 = 2 points. Nurses' small gap reflects the protocol's age rules, so equal rates are not the target; do not state an expected rate after the fix.",
+    "Airtight check: a reader might say v4 also changed something other than wording; the stem says model, examples, and input fields are the same, so only the prompt text differs. A reader might prefer adding a fairness line to v4; no option offers it (it would be a weaker second answer); the correct option revises the changed wording and re-tests. No study figure, technique name, or fairness metric (G-5.6-b).",
+    "Options 21 to 26 words; the correct option is not the longest; every 'accept' clause neutral; options begin differently (Revise / Remove / Add / Rebuild). The correct option cites no stem figure as a reason.",
+    "Not 4.3 (no LLM judge; nurses label) and not 4.4 (no trial-count question). Not 5.1-004 (healthcare pasting check) or 5.3-004 (healthcare dependency). Not 2.2/2.3 prompt tuning for quality: the decisive question is which source produces the group disparity."
+  ]
+}
