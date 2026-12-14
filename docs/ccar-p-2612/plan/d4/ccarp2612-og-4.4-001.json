@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-4.4-001",
+  "setting": "healthcare",
+  "material": "proposal",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A health plan's prior-authorization assistant fills a criteria checklist for each request; a code grader passes a request only if the checklist matches the reviewer's final one. The team must choose between two system prompts this cycle. Its library holds 1,500 past requests with reviewers' checklists, and this cycle's evaluation budget is fixed at 1,200 runs. In last cycle's pilot, 40 requests were each run 5 times under both prompts: 38 of the 40 got the same verdict on all 5 runs under each prompt, while results differed widely between requests (11 failed every run under both prompts). Quote an engineer's proposal: 'Run 120 requests 5 times under each prompt.' Do not say what the pilot implies. End with a question such as 'Which design gives the most interpretable comparison within the budget?'",
+  "tests": "Trials per case average out only how much each case's result moves between runs; when the same case keeps its verdict on nearly every run, extra trials buy almost nothing and a fixed run budget is better spent on more cases, one run each, with both configurations on the same cases so that differences between cases do not enter the comparison.",
+  "correct": [
+    {
+      "point": "Run 600 requests once under each prompt and compare the two verdicts request by request; accept that each verdict comes from a single run.",
+      "basis": [
+        "S150",
+        "S163"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt the proposal: run 120 requests five times under each prompt and compare per-request pass rates; accept covering fewer of the library's requests.",
+      "why_wrong": "In the pilot 38 of 40 requests kept their verdict on every run, so repeats add little while 120 requests leave the request-to-request spread large.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S150",
+        "S149"
+      ]
+    },
+    {
+      "point": "Run all 1,500 requests three times under each prompt so that every request is covered; accept waiting for a larger run budget.",
+      "why_wrong": "That is 9,000 runs against a fixed 1,200, and the choice must be made this cycle.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S163"
+      ]
+    },
+    {
+      "point": "Run 600 requests under the current prompt and 600 different requests under the candidate, once each; accept each request seeing only one prompt.",
+      "why_wrong": "Results differ widely between requests, so the gap would mix which requests each prompt drew with the prompt's effect; the same 1,200 runs can use the same requests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S150",
+        "S163"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (every option states its own request and run counts); wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: the engineer's proposal (the best-practice-looking 'more trials per case', review lesson 10) by the pilot figure '38 of the 40 got the same verdict on all 5 runs' together with 'results differed widely between requests' (right in another stem where the same case often flips, as in ccarp2612-og-4.4-002); all requests three times by 'fixed at 1,200 runs' and 'this cycle' (right in another stem with a larger budget); separate request sets by 'results differed widely between requests' and '11 failed every run under both prompts' (requests that fail under one prompt also fail under the other, so pairing removes that spread; right in another stem where a case cannot be run under both configurations).",
+    "Arithmetic: correct 600 x 1 x 2 = 1,200 runs; proposal 120 x 5 x 2 = 1,200 runs; all requests 1,500 x 3 x 2 = 9,000 runs > 1,200; separate sets 600 + 600 = 1,200 runs, 1,200 distinct requests <= 1,500. With 38/40 requests stable across 5 runs, the run-to-run part of each request's result is small, so 600 paired requests reduce the uncertainty far more than 120 requests averaged over 5 runs. The pilot ran last cycle, outside this cycle's budget.",
+    "G-4.4-a/b/c: no recommended trial count or set size, no test name, formula, confidence level, or significance threshold; the budget is the team's run count, no price. Grading is by code against the reviewer's checklist, so no judge-calibration angle (4.3). The item does not choose which case types to cover (4.2) or a tier (2.1, 3.3). No model names; the assistant gives no diagnosis or treatment advice.",
+    "Correct option shape differs from the other 4.4 items: here it is many cases with one run each; 002 is several trials on every existing case; 003 is a statement about what trials do; 004 is one session with alternating configurations. Not the healthcare cost plan in 4.1 (ccarp2612-og-4.1-004)."
+  ]
+}
