@@ -188,6 +188,12 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 作業メモ
 
+- 2026-12-14：D1・D2 の作風の確認（ユーザー、11問）が終わった（確認用の HTML は `.cache/ccar-p-2612/user-check/user-check-d1d2.html`。git の管理対象外）。
+  - `ok` は8問（1.1-001、1.2-005、1.5-002、1.6-004、1.6-006、2.1-003、2.3-001、2.6-004）。
+  - `ng` は3問。2.2-002 と 1.3-002 は題材や選択肢から計画し直した（`review/b31.md`、`review/b10.md`）。1.4-002 は問題文の2か所を置き換える（`review/b11.md`）。
+  - 学んだこと（`plan/README.md` の「この試験で足すこと」に足した）：現場の話として無理がないか（人が当然確かめる値を誰も確かめない筋にしない、決まった必須の項目ならフォームが対策になる）。答えの判断に使わない事実を問題文に入れない（所有や承認の話で型を決めない）。
+  - 次：3問の直しを1つの指示書で Codex に頼む（D3 の直しの `codex-160` に続けて `codex-161`）。D4 のセッションが `.codex` の worktree を使っているので、起動は D4 の Codex が動いていないときにする。
+
 - 2026-12-14：引き継ぎ（2回目）。D4 と D5 を、分野ごとのブランチと worktree で並行して進める（ユーザーの指示）。決まりは `docs/ccar-p-2612/batches.md` の「分野ごとに並行して作るとき」。
   - D4：Claude は `app/ccar-p-2612-d4`（`~/repos/claude-code-training.claude-d4`）、Codex は `content/ccar-p-2612-author`（`.codex`）、指示書 `codex-170`〜`199`、バッチ `b50`〜`b69`。
   - D5：Claude は `app/ccar-p-2612-d5`（`~/repos/claude-code-training.claude-d5`）、Codex は `content/ccar-p-2612-author-d5`（`~/repos/claude-code-training.codex-d5`）、指示書 `codex-200`〜`229`、バッチ `b70`〜`b89`。
