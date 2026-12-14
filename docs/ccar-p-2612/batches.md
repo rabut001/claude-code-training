@@ -45,7 +45,23 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 | `content/ccar-p-2612-author` | `.codex` | 問題（`data/questions/ccar-p-2612/`）と、指示書の作業メモ | Codex がコミットする。**レビューが終わるまで `main` にマージしない** |
 
 - worktree は同じ `.git` を共有しているので、push しなくても互いのブランチが見えます。受け渡しは、このブランチとコミットだけで行います。
-- Codex は、各バッチの最初に `git merge app/ccar-p-2612-batches` をします（ほかの `app/*` は取り込みません）。
+- Codex は、各バッチの最初に `git merge app/ccar-p-2612-batches` をします（ほかの `app/*` は取り込みません）。指示書に「取り込むブランチ」があれば、`app/ccar-p-2612-batches` の代わりにそのブランチを取り込みます（「分野ごとに並行して作るとき」）。
+
+### 分野ごとに並行して作るとき
+
+ユーザーの指示で、分野ごとに別のブランチと worktree を使って並行して進めることがあります（D4 と D5 から。2026-12-14）。
+
+| 分野 | Claude のブランチ（worktree） | Codex のブランチ（worktree） | 指示書の番号 | バッチの名前 |
+|---|---|---|---|---|
+| D4 | `app/ccar-p-2612-d4`（`~/repos/claude-code-training.claude-d4`） | `content/ccar-p-2612-author`（`~/repos/claude-code-training.codex`） | `codex-170`〜`199` | `b50`〜`b69` |
+| D5 | `app/ccar-p-2612-d5`（`~/repos/claude-code-training.claude-d5`） | `content/ccar-p-2612-author-d5`（`~/repos/claude-code-training.codex-d5`） | `codex-200`〜`229` | `b70`〜`b89` |
+
+- 指示書には「ブランチ」「作業フォルダ」をその分野のものにし、「取り込むブランチ：`app/ccar-p-2612-d<N>`」の行を足します。
+- Claude は、Codex を `APP_REF=app/ccar-p-2612-d<N> CODEX_WORKTREE=<Codex の worktree> ./dev codex <指示書>` で起動し、進み具合を `AUTHOR_REF=<Codex のブランチ> ./dev author-status ccar-p-2612` で見ます（D4 は `AUTHOR_REF` を付けなくてよい）。
+- Codex は、それぞれの worktree で**一度に1つ**です。D4 と D5 の Codex は同時に動いてかまいません。`content/ccar-p-2612-author`（`.codex`）は、作風の確認の直しにも使うので、`pgrep -af "codex exec"` で同じ worktree の Codex が動いていないことを確かめてから起動します。
+- 共有のファイル（`notes/00-exam.md` の「7」、`notes/README.md`、`review/verdicts.json`、`plan/README.md`、ロードマップ）は、それぞれのブランチで編集してかまいません。分野が終わったら、Claude が `app/ccar-p-2612-d<N>` を `app/ccar-p-2612-batches` にマージし、ぶつかった行は両方を残します（`verdicts.json` は両方の判定を合わせ、JSON として読めることを確かめる）。
+- `plan/README.md` の確認項目は、両方の分野に効くので、足したらもう一方のセッションにも伝えます。
+- 2つの content ブランチは、レビューが終わったあとにユーザーが `main` にマージします（同じ問題ファイルは触らないので、ぶつかるのは作業メモくらいです）。
 - Claude は Codex の worktree を**読むだけ**です。問題は `git archive` で取り出して見ます（`./dev author-status ccar-p-2612` とレビューの手順が行います）。
 - 指示書（`docs/tasks/codex-*.md`）は Claude が `app/ccar-p-2612-batches` で作り、Codex が `content/ccar-p-2612-author` で状態と作業メモを書きます。**Claude は、出したあとの指示書を書き換えません**（取り込みでぶつからないように）。直すことがあれば、新しい指示書を出します。
 
@@ -70,12 +86,12 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
 `./dev codex` で起動されたときも、ユーザーが直接頼んだときも、同じです。
 
-1. `cd ~/repos/claude-code-training.codex`、`git status` で未コミットの変更がないかを見る。
+1. 指示書の「作業フォルダ」（ふつうは `~/repos/claude-code-training.codex`）に `cd` し、`git status` で未コミットの変更がないかを見る。
    - **同じ指示書の前回の実行が残した変更**（その指示書の作業メモに「再開位置」などとして書いてあるもの）は、止まる理由にしません。指示書の「前提」にある「変更がないこと」は最初の実行のための条件で、再開のときは作業メモの再開位置から続けます。
    - 作業メモにない未コミットの変更があるときだけ、何も変えずに止めて、そう書きます。
    - 前の実行が途中で止まって、**コミットされていない問題ファイル**が残っていたら、それは書きかけです。新しいファイルなら削除し、コミット済みのファイルの書きかけの直しなら、指示書と計画に沿って書き直します（`git restore` は実行ルールで許可されていないので使いません）。
-2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が `content/ccar-p-2612-author` であることを確かめる。
-3. `git merge --no-edit app/ccar-p-2612-batches` で、計画と指示書を取り込む。
+2. 指示書に「最初の1回だけ」があれば、それを行う。そのあと `git branch --show-current` が指示書の「ブランチ」（ふつうは `content/ccar-p-2612-author`）であることを確かめる。
+3. `git merge --no-edit app/ccar-p-2612-batches` で、計画と指示書を取り込む。指示書に「取り込むブランチ」があれば、代わりにそのブランチを取り込む。
 4. 指示書を読み、「状態」を `作業中` にする。
    - 指示書の「材料」に挙げたファイルを読みます（作問ガイド、`notes/00-exam.md`、スキルの `notes/ts/<TS>.md`、表にある問題の計画 `plan/<分野>/<問題ID>.json`）。
 5. 指示書の表の順に、1問ずつ作る。

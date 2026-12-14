@@ -41,6 +41,7 @@ Claude Code と Codex は、**git worktree で分けたそれぞれのフォル�
 | `~/repos/claude-code-training` | `main` | 統合・マージ用（ユーザー） |
 | `~/repos/claude-code-training.claude` | `app/*` | Claude Code |
 | `~/repos/claude-code-training.codex` | `content/*` | Codex |
+| `~/repos/claude-code-training.claude-<分野>`、`~/repos/claude-code-training.codex-<分野>` | `app/<試験ID>-<分野>`、`content/<試験ID>-author-<分野>` | 自作の問題を分野ごとに並行して作るとき（「3-1」） |
 
 worktree は、統合用のフォルダで次のように作ります。
 
@@ -65,6 +66,7 @@ git worktree add ../claude-code-training.codex -b content/<内容> main
 |---|---|
 | `.claude` | `COMPOSE_PROJECT_NAME=claude-cert-quiz-claude` と `WEB_PORT=8000` |
 | `.codex` | `COMPOSE_PROJECT_NAME=claude-cert-quiz-codex` と `WEB_PORT=8001` |
+| 分野ごとの worktree | `COMPOSE_PROJECT_NAME=claude-cert-quiz-<フォルダ名の末尾>` と、ほかと重ならない `WEB_PORT` |
 | 統合用 | 置かない（既定の `claude-cert-quiz`、8000番。`.claude` と同時に serve しない） |
 
 #### Codex の設定（実行制限）
@@ -112,6 +114,7 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
   - Claude Code が指揮役になり、Codex を `./dev codex <指示書>` で起動します（ユーザーを介さずに受け渡す）。
   - 計画・作問・判定は1問ずつコミットします。利用枠の上限で止まっても、続きから再開できるようにするためです。
   - Codex は `content/<試験ID>-author` で作業し、各バッチの最初に `app/<試験ID>-batches` を取り込みます（ほかの `app/*` は取り込みません）。
+  - 分野ごとに並行して作るときは、Claude が `app/<試験ID>-<分野>`、Codex が `content/<試験ID>-author-<分野>`（または `content/<試験ID>-author`）を、それぞれ別の worktree で使います。Codex が取り込むのは、指示書の「取り込むブランチ」に書いた1つの `app/*` だけです。分野が終わったら、Claude が `app/<試験ID>-<分野>` を `app/<試験ID>-batches` にマージします（手順は `<資料のフォルダ>/batches.md`）。
 
 ### 使ってはいけないもの
 

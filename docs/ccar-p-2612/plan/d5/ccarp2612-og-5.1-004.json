@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.1-004",
+  "setting": "healthcare",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A hospital network gives 4,000 staff a Claude assistant through its organization plan; staff use it in the web app, the desktop app, and a command-line coding tool, and about a third of them work from personal, unmanaged devices. The compliance officer's note, in prose: patient record numbers must never be sent to the assistant; staff may paste hospital policies and de-identified case summaries, which they do in 60% of sessions. An audit found 140 prompts last month that contained record numbers. Platform fact, as a short sentence: the plan lets the organization register its own service that receives every prompt from all of these products before the model runs and answers allow or deny; it cannot edit a prompt. No diagnosis or treatment advice in the setting. End with a question such as 'Which control best keeps record numbers from reaching the assistant without degrading staff's legitimate use?' Keep the stem within 110 words.",
+  "tests": "Place the control on the one stage that every path to the model crosses and that can tell the misuse from the legitimate use: an organization-level check before inference sees every prompt from every product, whatever device sends it, and denies only prompts with record numbers; a device-level control misses unmanaged devices and other products, blocking pasting breaks the stated use, and an after-the-fact review cannot meet 'never sent'.",
+  "correct": [
+    {
+      "point": "Register a service that checks each prompt from every product before the model runs and denies prompts containing a record number; accept that staff edit and resend a denied message.",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Install a browser extension on the hospital's managed laptops that removes record numbers from pasted text; accept rolling it out to every managed laptop.",
+      "why_wrong": "It misses the desktop app, the command-line tool, and the third of staff on unmanaged devices.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": [
+        "S68",
+        "S158"
+      ]
+    },
+    {
+      "point": "Turn off pasting and file uploads in the assistant for every member of staff; accept that staff type their questions instead of pasting documents.",
+      "why_wrong": "Staff paste policies and de-identified summaries in 60% of sessions, a stated legitimate use this would break.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S158"
+      ]
+    },
+    {
+      "point": "Pull every conversation daily through the compliance export, delete those with record numbers, and coach the staff involved; accept a daily review workload.",
+      "why_wrong": "It finds record numbers after they were sent, but the note says they must never be sent.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Inference hooks",
+      "url": "https://platform.claude.com/docs/en/manage-claude/inference-hooks"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    }
+  ],
+  "avoid": [
+    "G-5.1-c: no item text names Inference hooks, Claude Enterprise, hook events, settings, timeouts, failure handling, or which surfaces are covered; the stem states the only behavior the item relies on (receives every prompt from these products before the model runs; allow or deny; cannot edit). The correct option describes the effect. The compliance export appears only as the after-the-fact wrong option.",
+    "Lesson 1 and lesson 10: without the stem, a device-level data-loss control (the classic DLP answer) and disabling pasting read as safe choices; the stem rules out the extension by the products and unmanaged devices, and blocking pasting by the 60% legitimate use. The daily review is ruled out by 'must never be sent'. The correct option must not cite the products or devices as its reason; reasons go in the note.",
+    "Airtight check: a reader might argue the extension plus the review covers enough; no single wrong option claims both, and 'never sent' rules out the review. A reader might argue the correct option degrades use because denied staff must edit; the 140 prompts a month against the 60% of sessions that paste legitimately shows the deny affects only prompts with record numbers, and the stated legitimate use (policies, de-identified summaries) is not denied.",
+    "Options 22 to 30 words; neutral accept clauses (edit and resend, rollout, typing, review workload); the correct option not the longest by a clear margin; wrong options do not share an opening phrase.",
+    "Each wrong option would be right in another stem: the extension when every user works on managed laptops in the browser; disabling uploads when no legitimate use pastes documents; a daily review when the obligation is detection and correction rather than prevention.",
+    "No regulation named (authoring guide 3-2); the obligation is stated as the compliance officer's rule. No diagnosis or treatment. Not CCDV-F 7.1-002 (supplier content in an internal research index). Not 5.5 (choosing evidence for an obligation): the item asks where the control sits. Not sample New Q1 (residency) or old Q1."
+  ]
+}
