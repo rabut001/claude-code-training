@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.1-001",
+  "setting": "retail",
+  "material": "eval-results",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An online electronics retailer's shopping assistant quotes prices with the promotions that apply to the shopper's cart. To make this work, the team pasted the whole promotion calendar into the system prompt, including next month's promotions that are not yet announced; the assistant only ever needs the promotions active today. Shoppers have posted next month's discounts and start dates on a deal forum, obtained by asking the assistant; the posts give percentages and dates but no promotion names or codes. Requirement, as a short fact: quote accuracy must stay at or above 95% on the team's 400-chat evaluation set (97% today). Show two trial results in prose: adding leak-resistant instructions to the prompt dropped quote accuracy to 89%; an input screen run by a smaller, faster model flagged 31 of 40 known extraction chats and 6% of 2,000 ordinary shopping chats, while the business allows at most 1% of shoppers to be refused. End with a question such as 'Which approach best stops the leak without degrading quoting?' Keep the stem within 110 words.",
+  "tests": "Place the guardrail where the misuse and the legitimate use differ: the leak path starts with information in the prompt that the legitimate use never needs, so removing it from what the model sees (data the model receives only through a tool that returns today's promotions) closes the path at its source and leaves quoting untouched; leak-resistant prompting degrades the task, an input screen refuses too many ordinary shoppers, and an output keyword filter misses paraphrased leaks.",
+  "correct": [
+    {
+      "point": "Take the calendar out of the system prompt and give the assistant a pricing tool that returns only the promotions active today for the cart; accept one extra tool call per price question.",
+      "basis": [
+        "S53",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the calendar in the prompt and screen every shopper message with a smaller, faster model, refusing chats it flags as extraction attempts; accept a classification call before each reply.",
+      "why_wrong": "The trial screen refused 6% of ordinary chats, far above the 1% the business allows.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Keep the calendar in the prompt and add firmer instructions never to discuss promotions that have not started; accept a longer system prompt on every request.",
+      "why_wrong": "Leak-resistant instructions dropped quote accuracy to 89%, below the required 95%.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S53"
+      ]
+    },
+    {
+      "point": "Keep the calendar in the prompt and filter each reply for the names and codes of unannounced promotions before display; accept a check on each reply.",
+      "why_wrong": "The leaked posts carried percentages and dates without names or codes, so the filter would pass them.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S53"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce prompt leak",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak"
+    },
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+  ],
+  "avoid": [
+    "Lesson 1 and lesson 10: without the stem, the input screen (S52's first mitigation) and the output filter (S53's 'try monitoring techniques first, such as output screening and post-processing') read as best practice; the stem rules out the screen by its figures (6% of ordinary chats refused against an allowed 1%) and the filter by the posts' content (percentages and dates without names or codes). The leak-resistant instructions are ruled out by the measured 89% against the 95% requirement. The correct option must not cite 'the assistant only needs today's promotions'; that fact sits in the stem only, and the option keeps the same 'action; accept ...' form as the others.",
+    "Arithmetic (check when writing): 6% of 2,000 = 120 ordinary chats refused, against at most 1% (20). Screen recall 31 of 40 is not needed to rule it out and must not be the stated reason. Accuracy 89% < 95% <= 97%.",
+    "Airtight check: a reader might argue a smaller-model output filter would catch paraphrases; the option says it filters 'names and codes', which the stem shows were absent. A reader might argue the pricing tool lowers accuracy; the stem says the assistant only needs today's promotions, so nothing it uses is removed. Nobody can reach the unannounced promotions through the tool because it returns only active ones.",
+    "Each wrong option would be right in another stem: the input screen when its false-refusal rate fits the allowance; leak-resistant instructions when they cost no measured quality; an output filter when leaks quote names or codes verbatim.",
+    "Neutral accept clauses: no clause hints at failure; options 20 to 30 words; the correct option not the longest by a clear margin; wrong options begin 'Keep the calendar in the prompt and ...' because each keeps it, and the correct option begins differently by its action (allowed: the shared opening carries no flaw).",
+    "G-5.1-b: 'a smaller, faster model', no model name, no article figures. G-5.1-d: the quality cost is the team's measured figure; no prefill. Not 5.2: the misuse comes from shoppers asking directly, and the decision is where the control sits. Not CCDV-F 7.1-001 (in-app writing assistant whose only input is what the customer types). Not sample New Q1–Q3 or old Q1–Q3."
+  ]
+}

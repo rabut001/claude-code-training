@@ -1,0 +1,71 @@
+{
+  "id": "ccarp2612-og-5.5-001",
+  "setting": "eng-platform",
+  "material": "handoff",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "An engineering platform team's handoff notes for its Claude Code rollout, summarized in prose. State the security policy early: the model provider must not keep developers' prompts or model responses after each response is returned, and the compliance file must hold proof of this for every developer's usage. Facts from the notes: in January the provider enabled zero data retention for the company's main organization, and the compliance file holds the provider's written confirmation for that organization; 260 employees use Claude Code with API keys from the main organization; in March the platform team created a second organization so that a contractor team could be billed separately, and its 40 contractors use Claude Code with API keys from that organization. Do not say whether the arrangement reaches the second organization or how its coverage is decided. End with a question such as 'Which action brings every developer's usage under the policy?' 60 to 100 words.",
+  "tests": "Know how zero-data-retention coverage behaves: it applies to requests that authenticate into an organization for which the provider enabled it, it is enabled per organization, and it does not extend to a new organization created later under the same account; so the contractors' requests, made with keys from the second organization, are not covered until the provider enables it there, and that confirmation is the evidence the compliance file needs. Local transcript cleanup governs copies on developer machines, and archiving prompts records usage without stopping the provider from keeping them.",
+  "correct": [
+    {
+      "point": "Ask the provider to enable the arrangement for the contractor organization too, and file that confirmation; accept a second request to the provider.",
+      "basis": [
+        "S123",
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Record in the compliance file that the January confirmation also covers the contractor organization under the company's account; accept no change for the contractors.",
+      "why_wrong": "The arrangement is enabled per organization and does not extend to a later organization under the same account, so contractors' requests stay uncovered.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S123",
+        "S60"
+      ]
+    },
+    {
+      "point": "Set Claude Code on every developer machine to delete local session transcripts after one day; accept that older sessions cannot be resumed.",
+      "why_wrong": "Local transcripts are copies on developers' machines; the policy concerns what the provider keeps.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S122"
+      ]
+    },
+    {
+      "point": "Route all Claude Code traffic through the company proxy that writes each prompt and response to the compliance archive; accept the archive's storage cost.",
+      "why_wrong": "Recording what was sent shows usage but does not stop the provider keeping the contractors' prompts and responses.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S60",
+        "S86"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Zero data retention",
+      "url": "https://code.claude.com/docs/en/zero-data-retention"
+    },
+    {
+      "title": "Claude API: API and data retention",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+    }
+  ],
+  "avoid": [
+    "Knowledge item (G-5.5-c): the deciding mechanism is how coverage behaves (follows the organization a request authenticates into; enabled per organization; not extended to a later organization under the same account), set up by the stem's facts (which organization was enabled, which keys each group uses). No item turns on an arrangement's name (Legacy, EFS), eligibility, a product plan, a retention period value, a login setting's name, or a model list. Do not mention flagged-content retention or legal holds. No option says the provider keeps nothing under any circumstance.",
+    "Textbook option ruled out by a stem fact: filing the existing confirmation as covering the whole company reads as the paperwork answer; the stem says the provider enabled it for the main organization and the contractors' keys come from a second organization created later. A reader might argue for moving the contractors onto main-organization keys: no option offers it; do not add it (it would be a second correct answer).",
+    "Airtight check: the local-cleanup option is right where a rule concerns copies on developer machines; the proxy-archive option is right where a rule requires a record of what was sent. Neither stops the provider keeping data. Do not write their flaws into the option text. Every 'accept' clause is neutral ('a second request', 'no change for the contractors', 'older sessions cannot be resumed', 'storage cost'); options 21 to 26 words, the correct one not the longest; options begin differently (Ask / Record / Set / Route).",
+    "Not 1.6 (no surface or runtime choice; the surface is fixed) and not 1.6-001 (custody rule on agent state). Not sample New Q1 (no residency, no attestations, no marketplace surface). Not 5.4 or 5.1 items. No regulation name."
+  ]
+}

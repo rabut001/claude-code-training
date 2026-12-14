@@ -1,0 +1,65 @@
+{
+  "id": "ccarp2612-og-5.5-003",
+  "setting": "legal-compliance",
+  "material": "discovery-notes",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A law firm's contract review platform runs three services on one Claude API workspace: an intake summarizer and a clause extractor, which share a client library, and a bulk re-review tool that another team added last month with its own client, about 4,000 requests a day. Teams may add services to the workspace without platform review; two more are planned this quarter. Client engagement letters require that model processing of client documents happen only in the US and that the firm can show this for any request. Summarize the platform team's discovery notes in prose: the workspace currently allows any inference location; each response reports where inference ran; the workspace can be limited to US inference, and requests asking for another location are then rejected; the storage location is a separate workspace setting chosen at creation. Do not say which services set a location today. End with a question such as 'Which control set meets the engagement letters?' Keep the stem within 110 words.",
+  "tests": "Select the control set that both enforces and evidences a processing-location obligation across every path: a workspace limited to US inference covers every key and service in it, including ones added later without review, and the location each response reports, kept with the request log, shows it for any request; setting the location in today's clients misses services added later, alerting on reported locations finds a breach only after processing, and the storage location governs data at rest, not where inference runs.",
+  "correct": [
+    {
+      "point": "Limit the workspace to US inference and keep the location each response reports with the request log; accept that requests naming another location are rejected.",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set US inference in the shared client library and in the bulk re-review tool's own client, and file both changes with the platform team; accept releasing all three services.",
+      "why_wrong": "Services added later without platform review would not carry the setting, and nothing records where each request ran.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Keep the location each response reports with the request log and alert compliance whenever a request ran outside the US; accept investigating each alert.",
+      "why_wrong": "The alert comes after the document was already processed elsewhere; the letters require processing only in the US.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S61"
+      ]
+    },
+    {
+      "point": "Create a new workspace with US storage, move the three services' keys to it, and record the move; accept re-issuing every key.",
+      "why_wrong": "Storage location is a separate setting from where inference runs, so processing could still happen anywhere.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S61"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Data residency",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency"
+    }
+  ],
+  "avoid": [
+    "Tradeoff item (G-5.5-b): every deciding behavior is stated in the discovery notes (workspace limit rejects other locations; each response reports where inference ran; storage location is separate). No parameter name, geo value, price multiplier, surface support list, or regulation name. Choosing the surface is 1.6: here the surface is fixed.",
+    "Stem facts that rule out options: 'teams may add services without platform review; two more are planned' rules out setting the location in today's clients (the option a careful engineer would pick for the existing services); 'happen only in the US' rules out alerting after the fact; 'storage location is a separate setting' rules out the storage workspace. 'Show this for any request' is met only where the reported location is kept, which the correct option and the alert option both do, so the alert option is decided by prevention alone.",
+    "Airtight check: a reader might combine client settings with a review rule for new services; the stem says teams add services without platform review. A reader might argue the client-setting option is enough today; the question asks for a control set that meets the letters, which bind services planned this quarter too, and the option keeps no per-request record. Do not write any option's flaw into its text.",
+    "Options 23 to 27 words; the correct one is not the longest (the client-library option is); every 'accept' clause neutral ('requests naming another location are rejected', 'releasing all three services', 'investigating each alert', 're-issuing every key'); options begin differently (Limit / Set / Keep / Create).",
+    "Not sample New Q1 (no attestations, no cloud marketplace surface, no feature lag, no hosted loop; no zero-data-retention option here). Not 1.6-001/002/006 (runtime custody, model availability, runtime ADR). Not 3.8-e fallback routing. Not 3.4 monitoring (the record serves the obligation, not operations)."
+  ]
+}

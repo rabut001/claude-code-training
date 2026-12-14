@@ -1,0 +1,91 @@
+{
+  "id": "ccarp2612-og-5.5-002",
+  "setting": "insurance",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.5",
+  "type": "dropdown",
+  "select": 5,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "yes-no-effective",
+  "situation": "An insurer's policy-servicing agent changes policyholder records on staff members' requests, about 3,000 changes a week. Requirement sentence, early in the stem: every change the agent makes must be traceable, for 7 years, to the staff member whose request started it. Facts for the stem: staff send requests through the internal gateway, which signs each staff member in and passes the agent their identity and a request ID, and keeps its own records in the insurer's archive for 8 years, an archive internal services, the agent included, may also write entries to; the agent calls the records service with one shared service account, and the records service keeps a change history for 10 years that stores the requester each call names, and today every call names that service account; the observability platform keeps the agent's traces for 30 days. Then say the rows are controls the compliance architect proposes, and end with the yes-no-effective instruction (authoring guide 4-2; 'measure' may read 'control'), with no condition in it. 50 to 90 words.",
+  "tests": "Select the controls that evidence a stated record-keeping obligation: a record evidences it only when it names what the obligation names (the staff member, not a shared service account) and is kept at least as long as required; a change history that stores the person, a link by request ID to a gateway record that names the person and outlives the period, or an archive entry with the person all meet it, while traces kept 30 days and a history that names only the service account do not.",
+  "choices": [
+    {
+      "id": "yes",
+      "text": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No"
+    }
+  ],
+  "rows": [
+    {
+      "point": "Put the requesting staff member's identity in the requester field of each records-service call.",
+      "answer": "yes",
+      "why": "The change history, kept 10 years, then names the person behind each change.",
+      "kind": "judgment",
+      "basis": [
+        "S86",
+        "S01"
+      ]
+    },
+    {
+      "point": "Use the records service's current change history as the record of each change's requester.",
+      "answer": "no",
+      "why": "Today its requester field holds the shared service account, so it cannot show which staff member asked.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S86",
+        "S01"
+      ]
+    },
+    {
+      "point": "Pass the gateway's request ID with each change so the change history links to the gateway record.",
+      "answer": "yes",
+      "why": "The gateway record names the signed-in staff member and is kept 8 years, so each change traces to a person.",
+      "kind": "judgment",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Attach the staff member's identity to every tool call in the agent's traces.",
+      "answer": "no",
+      "why": "Traces are kept 30 days, far short of the 7 years required.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S86",
+        "S73"
+      ]
+    },
+    {
+      "point": "Have the agent write each change and its requesting staff member to the gateway's archive.",
+      "answer": "yes",
+      "why": "The archive keeps records 8 years, the agent may write entries to it, and each entry would name the person with the change.",
+      "kind": "judgment",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+    }
+  ],
+  "avoid": [
+    "Dropdown item (authoring guide 4-6): situation, then the requirement as a short fact early in the stem, then the fixed yes-no-effective instruction with no condition in it. Rows 8 to 20 words, one control each, similar length (13 to 17 words); the yes rows are not longer or more detailed than the no rows; rows begin differently (Put / Use / Pass / Attach / Have).",
+    "Yes count 3 of 5 (existing YES/NO items: 2.2-003 and 3.8-004 have 2, 3.1-005 has 3, 1.6-006 has 4; 2 is the most common, and 1 would give No four of five rows, over the 3-of-5 cap). Both no rows are decided by stated facts: row 2 by 'today every call names that service account', row 4 by traces kept 30 days against the 7-year requirement. Row 4 reads as the textbook audit trail (per-user identity on every tool call) and is No only by the retention figure.",
+    "Every row is decided by a stem fact: row 1 by the 10-year history storing the requester each call names and the gateway passing the identity, row 3 by the gateway record naming the staff member and kept 8 years with the request ID, row 5 by the archive's 8 years. No row's answer follows from another row's: rows 1, 3 and 5 are independent ways to get the person into a record that lasts long enough.",
+    "Arithmetic: 10 years >= 7 (row 1), 8 years >= 7 (rows 3 and 5), 30 days < 7 years (row 4). Write no comparison in the stem.",
+    "G-5.5-e: records described by what they hold, where they are kept, and for how long; no event, attribute, or variable name; no regulation name. No row on redaction, retention arrangements, or approval gates (5.4). Not 3.4 items (monitoring gaps) and not the user's reference question (claims work split among Claude, a deterministic system, and a privileged human): this insurer item is about records of policy changes, with no assignment of work.",
+    "Review b74 (round 1): a blind solver answered row 5 No because nothing said the agent could write to the gateway's archive. The stem must state, as a plain fact, that internal services including the agent may write entries to that archive; row 5 stays Yes."
+  ]
+}

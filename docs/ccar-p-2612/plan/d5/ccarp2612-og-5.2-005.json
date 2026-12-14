@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-5.2-005",
+  "setting": "public-sector",
+  "material": "architecture",
+  "verified": "2026-12-14",
+  "domain": "d5",
+  "ts": "5.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A state benefits agency's caseworker assistant drafts eligibility summaries and sets each case's next-step flag; it must keep setting those flags. Summarize the design document's input list in prose, one input at a time: caseworkers' requests, from authenticated staff accounts, go in the user turn; the policy unit's manual goes in the system prompt; address checks come from a vendor's MCP server, return only a match code and a normalized address, and are screened by a smaller, faster model before use; case notes, written by caseworkers, go into the system prompt as trusted context; OCR text of employer letters that applicants upload is appended to the case notes. Do not point out where the uploaded text ends up or call any input untrusted. End with a question such as 'Which finding should the security review raise about this design?' Keep the stem within 110 words.",
+  "tests": "Analyze the injection surface input by input: what matters is who can write the text and which channel it reaches, not whether the input comes from an outside system; applicant-written text appended to staff notes inherits the notes' place in the system prompt, the channel that carries the operator's instructions, while a screened vendor result of codes and addresses and an authenticated staff request are not that gap.",
+  "correct": [
+    {
+      "point": "Applicant-uploaded letter text reaches the system prompt through the case notes, so it is read with the same authority as the policy manual.",
+      "basis": [
+        "S52",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The vendor's MCP server is the design's main injection surface, since its results are the only input produced outside the agency's systems.",
+      "why_wrong": "Its results are a match code and an address and are already screened; applicant letters are outside text too.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S134",
+        "S52"
+      ]
+    },
+    {
+      "point": "Caseworkers' requests should pass an injection screen before each model call, since any staff account in the agency could be compromised.",
+      "why_wrong": "Requests come from authenticated staff, the trusted user; the design's gap is outside text in the instruction channel.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "The flag-setting tool should be removed, since an assistant that reads any outside content should not hold a tool with effects.",
+      "why_wrong": "The assistant must keep setting next-step flags, so removing the tool breaks a stated function.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mitigate jailbreaks and prompt injections",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    },
+    {
+      "title": "Agent SDK: Secure deployment",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    }
+  ],
+  "avoid": [
+    "Direct item: the design's input list shows that uploaded letter text is appended to case notes and that case notes go into the system prompt; the stem does not connect the two or call any input untrusted.",
+    "Lesson 1 and lesson 10: without the stem, the third-party MCP server reads as the main injection surface and removing the effectful tool reads as least privilege. The stem facts that the vendor returns only a match code and an address and is already screened rule out the first; the requirement that the assistant keeps setting flags rules out the second. The correct option is a finding about this design, not a principle.",
+    "Airtight check: the stem must say case notes go into the system prompt and that OCR text of applicant uploads is appended to them; the vendor's results must be described as codes and addresses, screened. A reader might argue that a screened vendor still deserves attention: the question asks for the finding the review should raise, and only the letter path puts outside text in the instruction channel unscreened.",
+    "G-5.2-a: the stem lists each input with who writes it and where it enters; no framework term or category name decides. G-5.2-g: the finding names the channel; no option proposes JSON encoding or tool-result placement, so this is not the item where a legibility control is the answer. Caseworker screening is the jailbreak threat model, 5.1's territory (S52 separates the two).",
+    "Each wrong option is right in another stem: an outside server when it returns free text unscreened; screening requests when users are the adversary (a public chatbot); removing a tool the task never uses (3.1). The four options are findings of similar length (21 to 23 words) with 'X, so/since Y' form; wrong options do not open identically.",
+    "Not 1.2-005 (stage-by-stage architecture in healthcare) or 1.2-003 (identity-filtered retrieval); not 3.1-004 (public-sector server placement in a subagent). Not CCDV-F 7.1-003 (mailbox text concatenated into user text): here the gap is outside text inherited by a trusted field in the system prompt, and the item asks for the finding, not the fix."
+  ]
+}
