@@ -1,0 +1,72 @@
+{
+  "id": "ccarp2612-og-4.3-005",
+  "setting": "retail",
+  "material": "requirement",
+  "verified": "2026-12-14",
+  "domain": "d4",
+  "ts": "4.3",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An online retailer's assistant drafts replies to customer emails. Give the requirements in prose: a new version ships only if an LLM judge, grading each reply alone, passes at least as many of its replies as the current version's on the same 500 saved emails; the decision on a candidate is due in three days; support leads can label about 150 replies a week. The current version's replies are saved; they scored 86% in October. The judge has since moved to a newer model, and this week the candidate scored 93%. A lead's blind check of 40 replies per version found no quality difference. Both versions run on the same model and write replies of similar length. End with a question such as 'Which approach best lets the team make this release decision correctly and on time?'",
+  "tests": "When the judge changed between grading the baseline and the candidate, the gap may be judge drift; for a decision that only compares two versions, grading both under the same judge varies one thing at a time and can be done at once. Re-calibrating against human labels restores an absolute level but cannot finish by the deadline at the stated labelling rate, and is not needed for a comparison; a length rule addresses verbosity; human grading of every reply exceeds the stated capacity.",
+  "correct": [
+    {
+      "point": "Re-grade the current version's saved replies with today's judge and compare both versions under that judge; accept that the scores no longer match earlier months' figures.",
+      "basis": [
+        "S163",
+        "S164"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Re-tune the judge against 300 replies labelled by support leads, then re-grade both versions with it; accept the time the leads need to label them.",
+      "why_wrong": "At about 150 labels a week, 300 take two weeks, past the three-day decision; the rule only compares versions.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S163",
+        "S149"
+      ]
+    },
+    {
+      "point": "Add yes/no criteria stating that longer replies earn no extra credit, then re-grade the candidate's replies; accept rewriting the rubric first.",
+      "why_wrong": "Both versions write replies of similar length, so length does not explain the candidate's higher score.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S163"
+      ]
+    },
+    {
+      "point": "Have support leads grade all 1,000 replies from both versions in place of the judge; accept a slower but direct human verdict.",
+      "why_wrong": "At about 150 replies a week, 1,000 take nearly seven weeks against a three-day decision.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S54",
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Bloom: automated behavioral evaluations",
+      "url": "https://www.anthropic.com/research/bloom"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option (the correct option cites the saved replies, the re-tuning option cites 300 labelled replies, the human option cites 1,000 replies); wrong options do not share an opening phrase; every option carries a short 'accept ...' clause of similar weight and neutral wording; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
+    "Stem facts that rule out each wrong option: re-tuning against human labels (the best-practice-looking option, and the correct answer of ccarp2612-og-4.3-004) by 'due in three days' and 'about 150 replies a week' (300 / 150 = 2 weeks) together with the rule comparing the two versions only (right in another stem where the figure is an absolute estimate of human review); the length rule by 'similar length' (right in another stem where long replies are over-scored); human grading of all replies by the same capacity (1,000 / 150 = 6.7 weeks; right in another stem where volume fits human capacity). Arithmetic: 86% in October under the old judge vs 93% this week under the new one (+7 points), while the lead's blind check of 40 replies per version found no difference.",
+    "Tradeoff item: two sound corrections for a judge change (re-calibrate against human labels; grade both versions under one judge); the binding facts are that the rule only compares the two versions and the three-day deadline against the labelling rate. Set by G-4.3-d: same-judge re-grading is correct only because the decision is a comparison and re-calibration cannot finish in time; the stem must not imply the figure is reported as an absolute estimate of human review. No option claims every requirement is met with no trade-off.",
+    "G-4.3-c: the change is on the judge's side (moved to a newer model); no option reverts or pins the judge's model version (4.7). No self-preference option: both versions run on one model, so an 'other model' judge would also re-grade both under one judge and blur the answer. G-4.3-a/b: no bias or statistic name, no threshold, no thinking or effort option, no provider or model names; G-4.3-d: no research figure.",
+    "Not the retail latency plan in 4.1 or 4.2's lender hardship mix; not 4.4 (no trial counts or variance question; the blind check is stated as a finding, not a sample-size question); not 4.7 (no deprecation)."
+  ]
+}
