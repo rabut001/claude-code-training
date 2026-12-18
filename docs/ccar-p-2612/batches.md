@@ -1,7 +1,7 @@
 # CCAR-P（2026/12/07 以降）の量産の手順（バッチ）
 
 試作と、そのあと残りの問題を作るときの進め方です（`docs/tasks/claude-004-ccar-p-2612-roadmap.md` の工程4〜8）。
-計画の作り方は `plan/README.md`、作問の決まりは `authoring-guide.md` にあります。レビューは、CCAR-F の手順（`docs/ccar-f/review/README.md`）を使い、記録はこの試験の `review/` に置きます。
+計画の作り方は `plan/README.md`、作問の決まりは `authoring-guide.md`、レビューとユーザーの作風の確認の手順は `review/README.md` にあります。
 この手順は CCDV-F 2612 の量産の手順（`docs/ccdv-f-2612/batches.md`）をそのまま使い、試験IDと分野の順番、ドロップダウンの問題の扱い（「2」）だけを変えています。もとは CCAR-F の量産の手順（`docs/ccar-f/batches.md`）です。CCAR-F で起きたことを理由に書いた項目は、そのまま残しています。
 ここには、**それらをどの単位で、どの順に、誰が動かすか**を書きます。
 
@@ -79,10 +79,10 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
    ```
 
    Bash の `run_in_background` で起動すると、終わったときに通知が来ます。待つ間は、次の計画かレビューを進めます。
-3. **レビュー**：作問済みで未レビューの問題を、CCAR-F の `docs/ccar-f/review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題の sha256 を書く（`./dev py tools/check_ccar_f.py --exam ccar-p-2612 --questions <取り出したフォルダ> --sha <ID>`。`ja` と `supplement` は除いて計算する）。
+3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る（正解を隠して解く役・選択肢だけの解答役・現場の確認役はバッチでまとめて動かす）。判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。
    - レビューやユーザーの確認で、補足（`supplement`）があったほうがよいと決まった問題は、`review/supplements.md` に文面の案を書き、ユーザーに確かめてもらう。補足は和訳の工程で Codex が書く。
 4. **直しを頼む**：「直す」の問題があれば、修正の指示書（`codex-<番号>-ccar-p-2612-<バッチ>-fix<回>.md`）を出して Codex を起動する。Codex が `en` などを直すと sha256 が変わり（和訳では変わらない）、`./dev author-status ccar-p-2612` に「再レビュー」と出る。
-5. **ユーザーに見てもらう問題を選ぶ**：最初の2バッチは全問、それ以降は合格した問題の約1割（無作為）と判断が割れた問題を、`verdicts.json` で `"user": "pending"` にする。作業は止めずに続け、溜まったところでまとめて見てもらう。ユーザーが了承したら `"ok"`、指摘があれば `"ng"` にして直しに回す。
+5. **ユーザーに見てもらう**：選び方、確認用のページ、結果の記録、直し方は `review/README.md` の「8」。作業は止めずに続け、溜まったところでまとめて見てもらう。
 
 ### Codex の手順
 
