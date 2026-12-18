@@ -2,7 +2,7 @@
   "id": "ccarp2612-og-2.2-002",
   "setting": "knowledge-base",
   "material": "trace",
-  "verified": "2026-12-14",
+  "verified": "2026-12-18",
   "domain": "d2",
   "ts": "2.2",
   "type": "single",
@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "A company's internal sales-analytics chat assistant answers employees' questions from the sales database. The fiscal year starts in April. Finance reports by fiscal quarter; sales and marketing report by calendar quarter; both are legitimate, and there is no company-wide convention. Describe the system prompt in words with one short quoted line, `Answer employees' sales questions from the sales database.`, and state that the prompt already defines both fiscal and calendar quarters. Replies give the quarter's name (such as `Q3`) and the figure. One month of run logs, 1,000 questions: 700 said fiscal or calendar, gave dates, or named no quarter or year, and were answered correctly in one turn; 300 named a quarter or year without saying which kind: in 180 runs the assistant answered with one kind, and 70 of those later turned out to use the kind the employee did not mean (each figure was correct for the kind used); in 120 runs it asked which kind was meant. An earlier trial of the line `If a question is unclear, ask before answering.` also asked on 140 of the 700 clear questions. Requirement: clear questions are still answered in one turn. Keep the stem near 110 words; do not say what the prompt fails to specify. End with a question such as 'Which revision to the system prompt best fixes this without slowing the questions that already work?'",
-  "tests": "Diagnose a behavior gap from inconsistent runs: the prompt never says what to do when a question names a quarter or year without saying fiscal or calendar, so some runs pick one and some ask; the revision states that specific condition and the behavior (ask which kind; answer other questions directly), rather than a vague 'ask when unclear' rule that over-triggers, a single default that removes legitimate variation, or more definitions the prompt already has.",
+  "situation": "A company's internal scheduling chat assistant moves meetings with the calendar tool when employees ask. Moving a meeting immediately emails every attendee, so a wrong move cannot be taken back unseen. Describe the system prompt in words with one short quoted line. One month of logs: 700 requests matched exactly one meeting and were moved correctly in one turn; 300 matched several meetings (such as two weekly meetings with the same team): in 180 the assistant picked one and moved it, the wrong one 70 times; in 120 it asked which meeting. An earlier prompt with the line `If a request is unclear, ask before acting.` also asked on 140 single-match requests. Requirement: single-match requests are still handled in one turn. Do not say what the prompt fails to specify. Use this stem as written (the user approved it, 2026-12-18; about 100 words by the checker): \"An internal scheduling assistant's chat prompt says `Reschedule meetings as employees request, using the calendar tool.` Moving a meeting immediately emails every attendee. Monthly logs: 700 requests matched exactly one meeting and were moved correctly in one turn; 300 matched several, such as two weekly meetings with the same team. On 180 of those, the assistant picked one and moved it, the wrong one 70 times; on 120, it asked which meeting. An earlier prompt that added `If a request is unclear, ask before acting.` made the assistant ask on 140 single-match requests too. Which revision fixes this without delaying single-match requests?\"",
+  "tests": "Diagnose a behavior gap from inconsistent runs: the prompt never says what to do when a request matches more than one meeting, so some runs pick one and some ask; the revision states that specific condition and the behavior (list the matches and ask which; act directly on single matches), rather than a vague 'ask when unclear' rule that over-triggers, a fixed default that still acts on the wrong meeting, or more tool description when the tool already finds the meetings.",
   "correct": [
     {
-      "point": "State that when a question names a quarter or year without saying fiscal or calendar, the assistant asks which one the employee means, and answers all other questions directly; accept one more turn on those questions.",
+      "point": "When a request matches more than one meeting, list the matches and ask the employee which to move; move single matches directly; accept another turn for those requests.",
       "basis": [
         "S37",
         "S21"
@@ -23,8 +23,8 @@
   ],
   "wrong": [
     {
-      "point": "Add an instruction to ask the employee before answering whenever a question is unclear; accept one more turn on the questions the assistant judges unclear.",
-      "why_wrong": "The earlier trial of this line also asked on 140 of the 700 clear questions, against the requirement to answer them in one turn; it names no condition for asking (G-2.2-d).",
+      "point": "Ask the employee for clarification before acting on any request the assistant considers unclear; accept another turn on requests judged ambiguous by the assistant under this instruction.",
+      "why_wrong": "The earlier prompt with this line also asked on 140 single-match requests, against the requirement to handle them in one turn; it names no condition for asking (G-2.2-d).",
       "kind": "judgment",
       "trap": "vague-instruction",
       "basis": [
@@ -32,8 +32,8 @@
       ]
     },
     {
-      "point": "Answer every question by fiscal quarter, finance's reporting basis, and say so in each reply; accept that teams reporting by calendar quarter convert the figures themselves.",
-      "why_wrong": "Departments legitimately report by both kinds and there is no company-wide convention; a single default over-constrains that variation (G-2.2-a).",
+      "point": "When a request matches several meetings, move the next upcoming one, the most frequent intent; accept that employees correct the remaining wrong moves themselves.",
+      "why_wrong": "Each move emails every attendee immediately, so a wrong move reaches the attendees before the employee can correct it; a default still acts on the wrong meeting.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -41,8 +41,8 @@
       ]
     },
     {
-      "point": "Expand the prompt's definitions of fiscal and calendar quarters, listing the months of each quarter under both; accept a longer system prompt on every request.",
-      "why_wrong": "The prompt already defines both kinds, and each of the 70 figures was correct for the kind used; the gap is which kind the employee means, not what the kinds are.",
+      "point": "Describe the calendar tool's search parameters and result fields in more detail in the system prompt; accept a longer system prompt for every request.",
+      "why_wrong": "The tool already found the matching meetings; the gap is what to do when more than one matches, not how to search.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -62,10 +62,10 @@
   ],
   "avoid": [
     "Each wrong option would be right in another stem; do not write its flaw into the option text; a stem fact must rule out every wrong option; stem details are not listed only in the correct option; wrong options do not share an opening phrase; every option carries a trade-off of similar weight after a semicolon; the correct option is not the longest by a clear margin (plan/README.md, authoring guide 4-3).",
-    "Symptom item: the prompt is described in words with one short quoted line; the stem never says the prompt lacks a rule for unstated quarter kinds, and never calls the answers guesses (show them as runs that answered with one kind).",
-    "Stem facts and the option each rules out: 'an earlier trial of the unclear-question line also asked on 140 of the 700 clear questions' and 'clear questions are still answered in one turn' rule out the vague ask rule; 'finance by fiscal, sales and marketing by calendar; both legitimate; no company-wide convention' rules out the fiscal default; 'the prompt already defines both' and 'each figure was correct for the kind used' rule out expanding the definitions. Arithmetic: 700 + 300 = 1,000; 180 + 120 = 300; 70 of 180.",
-    "Right in another stem: the vague ask rule when no trial showed over-asking and ambiguity takes many unpredictable forms; the fiscal default when the company had one reporting convention; expanding definitions when the wrong figures were miscalculated quarters.",
-    "Realism (user's review, 2026-12-14): the ambiguity is in free-text questions, so a form with required fields cannot remove it; employees cannot see which kind was used because replies show only the quarter's name and the figure. Do not add an option that states the kind used in every reply as the only change (it is a reasonable fix in practice, so it cannot be ruled out cleanly). Do not bring back gross and net sales or a second ambiguity: the correct option names one specific condition.",
-    "G-2.2-c: no examples, structured output, or schema option; listing each quarter's months is a definition in the prompt, not a worked example. G-2.2-e: no model or setting option. Distinct from 2.2-001 (scope), 2.2-003 (format), 2.2-004 (blanket rule boundary): here the behavior gap is ask vs proceed. Do not reuse CCAR-F or CCDV-F 2612 set-ups on clarifying questions."
+    "Symptom item: the prompt is described in words with one short quoted line; the stem never says the prompt lacks a rule for several matches, and never calls the moves guesses (show them as runs that picked one meeting).",
+    "Stem facts and the option each rules out: 'an earlier prompt with the unclear-request line also asked on 140 single-match requests' and the requirement rule out the vague ask rule; 'moving a meeting immediately emails every attendee' rules out moving the next upcoming one and letting employees correct it; 'matched several meetings' (the tool found them) rules out describing the tool in more detail. Arithmetic: 700 + 300 = 1,000; 180 + 120 = 300; 70 of 180.",
+    "Right in another stem: the vague ask rule when no trial showed over-asking and ambiguity takes many unpredictable forms; the next-upcoming default when moves could be undone before anyone was notified; more tool description when the assistant failed to find the meetings.",
+    "Realism (user's style checks, 2026-12-14 and 2026-12-18): the ambiguity must be one where the assistant has to choose a single action that cannot be taken back unseen. A question answered with a figure was dropped because returning both readings' figures in one reply would beat asking (realism reviewer, 2026-12-18); a change request with fixed required fields was dropped because a form would beat a prompt rule. Do not add an option that answers or acts on every reading, a confirmation of every request, or a code-enforced picker as the only change (the reviewer noted that a picker in the tool implements the same rule as the correct option; the question asks for a prompt revision). Do not bring back the sales-analytics, budget-code, or change-request set-ups.",
+    "G-2.2-c: no examples, structured output, or schema option. G-2.2-e: no model or setting option. Distinct from 2.2-001 (scope), 2.2-003 (format), 2.2-004 (blanket rule boundary): here the behavior gap is ask vs proceed. Do not reuse CCAR-F or CCDV-F 2612 set-ups on clarifying questions. Setting kept as knowledge-base (internal assistant for employees) to keep the setting counts balanced."
   ]
 }
