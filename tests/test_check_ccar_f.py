@@ -814,6 +814,54 @@ class Ccarp2612Dropdown(unittest.TestCase):
         self.assertIn("○ 5/5行", row)
         self.assertIn("4/5行（2）", row)
 
+    def test_realism_sheet_and_record(self):
+        self.save_question()
+        out = self.tmp / "realism"
+        check_ccar_f.realism(self.tmp, self.qroot, out, None, "t", "ccar-p-2612")
+        sheet = (out / "realism.md").read_text(encoding="utf-8")
+        key = json.loads((out / "key.json").read_text(encoding="utf-8"))["Q1"]
+        self.assertEqual(key["id"], self.DID)
+        self.assertEqual(key["sha256"], check_ccar_f.review_sha256(self.q))
+        self.assertIn(self.q["en"]["question"], sheet)
+        self.assertIn("— intended: ", sheet)  # 確認役には意図した答えを見せる
+        self.assertNotIn(self.q["en"]["options"][0]["note"], sheet)
+        record = self.tmp / "docs/ccar-p-2612/review/realism.json"
+        flagged = {"Q1": {"walkthrough": "w", "cause": {"ok": False, "note": "n"}, "obvious_check": {"ok": True},
+                          "better_fix": {"ok": False, "note": "m"}, "wording": {"ok": True}, "most_serious": "s"}}
+        (out / "realism-answers.json").write_text(json.dumps(flagged), encoding="utf-8")
+        check_ccar_f.record_realism(out, record, "2026-12-18")
+        e = json.loads(record.read_text(encoding="utf-8"))[self.DID]
+        self.assertEqual((e["flags"], e["confirmed"], e["triage"], e["runs"]), (["cause", "better_fix"], ["cause", "better_fix"], "pending", 1))
+        # 2回目：同じ sha256 で cause だけが出たら、2回とも出た cause だけが confirmed に残る
+        flagged["Q1"]["better_fix"] = {"ok": True}
+        (out / "realism-answers.json").write_text(json.dumps(flagged), encoding="utf-8")
+        check_ccar_f.record_realism(out, record, "2026-12-18")
+        e = json.loads(record.read_text(encoding="utf-8"))[self.DID]
+        self.assertEqual((e["confirmed"], e["runs"]), (["cause"], 2))
+        # 2回目で何も出なければ、仕分けは要らない
+        flagged["Q1"]["cause"] = {"ok": True}
+        (out / "realism-answers.json").write_text(json.dumps(flagged), encoding="utf-8")
+        check_ccar_f.record_realism(out, record, "2026-12-18")
+        self.assertEqual(json.loads(record.read_text(encoding="utf-8"))[self.DID]["triage"], "ok")
+
+    def test_user_check_html(self):
+        self.save_question()
+        review = self.tmp / "docs/ccar-p-2612/review"
+        review.mkdir(parents=True, exist_ok=True)
+        (review / "verdicts.json").write_text(json.dumps({self.DID: {"verdict": "pass", "round": 1, "sha256": "x",
+                                                                     "batch": "b99", "user": "pending"}}), encoding="utf-8")
+        (review / "b99.md").write_text(f"## {self.DID}\n\n- 判定：合格\n", encoding="utf-8")
+        ja = self.tmp / "ja.json"
+        ja.write_text(json.dumps({self.DID: {"question": "和訳の問題文"}}, ensure_ascii=False), encoding="utf-8")
+        out = self.tmp / "check.html"
+        n = check_ccar_f.user_check_html(self.tmp, self.qroot, "ccar-p-2612", ja, out, None)
+        page = out.read_text(encoding="utf-8")
+        self.assertEqual(n, 1)
+        self.assertIn("<title>CCAR-P 2612 作風の確認（1問）</title>", page)
+        self.assertIn("和訳の問題文", page)
+        self.assertIn("判定：合格", page)
+        self.assertNotIn("{{", page)
+
 
 if __name__ == "__main__":
     unittest.main()
