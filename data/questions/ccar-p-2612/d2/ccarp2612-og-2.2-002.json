@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "An internal sales analytics assistant's chat prompt says `Answer employees' sales questions from the sales database.` It defines fiscal (year starts April) and calendar quarters. Finance uses fiscal; sales and marketing use calendar; neither is universal. Replies show only quarter labels and figures. Monthly logs: 700 clear questions (basis or dates given, or no quarter or year) answered correctly in one turn; 300 named quarters or years without a basis. The assistant answered 180 (70 correct figures for the unintended basis), asking employees which basis on 120. Previously, `If a question is unclear, ask before answering.` also triggered on 140 clear questions. Which revision fixes this without delaying clear questions?",
+    "question": "An internal scheduling assistant's chat prompt says `Reschedule meetings as employees request, using the calendar tool.` Moving a meeting immediately emails every attendee. Monthly logs: 700 requests matched exactly one meeting and were moved correctly in one turn; 300 matched several, such as two weekly meetings with the same team. On 180 of those, the assistant picked one and moved it, the wrong one 70 times; on 120, it asked which meeting. An earlier prompt that added `If a request is unclear, ask before acting.` made the assistant ask on 140 single-match requests too. Which revision fixes this without delaying single-match requests?",
     "options": [
       {
         "id": "a",
-        "text": "When a question names a quarter or year without specifying fiscal or calendar, ask the employee which is meant; answer other questions directly; accept another turn for those questions.",
-        "note": "A specific condition for asking resolves inconsistent handling of unstated quarter systems while preserving direct answers to clear questions."
+        "text": "When several meetings match, list them and ask which to move; move single matches directly; accept an extra turn for requests with several matches.",
+        "note": "Specify the condition and response: asking only when several meetings match prevents guessing while preserving one-turn handling of single matches."
       },
       {
         "id": "b",
-        "text": "Ask the employee for clarification before answering any question the assistant considers unclear; accept another turn on questions judged ambiguous by the assistant under this instruction.",
-        "note": "The earlier trial also asked on 140 clear questions, violating the requirement to answer those in one turn."
+        "text": "Ask the employee to clarify before acting whenever the assistant considers a request unclear; accept an extra turn for requests it judges ambiguous under this instruction.",
+        "note": "The earlier vague rule also triggered questions on 140 single-match requests, violating the requirement to handle them directly."
       },
       {
         "id": "c",
-        "text": "Use fiscal quarters for every sales question, applying finance's reporting basis across departments; accept that sales and marketing convert the results to their calendar reporting periods.",
-        "note": "Both systems are legitimate and neither is universal, so imposing finance's basis removes required variation across departments."
+        "text": "When several meetings match, move the next upcoming meeting as the usual intent; accept that employees correct any remaining wrong moves through the calendar afterward.",
+        "note": "A wrong move immediately emails all attendees; correcting the calendar afterward cannot retract the notification they received."
       },
       {
         "id": "d",
-        "text": "Expand the definitions of fiscal and calendar quarters by listing the months in each quarter under both systems; accept a longer system prompt for every request.",
-        "note": "Definitions are already present, and the 70 figures were correct for the system used; the employee's intended system was not."
+        "text": "Expand the system prompt's description of the calendar tool's search parameters and result fields; accept including those details in the prompt on every scheduling request.",
+        "note": "The tool already found the matching meetings; extra search details do not specify what to do when several match."
       }
     ],
-    "explanation": "Specify the condition for clarification and the response it triggers, preserving legitimate reporting differences and direct answers where the intended period is clear."
+    "explanation": "State a concrete trigger for clarification and its required response, preserving direct action where that trigger does not apply."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある社内予定調整アシスタントのチャット用プロンプトには `Reschedule meetings as employees request, using the calendar tool.` とあります。会議を動かすと、全出席者にすぐメールが届きます。月間ログでは、700件の依頼がちょうど1つの会議に当てはまり、1ターンで正しく変更されました。300件は、同じチームの週次会議が2つある場合など、複数の会議に当てはまりました。そのうち180件では1つを選んで動かし、70件は違う会議でした。120件ではどの会議か尋ねました。以前 `If a request is unclear, ask before acting.` を加えたプロンプトでは、候補が1つの140件でも尋ねました。候補が1つの依頼を遅らせずに直す修正はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "複数の会議が当てはまるときは候補を示し、どれを動かすか尋ね、候補が1つならそのまま動かす。複数の候補がある依頼でターンが1つ増えることを受け入れる",
+        "note": "条件と対応を具体的に定めます。複数の会議が当てはまるときだけ尋ねれば、推測を防ぎ、候補が1つなら1ターンの処理を保てます。"
+      },
+      {
+        "id": "b",
+        "text": "アシスタントが依頼を不明確と考えたときは、動く前に職員に確認する。この指示で曖昧と判断した依頼でターンが1つ増えることを受け入れる",
+        "note": "以前の曖昧なルールは、候補が1つの140件でも質問を起こし、そのまま処理する要件に反しました。"
+      },
+      {
+        "id": "c",
+        "text": "複数の会議が当てはまるときは、通常の意図として次に予定されている会議を動かす。残る変更の誤りは職員が後でカレンダーから訂正することを受け入れる",
+        "note": "違う会議を動かすと全出席者にすぐメールが届きます。後でカレンダーを訂正しても、届いた通知は取り消せません。"
+      },
+      {
+        "id": "d",
+        "text": "システムプロンプト内のカレンダーツールの検索パラメーターと結果フィールドの説明を詳しくする。予定調整の全依頼でプロンプトにその詳細を含めることを受け入れる",
+        "note": "ツールはすでに候補の会議を見つけています。検索の詳細を増やしても、複数が当てはまるときの行動は定まりません。"
+      }
+    ],
+    "explanation": "確認を求める具体的な条件と必要な対応を定め、その条件に当てはまらない場合の直接の処理を保ちます。"
+  },
   "references": [
     {
       "title": "Claude API: Increase output consistency",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
