@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
-    "question": "An internal analytics assistant calls a service that explores the warehouse afresh per request: finding tables, testing and correcting queries. Each exploration takes 4 minutes and 120,000 tokens, fitting one model context; only a result table under 2,000 tokens returns. Business users ask three to five follow-ups needing earlier tables, joins, and filters; refinements with that work available take under 30 seconds. Follow-ups must finish within 1 minute; the assistant has 40,000 tokens/question for data work. The team proposes exposing the service through MCP for other assistants, submitting each refinement as a new question. How should the architect respond to this proposal?",
+    "question": "An internal analytics assistant calls a service that explores the warehouse afresh per request: finding tables, testing and correcting queries. Each exploration takes 4 minutes and 120,000 tokens, fitting one model context; only a result table under 2,000 tokens returns. Business users ask three to five follow-ups, which usually need tables and joins the exploration tried and set aside, not only its final query; refinements with that work available take under 30 seconds. Follow-ups must finish within 1 minute; the assistant has 40,000 tokens/question for data work. The team proposes exposing the service through MCP for other assistants, submitting each refinement as a new question. How should the architect respond to this proposal?",
     "options": [
       {
         "id": "a",
-        "text": "Adopt it: expose the analysis service through one MCP server so every assistant can use it, sending each follow-up as a new question specifying the refinement.",
-        "note": "The service repeats its 4-minute exploration on each request, so follow-ups exceed the 1-minute limit."
+        "text": "Adopt it as proposed: expose the analysis service through one MCP server so every assistant can use it, sending each follow-up as a new question specifying the refinement.",
+        "note": "MCP makes the service reusable but leaves each fresh exploration at four minutes, beyond the one-minute follow-up deadline."
       },
       {
         "id": "b",
         "text": "Decline it and give the assistant direct warehouse query access, letting it explore the data itself and answer follow-ups using the work in its own conversation history.",
-        "note": "Exploring directly requires about 120,000 tokens of working context, exceeding the assistant's 40,000-token data budget."
+        "note": "Direct exploration needs 120,000 tokens, exceeding the assistant's 40,000-token data-work budget per question."
       },
       {
         "id": "c",
-        "text": "Decline it and send each question and its follow-ups to the same analysis agent, which retains its exploration; accept maintaining an agent's history per open question.",
-        "note": "Keeping exploration in a separate agent's history supports fast refinements while only small result tables consume the assistant's data budget."
+        "text": "Revise it so each question and its follow-ups go to the same analysis agent, which retains its exploration; accept maintaining an agent's history per open question.",
+        "note": "Retain exploration where it fits: the same analysis agent keeps tried tables and joins, supporting follow-ups without repeating the four-minute exploration."
       },
       {
         "id": "d",
-        "text": "Keep calling the service API instead, attaching the previous result table to each follow-up so the service can refine its earlier answer rather than explore from scratch.",
-        "note": "A result table lacks the tables, joins, and filters needed for follow-ups; the service still explores afresh."
+        "text": "Keep calling the service API instead, attaching the previous result table and its final query to each follow-up so the service can refine its earlier answer rather than explore from scratch.",
+        "note": "The final query omits discarded tables and joins needed for follow-ups; returning it does not preserve exploration."
       }
     ],
-    "explanation": "When follow-ups need extensive prior exploration, keeping that work with a persistent specialist can meet latency and context constraints together."
+    "explanation": "Use a persistent analysis agent when follow-ups need working history that a stateless service discards and the delegating assistant cannot hold."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある社内分析アシスタントは、要求ごとにデータウェアハウスを初めから探索し、表を見つけ、クエリーを試して訂正するサービスを呼びます。各探索は4分と120,000トークンで、1モデルのコンテキストに収まります。返るのは2,000トークン未満の結果表だけです。業務ユーザーは3〜5回追加で質問し、通常は最終クエリーだけでなく、探索で試して採用しなかった表や結合が必要です。その作業があれば修正は30秒未満です。追加質問は1分以内、アシスタントのデータ作業予算は1問40,000トークンです。チームは他のアシスタント向けにサービスを MCP 経由で公開し、各修正を新しい質問として送る案を出しました。この案にどう対応すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "案のとおり採用し、1つの MCP サーバーで分析サービスを公開して全アシスタントが使えるようにし、各追加質問を修正内容を指定した新しい質問として送る",
+        "note": "MCP はサービスを再利用可能にしますが、毎回の探索は4分のままで、追加質問の期限1分を超えます。"
+      },
+      {
+        "id": "b",
+        "text": "案を退け、アシスタントにデータウェアハウスへの直接のクエリー権限を与え、自らデータを探索して自身の会話履歴の作業から追加質問に答えさせる",
+        "note": "直接の探索には120,000トークンが必要で、アシスタントの1問あたりのデータ作業予算40,000を超えます。"
+      },
+      {
+        "id": "c",
+        "text": "各質問と追加質問を、探索を保持する同じ分析エージェントに送るよう案を修正する。未解決の質問ごとにエージェントの履歴を維持することを受け入れる",
+        "note": "探索を収まる場所に保持します。同じ分析エージェントが試した表と結合を残せば、4分の探索を繰り返さず追加質問に対応できます。"
+      },
+      {
+        "id": "d",
+        "text": "代わりにサービスの API を呼び続け、各追加質問に前の結果表と最終クエリーを添え、初めから探索せず前の回答を修正できるようにする",
+        "note": "最終クエリーには追加質問で必要な、採用しなかった表や結合がありません。それを返しても探索は保持されません。"
+      }
+    ],
+    "explanation": "追加質問に必要な作業履歴をサービスが捨て、委任元のアシスタントにも収まらない場合は、履歴を保持する分析エージェントを使います。"
+  },
   "references": [
     {
       "title": "Agent SDK: Subagents in the SDK",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
