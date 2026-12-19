@@ -8,9 +8,11 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
-    "question": "A hospital network drafts discharge summaries with Claude on Amazon Bedrock. Its agreement requires patient data to stay within the country. The regional endpoint keeps processing within that geography; global endpoints can route elsewhere. Bedside clinicians accept waits up to a minute, while discharge letters are due at 08:00. The throughput dashboard shows a 40-minute regional capacity incident starting at 21:00: 30% of regional requests fail with overload or throttling errors, quota usage is 40%, and the same model's global endpoint is unaffected. Which approach best limits disruption while meeting the processing obligation?",
+    "question": "A hospital network drafts discharge documents with Claude on Amazon Bedrock. Its agreement requires patient data to stay within the country. The regional endpoint keeps processing within the country; global endpoints can route elsewhere. It runs two workloads: drafts bedside clinicians request, accepting waits up to a minute, and an overnight batch of discharge letters due at 08:00. The throughput dashboard shows a 40-minute regional capacity incident starting at 21:00: 30% of regional requests fail with overload or throttling errors, quota usage is 40%, and the same model's global endpoint is unaffected. Which approach best limits disruption while meeting the processing obligation?",
     "options": [
       {
         "id": "a",
@@ -35,7 +37,33 @@
     ],
     "explanation": "Availability controls must respect the processing boundary; use bounded recovery for interactive work and defer work whose deadline permits waiting."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある病院網は Amazon Bedrock 上の Claude で退院時の文書を下書きします。契約では患者データを国内に保つ必要があります。リージョンのエンドポイントは国内で処理しますが、グローバルのエンドポイントは他の場所へ振り分けることがあります。処理は2種類で、ベッドサイドの医療者が依頼し最長1分待てる下書きと、08:00が期限の退院時の手紙の夜間バッチです。スループットのダッシュボードでは、21:00から40分間リージョンの容量障害が起き、リージョンへのリクエストの30%が過負荷またはスロットリングのエラーで失敗しています。クォータ使用率は40%で、同じモデルのグローバルのエンドポイントは影響を受けていません。処理場所の義務を守りながら、影響を最も抑えられる方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "リージョンのエラー率が上がっている間は両方の処理を影響のないグローバルのエンドポイントに切り替え、容量が回復したらリージョンのエンドポイントに戻す",
+        "note": "グローバルへの振り分けは可用性を改善しても、国外での処理を許してしまい、病院が定めたデータ処理契約に違反します。"
+      },
+      {
+        "id": "b",
+        "text": "失敗したリクエストを同じリージョンのエンドポイントの小さい Claude モデルに送り、容量障害の間も両方の処理を継続する",
+        "note": "示されているのはリージョンの容量エラーで、拒否でも、小さいモデルなら制約のある経路を避けられる証拠でもありません。"
+      },
+      {
+        "id": "c",
+        "text": "リージョンへの振り分けを維持し、ベッドサイドの下書きは上限付きの指数バックオフで再試行し、手紙のバッチは朝の期限までにリージョンのエラーが収まるのを待つ",
+        "note": "リージョンへの振り分けで必須の処理場所の境界を守り、上限付きの再試行と延期で、2種類の処理の待ち時間への許容度の違いを生かします。"
+      },
+      {
+        "id": "d",
+        "text": "アカウントのリージョンのエンドポイントのクォータを引き上げ、両方の下書き処理に余裕を持たせて、リージョンの容量が逼迫する間のスループットを維持する",
+        "note": "クォータ使用率は40%にすぎません。アカウントのクォータを増やしても、影響を受けたリージョンの容量は増えません。"
+      }
+    ],
+    "explanation": "可用性の対策でも処理場所の境界を守る必要があります。対話処理には上限付きの復旧を使い、期限まで待てる処理は延期します。"
+  },
   "references": [
     {
       "title": "Claude API: Amazon Bedrock (runtime)",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/api/errors"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
