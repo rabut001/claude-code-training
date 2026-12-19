@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A retailer's returns portal prefixes requests with a 6,000-token policy and displays JSON eligibility and refund amounts only when complete. Requirements: p95 decision time ≤15 seconds and audit agreement ≥97% (currently 98%). Weekly traces show 88% finish in one call, median 6 seconds. The other 12% end with `\"stop_reason\": \"max_tokens\"` at the 1,024-token limit after 9 seconds; resending with 4,096 takes 12 seconds and ends with `\"stop_reason\": \"end_turn\"`. Current p95 is 21 seconds. Time before the first token is under 1 second per call; the longest decision was 2,600 tokens. A smaller tier achieved p95 9 seconds and 93% agreement. Which change most effectively meets the latency requirement while maintaining the agreement floor?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "When repeated generation dominates tail latency, let measured outputs finish in one call rather than optimizing time before the first token."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある小売業者の返品ポータルは、リクエストの先頭に6,000トークンの方針を付け、JSONの返品可否と返金額は、完了したときだけ表示します。要件は、判断時間がp95で15秒以下、監査との一致率が97%以上で、現在は98%です。週次のトレースでは88%が1回の呼び出しで終わり、中央値は6秒です。残りの12%は9秒後、上限1,024トークンで `\"stop_reason\": \"max_tokens\"` により終わります。上限4,096トークンで再送すると12秒かかり、`\"stop_reason\": \"end_turn\"` で終わります。現在のp95は21秒です。最初のトークンまでの時間は各呼び出しで1秒未満で、最も長い判断は2,600トークンでした。小型の階層ではp95が9秒、一致率は93%でした。最低条件の一致率を維持し、レイテンシの要件を満たす最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "最初のリクエストを、再送時の出力上限4,096トークンで送る。すべての判断で出力上限が高くなることを受け入れる",
+        "note": "観測された出力を収める上限なら、遅いリクエストでも判断を2回生成せずに、約12秒で終えられます。"
+      },
+      {
+        "id": "b",
+        "text": "Claudeが内容を生成する途中で、各判断をポータルへストリーミングする。ポータルの応答読み取り処理で、部分的なJSONを扱うことを受け入れる",
+        "note": "ポータルは完成した判断を待つため、部分的な出力が早く届いても、遅いリクエストの完了時間21秒は変わりません。"
+      },
+      {
+        "id": "c",
+        "text": "Claudeへの各リクエストの先頭にある返品方針をキャッシュする。リクエストのテンプレートでキャッシュの印を管理することを受け入れる",
+        "note": "各呼び出しで1秒未満を削減しても、2回の呼び出しが必要なリクエストは、15秒の要件を超えたままです。"
+      },
+      {
+        "id": "d",
+        "text": "試行で使った小型のモデル階層で返品を判断する。ポータルのモデル設定の変更を受け入れる",
+        "note": "試行の監査との一致率93%は、レイテンシの目標を満たしても、必要な97%を下回ります。"
+      }
+    ],
+    "explanation": "繰り返しの生成が遅い側のレイテンシの大部分を占める場合は、最初のトークンまでの時間を最適化するのではなく、測定された出力が1回の呼び出しで完了できるようにします。"
+  },
+  "supplement": {
+    "ja": "p95 は95パーセンタイルを表します。応答時間の場合、測定した応答の約95%がその時間以内に収まることを意味します。",
+    "en": "p95 denotes the 95th percentile. For response time, approximately 95% of the measured responses complete within that time."
+  },
   "references": [
     {
       "title": "Claude API: Optimizing for cost and intelligence",
@@ -50,5 +82,8 @@
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

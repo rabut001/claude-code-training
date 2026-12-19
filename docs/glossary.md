@@ -309,3 +309,8 @@
 | off-cycle payment | 定例外の支払い | 給与計算の文脈 |
 | underwriter | 引受審査担当者 / 融資審査担当者 | 保険と融資の文脈で使い分ける |
 | in-network / out of network | 保険会社の提携先（ネットワーク内） / 提携外（ネットワーク外） | 保険の文脈。以降はネットワーク内外の区分で表せる |
+| release gate | リリース判定 | 合格してから利用を開始するための評価 |
+| payoff quote | 一括返済額の見積もり | ローンの文脈 |
+| hardship request | 返済困難への対応を求めるメッセージ | 借り手の支援の文脈 |
+| discharge summary | 退院サマリー | |
+| retirement（モデルの） | 提供終了 | |

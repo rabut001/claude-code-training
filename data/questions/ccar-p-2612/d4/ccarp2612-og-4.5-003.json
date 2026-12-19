@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An SRE incident agent assigns each service to a subagent, then merges numbered findings. Postmortems found causal errors missing from 14 of 90 summaries. Complete traces show one payments-gateway subagent's four `search_logs` calls returned `tool_result` blocks without `is_error`, including the causal lines. Its report ended midway through finding 7 with `\"stop_reason\": \"max_tokens\"` and `\"usage\": {\"input_tokens\": 41200, \"output_tokens\": 2000}` against a 2,000-token output limit. The summary included its six complete findings as returned. One subagent ended this way in all 14 affected runs, none of the other 76. Replaying those 14 with identical tool results and a 6,000-token limit recovered the causal finding in 13. Which change most directly prevents these omissions?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Inspect intermediate responses for completion before blaming later synthesis; correct downstream processing cannot recover findings that an upstream response never produced."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるSREのインシデントエージェントは、サービスごとにサブエージェントを割り当て、番号付きの調査結果を統合します。障害事後分析で、90件中14件の要約から原因となったエラーが欠けていると分かりました。完全なトレースでは、決済ゲートウェイのサブエージェントの4回の `search_logs` 呼び出しが、原因の行を含み、`is_error` のない `tool_result` ブロックを返していました。報告は調査結果7の途中で終わり、出力上限2,000トークンに対し、`\"stop_reason\": \"max_tokens\"`、`\"usage\": {\"input_tokens\": 41200, \"output_tokens\": 2000}` でした。要約には、返されたとおりに最後まで書かれた6件の調査結果が含まれていました。影響のあった14件すべてで1つのサブエージェントがこのように終わり、ほかの76件ではありませんでした。同じツール結果と6,000トークンの上限でその14件を再実行すると、13件で原因の調査結果が復元されました。これらの欠落を最も直接的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "コードでサブエージェントの停止理由を確認し、出力上限で止まった報告を統合前に継続して、未完了の報告は未完了と表示する。処理の多いサービスで実行が長くなることを受け入れる",
+        "note": "出力上限で止まった報告は未完了です。統合前に継続するか、未完了という状態を明示的に維持します。"
+      },
+      {
+        "id": "b",
+        "text": "完了前に、サブエージェントに割り当てたすべてのサービスが最終要約に現れることを確認するよう調整役に指示する。この確認のために調整役のターンが長くなることを受け入れる",
+        "note": "そのサービスはすでに6件の調査結果とともに現れています。サービスをカバーしたか確認しても、サブエージェントが書き終えなかった調査結果は復元できません。"
+      },
+      {
+        "id": "c",
+        "text": "調整役が自分の言葉で言い換えるのではなく、各サブエージェントの調査結果を一字一句そのまま要約にコピーすることを必須にする。当番のエンジニア向けの要約が長くなることを受け入れる",
+        "note": "要約にはすでに、返されたとおりに最後まで書かれた6件の調査結果が含まれていました。統合によってその結果が変わったり失われたりしたわけではありません。"
+      },
+      {
+        "id": "d",
+        "text": "各サブエージェントの `search_logs` が取得するログの行数を増やし、番号付きの調査結果を書く前に、より多くの根拠を調べさせる。サブエージェントのコンテキスト内のツール結果が大きくなることを受け入れる",
+        "note": "原因の行はすでに取得されていました。同じ結果を、出力の余地を増やして再実行すると、13件で調査結果が復元されました。"
+      }
+    ],
+    "explanation": "後の情報統合を原因と考える前に、中間の応答が完了したかを調べます。後続の処理が正しくても、前の応答が出力しなかった調査結果は復元できません。"
+  },
   "references": [
     {
       "title": "Claude API: Stop reasons and fallback",
@@ -46,5 +74,8 @@
       "url": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

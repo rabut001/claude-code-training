@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A lender's payoff assistant produced 25 replies with wrong amounts last month. One trace shows a `get_loan` `tool_use` followed by a `tool_result` with `\"content\": \"Error: Missing required 'as_of_date' parameter\", \"is_error\": true`. A second `tool_use` supplies `as_of_date`; its `tool_result` gives 18,412.50 with no fees. The reply states 18,412.50 plus a $45 processing fee, with `\"stop_reason\": \"end_turn\"` and `\"usage\": {\"input_tokens\": 3120, \"output_tokens\": 296}` against a 2,048-token output limit. In 23 of the 25, the wrong amount appears in no tool result. Every final `get_loan` call succeeded with values matching the servicing system; 9 runs had an earlier error result, 16 had none. Which change most directly addresses these wrong amounts?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Distinguish recovered intermediate errors from unsupported final statements by checking tool results against the reply and reading how generation ended."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある貸付業者の一括返済アシスタントは、先月、金額が誤った返信を25件作りました。あるトレースでは、`get_loan` の `tool_use` に続き、`\"content\": \"Error: Missing required 'as_of_date' parameter\", \"is_error\": true` を含む `tool_result` があります。2つ目の `tool_use` は `as_of_date` を渡し、その `tool_result` は手数料なしの18,412.50を返します。返信には18,412.50と処理手数料45ドルが記載され、出力上限2,048トークンに対し、`\"stop_reason\": \"end_turn\"`、`\"usage\": {\"input_tokens\": 3120, \"output_tokens\": 296}` でした。25件中23件の誤った金額は、どのツール結果にもありませんでした。最後の `get_loan` の呼び出しはすべて成功し、値も返済管理システムと一致していました。9件では前にエラー結果があり、16件ではありませんでした。これらの誤った金額に最も直接的に対処する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "記載する各金額は、その実行のツール結果にあることを必須とし、なければ取得できないと報告する。根拠となる結果のない手数料の質問を、返済管理の担当者に回すことを受け入れる",
+        "note": "各金額を、その実行で実際に得た結果に基づかせ、裏付けがない場合は取得できないという回答を許容します。"
+      },
+      {
+        "id": "b",
+        "text": "`get_loan` の日付パラメーターを省略可能にし、既定値を今日の日付にして、その説明を詳しくする。ツールのスキーマの変更と、互換性のための呼び出し側の更新を受け入れる",
+        "note": "最後の呼び出しはすべて正しい値を返し、指摘された16件には前のエラーもなかったため、パラメーターのエラーでは説明できません。"
+      },
+      {
+        "id": "c",
+        "text": "借り手への返信の出力トークン上限を上げ、完了前に上限に達した返信は継続する。応答が長くなり、借り手の待ち時間が増えることを受け入れる",
+        "note": "生成は出力296トークンで `end_turn` により終わり、上限2,048トークンには達していません。"
+      },
+      {
+        "id": "d",
+        "text": "`get_loan` が読むローンのデータをより頻繁に更新し、一括返済残高と手数料の情報を最新に保つ。読み取りの追加と、返済管理システムへの負荷の増加を受け入れる",
+        "note": "指摘された全実行で、最後のツールの値は返済管理システムと一致しています。更新しても、裏付けのない金額は得られません。"
+      }
+    ],
+    "explanation": "ツール結果を返信と照合し、生成がどう終わったかを読むことで、回復済みの中間のエラーと、裏付けのない最終的な記述を区別します。"
+  },
   "references": [
     {
       "title": "Claude API: Reduce hallucinations",
@@ -50,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
