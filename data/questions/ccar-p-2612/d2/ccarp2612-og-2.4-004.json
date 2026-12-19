@@ -8,9 +8,11 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "A retailer's Claude API returns assistant runs its own loop, looking up orders before every reply. Orders stay locked throughout sessions; each lookup returns the same 1,500-token record. Sessions average 12 calls and 212,400 input tokens: instructions/policy 72,000, accumulated order results 117,000, conversation messages 23,400. The final refund step uses defect details from the first two turns in 60% of sessions. At 30,000 sessions/day, the team's input budget is 4.5 billion tokens/day. A draft decision record proposes sending only the last three turns of history per call. How should the team evaluate it against budget and refund needs?",
+    "question": "A retailer's product-returns assistant, built on the Claude API, runs its own loop, looking up orders before every reply. An order cannot change during a session; each lookup returns the same 1,500-token record. Sessions average 12 calls and 212,400 input tokens: instructions/policy 72,000, accumulated order results 117,000, conversation messages 23,400. The final refund step uses defect details from the first two turns in 60% of sessions. At 30,000 sessions/day, the team's input budget is 4.5 billion tokens/day. A draft decision record proposes sending only the last three turns of history per call. How should the team evaluate it against budget and refund needs?",
     "options": [
       {
         "id": "a",
@@ -35,7 +37,33 @@
     ],
     "explanation": "Compare session components at the stated volume, removing repeated content while preserving early information that later steps use."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある小売業者の返品アシスタントは Claude API を使い、自前のループで各応答の前に注文を検索します。セッション中は注文を変更できず、検索のたびに同じ1,500トークンの記録が返ります。平均的なセッションは12回の呼び出しと212,400入力トークンからなり、指示・規約が72,000、累積した注文結果が117,000、会話メッセージが23,400です。セッションの60%で、最後の返金処理が最初の2ターンの不具合の詳細を使います。1日30,000セッションに対し、入力予算は1日45億トークンです。設計判断の記録案では、各呼び出しに直近3ターンの履歴だけを送るとしています。予算と返金処理の必要情報に照らして、どう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "案を置き換え、注文はセッションごとに1回検索し、各呼び出しにはその記録を1回だけ含める。セッション中に注文を再確認しないことを受け入れる",
+        "note": "変更できない記録を呼び出しごとに1つ保持すれば、1セッション113,400トークン、1日34億200万トークンとなり、返金に必要な会話も保てます。"
+      },
+      {
+        "id": "b",
+        "text": "案のとおり採用し、各呼び出しで指示、規約、直近3ターンを送る。呼び出しごとに参照できる会話が短くなることを受け入れる",
+        "note": "3ターンの履歴は1日39億4,200万トークンで予算内ですが、返金に必要な初期の不具合の詳細が失われます。"
+      },
+      {
+        "id": "c",
+        "text": "全履歴を維持し、代わりに指示と返品規約を半分にする。短縮した指示と規約に対するアシスタントの再テストを受け入れる",
+        "note": "指示と規約を半分にしても、1日52億9,200万入力トークンとなり、上限の45億を超えます。"
+      },
+      {
+        "id": "d",
+        "text": "注文検索はそのままにして、古い会話メッセージを逐次更新する要約に置き換える。4ターンごとに1回要約を呼び出すことを受け入れる",
+        "note": "会話メッセージをすべて除いても、要約の呼び出しを加える前に1日56億7,000万入力トークンとなり、予算を超えます。"
+      }
+    ],
+    "explanation": "示された処理量でセッションの構成要素を比較し、後の処理で使う初期情報を保ちながら、繰り返される内容を取り除きます。"
+  },
   "references": [
     {
       "title": "Anthropic: Effective context engineering for AI agents",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
