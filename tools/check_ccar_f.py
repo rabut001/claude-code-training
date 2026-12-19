@@ -27,6 +27,12 @@ CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tool
         正解を隠した問題用紙（sheet.md、options-only.md）と、採点用の鍵（key.json）を作る
     ./dev py tools/check_ccar_f.py --grade .cache/ccar-f/review/<バッチ>
         解答（answers.json）を鍵と照らして採点する
+    ./dev py tools/check_ccar_f.py --exam ccar-p-2612 --questions <問題フォルダ> --realism .cache/<試験ID>/review/<名前> [--ids <ID>,...]
+        現場の確認役の用紙（realism.md）と鍵（key.json）を作る（docs/ccar-p-2612/review/README.md の「4」）
+    ./dev py tools/check_ccar_f.py --exam ccar-p-2612 --realism-record .cache/<試験ID>/review/<名前>
+        確認役の返事（realism-answers.json）を docs/<試験ID>/review/realism.json に記録する
+    ./dev py tools/check_ccar_f.py --exam ccar-p-2612 --questions <問題フォルダ> --user-check-html <出力.html> --ja <和訳.json> [--ids <ID>,...]
+        作風の確認（user: pending）の問題を、英文と確認用の和訳を並べたページにする
 
 エラーが1つでもあれば終了コード 1 を返す。標準ライブラリだけで動く。
 """
@@ -824,7 +830,7 @@ def short(iid: str, exam: Exam) -> str:
 
 
 def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts: dict[str, dict],
-           targets: dict, exam: Exam) -> str:
+           targets: dict, exam: Exam, realism: dict | None = None) -> str:
     """TS ごとの進み具合と、次にやることを表にする。"""
     states = {iid: question_state(iid, written, verdicts) for iid in items}
     dropped = {iid for iid, v in verdicts.items() if v.get("verdict") == "drop" and iid not in items}
@@ -871,6 +877,15 @@ def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts
         + (f"（{'、'.join(short_ts[:6])}{' …' if len(short_ts) > 6 else ''}）" if short_ts else ""),
         f"- ユーザー 作風の確認：{fmt(user)}",
     ]
+    if realism is not None:
+        # 現場の確認役（docs/<試験ID>/review/README.md の「4」）。合格した問題を、今の sha256 で見たか
+        def seen(i: str) -> dict | None:
+            e = realism.get(i)
+            return e if isinstance(e, dict) and e.get("sha256") == written.get(i) else None
+        todo = sorted(short(i, exam) for i, s in states.items() if s == "passed" and seen(i) is None)
+        sort = sorted(short(i, exam) for i, s in states.items() if s == "passed" and (seen(i) or {}).get("triage") == "pending")
+        lines.insert(len(lines) - 1, f"- Claude 現場の確認：{fmt(todo)}")
+        lines.insert(len(lines) - 1, f"- Claude 現場の確認の仕分け：{fmt(sort)}")
     return "\n".join(lines)
 
 
@@ -946,7 +961,9 @@ def run(root: Path, questions_root: Path, samples_path: Path | None, *, with_sta
         r.warn("公式サンプル", f"{samples_path} を読めないので、言い回しの重なりは確かめていません")
     written = check_questions(r, questions_root / ex.name, items, targets, sources, samples, ex)
     if with_status:
-        return r, status(items, written, verdicts, targets, ex)
+        rpath = docs / "review" / "realism.json"
+        realism = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
+        return r, status(items, written, verdicts, targets, ex, realism)
     return r, summarize(items, written, targets, ex)
 
 
@@ -1069,6 +1086,278 @@ def grade(out_dir: Path) -> list[str]:
     return rows
 
 
+# ---------------------------------------------------------------- レビュー：現場の確認役
+
+REALISM_HEAD = """# Realism review of practice exam questions
+
+These are draft scenario questions for a professional certification exam about architecting systems with Claude (Anthropic's model). Each shows the scenario, the options, and the intended answer. Do **not** re-solve them. Read each as an experienced practitioner in the scenario's industry who also deploys AI agents in production, and judge whether the scenario is believable as a real workplace situation.
+
+For each question, answer four checks:
+
+1. **cause** — Does each event or problem in the scenario actually have a plausible cause, given what each person, system, and agent is said to know or use? (Example of a failure: refund errors are blamed on a discount rule that, per the scenario, the refund agent is never given.)
+2. **obvious_check** — Does the story rely on people skipping a check they would obviously make in real work? (Example of a failure: a pharmacist hands over medicine without ever looking at the prescription's patient name.)
+3. **better_fix** — Would a practitioner first reach for a simpler or more effective fix that is **not** among the options and not ruled out by the scenario (an input form with required fields, a fixed program or rule in code, an ordinary operating procedure, an approval step), so that the intended answer looks unrealistic or the question looks contrived? Also flag facts in the stem that play no part in choosing the answer but steer the reader toward a design decision.
+4. **wording** — Can every term, role, and party be read only one way without outside explanation (for example, an unexplained industry or country-specific term, a party that was never introduced, a label that could mean two different measures)? Many test takers are non-native English speakers outside the United States, so flag terms that only readers from one country's industry would understand.
+
+Before the four checks, write a short **walkthrough** for each question: (a) the key event or problem in the scenario (the failure, the outlier, the request that needs approval), (b) who or what produces it and from what information they are said to have, and (c) whether a practitioner who had to meet the same requirements would actually choose the intended answer, or a less disruptive design (one that changes fewer teams, owners, or systems). Base the four checks on this walkthrough.
+
+Be strict but fair: flag only problems a practitioner would actually raise, not stylistic preferences or the simplification normal in exam questions. Exam questions are short; missing detail is fine unless it makes the situation implausible or ambiguous. Put minor remarks in the note and keep "ok": true.
+
+Work only from the text below. Do not read files or search for anything.
+
+Reply with a single JSON object, with no other text:
+
+{"Q1": {"walkthrough": "...", "cause": {"ok": true, "note": ""}, "obvious_check": {"ok": false, "note": "..."}, "better_fix": {"ok": true, "note": ""}, "wording": {"ok": true, "note": ""}, "most_serious": "one sentence, or empty if all ok"}}
+"""
+REALISM_CHECKS = ("cause", "obvious_check", "better_fix", "wording")
+
+
+def load_questions(questions_root: Path, exam: str, ids: list[str] | None) -> list[dict]:
+    qs = []
+    for path in sorted((questions_root / exam).glob("*/*.json")):
+        q = json.loads(path.read_text(encoding="utf-8"))
+        if ids is None or q.get("id") in ids:
+            qs.append(q)
+    if ids is not None:
+        missing = sorted(set(ids) - {q.get("id") for q in qs})
+        if missing:
+            raise SystemExit(f"問題が見つかりません: {', '.join(missing)}")
+    return qs
+
+
+def realism(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | None, seed: str,
+            exam: str = "ccar-p-2612") -> list[str]:
+    """現場の確認役の用紙（意図した答えを見せる）と鍵を書き出す。書き出した問題IDを返す。"""
+    exam_file = json.loads((root / "data" / "exams" / f"{exam}.json").read_text(encoding="utf-8"))
+    scen = {s["id"]: s for s in exam_file.get("scenarios", [])}
+    qs = load_questions(questions_root, exam, ids)
+    qs.sort(key=lambda q: q["id"])
+    random.Random(seed).shuffle(qs)  # どれが指摘済みかなどを順番から推し量らせない
+    parts, key = [REALISM_HEAD], {}
+    for n, q in enumerate(qs, 1):
+        label = f"Q{n}"
+        en = q["en"]
+        key[label] = {"id": q["id"], "sha256": review_sha256(q)}
+        sc = scen.get(q.get("scenario"))
+        scene = f"Scenario: {sc['description']['en']}\n\n" if sc else ""
+        if q.get("type") == "dropdown":
+            names = {c["id"]: c["text"] for c in en["choices"]}
+            lines = "\n".join(f"{i + 1}. {o['text']} — intended: {names[q['answer'][o['id']]]}"
+                              for i, o in enumerate(en["options"]))
+            parts.append(f"### {label}\n\n{scene}{en['question']}\n\nAnswers: {' / '.join(names.values())}\n\n{lines}\n")
+        else:
+            lines = "\n".join(f"{LETTERS[i]}. {o['text']}" + (" (intended answer)" if o["id"] in q["answer"] else "")
+                              for i, o in enumerate(en["options"]))
+            parts.append(f"### {label}\n\n{scene}{en['question']}\n\n{lines}\n")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "realism.md").write_text("\n".join(parts), encoding="utf-8")
+    (out_dir / "key.json").write_text(json.dumps(key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return [q["id"] for q in qs]
+
+
+def record_realism(out_dir: Path, record_path: Path, today: str) -> list[str]:
+    """realism-answers.json を鍵と照らし、問題ごとの結果を realism.json に書く。結果の行を返す。
+
+    同じ sha256 の問題をもう一度見たときは、2回とも出た確認を confirmed に残す（1回だけの指摘は揺れがあるため）。
+    triage（Claude の仕分け：ok・none・wording・story）は、指摘がなければ ok、あれば pending にする。
+    """
+    key = json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
+    ans = json.loads((out_dir / "realism-answers.json").read_text(encoding="utf-8"))
+    rec = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {
+        "_comment": "Realism reviewer results (docs/<exam>/review/README.md section 4). sha256 is of the checked question "
+                    "(tools/check_ccar_f.py --sha). flags: checks flagged in the latest run; confirmed: flagged in every run "
+                    "on this sha256; triage: ok (nothing flagged), pending (Claude has not sorted it), none (not a real "
+                    "problem), wording, story; note: Claude's reason."}
+    rows = []
+    for label, k in key.items():
+        a = ans.get(label)
+        if not isinstance(a, dict):
+            rows.append(f"{label}  {k['id']}  返事なし")
+            continue
+        flags = [c for c in REALISM_CHECKS if isinstance(a.get(c), dict) and a[c].get("ok") is False]
+        old = rec.get(k["id"]) if isinstance(rec.get(k["id"]), dict) else None
+        same = old is not None and old.get("sha256") == k["sha256"]
+        runs = old.get("runs", 1) + 1 if same else 1
+        confirmed = sorted(set(flags) & set(old.get("confirmed", old.get("flags", [])))) if same else flags
+        entry = {"sha256": k["sha256"], "date": today, "runs": runs, "flags": flags, "confirmed": confirmed,
+                 "notes": {c: a[c].get("note", "") for c in flags},
+                 "most_serious": a.get("most_serious", "")}
+        if same and old.get("triage") not in (None, "ok", "pending"):
+            entry["triage"], entry["note"] = old["triage"], old.get("note", "")
+        else:
+            entry["triage"] = "pending" if confirmed else "ok"
+        rec[k["id"]] = entry
+        rows.append(f"{label:<4}  {k['id']:<22}  {','.join(flags) or '-':<36}  {entry['triage']}")
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    record_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return rows
+
+
+# ---------------------------------------------------------------- 作風の確認のページ
+
+def _esc(s: str | None) -> str:
+    import html
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(s or ""))
+
+
+def _review_section(docs: Path, batch: str, qid: str) -> str:
+    p = docs / "review" / f"{batch}.md"
+    if not p.exists():
+        return ""
+    m = re.search(rf"^## {re.escape(qid)}.*?$(.*?)(?=^## |\Z)", p.read_text(encoding="utf-8"), re.S | re.M)
+    return m.group(0).strip() if m else ""
+
+
+def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path, out: Path,
+                    ids: list[str] | None) -> int:
+    """作風の確認（verdicts.json の user が pending）の問題を、英文と確認用の和訳を並べた HTML にする。問題数を返す。"""
+    import html
+    ex = EXAMS[exam]
+    docs = root / ex.docs
+    verdicts = json.loads((docs / "review" / "verdicts.json").read_text(encoding="utf-8"))
+    ja_all = json.loads(ja_path.read_text(encoding="utf-8")) if ja_path else {}
+    pending = [k for k, v in verdicts.items() if isinstance(v, dict) and v.get("user") == "pending"]
+    want = [i for i in pending if ids is None or i in ids]
+    qs = {q["id"]: q for q in load_questions(questions_root, exam, want)}
+    nwords = lambda t: len(re.findall(r"\S+", t or ""))  # noqa: E731
+    cards = []
+    for n, qid in enumerate(want, 1):
+        q, v, ja = qs[qid], verdicts[qid], ja_all.get(qid, {})
+        en, ans, is_dd = q["en"], q["answer"], q["type"] == "dropdown"
+        en_choices = {c["id"]: c["text"] for c in en.get("choices", [])}
+        ja_choices = ja.get("choices", {})
+        rows = []
+        for o in en["options"]:
+            oid, jo = o["id"], ja.get("options", {}).get(o["id"], {})
+            if is_dd:
+                mark, cls = f'<span class="ans">{_esc(en_choices[ans[oid]])}／{_esc(ja_choices.get(ans[oid], ""))}</span>', "dd"
+            else:
+                ok = oid in ans
+                mark = '<span class="ans ok">正解</span>' if ok else '<span class="ans ng">誤り</span>'
+                cls = "correct" if ok else ""
+            rows.append(f"""
+      <div class="opt {cls}">
+        <div class="oid">{oid}</div>
+        <div class="obody">
+          <div class="pair"><div class="en">{_esc(o['text'])} <span class="wc">{nwords(o['text'])}語</span></div><div class="ja">{_esc(jo.get('text'))}</div></div>
+          <div class="reveal">{mark}
+            <div class="pair note"><div class="en">{_esc(o.get('note'))}</div><div class="ja">{_esc(jo.get('note'))}</div></div>
+          </div>
+        </div>
+      </div>""")
+        choice_line = ('<div class="choices">答えの一覧：' + "、".join(
+            f"{_esc(t)}（{_esc(ja_choices.get(c, ''))}）" for c, t in en_choices.items()) + "</div>") if is_dd else ""
+        refs = "".join(f'<li><a href="{html.escape(r["url"])}" target="_blank">{_esc(r["title"])}</a></li>'
+                       for r in q.get("references", []))
+        rev = _review_section(docs, v.get("batch", ""), qid)
+        qtype = f"ドロップダウン（{len(en['options'])}行）" if is_dd else "1つ選ぶ"
+        cards.append(f"""
+  <section class="card" id="{qid}" data-id="{qid}">
+    <header>
+      <span class="num">{n}/{len(want)}</span>
+      <h2>{qid}</h2>
+      <span class="meta">{_esc(q['subdomain'])}・{qtype}・バッチ {_esc(v.get('batch'))}・問題文 {nwords(en['question'])}語</span>
+    </header>
+    <div class="pair q"><div class="en">{_esc(en['question'])}</div><div class="ja">{_esc(ja.get('question'))}</div></div>
+    {choice_line}
+    <div class="opts">{''.join(rows)}</div>
+    <div class="reveal">
+      <div class="expl"><b>解説</b><div class="pair"><div class="en">{_esc(en['explanation'])}</div><div class="ja">{_esc(ja.get('explanation'))}</div></div></div>
+      <details><summary>参考資料</summary><ul>{refs}</ul></details>
+      <details><summary>レビューの記録（{_esc(v.get('batch'))}.md）</summary><pre>{html.escape(rev)}</pre></details>
+    </div>
+    <button class="show" type="button">正解と解説を見る</button>
+    <div class="fb">
+      <label><input type="radio" name="r-{qid}" value="ok"> 問題なし</label>
+      <label><input type="radio" name="r-{qid}" value="ng"> 指摘あり</label>
+      <textarea placeholder="指摘（任意）"></textarea>
+    </div>
+  </section>""")
+    prefix = f"{ex.prefix}-og-"
+    toc = "".join(f'<a href="#{i}" data-toc="{i}">{i.replace(prefix, "")}</a>' for i in want)
+    title = f"{exam.upper().replace('-2612', ' 2612')} 作風の確認"
+    page = (USER_CHECK_TEMPLATE.replace("{{TITLE}}", title).replace("{{TOC}}", toc)
+            .replace("{{CARDS}}", "".join(cards)).replace("{{COUNT}}", str(len(want))))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return len(want)
+
+
+USER_CHECK_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}（{{COUNT}}問）</title>
+<style>
+:root{--bg:#fafaf7;--fg:#222;--mut:#777;--line:#ddd;--card:#fff;--ok:#1a7f37;--ng:#b42318;--hl:#eaf6ec;--code:#f1f1ee}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--fg:#e8e8e3;--mut:#999;--line:#3a3a38;--card:#242423;--ok:#4ac26b;--ng:#f47067;--hl:#1f3324;--code:#2f2f2d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top h1{font-size:16px;margin:0 12px 0 0}.toc{display:flex;flex-wrap:wrap;gap:4px}
+.toc a{font-size:12px;padding:1px 6px;border:1px solid var(--line);border-radius:4px;color:var(--fg);text-decoration:none}
+.toc a.ok{background:var(--hl);border-color:var(--ok)}.toc a.ng{border-color:var(--ng);color:var(--ng)}
+.ctrl{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px}
+button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 20px;scroll-margin-top:70px}
+.card header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:10px}
+.card h2{font-size:15px;margin:0}.num,.meta,.wc{color:var(--mut);font-size:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lang-en .pair{grid-template-columns:1fr}.lang-en .ja{display:none}
+.lang-ja .pair{grid-template-columns:1fr}.lang-ja .en{display:none}
+@media (max-width:800px){.pair{grid-template-columns:1fr;gap:4px}.ja{border-top:1px dashed var(--line);padding-top:4px}}
+.q{margin-bottom:12px}.choices{font-size:13px;margin:0 0 8px;color:var(--mut)}
+.opt{display:flex;gap:10px;border-top:1px solid var(--line);padding:8px 0}.oid{font-weight:700;width:1.2em}.obody{flex:1}
+.opt.correct.revealed{background:var(--hl);margin:0 -8px;padding:8px}
+.ans{display:inline-block;font-size:12px;font-weight:700;margin:4px 0}.ans.ok{color:var(--ok)}.ans.ng{color:var(--ng)}
+.note{font-size:13px;color:var(--mut)}
+.reveal{display:none}.revealed .reveal,.card.revealed .reveal{display:block}
+.expl{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}
+details{margin-top:8px;font-size:13px}pre{white-space:pre-wrap;font-size:12px;background:var(--code);padding:8px;border-radius:6px}
+code{background:var(--code);padding:0 3px;border-radius:3px;font-size:.92em}
+.show{margin-top:10px}.card.revealed .show{display:none}
+.fb{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.fb textarea{flex:1 1 100%;min-height:52px;font:inherit;font-size:14px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#out{position:fixed;inset:auto 16px 16px 16px;max-height:40vh;display:none}
+</style></head>
+<body class="lang-both">
+<div class="top">
+  <h1>{{TITLE}}</h1>
+  <div class="toc">{{TOC}}</div>
+  <div class="ctrl">
+    <select id="lang"><option value="both">英日を並べる</option><option value="en">英語だけ</option><option value="ja">日本語だけ</option></select>
+    <button id="all" type="button">全部の正解を見る</button>
+    <button id="copy" type="button">結果をコピー</button>
+  </div>
+</div>
+<main>
+<p style="font-size:13px;color:var(--mut)">和訳は確認のための仮の訳です（問題データの <code>ja</code> にはまだ入っていません）。正解の選択肢は、アプリでは並べ替えて表示されます。「正解と解説を見る」を押すまで、正解と選択肢ごとの解説は隠れています。チェックの状態はこのブラウザに保存されます。レビューの記録の中の選択肢の記号（a〜d）は、計画のときの記号で、この画面の記号とは違うことがあります。</p>
+{{CARDS}}
+</main>
+<textarea id="out" readonly></textarea>
+<script>
+const KEY='usercheck-'+document.title;
+const st=JSON.parse(localStorage.getItem(KEY)||'{}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+const mark=id=>{const a=document.querySelector(`[data-toc="${id}"]`);a.classList.remove('ok','ng');if(st[id]?.r)a.classList.add(st[id].r)};
+document.querySelectorAll('.card').forEach(c=>{
+  const id=c.dataset.id,s=st[id]||{};
+  c.querySelector('.show').onclick=()=>{c.classList.add('revealed');c.querySelectorAll('.opt').forEach(o=>o.classList.add('revealed'))};
+  c.querySelectorAll('input[type=radio]').forEach(r=>{if(s.r===r.value)r.checked=true;r.onchange=()=>{st[id]={...st[id],r:r.value};save();mark(id)}});
+  const t=c.querySelector('textarea');t.value=s.t||'';t.oninput=()=>{st[id]={...st[id],t:t.value};if(t.value&&!st[id].r){st[id].r='ng';c.querySelector('input[value=ng]').checked=true}save();mark(id)};
+  mark(id);
+});
+document.getElementById('all').onclick=()=>document.querySelectorAll('.show').forEach(b=>b.click());
+document.getElementById('lang').onchange=e=>document.body.className='lang-'+e.target.value;
+document.getElementById('copy').onclick=async()=>{
+  const lines=[...document.querySelectorAll('.card')].map(c=>{const id=c.dataset.id,s=st[id]||{};
+    const r=s.r==='ok'?'問題なし':s.r==='ng'?'指摘あり':'未確認';return `- ${id}：${r}${s.t?'\n  '+s.t.replace(/\n/g,'\n  '):''}`});
+  const txt='作風の確認の結果\n'+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);alert('コピーしました。チャットに貼り付けてください。')}
+  catch(e){const o=document.getElementById('out');o.value=txt;o.style.display='block';o.select()}
+};
+</script>
+</body></html>
+"""
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="自作の問題（CCAR-F、CCDV-F 2612）の出題計画と問題を確かめる")
     ap.add_argument("--exam", choices=sorted(EXAMS), default="ccar-f", help="試験ID（既定: ccar-f）")
@@ -1081,6 +1370,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ids", help="--blind で使う問題ID（カンマ区切り。既定: すべて）")
     ap.add_argument("--seed", default=None, help="--blind で選択肢を並べ替えるときの種（既定: 試験ID）")
     ap.add_argument("--grade", type=Path, metavar="DIR", help="DIR の answers.json を key.json と照らして採点する")
+    ap.add_argument("--realism", type=Path, metavar="DIR", help="現場の確認役の用紙と鍵を DIR に書き出す（レビュー用。--ids で絞れる）")
+    ap.add_argument("--realism-record", type=Path, metavar="DIR",
+                    help="DIR の realism-answers.json を docs/<試験ID>/review/realism.json に記録する")
+    ap.add_argument("--user-check-html", type=Path, metavar="OUT", help="作風の確認の問題のページを OUT に書き出す（--ja、--ids）")
+    ap.add_argument("--ja", type=Path, default=None, help="--user-check-html で使う確認用の和訳（{問題ID: {question, options, …}}）")
     ap.add_argument("--status", action="store_true", help="TS ごとの進み具合と次にやることを表示する（警告は件数だけ）")
     ap.add_argument("--sha", metavar="ID", help="問題フォルダにある問題 ID の、レビューの対象の sha256 を表示する（判定の記録用。ja と supplement は除く）")
     args = ap.parse_args(argv)
@@ -1096,6 +1390,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.grade:
         print("\n".join(grade(args.grade)))
+        return 0
+    if args.realism:
+        ids = [i.strip() for i in args.ids.split(",")] if args.ids else None
+        done = realism(root, qroot, args.realism, ids, args.seed or args.exam, args.exam)
+        print(f"{len(done)}問の確認役の用紙を {args.realism} に書き出しました（realism.md、key.json）")
+        return 0
+    if args.realism_record:
+        import datetime
+        path = root / EXAMS[args.exam].docs / "review" / "realism.json"
+        print("\n".join(record_realism(args.realism_record, path, datetime.date.today().isoformat())))
+        print(f"{path.relative_to(root)} に記録しました")
+        return 0
+    if args.user_check_html:
+        ids = [i.strip() for i in args.ids.split(",")] if args.ids else None
+        n = user_check_html(root, qroot, args.exam, args.ja, args.user_check_html, ids)
+        print(f"{args.user_check_html}（{n}問）")
         return 0
     if args.sha:
         found = []

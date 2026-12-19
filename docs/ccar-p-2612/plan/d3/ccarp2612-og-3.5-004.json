@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "most-effective",
-  "situation": "An insurer's underwriting assistant answers underwriters' questions from about 4,000 product guides, revised a few times a year. The guides are split into chunks of a few hundred tokens, embedded, and searched by meaning; the ten best-matching chunks go to Claude. Present the retrieval evaluation in prose: on 300 questions, the chunk holding the answer was not among the ten in 42 cases. In 35 of these, the chunk never names the product or the guide's edition year, while the question names both (for example, the chunk reads 'The limit doubles for vessels over 20 years old.' and the question asks about the 2025 marine cargo guide); these chunks ranked below 300 in the search. Requirement: answers within 6 seconds at p95 (now 3 seconds). Keep the stem near 100 words; do not name a technique, say what the chunks lack beyond the stated facts, or call it a context problem. End with a question such as 'Which change would most effectively fix these misses within the time limit?'",
+  "situation": "An insurer's underwriting assistant answers underwriters' questions from about 4,000 product guides, revised a few times a year. The guides are split into chunks of a few hundred tokens, embedded, and searched by meaning; the ten best-matching chunks go to Claude. Present the retrieval evaluation in prose: on 300 questions, the chunk holding the answer was not among the ten in 42 cases. Each chunk already starts with its guide's title and edition. In 35 of these, the chunk uses terms defined several pages earlier, in guides without consistent headings (for example, the chunk reads 'The limit doubles for vessels over 20 years old.', where 'the limit' is the refrigerated-cargo spoilage limit); these chunks ranked below 300 in the search. Requirement: answers within 6 seconds at p95 (now 3 seconds). Keep the stem near 100 words; do not name a technique, say what the chunks lack beyond the stated facts, or call it a context problem. End with a question such as 'Which change would most effectively fix these misses within the time limit?'",
   "tests": "Contextual retrieval: a chunk that does not name its subject cannot be matched by meaning or by keywords, so before indexing a model writes a short chunk-specific context from the whole document (product, edition) and prepends it to the chunk before embedding and before building any keyword index; it is preprocessing, so it adds work once per chunk at indexing time and nothing per question. Keyword matching and a different embedding model can only match what is in the chunk's text; passing more chunks cannot reach chunks ranked below 300.",
   "correct": [
     {
@@ -22,8 +22,8 @@
   ],
   "wrong": [
     {
-      "point": "Add a keyword index over the same chunks and merge its results with the meaning-based search, so exact product names and years in questions find their chunks.",
-      "why_wrong": "Keyword matching finds words in a chunk's text; these chunks never contain the product or year.",
+      "point": "Add a keyword index over the same chunks and merge its results with the meaning-based search, so exact terms in questions find their chunks.",
+      "why_wrong": "Keyword matching finds words in a chunk's text; these chunks never contain the defined term (for example, 'spoilage').",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -32,7 +32,7 @@
     },
     {
       "point": "Replace the embedding model with a larger, more accurate one and re-embed the guides, so the search captures finer meaning in each chunk's text.",
-      "why_wrong": "An embedding encodes the chunk's own text; nothing in these chunks names the product or year.",
+      "why_wrong": "An embedding encodes the chunk's own text; nothing in these chunks names what 'the limit' refers to.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -65,6 +65,7 @@
     "Knowledge item: the answer needs the mechanism (context written from the whole document and prepended before indexing, so both meaning and keyword search can match it; one-time preprocessing). The keyword option is the trap for readers who know that lexical matching helps exact names (right in another stem: part numbers or codes that appear in the chunk text, notes row 6); the stem fact that defeats it is that the chunks never contain the product or year.",
     "G-3.5-b: describe the technique by effect; never 'contextual retrieval', 'Contextual Embeddings', 'Contextual BM25', 'BM25', or 'rank fusion' in options; no failure-rate figure (35%, 49%, 67%), context length (50-100 tokens), chunk size, or cost per million tokens. 'Keyword index' and 'meaning-based search' are the plain words. G-3.5-e: no embedding vendor or model name; the embedding-model option is wrong because of the stem fact, not a benchmark. Generic per-document summaries are not offered (G-3.5-b: only as a wrong option, and a summary that names the product would be arguable here).",
     "Arithmetic (check when writing): 42 misses of 300 (86% retrieved); 35 of the 42 are chunks without the product or year; they rank below 300, so a cut-off of 40 cannot reach them. Contextual chunks add nothing at query time, so the 3-second p95 stays inside 6 seconds.",
-    "Not 3.3-001 (the answer passage ranked just below the cut-off; pass more passages); here the depth option is the wrong one, ruled out by the rank. Not old sample Q3 (a document refresh that broke answers): the guides are not newly refreshed. Do not reuse the article's example (a company's quarterly revenue in a filing); the vessel-age limit is our own example. Not the earlier insurer items 3.3-003 (parallel calls) or 3.8-003 (idempotent claim tools)."
+    "Not 3.3-001 (the answer passage ranked just below the cut-off; pass more passages); here the depth option is the wrong one, ruled out by the rank. Not old sample Q3 (a document refresh that broke answers): the guides are not newly refreshed. Do not reuse the article's example (a company's quarterly revenue in a filing); the vessel-age limit is our own example. Not the earlier insurer items 3.3-003 (parallel calls) or 3.8-003 (idempotent claim tools).",
+    "Realism review (2026-12-19, user approved; review/b04.md): what the chunks lack must not be document metadata the system already has (product, edition year): a fixed header or a metadata filter in code beats generated context. State that chunks already carry the guide's title and edition, and make the missing piece a term defined pages earlier in guides without consistent headings (so headings cannot be prepended in code either)."
   ]
 }

@@ -197,3 +197,13 @@
 ### 作風の確認の結果（2026-12-14）
 
 - ユーザーが、直した 3.2-004 と残りの6問（3.2-001〜003、3.8-001〜003）を「問題なし」とした。3.8-004 は解説の直しで確認済み。試作の8問すべてが `user: ok`。
+
+### ccarp2612-og-3.8-002（現場の確認役の指摘で直す。2026-12-18）
+
+- 指摘（現場の確認役、2回とも。`realism.json`）：2つの処理（ベッドサイドの下書きと、翌朝期限の退院時の文書の一括処理）が問題文ではっきり紹介されていない。discharge summary と discharge letter が同じものと読める。geography と country が同じかも分からない。
+- 直す案（言葉）：次のとおり置き換える。
+  - `drafts discharge summaries with Claude on Amazon Bedrock` → `drafts discharge documents with Claude on Amazon Bedrock`
+  - `keeps processing within that geography` → `keeps processing within the country`
+  - `Bedside clinicians accept waits up to a minute, while discharge letters are due at 08:00.` → `It runs two workloads: drafts bedside clinicians request, accepting waits up to a minute, and an overnight batch of discharge letters due at 08:00.`
+- ユーザーの判断：案のとおり直す（2026-12-18）。
+- 直すこと：英文を案のとおり置き換え、`ja` を合わせる。直ったら「3」と「4」をもう一度行う。

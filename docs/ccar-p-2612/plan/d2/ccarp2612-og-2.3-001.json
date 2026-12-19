@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "evaluate-proposal",
-  "situation": "A freight forwarder's rate assistant answers shippers' quote requests from the tariff in its prompt. 80% of requests are single-lane lookups, quoted correctly 99% of the time; the other 20% combine legs, dimensional weight, and surcharges, and only 81% of those are correct. Requirements: at least 95% of combined quotes correct; the team's own limit of 400 output tokens per request on average, thinking included. The model the assistant uses supports native thinking; the team has it turned off. Summarize a draft decision record in prose: add an instruction to work through each charge step by step before the quote, removed before display (trial: 97% of combined quotes correct, 610 output tokens per request). Its appendix: native thinking turned on, prompt unchanged: 96%, 290 tokens; three worked combined quotes added to the prompt: 88%, 125 tokens. Single-lane accuracy stayed at 99% in every trial. Keep the stem near 110 words; do not compute anything against the limit or say which option meets both requirements. End with a question such as 'How should the architect respond to the draft so that combined quotes meet the requirement without unnecessary token cost?'",
+  "situation": "A travel insurer's policy assistant answers call-center staff's coverage questions from the policy wording in its prompt. 80% of requests are single-clause lookups, answered correctly 99% of the time; the other 20% are multi-clause questions where exclusions, exceptions to exclusions, and trip details combine, and only 81% of those are correct. Requirements: at least 95% of multi-clause questions correct; the team's own limit of 400 output tokens per request on average across all requests, thinking included. The model supports native thinking; the team has it turned off. Summarize a draft decision record in prose: add an instruction to write out the clause analysis step by step before the answer, removed before staff see it. Trials, as multi-clause accuracy and average output tokens across all requests: draft 97%, 610; native thinking with the prompt unchanged 96%, 290; three worked answers 88%, 125. Single-clause accuracy stayed at 99% in every trial. Call the hard questions 'multi-clause', never 'combined' (user decision 2026-12-14 on the earlier freight version: 'combined accuracy' reads as overall accuracy). Keep the stem near 110 words; do not compute anything against the limit or say which option meets both requirements. End with a question such as 'How should the architect revise or approve the record to meet both requirements?'",
   "tests": "Prompted reasoning and native thinking both fix multistep errors, but prompted reasoning writes its reasoning into every response while native thinking is spent per request where the request's complexity calls for it; on a workload where most requests are simple, native thinking meets the accuracy floor inside the token limit, and worked examples alone do not reach the floor.",
   "correct": [
     {
@@ -24,7 +24,7 @@
   ],
   "wrong": [
     {
-      "point": "Approve the record as drafted, with the written reasoning removed before shippers see the quote; accept longer responses on every request.",
+      "point": "Approve the record as drafted, with the written analysis removed before staff see the answer; accept longer responses on every request.",
       "why_wrong": "Its trial used 610 output tokens per request, over the team's 400-token limit, although native thinking fixed the same errors at 290.",
       "kind": "judgment",
       "trap": "ignores-constraint",
@@ -34,8 +34,8 @@
       ]
     },
     {
-      "point": "Revise the record to add a few worked combined quotes, each showing the method and the answer, in place of the instruction; accept a longer prompt.",
-      "why_wrong": "The worked-quote trial reached only 88% of combined quotes correct, below the 95% requirement.",
+      "point": "Revise the record to add a few worked multi-clause answers, each showing the method and the conclusion, in place of the instruction; accept a longer prompt.",
+      "why_wrong": "The worked-answer trial reached only 88% of multi-clause questions correct, below the 95% requirement.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "point": "Approve the record and cache the tariff and instructions as a reusable prompt prefix to offset the cost; accept managing the cache's lifetime.",
+      "point": "Approve the record and cache the policy wording and instructions as a reusable prompt prefix to offset the cost; accept managing the cache's lifetime.",
       "why_wrong": "Caching reduces the cost of repeated input, but the limit is on output tokens, and the draft's 610 per request stays over 400.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -72,6 +72,7 @@
     "Tradeoff item: prompted reasoning and native thinking are both generally right for multistep errors; the team's output-token limit is the binding fact. Stem facts and the option each rules out: 610 > 400 rules out approving the draft (the option a reader who knows chain-of-thought prompting picks without the stem); 88% < 95% rules out worked examples; 'limit on output tokens' rules out caching (it changes input cost only). Arithmetic: native thinking 290 <= 400 and 96% >= 95%; draft 610 > 400 and 97% >= 95%; examples 125 <= 400 but 88% < 95%. Plausibility: 290 tokens on average means about 850 thinking tokens on the 20% of combined requests over a baseline near 120, consistent with thinking that is spent mainly where requests are complex.",
     "Right in another stem: the drafted instruction when native thinking is unavailable or the limit allows 610; worked examples when their trial meets the floor; caching when the cost limit is on input tokens.",
     "G-2.3-a: no model name; one stem sentence says the model supports native thinking and the team has it off; prompted reasoning is wrong only because of the measured tokens, never because a model declines written reasoning; no 'adaptive', 'interleaved', budget, effort, or display wording anywhere. G-2.3-d: tokens are the team's trial measurements and the team's own limit; no prices. G-2.3-e: no effort, max_tokens, steering-phrase, or model-tier option. G-2.3-b: no option right or wrong by the number of examples.",
-    "Not 2.1 (no tier change), not 2.6 (one request type, no long-running agent or effort allocation), not 3.3 (no chaining into calls), not 2.4 (the tariff in the prompt is unchanged). Do not reuse old Q2 (caching a static prompt as the answer): caching appears only as a wrong option. No CCAR-F or CCDV-F 2612 set-up; no claims subject."
+    "Not 2.1 (no tier change), not 2.6 (one request type, no long-running agent or effort allocation), not 3.3 (no chaining into calls), not 2.4 (the policy wording in the prompt is unchanged). Do not reuse old Q2 (caching a static prompt as the answer): caching appears only as a wrong option. No CCAR-F or CCDV-F 2612 set-up; no claims subject.",
+    "Realism review (2026-12-19, user approved; review/b32.md): the multistep task must not be fixed arithmetic (freight rating with dimensional weight and surcharges is a job for a calculator tool or rating engine, which no option offers). Coverage questions where exclusions, exceptions, and trip details combine need judgment, so reasoning is the natural fix."
   ]
 }
