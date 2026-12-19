@@ -8,9 +8,11 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
-    "question": "A university's course-assistant requirements note covers 120,000 tokens: syllabus, notes, assignments, rubrics, announcements. Four daily rubric/announcement edits must appear within minutes. Of 500 questions, 35% span dozens of documents (every deadline); others concern one. Traffic: 2,000 questions/day, several/minute. Limits: p95 10 seconds, $0.05/question, 200,000 input tokens/request. On 200 test questions, sending everything with caching between edits achieves 94% accuracy (target 90%), p95 7 seconds, $0.03/question; without caching, $0.30/question. Search/read tools take 5 to 9 rounds, about 3 seconds each, for whole-course questions. Which retrieval architecture meets requirements, and what trade-off is required?",
+    "question": "Per a university's requirements note, its course assistant's materials total 120,000 tokens: syllabus, notes, assignments, rubrics, announcements. Four daily rubric/announcement edits must appear within minutes. Of 500 questions, 35% span dozens of documents (every deadline); others concern one. Traffic: 2,000 questions/day, several/minute. Limits: p95 10 seconds, $0.05/question, 200,000 input tokens/request. On 200 test questions, sending everything with caching between edits achieves 94% accuracy (target 90%), p95 7 seconds, $0.03/question; without caching, $0.30/question. Search/read tools take 5 to 9 rounds, about 3 seconds each, for whole-course questions. Which retrieval architecture meets requirements, and what trade-off is required?",
     "options": [
       {
         "id": "a",
@@ -35,7 +37,33 @@
     ],
     "explanation": "Choose complete context when it fits and queries span the corpus, using reuse between changes to keep input costs within budget."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある大学の要件メモによると、授業アシスタントの資料はシラバス、ノート、課題、採点基準、お知らせの計120,000トークンです。採点基準とお知らせは1日4回更新され、数分以内の反映が必要です。500問の35%は全締め切りの確認など数十の文書にまたがり、他は1つの文書についてです。質問は1日2,000件、毎分数件です。上限は p95 で10秒、1問0.05ドル、1リクエスト200,000入力トークンです。200問のテストで、更新間はキャッシュして全資料を送る方法は正確さ94%（目標90%）、p95 で7秒、1問0.03ドルでした。キャッシュなしでは0.30ドルです。授業全体の質問では、検索・読み取りツールは各約3秒の処理を5〜9回繰り返します。要件を満たす検索アーキテクチャと、必要なトレードオフは何ですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "更新ごとに授業文書のインデックスを作り、各質問に最も関連するチャンクを検索する。リクエストを小さく保つためのインデックスの保守を受け入れる",
+        "note": "上位チャンクの検索はリクエストを小さく保ちますが、全締め切りの列挙に必要な数十の文書を供給できません。"
+      },
+      {
+        "id": "b",
+        "text": "授業サイトの検索・読み取りツールをアシスタントに与える。各質問に必要な最新文書を使うため、実行時に探索することを受け入れる",
+        "note": "授業全体の質問ではツール処理に15〜27秒かかり、質問の35%でレイテンシ上限を超えます。"
+      },
+      {
+        "id": "c",
+        "text": "各質問に授業資料全体を送り、更新間はキャッシュする。更新後のキャッシュ再構築と、資料が上限を超えた際の再設計を受け入れる",
+        "note": "資料が収まり、測定した品質、レイテンシ、費用が要件を満たします。更新間の再利用は資料全体のキャッシュを正当化します。"
+      },
+      {
+        "id": "d",
+        "text": "リクエストごとに授業資料全体をキャッシュなしで含める。繰り返しの更新でキャッシュした資料の管理が不要になるよう、毎回新たに処理することを受け入れる",
+        "note": "キャッシュなしの入力は上限0.05ドルに対して1問0.30ドルかかり、更新間に何百回も再利用できる機会を生かせません。"
+      }
+    ],
+    "explanation": "資料が収まり、質問が全体にまたがる場合は全体をコンテキストに含め、変更間の再利用によって入力費用を予算内に保ちます。"
+  },
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
@@ -50,5 +78,8 @@
       "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
