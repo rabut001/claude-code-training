@@ -8,21 +8,78 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A card issuer's dispute-chat assistant calls three read-only internal APIs: transactions, dispute status, and card status. It needs no files or shell; chats last minutes and are never resumed. First replies must arrive within 3 seconds at p95. The payments platform team operates the existing web service; no team will operate a new host fleet. Its trial measured p95 first-reply times: a Messages API loop in that service, 1.9s; hosted runtime, 3.6s; self-hosted Agent SDK with a fresh container per chat, 5.2s; SDK in a pre-warmed container pool, 2.1s. Which runtime should the issuer use?",
     "options": [
-      {"id": "a", "text": "Write a Messages API loop within the existing web service; accept maintaining the tool dispatch and stopping conditions in the team's own application code.", "note": "The existing service meets the measured latency target without a new host fleet, at the price of maintaining its own loop."},
-      {"id": "b", "text": "Use the hosted agent runtime to run the assistant's loop; accept having the provider hold conversation histories and manage the execution environment for each chat.", "note": "The trial's 3.6s p95 first reply exceeds the 3-second target, even though the provider operates the runtime infrastructure."},
-      {"id": "c", "text": "Use the self-hosted Agent SDK with a fresh container per conversation; accept starting a container for each chat and retiring it when that chat ends.", "note": "The team's trial measured 5.2s p95 with containers started per chat, exceeding the 3-second first-reply requirement."},
-      {"id": "d", "text": "Use the self-hosted Agent SDK in a pre-warmed container pool; accept sizing the pool for busy periods and maintaining its hosts throughout the day.", "note": "The measured 2.1s meets the target, but the pool requires a new fleet that no team will operate."}
+      {
+        "id": "a",
+        "text": "Write a Messages API loop within the existing web service; accept maintaining the tool dispatch and stopping conditions in the team's own application code.",
+        "note": "The existing service meets the measured latency target without a new host fleet, at the price of maintaining its own loop."
+      },
+      {
+        "id": "b",
+        "text": "Use the hosted agent runtime to run the assistant's loop; accept having the provider hold conversation histories and manage the execution environment for each chat.",
+        "note": "The trial's 3.6s p95 first reply exceeds the 3-second target, even though the provider operates the runtime infrastructure."
+      },
+      {
+        "id": "c",
+        "text": "Use the self-hosted Agent SDK with a fresh container per conversation; accept starting a container for each chat and retiring it when that chat ends.",
+        "note": "The team's trial measured 5.2s p95 with containers started per chat, exceeding the 3-second first-reply requirement."
+      },
+      {
+        "id": "d",
+        "text": "Use the self-hosted Agent SDK in a pre-warmed container pool; accept sizing the pool for busy periods and maintaining its hosts throughout the day.",
+        "note": "The measured 2.1s meets the target, but the pool requires a new fleet that no team will operate."
+      }
     ],
     "explanation": "Choose a runtime that meets both measured latency and operating limits; maintaining a small custom loop can fit existing service ownership."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるカード発行会社の異議申立てチャットアシスタントは、取引、異議申立ての状況、カードの状態という3つの読み取り専用の社内APIを呼び出します。ファイルやシェルは不要で、チャットは数分続き、再開することはありません。最初の返信はp95で3秒以内に届く必要があります。決済基盤チームが既存のWebサービスを運用しており、新しいホスト群を運用するチームはありません。試行での最初の返信のp95は、そのサービス内のMessages APIのループが1.9秒、ホスト型実行環境が3.6秒、チャットごとに新しいコンテナを使うセルフホストのAgent SDKが5.2秒、事前起動したコンテナプール内のSDKが2.1秒でした。カード発行会社が使うべき実行環境はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "既存のWebサービス内にMessages APIのループを書く。チーム自身のアプリのコードで、ツールの振り分けと停止条件を保守することを受け入れる",
+        "note": "既存のサービスは、新しいホスト群を使わずに測定されたレイテンシの目標を満たします。その代わりに、自分たちのループを保守する必要があります。"
+      },
+      {
+        "id": "b",
+        "text": "ホスト型のエージェント実行環境で、アシスタントのループを動かす。各チャットの会話履歴の保持と実行環境の管理を、モデル提供者が行うことを受け入れる",
+        "note": "実行環境の基盤はモデル提供者が運用しますが、試行の最初の返信のp95は3.6秒で、目標の3秒を超えます。"
+      },
+      {
+        "id": "c",
+        "text": "会話ごとに新しいコンテナを使い、セルフホストのAgent SDKを動かす。チャットごとにコンテナを起動し、その終了時に廃止することを受け入れる",
+        "note": "チャットごとにコンテナを起動したチームの試行では、p95は5.2秒で、最初の返信が3秒以内という要件を超えました。"
+      },
+      {
+        "id": "d",
+        "text": "事前起動したコンテナプールで、セルフホストのAgent SDKを動かす。繁忙期に合わせてプールの規模を調整し、終日そのホストを保守することを受け入れる",
+        "note": "測定された2.1秒は目標を満たしますが、プールには新しいホスト群が必要で、それを運用するチームはありません。"
+      }
+    ],
+    "explanation": "測定されたレイテンシと運用上の制限の両方を満たす実行環境を選びます。小規模な独自のループを保守することで、既存のサービスの管理体制に収まる場合があります。"
+  },
+  "supplement": {
+    "ja": "p95 は95パーセンタイルを表します。応答時間の場合、測定した応答の約95%がその時間以内に収まることを意味します。",
+    "en": "p95 denotes the 95th percentile. For response time, approximately 95% of the measured responses complete within that time."
+  },
   "references": [
-    {"title": "Managed Agents: Overview", "url": "https://platform.claude.com/docs/en/managed-agents/overview"},
-    {"title": "Agent SDK: Hosting", "url": "https://code.claude.com/docs/en/agent-sdk/hosting"}
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    },
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

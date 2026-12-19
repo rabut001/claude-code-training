@@ -304,3 +304,8 @@
 | credential vault | 認証情報保管庫 | |
 | workload identity | ワークロードID | |
 | coordinator | 調整役 | |
+| runtime | 実行環境 | CCAR-P 2612の確認済み訳に合わせる |
+| threat model | 脅威モデル | |
+| off-cycle payment | 定例外の支払い | 給与計算の文脈 |
+| underwriter | 引受審査担当者 / 融資審査担当者 | 保険と融資の文脈で使い分ける |
+| in-network / out of network | 保険会社の提携先（ネットワーク内） / 提携外（ネットワーク外） | 保険の文脈。以降はネットワーク内外の区分で表せる |

@@ -8,21 +8,74 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An SRE team's incident-triage agent uses the self-hosted Agent SDK in containers that autoscale and shrink overnight. Engineers resume each incident's session by ID. Monday's incident report shows that 14 of 31 resumed sessions had no earlier turns and requested the incident again. All 14 had run on containers removed overnight. The other 17, idle just as long on surviving containers, resumed with full history. Logs confirm the correct session ID in every resume request. All 31 showed near-zero prompt-cache reads on their first call after the night. What is the most likely root cause?",
     "options": [
-      {"id": "a", "text": "The session transcripts existed only on each container's local disk, so removing those containers during scale-down also removed the history needed to resume them.", "note": "Self-hosting makes transcript durability the team's responsibility; losing the container loses history held only on its local disk."},
-      {"id": "b", "text": "The sessions' cached prompt prefixes expired during the overnight idle period, leaving the model without access to the earlier turns when the sessions resumed.", "note": "All 31 had near-zero cache reads, yet 17 retained history; cache expiry changes processing cost, not request content."},
-      {"id": "c", "text": "Context compaction replaced the sessions' earlier turns with summaries, and the resumed agent processes could no longer load those summaries into the model's context.", "note": "The history loss follows container removal, whereas sessions idle just as long on surviving containers retained their full history."},
-      {"id": "d", "text": "The resume requests supplied session identifiers that did not match the stored transcripts, causing the agent to start fresh sessions rather than restore earlier turns.", "note": "The incident logs confirm the correct session identifier in every resume request, ruling out the proposed identifier mismatch."}
+      {
+        "id": "a",
+        "text": "The session transcripts existed only on each container's local disk, so removing those containers during scale-down also removed the history needed to resume them.",
+        "note": "Self-hosting makes transcript durability the team's responsibility; losing the container loses history held only on its local disk."
+      },
+      {
+        "id": "b",
+        "text": "The sessions' cached prompt prefixes expired during the overnight idle period, leaving the model without access to the earlier turns when the sessions resumed.",
+        "note": "All 31 had near-zero cache reads, yet 17 retained history; cache expiry changes processing cost, not request content."
+      },
+      {
+        "id": "c",
+        "text": "Context compaction replaced the sessions' earlier turns with summaries, and the resumed agent processes could no longer load those summaries into the model's context.",
+        "note": "The history loss follows container removal, whereas sessions idle just as long on surviving containers retained their full history."
+      },
+      {
+        "id": "d",
+        "text": "The resume requests supplied session identifiers that did not match the stored transcripts, causing the agent to start fresh sessions rather than restore earlier turns.",
+        "note": "The incident logs confirm the correct session identifier in every resume request, ruling out the proposed identifier mismatch."
+      }
     ],
     "explanation": "Diagnose a runtime's state loss by comparing affected and unaffected hosts; prompt caching cannot replace durable session history across container removal."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるSREチームのインシデントのトリアージエージェントは、自動で規模を調整し、夜間は縮小するコンテナで、セルフホストのAgent SDKを使います。エンジニアはインシデントごとのセッションをIDで再開します。月曜のインシデント報告では、再開した31セッションのうち14件に以前のターンがなく、インシデントを再び尋ねました。14件すべてが、夜間に削除されたコンテナで動いていました。同じ時間だけ待機していても、残ったコンテナ上のほかの17件は、履歴をすべて保持して再開しました。ログでは、再開リクエストのすべてに正しいセッションIDがあったと確認できます。31件すべてで、夜間の後の最初の呼び出しのプロンプトキャッシュ読み取りはほぼゼロでした。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "セッションの会話記録が各コンテナのローカルディスクだけにあり、規模縮小時にそれらを削除したため、再開に必要な履歴も失われた",
+        "note": "セルフホストでは、会話記録を失わずに保持する責任はチームにあります。コンテナが失われると、そのローカルディスクだけにある履歴も失われます。"
+      },
+      {
+        "id": "b",
+        "text": "夜間の待機中にセッションのキャッシュ済みプロンプトプレフィックスが期限切れとなり、再開時にモデルが以前のターンへアクセスできなくなった",
+        "note": "31件すべてでキャッシュ読み取りはほぼゼロでしたが、17件では履歴が残っていました。キャッシュの期限切れが変えるのは処理費用で、リクエストの内容ではありません。"
+      },
+      {
+        "id": "c",
+        "text": "コンテキストの圧縮でセッションの以前のターンが要約に置き換わり、再開したエージェントのプロセスが、その要約をモデルのコンテキストに読み込めなくなった",
+        "note": "履歴の消失はコンテナの削除に対応しており、同じ時間待機した残存コンテナのセッションは履歴をすべて保持していました。"
+      },
+      {
+        "id": "d",
+        "text": "再開リクエストに、保存済みの会話記録と一致しないセッション識別子が渡され、エージェントが以前のターンを復元せず、新しいセッションを開始した",
+        "note": "インシデントのログでは、再開リクエストのすべてに正しいセッション識別子があったと確認でき、この識別子の不一致は除外できます。"
+      }
+    ],
+    "explanation": "影響を受けたホストと受けなかったホストを比較して、実行環境の状態消失を診断します。プロンプトキャッシュは、コンテナを削除しても残る永続的なセッション履歴の代わりにはなりません。"
+  },
   "references": [
-    {"title": "Agent SDK: Hosting", "url": "https://code.claude.com/docs/en/agent-sdk/hosting"},
-    {"title": "Agent SDK: Work with sessions", "url": "https://code.claude.com/docs/en/agent-sdk/sessions"}
+    {
+      "title": "Agent SDK: Hosting",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+    },
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

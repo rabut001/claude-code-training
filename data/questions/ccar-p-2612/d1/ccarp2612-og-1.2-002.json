@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A commercial insurer's underwriting assistant opens one sandbox session per broker submission to examine location schedules with Claude and code. Sessions last 5-7 minutes, making 12 calls each: 30,000 input tokens without caching and 800 output tokens per call. Each session writes one workbench summary. The team's own capacity-setting names are `sandbox_max_sessions: 80`, `workspace_requests_per_minute: 1000`, `workspace_input_tokens_per_minute: 2000000`, `workspace_output_tokens_per_minute: 400000`, `workbench_writes_per_minute: 60`. Today, 3 submissions/minute run without errors; quarter-end forecasts show 8/minute for two days. Which component will fail first at quarter-end?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Calculate demand from all calls and tokens per item; a modest arrival rate can exhaust input-token capacity before concurrency or downstream limits."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある企業向け保険会社の引受審査アシスタントは、ブローカーからの申込みごとに1つのサンドボックスセッションを開き、Claudeとコードで所在地の一覧表を調べます。セッションは5〜7分続き、それぞれ12回呼び出します。呼び出しごとに、キャッシュしない入力30,000トークンと出力800トークンを使います。各セッションは作業画面に要約を1件書き込みます。チーム独自の容量設定の名前と値は `sandbox_max_sessions: 80`、`workspace_requests_per_minute: 1000`、`workspace_input_tokens_per_minute: 2000000`、`workspace_output_tokens_per_minute: 400000`、`workbench_writes_per_minute: 60` です。現在は1分3件の申込みでエラーなく動作していますが、四半期末は2日間、1分8件になる予測です。四半期末に最初に処理しきれなくなる構成要素はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サンドボックスのセッションプール。同時に開いているセッション数が、プールでホストできる数を超える",
+        "note": "1分8件の到着でセッションが7分続く場合、同時に開く56セッションは、プールの上限80に収まります。"
+      },
+      {
+        "id": "b",
+        "text": "ワークスペースのリクエスト数の上限。申込みから生じる呼び出しが、ワークスペースで許可される1分あたりのリクエスト数を超える",
+        "note": "8件の申込みでそれぞれ12回呼び出すと、1分96リクエストで、チームの上限1,000を大幅に下回ります。"
+      },
+      {
+        "id": "c",
+        "text": "ワークスペースの入力トークン上限。並行するセッションから送る入力が、ワークスペースで許可される1分あたりのトークン数を超える",
+        "note": "呼び出しが広がることで、入力は1分あたり8 × 12 × 30,000 = 2,880,000トークンとなり、2,000,000を超えます。その後、スロットリングでセッションが長くなり、プールが埋まります。"
+      },
+      {
+        "id": "d",
+        "text": "引受審査担当者の作業画面。セッションの終了時に書き込む要約が、作業画面で受け付けられる1分あたりの書き込み数を超える",
+        "note": "申込みごとに1件の要約なので、必要な書き込みは1分8回であり、作業画面の上限60まで十分な余裕があります。"
+      }
+    ],
+    "explanation": "項目ごとにすべての呼び出しとトークンから需要を計算します。到着率が低くても、同時実行数や後続の処理の上限に達する前に、入力トークンの容量を使い切ることがあります。"
+  },
   "references": [
     {
       "title": "Claude API: Rate limits",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
