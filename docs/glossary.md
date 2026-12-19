@@ -309,6 +309,9 @@
 | release channel | リリースチャネル | |
 | settlement（決済） | 精算 | |
 | commit trailer | コミットトレーラー | |
+| deferred processing | 遅延処理 | 後から実行する処理 |
+| acceptance set | 受け入れ用の評価セット | |
+| typed note | 文字で入力された記録 | スキャンしたFAXとの対比 |
 | threat model | 脅威モデル | |
 | off-cycle payment | 定例外の支払い | 給与計算の文脈 |
 | underwriter | 引受審査担当者 / 融資審査担当者 | 保険と融資の文脈で使い分ける |
