@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
-    "question": "A freight assistant finds this week's shipments missing delivery scans: about 40 carrier-API pages of 50 events, each requiring the preceding cursor. Trace through the carrier-hosted MCP server: 41 Claude calls, 40 page requests, about 100 seconds. Claude takes 2 to 4 seconds/call across all measured tiers; pages take 0.3 seconds/request, including 0.1 seconds reaching the server. Dispatchers require answers within 60 seconds. The carrier maintains the server; teams cannot add tools but can host its published package. The assistant's sandbox already has the equivalent carrier command-line tool and read-only token; agent-written scripts start in about 1 second. Which approach best meets the deadline, and what does it trade away?",
+    "question": "Dispatchers ask a freight assistant several times daily which of this week's shipments lack delivery scans. Answering takes about 40 carrier-API pages, each requiring the preceding cursor. Through the carrier-hosted MCP server, one such request took 41 Claude calls, 40 page requests, and about 100 seconds. Each Claude call takes 2 to 4 seconds on every model measured; pages take 0.3 seconds/request, including 0.1 seconds reaching the server. Answers are due within 60 seconds. The team cannot add tools to the carrier's server but can host its published MCP package. The assistant's sandbox can call the carrier API directly with a read-only key; scripts there start in about 1 second. Which approach best meets the deadline?",
     "options": [
       {
         "id": "a",
         "text": "Keep the hosted MCP server and request several pages per turn, reducing Claude calls through revised instructions while retaining the carrier's maintained integration.",
-        "note": "Each page needs the preceding cursor, so pages cannot be requested together to reduce the 41 Claude calls."
+        "note": "Each next cursor requires the previous result, so revised instructions cannot request dependent pages together or remove their model round trips."
       },
       {
         "id": "b",
-        "text": "Have the assistant write and run a sandbox script that pages through the command-line tool and returns shipments missing delivery scans; accept relying on model-written code.",
-        "note": "Code follows the cursors without intervening Claude calls; model calls, startup, and page requests together fit within 60 seconds."
+        "text": "Use a sandbox script that reads the carrier-API pages in sequence and returns only unscanned shipments; accept maintaining the script instead of the carrier's integration.",
+        "note": "Move fixed-rule iteration into code: the script starts in about 1 second and fetches forty pages in about 12 seconds, leaving deadline headroom."
       },
       {
         "id": "c",
         "text": "Host the carrier's MCP package alongside the assistant, removing the network hop from each page request; accept responsibility for deploying package updates released by the carrier.",
-        "note": "Removing 4 seconds of network time leaves at least 90 seconds of model calls and page requests."
+        "note": "Removing the network hop saves only four seconds; at least 41 two-second model calls still exceed the deadline."
       },
       {
         "id": "d",
         "text": "Delegate paging through the carrier's MCP tools to another agent that reports shipments missing delivery scans, keeping the page contents out of the assistant's own context.",
-        "note": "The separate agent still needs model turns for 40 pages, taking at least 80 seconds before other overhead."
+        "note": "A separate agent still makes sequential model calls for the forty dependent pages, exceeding 60 seconds before its final answer."
       }
     ],
-    "explanation": "When sequential calls follow a fixed rule, a script can remove model round trips while adding dependence on generated code."
+    "explanation": "Put deterministic iteration in code to avoid repeated model round trips; relocating or delegating the same tool loop does not remove them."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "配車担当者は1日に数回、今週のどの荷物に配達スキャンがないかを貨物アシスタントに尋ねます。回答には運送会社の API の約40ページが必要で、各ページには前のページのカーソルが必要です。運送会社がホストする MCP サーバー経由の1要求では、Claude を41回、ページを40回呼び、約100秒かかりました。Claude の各呼び出しは測定した全モデルで2〜4秒、ページはサーバー到達の0.1秒を含め1回0.3秒です。回答期限は60秒です。チームは運送会社のサーバーにツールを足せませんが、公開された MCP パッケージを自前でホストできます。アシスタントのサンドボックスは読み取り専用のキーで運送会社の API を直接呼べ、スクリプトは約1秒で起動します。期限に最もよく合う方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ホストされた MCP サーバーを維持し、1ターンで複数ページを要求する。運送会社が保守する連携を残しつつ、指示を見直して Claude の呼び出しを減らす",
+        "note": "次のカーソルには前の結果が必要なため、指示を変えても依存するページをまとめて要求したり、モデルの往復をなくしたりできません。"
+      },
+      {
+        "id": "b",
+        "text": "サンドボックスのスクリプトで運送会社の API のページを順に読み、スキャンのない荷物だけを返す。運送会社の連携の代わりにスクリプトを保守することを受け入れる",
+        "note": "規則で決まる反復をコードに移します。起動約1秒と40ページの取得約12秒で済み、期限まで余裕が残ります。"
+      },
+      {
+        "id": "c",
+        "text": "運送会社の MCP パッケージをアシスタントの隣でホストし、各ページ要求のネットワークの往復を取り除く。運送会社が公開するパッケージの更新を展開する責任を受け入れる",
+        "note": "ネットワークの往復を除いても4秒しか減りません。少なくとも41回の2秒のモデル呼び出しだけで期限を超えます。"
+      },
+      {
+        "id": "d",
+        "text": "運送会社の MCP ツールによるページ取得を別のエージェントに任せ、配達スキャンのない荷物を報告させる。ページ内容をアシスタント自身のコンテキストに入れずに済ませる",
+        "note": "別エージェントでも、依存する40ページにモデル呼び出しを順次行い、最終回答前に60秒を超えます。"
+      }
+    ],
+    "explanation": "決定的な反復はコードに置いてモデルとの繰り返しの往復を避けます。同じツールのループを移動・委任しても、往復はなくなりません。"
+  },
   "references": [
     {
       "title": "Claude API: Programmatic tool calling",
@@ -46,5 +74,8 @@
       "url": "https://www.anthropic.com/research/code-execution-with-mcp"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
