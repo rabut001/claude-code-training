@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A hospital's patient-portal engineering team uses Claude Code in auto mode. Every push to the shared remote requires the developer's confirmation at execution; all other work must stay prompt-free. Project settings contain `\"ask\": [\"Bash(git push *)\"]`. Last month Claude wrote git commands directly for all 64 pushes: 51 used `git push ...` and prompted; 13 used four other forms and did not, including `git -C services/portal push origin` and `bash -c \"git push origin HEAD\"`. Two forms first appeared last week. Which change most effectively makes every push require confirmation while keeping other work prompt-free?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "When a checkpoint must cover an operation across command forms, inspect the full command before execution and request confirmation for that operation."
   },
-  "ja": { "status": "todo" },
+  "ja": {
+    "status": "draft",
+    "question": "ある病院の患者ポータルの開発チームは、auto modeでClaude Codeを使っています。共有リモートへのpushは、実行時に毎回開発者の確認が必要で、ほかの作業はすべて承認プロンプトなしで進める必要があります。プロジェクト設定には `\"ask\": [\"Bash(git push *)\"]` があります。先月のpush全64回で、Claudeはgitコマンドを直接書きました。51回は `git push ...` を使って承認プロンプトが出ましたが、13回は `git -C services/portal push origin` や `bash -c \"git push origin HEAD\"` を含むほかの4つの形を使い、出ませんでした。うち2つの形は先週初めて現れました。ほかの作業を承認プロンプトなしに保ち、すべてのpushで確認を必須にする最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "シェルコマンドごとに実行前の確認を追加し、コマンド全体を読んで、共有リモートにpushする場合は必ず開発者に確認を求める",
+        "note": "ツール使用前のコマンドの確認なら、コマンドの形が異なっても人の確認を必須にでき、関係のないauto modeの作業は承認プロンプトなしで続けられます。"
+      },
+      {
+        "id": "b",
+        "text": "`git push` で始まるコマンド向けの既存のプロジェクトルールに加え、先月のレビューで見つかった追加の形をそれぞれ対象に、確認を求めるルールを拡張する",
+        "note": "ルールが対象にするのは指定した形です。先週2つの新しい形が現れたため、観測済みの形を対象にしても、今後の派生形は確認されません。"
+      },
+      {
+        "id": "c",
+        "text": "確認を求めるルールを、`git push` で始まるコマンドの拒否ルールに置き換え、開発者がレビュー後に自身の端末からClaudeのコミットを公開する状態にする",
+        "note": "この先頭文字列では、ほかの形を依然として見逃します。一方、通常の形を拒否すると、必要な確認の経路がなくなります。"
+      },
+      {
+        "id": "d",
+        "text": "セッションをManual modeへ切り替え、Claudeが使うどの形のpushも含め、実行前に開発者がシェルコマンドを1つずつレビューして承認する状態にする",
+        "note": "手動の承認はほかのシェル作業にも広がり、push以外はすべて承認プロンプトなしにするという要件に反します。"
+      }
+    ],
+    "explanation": "確認が、コマンドの形によらずある操作を対象にする必要がある場合は、実行前にコマンド全体を調べ、その操作の確認を求めます。"
+  },
   "references": [
     {
       "title": "Claude Code: Configure permissions",
@@ -50,5 +78,8 @@
       "url": "https://code.claude.com/docs/en/auto-mode-config.md"
     }
   ],
-  "source": { "kind": "original", "license": "MIT" }
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

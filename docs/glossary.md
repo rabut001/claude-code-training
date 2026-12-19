@@ -305,6 +305,10 @@
 | workload identity | ワークロードID | |
 | coordinator | 調整役 | |
 | runtime | 実行環境 | CCAR-P 2612の確認済み訳に合わせる |
+| organization policy | 組織ポリシー | |
+| release channel | リリースチャネル | |
+| settlement（決済） | 精算 | |
+| commit trailer | コミットトレーラー | |
 | threat model | 脅威モデル | |
 | off-cycle payment | 定例外の支払い | 給与計算の文脈 |
 | underwriter | 引受審査担当者 / 融資審査担当者 | 保険と融資の文脈で使い分ける |
