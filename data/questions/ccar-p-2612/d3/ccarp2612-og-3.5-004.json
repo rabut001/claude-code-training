@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "An insurer's underwriting assistant searches 4,000 product guides, revised a few times yearly. Guides are chunked, embedded, and searched by meaning; Claude receives the ten best matches. A 300-question evaluation found 42 missing answer chunks. In 35 misses, chunks omit the product and edition year named in the question and rank below 300. One reads, 'The limit doubles for vessels over 20 years old'; the question specifies the 2025 marine cargo guide. Current p95 latency is 3 seconds; the limit is 6 seconds. Which change would most effectively address these misses within the time limit?",
+    "question": "An insurer's underwriting assistant searches 4,000 product guides, revised a few times yearly. Guides are chunked, embedded, and searched by meaning; each chunk starts with its guide's title and edition, and Claude receives the ten best matches. A 300-question evaluation found 42 missing answer chunks. In 35, the chunk uses terms defined several pages earlier, in guides without consistent headings: one reads, 'The limit doubles for vessels over 20 years old,' where 'the limit' is the refrigerated-cargo spoilage limit. These chunks rank below 300. Current p95 latency is 3 seconds; the limit is 6 seconds. Which change would most effectively address these misses within the time limit?",
     "options": [
       {
         "id": "a",
         "text": "Before indexing, generate and prepend a short context for each chunk from its whole guide, then embed and index it; accept the one-time preprocessing work.",
-        "note": "Document-derived context identifies each chunk's subject before embedding and keyword indexing, addressing the missing information once per chunk."
+        "note": "Restore missing meaning before indexing: guide-derived context identifies what each fragment refers to, which titles and editions alone cannot supply."
       },
       {
         "id": "b",
-        "text": "Add a keyword index over the existing chunks and merge its matches with meaning-based results; accept maintaining two indexes to improve matching of product names and years.",
-        "note": "Keyword matching needs the words in the indexed text; the missed chunks contain neither product nor edition year."
+        "text": "Add a keyword index over the existing chunks and merge its matches with meaning-based results; accept maintaining two indexes to improve matching of exact terms.",
+        "note": "Keyword search over existing chunks cannot match the missing coverage name when that name is absent from the fragment."
       },
       {
         "id": "c",
         "text": "Replace the embedding model with a larger, more accurate one and re-embed the chunks; accept rebuilding embeddings to capture finer distinctions in the existing chunk text.",
-        "note": "A different embedding model still encodes text that does not identify the product or edition being queried."
+        "note": "A larger embedding model still receives fragments without the earlier definitions needed to identify their subject."
       },
       {
         "id": "d",
         "text": "Pass the best 40 chunks to Claude instead of ten; accept a modest increase in processing time to include answer passages outside the current retrieval cut-off.",
-        "note": "A cut-off of 40 cannot include the missing chunks ranked below 300, regardless of available latency headroom."
+        "note": "The answer chunks rank below 300, so increasing the returned set from ten to forty still excludes them."
       }
     ],
-    "explanation": "Supply each chunk's document context during preprocessing so retrieval can match its subject without adding a contextualization step to every question."
+    "explanation": "When chunking removes the context needed to identify a passage, restore that context before creating the representations used for retrieval."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある保険会社の引受アシスタントは、年に数回改訂される4,000冊の商品ガイドを検索します。ガイドをチャンク分割して埋め込みを作り、意味で検索します。各チャンクの先頭にはガイド名と版があり、Claude に上位10件を渡します。300問の評価で、答えのチャンクの欠落が42件ありました。うち35件では、見出しが統一されていないガイドで数ページ前に定義した用語を使っていました。例えば「船齢20年超の船舶では限度額が2倍になる」の「限度額」は冷蔵貨物の腐敗補償の限度額を指します。これらのチャンクは300位より下です。現状のレイテンシは p95 で3秒、上限は6秒です。時間内で欠落に最も効果的に対処する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "インデックス作成前に、各チャンクの短い文脈をガイド全体から生成して先頭に付け、その後に埋め込みとインデックスを作る。1回限りの前処理を受け入れる",
+        "note": "インデックス作成前に欠けた意味を補います。ガイド由来の文脈が断片の指す内容を明らかにし、題名と版だけでは補えない情報を与えます。"
+      },
+      {
+        "id": "b",
+        "text": "既存のチャンクにキーワードインデックスを加え、意味検索の結果と統合する。完全一致する用語の照合を改善するため、2つのインデックスの保守を受け入れる",
+        "note": "既存チャンクのキーワード検索では、断片にない補償の名前と照合することはできません。"
+      },
+      {
+        "id": "c",
+        "text": "埋め込みモデルをより大きく正確なものに替え、チャンクの埋め込みを作り直す。既存のチャンクの文章の細かな違いを捉えるため、埋め込みの再構築を受け入れる",
+        "note": "埋め込みモデルを大きくしても、対象を特定するのに必要な前方の定義を欠いた断片が入力されるままです。"
+      },
+      {
+        "id": "d",
+        "text": "上位10件ではなく40件のチャンクを Claude に渡す。現行の検索対象の順位外の答えの箇所も含めるため、処理時間が少し増えることを受け入れる",
+        "note": "答えのチャンクは300位より下なので、返す件数を10から40に増やしても入りません。"
+      }
+    ],
+    "explanation": "チャンク分割で箇所の対象を特定する文脈が失われる場合は、検索に使う表現を作る前にその文脈を補います。"
+  },
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
