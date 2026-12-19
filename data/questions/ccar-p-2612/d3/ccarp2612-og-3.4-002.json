@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "An SRE triage agent handles 900 alerts daily through log-search, change-lookup, and runbook subagents. Traces retain tool outcomes and error categories: a completed run shows change-lookup `tool_result` `{\"is_error\": true, \"content\": \"authorization failed\"}`, log-search `tool_result` without `is_error`, and the coordinator's final response `\"stop_reason\": \"end_turn\"`. For nine days, every change lookup failed, but summaries reported 'no recent changes', normally true for 40% of alerts. Run completion stayed 99.5% (alert below 98%); model API errors stayed 0.3% per subagent (combined alert above 2%); tokens per run fell 4% (alert beyond 20% deviation). Summaries looked normal; later review found two missed deployments behind outages. What monitoring element was missing?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Alert on the outcomes of individual steps when successful run completion can conceal a failed dependency and a superficially plausible result."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるSREのトリアージエージェントは、ログ検索、変更履歴検索、手順書のサブエージェントを使い、1日900件のアラートを処理します。トレースにはツールの結果とエラーの分類が保存されます。完了した実行には、変更履歴検索の `tool_result` が `{\"is_error\": true, \"content\": \"authorization failed\"}`、ログ検索の `tool_result` には `is_error` がなく、調整役の最終応答は `\"stop_reason\": \"end_turn\"` と記録されています。9日間すべての変更履歴検索が失敗しましたが、要約には「最近の変更なし」と報告されました。通常もアラートの40%では、それが正しい結果です。実行の完了率は99.5%のままで、98%未満がアラートの条件です。モデルAPIのエラーは各サブエージェントで0.3%のままで、全体で2%を超えるとアラートが出ます。実行あたりのトークンは4%減り、20%を超えるずれがアラートの条件です。要約は正常に見えましたが、後の調査で、障害の原因だったデプロイが2件見落とされていたと分かりました。監視に欠けていたものはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "記録された呼び出し結果とエラーの分類を使い、各ツールの失敗率が通常より高くなったら当番チームに知らせる、ツールごとの失敗率のアラート",
+        "note": "処理段階ごとの失敗のアラートでは、調整役が実行を完了し、もっともらしい要約を作っても、ツールの障害を検知できます。"
+      },
+      {
+        "id": "b",
+        "text": "3つのサブエージェントそれぞれに現在のしきい値を適用し、集計で薄まる障害を明らかにする、サブエージェント別のモデルAPIのエラー率のアラート",
+        "note": "各サブエージェントのモデルAPIのエラー率は0.3%のままでした。失敗はツール呼び出しで起きていました。"
+      },
+      {
+        "id": "c",
+        "text": "実行あたりの処理量の変化への感度を上げるために、週ごとの基準値からのずれを10%に厳しくした、トークン使用量のアラート",
+        "note": "実行あたりのトークンは4%しか減っていないため、しきい値を半分の10%にしても、このインシデントは見逃します。"
+      },
+      {
+        "id": "d",
+        "text": "次のインシデントレビューの前に、記述にコンテキストの不足がないか確認する、当番のリーダーによるトリアージ要約のサンプルの週次レビュー",
+        "note": "「最近の変更なし」は多くのアラートで実際にも起こる結果だったため、要約は正常に見えました。"
+      }
+    ],
+    "explanation": "実行が正常に完了しても、依存先の失敗が表面上もっともらしい結果に隠れる場合は、個々の処理段階の結果に対してアラートを出します。"
+  },
   "references": [
     {
       "title": "Claude Code: Monitoring",
@@ -46,5 +74,8 @@
       "url": "https://code.claude.com/docs/en/agent-sdk/observability"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

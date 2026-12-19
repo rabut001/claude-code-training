@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "An insurer's claims-intake agent uses `search_policy` and `get_claim` for reads, `send_claim_email` for claimant emails, and `update_claim_status` for claims-system writes. A wrapper retries any failed or timed-out tool call. An incident review records two acknowledgment emails: the provider accepted the first, its client timed out, and the wrapper resent it. Read-only calls fail transiently about 1% of the time at peak and succeed on retry. Acknowledgments are due within minutes. The team proposes disabling automatic retries for all four tools. How should the architect evaluate this proposal?",
     "options": [
@@ -35,12 +37,41 @@
     ],
     "explanation": "Preserve recovery for operations safe to repeat, and make retries of external effects safe through deduplication at the tool boundary."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある保険会社の保険金請求受付エージェントは、読み取りに `search_policy` と `get_claim`、請求者へのメールに `send_claim_email`、請求管理システムへの書き込みに `update_claim_status` を使います。ラッパーは失敗またはタイムアウトしたツール呼び出しをすべて再試行します。インシデントレビューには、受付確認メールが2通送られたことが記録されています。メール提供者が最初の送信を受け付けた後、クライアントがタイムアウトし、ラッパーが再送しました。読み取り専用の呼び出しは、ピーク時に約1%が一時的に失敗し、再試行で成功します。受付確認は数分以内に送る必要があります。チームは4つのツールすべてで自動再試行を無効にすることを提案しています。アーキテクトはこの提案をどう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "4つのツールすべてで提案を採用し、失敗を保険金請求の担当者に知らせ、人が失敗した各呼び出しを繰り返すかどうか判断できる状態にする",
+        "note": "一時的な読み取りの失敗からの有効な回復を取り除き、安全な自動再試行を、不要な手動の判断に変えてしまいます。"
+      },
+      {
+        "id": "b",
+        "text": "読み取りにはバックオフ付きの再試行を残し、メールと状態更新のツールでは、意図した操作ごとに1つのキーを再試行でも使い続けて、作用が生じる境界で重複を排除する",
+        "note": "読み取りは再試行で安全に回復できます。外部の状態を変えるツールは、再び作用を生じさせる前に、繰り返された操作だと認識する必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "受付確認メールは送信前に保険金請求の担当者の承認を必須とし、承認済みのメールとほかのツールでは、ラッパーの現在の再試行を維持する",
+        "note": "承認はツール呼び出しの前に行われるため、クライアントのタイムアウト後に、ラッパーは承認済みのメールを繰り返し送信できます。"
+      },
+      {
+        "id": "d",
+        "text": "メールツールのクライアントのタイムアウトを長くして、通常はラッパーが呼び出しを打ち切る前にメール提供者の受付通知が届く状態にし、すべてのツールで現在の再試行を維持する",
+        "note": "長く待てばタイムアウトは減るかもしれませんが、受付通知がタイムアウト後に届けば、さらにメールを送るおそれが残ります。"
+      }
+    ],
+    "explanation": "繰り返しても安全な操作の回復を維持し、外部への作用を伴う再試行は、ツールの境界で重複を排除することで安全にします。"
+  },
   "references": [
     {
       "title": "Claude API: Errors",
       "url": "https://platform.claude.com/docs/en/api/errors"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A freight forwarder's urgent-shipment assistant must display a carrier code within 4 seconds p95 and match senior dispatchers' choices at least 94%. Its record retains only the code and one-sentence reason. Each request supplies about 2,000 tokens of shipment data and routing rules. The debugging-era prompt requires copying every shipment field word for word, about 1,000 tokens, before returning the code and reason. Current p95 is 7.5 seconds, about 90% generating output, with 96% agreement. A smaller-tier trial was about twice as fast with 90% agreement. Which change best meets the time requirement while preserving required accuracy?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "Shorten unused output when generation dominates latency, preserving the decision and its evidence rather than trading away accuracy for speed."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある貨物運送取扱業者の緊急配送アシスタントは、p95で4秒以内に運送会社のコードを表示し、熟練の配車担当者の選択と94%以上一致する必要があります。記録に残すのはコードと1文の理由だけです。各リクエストでは、荷物のデータと配送ルールを約2,000トークン渡します。デバッグ時に作ったプロンプトは、コードと理由を返す前に、荷物の全フィールドを一字一句そのまま、約1,000トークン分書き写すことを求めています。現在のp95は7.5秒で、約90%が出力の生成にかかり、一致率は96%です。小型のモデル階層の試行では、約2倍速く、一致率は90%でした。必要な正確さを維持しつつ、時間の要件を満たす最善の変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "荷物の情報の書き写しを取り除き、運送会社のコードと理由だけを返す。配車担当者と記録で使うものを残しながら、詳細なデバッグ出力がなくなることを受け入れる",
+        "note": "使われていない逐語的なコピーを取り除くと、根拠を渡さなくしたり運送会社の選択作業を変えたりせずに、大部分を占める生成処理を減らせます。"
+      },
+      {
+        "id": "b",
+        "text": "運送会社の選択を、試行で評価した小型のモデル階層に移す。現在の出力の生成が速くなることと引き換えに、測定された正確さとのトレードオフを受け入れる",
+        "note": "試行の速度では約3.75秒になりますが、一致率90%は必要な94%を下回ります。"
+      },
+      {
+        "id": "c",
+        "text": "リクエストの冒頭で繰り返す配送ルールと指示をキャッシュする。配車ごとに処理する入力を減らすことと引き換えに、再利用するプロンプトの内容を維持することを受け入れる",
+        "note": "入力の処理をすべてなくしても、生成に約6.75秒残り、4秒の制限を超えます。"
+      },
+      {
+        "id": "d",
+        "text": "現在の出力順序を維持し、生成中の応答をコンソールにストリーミングする。段階的な表示を受け入れ、生成が終わる前に配車担当者が読み始められる状態にする",
+        "note": "必要な運送会社のコードは、コピーしたフィールドの後にあります。ストリーミングでは先行する文章を表示できますが、コードの生成は速まりません。"
+      }
+    ],
+    "explanation": "生成がレイテンシの大部分を占める場合は、使われていない出力を短縮します。速度のために正確さを犠牲にするのではなく、判断とその根拠を維持します。"
+  },
+  "supplement": {
+    "ja": "p95 は95パーセンタイルを表します。応答時間の場合、測定した応答の約95%がその時間以内に収まることを意味します。",
+    "en": "p95 denotes the 95th percentile. For response time, approximately 95% of the measured responses complete within that time."
+  },
   "references": [
     {
       "title": "Claude API: Reducing latency",
@@ -46,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

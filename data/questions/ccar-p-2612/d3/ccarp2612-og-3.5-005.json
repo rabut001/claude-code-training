@@ -18,9 +18,18 @@
   "en": {
     "question": "An electronics retailer's support assistant uses indexed retrieval over 9,000 product manuals. Answers must use manuals; uncovered questions must receive no guessed answer. At indexing, added or revised manuals are split into chunks, embedded, and stored, outside question processing. At retrieval, each question searches indexes and combines results into one candidate list. After retrieval, candidates are checked and trimmed before Claude answers. For each step, select the stage where it is performed.",
     "choices": [
-      {"id": "indexing", "text": "At indexing"},
-      {"id": "retrieval", "text": "At retrieval"},
-      {"id": "after-retrieval", "text": "After retrieval"}
+      {
+        "id": "indexing",
+        "text": "At indexing"
+      },
+      {
+        "id": "retrieval",
+        "text": "At retrieval"
+      },
+      {
+        "id": "after-retrieval",
+        "text": "After retrieval"
+      }
     ],
     "options": [
       {
@@ -51,7 +60,52 @@
     ],
     "explanation": "Prepare searchable representations before questions arrive, retrieve candidates for each question, then filter their relevance before generating a grounded answer."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある電子機器小売業者のサポートアシスタントは、9,000件の製品マニュアルに対するインデックスを使った検索を利用します。回答にはマニュアルを使う必要があり、記載のない質問に推測で答えてはいけません。インデックス作成時には、追加・改訂されたマニュアルをチャンクに分け、埋め込みを作成して保存します。これは質問の処理とは別に行います。検索時には、質問ごとにインデックスを検索し、結果を1つの候補一覧にまとめます。検索後には、Claudeが答える前に候補を確認し、絞り込みます。それぞれの処理が実施される段階を選んでください。",
+    "choices": [
+      {
+        "id": "indexing",
+        "text": "インデックス作成時"
+      },
+      {
+        "id": "retrieval",
+        "text": "検索時"
+      },
+      {
+        "id": "after-retrieval",
+        "text": "検索後"
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "各チャンクの埋め込みを作成する前に、その製品とマニュアルの節を示す短いコンテキストをチャンクの先頭に加える",
+        "note": "コンテキストは保存されるチャンクの一部になるため、マニュアルの処理中、埋め込みの作成前に加えます。"
+      },
+      {
+        "id": "b",
+        "text": "埋め込みのインデックスと並行して、同じチャンクに対するキーワードインデックスを構築する",
+        "note": "検索できる形式を構築することは、マニュアルの前処理です。質問からインデックスを検索する前に、完了している必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "顧客の質問で両方のインデックスを検索し、順位付きの2つの結果一覧を統合する",
+        "note": "検索と結果の統合により、その質問に対して検索の段階が返す、1つの候補一覧を作成します。"
+      },
+      {
+        "id": "d",
+        "text": "リランキングモデルで、質問に対する候補のスコアを再計算し、上位5件だけを残す",
+        "note": "スコアの再計算は検索された候補に対して行い、Claudeが回答用の文書の一節を受け取る前に、既存の一覧を絞り込みます。"
+      },
+      {
+        "id": "e",
+        "text": "スコアを再計算した最良の候補がしきい値を下回った場合、文書の一節の代わりに記載なしという結果を返す",
+        "note": "この確認はスコアを再計算した候補を使い、根拠の弱い箇所が回答を裏付けるものとして渡されることを防ぎます。"
+      }
+    ],
+    "explanation": "質問が来る前に検索できる形式を準備し、質問ごとに候補を検索した後、根拠に基づく回答を生成する前に、関連性で候補を絞り込みます。"
+  },
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
@@ -62,5 +116,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

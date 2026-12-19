@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "An invoicing SaaS gives each tenant an assistant using its billing MCP server over HTTP. The architecture shows clients obtain tokens for signed-in users; the server verifies signatures and issuance for itself, never forwarding tokens. It calls billing through an integration account with access to every tenant, passing a `customer_id` the model supplies from conversation. A tenant A user asks about a company served by tenant B and receives its invoice totals. Billing's audit log records the integration account requesting tenant B's `customer_id`. What change would most effectively prevent this disclosure on subsequent calls?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "An intermediary's broader credential must not turn a valid user's request into access beyond that user's own authorization."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある請求書発行SaaSは、HTTP経由で請求のMCPサーバーを使うアシスタントを各テナントに提供しています。構成図には、クライアントがサインイン済みユーザーのトークンを取得し、サーバーが署名と自分宛てに発行されたことを検証し、トークンを転送しないことが示されています。サーバーは全テナントにアクセスできる連携用アカウントで請求システムを呼び出し、モデルが会話から指定した `customer_id` を渡します。テナントAのユーザーがテナントBのサービスを受ける会社について質問したところ、その会社の請求額の合計が返されました。請求システムの監査ログには、連携用アカウントがテナントBの `customer_id` をリクエストしたことが記録されています。今後の呼び出しでこの情報開示を最も効果的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "クライアントのトークンを請求のMCPサーバーのアドレスにひも付け、請求APIを呼び出す前に、ほかのサービス向けに発行されたトークンを拒否する",
+        "note": "サーバーはすでに自分宛てに発行されたトークンであることを検証しています。この変更では、連携用アカウントのアクセスを制限できません。"
+      },
+      {
+        "id": "b",
+        "text": "請求のMCPサーバー用のクライアントのトークンの有効期間を短くし、ユーザーに新しいトークンを取得する頻度を上げるよう求める",
+        "note": "情報開示はサインイン済みユーザーの有効なリクエストに続いて起きたため、有効期間を短くしても同じアクセス経路が残ります。"
+      },
+      {
+        "id": "c",
+        "text": "請求のMCPサーバーで検証済みのトークンからテナントとユーザーの識別情報を取得し、顧客に関するリクエストごとに、そのユーザーのアクセス権を確認する",
+        "note": "連携用アカウントの広い権限を貸し与えるのではなく、呼び出しごとに検証済みユーザーに付与された権限を適用する必要があります。"
+      },
+      {
+        "id": "d",
+        "text": "請求ツールに渡された `customer_id` をすべて記録し、リクエストされた顧客が別のテナントに属する場合に、セキュリティー部門にアラートを出す",
+        "note": "アラートではテナントをまたぐリクエストを事後に把握できますが、その前に請求額の合計が開示されてしまいます。"
+      }
+    ],
+    "explanation": "仲介するシステムが持つ広い権限の認証情報によって、有効なユーザーのリクエストが、そのユーザー自身の認可範囲を超えるアクセスに変わらないようにする必要があります。"
+  },
   "references": [
     {
       "title": "MCP: Security best practices",
@@ -46,5 +74,8 @@
       "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

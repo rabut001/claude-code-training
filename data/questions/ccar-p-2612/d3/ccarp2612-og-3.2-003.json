@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "A platform team runs an Agent SDK reviewer in a fresh container for each open-source pull request, including external submissions. Its configuration includes `MODEL_API_KEY`, scoped to the review workspace with a spend limit, and `REPO_TOKEN`, permitted only to post review comments. Egress allows only the model API and git host; the checkout is read-only. A security review notes that the shell tool executes build scripts that contributors can change. Posting review comments is the agent's only intended output. What change would most effectively remove credential exposure while preserving this workflow?",
     "options": [
@@ -35,12 +37,41 @@
     ],
     "explanation": "Credentials needed for authenticated service calls belong outside the boundary that executes untrusted code, rather than in that code's environment."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるプラットフォームチームは、外部からの投稿も含め、オープンソースのプルリクエストごとに新しいコンテナでAgent SDKのレビュー役を実行します。設定には、レビュー用ワークスペースに範囲を絞り支出上限を設けた `MODEL_API_KEY` と、レビューコメントの投稿だけを許可する `REPO_TOKEN` があります。外向きの通信先はモデルAPIとgitホストだけで、チェックアウトしたファイルは読み取り専用です。セキュリティーレビューでは、投稿者が変更できるビルドスクリプトをシェルのツールが実行することが指摘されました。エージェントに意図されている出力は、レビューコメントの投稿だけです。このワークフローを維持しながら、認証情報の露出を最も効果的に取り除く変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "コンテナからの外向きのネットワークアクセスをモデルAPIとgitホストに制限し、ビルドスクリプトからほかの宛先への接続を遮断する",
+        "note": "その外向きの通信制限はすでに存在し、スクリプトは引き続き認証情報を読み取ったり、許可されたホストで使ったりできます。"
+      },
+      {
+        "id": "b",
+        "text": "レビューごとに有効期限が1時間の新しい認証情報を発行し、プルリクエスト用の新しいコンテナが実行を開始するたびに、注入する値を入れ替える",
+        "note": "有効期間を短くすると悪用できる時間は減りますが、レビュー中は、投稿者が制御するスクリプトから両方の認証情報を読み取れます。"
+      },
+      {
+        "id": "c",
+        "text": "リポジトリのトークンを読み取り専用のアクセスに制限し、モデルのキーについては、コンテナからのレビュー用リクエストに現在のワークスペースの範囲と支出上限を維持する",
+        "note": "リポジトリのトークンを読み取り専用にすると、必須のレビューコメントを投稿できなくなり、両方の認証情報の値はコンテナ内に残ります。"
+      },
+      {
+        "id": "d",
+        "text": "コンテナの外にあるプロキシ経由でサービスを呼び出し、プロキシが外向きのリクエストに両方の認証情報を加えて、その値をエージェントの環境の外に置く",
+        "note": "外部のプロキシなら、認証を伴う呼び出しを維持しながら、エージェントの境界内で実行されるコードから、どちらの認証情報も読み取れない状態にできます。"
+      }
+    ],
+    "explanation": "認証を伴うサービス呼び出しに必要な認証情報は、信頼できないコードの環境内ではなく、そのコードを実行する境界の外に置く必要があります。"
+  },
   "references": [
     {
       "title": "Agent SDK: Secure deployment",
       "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

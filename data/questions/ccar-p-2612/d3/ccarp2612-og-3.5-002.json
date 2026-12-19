@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A health insurer's call-center assistant must answer coverage questions for any plan while members wait. Its 60,000 policy documents total 90 million tokens, republished Mondays and unchanged during the week. Each question needs one or two passages about one benefit. Limits: p95 4 seconds, $0.02/question, 150,000 input tokens/request. Prototypes: tool search takes 3 to 6 sequential searches at 1.5 seconds each; chunk-index retrieval achieves p95 2.5 seconds, $0.01/question. Each plan totals 300,000 to 500,000 tokens; the 300 most-asked documents total 140,000 tokens, covering 70% of questions. Which architecture best fits, and what maintenance is required?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "Precompute retrieval for large, stable corpora with localized answers when runtime exploration exceeds latency limits, accepting the work of maintaining an index."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある医療保険会社のコールセンターのアシスタントは、加入者を待たせている間に、どのプランの補償内容についても答える必要があります。60,000件の保険文書は合計9,000万トークンで、月曜に再公開され、週の途中では変わりません。各質問には、1つの給付についての1〜2か所が必要です。上限はp95が4秒、質問あたり0.02ドル、リクエストあたり入力150,000トークンです。試作では、ツールによる検索は1.5秒の検索を順番に3〜6回行い、チャンクのインデックスを使う検索はp95が2.5秒、質問あたり0.01ドルでした。各プランの文書全体は300,000〜500,000トークンです。質問が最も多い300件の文書は合計140,000トークンで、質問の70%をカバーします。最も適したアーキテクチャと、必要な保守作業はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "保険文書のリポジトリを検索するツールをアシスタントに持たせる。実行時に探索することを受け入れ、該当する給付の記載が見つかるまで参照先をたどれる状態にする",
+        "note": "1.5秒の検索を順番に3〜6回行うと4.5〜9秒かかり、生成の前にすでに4秒の制限を超えます。"
+      },
+      {
+        "id": "b",
+        "text": "月曜のリリースごとに、チャンク分割した保険文書のインデックスを作り、質問ごとに上位の箇所を検索する。週次でインデックスを作成するパイプラインの構築と運用を受け入れる",
+        "note": "インデックスの作成は、変化のない文書と一節で答えられる質問に適しています。リリース時にインデックスを作り直すなら、測定されたレイテンシと費用は制限に収まります。"
+      },
+      {
+        "id": "c",
+        "text": "各リクエストに加入者のプランの文書全体を含め、リリースの間はキャッシュする。ルールどうしの関係を保つために、プラン全体をまとめて処理することを受け入れる",
+        "note": "1つのプランでも300,000〜500,000トークン必要で、リクエストの上限を超えます。キャッシュしても、その上限は増えません。"
+      },
+      {
+        "id": "d",
+        "text": "質問が最も多い文書の集合を、すべてのリクエストでキャッシュする。担当者が最もよく受ける質問に最小限の検索処理で答えるため、その選定済みの文書集を維持することを受け入れる",
+        "note": "文書集は上限に収まりますが、質問の70%しかカバーせず、どのプランにも答えるという要件を満たしません。"
+      }
+    ],
+    "explanation": "大規模で変化が少なく、答えが限られた箇所にある文書群では、実行時の探索がレイテンシの上限を超える場合、検索用の計算を事前に行います。そのためのインデックスの保守作業を受け入れます。"
+  },
+  "supplement": {
+    "ja": "p95 は95パーセンタイルを表します。応答時間の場合、測定した応答の約95%がその時間以内に収まることを意味します。",
+    "en": "p95 denotes the 95th percentile. For response time, approximately 95% of the measured responses complete within that time."
+  },
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
@@ -46,5 +78,8 @@
       "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

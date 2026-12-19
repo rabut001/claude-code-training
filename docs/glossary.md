@@ -281,3 +281,26 @@
 | server-managed settings | サーバー管理設定 | |
 | path-scoped rules | パスで範囲を絞るルール | |
 | formatter | フォーマッター | |
+| request（API・サービスへの） | リクエスト | 「要求」にしない |
+| version（モデル・ライブラリーの） | バージョン | 「版」にしない。文書のeditionは「版」 |
+| suite（評価用のケースの集まり） | 評価セット | |
+| control（リスクへの） | 対策 | |
+| provider（モデルの） | モデル提供者 | |
+| draft decision record | 決定記録の草案 | |
+| draft ADR | アーキテクチャ決定記録（ADR）の草案 | 問題文の初出。以降は「ADR」 |
+| draft SLA | SLA の草案 | |
+| staff | 担当者 / 職員 / 係員 | 会社は担当者、病院・役所・通関業者などは職員、空港などの窓口は係員。問題内でそろえる |
+| employee | 従業員 | |
+| finance / support / operations（部門名） | 財務部門 / サポート部門 / 運用部門 | |
+| traffic | トラフィック | |
+| supplier（小売の仕入れ） | 仕入れ先 | |
+| alerting | アラートを出す | 監視の文脈 |
+| table（データベース） | テーブル | |
+| backoff | バックオフ | |
+| turnaround | 送るまでの時間 など | 問題文の期限に結び付く言い方にする |
+| headless（Claude Code） | 英語のまま | Headless modeと同じ表記方針 |
+| index / indexing（検索） | インデックス / インデックスの作成 | 確認済みのCCAR-P 2612の訳に合わせる |
+| playbook | 手引き | |
+| credential vault | 認証情報保管庫 | |
+| workload identity | ワークロードID | |
+| coordinator | 調整役 | |

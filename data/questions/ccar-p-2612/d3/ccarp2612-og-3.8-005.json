@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "A security firm's Claude API pipeline summarizes customers' vulnerability scans containing exploit names, proof-of-concept snippets, and affected hosts. Summaries are due 15 minutes after each scan. Its wrapper retries rate-limit and server errors with backoff, honoring `retry-after`; after three failed attempts it routes to a second model qualified for these reports. Error alerts stay quiet: 0.3% errors, all recovered. Analysts find 4% of ticket summaries empty. Recovered call: `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}`, then `HTTP 200 \"stop_reason\": \"end_turn\"`. Empty ticket: `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []`. Which change most effectively restores the missing summaries?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Choose reliability controls from response semantics: refusal requires routing to another qualified model, while transient errors call for bounded retries."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるセキュリティー会社のClaude APIのパイプラインは、エクスプロイト名、概念実証のコード断片、影響を受けるホストを含む顧客の脆弱性スキャンを要約します。スキャンごとに15分以内の要約が必須です。ラッパーは、レート制限とサーバーのエラーを `retry-after` に従ってバックオフ付きで再試行し、3回の試行に失敗すると、これらの報告用に適格性を確認した2つ目のモデルへ送ります。エラーは0.3%ですべて回復しており、エラーのアラートは出ていません。分析担当者は、チケットの要約の4%が空であると気づきました。回復した呼び出しは `HTTP 529 {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\"}}` の後に `HTTP 200 \"stop_reason\": \"end_turn\"` です。空のチケットは `HTTP 200 \"stop_reason\": \"refusal\", \"stop_details\": {\"type\": \"refusal\", \"category\": \"cyber\"}, \"content\": []` です。欠けた要約を復旧する最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "空の応答となったリクエストを、同じモデルでバックオフ付き、上限3回で再試行し、リクエストエラーに対する既存の処理を維持する",
+        "note": "トレースは拒否を示しています。同じリクエストを同じモデルへ再送すると、通常は再び拒否されます。"
+      },
+      {
+        "id": "b",
+        "text": "成功した各応答の停止理由を確認し、拒否を適格性を確認済みの2つ目のモデルへ送って別に数え、リクエストエラーに対する既存の処理を維持する",
+        "note": "HTTPエラーではなく停止理由で拒否を振り分け、エラーからの回復を維持しながら、拒否を別に測定します。"
+      },
+      {
+        "id": "c",
+        "text": "多数の検出結果を含む報告に対応するため、要約リクエストの出力トークン上限を上げ、リクエストエラーに対する既存の再試行と振り分けのルールを維持する",
+        "note": "停止理由は出力上限ではなく拒否です。モデルは要約文を出力する前に断りました。"
+      },
+      {
+        "id": "d",
+        "text": "3回目ではなく最初の試行に失敗した後で、適格性を確認済みの2つ目のモデルへリクエストを送り、そのモデルでの再試行にはバックオフを維持する",
+        "note": "空のチケットの呼び出しはHTTP 200を返します。エラーを契機とするフォールバックを早めても、この拒否は見逃します。"
+      }
+    ],
+    "explanation": "応答の意味から信頼性の対策を選びます。拒否には適格性を確認済みの別のモデルへの振り分けが必要で、一時的なエラーには回数を制限した再試行が必要です。"
+  },
   "references": [
     {
       "title": "Claude API: Refusals and fallback",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

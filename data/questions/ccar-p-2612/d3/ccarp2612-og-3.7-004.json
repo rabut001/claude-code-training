@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
+  "answer": [
+    "c"
+  ],
   "en": {
     "question": "A tutoring company's Claude API homework agent reads files and runs code in a container. Every request's configuration: `system prompt: base rules (2,000 tokens) + 48 subject guides (84,000 tokens)`; `team input cap: 100,000 tokens`. Evaluations show explanation quality declining above that cap. Guides contain teaching methods and worked examples, also stored as files. Sessions start with one subject; 18% later add a second. File reads add 2 seconds; replies take 6 seconds against a 15-second limit. Tutors report earlier student attempts dropped after a few turns to stay under the cap; hints repeat. Which approach best fits this workload?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Load broad instruction libraries in stages when each session uses a small subset and has time for the necessary reads."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある個別指導会社のClaude APIの宿題エージェントは、コンテナでファイルを読み、コードを実行します。すべてのリクエストの設定は `system prompt: base rules (2,000 tokens) + 48 subject guides (84,000 tokens)`、`team input cap: 100,000 tokens` です。評価では、この上限を超えると説明の品質が低下します。ガイドには指導法と解答例があり、ファイルとしても保存されています。セッションは1科目で始まり、18%は後で2つ目の科目を加えます。ファイルの読み取りに2秒かかり、返信は6秒で、上限は15秒です。講師によると、上限内に収めるために数ターン後には生徒の以前の解答が削除され、ヒントが繰り返されています。この処理に最も適した方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "48個のガイドすべてを会話の前に固定のプレフィックスとしてキャッシュして、繰り返しの指導の指示を各ターンで安く、速く処理できる状態にする",
+        "note": "キャッシュ済みのガイドのトークンも入力上限に数えられるため、以前の解答のための領域は狭いままです。"
+      },
+      {
+        "id": "b",
+        "text": "セッションごとに、その科目のガイドと基本ルールを持つ科目別のエージェントに振り分けて、リクエストにはそのエージェントの科目の指示だけが入る状態にする",
+        "note": "単一科目のエージェントには、別の科目へ移る18%のセッションに必要な、2つ目のガイドがありません。"
+      },
+      {
+        "id": "c",
+        "text": "すべてのガイドの短い説明をプロンプトに残し、科目が出てきたときにガイドの全文をファイルから読む。追加の読み取りと引き換えに、会話を入れる余地を確保する",
+        "note": "1つか2つのガイドを読み込むと、生徒の履歴を入れる余地が残ります。また、追加の2秒の読み取りは15秒の制限内に収まります。"
+      },
+      {
+        "id": "d",
+        "text": "入力上限を200,000トークンに上げて、すべてのリクエストで48個のガイドと、生徒の解答のより長い記録を一緒に保持できる状態にする",
+        "note": "上限は測定された説明の品質に基づくため、上げることは読み込み方の修正ではなく、チームの根拠を無視することになります。"
+      }
+    ],
+    "explanation": "各セッションで使うのが幅広い指示集の一部で、必要な読み取りの時間がある場合は、段階的に読み込みます。"
+  },
   "references": [
     {
       "title": "Claude API: Agent Skills overview",
@@ -50,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

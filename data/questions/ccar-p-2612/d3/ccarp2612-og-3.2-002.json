@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["b"],
+  "answer": [
+    "b"
+  ],
   "en": {
     "question": "An analytics team's nightly support-ticket summarizer runs in Kubernetes. The cluster's identity provider issues workload identity tokens already used by other teams to access services without stored secrets. The summarizer's configuration shows an API key scoped only to the analytics workspace, `expires: never`, injected from a CI secret. A review finds that a build-log export shared with a vendor three months earlier contains the key; usage records show no misuse. Which approach best minimizes how long a copied credential remains usable while requiring the least ongoing manual work?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "When workload identities are available, use them to obtain short-lived credentials and retire static keys rather than maintain long-lived copies."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある分析チームのサポートチケット要約処理は、Kubernetesで毎晩実行されます。クラスターのアイデンティティープロバイダーはワークロードIDトークンを発行しており、ほかのチームはすでに、シークレットを保存せずにサービスへアクセスするために使っています。要約処理の設定には、分析用ワークスペースだけに範囲を絞ったAPIキーがあり、`expires: never` と設定され、CIのシークレットから注入されています。レビューにより、3か月前にベンダーと共有したビルドログのエクスポートに、このキーが含まれていることが分かりました。利用記録には悪用は見られません。コピーされた認証情報が使える期間を最小限にしつつ、継続的な手作業を最も少なくする方法はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "90日ごとのキーのローテーションを自動化し、交換のたびにCIのシークレットを更新して、切り替え後に以前のキーを失効させる",
+        "note": "定期的なローテーションで露出期間は制限できますが、ワークロードIDが使えるにもかかわらず、コピーされたキーを何か月も使える場合があります。"
+      },
+      {
+        "id": "b",
+        "text": "ジョブのワークロードIDから発行される、分析用ワークスペース向けの短期間有効なトークンで認証し、切り替え後に固定のキーを削除する",
+        "note": "ワークロードIDでは、常設のシークレットを維持せずに短期間有効な認証情報を取得できます。また、古いキーを削除すると既存のコピーが無効になります。"
+      },
+      {
+        "id": "c",
+        "text": "現在のキーを会社のシークレットマネージャーへ移し、実行時に取得して、エクスポートするビルドログでは値をマスクする",
+        "note": "保管とマスクの改善によって漏えい経路は閉じられますが、ベンダーが持つ既存のコピーは、有効期限なしで使えるままです。"
+      },
+      {
+        "id": "d",
+        "text": "共有のキーをジョブの段階ごとに別のキーに置き換え、それぞれのキーの範囲を、その段階に必要な最も狭いワークスペースに絞る",
+        "note": "既存のキーはすでにワークスペースに範囲が絞られています。段階ごとに分けても、コピーの有効期間には対処できません。"
+      }
+    ],
+    "explanation": "ワークロードIDが使える場合は、それを利用して短期間有効な認証情報を取得し、長期間有効なコピーを維持するのではなく、固定のキーを廃止します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
   "references": [
     {
       "title": "Claude API: Workload identity federation",
@@ -46,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/manage-claude/api-keys"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

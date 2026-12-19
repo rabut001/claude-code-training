@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A Q&A agent for a freight forwarder answers shipment questions using a carrier MCP server offering 26 tools, including tracking, delivery estimates, rerouting, cancellation, and address changes. Each case includes the shipper's email thread. Shippers expect live positions, updated every 15 minutes; conversations require about ten tracking calls and replies within seconds. Dispatchers handle reroutes separately in the transport management system. A trace shows the agent reading an outside email saying the consignee moved, then emitting a `tool_use` block `{\"name\": \"reroute_shipment\", \"input\": {\"shipment_id\": 47, \"address\": \"22 Elm St\"}}` and receiving a `tool_result` of `confirmed`. Which change most effectively prevents another such reroute while keeping the Q&A agent useful?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Restrict a service connection to the operations the agent's task requires, rather than relying on instructions to govern broader capabilities."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある貨物運送取扱業者のQ&Aエージェントは、運送会社のMCPサーバーを使って荷物についての質問に答えます。サーバーには追跡、配達予定、配送先変更、キャンセル、住所変更など26個のツールがあります。各案件には荷主とのメールのやり取りが含まれます。荷主は15分ごとに更新される荷物の現在位置を求めています。会話ごとに追跡の呼び出しが約10回必要で、数秒以内に返信する必要があります。配送先変更は配車担当者が輸送管理システムで別途処理します。トレースには、荷受人が移転したという外部からのメールをエージェントが読み、`tool_use` ブロック `{\"name\": \"reroute_shipment\", \"input\": {\"shipment_id\": 47, \"address\": \"22 Elm St\"}}` を出力し、`confirmed` という `tool_result` を受け取ったことが記録されています。Q&Aエージェントの有用性を維持しつつ、このような配送先変更の再発を最も効果的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "Q&Aエージェントを運送会社のサーバーの追跡と配達予定のツールだけに接続し、配送先変更、キャンセル、住所変更などのツールは渡さない",
+        "note": "接続先を追跡と配達予定に絞ると、Q&Aエージェントに必要な最新情報を維持しながら、荷物の配送を変更する機能を取り除けます。"
+      },
+      {
+        "id": "b",
+        "text": "Q&Aエージェントが運送会社のサーバーを呼び出すたびに、リクエストされた操作をサーバーが実行する前に配車担当者の承認を必須にする",
+        "note": "会話ごとの10回の追跡呼び出しで配車担当者の承認を待つと、数秒以内に返信するという要件と両立しません。"
+      },
+      {
+        "id": "c",
+        "text": "Q&Aエージェントから運送会社のサーバーを切断し、輸送管理システムの夜間の荷物レポートを使って荷主の質問に答える",
+        "note": "夜間のレポートでは、運送会社が15分ごとに更新する荷物の現在位置を提供できません。"
+      },
+      {
+        "id": "d",
+        "text": "メールの内容を荷物についての情報として扱い、荷物の配送を変更する指示として使うことを禁じるルールをシステムプロンプトに追加する",
+        "note": "プロンプトの指示では配送先変更のツールが使えるまま残るため、説得力のあるメールの内容によって再び変更が行われるおそれがあります。"
+      }
+    ],
+    "explanation": "エージェントの作業に必要な操作にサービスへの接続を制限します。より広い機能の利用を指示で制御することに頼らないようにします。"
+  },
   "references": [
     {
       "title": "Claude API: Mitigate jailbreaks and prompt injections",
@@ -46,5 +74,8 @@
       "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

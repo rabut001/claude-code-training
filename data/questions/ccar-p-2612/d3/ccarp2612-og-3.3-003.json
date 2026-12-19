@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A life insurer's assistant prepares risk summaries while underwriters speak with applicants. Four Claude calls run sequentially, with p95 times of 3 seconds for application-form extraction, 4 for medical-record summarization, 3 for checking claims history against underwriting guidelines, and 3 for composing from those outputs. The first three read different documents without using each other's outputs. Requirements are summaries within 10 seconds p95 and at least 93% rated accurate in audits. Currently p95 is 13 seconds with 95% accurate. Last quarter's smaller-tier trial was about 40% faster per call with 89% accurate. Which change most effectively meets both requirements?",
     "options": [
@@ -35,7 +37,37 @@
     ],
     "explanation": "Overlap independent work to reduce elapsed time while preserving the model and inputs responsible for the measured accuracy."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある生命保険会社のアシスタントは、引受審査担当者が申込者と話している間に、リスクの要約を作成します。Claudeの4回の呼び出しを順番に実行し、p95は申込書からの情報抽出に3秒、診療記録の要約に4秒、保険金請求履歴と引受指針の照合に3秒、それらの出力からの文章作成に3秒かかります。最初の3つは異なる文書を読み、互いの出力を使いません。要件は要約をp95で10秒以内に作成し、監査で正確と評価される割合が93%以上であることです。現在はp95が13秒、正確と評価される割合が95%です。前四半期に試した小型のモデル階層では、呼び出しごとに約40%速く、正確と評価される割合は89%でした。両方の要件を満たすために最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "最初の3つの呼び出しを同時に実行し、プロンプトとモデルを変えずに、その出力から文章を作成する。文章作成の前に、文書を処理する各呼び出しの完了を待ち合わせることを受け入れる",
+        "note": "独立した呼び出しは、入力を変えずに並行して実行できます。最も遅いものが4秒で、その後の文章作成に3秒かかり、正確と評価される割合95%を維持できます。"
+      },
+      {
+        "id": "b",
+        "text": "4つの呼び出しをすべて前四半期に試した小型のモデル階層に移す。各呼び出しの完了が速くなることと引き換えに、測定された正確さとのトレードオフを受け入れる",
+        "note": "速いモデル階層では完了まで約7.8秒に短縮されますが、正確と評価される割合89%は最低条件の93%を下回ります。"
+      },
+      {
+        "id": "c",
+        "text": "文章作成のプロンプトに、良いリスク要約の完成例を2つ加える。引受審査担当者向けの要約の品質をそろえるために、プロンプトが長くなることを受け入れる",
+        "note": "例はすでに十分な品質を改善しますが、順次実行では依然として10秒の制限に対して少なくとも13秒かかります。"
+      },
+      {
+        "id": "d",
+        "text": "文書を処理する3つの呼び出しを1つの非同期バッチとして送信し、その結果から文章を作成する。各要約を作成する前に、その一群の処理の完了を待つことを受け入れる",
+        "note": "バッチの結果は24時間以内に届きますが、レイテンシの保証はなく、電話中に引受審査担当者が待つ用途には適しません。"
+      }
+    ],
+    "explanation": "独立した処理を並行して実行することで、測定された正確さを生むモデルと入力を維持しながら、経過時間を短縮します。"
+  },
+  "supplement": {
+    "ja": "p95 は95パーセンタイルを表します。応答時間の場合、測定した応答の約95%がその時間以内に収まることを意味します。",
+    "en": "p95 denotes the 95th percentile. For response time, approximately 95% of the measured responses complete within that time."
+  },
   "references": [
     {
       "title": "Anthropic: Building effective agents",
@@ -46,5 +78,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

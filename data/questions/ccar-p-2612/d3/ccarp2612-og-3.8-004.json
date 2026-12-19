@@ -18,8 +18,14 @@
   "en": {
     "question": "An online-learning company tags uploaded lecture transcripts through the Claude API. Tags must be ready within two minutes of upload. Its scheduler starts all pending requests in each minute's first seconds; every request repeats a 6,000-token tagging guide before its transcript. Each minute, `rate_limit_error` responses name the input-tokens-per-minute limit, while usage charts show half that allowance and near-zero cache use. For each measure, select Yes if it is effective for this problem, or No if it is not.",
     "choices": [
-      {"id": "yes", "text": "Yes"},
-      {"id": "no", "text": "No"}
+      {
+        "id": "yes",
+        "text": "Yes"
+      },
+      {
+        "id": "no",
+        "text": "No"
+      }
     ],
     "options": [
       {
@@ -50,7 +56,48 @@
     ],
     "explanation": "Rate limits can be enforced over intervals shorter than a minute: a limit of 60 requests per minute may act as one request per second, so two requests in the same second can be rejected while one request each second passes. Pace requests evenly, and cache repeated input."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるオンライン学習会社は、アップロードされた講義の文字起こしに、Claude APIでタグを付けます。アップロードから2分以内にタグを用意する必要があります。スケジューラーは、毎分の最初の数秒に保留中のすべてのリクエストを開始します。各リクエストでは、文字起こしの前に6,000トークンのタグ付けガイドを繰り返し送ります。毎分、`rate_limit_error` の応答には1分あたりの入力トークン数の上限が示される一方、使用状況のグラフでは割り当て量の半分で、キャッシュはほぼ使われていません。この課題に対して有効な対策には Yes、そうでないものには No を選んでください。",
+    "choices": [
+      {
+        "id": "yes",
+        "text": "Yes"
+      },
+      {
+        "id": "no",
+        "text": "No"
+      }
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "クライアント側のキューを使い、保留中のタグ付けリクエストを各分の中で均等に分散する",
+        "note": "制限は1分より短い時間にも適用される場合があるため、割り当て量が余っていても、均等な送信によって到着の集中を防げます。"
+      },
+      {
+        "id": "b",
+        "text": "アップロードされた各文字起こしの前にある共通のガイドについて、プロンプトキャッシュを有効にする",
+        "note": "キャッシュ読み取りは、これらのエラーで示された入力トークンの制限の対象外となり、繰り返されるガイドのトークン需要を減らします。"
+      },
+      {
+        "id": "c",
+        "text": "クライアントのタイムアウトを長くし、タグ付けリクエストの完了までに使える時間を増やす",
+        "note": "リクエストはタイムアウトではなくレート制限で拒否されているため、クライアントのタイムアウトを長くしても到着のパターンは変わりません。"
+      },
+      {
+        "id": "d",
+        "text": "ワーカープロセスを追加し、各分の保留中のタグ付けリクエストをより速く完了する",
+        "note": "ワーカーを増やすとトークン需要が集中し、同じリクエストの到着が分散するのではなく、さらに近接します。"
+      },
+      {
+        "id": "e",
+        "text": "アップロードされた文字起こしのタグ付けを、Message Batches API経由で送信する",
+        "note": "バッチ処理は、後回しにできる処理向けの別の容量を提供しますが、ここで必要な2分以内の完了は保証できません。"
+      }
+    ],
+    "explanation": "レート制限は1分より短い間隔で適用されることがあります。1分あたり60リクエストという上限が、1秒あたり1リクエストとして働く場合、同じ秒に2件送ると拒否される一方、毎秒1件なら通ります。リクエストを均等なペースで送り、繰り返す入力をキャッシュします。"
+  },
   "references": [
     {
       "title": "Claude API: Rate limits",
@@ -61,5 +108,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

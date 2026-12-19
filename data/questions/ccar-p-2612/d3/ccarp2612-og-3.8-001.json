@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
     "question": "A retailer's support agent handles order status and returns. During a 25-minute provider overload incident, 6% of model calls returned overloaded errors, but outbound request volume tripled. Rate-limit usage stayed below 50%. A turn's retry log shows the configured SDK client making up to three attempts per call, a wrapper retrying failed calls up to four times at one-second intervals, and the orchestrator rerunning the turn up to twice after wrapper failure, repeating earlier model calls and read-only order lookups. What change would most effectively reduce the extra traffic while retaining recovery from transient errors?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Retry transient failures within one bounded layer that backs off and respects server guidance, avoiding additional retries around the same operation."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある小売業者のサポートエージェントは、注文状況と返品を扱います。モデル提供者で過負荷のインシデントが25分間続き、モデル呼び出しの6%が過負荷エラーを返した一方、外向きのリクエスト件数は3倍になりました。レート制限の使用率は50%未満のままでした。あるターンの再試行ログでは、設定されたSDKクライアントが呼び出しごとに最大3回試行し、ラッパーが失敗した呼び出しを1秒間隔で最大4回再試行し、ラッパーの失敗後にオーケストレーターがターンを最大2回再実行して、以前のモデル呼び出しと読み取り専用の注文検索を繰り返していました。一時的なエラーからの回復を残しながら、追加のトラフィックを最も効果的に減らす変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サーバーが示した待ち時間を守る指数バックオフ付きの、回数を制限した1つの再試行層を残し、過負荷エラーに対するラッパーの再試行とターン全体の再実行を取り除く",
+        "note": "再試行の予算を1つにすると、モデル提供者の一時的な障害からの回復を制限付きで残しながら、層をまたいで試行回数が掛け算になることを防げます。"
+      },
+      {
+        "id": "b",
+        "text": "過負荷エラーを返した呼び出しを2つ目のClaudeモデルに振り分け、モデル提供者が回復する間も、後続のリクエストには主モデルを使える状態にする",
+        "note": "これは拒否ではなく一時的な過負荷エラーです。モデルを変えても試行の繰り返しは残り、応答を提供する経路も変わります。"
+      },
+      {
+        "id": "c",
+        "text": "クライアントのタイムアウトを短くして遅い試行を早く打ち切り、インシデント中に設定済みの次の試行を早く開始できる状態にする",
+        "note": "モデル提供者は応答停止ではなく過負荷エラーを返しました。早く打ち切ると、再試行の層を取り除かずに試行回数が増えるおそれがあります。"
+      },
+      {
+        "id": "d",
+        "text": "モデル提供者のエラーが増える期間を通じて、サービスで増加したリクエスト件数に十分な割り当て量を確保するため、組織のレート制限の引き上げを申請する",
+        "note": "使用量は現在の割り当て量の半分未満にとどまっており、組織の上限を上げても、モデル提供者のこの過負荷には対処できません。"
+      }
+    ],
+    "explanation": "一時的な障害は、バックオフし、サーバーの指示を守る1つの制限された層で再試行します。同じ操作の外側で、さらに再試行することを避けます。"
+  },
   "references": [
     {
       "title": "Claude API: Errors",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/api/handle-errors"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

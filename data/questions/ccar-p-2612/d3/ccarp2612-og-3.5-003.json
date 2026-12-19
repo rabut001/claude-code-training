@@ -8,7 +8,9 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["d"],
+  "answer": [
+    "d"
+  ],
   "en": {
     "question": "An SRE assistant uses a nightly index for incident questions. Discovery notes list 6 million tokens across tickets and change logs; open tickets plus the last day's changes total 900,000. Records change every few minutes; both search APIs reflect edits immediately, responding in 2 seconds. Answers must reflect edits within one minute. Of 30 questions, 22 required dependent lookups: find services in tickets, then those services' changes. Limits: two minutes, $0.50/question, 200,000 input tokens/request. A live-search loop prototype answered the sample in 30 to 90 seconds at $0.15/question. Which architecture should the redesign use, and what trade-off is required?",
     "options": [
@@ -35,7 +37,33 @@
     ],
     "explanation": "Use runtime exploration for current data and result-dependent lookups when its measured latency and cost fit the stated limits."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "あるSREアシスタントは、毎晩作成するインデックスをインシデントに関する質問に使います。要件調査のメモには、チケットと変更ログ全体が600万トークン、未解決のチケットと直近1日の変更が900,000トークンとあります。記録は数分ごとに変わり、2つの検索APIは編集を即時に反映し、2秒で応答します。回答には1分以内に編集が反映される必要があります。30問のうち22問は、チケットからサービスを見つけ、そのサービスの変更を調べるという、前の結果を使う検索が必要でした。上限は2分、質問あたり0.50ドル、リクエストあたり入力200,000トークンです。最新データへの検索をループで行う試作では、サンプルへの回答は30〜90秒、質問あたり0.15ドルでした。再設計で使うべきアーキテクチャと、必要なトレードオフはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "チケットと変更を保存するたびにインデックスを更新し、元データからの遅れを数秒に保つ。質問ごとに上位の箇所を1回検索し、新鮮な情報と小さいリクエストを両立する",
+        "note": "最新のインデックスでも、1回の検索では、30問中22問で必要な、前の結果を使う追加検索を行えません。"
+      },
+      {
+        "id": "b",
+        "text": "毎晩作成するインデックスを検索ツールとして公開する。既存の夜間のインデックス作成を維持しながら、アシスタントに前の結果に基づく追加のクエリーを発行させる",
+        "note": "追加のクエリーは前の結果を使う検索に対応しますが、夜間のインデックスでは、必要な1分以内に変更を反映できません。"
+      },
+      {
+        "id": "c",
+        "text": "未解決のチケットと直近1日の変更を各リクエストにエクスポートし、毎分更新して、更新の間はキャッシュする。1回の呼び出しで答えるために、キャッシュを作り直すことを受け入れる",
+        "note": "現在の状態のエクスポートだけで900,000トークン必要なため、キャッシュしてもリクエストの上限200,000トークンを超えます。"
+      },
+      {
+        "id": "d",
+        "text": "アシスタントに両方の最新データの検索APIをループで呼び出させ、前の結果から次の検索内容を組み立てる。1回の検索より回答が遅くなり、費用が増えることを受け入れる",
+        "note": "最新データのツールでは現在の記録と、前の結果を使う探索を利用できます。実行時の処理は増えますが、試作では両方の上限に収まっています。"
+      }
+    ],
+    "explanation": "最新のデータと、前の結果に応じた検索が必要で、測定されたレイテンシと費用が制限に収まる場合は、実行時の探索を使います。"
+  },
   "references": [
     {
       "title": "Anthropic: Effective context engineering for AI agents",
@@ -46,5 +74,8 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
