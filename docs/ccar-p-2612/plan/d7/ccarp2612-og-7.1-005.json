@@ -11,10 +11,10 @@
   "pattern": "direct",
   "ask": "most-effective",
   "situation": "A university's research software group runs Claude Code unattended each Sunday to update grading scripts. Facts as short sentences: a rule denying reads of `/srv/rosters/`, a student-records share, reaches only laptops enrolled in device management, where runs used to start; runs now start on a build server run by central IT, which mounts that share, and the group cannot change the server's accounts, mounts, or system files; last Sunday's run read the share; these runs sign in to the organization, so its admin-console policy reaches them; course staff, including teaching assistants, can merge changes to the repository's committed Claude Code settings but must not be able to weaken the rule. End with a question such as 'What most effectively restores the rule?' Keep the stem within 110 words.",
-  "tests": "A central control protects only the runs it reaches: device-delivered policy stops at enrolled devices, so when unattended runs move to hosted sessions the policy must also be delivered where those sessions receive it (the organization's admin-console policy). Committing the rule to the repository reaches every clone but leaves it editable by anyone who can merge settings changes; a prompt instruction is not enforcement; reviewing access logs afterwards does not prevent the read.",
+  "tests": "A central control protects only the runs it reaches: device-delivered policy stops at enrolled devices, so when unattended runs move to a build server that device management does not cover the policy must also be delivered where those sessions receive it (the organization's admin-console policy). Committing the rule to the repository reaches every checkout but leaves it editable by anyone who can merge settings changes; a prompt instruction is not enforcement; reviewing access logs afterwards does not prevent the read.",
   "correct": [
     {
-      "point": "Set the same deny rule in the organization's admin-console policy so that the hosted sessions receive it; accept keeping the console policy and the device policy in step.",
+      "point": "Set the same deny rule in the organization's admin-console policy; accept maintaining the rule in both the console policy and the device policy.",
       "basis": [
         "S104",
         "S106",
@@ -24,7 +24,7 @@
   ],
   "wrong": [
     {
-      "point": "Commit the deny rule to the shared repository's settings file, which every hosted session reads from its clone; accept that the rule is versioned with the grading scripts.",
+      "point": "Commit the deny rule to the repository's Claude Code settings, read by each build-server session from its checkout; accept keeping the rule versioned alongside the grading scripts.",
       "why_wrong": "Teaching assistants can merge changes to that file, so course staff could weaken the rule.",
       "kind": "judgment",
       "trap": "ignores-constraint",
@@ -33,7 +33,7 @@
       ]
     },
     {
-      "point": "Add an instruction to the scheduled task's prompt that the run must not open anything in `student_records/`; accept that the rule is stated in each scheduled task.",
+      "point": "Add instructions to each scheduled task's prompt directing Claude to leave `/srv/rosters/` unopened during the run; accept maintaining those instructions with the rest of the scheduled task's prompt.",
       "why_wrong": "An instruction asks the model and does not stop the read; the rule must hold in every run.",
       "kind": "judgment",
       "trap": "prompt-instead-of-enforcement",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "point": "Record every file the hosted runs read and have the group review the record each Monday; accept that the review follows each Sunday run.",
+      "point": "Record all files read during build-server runs and have the group review those records each Monday; accept assigning a staff member to review the weekly access report.",
       "why_wrong": "The review finds a read of student records only after it has happened.",
       "kind": "judgment",
       "trap": "after-the-fact",
