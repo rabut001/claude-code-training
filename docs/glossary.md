@@ -314,3 +314,8 @@
 | hardship request | 返済困難への対応を求めるメッセージ | 借り手の支援の文脈 |
 | discharge summary | 退院サマリー | |
 | retirement（モデルの） | 提供終了 | |
+| engagement letter | 委任契約書 | 法律事務所の文脈 |
+| contractor | 業務委託の担当者 | 開発者などの外部の契約者。利用契約者とは区別する |
+| voucher | 金券 | 宅配の苦情対応の文脈 |
+| section（ナレッジベースの区分） | セクション | |
+| transcript（会話の記録） | 会話記録 | |
