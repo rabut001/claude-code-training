@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "A company's advertising-compliance reviewer retrieves the eight most relevant rulebook sections per material for one Claude call. It must catch at least 95% of 400 labeled violations within 60 seconds p95. Currently it catches 356, missing 44, at 14 seconds p95; 41 misses had the rule retrieved. Long materials are 30% of the set, missing at the same rate as short ones. An effort sweep peaked at 90%. The team proposes 12 sequential rule-group calls: 98% caught, about 6 seconds each. Another trial's single call on a more capable tier caught 96% at 26 seconds p95. How should the architect respond?",
+    "question": "A company's advertising-compliance reviewer retrieves the eight most relevant rulebook sections per material for one Claude call. It must catch at least 95% of 400 labeled violations within 60 seconds p95. Currently it catches 356, missing 44, at 14 seconds p95; 41 misses had the rule retrieved. Long materials are 30% of the set, missing at the same rate as short ones. An effort sweep peaked at 90%. The team proposes 12 rule-group calls in order, each given earlier groups' findings because later rules qualify earlier ones: 98% caught, about 6 seconds each. Another trial's single call on a more capable tier caught 96% at 26 seconds p95. How should the architect respond?",
     "options": [
       {
         "id": "a",
         "text": "Replace the proposed chain with one review call on the more capable tier; accept a slower call to improve detection across both long and short materials.",
-        "note": "The more capable tier meets both limits: 96% detection exceeds 95%, and 26 seconds p95 stays within 60 seconds."
+        "note": "Relieve the binding accuracy constraint within the latency ceiling: the more capable tier reaches 96% at 26 seconds p95."
       },
       {
         "id": "b",
-        "text": "Adopt the 12 sequential rule-group calls as proposed; accept the additional time per material in exchange for focused reviews and the strongest measured violation detection.",
-        "note": "Twelve sequential calls at about 6 seconds each require about 72 seconds, exceeding the 60-second limit."
+        "text": "Adopt the 12 rule-group calls in order as proposed; accept the additional time per material in exchange for focused reviews and the strongest measured violation detection.",
+        "note": "Twelve dependent calls at about 6 seconds each take about 72 seconds, exceeding the 60-second limit."
       },
       {
         "id": "c",
         "text": "Retain one call and expand retrieval to twenty rulebook sections per material; accept a larger prompt so the reviewer can consider more potentially applicable rules.",
-        "note": "Only three missed rules were absent; recovering those raises detection to 359 of 400, below 95%."
+        "note": "Rules were already retrieved for 41 misses; fixing the remaining three would reach only 359 of 400, below 95%."
       },
       {
         "id": "d",
         "text": "Route only long materials to the more capable tier and keep short materials on the current tier; accept uneven capability across the queue to limit added latency.",
-        "note": "Short materials have the same miss rate, so improving long materials alone leaves overall detection below 95%."
+        "note": "Short materials have the same miss rate; keeping 70% on the current tier leaves overall detection below 95%."
       }
     ],
-    "explanation": "Improve detection where the evidence is already present, choosing measured capability gains that preserve the time budget over higher detection alone."
+    "explanation": "Choose the lever that addresses the demonstrated accuracy gap while keeping total latency within its ceiling, including dependencies between calls."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある企業の広告遵守レビュー役は、広告素材ごとに規則集の関連上位8節を検索し、Claude を1回呼び出します。ラベル付きの違反400件の95%以上を p95 で60秒以内に検出する必要があります。現状は p95 で14秒、356件を検出し44件を見逃し、そのうち41件は規則を検索済みでした。長い素材は30%で、短い素材と見逃し率は同じです。労力の設定を変えた試行は最高90%でした。チームは、後の規則が前の規則に条件を付けるため、前グループの指摘を渡して順に12規則グループを呼び出す案を出しました。検出率98%、各約6秒です。別の試行で高性能な階層への1回の呼び出しは、検出率96%、p95 で26秒でした。どう対応すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "提案されたチェーンを、高性能な階層への1回のレビュー呼び出しに置き換える。長短両方の素材の検出率を改善するため、呼び出しが遅くなることを受け入れる",
+        "note": "正確さの制約をレイテンシ上限内で解消します。高性能な階層は、p95 で26秒、検出率96%を達成します。"
+      },
+      {
+        "id": "b",
+        "text": "提案どおり、12規則グループの呼び出しを順番に採用する。対象を絞ったレビューと測定上最高の違反検出率の代わりに、素材ごとの追加時間を受け入れる",
+        "note": "依存する12回の呼び出しに各約6秒かかると合計約72秒となり、60秒の上限を超えます。"
+      },
+      {
+        "id": "c",
+        "text": "1回の呼び出しを維持し、素材ごとの検索を規則集の20節に増やす。レビュー役が適用され得る規則を多く検討できるよう、プロンプトが大きくなることを受け入れる",
+        "note": "見逃した41件は規則を検索済みです。残り3件を直しても400件中359件で、95%未満です。"
+      },
+      {
+        "id": "d",
+        "text": "長い素材だけを高性能な階層へ振り分け、短い素材は現行の階層に残す。追加レイテンシを抑えるため、対応待ちの素材間で能力が均一でなくなることを受け入れる",
+        "note": "短い素材も同じ見逃し率です。70%を現行の階層に残すと、全体の検出率は95%に届きません。"
+      }
+    ],
+    "explanation": "呼び出し間の依存関係を含めた総レイテンシを上限内に保ちながら、確認できた正確さの不足に対処する手段を選びます。"
+  },
   "references": [
     {
       "title": "Claude API: Choosing a model",
@@ -46,5 +74,8 @@
       "url": "https://www.anthropic.com/research/building-effective-agents"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
