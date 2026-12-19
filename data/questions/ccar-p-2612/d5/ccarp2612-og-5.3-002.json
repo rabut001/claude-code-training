@@ -8,34 +8,62 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "A SaaS vendor's launch review covers chat for 1,200 tenants and a month-end report job. Without prompt caching, weekday chat peaks at 1,200,000 input tokens/minute, 13:00–17:00 UTC; reports need 1,300,000, 14:00–18:00 UTC on each month's first weekday. Both share one workspace with no separate limit under a 2,000,000 input-tokens/minute organization limit. Chat reads tenant-uploaded documents; its only tool reads the requesting tenant's records, and replies reach only that tenant's users. The report PDF library runs the version security reviewed. Which change should the vendor make first?",
+    "question": "A SaaS vendor's launch review covers chat for 1,200 tenants and a month-end report feature that tenants start themselves. Without prompt caching, weekday chat peaks at 1,200,000 input tokens/minute, 13:00–17:00 UTC; on each month's first weekday, tenant-started reports need 1,300,000, mostly 14:00–18:00 UTC. Both share one workspace with no separate limit under a 2,000,000 input-tokens/minute organization limit. Chat reads tenant-uploaded documents; its only tool reads the requesting tenant's records, and replies reach only that tenant's users. The report PDF library runs the version security reviewed. Which change should the vendor make first?",
     "options": [
       {
         "id": "a",
-        "text": "Give the report job its own workspace with a lower input-token limit; accept that month-end reports take longer to finish.",
-        "note": "Combined demand reaches 125% of shared capacity, exposing every tenant's chat to throttling; a job-specific cap bounds that impact."
+        "text": "Give the report feature its own workspace with a lower input-token limit; accept that month-end reports take longer to finish.",
+        "note": "Contain the broadest exposure: overlapping workloads need 2,500,000 tokens per minute against 2,000,000, threatening chat for all 1,200 tenants."
       },
       {
         "id": "b",
         "text": "Screen each uploaded document with a smaller, faster model before chat reads it; accept a short delay before new uploads become available.",
-        "note": "Upload injection is confined to one tenant's read-only session, while shared-capacity exhaustion affects chat for all tenants."
+        "note": "An injected upload stays within one tenant's read-only session; shared capacity exhaustion affects all tenants."
       },
       {
         "id": "c",
-        "text": "Run the report job's PDF library in an isolated container with no network access; accept a separate delivery step for the finished reports.",
-        "note": "The library already runs its reviewed version; isolating it leaves the shared-capacity exposure unchanged."
+        "text": "Run the report feature's PDF library in an isolated container with no network access; accept a separate delivery step for the finished reports.",
+        "note": "The PDF library runs the security-reviewed version; the demonstrated shared-capacity shortfall creates broader exposure."
       },
       {
         "id": "d",
         "text": "Add a per-tenant filter to the records tool to prevent answers from mixing tenants' data; accept an additional lookup on every tool call.",
-        "note": "The tool already restricts reads to the requesting tenant's records, so this filter duplicates an existing boundary."
+        "note": "The records tool already restricts reads to the requesting tenant, so another filter addresses an existing boundary."
       }
     ],
-    "explanation": "Rank shared resource exhaustion by aggregate demand and blast radius, then isolate the new workload's consumption to protect existing customer traffic."
+    "explanation": "Prioritize risks by demonstrated reach and impact, containing a shared workload before it exhausts capacity needed by every tenant."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある SaaS 提供会社は、1,200テナント向けのチャットと、テナント自身が開始する月末レポート機能の公開前レビューを行っています。プロンプトキャッシュは使わず、平日13:00〜17:00 UTC のチャットのピークは毎分1,200,000入力トークンです。各月の最初の平日にテナントが開始するレポートは毎分1,300,000を必要とし、主に14:00〜18:00 UTC に集中します。両方は独自の上限がない1つのワークスペースを共有し、組織の上限は毎分2,000,000入力トークンです。チャットはテナントがアップロードした文書を読み、唯一のツールは要求したテナントの記録だけを読み、返信もそのテナントのユーザーだけに届きます。レポート用 PDF ライブラリーはセキュリティー部門が確認した版で動きます。まず何を変更すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "レポート機能に専用のワークスペースを割り当て、入力トークン上限を低くする。月末レポートの完了に時間がかかることを受け入れる",
+        "note": "最も広い影響を封じ込めます。重複時は毎分2,500,000トークンが必要で上限2,000,000を超え、全1,200テナントのチャットを脅かします。"
+      },
+      {
+        "id": "b",
+        "text": "チャットが読む前に、小さく高速なモデルでアップロードされた各文書を検査する。新しいアップロードが利用可能になるまでの短い遅延を受け入れる",
+        "note": "注入された指示の影響は1テナントの読み取り専用セッション内にとどまります。共有容量の枯渇は全テナントに及びます。"
+      },
+      {
+        "id": "c",
+        "text": "レポート機能の PDF ライブラリーを、ネットワークに接続しない隔離コンテナで実行する。完成したレポートを届ける別の処理を受け入れる",
+        "note": "PDF ライブラリーはセキュリティー確認済みの版です。示された共有容量の不足のほうが広い影響を生みます。"
+      },
+      {
+        "id": "d",
+        "text": "テナントのデータが回答で混ざらないように、記録ツールにテナントごとのフィルターを加える。各ツール呼び出しで1回余分に検索することを受け入れる",
+        "note": "記録ツールはすでに要求したテナントだけに読み取りを限定しています。別のフィルターは既存の境界に対処するものです。"
+      }
+    ],
+    "explanation": "確認できた到達範囲と影響でリスクの優先順位を決め、全テナントに必要な容量を使い切る前に共有の処理を制限します。"
+  },
   "references": [
     {
       "title": "Claude API: Rate limits",
@@ -46,5 +74,8 @@
       "url": "https://www.anthropic.com/research/how-we-contain-claude"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
