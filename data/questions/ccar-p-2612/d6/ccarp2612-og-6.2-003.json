@@ -8,13 +8,15 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["a"],
+  "answer": [
+    "a"
+  ],
   "en": {
-    "question": "An airline's kiosks use Claude to rebook cancelled flights. Operations requires an offer or handoff to the agent queue within 10 seconds for every passenger. The draft ADR says, ‘Check each offer with the fare-rules tool before display; response times meet operations' 10-second requirement.’ In a peak-load test of 2,000 requests, 96% received offers within 10 seconds; the rest took 10–19 seconds. Without checking, 6% of offers broke fare rules; kiosks may not display such offers. Disruption days bring 3,000 requests. Which revision addresses operations' requirement without overstating certainty about the assistant?",
+    "question": "An airline's kiosks use Claude to rebook cancelled flights. Operations requires an offer or handoff to the staffed rebooking desk within 10 seconds for every passenger. The draft architecture decision record says, ‘Check each offer with the fare-rules tool before display; response times meet operations' 10-second requirement.’ In a peak-load test of 2,000 requests, 96% received offers within 10 seconds; the rest took 10–19 seconds. Without checking, 6% of offers broke fare rules; kiosks may not display such offers. Disruption days bring 3,000 requests. Which revision addresses operations' requirement without overstating certainty about the assistant?",
     "options": [
       {
         "id": "a",
-        "text": "Add a 10-second cutoff handing passengers to the agent queue, recording that 4% of tested requests took longer; accept about 120 extra handoffs per disruption day.",
+        "text": "Add a 10-second cutoff handing passengers to the staffed rebooking desk, recording that 4% of tested requests took longer; accept about 120 extra handoffs per disruption day.",
         "note": "A cutoff enforces the handoff deadline independently of model speed; the measured 4% implies about 120 handoffs among 3,000 requests."
       },
       {
@@ -35,7 +37,33 @@
     ],
     "explanation": "A record must distinguish measured response times from an enforced deadline and state the handoff workload the chosen safeguard creates."
   },
-  "ja": {"status": "todo"},
+  "ja": {
+    "status": "draft",
+    "question": "ある航空会社の端末は、Claude で欠航便の予約を変更します。運航部は、すべての乗客に10秒以内に候補を示すか、職員のいる予約変更窓口に引き継ぐことを求めています。設計判断の記録案には「表示前に各候補を運賃規則ツールで確認する。応答時間は運航部の10秒要件を満たす」とあります。2,000リクエストのピーク負荷テストでは、96%に10秒以内に候補が届き、残りは10〜19秒かかりました。確認なしでは候補の6%が運賃規則に違反し、端末はそのような候補を表示できません。運航の乱れがある日は3,000リクエストあります。アシスタントについての確実性を過大に述べずに、運航部の要件に対応する修正はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "10秒で打ち切って職員のいる予約変更窓口に乗客を引き継ぐ処理を加え、テストの4%がそれより長かったと記録する。運航の乱れがある日に約120件増える引き継ぎを受け入れる",
+        "note": "打ち切りによってモデルの速度と独立に引き継ぎ期限を強制できます。測定した4%は、3,000件中約120件の引き継ぎに相当します。"
+      },
+      {
+        "id": "b",
+        "text": "候補のプロンプトを短くして10秒以内に応答させ、すべての乗客に時間内に候補が届くと記す。提案する便の説明が短くなることを受け入れる",
+        "note": "プロンプトを短くしたテストがなく、すべてのリクエストが10秒以内に終わるという主張を裏付けられません。"
+      },
+      {
+        "id": "c",
+        "text": "テストの4%は10〜19秒かかり、運航の乱れがある日は時間が変わり得ると記す。空港の運航部向けに端末のレイテンシの週次報告を作ることを受け入れる",
+        "note": "レイテンシを報告するだけでは、候補が10秒を超える乗客に、期限内の候補提示も引き継ぎも行われません。"
+      },
+      {
+        "id": "d",
+        "text": "待ち時間を減らすため、各候補を表示した後に運賃規則を確認し、確認で拒否された割合を記録する。乗客が搭乗口に着いたときにその候補を訂正することを受け入れる",
+        "note": "未確認の候補の6%が運賃規則に違反しており、端末はそのような候補を表示することを禁じられています。"
+      }
+    ],
+    "explanation": "記録では、測定した応答時間と強制する期限を区別し、選んだ保護策によって生じる引き継ぎの作業量を示す必要があります。"
+  },
   "references": [
     {
       "title": "Claude API: Define success criteria and build evaluations",
@@ -46,5 +74,8 @@
       "url": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ],
-  "source": {"kind": "original", "license": "MIT"}
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
