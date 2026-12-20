@@ -329,3 +329,6 @@
 | accreditation（教育機関の） | 認証評価 | 単位の認定と区別する |
 | page / paging（運用チームへの） | 通知する / 通知 | モデルやツールのcall＝呼び出しと区別する |
 | rating（利用者が付ける点） | 評価点 | evaluation＝評価と区別する |
+| contribution / contributor（リポジトリへの） | コードの提供 / コードの提供者 | フォーラムなどへの投稿と区別する |
+| injection surface | インジェクション攻撃の対象領域 | channel＝経路と区別する |
+| client library（APIの） | APIクライアントのライブラリー | 顧客を指すclientと区別する |
