@@ -316,18 +316,12 @@ class Exams(Base):
         ex = self.exam("ccdv-f"); del ex["edition"]; self.save_exam(ex)
         self.assertError("必須フィールド 'edition'")
 
-    def test_edition_checked_is_required(self):
-        ex = self.exam("ccdv-f"); del ex["edition"]["checked"]; self.save_exam(ex)
-        self.assertError("必須フィールド 'checked'")
-        ex["edition"]["checked"] = None; self.save_exam(ex)
-        self.assertError("版の情報を確かめた日")
-
     def test_edition_date_must_exist(self):
         ex = self.exam("ccdv-f"); ex["edition"]["until"] = "2026-02-30"; self.save_exam(ex)
         self.assertError("YYYY-MM-DD の日付か null")
 
     def test_edition_from_must_not_be_after_until(self):
-        ex = self.exam("ccdv-f"); ex["edition"] = {"from": "2026-12-07", "until": "2026-12-06", "checked": "2026-12-11"}; self.save_exam(ex)
+        ex = self.exam("ccdv-f"); ex["edition"] = {"from": "2026-12-07", "until": "2026-12-06"}; self.save_exam(ex)
         self.assertError("from が until より後")
 
     def test_question_id_must_use_exam_prefix(self):
@@ -358,7 +352,7 @@ class Exams(Base):
         old = self.exam("ccdv-f")
         old["edition"]["until"] = "2026-12-06"
         new = {**copy.deepcopy(old), "id": "ccdv-f-2612", "id_prefix": "ccdvf2612",
-               "edition": {"from": "2026-12-07", "until": None, "checked": "2026-12-11"}}
+               "edition": {"from": "2026-12-07", "until": None}}
         self.save_exam(old)
         self.save_exam(new)
         q = self.load(SINGLE)
@@ -377,8 +371,8 @@ class Build(Base):
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
         self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
         editions = {e["id"]: e["edition"] for e in index["exams"]}
-        self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06", "checked": "2026-12-11"})
-        self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": None, "checked": "2026-12-10"})
+        self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
+        self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": None})
         bundle = json.loads((out / "ccar-f.json").read_text(encoding="utf-8"))
         self.assertEqual([s["id"] for s in bundle["exam"]["scenarios"]], ["s1", "s2", "s3", "s4", "s5", "s6"])
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))

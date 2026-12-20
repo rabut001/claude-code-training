@@ -54,7 +54,7 @@ ORIGINAL_SOURCE_KEYS = {"kind", "license"}
 REFERENCE_KEYS = {"title", "url"}
 EXAM_KEYS = {"schema", "id", "code", "name", "edition", "id_prefix", "exam", "domains", "scenarios", "sources"}
 EXAM_REQUIRED = EXAM_KEYS - {"scenarios"}
-EDITION_KEYS = {"from", "until", "checked"}
+EDITION_KEYS = {"from", "until"}
 EXAM_INFO_KEYS = {"questions", "minutes", "pass_scaled", "scale_min", "scale_max", "pass_raw_estimate"}
 DOMAIN_KEYS = {"id", "name", "weight", "mock_items"}
 EXAM_SOURCE_KEYS = {"abbr", "repo", "commit", "license", "questions"}
@@ -157,14 +157,9 @@ def check_date(r: Report, where: str, v) -> bool:
 
 
 def check_edition(r: Report, where: str, ed) -> None:
-    """その試験ガイドで受験できる期間。from・until は両端を含む。決まっていない側は null。
-    checked は、版の情報（現行版か旧版か）を公式の情報で確かめた日。null にはできない。"""
+    """その試験ガイドで受験できる期間。from・until は両端を含む。決まっていない側は null。"""
     if not check_keys(r, where, ed, EDITION_KEYS):
         return
-    if ed.get("checked") is None:
-        r.error(f"{where}.checked", "版の情報を確かめた日（YYYY-MM-DD）を書いてください")
-    else:
-        check_date(r, f"{where}.checked", ed["checked"])
     ok = {k: ed.get(k) is None or check_date(r, f"{where}.{k}", ed.get(k)) for k in ("from", "until")}
     if ok["from"] and ok["until"] and ed.get("from") and ed.get("until") and ed["from"] > ed["until"]:
         r.error(where, "from が until より後になっています")

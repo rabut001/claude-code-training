@@ -4,7 +4,7 @@ import { el } from "../util.js";
 import { loadIndex, loadExam } from "../data.js";
 import { getProgress, getSession } from "../storage.js";
 import { overallStats, selectionCount } from "../quiz.js";
-import { card, countText, editionCheckedText, editionLine, editionNotice, emptyState, examTitle, sessionLabel } from "../components.js";
+import { card, countText, editionLine, editionNotice, emptyState, examTitle, sessionLabel } from "../components.js";
 
 export async function homeView(ctx) {
   ctx.setTop({ title: "Claude認定資格 問題集", back: null });
@@ -48,16 +48,12 @@ export async function homeView(ctx) {
     );
   }
 
-  // 現行版・旧版の印は、確かめた日の時点のもの。印より先に目に入るよう、一覧のすぐ上に出す
-  const checked = cards.length ? editionCheckedText(index.exams) : null;
-
   ctx.render(
     el(
       "div",
       { class: "stack" },
       resume,
       resume ? el("h2", { class: "section-title", text: "試験" }) : null,
-      checked ? el("p", { class: "edition-asof", text: checked }) : null,
       cards.length ? cards : emptyState("問題データがありません", "tools/build.py でデータを生成してください。"),
       el("p", { class: "fineprint" }, "非公式の練習問題です。本番の試験問題ではありません。", el("a", { href: "#/settings" }, "出典とライセンス")),
     ),
