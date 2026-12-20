@@ -4,7 +4,7 @@ import { el } from "../util.js";
 import { loadIndex, loadExam } from "../data.js";
 import { getProgress, getSession } from "../storage.js";
 import { overallStats, selectionCount } from "../quiz.js";
-import { card, countText, editionLabel, editionNotice, emptyState, examTitle, sessionLabel } from "../components.js";
+import { card, countText, editionLine, editionNotice, emptyState, examTitle, sessionLabel } from "../components.js";
 
 export async function homeView(ctx) {
   ctx.setTop({ title: "Claude認定資格 問題集", back: null });
@@ -32,16 +32,18 @@ export async function homeView(ctx) {
   for (const entry of index.exams) {
     const exam = await loadExam(entry.id);
     const stats = overallStats(exam.exam, exam.questions, getProgress(entry.id));
-    const edition = editionLabel(entry.edition);
+    // 旧版・まだ始まっていない版の注意は、日付の行と印で足りるので出さない。
+    // いまの版に終わりの日が決まったときだけ、範囲が変わることを目立たない色で添える
     const notice = editionNotice(entry.edition);
+    const change = notice && notice.state === "changing" ? notice.short : null;
     cards.push(
       card(
         { href: `#/exam/${entry.id}`, className: "card--exam" },
         el("p", { class: "card__code", text: entry.code }),
-        edition ? el("p", { class: "card__edition", text: `${edition}の試験向け` }) : null,
+        editionLine(entry.edition, "card__edition"),
         el("p", { class: "card__en", lang: "en", text: entry.name.en }),
         el("p", { class: "card__count", text: countText(stats.total, stats.seen) }),
-        notice ? el("p", { class: "card__alert", text: notice.short }) : null,
+        change ? el("p", { class: "card__note", text: change }) : null,
       ),
     );
   }

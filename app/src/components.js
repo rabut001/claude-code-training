@@ -57,6 +57,26 @@ export function examTitle(exam) {
 }
 
 /**
+ * 版の状態の印。旧版は「旧版」（赤）、いま受けられる版は「現行版」（緑）、まだ始まっていない版は null。
+ * 旧版を目立たせすぎず、現行版に先に目が行くように、日付の横に小さく添える
+ */
+export function editionBadge(edition, today = todayIso()) {
+  const { from = null, until = null } = edition || {};
+  if (until && today > until) return { text: "旧版", tone: "ng" };
+  if (from && today < from) return null;
+  return { text: "現行版", tone: "ok" };
+}
+
+/** 「2026/12/07 以降の試験向け（現行版）」の行。期間も印もなければ null。className は行の class */
+export function editionLine(edition, className, today = todayIso()) {
+  const label = editionLabel(edition);
+  const badge = editionBadge(edition, today);
+  if (!label && !badge) return null;
+  const mark = badge ? el("span", { class: `edition-badge edition-badge--${badge.tone}`, text: label ? `（${badge.text}）` : badge.text }) : null;
+  return el("p", { class: className }, label ? `${label}の試験向け` : null, mark);
+}
+
+/**
  * 試験ガイドの版についての注意。注意がなければ null。
  *   short：ホームの試験カードに出す1行、long：試験のトップに出す文
  */

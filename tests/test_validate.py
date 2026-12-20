@@ -372,7 +372,7 @@ class Build(Base):
         self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
-        self.assertEqual(editions["ccar-f"], {"from": None, "until": None})
+        self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": None})
         bundle = json.loads((out / "ccar-f.json").read_text(encoding="utf-8"))
         self.assertEqual([s["id"] for s in bundle["exam"]["scenarios"]], ["s1", "s2", "s3", "s4", "s5", "s6"])
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))

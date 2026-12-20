@@ -164,31 +164,45 @@ class AppTest(unittest.TestCase):
         expect(cards.nth(0).locator(".card__code")).to_have_text("CCDV-F")
         expect(cards.nth(0).locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
         # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）。問題がまだなくても出す
-        expect(cards.nth(0).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        # 日付の横に、現行版は緑の「（現行版）」、旧版は赤の「（旧版）」を添える。注意の文は出さない
+        expect(cards.nth(0).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
+        expect(cards.nth(0).locator(".edition-badge--ok")).to_have_text("（現行版）")
         expect(cards.nth(0).locator(".card__count")).to_have_text("0問 (回答済: 0問)")
-        expect(cards.nth(0).locator(".card__alert")).to_have_count(0)
-        # 自作の問題の試験（CCAR-F）。版の期間がない
+        # 自作の問題の試験（CCAR-F）。版の開始日は試験が始まった日
         expect(cards.nth(1).locator(".card__code")).to_have_text("CCAR-F")
+        expect(cards.nth(1).locator(".card__edition")).to_have_text("2026/03/12 以降の試験向け（現行版）")
         expect(cards.nth(1).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
-        expect(cards.nth(1).locator(".card__alert")).to_have_count(0)
         expect(cards.nth(2).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(2).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        expect(cards.nth(2).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
         expect(cards.nth(2).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        expect(cards.nth(2).locator(".card__alert")).to_have_count(0)
         expect(cards.nth(3).locator(".card__code")).to_have_text("CCDV-F")
-        expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
+        expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
+        expect(cards.nth(3).locator(".edition-badge--ng")).to_have_text("（旧版）")
         expect(cards.nth(3).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        expect(cards.nth(3).locator(".card__alert")).to_contain_text("範囲")
         expect(cards.nth(4).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(4).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
+        expect(cards.nth(4).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
         expect(cards.nth(4).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
+        expect(self.page.locator(".card__note")).to_have_count(0)  # 範囲が変わる予告は、いまの版に終わりの日が決まったときだけ
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
+
+    def test_home_before_new_edition_starts(self):
+        # 新しい版が始まる前（2026/12/01）：旧版の側は現行版で、範囲が変わる予告を灰色で添える。新しい版には印を付けない
+        self.page.clock.set_fixed_time("2026-12-01T12:00:00")
+        self.open()
+        cards = self.page.locator("a.card--exam")
+        old = cards.filter(has_text="2026/12/06 以前").first
+        expect(old.locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（現行版）")
+        expect(old.locator(".card__note")).to_have_text("2026/12/07 から試験の範囲が変わります")
+        new = cards.filter(has_text="2026/12/07 以降").first
+        expect(new.locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        expect(new.locator(".edition-badge")).to_have_count(0)
+        expect(new.locator(".card__note")).to_have_count(0)
 
     def test_exam_top(self):
         self.open("#/exam/ccdv-f")
         expect(self.page.locator(".summary__title")).to_have_text("Claude Certified Developer – Foundations")
         expect(self.page.locator(".summary__sub")).to_have_text("2問 (回答済: 0問)")
-        expect(self.page.locator(".summary__edition")).to_have_text("2026/12/06 以前の試験向け")
+        expect(self.page.locator(".summary__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
         expect(self.page.locator(".alert")).to_contain_text("2026/12/06 以前の試験ガイドに基づ")
         domain = self.page.locator(".card--domain").filter(has_text="アプリケーションと統合")
         expect(domain).to_contain_text("1問 (回答済: 0問)")
@@ -662,6 +676,10 @@ class AppTest(unittest.TestCase):
                 started: state(next, '2026-12-07'),
                 none: state({ from: null, until: null }, '2026-12-07'),
                 monthEnd: c.editionNotice({ from: null, until: '2026-12-31' }, '2026-12-01').short,
+                badge: [[old, '2026-12-06'], [old, '2026-12-07'], [next, '2026-12-06'], [next, '2026-12-07'],
+                        [{ from: null, until: null }, '2026-12-07']].map(([ed, t]) => (c.editionBadge(ed, t) || { text: null }).text),
+                lineNone: c.editionLine({ from: null, until: null }, 'x', '2026-12-07').textContent,
+                lineUpcoming: c.editionLine(next, 'x', '2026-12-06').textContent,
                 today: /^\\d{4}-\\d{2}-\\d{2}$/.test(c.todayIso()),
               };
             }"""
@@ -672,7 +690,10 @@ class AppTest(unittest.TestCase):
              "labelNone": "", "title": "CCDV-F（2026/12/07 以降）", "titleNone": "CCDV-F",
              "lastDay": "changing", "lastDayText": "2026/12/07 から試験の範囲が変わります", "dayAfter": "outdated",
              "beforeStart": "upcoming", "started": None, "none": None,
-             "monthEnd": "2027/01/01 から試験の範囲が変わります", "today": True},
+             "monthEnd": "2027/01/01 から試験の範囲が変わります", "today": True,
+             # 旧版の最終日は現行版。まだ始まっていない版には印を付けない
+             "badge": ["現行版", "旧版", None, "現行版", "現行版"],
+             "lineNone": "現行版", "lineUpcoming": "2026/12/07 以降の試験向け"},
         )
 
     def test_exam_order(self):
