@@ -152,6 +152,7 @@ export function summarize(session, exam, byId, checks = {}) {
     exam: session.exam,
     mode: session.mode,
     domain: session.domain,
+    lang: session.lang, // 解いていたときの言語。結果画面の問題もこの言語で出す
     correct,
     total,
     rate,

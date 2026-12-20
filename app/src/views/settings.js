@@ -17,7 +17,7 @@ export async function settingsView(ctx) {
       { class: "segmented", role: "radiogroup", "aria-label": "表示する言語" },
       [
         ["ja", "日本語（未訳は英語）"],
-        ["en", "英語（本番と同じ）"],
+        ["en", "英語"],
       ].map(([value, label]) =>
         el(
           "button",

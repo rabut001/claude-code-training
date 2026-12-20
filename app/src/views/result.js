@@ -16,7 +16,7 @@ export async function resultView(ctx) {
   const exam = data.exam;
   ctx.setTop({ title: `${exam.code}・結果`, back: `#/exam/${exam.id}` });
 
-  const lang = getSettings().lang;
+  const lang = result.lang || getSettings().lang; // 解いていたときの言語（古い結果には無いので、そのときは設定の言語）
   const rate = percent(result.correct, result.total);
   const unanswered = result.items.filter((i) => !i.answered).length;
 

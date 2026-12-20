@@ -108,6 +108,36 @@ export function tick(on) {
   return el("span", { class: "tick", "aria-hidden": "true" }, on ? "✔" : "");
 }
 
+// 問題の中に出す決まり文句。問題文を英語で表示しているときは英語にする（英語の練習中に日本語が混ざらないように）
+const CARD_TEXT = {
+  ja: {
+    need: (n) => `選択肢から${n}つ選ぶ`,
+    explanation: "解説",
+    references: "参考資料",
+    options: "選択肢",
+    rows: "行",
+    rowLabel: (n) => `行${n}の答え`,
+    placeholder: "選択",
+    you: "あなたの回答",
+    youRow: (text) => `あなたの回答：${text}`,
+    unanswered: "未回答",
+    right: (text) => `正解：${text}`,
+  },
+  en: {
+    need: (n) => `Select ${n} options`,
+    explanation: "Explanation",
+    references: "References",
+    options: "Options",
+    rows: "Rows",
+    rowLabel: (n) => `Answer for row ${n}`,
+    placeholder: "Select",
+    you: "Your answer",
+    youRow: (text) => `Your answer: ${text}`,
+    unanswered: "Not answered",
+    right: (text) => `Correct: ${text}`,
+  },
+};
+
 /**
  * 問題（問題文・選択肢・解説・補足）。枠では囲まず、選択肢だけを白い箱にする。
  * opts:
@@ -121,13 +151,14 @@ export function tick(on) {
  */
 export function questionCard(exam, q, { lang, order, selected = [], reveal = false, onToggle = null, onChoose = null }) {
   const t = textOf(q, lang);
+  const L = CARD_TEXT[t.lang];
   const ids = order && order.length ? order : t.options.map((o) => o.id);
   const dropdown = q.type === "dropdown";
   const list = dropdown
-    ? dropdownRows(q, t, ids, rowAnswers(selected), reveal, onChoose)
-    : optionList(q, t, ids, Array.isArray(selected) ? selected : [], reveal, onToggle);
+    ? dropdownRows(q, t, L, ids, rowAnswers(selected), reveal, onChoose)
+    : optionList(q, t, L, ids, Array.isArray(selected) ? selected : [], reveal, onToggle);
   // 複数選ぶ問題だけ、選ぶ数を添える（ドロップダウンの問題は、問題文の最後に選び方が書いてある）
-  const need = q.type === "multi" ? `選択肢から${q.select}つ選ぶ` : null;
+  const need = q.type === "multi" ? L.need(q.select) : null;
 
   let explanation = null;
   if (reveal) {
@@ -139,7 +170,7 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
         )
       : null;
     explanation = t.explanation || refs
-      ? el("section", { class: "explain" }, el("h3", { text: "解説" }), t.explanation ? el("p", {}, richText(t.explanation)) : null, refs ? el("h3", { text: "参考資料" }) : null, refs)
+      ? el("section", { class: "explain" }, el("h3", { text: L.explanation }), t.explanation ? el("p", {}, richText(t.explanation)) : null, refs ? el("h3", { text: L.references }) : null, refs)
       : null;
   }
 
@@ -163,7 +194,7 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
     { class: "qcard", lang: t.lang },
     t.fallback ? el("p", { class: "qnote", lang: "ja", text: "未訳のため英語で表示しています" }) : null,
     el("p", { class: "qtext" }, richText(t.question)),
-    need ? el("p", { class: "qneed", lang: "ja", text: need }) : null,
+    need ? el("p", { class: "qneed", text: need }) : null,
     list,
     explanation,
     supplement,
@@ -171,13 +202,13 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
 }
 
 /** 選択肢の問題（single・multi）の選択肢。押して選ぶ */
-function optionList(q, t, ids, selected, reveal, onToggle) {
+function optionList(q, t, L, ids, selected, reveal, onToggle) {
   const optById = new Map(t.options.map((o) => [o.id, o]));
   const multi = q.type === "multi";
   const chosen = new Set(selected);
   const answer = new Set(q.answer);
 
-  const list = el("div", { class: "options", role: multi ? "group" : "radiogroup", "aria-label": "選択肢" });
+  const list = el("div", { class: "options", role: multi ? "group" : "radiogroup", "aria-label": L.options });
   ids.forEach((id, i) => {
     const o = optById.get(id);
     if (!o) return;
@@ -207,7 +238,7 @@ function optionList(q, t, ids, selected, reveal, onToggle) {
         "span",
         { class: "option__text" },
         richText(o.text),
-        reveal && isChosen ? el("span", { class: "option__you", text: "あなたの回答" }) : null,
+        reveal && isChosen ? el("span", { class: "option__you", text: L.you }) : null,
       ),
     );
     const note = reveal && o.note ? el("p", { class: "option__note" }, richText(o.note)) : null;
@@ -216,7 +247,7 @@ function optionList(q, t, ids, selected, reveal, onToggle) {
   return list;
 }
 
-// ドロップダウンを文の横に置く、答えの名前の幅の上限（半角を1、全角を2として数える。"選択" と同じくらいまで）
+// ドロップダウンを文の横に置く、答えの名前の幅の上限（半角を1、全角を2として数える。"選択"・"Select" と同じくらいまで）
 const SIDE_CHOICE_WIDTH = 6;
 
 /** 文字列の見た目の幅（半角を1、全角を2として数える） */
@@ -231,13 +262,13 @@ function textWidth(text) {
  * 行ごとに答えの一覧（choices）からドロップダウンで選ぶ。答えの一覧の並び順は入れ替えない。
  * 答え合わせでは、行ごとに ✓／✗ と正しい答えを出す（採点は、すべての行が合ったときだけ正解）。
  */
-function dropdownRows(q, t, ids, selected, reveal, onChoose) {
+function dropdownRows(q, t, L, ids, selected, reveal, onChoose) {
   const rowById = new Map(t.options.map((o) => [o.id, o]));
   const choiceText = new Map(t.choices.map((c) => [c.id, c.text]));
   // 答えの名前が短ければ（Yes・No など）、ドロップダウンを文の横に置いて行を低くする。
   // 長いときは横に置くと文の幅が狭くなってかえって高くなるので、文の下に置く
   const side = Math.max(...t.choices.map((c) => textWidth(c.text))) <= SIDE_CHOICE_WIDTH;
-  const list = el("div", { class: `rows${side ? " rows--side" : ""}`, role: "group", "aria-label": "行" });
+  const list = el("div", { class: `rows${side ? " rows--side" : ""}`, role: "group", "aria-label": L.rows });
   ids.forEach((id, i) => {
     const row = rowById.get(id);
     if (!row) return;
@@ -249,19 +280,19 @@ function dropdownRows(q, t, ids, selected, reveal, onChoose) {
       control = el(
         "p",
         { class: "row__result" },
-        el("span", { class: "row__you" }, `あなたの回答：${mine ? choiceText.get(mine) || mine : "未回答"}`),
-        ok ? null : el("span", { class: "row__right" }, `正解：${choiceText.get(right) || right}`),
+        el("span", { class: "row__you" }, L.youRow(mine ? choiceText.get(mine) || mine : L.unanswered)),
+        ok ? null : el("span", { class: "row__right" }, L.right(choiceText.get(right) || right)),
       );
     } else {
       const select = el(
         "select",
         {
           class: `row__select${mine ? " is-chosen" : ""}`,
-          "aria-label": `行${i + 1}の答え`,
+          "aria-label": L.rowLabel(i + 1),
           disabled: !onChoose,
           onchange: onChoose ? (e) => onChoose(id, e.target.value) : null,
         },
-        el("option", { value: "", text: "選択" }),
+        el("option", { value: "", text: L.placeholder }),
         t.choices.map((c) => el("option", { value: c.id, text: c.text })),
       );
       select.value = mine;

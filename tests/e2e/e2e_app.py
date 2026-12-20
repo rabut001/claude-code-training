@@ -463,6 +463,45 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".review .row.is-wrong")).to_have_count(len(other["en"]["options"]))
         expect(self.page.locator(".review .row__you").filter(has_text="未回答")).to_have_count(len(other["en"]["options"]))
 
+    def test_english_mode_has_no_japanese_in_question(self):
+        # 英語で解いているときは、問題の中の決まり文句（ドロップダウンの未選択・あなたの回答・正解・解説）も英語にする
+        self.preset("settings", {"lang": "en", "shuffleOptions": False})
+        q = self.start_dropdown()
+        labels = self.page.locator(".row__select").nth(0).locator("option")
+        expect(labels).to_have_text(["Select"] + [c["text"] for c in q["en"]["choices"]])
+        expect(self.page.locator(".row__select").nth(0)).to_have_attribute("aria-label", "Answer for row 1")
+        wrong = q["en"]["options"][1]["id"]
+        self.choose_rows(q, wrong_rows=(wrong,))
+        self.btn("正解を表示").click()
+        names = {c["id"]: c["text"] for c in q["en"]["choices"]}
+        bad = self.page.locator(".row").nth(1)
+        expect(bad.locator(".row__right")).to_have_text(f"Correct: {names[q['answer'][wrong]]}")
+        expect(bad.locator(".row__you")).to_contain_text("Your answer: ")
+        expect(self.page.locator(".explain h3").first).to_have_text("Explanation")
+        has_ja = "/[\\u3040-\\u30ff\\u4e00-\\u9fff]/.test(document.querySelector('.qcard').innerText)"
+        self.assertFalse(self.page.evaluate(has_ja), "英語の問題の中に日本語が出ています")
+
+        # 結果画面の見返しも英語のまま
+        self.btn("次へ").click()
+        self.btn("一括採点").click()
+        expect(self.page).to_have_url(self.url + "#/result")
+        other = next(x for x in self.questions.values() if x["exam"] == "ccar-p-2612" and x["id"] != q["id"])
+        expect(self.page.locator(".review .row__you").filter(has_text="Not answered")).to_have_count(len(other["en"]["options"]))
+
+    def test_english_mode_multi_and_toggle_in_result(self):
+        self.open("#/exam/ccdv-f")
+        self.page.locator(".card--domain").filter(has_text="セキュリティと安全性").click()
+        self.page.get_by_role("button", name="表示する言語を切り替える").click()  # 設定は日本語のまま、出題画面で英語に切り替える
+        expect(self.page.locator(".qneed")).to_have_text("Select 2 options")
+        q = self.current_question()
+        self.click_options(sorted(q["answer"]))
+        self.btn("正解を表示").click()
+        expect(self.page.locator(".option__you").first).to_have_text("Your answer")
+        self.btn("一括採点").click()
+        expect(self.page).to_have_url(self.url + "#/result")
+        # 結果画面は、設定ではなく解いていたときの言語で出す
+        expect(self.page.locator(".review .qcard").first).to_have_attribute("lang", "en")
+
     # ---- 模試 ----
     def test_mock_hides_states_and_overwrites_records(self):
         # 模試の前から付いていたチェック（模試中は出さず、採点のときに模試の状態で上書きされる）
@@ -597,7 +636,7 @@ class AppTest(unittest.TestCase):
         expect(notice).to_contain_text("Breeganzo/CCDV-F-Preparation")
         expect(notice).to_contain_text("MIT License")
         expect(notice).to_contain_text("Copyright (c) 2026 Rabut (https://github.com/rabut001)")
-        self.page.get_by_role("radio", name="英語（本番と同じ）").click()
+        self.page.get_by_role("radio", name="英語", exact=True).click()
         self.assertEqual(self.stored("settings")["lang"], "en")
         expect(self.btn("CCDV-F（2026/12/06 以前） の学習記録を消す")).to_be_visible()
 
