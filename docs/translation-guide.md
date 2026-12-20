@@ -59,6 +59,6 @@
 ## 5. 作業の流れ
 
 1. `ja` を `{ "status": "todo" }` から、`question`・`options`・`explanation` を埋めた形にする。
-2. `status` を `draft` にする（`reviewed` はユーザーが付ける）。
+2. `status` を `draft` にする（`checked` は Claude Code が、`reviewed` はユーザーが付ける。`docs/data-format.md` の「2-2」）。すでに `checked` か `reviewed` の訳を直したときも、`draft` に戻す。
 3. `./dev check` を通す。
 4. 分野ごとにコミットする（例：「CCDV-F d2 を和訳（59問）」）。

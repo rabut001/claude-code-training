@@ -16,7 +16,7 @@ Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の�
 
 | 担当 | 主な作業 | 編集してよい場所 |
 |---|---|---|
-| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題（「3-1」）の資料の取得・まとめ資料・出題計画・レビュー | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`・`docs/ccdv-f-2612/`・`docs/ccar-p-2612/`（`authoring-guide.md` を除く） |
+| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題（「3-1」）の資料の取得・まとめ資料・出題計画・レビュー。和訳の確認 | `app/`、`schema/`、`tools/validate.py`、`tools/build.py`、`tools/fetch_sources.py`、`tools/check_ccar_f.py`、`tests/`、`.github/`、`.claude/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/ccar-f/`・`docs/ccdv-f-2612/`・`docs/ccar-p-2612/`（`authoring-guide.md` を除く）、`data/questions/` の `ja.status`（`checked`・`reviewed` を付けるときだけ。`docs/data-format.md` の「2-2」） |
 | **Codex** | 問題の取り込みと和訳。自作の問題の作問 | `data/questions/`、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
 | **ユーザー** | 方針の決定、`main` へのマージ | すべて |
 
@@ -202,6 +202,7 @@ Dockerfile、compose.yaml、dev、requirements-dev.txt   開発用コンテナ�
   ただし、自作の問題（「3-1」）の `en` はこのプロジェクトで書いた文章なので、レビューを通して直してかまいません。
 - 原文の説明が足りない・紛らわしい問題には、`supplement`（このアプリの作成者による補足）を書けます。原文や和訳の中には補足を混ぜません。補足の文面は、ユーザーの確認を得てから書きます（`docs/data-format.md` の「2-4」）。
 - 和訳（`ja`）は `docs/translation-guide.md` に従います。
+- 和訳の状態（`ja.status`）は `todo` → `draft` → `checked` → `reviewed` の順に進みます。アプリに和訳を出すのは `checked` と `reviewed` だけです（`docs/data-format.md` の「2-2」）。
 - 本番の試験問題を思い出して書いたものや、他の問題集から持ってきた問題を混ぜてはいけません。
 - 外部に公開・送信する操作（push、リポジトリの設定変更など）は、ユーザーの指示があるときだけ行います。
 

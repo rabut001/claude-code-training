@@ -183,7 +183,7 @@ def write_questions(questions: list[dict], output: Path, expected: int) -> None:
             if existing.get("id") != qid:
                 raise ValueError(f"{path}: 既存ファイルの ID が一致しません")
             ja = existing["ja"]
-            if not isinstance(ja, dict) or ja.get("status") not in ("todo", "draft", "reviewed"):
+            if not isinstance(ja, dict) or ja.get("status") not in ("todo", "draft", "checked", "reviewed"):
                 raise ValueError(f"{path}: 既存の ja が不正です。上書きを中止します")
             if ja["status"] != "todo":
                 question["ja"] = ja

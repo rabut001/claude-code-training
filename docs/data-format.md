@@ -106,7 +106,7 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 
 | フィールド | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `status` | 文字列 | ✅ | `todo`（未訳）/ `draft`（訳した）/ `reviewed`（人が確認した） |
+| `status` | 文字列 | ✅ | `todo`（未訳）/ `draft`（訳した。確認はまだ）/ `checked`（AI の確認で OK。公開する）/ `reviewed`（人が訳を読んで確認した） |
 | `question` | 文字列 | `todo` 以外で必須 | 問題文の訳 |
 | `choices` | 配列 | `dropdown` で `todo` 以外は必須 | `en.choices` と**同じ数・同じ id・同じ順番**。`text` だけを訳す（「2-5」） |
 | `options` | 配列 | `todo` 以外で必須 | `en.options` と**同じ数・同じ id・同じ順番** |
@@ -115,8 +115,18 @@ data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 | `explanation` | 文字列 | `todo` 以外で必須 | `en.explanation` が空でなければ、訳も空にしない |
 
 - 未訳のときは `{ "status": "todo" }` だけを書きます。
-- `draft` にするのは訳し終えたとき、`reviewed` にするのは人（ユーザー）が確認したときです。Codex は `reviewed` を付けません。
-- アプリは、`status` が `todo` の問題を英語で表示します。
+- 状態は `todo` → `draft` → `checked` → `reviewed` の順に進みます。
+
+  | 状態 | 付けるとき | 付ける人 |
+  |---|---|---|
+  | `draft` | 訳し終えたとき | Codex |
+  | `checked` | Claude Code が和訳を英文と照らして確かめ、直すところがなくなったとき | Claude Code |
+  | `reviewed` | ユーザーが訳を読んで確認したとき（問題ごと） | ユーザー（ユーザーの指示で Claude Code が付けてもよい） |
+
+- Codex は `checked` と `reviewed` を付けません。
+- `checked` か `reviewed` の問題の `ja` を直したら、`status` を `draft` に戻します。確認をやり直すためです。
+- `reviewed` は、人が実際に読んだ問題だけに付けます。まとめて付けません。2026-12-20 に、それまで一括で `reviewed` にしていた問題のうち、ユーザーが訳を読んだ記録がないものを `checked` に改めました（記録は `docs/ccar-p-2612/review/translation.md` の「状態の付け替え」）。
+- アプリは、`status` が `todo` か `draft` の問題を英語で表示します。確認の済んでいない訳は公開しません。
 
 ### 2-3. `source`（出典）
 

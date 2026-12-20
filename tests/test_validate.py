@@ -98,6 +98,16 @@ class InvalidQuestions(Base):
         q = self.load(TODO); q["ja"] = {"status": "draft"}; self.save(TODO, q)
         self.assertError("必須フィールド 'question'")
 
+    def test_all_translated_statuses_accepted(self):
+        """draft（確認前）・checked（AI の確認で OK）・reviewed（人が確認した）。docs/data-format.md「2-2」"""
+        for status in ("draft", "checked", "reviewed"):
+            q = self.load(SINGLE); q["ja"]["status"] = status; self.save(SINGLE, q)
+            self.assertEqual(self.errors(), [], status)
+
+    def test_unknown_status_rejected(self):
+        q = self.load(SINGLE); q["ja"]["status"] = "approved"; self.save(SINGLE, q)
+        self.assertError("todo / draft / checked / reviewed のどれか")
+
     def test_explanation_or_notes_required(self):
         q = self.load(TODO); q["en"]["options"][1]["note"] = ""; self.save(TODO, q)
         self.assertError("explanation が空の場合は")
@@ -368,6 +378,20 @@ class Build(Base):
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))
         self.assertEqual([q["id"] for q in bundle["questions"]], ["ccdvf-bz-d2-001", "ccdvf-bz-d7-005"])
         self.assertTrue((out / "NOTICE.md").exists())
+
+    def test_build_hides_unchecked_translation(self):
+        """draft の和訳は確認前なので公開しない（docs/data-format.md「2-2」）"""
+        q = self.load(SINGLE); q["ja"]["status"] = "draft"; self.save(SINGLE, q)
+        q = self.load(MULTI); q["ja"]["status"] = "reviewed"; self.save(MULTI, q)
+        out = self.tmp / "out"
+        self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
+        bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))
+        ja = {q["id"]: q["ja"] for q in bundle["questions"]}
+        self.assertEqual(ja["ccdvf-bz-d2-001"], {"status": "draft"})
+        self.assertEqual(ja["ccdvf-bz-d7-005"]["status"], "reviewed")
+        self.assertIn("question", ja["ccdvf-bz-d7-005"])
+        index = json.loads((out / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual({e["id"]: e["translated"] for e in index["exams"]}["ccdv-f"], 1)
 
     def test_build_is_deterministic(self):
         a, b = self.tmp / "a", self.tmp / "b"

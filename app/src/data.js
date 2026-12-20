@@ -50,8 +50,11 @@ export async function loadNotice() {
   return res.text();
 }
 
+/** 和訳を出してよい状態（docs/data-format.md「2-2」）。draft は確認前なので英語で出す */
+const PUBLISHED = new Set(["checked", "reviewed"]);
+
 export function isTranslated(question) {
-  return question.ja && question.ja.status !== "todo";
+  return Boolean(question.ja) && PUBLISHED.has(question.ja.status);
 }
 
 /**

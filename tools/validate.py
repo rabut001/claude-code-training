@@ -22,7 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_VERSION = 1
-JA_STATUSES = ("todo", "draft", "reviewed")
+JA_STATUSES = ("todo", "draft", "checked", "reviewed")
+# アプリに和訳を出す状態（docs/data-format.md「2-2」）。draft は確認前なので出さない
+JA_PUBLISHED = ("checked", "reviewed")
 OPTION_IDS = "abcdef"
 ID_RE = re.compile(r"^([a-z][a-z0-9]*)-([a-z]{2})-[a-z0-9][a-z0-9.-]*$")
 EXAM_ID_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
@@ -658,7 +660,8 @@ def summarize(ds: Dataset) -> str:
     for exam_id in sorted(ds.exams):
         qs = [q for _, q in ds.questions if isinstance(q, dict) and q.get("exam") == exam_id]
         st = Counter((q.get("ja") or {}).get("status", "?") for q in qs if isinstance(q.get("ja"), dict))
-        lines.append(f"  {exam_id}: {len(qs)}問（未訳 {st['todo']}・訳済み {st['draft']}・確認済み {st['reviewed']}）")
+        lines.append(f"  {exam_id}: {len(qs)}問（未訳 {st['todo']}・確認前 {st['draft']}・AI確認済み {st['checked']}"
+                     f"・人が確認済み {st['reviewed']}）")
     return "\n".join(lines)
 
 

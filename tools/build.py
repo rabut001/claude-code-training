@@ -9,7 +9,8 @@ docker が使えない環境では python3 tools/build.py で直接実行して�
 
 出力:
     app/data/index.json      試験の一覧（問題数、和訳の進み具合、各ファイルの version）
-    app/data/<exam>.json     試験の情報と全問題
+    app/data/<exam>.json     試験の情報と全問題（和訳は status が checked か reviewed のものだけ。
+                             draft の問題は訳を除き、{"status": "draft"} だけにする。docs/data-format.md「2-2」）
     app/data/NOTICE.md       出典と著作権表示（アプリの「ライセンス・出典」画面で表示）
 
 先に tools/validate.py と同じ検証を行い、エラーがあれば何も出力しない。
@@ -39,6 +40,14 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def publishable(q: dict) -> dict:
+    """公開する形の問題。確認の済んでいない和訳（draft）は出さない。"""
+    status = q["ja"]["status"]
+    if status in validate.JA_PUBLISHED or status == "todo":
+        return q
+    return {**q, "ja": {"status": status}}
+
+
 def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
     report, ds = validate.validate(data_dir, questions_dir)
     if report.errors:
@@ -59,7 +68,7 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
         exam = ds.exams[exam_id]
         domain_order = {d["id"]: i for i, d in enumerate(exam["domains"])}
         questions = sorted(
-            (q for _, q in ds.questions if q["exam"] == exam_id),
+            (publishable(q) for _, q in ds.questions if q["exam"] == exam_id),
             key=lambda q: (domain_order[q["domain"]], q["id"]),
         )
         body = {"schema": BUNDLE_SCHEMA, "exam": exam, "questions": questions}
@@ -67,7 +76,7 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
         text = dumps({**body, "version": version})
         (out_dir / f"{exam_id}.json").write_text(text + "\n", encoding="utf-8")
 
-        translated = sum(1 for q in questions if q["ja"]["status"] != "todo")
+        translated = sum(1 for q in questions if q["ja"]["status"] in validate.JA_PUBLISHED)
         index_exams.append({
             "id": exam_id,
             "code": exam["code"],
@@ -78,7 +87,7 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
             "count": len(questions),
             "translated": translated,
         })
-        print(f"  {exam_id}: {len(questions)}問（和訳済み {translated}） → {validate.rel(out_dir / (exam_id + '.json'))}")
+        print(f"  {exam_id}: {len(questions)}問（和訳を公開 {translated}） → {validate.rel(out_dir / (exam_id + '.json'))}")
 
     notice = ROOT / "NOTICE.md"
     shutil.copyfile(notice, out_dir / "NOTICE.md")
