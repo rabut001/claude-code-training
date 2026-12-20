@@ -168,10 +168,10 @@ Codex の和訳（codex-260、ブランチ `content/translate-ccar-p-2612`）を
 
 SRE（Site Reliability Engineering）が7問に出てくるが、承認された6用語に入っていないので、補足は付いていない：1.6-003、3.4-002、3.5-003、4.3-001、4.5-003、5.3-001、7.3-003。ほかの試験にも SRE の補足はない。
 
-付けるなら、文面の案は次のとおり（ユーザーの確認が必要）。
+ユーザーの決定（2026-12-20）で、7問に次の文面の補足を付ける。問題では SRE がチームや職種の意味で使われているので、それを担うチームや職種と、その持ち場も書いた。7問とも、ほかの補足は付いていない。
 
-- ja：「SRE：Site Reliability Engineering。ソフトウェアの手法を使ってシステムの信頼性を保つ運用の考え方と、それを担う職種を指します。」
-- en："SRE: Site Reliability Engineering. An approach to operations that applies software engineering to keep systems reliable; also the role that does this work."
+- ja：「SRE（サイト信頼性エンジニアリング）は、ソフトウェアエンジニアリングの手法でシステムの信頼性を保つ運用の考え方です。それを担うチームや職種も指し、監視、インシデント対応、障害の再発防止などを受け持ちます。」
+- en："SRE (site reliability engineering) is an approach to operations that applies software engineering to keep systems reliable. The term also refers to the teams or roles that do this work, such as monitoring, incident response, and preventing recurring failures."
 
 ### 英文について（直さない。作問の記録として）
 
@@ -194,4 +194,4 @@ SRE（Site Reliability Engineering）が7問に出てくるが、承認された
 
 ### 判定
 
-数値・条件の取り違えや、正解の手がかりになるほどの訳は見つからなかった。ただし、上の要修正の20問は、ユーザーの確認（`reviewed`）とマージの前に直す。任意の箇所をどこまで直すか、SRE の補足を付けるかは、ユーザーが決める。
+数値・条件の取り違えや、正解の手がかりになるほどの訳は見つからなかった。ただし、上の要修正の20問は、ユーザーの確認（`reviewed`）とマージの前に直す。任意の箇所をどこまで直すかは、ユーザーが決める。SRE の補足は、上の「補足の候補」の文面で7問に付ける。
