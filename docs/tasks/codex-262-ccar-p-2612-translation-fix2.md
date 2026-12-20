@@ -1,6 +1,6 @@
 # codex-262：CCAR-P 2612 の和訳を直す（7.3-003 の1か所）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - ブランチ：`content/translate-ccar-p-2612`（codex-260・codex-261 と同じ）
 - 作業フォルダ：`~/repos/claude-code-training.codex`（Codex 用の worktree）
@@ -53,3 +53,9 @@ git log --oneline -3
 
 ## 作業メモ（Codex が書く）
 
+- 開始時の前提はすべて成立。`content/translate-ccar-p-2612`、未コミットの変更なし、HEAD は `783d38e` で、codex-261 の状態は「完了」だった。指定の `app/ccar-p-2612-batches` だけを `12e6033` で取り込み、この指示書とレビュー記録の「直したあと（codex-261、2026-12-20）」を確認した。
+- 修正は1問・1か所。`ccarp2612-og-7.3-003` の `ja.question` で「チケットごとに独自の要約を付けて、インフラのプルリクエストを1件作ります」を「チケットごとに、エージェント自身が書いた要約を付けて、インフラのプルリクエストを1件作ります」に置き換えた。
+- 判断：英文の主語は Claude Code agent で、`its own summary` はそのエージェントが書いた要約を指す。承認者が差分ではなく要約を読んでいたという後続文とも合うため、指定の直し方をそのまま採用した。文の残り・ほかのフィールド・ほかの問題は変更していない。
+- 確認：`./dev check` 成功（161テスト成功、検証・ビルド成功）、`./dev validate --strict-counts` 成功、`./dev py tools/check_ccar_f.py --exam ccar-p-2612` はエラー0件・既存の英文語数の警告30件だけ。
+- `783d38e` の `data/questions/` を `.cache/translation-fix2/baseline-783d38e.tar` に保存し、コンテナ内で `.cache/translation-fix2/verify.py` を実行して、全949ファイル（問題948問）のファイル集合と内容を照合。対象以外の全ファイルがバイト単位で一致し、対象ファイルも指定文字列の置換以外は全バイトが一致した。JSONとしても変更は `ja.question` だけであることを確認した。
+- Codex による追跡対象の編集は対象の問題JSONとこの指示書だけ。取り込みに含まれるレビュー記録とClaude側の指示書は編集していない。push と `main` へのマージは行っていない。
