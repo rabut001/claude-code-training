@@ -188,6 +188,7 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 作業メモ
 
+- 2026-12-20：ユーザーの決定で、要修正と任意をすべて直し、SRE の補足（案A）を7問に付けることにした。Codex が codex-261 で直した（`content/translate-ccar-p-2612` の `783d38e`、93問）。Claude が直した175フィールドをすべて英文と並べて読み、`review/translation.md` の「直したあと」に記録した。直っていないのは、Claude の表の書き間違いで残った 7.3-003 の「独自の要約」の1か所だけ。
 - 2026-12-20：Codex が codex-260 で全180問を訳した（`content/translate-ccar-p-2612` の `c4128ca`、分野ごとに7コミット、180問とも `draft`）。Claude が全180問を英文と並べて読み、`review/translation.md` に記録した。数値・条件の取り違えや、正解の手がかりになるほどの訳はなかった。要修正は20問、任意は約100か所。補足の候補は SRE（7問）。直す範囲と SRE の補足は、ユーザーが決める。
 - 2026-12-19：和訳の指示書 `codex-260-translate-ccar-p-2612.md` を書いた（ユーザーが了承）。確認済みの38問は `review/translation-checked.json` の訳を使い、前回のレビューで多かった誤り（直訳調、英文にない「だけ」「しか」、訳語の不統一など）を注意として書き写した。補足は、ユーザーが選んだ6用語（p95・CI・OCR・ADR・SLA・Headless mode。既存の文面をそのまま使う）。ユーザーの決定で、和訳の前に `content/ccar-p-2612-author` と `app/ccar-p-2612-batches` を `main` にマージし、Codex は `main` から `content/translate-ccar-p-2612` を作る（`main` は push していないので公開はされない。`NOTICE.md`・`README.md` のライセンス表示は公開の前に直す）。和訳が終わったら、Claude が全180問を1問ずつ英文と照らして確かめる。
 - 2026-12-19：現場の確認役（`review/README.md` の「4」）を、自作の問題の178問（合格した180問から、作り直す 2.2-002 と 5.4-001 を除く）すべてに通した。記録は `review/realism.json`、用紙と返事は `.cache/ccar-p-2612/review/realism-all/`（git の管理対象外）。
