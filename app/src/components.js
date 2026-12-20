@@ -67,6 +67,14 @@ export function editionBadge(edition, today = todayIso()) {
   return { text: "現行版", tone: "ok" };
 }
 
+/**
+ * 版の情報をいつ確かめたか（index.json の editions_checked。docs/data-format.md「4-3」）。
+ * 「現行版・旧版は 2026/12/10 時点の情報です」。日付がなければ null
+ */
+export function editionCheckedText(checked) {
+  return checked ? `現行版・旧版は ${slashDate(checked)} 時点の情報です` : null;
+}
+
 /** 「2026/12/07 以降の試験向け（現行版）」の行。期間も印もなければ null。className は行の class */
 export function editionLine(edition, className, today = todayIso()) {
   const label = editionLabel(edition);

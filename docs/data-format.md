@@ -8,6 +8,7 @@
 
 ```
 data/exams/<exam>.json                         試験の情報
+data/editions.json                             試験の版を確かめた日（全試験で1つ。「4-3」）
 data/questions/<exam>/<domain>/<id>.json       1問1ファイル
 ```
 
@@ -320,6 +321,36 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 
 - シナリオを持つ試験では、すべての問題に `scenario` が必要です。問題の `domain` は、そのシナリオの `domains` のどれかにします。
 - どのシナリオの主な分野にも入っていない分野があると、検証で警告が出ます。
+
+### 4-3. 版を確かめた日（`data/editions.json`）
+
+アプリの（現行版）（旧版）の印は、データを更新しないかぎり変わりません。新しい試験ガイドが出ても、データを直すまでは古い版に（現行版）と出し続けます。
+そこで、版の情報を公式の試験ガイドで確かめた日を**全試験で1つだけ**持ち、ホームの試験の一覧のすぐ上に「現行版・旧版は 2026/12/10 時点の情報です」と出します。
+
+```json
+{
+  "schema": 1,
+  "checked": "2026-12-10",
+  "exams": {
+    "ccdv-f-2612": "https://…/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf",
+    "ccar-f": "https://…/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+    "ccar-p-2612": "https://…/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+  }
+}
+```
+
+| フィールド | 説明 |
+|---|---|
+| `checked` | `exams` の**すべての試験**を確かめた日（`YYYY-MM-DD`） |
+| `exams` | 確かめる試験（試験ID）と、その試験の公式の試験ガイドの URL（`https://`） |
+
+- 確かめるときは、**`exams` のすべての試験**について、公式の資格のページから最新の試験ガイドをたどり、版と有効になる日がデータ（`edition`、`exams` の URL）と合っているかを見ます。すべて見終えてから `checked` を更新します。1つの試験だけを見て `checked` を更新してはいけません。
+  - 新しい版が出ていたら、「4-1」のとおり `until` と新しい版の試験を足し、`exams` も新しい版に入れ替えます。
+  - 試験ガイドの URL が変わっていたら（同じ版でも）、`exams` の URL を直します。
+- `exams` には、`checked` の時点で旧版でない試験（`until` がないか、`until` が `checked` 以降の試験）を**すべて**入れます。旧版は入れません（旧版であることは `until` で決まっていて、確かめ直すことがないため）。
+  試験を足したのに `exams` に入れ忘れると、`tools/validate.py` がエラーにします。
+- ビルドした日は使いません（公開のたびにビルドし直すので、確かめていなくても新しくなってしまうため）。
+- `tools/build.py` は、`checked` を `app/data/index.json` の `editions_checked` に入れます。
 
 ## 5. 元データとの対応
 

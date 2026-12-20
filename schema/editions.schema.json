@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "editions.schema.json",
+  "title": "試験の版を確かめた記録（data/editions.json）",
+  "description": "現行版・旧版の情報を、公式の試験ガイドで確かめた日。全試験で1つだけ持つ（docs/data-format.md「4-1」）。旧版でない試験はすべて exams に載せる（tools/validate.py で確認）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "checked", "exams"],
+  "properties": {
+    "schema": { "const": 1 },
+    "checked": { "description": "exams のすべての試験を確かめた日", "type": "string", "format": "date" },
+    "exams": {
+      "description": "確かめる試験（試験ID）と、その公式の試験ガイドの URL。checked の時点で旧版の試験は入れない",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+      "additionalProperties": { "type": "string", "pattern": "^https://" }
+    }
+  }
+}

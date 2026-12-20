@@ -60,6 +60,7 @@ DOMAIN_KEYS = {"id", "name", "weight", "mock_items"}
 EXAM_SOURCE_KEYS = {"abbr", "repo", "commit", "license", "questions"}
 EXAM_ORIGINAL_SOURCE_KEYS = {"abbr", "kind", "license", "questions"}
 SCENARIO_KEYS = {"id", "name", "description", "domains"}
+EDITIONS_KEYS = {"schema", "checked", "exams"}
 
 
 @dataclass
@@ -78,6 +79,7 @@ class Report:
 class Dataset:
     exams: dict[str, dict]
     questions: list[tuple[Path, dict]]
+    editions: dict | None = None  # data/editions.json（版を確かめた日）
 
 
 def rel(path: Path) -> str:
@@ -608,7 +610,46 @@ def load_dataset(r: Report, data_dir: Path, questions_dir: Path, only_exam: str 
             q = load_json(r, path)
             if q is not None:
                 questions.append((path, q))
-    return Dataset(exams, questions)
+    editions = None
+    editions_path = data_dir / "editions.json"
+    if not editions_path.is_file():
+        r.error(rel(editions_path), "ファイルがありません（版を確かめた日。docs/data-format.md「4-3」）")
+    else:
+        editions = load_json(r, editions_path)
+        if editions is not None:
+            check_editions(r, editions_path, editions, exams)
+    return Dataset(exams, questions, editions)
+
+
+def check_editions(r: Report, path: Path, ed, exams: dict[str, dict]) -> None:
+    """版を確かめた日（data/editions.json。docs/data-format.md「4-3」）。
+    checked の時点で旧版でない試験は、すべて exams に載っていなければならない（確かめるときに漏らさないため）。"""
+    w = rel(path)
+    if not check_keys(r, w, ed, EDITIONS_KEYS):
+        return
+    if ed.get("schema") != 1:
+        r.error(f"{w}.schema", f"1 にしてください: {ed.get('schema')!r}")
+    checked = ed.get("checked")
+    if checked is None or not check_date(r, f"{w}.checked", checked):
+        if checked is None:
+            r.error(f"{w}.checked", "版を確かめた日（YYYY-MM-DD）を書いてください")
+        return
+    listed = ed.get("exams")
+    if not isinstance(listed, dict) or not listed:
+        r.error(f"{w}.exams", "確かめる試験を1つ以上書いてください（試験ID: 試験ガイドの URL）")
+        return
+    for exam_id, url in listed.items():
+        if not (isinstance(url, str) and url.startswith("https://")):
+            r.error(f"{w}.exams.{exam_id}", f"試験ガイドの URL（https://）を書いてください: {url!r}")
+        if exam_id not in exams:
+            r.error(f"{w}.exams.{exam_id}", "data/exams/ にない試験です")
+    for exam_id, ex in sorted(exams.items()):
+        until = (ex.get("edition") or {}).get("until") if isinstance(ex.get("edition"), dict) else None
+        outdated = isinstance(until, str) and until < checked
+        if outdated and exam_id in listed:
+            r.error(f"{w}.exams.{exam_id}", f"{checked} の時点で旧版（{until} まで）なので、入れないでください")
+        if not outdated and exam_id not in listed:
+            r.error(f"{w}.exams", f"試験 '{exam_id}' がありません（旧版でない試験は、すべて確かめる対象にします）")
 
 
 def question_abbr(q: dict) -> str | None:

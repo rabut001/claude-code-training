@@ -159,6 +159,9 @@ class AppTest(unittest.TestCase):
         expect(self.page).to_have_title("Claude認定資格 問題集")
         cards = self.page.locator("a.card--exam")
         expect(cards).to_have_count(5)
+        # 版を確かめた日（data/editions.json）を一覧のすぐ上に出す
+        checked = json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"]
+        expect(self.page.locator(".edition-asof")).to_have_text(f"現行版・旧版は {checked.replace('-', '/')} 時点の情報です")
         # 並び順（data.js の compareExams）：いま受けられる版 → 区分（CCDV → CCAR）→ 段階（F → P）→ 開始日の新しい順。
         # 旧版（2026/12/06 以前）はこの日付を過ぎているので後ろに並ぶ（並び順そのものの確かめは test_exam_order）
         expect(cards.nth(0).locator(".card__code")).to_have_text("CCDV-F")
@@ -678,6 +681,8 @@ class AppTest(unittest.TestCase):
                 monthEnd: c.editionNotice({ from: null, until: '2026-12-31' }, '2026-12-01').short,
                 badge: [[old, '2026-12-06'], [old, '2026-12-07'], [next, '2026-12-06'], [next, '2026-12-07'],
                         [{ from: null, until: null }, '2026-12-07']].map(([ed, t]) => (c.editionBadge(ed, t) || { text: null }).text),
+                asof: c.editionCheckedText('2026-12-10'),
+                asofNone: c.editionCheckedText(undefined),
                 lineNone: c.editionLine({ from: null, until: null }, 'x', '2026-12-07').textContent,
                 lineUpcoming: c.editionLine(next, 'x', '2026-12-06').textContent,
                 today: /^\\d{4}-\\d{2}-\\d{2}$/.test(c.todayIso()),
@@ -693,6 +698,7 @@ class AppTest(unittest.TestCase):
              "monthEnd": "2027/01/01 から試験の範囲が変わります", "today": True,
              # 旧版の最終日は現行版。まだ始まっていない版には印を付けない
              "badge": ["現行版", "旧版", None, "現行版", "現行版"],
+             "asof": "現行版・旧版は 2026/12/10 時点の情報です", "asofNone": None,
              "lineNone": "現行版", "lineUpcoming": "2026/12/07 以降の試験向け"},
         )
 

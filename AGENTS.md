@@ -22,7 +22,7 @@ Anthropic の Claude 認定試験（**CCDV-F**、**CCAR-P**、**CCAR-F**）の�
 
 - **担当外のファイルは編集しない**でください。必要なら `docs/tasks/` に依頼を書くか、ユーザーに相談します。
 - 次のファイルは**共通の取り決め**です。変える場合は、先にユーザーの承認を得てください。
-  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`docs/ccdv-f-2612/authoring-guide.md`、`docs/ccar-p-2612/authoring-guide.md`、`schema/`、`data/exams/`
+  - `AGENTS.md`、`docs/data-format.md`、`docs/translation-guide.md`、`docs/ccar-f/authoring-guide.md`、`docs/ccdv-f-2612/authoring-guide.md`、`docs/ccar-p-2612/authoring-guide.md`、`schema/`、`data/exams/`、`data/editions.json`
 
 ### ブランチ
 
@@ -147,6 +147,7 @@ docs/
 schema/                JSON Schema（仕様をまとめた参考資料。検証の正本は tools/validate.py）
 data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）
+  editions.json        試験の版を確かめた日（全試験で1つ。docs/data-format.md の「4-3」）
   questions/<exam>/<domain>/<id>.json   1問1ファイル
 tools/
   validate.py          データの検証

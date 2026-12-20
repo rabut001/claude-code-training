@@ -298,6 +298,7 @@ class Exams(Base):
         super().setUp()
         self.data = self.tmp / "data"
         shutil.copytree(ROOT / "data" / "exams", self.data / "exams")
+        shutil.copyfile(ROOT / "data" / "editions.json", self.data / "editions.json")
 
     def exam(self, exam_id):
         return json.loads((self.data / "exams" / f"{exam_id}.json").read_text(encoding="utf-8"))
@@ -344,6 +345,45 @@ class Exams(Base):
         ex = self.exam("ccar-f"); ex["sources"][0]["commit"] = "0" * 40; self.save_exam(ex)
         self.assertError("仕様にないフィールド 'commit'")
 
+    # ---- 版を確かめた日（data/editions.json。docs/data-format.md「4-3」） ----
+    def editions(self):
+        return json.loads((self.data / "editions.json").read_text(encoding="utf-8"))
+
+    def save_editions(self, ed):
+        (self.data / "editions.json").write_text(json.dumps(ed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def test_editions_file_is_required(self):
+        (self.data / "editions.json").unlink()
+        self.assertError("editions.json: ファイルがありません")
+
+    def test_editions_checked_is_required(self):
+        ed = self.editions(); ed["checked"] = None; self.save_editions(ed)
+        self.assertError("版を確かめた日")
+        ed["checked"] = "2026-13-01"; self.save_editions(ed)
+        self.assertError("YYYY-MM-DD")
+
+    def test_editions_must_list_every_current_exam(self):
+        # 新しい試験を足して、確かめる対象に入れ忘れたとき
+        new = {**self.exam("ccar-f"), "id": "ccao-f", "code": "CCAO-F", "id_prefix": "ccaof", "sources": []}
+        self.save_exam(new)
+        self.assertError("試験 'ccao-f' がありません")
+        ed = self.editions(); ed["exams"]["ccao-f"] = "https://example.com/guide.pdf"; self.save_editions(ed)
+        self.assertFalse([e for e in self.errors() if "試験 'ccao-f' がありません" in e])
+
+    def test_editions_must_not_list_outdated_exam(self):
+        ed = self.editions(); ed["exams"]["ccdv-f"] = "https://example.com/old.pdf"; self.save_editions(ed)
+        self.assertError("旧版（2026-12-06 まで）なので、入れないでください")
+
+    def test_edition_ending_after_checked_must_be_listed(self):
+        # checked の時点でまだ受けられる版（until が checked 以降）は、確かめる対象に入れる
+        ed = self.editions(); ed["checked"] = "2026-12-01"; self.save_editions(ed)
+        self.assertError("試験 'ccdv-f' がありません")
+
+    def test_editions_unknown_exam_and_bad_url(self):
+        ed = self.editions(); ed["exams"]["nope"] = "http://example.com"; self.save_editions(ed)
+        self.assertError("data/exams/ にない試験です")
+        self.assertError("試験ガイドの URL（https://）")
+
     def test_unknown_exam_option(self):
         self.assertError("試験 'nope' がありません", only_exam="nope")
 
@@ -370,6 +410,7 @@ class Build(Base):
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
         self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
+        self.assertEqual(index["editions_checked"], json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"])
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
         self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": None})

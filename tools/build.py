@@ -92,7 +92,8 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
     notice = ROOT / "NOTICE.md"
     shutil.copyfile(notice, out_dir / "NOTICE.md")
 
-    index_body = {"schema": BUNDLE_SCHEMA, "exams": index_exams, "notice": "NOTICE.md"}
+    # 現行版・旧版の情報を確かめた日（docs/data-format.md「4-3」）。ホームに「〜時点の情報です」と出す
+    index_body = {"schema": BUNDLE_SCHEMA, "exams": index_exams, "editions_checked": ds.editions["checked"], "notice": "NOTICE.md"}
     index_version = digest(dumps(index_body) + notice.read_text(encoding="utf-8"))
     (out_dir / "index.json").write_text(dumps({**index_body, "version": index_version}) + "\n", encoding="utf-8")
     print(f"  index.json（version {index_version}） → {validate.rel(out_dir / 'index.json')}")
