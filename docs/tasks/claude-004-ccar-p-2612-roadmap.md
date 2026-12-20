@@ -188,7 +188,7 @@ CCDV-F 2612（`claude-003` の「4」）と同じです。違うところだけ�
 
 ## 作業メモ
 
-- 2026-12-20：和訳の状態に `checked`（AI の確認で OK。公開する）を足した（ユーザーが承認。`app/status-checked`）。アプリに和訳を出すのは `checked` と `reviewed` だけになった。CCAR-P 2612 は、ユーザーが和訳を読んだ38問を `reviewed`、残りの142問を `checked` にした。ほかの試験の一括の `reviewed`（588問）と CCDV-F 2612 の `draft`（180問）は `checked` にした。記録は `review/translation.md` の「状態の付け替え」。公開の前に残るのは `NOTICE.md`・`README.md` のライセンス表示と push。
+- 2026-12-20：和訳の状態に `checked`（AI の確認で OK。公開する）を足した（ユーザーが承認。`app/status-checked`）。アプリに和訳を出すのは `checked` と `reviewed` だけになった。CCAR-P 2612 は、ユーザーが和訳を読んだ38問を `reviewed`、残りの142問を `checked` にした。ほかの試験の一括の `reviewed`（588問）と CCDV-F 2612 の `draft`（180問）は `checked` にした。記録は `review/translation.md` の「状態の付け替え」。続けて `NOTICE.md`・`README.md`（と `AGENTS.md` のフォルダ構成の説明）のライセンス表示を、CCAR-P 2612 の英文が自作であることに合わせて直した（同じブランチ）。公開の前に残るのは、`main` へのマージと push（ユーザー）。
 - 2026-12-20：Codex が codex-262 で 7.3-003 の1か所を直した（`6d2465c`）。Claude が確かめ、全180問の和訳はユーザーの確認（`reviewed`）とマージに進めてよいと判定した。`main` へのマージ（`content/translate-ccar-p-2612` と `app/ccar-p-2612-batches`）はユーザー。公開の前に `NOTICE.md`・`README.md` のライセンス表示を直す。
 - 2026-12-20：ユーザーの決定で、要修正と任意をすべて直し、SRE の補足（案A）を7問に付けることにした。Codex が codex-261 で直した（`content/translate-ccar-p-2612` の `783d38e`、93問）。Claude が直した175フィールドをすべて英文と並べて読み、`review/translation.md` の「直したあと」に記録した。直っていないのは、Claude の表の書き間違いで残った 7.3-003 の「独自の要約」の1か所だけ。
 - 2026-12-20：Codex が codex-260 で全180問を訳した（`content/translate-ccar-p-2612` の `c4128ca`、分野ごとに7コミット、180問とも `draft`）。Claude が全180問を英文と並べて読み、`review/translation.md` に記録した。数値・条件の取り違えや、正解の手がかりになるほどの訳はなかった。要修正は20問、任意は約100か所。補足の候補は SRE（7問）。直す範囲と SRE の補足は、ユーザーが決める。
