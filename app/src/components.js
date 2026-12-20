@@ -9,7 +9,7 @@
 // 色の使い分け
 //   青（accent）＝選んでいるもの・いまの問題・主な操作、緑（ok）＝正解、赤（ng）＝不正解・注意・削除、それ以外は黒と灰
 
-import { el, richText } from "./util.js";
+import { el, richText, todayIso } from "./util.js";
 import { textOf } from "./data.js";
 import { rowAnswers } from "./quiz.js";
 
@@ -38,11 +38,8 @@ function nextDay(iso) {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }
 
-/** この端末の今日の日付（"YYYY-MM-DD"） */
-export function todayIso(now = new Date()) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
+// todayIso は util.js にある（data.js の並び順でも使うため）。ここからも使えるように出しておく
+export { todayIso };
 
 /** 対応する期間の表示。「2026/12/06 以前」「2026/12/07 以降」。期間が決まっていなければ "" */
 export function editionLabel(edition) {

@@ -159,28 +159,29 @@ class AppTest(unittest.TestCase):
         expect(self.page).to_have_title("Claude認定資格 問題集")
         cards = self.page.locator("a.card--exam")
         expect(cards).to_have_count(5)
+        # 並び順（data.js の compareExams）：いま受けられる版 → 区分（CCDV → CCAR）→ 段階（F → P）→ 開始日の新しい順。
+        # 旧版（2026/12/06 以前）はこの日付を過ぎているので後ろに並ぶ（並び順そのものの確かめは test_exam_order）
         expect(cards.nth(0).locator(".card__code")).to_have_text("CCDV-F")
         expect(cards.nth(0).locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
-        expect(cards.nth(0).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）
-        expect(cards.nth(0).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
-        expect(cards.nth(0).locator(".card__alert")).to_contain_text("範囲")
-        # 同じ試験の新しい版（CCDV-F 2026/12/07 以降）は、古い版のすぐ後ろに並ぶ。問題がまだなくても出す
-        expect(cards.nth(1).locator(".card__code")).to_have_text("CCDV-F")
-        expect(cards.nth(1).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
-        expect(cards.nth(1).locator(".card__count")).to_have_text("0問 (回答済: 0問)")
+        # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）。問題がまだなくても出す
+        expect(cards.nth(0).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        expect(cards.nth(0).locator(".card__count")).to_have_text("0問 (回答済: 0問)")
+        expect(cards.nth(0).locator(".card__alert")).to_have_count(0)
+        # 自作の問題の試験（CCAR-F）。版の期間がない
+        expect(cards.nth(1).locator(".card__code")).to_have_text("CCAR-F")
+        expect(cards.nth(1).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
         expect(cards.nth(1).locator(".card__alert")).to_have_count(0)
-        expect(cards.nth(2).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
         expect(cards.nth(2).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(2).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
-        expect(cards.nth(3).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        expect(cards.nth(2).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け")
+        expect(cards.nth(2).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
+        expect(cards.nth(2).locator(".card__alert")).to_have_count(0)
+        expect(cards.nth(3).locator(".card__code")).to_have_text("CCDV-F")
+        expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
         expect(cards.nth(3).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        expect(cards.nth(3).locator(".card__alert")).to_have_count(0)
-        # 自作の問題の試験（CCAR-F）。並び順を決めていない試験は後ろに並ぶ
-        expect(cards.nth(4).locator(".card__code")).to_have_text("CCAR-F")
+        expect(cards.nth(3).locator(".card__alert")).to_contain_text("範囲")
+        expect(cards.nth(4).locator(".card__code")).to_have_text("CCAR-P")
+        expect(cards.nth(4).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け")
         expect(cards.nth(4).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
-        expect(cards.nth(4).locator(".card__alert")).to_have_count(0)
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
 
     def test_exam_top(self):
@@ -634,6 +635,34 @@ class AppTest(unittest.TestCase):
              "beforeStart": "upcoming", "started": None, "none": None,
              "monthEnd": "2027/01/01 から試験の範囲が変わります", "today": True},
         )
+
+    def test_exam_order(self):
+        """試験の並び順（data.js の compareExams）。日付を決めて確かめる"""
+        self.open()
+        out = self.page.evaluate(
+            """async () => {
+              const d = await import('./src/data.js');
+              const ex = (id, code, from, until) => ({ id, code, edition: { from, until } });
+              const exams = [
+                ex('ccar-p', 'CCAR-P', null, '2026-12-06'),
+                ex('ccdv-f', 'CCDV-F', null, '2026-12-06'),
+                ex('ccar-f', 'CCAR-F', null, null),
+                ex('ccar-p-2612', 'CCAR-P', '2026-12-07', null),
+                ex('ccdv-f-2612', 'CCDV-F', '2026-12-07', null),
+                ex('ccao-f', 'CCAO-F', null, null),
+                ex('ccar-f-2706', 'CCAR-F', '2027-06-01', null),
+                ex('xyz-f', 'XYZ-F', null, null),
+              ];
+              const order = (today) => [...exams].sort((a, b) => d.compareExams(a, b, today)).map((e) => e.id);
+              return { after: order('2026-12-20'), lastDay: order('2026-12-06') };
+            }"""
+        )
+        # 有効な版 → 区分（CCAO → CCDV → CCAR → それ以外）→ 段階（F → P）→ 開始日の新しい順（まだ始まっていない版も有効）
+        self.assertEqual(out["after"], ["ccao-f", "ccdv-f-2612", "ccar-f-2706", "ccar-f", "ccar-p-2612", "xyz-f",
+                                        "ccdv-f", "ccar-p"])
+        # 旧版の最終日（2026-12-06）は、旧版もまだ受けられる。同じ試験では新しい版が先
+        self.assertEqual(out["lastDay"], ["ccao-f", "ccdv-f-2612", "ccdv-f", "ccar-f-2706", "ccar-f", "ccar-p-2612",
+                                          "ccar-p", "xyz-f"])
 
     def test_quiz_logic(self):
         self.open()
