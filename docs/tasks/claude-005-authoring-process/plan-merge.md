@@ -59,6 +59,7 @@
 - (a) は `writer-eval.md` と同じ手順（計画を書いたサブエージェントが、続けて英文を書く）。(c) は `plan-merge/write-steps.md`。どちらも新しいサブエージェントで、同じモデル、同じまとめ資料。過去の問題と計画は消した
 - 計画の段階の確認役は、どちらも通していない
 - 見せ方：作り方は伏せた。先に置いたのは、921 と 923 が (c)、922 が (a)。和訳は Codex
+- 場所：`~/repos/claude-code-training.claude-eval-a`（`app/eval-merge-a` の `f41dfaf5`、`app/eval-merge-ja` の `4639d15e`）、`~/repos/claude-code-training.claude-eval-c`（`app/eval-merge-c` の `37ff4bf6`）。どれもマージせず、2026-12-23 に消した（ユーザーの了承）
 - 限界：話の中身が版ごとに違うので、作り方の差と、題材の当たり外れを分けられない。作業の途中の報告に語数などが出ていたので、ユーザーが版を推測できた可能性がある
 
 ### 品質
