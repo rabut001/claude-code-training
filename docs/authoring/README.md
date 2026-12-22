@@ -1,6 +1,6 @@
 # 作問の共通の手順：入口
 
-- 状態：**骨組み**（2026-12-22、Claude Code。手順書は目次だけで、本文とツールはまだない。ひな形は、流れの README 2つだけある）
+- 状態：**作成中**（2026-12-22、Claude Code）。本文があるのは `checks.md` と `authoring-guide.md`（下書き。承認は段階3）、ひな形は流れの README 2つと `exam.md`。ほかの手順書は目次だけで、ツールはまだない
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
 - 元にした検討：`docs/tasks/claude-005-authoring-process/flow-redesign.md` の「4」「5」、`doc-gap-changes.md`、`codex-role.md`。食い違うところは、このフォルダの文書を正とする
 
@@ -105,13 +105,13 @@ Claude が新旧の試験ガイドを比べ（`setup.md`）、次の表を上か
 
 ## 5. ひな形の一覧（`docs/authoring/templates/`）
 
-流れの README 2つ以外は、名前は案で、本体は段階4で作ります。`templates/exam/` は `docs/<試験ID>/` と同じ形にして、作成コマンドがそのまま写せるようにします。
+流れの README 2つと `exam/exam.md` 以外は、名前は案で、本体は段階4で作ります。`templates/exam/` は `docs/<試験ID>/` と同じ形にして、作成コマンドがそのまま写せるようにします。
 
 | ひな形 | 中身 | 使う工程 |
 |---|---|---|
 | `exam/README-full.md` | 全更新の流れ。`docs/<試験ID>/README.md` になる（**作成済み**） | すべて |
 | `exam/README-partial.md` | 部分更新の流れ。`docs/<試験ID>/README.md` になる（**作成済み**） | すべて |
-| `exam/exam.md` | 試験ごとの決まり。過去の試験で使った決まりを**項目の候補**として並べ、使うかを工程0と関門②で決める | 0 |
+| `exam/exam.md` | 試験ごとの決まり。過去の試験で使った決まりを**項目の候補**として並べ、使うかを工程0と関門②で決める（**作成済み**） | 0 |
 | `exam/exam.json`、`exam/targets.json` | 試験の設定と数の目標 | 0 |
 | `exam/sources.md` | 台帳の表の形（スキルごとの資料、読み方の例外） | 1 |
 | `exam/notes/00-exam.md`、`exam/notes/ts/_skill.md` | まとめ資料の形（差の節は CHANGED の行だけ） | 2、3 |
