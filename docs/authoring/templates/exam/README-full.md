@@ -32,7 +32,7 @@
 
 ```
 工程0 取り決め ─(関門① 承認)→ 1 資料 → 2 まとめ資料 → 3 差の確認 → 4 計画（試作の分野だけ）
-  → 5 試作 → レビュー ─(関門② 作風)→ exam.md・checks.md に反映
+  → 5 試作 → レビュー → 試作の和訳 ─(関門② 作風)→ exam.md・checks.md に反映
   → 6 量産：分野ごとに [2 → 3 → 4 → バッチ（作問・レビュー・直し）] ─(関門③ 抜き取り。作業は止めない)
   → 7 和訳（合格したバッチから） → Claude のクロスレビュー（checked） ─(関門④ 和訳)
   → 8 公開（ユーザーが main にマージ）
@@ -83,9 +83,9 @@
 
 ### 工程5 試作
 
-- 担当：Codex が英文を書き、Claude がレビューし、ユーザーが作風を確かめる（関門②。反映するまで工程6に進まない）
-- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。Codex は指示書、`docs/authoring/authoring-guide.md`、`exam.md`、まとめ資料、計画
-- 書くもの：Codex の指示書（`docs/tasks/codex-<番号>-*.md`）、問題（`data/questions/<試験ID>/`。Codex）、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`。関門②の指摘は `exam.md`・`docs/authoring/checks.md`（・計画）に反映する
+- 担当：Codex が英文を書き、Claude がレビューする。合格したら Codex が和訳し、Claude がクロスレビューしてから、ユーザーが作風を確かめる（関門②。反映するまで工程6に進まない）
+- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。Codex は指示書、`docs/authoring/authoring-guide.md`、`exam.md`、まとめ資料、計画。和訳は工程7の文書
+- 書くもの：Codex の指示書（`docs/tasks/codex-<番号>-*.md`）、問題とその和訳（`data/questions/<試験ID>/`。Codex）、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`。関門②の指摘は `exam.md`・`docs/authoring/checks.md`（・計画）に反映する
 - 終わりの条件：試作の問題がレビューで合格し、ユーザーが作風を確かめ、指摘を反映した
 
 ### 工程6 量産
@@ -99,8 +99,8 @@
 
 - 担当：Codex が和訳と直し、Claude がクロスレビューして `checked` を付け、ユーザーが和訳を確かめる（関門④。確かめるまで公開しない）
 - 読むもの：`docs/authoring/translation.md`、`docs/translation-guide.md`、`docs/glossary.md`、`review/supplements.md`、`review/translation-notes.md`
-- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`、`review/translation-checked.json`
-- 始める時期：合格したバッチから、工程6と並行して始めてよい
+- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`
+- 始める時期：試作の和訳は工程5で行う。量産は、合格したバッチから、工程6と並行して始めてよい（関門③で見せる問題は先に訳す）
 - 終わりの条件：すべての問題の `ja.status` が `checked` 以上で、ユーザーが和訳を確かめた
 
 ### 工程8 公開

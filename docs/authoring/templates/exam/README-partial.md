@@ -105,7 +105,8 @@
 - 対象：`triage.md` の足す・直す問題
 - 担当：Codex が和訳と直し、Claude がクロスレビューして `checked` を付け、ユーザーが和訳を確かめる（関門④。確かめるまで公開しない）
 - 読むもの：`docs/authoring/translation.md`、`docs/translation-guide.md`、`docs/glossary.md`、`review/supplements.md`、`review/translation-notes.md`
-- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`、`review/translation-checked.json`
+- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`
+- 始める時期：合格したバッチから、工程6と並行して始めてよい（関門③で見せる問題は先に訳す）
 - 終わりの条件：残す問題も含むすべての問題の `ja.status` が `checked` 以上で、ユーザーが対象の和訳を確かめた
 
 ### 工程8 公開
