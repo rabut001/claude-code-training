@@ -1,8 +1,8 @@
 # 手順書に入れる項目（まとめ直した一覧）
 
-- 状態：**まとめ直し済み。本文を書く前にユーザーに見せる**
+- 状態：**「1」〜「3」「8」「11」は本文に移した**（2026-12-22）。移したあとの正は、`docs/authoring/checks.md`、`docs/authoring/authoring-guide.md`、`docs/authoring/templates/exam/exam.md`、`translation-guide-candidates.md`。「4」〜「7」「9」「10」は、段階4で本文を書くときの材料
 - 書いた日：2026-12-22（Claude Code）
-- もと：`rules-inventory.md` の292行。**手順書の本文は、この一覧から書く。** 仕分けの一覧は、由来を調べるときだけ見る
+- もと：`rules-inventory.md` の292行。仕分けの一覧は、由来を調べるときだけ見る
 
 ## 0. 書き方（引き継ぐ内容のすべてに当てはめる）
 
