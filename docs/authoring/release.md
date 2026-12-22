@@ -10,7 +10,7 @@
 app → content → 和訳の順に、ユーザーが `main` にマージする。
 
 ## 3. 変えるファイル
-`NOTICE.md`・`README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`、（改訂なら）旧版の `edition.until`。
+`NOTICE.md`・`README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`（すべての試験の版を、公式の資格ページからたどって確かめてから直す）、（改訂なら）旧版の `edition.until`。
 
 ## 4. 公開のあとに
 GitHub Pages に出たかを確かめ、ロードマップを更新する。
