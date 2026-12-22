@@ -95,7 +95,7 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 
 | 試験（試験ID） | 対応する試験ガイド | 問題数 | IDの略号 | 資料のフォルダ | 流れと進み具合 |
 |---|---|---|---|---|---|
-| CCAR-F（`ccar-f`） | v1.1（次の改訂は未定） | 180 | `og` | `docs/ccar-f/` | `docs/tasks/claude-001-ccar-f-roadmap.md` |
+| CCAR-F（`ccar-f`） | v1.2（次の改訂は未定。問題は v1.1 をもとに作成。`docs/tasks/claude-006-ccar-f-v1.2.md`） | 180 | `og` | `docs/ccar-f/` | `docs/tasks/claude-001-ccar-f-roadmap.md` |
 | CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 180 | `og` | `docs/ccdv-f-2612/` | `docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
 | CCAR-P（`ccar-p-2612`） | v1.1（2026/12/07 以降） | 180 | `og` | `docs/ccar-p-2612/` | `docs/tasks/claude-004-ccar-p-2612-roadmap.md` |
 
