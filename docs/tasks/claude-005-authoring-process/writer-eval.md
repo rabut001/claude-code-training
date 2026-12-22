@@ -19,7 +19,7 @@
 - 作問ガイドの下書きに、段階3-1の申し送りを入れた：「部品は、出来事や数字より前にすべて紹介する」「`situation` の順番を保つ」。`plan-situation.md` では、`keep` を「部品とつながり、だれが・何のために」に絞った
 - 見せ方：書き手は伏せた。先に置く書き手は問題で変えた（921 と 922 は Claude が先、923 は Codex が先）
 - 旧の手順：3.4 の計画を書かせたときの依頼文の、計画の部分を使い、同じモデルとまとめ資料で3問書かせた。消費だけを測り、英文にはしていない
-- 場所：`~/repos/claude-code-training.codex-eval`（`content/eval-plan-codex`・`-claude`・`-ja`）、`~/repos/claude-code-training.claude-eval-old`（`content/eval-plan-old`）。どれもマージしない
+- 場所：`~/repos/claude-code-training.codex-eval`（`content/eval-plan-codex`・`-claude`・`-ja`）、`~/repos/claude-code-training.claude-eval-old`（`content/eval-plan-old`）。どれもマージせず、2026-12-23 に消した（ユーザーの了承）
 
 ## 3. 品質
 
