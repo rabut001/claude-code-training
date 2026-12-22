@@ -30,7 +30,7 @@ CCAR-F の試験ガイド v1.2（2026-12-10 に掲載、「Effective December 20
 
 小さな改訂の全般：
 
-- 線引き、行う工程、前の版の参照のしかたは決まった（2026-12-22。`docs/authoring/README.md` の「5」）。残りは `docs/authoring/update.md` の本文で決める。
+- 線引き、行う工程、前の版の参照のしかたは決まった（2026-12-22。`docs/authoring/README.md` の「1」と、部分更新の流れ `docs/authoring/templates/exam/README-partial.md`）。残りは `docs/authoring/update.md` の本文で決める。
 - 版が変わらないときの誤りの修正の流れ（「1」）。`update.md` に章を足すか、別の文書にするか。
 
 CCAR-F v1.2（詳細は上の `claude-006` の「5」）：
