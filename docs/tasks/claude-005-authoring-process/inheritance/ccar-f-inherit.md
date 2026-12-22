@@ -1,6 +1,6 @@
 # 次の版に引き継ぐもの：CCAR-F（v1.1、180問）
 
-- 書いた日：2026-12-22（Claude Code）。`ccar-f.md`（v1.2 を見ずに選んだ80行）のうち、CCAR-F だけのものを絞り、`ccar-f-check.md` で見つかった漏れ2件を直した。**改訂ではこのファイルを見る。** 差の ID ごとの方針など、細かい中身は `ccar-f.md` の番号（#）で引く
+- 書いた日：2026-12-22（Claude Code）。`../inheritance-trial/ccar-f.md`（v1.2 を見ずに選んだ80行）のうち、CCAR-F だけのものを絞り、`../inheritance-trial/ccar-f-check.md` で見つかった漏れ2件を直した。**改訂ではこのファイルを見る。** 差の ID ごとの方針など、細かい中身は `../inheritance-trial/ccar-f.md` の番号（#）で引く
 - どの試験にも引き継ぐものは `../handbook-items.md` にある
 
 ## 1. 引き継ぐもの

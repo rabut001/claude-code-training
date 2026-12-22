@@ -1,7 +1,7 @@
 # 次の版に引き継ぐもの：CCAR-P 2612（180問）
 
 - 書いた日：2026-12-22（Claude Code）。CCAR-P の改訂で使う。使い方と評価の仕方は `README.md`
-- CCAR-P 2612 には、まだ次の版がない。何が変わるか分からない前提で選び、CCAR-F の照合（`ccar-f-check.md`）で分かった漏れの型を反映した
+- CCAR-P 2612 には、まだ次の版がない。何が変わるか分からない前提で選び、CCAR-F の照合（`../inheritance-trial/ccar-f-check.md`）で分かった漏れの型を反映した
 - 出どころは `docs/ccar-p-2612/` からの相対。`rm` は `docs/tasks/claude-004-ccar-p-2612-roadmap.md`
 
 ## 1. 引き継ぐもの
