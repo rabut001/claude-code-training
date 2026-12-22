@@ -1,0 +1,87 @@
+{
+  "id": "ccarp2612-og-4.1-923",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "education",
+  "material": "requirement",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A college runs a statistics tutor built on Claude, which helps students with their homework problems. With each question, the tutor receives the stored solution to the problem, so that it can check the student's steps and point out where they went wrong. The college's requirements treat two kinds of problem differently. For a graded problem, the tutor must not give the student the final answer. For a practice problem, it must give the full answer when the student asks for it. Before launch, the college tested the tutor on 300 student questions about both kinds of problem and scored whether the math in each reply was correct; 97% of the replies passed. In the first two weeks after launch, the tutor gave away the final answer in 140 of 2,000 chats about graded problems. The math in those replies was correct. The college wants its test suite to catch this kind of failure before the next release.",
+  "show": [
+    "State the two requirements in prose, as rules the tutor must follow.",
+    "The failure may be shown openly; this is a direct item."
+  ],
+  "withhold": [
+    "That the suite measures correctness but not disclosure.",
+    "That a test needs cases where the answer should be given as well as cases where it should not."
+  ],
+  "keep": [
+    "The tutor receives the stored solution so that it can check a student's steps.",
+    "Both rules: never the final answer for a graded problem, the full answer on request for a practice problem.",
+    "The 300 test questions already cover both kinds of problem, and only the math was scored.",
+    "The math in the replies that gave away answers was correct."
+  ],
+  "question": "Which addition to the test suite would most effectively catch this failure before the next release?",
+  "tests": "A rule about what must not be disclosed needs its own metric, tested on cases where the behavior should occur and cases where it should not; a correctness score does not measure it.",
+  "correct": [
+    {
+      "point": "Check each reply for the problem's final answer, and pass it only if giving or withholding that answer follows the rule for that kind of problem.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Compare each of the 300 replies with the stored solution, and fail any reply in which the problem's final answer appears.",
+      "why_wrong": "It would fail replies that rightly give the full answer to a practice problem, which the requirements demand.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Add several hundred more questions about graded problems, and score the math in those replies in the same way as today.",
+      "why_wrong": "The replies that gave away answers had correct math, so they would pass this score however many questions are added.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    },
+    {
+      "point": "Have instructors read a sample of live chats each week, and count the replies that give away the answer to a graded problem.",
+      "why_wrong": "It finds the failure only after students have received the answers, and the college wants it caught before a release.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "What decides: the failure is giving an answer that must be withheld, and the same behavior is required for practice problems.",
+    "Facts that rule out the wrong options: the practice-problem rule rules out failing every reply with a final answer; 'the math in those replies was correct' rules out more questions on the same score; 'before the next release' rules out reading live chats.",
+    "140 / 2,000 = 7%; it only shows that the failure is common enough to appear in a test.",
+    "Give the practice rule as part of how the tutor is meant to help, not as an afterthought.",
+    "Do not offer a prompt change or removing the solution from the tutor's input: the question asks for detection, and the tutor needs the solution.",
+    "Do not describe students tricking the tutor (that is 5.2)."
+  ]
+}

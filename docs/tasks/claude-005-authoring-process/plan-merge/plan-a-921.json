@@ -1,0 +1,88 @@
+{
+  "id": "ccarp2612-og-4.1-921",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "logistics",
+  "material": "eval-results",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A parcel carrier uses Claude to turn the booking emails that customers send into draft bookings, and clerks check each draft against the email before a driver is sent. Before every release, the carrier tests the assistant on 400 emails kept from last year's pilot, which was run with small online shops that book one shipment per email. A draft passes the test only if every field in it is right, and a release needs at least 95% of drafts to pass. Since the pilot, wholesalers have become customers too. They now send 30% of the booking emails, and they often list several shipments in one email. In October the carrier released a new version of the assistant's prompt. It scored 97% on the test, the same as the version before it. After the release, clerks had to correct the drafts for 14% of emails, up from 3% before it. In nearly all of the added cases, a weight or an address in the draft belonged to another shipment in the same email.",
+  "show": [
+    "Give the test result and the clerks' figures in prose, with no breakdown of either one by customer group."
+  ],
+  "withhold": [
+    "That the test set contains no emails with several shipments, or that it no longer resembles current traffic.",
+    "That the failures come from the wholesalers' emails, and any failure rate for wholesalers.",
+    "That one overall score hid the problem."
+  ],
+  "keep": [
+    "The test emails come from the pilot, and the pilot customers book one shipment per email.",
+    "Wholesalers joined after the pilot, send 30% of emails, and often list several shipments in one email.",
+    "A draft passes only if every field is right.",
+    "The version before scored the same 97%, and clerks corrected drafts for only 3% of emails then.",
+    "The wrong values came from another shipment in the same email."
+  ],
+  "question": "Which change to the test would most effectively have caught this problem before the release?",
+  "tests": "An overall score on an old sample says nothing about an input type the sample lacks. The metric that detects the failure is accuracy per segment, on cases that match what production receives now.",
+  "correct": [
+    {
+      "point": "Draw the test emails from those that current customers send, and require 95% of drafts to pass for each type of customer separately.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Report accuracy for each field of the booking, and require every field, such as weight and address, to reach 95% on its own.",
+      "why_wrong": "A draft passes only when every field is right, so a 97% score already means each field was right in at least 97% of the test drafts; splitting the same results by field shows nothing new.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Add a check that every value in a draft appears in the customer's email, and block a release when any value does not.",
+      "why_wrong": "The wrong weights and addresses did appear in the email; they belonged to another shipment, so this check passes them.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Raise the share of drafts that must pass from 95% to 98%, so that a release needs a wider margin on the test.",
+      "why_wrong": "The version that worked well also scored 97%, so a stricter mark on this score cannot tell the two versions apart.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "What decides: the pilot emails hold one shipment each, while wholesalers (30% of emails) often list several, and the errors mix up shipments within one email. The solver has to join these three facts; the stem must not join them.",
+    "Facts that rule out the wrong options: 'every field must be right' rules out the per-field report (each field >= 97% > 95%); 'belonged to another shipment in the same email' rules out the check against the email; 'the same 97% as the version before' rules out the higher pass mark.",
+    "Figures: if small shops stay at 3% corrected, wholesalers are at (14 - 0.70 x 3) / 0.30 = 39.7% corrected, so about 60% of their drafts pass, far below 95%. Before the release both groups were at about 3%, so the older version would have met the new gate.",
+    "Do not offer an option that only draws newer emails and keeps one overall score: 0.70 x 97 + 0.30 x 60 = 86%, which is also below 95%, so it would be a second correct answer.",
+    "Do not write the correct option with the words 'several shipments'.",
+    "Do not offer a production alert or a prompt fix."
+  ]
+}
