@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schema/doc-gaps.schema.json",
+  "title": "Doc gaps (schema 1)",
+  "description": "試験ガイドと今の資料の違いを伝える「注意」の文（data/doc-gaps/<試験ID>.json）。説明は docs/data-format.md「2-6」。問題の doc_gaps との対応は tools/validate.py で確認する（段階5-2で足す）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "exam", "gaps"],
+  "properties": {
+    "schema": { "const": 1 },
+    "exam": { "type": "string", "description": "data/exams/ にある試験の id。ファイル名と同じ", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "gaps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "checked", "basis", "references", "en", "ja"],
+        "properties": {
+          "id": { "type": "string", "description": "差の ID。ファイルの中で重複しない", "pattern": "^G-[0-9]+\\.[0-9]+-[a-z]$" },
+          "checked": { "description": "今の資料で事実を確かめた日", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "basis": { "description": "根拠の資料の番号（docs/<試験ID>/sources.md）", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^S[0-9]{2,3}$" } },
+          "references": {
+            "type": "array", "minItems": 1, "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "url"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1 },
+                "url": { "type": "string", "pattern": "^https://" }
+              }
+            }
+          },
+          "en": { "description": "約35語まで", "type": "string", "minLength": 1 },
+          "ja": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status"],
+            "properties": {
+              "status": { "enum": ["todo", "draft", "checked", "reviewed"] },
+              "text": { "description": "約100字まで", "type": "string", "minLength": 1 }
+            },
+            "if": { "properties": { "status": { "enum": ["draft", "checked", "reviewed"] } } },
+            "then": { "required": ["status", "text"] },
+            "else": { "not": { "required": ["text"] } }
+          }
+        }
+      }
+    }
+  }
+}
