@@ -1,0 +1,94 @@
+{
+  "id": "ccarp2612-og-3.4-922",
+  "domain": "d3",
+  "ts": "3.4",
+  "setting": "public-sector",
+  "material": "requirement",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A city's housing benefit office runs an assistant that answers residents' questions about who qualifies, about 3,000 answers a day. The assistant, the Claude model it calls, and the published benefit rules are all in the city's own cloud account. An outside contractor is on call for the assistant and watches it from the contractor's own monitoring platform, which receives response times, errors, and token counts from the city's account. Last spring, after an edit to the assistant's prompt, about one answer in eight told residents that childcare costs do not count as a deduction, although the published rules say they do. This went on for five weeks, and the figures on the platform looked normal throughout. The city now wants the contractor to be alerted within two days when answers start to go wrong. Under the city's data rule, the text of residents' conversations may not leave its account, even with names removed; figures about the conversations may.",
+  "show": [
+    "Describe the system, last spring's failure, and the requirements in prose."
+  ],
+  "withhold": [
+    "Which requirement rules out which option.",
+    "That a quality measure is what was missing.",
+    "That grading can be done inside the city's account."
+  ],
+  "keep": [
+    "What is inside the city's account (the assistant, the Claude model, the published rules) and what is outside it (the contractor's platform).",
+    "The contractor is the one who must be alerted, within two days.",
+    "The figures the platform receives, and that they looked normal during the five weeks.",
+    "The data rule covers conversation text even with names removed, and allows figures."
+  ],
+  "question": "Which monitoring strategy best meets the city's requirements?",
+  "tests": "Wrong answers need a quality signal measured continuously on production traffic. When content may not leave a boundary, the scoring runs inside it and only the scores are exported.",
+  "correct": [
+    {
+      "point": "Grade a sample of each day's answers inside the city's account with a Claude model, and send the platform only the scores to alert on; accept that city staff look up the low-scoring conversations.",
+      "basis": [
+        "S152",
+        "S65",
+        "S86"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove names from a sample of each day's conversations, send them to the platform, and grade them there to alert on a drop in the scores; accept a redaction step before each transfer.",
+      "why_wrong": "The data rule keeps conversation text in the city's account even with names removed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S65",
+        "S86"
+      ]
+    },
+    {
+      "point": "Send response time, errors, and token counts to the platform separately for each type of question, and alert when any type departs from its normal range; accept separate thresholds to maintain for each type.",
+      "why_wrong": "These figures record how a request ran, not whether the answer was right, and they looked normal through five weeks of wrong answers.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S86",
+        "S152"
+      ]
+    },
+    {
+      "point": "Have benefit staff check a sample of each week's answers against the published rules inside the city's account, and send the contractor the error rate; accept staff hours set aside for each review.",
+      "why_wrong": "A weekly check can report up to a week after answers start to go wrong, and the city wants an alert within two days.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Claude API: OpenTelemetry",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability.md"
+    }
+  ],
+  "avoid": [
+    "Wrong 1 falls to 'even with names removed'; wrong 2 to 'the figures on the platform looked normal throughout'; wrong 3 to 'within two days' (a weekly cycle is up to 7 days against 2; daily grading reports in about 1).",
+    "The correct option meets all of them: the model and the rules are in the account, scores are figures, and one wrong answer in eight shows in a daily sample.",
+    "Wrong 2 splits by type of question only, and must not add any score of the answers.",
+    "State the data rule as the city's own; do not name a regulation.",
+    "Name no telemetry setting or content mode.",
+    "Do not turn the cause into a document update that the assistant failed to pick up: it is a prompt edit.",
+    "Do not mention a human approval step."
+  ]
+}

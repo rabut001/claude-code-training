@@ -1,0 +1,87 @@
+{
+  "id": "ccarp2612-og-3.4-923",
+  "domain": "d3",
+  "ts": "3.4",
+  "setting": "it-ops",
+  "material": "trace",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "Every night an IT operations team runs 400 agent sessions, one for each branch office. Each session goes through its office's backup jobs and opens a ticket for every backup that failed, so an office without tickets is taken to have healthy backups. A session logs an error when a request to the model still fails after its retries, and it usually carries on with the next backup job. One night, six sessions logged one error each and then stopped partway, so failed backups at those offices got no ticket. The team found out nine days later, when one of the offices needed a restore. The team's only alert fires when all sessions together log more than 60 errors in an hour. The busiest hour of that night had 28, and the busiest hour of an ordinary night has 25 to 35. The log shows `session 087: 02:11 error, retries used up; 02:12 next job started; 02:31 finished` and `session 212: 02:14 error, retries used up; no later entries`. The other five stopped sessions look like session 212.",
+  "show": [
+    "Quote the log lines for sessions 087 and 212 as short backticked fragments inside a sentence.",
+    "Give the rest in prose."
+  ],
+  "withhold": [
+    "That the sign to watch for is an error followed by silence.",
+    "The share of sessions that finished that night (98.5%)."
+  ],
+  "keep": [
+    "One session per office, 400 a night, and what each session does.",
+    "No ticket is read as healthy backups, which is why nobody noticed.",
+    "Session 087 logged the same error and still finished.",
+    "The five other stopped sessions look like session 212.",
+    "The alert's level of 60, that night's 28, and the ordinary 25 to 35."
+  ],
+  "question": "Which alert would most effectively have surfaced this failure?",
+  "tests": "An error count cannot tell a session that recovered from one that stalled. Following each session, and alerting on an error with no later activity, can.",
+  "correct": [
+    {
+      "point": "Follow each session's log, and alert when a session records an error and then shows no further activity and no finish.",
+      "basis": [
+        "S121"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Lower the hourly alert from 60 errors to 20, so that a night like this one crosses the level.",
+      "why_wrong": "The busiest hour of every ordinary night has 25 to 35 errors, so the alert would fire every night and would not set this one apart.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S121",
+        "S152"
+      ]
+    },
+    {
+      "point": "Track the share of sessions that finish each night, and alert when it falls below 95%.",
+      "why_wrong": "Six of 400 sessions stopped, so 98.5% finished and the alert would have stayed silent. The nightly total hides a few stalled sessions.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S152",
+        "S121"
+      ]
+    },
+    {
+      "point": "Count the errors in each session, and alert when a single session records more than three in one night.",
+      "why_wrong": "Each stopped session logged a single error, just as sessions that recovered did, so the count does not mark the ones that stalled.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S121"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "avoid": [
+    "Numbers: (400 - 6) / 400 = 98.5%, above 95%, so wrong 2 stays silent; 25 to 35 is above 20, so wrong 1 fires on every ordinary night; one error per stopped session is not more than three, so wrong 3 stays silent.",
+    "Do not write 98.5% in the stem.",
+    "All four options are alerts: do not offer more retries or a rerun of stopped sessions, which are fixes.",
+    "Do not offer an alert on any session that has not finished by morning, which would also have worked.",
+    "Use no event or field names from a real telemetry product."
+  ]
+}

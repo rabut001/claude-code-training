@@ -1,0 +1,73 @@
+{
+  "id": "ccarp2612-og-3.4-932",
+  "setting": "saas-tenant",
+  "material": "throughput",
+  "verified": "2026-12-22",
+  "domain": "d3",
+  "ts": "3.4",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A B2B software platform embeds a support assistant for 200 customer tenants, about 40,000 conversations a day in total; every tenant has at least 80 a day. An automatic judge, whose grades match human reviewers', grades 400 conversations a day drawn at random from the whole platform; an alert fires if the platform-wide share of resolved conversations, normally 90%, falls by two points. For one tenant with 200 conversations a day, the share fell from 90% to 60% and stayed there for five weeks until the tenant complained; no alert fired. Conditions: the platform must now notice such a drop at any tenant within one day; the grading budget covers at most 12,000 conversations a day; past data show that a score based on fewer than 40 conversations swings too widely to alert on. Do not say that the platform-wide figure hid the drop, how many of the tenant's conversations the random sample contained, or how far the platform-wide share moved. End with a question such as 'Which monitoring strategy best meets these conditions?'",
+  "tests": "Measure quality at the level where it fails, with enough samples at that level: a random platform-wide sample gives an average tenant about two graded conversations a day, so breaking it out by tenant is too thin and enlarging the platform-wide score leaves a one-tenant drop invisible; an equal daily sample per tenant is large enough to alert on and fits the grading budget, at the price of far more grading than today.",
+  "correct": [
+    {
+      "point": "Grade 50 conversations from each tenant every day and alert on each tenant's own score; accept grading many more conversations than today.",
+      "basis": [
+        "S152",
+        "S86"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the 400-conversation random sample, break its results out by tenant, and alert on each tenant's own score; accept less detail per tenant.",
+      "why_wrong": "400 conversations across 200 tenants is about two per tenant a day, far below the 40 a usable score needs.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S152",
+        "S121"
+      ]
+    },
+    {
+      "point": "Grade 12,000 randomly drawn conversations a day and alert when the platform-wide score falls by one point; accept using the whole grading budget.",
+      "why_wrong": "A 30-point drop at a tenant with 0.5% of the traffic moves the platform-wide score by only 0.15 points.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S152"
+      ]
+    },
+    {
+      "point": "Grade every conversation as it closes and alert on each tenant's own score; accept the highest grading cost in exchange for complete coverage.",
+      "why_wrong": "Grading all 40,000 conversations a day is more than three times what the grading budget covers.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability"
+    }
+  ],
+  "avoid": [
+    "Each wrong option would be right in another stem; do not write its flaw into the option text (no 'about two per tenant', no 'over budget'); a stem fact must rule out every wrong option; every option has the same shape (what is graded, what alerts, what is accepted) and similar length, and every 'accept' clause is neutral (plan/README.md).",
+    "Stem facts that rule out each wrong option: the existing sample by tenant by '400 a day', '200 tenants', and 'fewer than 40 swings too widely'; the larger platform-wide score by the tenant's 200 of 40,000 conversations and its 30-point drop; grading everything by the 12,000 budget. Right in another stem: breaking out the existing sample when there are few, large tenants; a larger platform-wide sample when a small drop affects every tenant; grading everything when volume is low or grading is cheap.",
+    "Without the stem, breaking the existing score out by tenant looks like the textbook fix for a failure hidden in an aggregate, and grading everything looks safest; both are wrong only because of the stated figures.",
+    "Arithmetic: 400 / 200 tenants = 2 a day for an average tenant; for this tenant 400 x 200 / 40,000 = 2. Platform-wide effect: 200 / 40,000 = 0.5%; 0.5% x 30 points = 0.15 points, below both the two-point alert and the one-point alert. Correct: 50 x 200 = 10,000, within 12,000; 50 is at least the 40 needed, and every tenant has at least 80 conversations a day to draw from. At 50 conversations, 90% to 60% is 45 to 30 resolved, visible in one day. Everything: 40,000 / 12,000 = 3.3 times the budget.",
+    "Keep all the volume facts (200 tenants, at least 80 a day each, 40,000 in total, 200 for this tenant) and all three conditions; drop background first if the question passes 110 words. The one-day condition is what stops a reader from pooling two conversations a day over several weeks.",
+    "Judge quality is not in question: keep 'whose grades match human reviewers'. No judge-design, trial-count, or statistical-test point (4.3, 4.4). G-3.4-d: the figures come only from the stem. G-3.4-a: say 'each tenant's own score'; no attribute or metric name.",
+    "Do not reuse: 4.3-004 (nightly judge over tenants' replies; there the judge itself is the problem). Do not name what broke at the tenant; the question asks only for the monitoring."
+  ]
+}
