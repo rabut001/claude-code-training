@@ -18,6 +18,7 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 |---|---|
 | `roadmap.md` | **全体の計画と進み具合（正）。** 担当の変更と、その影響 |
 | `approval-3-2.md` | 段階3-2で承認された変更、計画・`exam.json`・`targets.json` の形、段階4・5への申し送り |
+| `stage4-1.md`、`plan-check-eval.md` | 段階4-1の記録と申し送り、計画の確認の用紙と誤りの作り方の試し |
 | `handover-stage3-5.md` | 段階ごとの細かい作業の一覧 |
 | `handbook-items.md` | 手順書に入れる項目 |
 | `skills-plan.md` | 役割ごとのスキルの置き場所と形（担当は `roadmap.md` に読み替える） |

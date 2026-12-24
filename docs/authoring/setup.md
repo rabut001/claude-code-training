@@ -40,8 +40,8 @@
    ```
 
    部分更新は `--flow partial`。`docs/<試験ID>/` と `data/exams/<試験ID>.json` ができる。
-4. **先に `data/exams/<試験ID>.json` を埋め、`data/editions.json` に試験ガイドの URL を足す。** ガイドを読めば埋まる。埋まるまで、`./dev check` はわざと「書きかけの試験です」のエラーになり、コミットできない。
-5. 台帳（`sources.md`）に試験ガイドを `S01` として書き、`./dev py tools/fetch_sources.py --exam <試験ID> S01` で取得する。ガイドは `.cache/<試験ID>/sources/chunks/S01.md` で通して読む。
+4. 台帳（`sources.md`）に試験ガイドを `S01` として書き、`./dev py tools/fetch_sources.py --exam <試験ID> S01` で取得する。ガイドは `.cache/<試験ID>/sources/chunks/S01.md` で通して読む。
+5. **次に `data/exams/<試験ID>.json` を埋め、`data/editions.json` に試験ガイドの URL を足す。** ガイドを読めば埋まる。埋まるまで、`./dev check` はわざと「書きかけの試験です」のエラーになり、コミットできない。
 6. 残った `<…>` を、「4」の順に埋める（`docs/<試験ID>/` のファイルは、その工程で埋めればよい）。
 
 ## 4. 決める項目
