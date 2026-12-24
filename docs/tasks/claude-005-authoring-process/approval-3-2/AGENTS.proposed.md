@@ -132,7 +132,10 @@ Codex の実行制限で書き込める場所が起動フォルダの中だけ�
 | 和訳／その確認 | Codex／Claude Code |
 
 - **問題は `app/<試験ID>-batches` に置きます。** Codex は、合格したバッチを取り込んで（取り込むのは、指示書に書いてあるブランチだけ）`content/<試験ID>-translate` で `ja` だけを書き、Claude Code がそれを `app/<試験ID>-batches` に取り込みます。`app/<試験ID>-batches` は、公開まで `main` にマージしません。
-- **1つの問題ファイルを書くのは、一度にどちらか1人です。** 和訳に出した問題は、戻るまで `ja` 以外も直しません。
+- **同じファイルを書くのは、一度にどちらか1人です。** 問題と「注意」のファイルは、英文などを Claude Code、`ja` を Codex が書くので、次の順で受け渡します。
+  1. Claude Code が、和訳の指示書に渡すファイルの一覧を書き、コミットしてから Codex を起動する。**渡したファイルと指示書は、戻るまで Claude Code は直さない**（直すところに気づいたら、控えておいて戻ってから直す）。
+  2. Codex は、一覧にあるファイルの `ja` と、指示書の「状態」「作業メモ」だけを書く。
+  3. Claude Code が、`ja` 以外が変わっていないことを確かめて取り込む。`checked` を付けるのも、英文を直すのも、このあと。英文を直した問題は、`ja` を直しに出す。
 - **正解を隠す役の Codex には、用紙の中身だけを渡し、リポジトリの外の空のフォルダで動かします。** 計画や資料との突き合わせでは、Claude Code の worktree を読むだけにします。
 - 計画・英文・判定は1問ずつコミットします。利用枠の上限で止まっても、続きから再開できるようにするためです。
 - 分野ごとに並行して作るときは、Claude Code が `app/<試験ID>-<分野>`、Codex が `content/<試験ID>-translate-<分野>` を、それぞれ別の worktree で使います。分野が終わったら、Claude Code が `app/<試験ID>-batches` にマージします。
@@ -168,7 +171,7 @@ data/
   exams/<exam>.json    試験の情報（問題数、時間、分野と配分）
   editions.json        試験の版を確かめた日（全試験で1つ。docs/data-format.md の「4-3」）
   questions/<exam>/<domain>/<id>.json   1問1ファイル
-  doc-gaps/<exam>.json  試験ガイドと今の資料の違いを伝える「注意」の文（docs/data-format.md の「2-6」。要る試験だけ）
+  doc-gaps/<exam>/<差のID>.json  試験ガイドと今の資料の違いを伝える「注意」の文。1件1ファイル（docs/data-format.md の「2-6」。要る試験だけ）
 tools/
   validate.py          データの検証
   build.py             data/ から app/data/ を生成

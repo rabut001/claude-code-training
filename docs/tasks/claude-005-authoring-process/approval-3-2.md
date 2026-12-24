@@ -12,7 +12,7 @@
 | `approval-3-2/translation-guide.md` | `docs/translation-guide.md` |
 | `approval-3-2/AGENTS.proposed.md` | `AGENTS.md` |
 | `approval-3-2/data-format.md` | `docs/data-format.md` |
-| `approval-3-2/question.schema.json`、`doc-gaps.schema.json` | `schema/` |
+| `approval-3-2/question.schema.json`、`doc-gap.schema.json` | `schema/` |
 
 違いだけを見るには（例は `AGENTS.md`）：
 
@@ -31,11 +31,25 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | A1 | 問題の英文と直しは Codex | Claude（計画を書いたサブエージェントが続けて書く） | 見比べで、Claude が同じかよかった | Claude、Codex | 決定済み |
 | A2 | レビューはすべて Claude | 解く役・選択肢だけの役・設計の筋・計画や資料との突き合わせは Codex。現場の確認役と、判定・記録は Claude | 書いた人と別の目にする | Claude、Codex | 決定済み。**Codex は答えを返すだけで、ファイルを書かない**のは新しい案 |
 | A3 | 問題は `content/<試験ID>-author`（Codex）に置く | `app/<試験ID>-batches`（Claude）に置く。Codex は `content/<試験ID>-translate` で `ja` だけを書く。公開まで `main` にマージしない | 英文を Claude が書くため | Claude、Codex | 新しい案 |
-| A4 | （決まりなし） | **1つの問題ファイルを書くのは、一度にどちらか1人。** 和訳に出したら、戻るまで英文も直さない | 同じファイルを2人が書くようになるため | Claude、Codex | 新しい案 |
+| A4 | （決まりなし） | **同じファイルを書くのは、一度にどちらか1人。** 和訳に出した問題・「注意」・指示書は、戻るまで Claude は直さない。戻ったら、`ja` 以外が変わっていないことを確かめて取り込む（くわしくは「1-1-1」） | 同じファイルを2人が書くようになるため | Claude、Codex | 新しい案 |
 | A5 | （決まりなし） | 正解を隠す役の Codex には、用紙の中身だけを渡し、リポジトリの外の空のフォルダで動かす | 計画も答えも同じ場所にあるため | Codex | 新しい案 |
 | A6 | Claude が書ける場所を、ファイル名と試験名で並べる | `tools/`（`import_*.py` を除く）、`docs/authoring/`、`docs/<試験ID>/`、`.agents/` のように、試験を足しても直さない書き方にする。`data/questions/` は、自作の問題の `ja` 以外 | 試験を足すたびに直さないため | Claude | 新しい案 |
 | A7 | 差の「注意」はない | `data/doc-gaps/` の英文は Claude、和訳は Codex | 差の扱いの決定 | Claude、Codex | 決定済み |
 | A8 | 機械的な確認は Codex（2026-12-23 の決定） | 書いた役（Claude）がコミットの前に動かす | ツールを動かすだけなので、Codex に頼む手間のほうが大きい | Claude | 新しい案（決定を変える） |
+
+#### 1-1-1. 2人が書くファイル
+
+ファイルごとに書く人を1人に決めることは、次の4種類ではできない。書く時期を分けて防ぐ。
+
+| ファイル | Claude | Codex | 防ぎ方 |
+|---|---|---|---|
+| 問題 `data/questions/<試験ID>/…` | `ja` 以外、`checked` | `ja`（`draft` まで） | A4。合格したバッチだけを渡す |
+| 「注意」 `data/doc-gaps/<試験ID>/…` | `ja` 以外、`checked` | `ja`（`draft` まで） | A4。1件1ファイルにする（E1） |
+| 指示書 `docs/tasks/codex-*.md` | 本文 | 「状態」「作業メモ」 | A4。過去の3試験と同じ |
+| 過去の3試験の問題 | `checked` | そのほか | 前の分担のまま |
+
+- 決まりで防ぐもので、git が同時の編集を止めるわけではない。破られたときは、取り込む前の確認か、マージの衝突で気づく。
+- 英文と和訳を別のファイルに分ければ、重なりはなくなる。ただし、公開済みの948問の形、検証、ビルドを変えることになる。順番に書けば足りるので、勧めない。
 
 ### 1-2. 承認の要る範囲（`AGENTS.md`）
 
@@ -83,7 +97,7 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 
 | # | 今 | これから | |
 |---|---|---|---|
-| E1 | 差の情報はない | 問題に `doc_gaps`（差の ID の配列）、文は `data/doc-gaps/<試験ID>.json` に差1件につき1つ（「2-6」） | 決定済み |
+| E1 | 差の情報はない | 問題に `doc_gaps`（差の ID の配列）、文は `data/doc-gaps/<試験ID>/<差のID>.json` に**1件1ファイル**（「2-6」） | 決定済み。1件1ファイルは新しい案（前の予定は1試験1ファイル。それだと、Claude が書き足す間に Codex が訳すことになり、ぶつかる） |
 | E2 | — | 「注意」の中身：確かめた日、資料の番号、画面に出すリンク1件、英文（約35語まで）、和訳（約100字まで。状態は問題の和訳と同じ4つ）。**日付は文に書かず、アプリが添える。** 英語の画面の見出しは "Note" | 新しい案（"Note" は、これまで未確認） |
 | E3 | 試験ごとの例の表に、試験を足すたびに行を足す | 例は2つだけ残し、「`data/exams/` が正」と書く | 決定済み |
 
@@ -178,7 +192,7 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | `gaps` | — | CHANGED の差に関わる問題だけ。`[{ "id": "G-2.1-a", "handling": "compatible" }]`。`handling` は `compatible`（両立した）か `guide`（ガイドに沿った） |
 
 - 差の ID は `G-<スキルの番号>-<英小文字1字>`。まとめ資料の差の節の、CHANGED の行に付ける。計画・問題・「注意」で同じ ID を使う。
-- ツールが確かめること：問題の `doc_gaps` が、計画の `gaps` のうち `guide` のものと同じか。`guide` の差の文が `data/doc-gaps/<試験ID>.json` にあるか。
+- ツールが確かめること：問題の `doc_gaps` が、計画の `gaps` のうち `guide` のものと同じか。`guide` の差の文が `data/doc-gaps/<試験ID>/<差のID>.json` にあるか。Codex の和訳を取り込む前に、渡したファイルの `ja` 以外が変わっていないか（段階5-2で足す）。
 - 過去の計画には、`keep`・`withhold`・`question` がない。ツールは `exam.json` の `plan_format` で見分ける。
 
 ### 4-2. 試験の設定 `docs/<試験ID>/exam.json`
