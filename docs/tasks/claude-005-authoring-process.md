@@ -1,8 +1,8 @@
 # claude-005 作問の流れの見直し
 
-- 状態：作業中（見直し案を検討中。リポジトリの手順や取り決めは、まだ何も変えていない）
+- 状態：作業中（段階3-2まで完了。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
 - 担当：Claude Code
-- ブランチ：`app/authoring-process`
+- ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。`app/authoring-process` は、2026-12-22 までの検討の記録で、`app/authoring-docs` が全部を含む
 - 始めた日：2026-12-20
 
 ## 目的
@@ -12,17 +12,40 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 
 ## 資料（`claude-005-authoring-process/`）
 
+**続きを進めるときに読むもの**
+
 | ファイル | 中身 |
 |---|---|
+| `roadmap.md` | **全体の計画と進み具合（正）。** 担当の変更と、その影響 |
+| `approval-3-2.md` | 段階3-2で承認された変更、計画・`exam.json`・`targets.json` の形、段階4・5への申し送り |
+| `handover-stage3-5.md` | 段階ごとの細かい作業の一覧 |
+| `handbook-items.md` | 手順書に入れる項目 |
+| `skills-plan.md` | 役割ごとのスキルの置き場所と形（担当は `roadmap.md` に読み替える） |
+| `doc-gap-changes.md` | 差の扱いの決定（「注意」のファイルは、1件1ファイルに変わった） |
+| `inheritance/`、`inheritance-trial/` | 試験の単位で引き継ぐものと、その試し |
+| `translation-guide-candidates.md` | 和訳のルールの候補（反映済み）。「3」の訳語は、次の和訳の指示書で Codex に渡す |
+| `update-flow-memo.md` | 公開した問題を直すときの流れのメモ（あとで検討する） |
+
+**検討と試しの記録**
+
+| ファイル | 中身 |
+|---|---|
+| `situation-eval.md`、`situation-eval/` | 段階3-1：計画の新しい書き方の見比べ |
+| `writer-eval.md`、`writer-eval/` | 段階3-1：英文の書き手の比較。計画の指示のもと |
+| `review-eval.md`、`review-eval/` | 段階3-1：レビューの担当の試し |
+| `plan-merge.md`、`plan-merge/` | 計画と英文を一度に書く案の試し（採らなかった） |
+| `rules-inventory.md` | 段階2：決まりと教訓の仕分け |
+| `flow-redesign.md` | 流れの組み直しの検討。品質の確かめ方（「9」） |
+| `codex-role.md` | 英文をだれが書くかの、前の検討（置き換え済み） |
+| `doc-gap-policy.md` | 差の扱いの検討 |
 | `proposal.md` | 見直し案（2026-12-20 の最初の版）。**「A：まとめ資料の下書きも筋も Codex」は、あとで取り下げた**（下の「決まったこと」） |
 | `context.md` | 調べたことの要約（AsIs の工程とファイル、利用量の数字、ToBe の要約） |
-| `feedback-from-explain.md` | AsIs・ToBe の説明のセッションで出た、事実と決定（大きなファイルの切り詰め、差の扱いの既定、「注意」の欄の設計、ToBe への影響） |
-| `codex-story-eval-design.md` | Codex の筋を作る力の評価の設計 |
-| `codex-story-eval.md` | その評価の結果（-901〜-904 の3回の作り直し、ユーザーの判断） |
-| `english-flow-rules.md` | 評価で足した「英文の流れ」の決まりの案と、決まりの書き方の注意 |
+| `feedback-from-explain.md` | AsIs・ToBe の説明のセッションで出た、事実と決定 |
+| `codex-story-eval-design.md`、`codex-story-eval.md` | Codex の筋を作る力の評価の設計と結果 |
+| `english-flow-rules.md` | 「英文の流れ」の決まりの案（作問ガイドの「5-2」に反映済み） |
 | `scripts/` | Claude の利用量を集計したスクリプト（Claude のセッション記録を読む。`python3 -I <スクリプト>`） |
 
-これらは、リポジトリの外の `~/repos/handoff-authoring-review/` から写した（2026-12-20）。説明のセッションは、あちらの `feedback-from-explain.md` に書き足すことがある。続きは、こちらに写してから進める。
+`proposal.md` などの最初の資料は、リポジトリの外の `~/repos/handoff-authoring-review/` から写した（2026-12-20）。説明のセッションは、あちらの `feedback-from-explain.md` に書き足すことがある。続きは、こちらに写してから進める。
 
 ### 評価の記録の控え（git の管理外）
 
@@ -42,13 +65,14 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
   - CHANGED・INVERTED は、既定で「ガイドを正」とする。
   - 今のドキュメントとの違いは、回答を確認する画面の「注意」の欄で伝える。
 
+## 決まったこと（2026-12-22〜24）
+
+- 問題の英文と直しは Claude（計画を書いたサブエージェントが続けて書く）。解く役・選択肢だけの役・設計の筋の確認・計画や資料との突き合わせは Codex。和訳は Codex で、確認は Claude。
+- 計画と英文は、1つにまとめない。
+- 共通の取り決めとデータの形を承認・反映した（2026-12-24。`approval-3-2.md`）。問題文の長さは、CCDV-P で目安80〜120語、上限140語（関門②で確定）。計画の段階でも、現場の確認役を通す。
+
 ## 残っていること
 
-- 問題の英文をだれが書くか（Claude か、今と同じ Codex か）。
-  - Claude が書く場合、利用量の増え方は書き方で変わる。計画を書くサブエージェントがそのまま英文まで書けば約2%、英文を書く工程を別に立てれば約8〜9%増える見込み。
-  - どちらもまだ試していない。
-- ToBe の流れへの影響の整理（`feedback-from-explain.md` の「6」）を、ユーザーが確かめる。
-- 上の決定を見直し案（`proposal.md`）に反映する。
-- 見直し案の「8」の決定：
-  - 分野ごとの並行作業をやめるか。
-  - 合格したバッチごとに訳すか。
+- 段階4（手順書とひな形）、段階5（ツール）、段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
+- まだ決まっていないこと：`roadmap.md` の「5」。
+- 訳語を `docs/glossary.md` に足すこと（Codex。`approval-3-2.md` の「5」。次の和訳の指示書で渡す）。

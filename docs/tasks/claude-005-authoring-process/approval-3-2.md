@@ -1,24 +1,19 @@
 # 段階3-2：承認を受ける案
 
-- 状態：**承認待ち**（2026-12-23、Claude Code）
-- 頼むこと：「1」の変更をまとめて承認するか、直す所を知らせてもらう。**選んでもらうのは「2」の2つ**
+- 状態：**承認済み・反映済み**（2026-12-24、ユーザー）。案を書いたのは 2026-12-23（Claude Code）
+- ユーザーが選んだこと（「2」）：問題文の長さは**案1（目安 80〜120語、上限 140語。関門②で確定）**、現場の確認役は**計画の段階でも通す**
+- 案を見せたあとに足したこと：「注意」を1件1ファイルにする、2人が書くファイルの受け渡しの順番、取り込む前に英文が変わっていないかも確かめる（「1-1-1」）
 - 適用：CCDV-P から。**過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の問題・資料・手順は変えない**
-- 変更後の全文は `approval-3-2/` にある。承認されたら、対象のファイルに写して、このフォルダは消す
+- 承認前の案の全文は、コミット `55e16e0a` の `approval-3-2/` にある。今の決まりは、下のファイルが正
 
-| 変更後の全文 | 写す先 |
+| 反映したファイル | 変わったところ |
 |---|---|
-| `approval-3-2/authoring-guide.md` | `docs/authoring/authoring-guide.md` |
-| `approval-3-2/exam.md` | `docs/authoring/templates/exam/exam.md` |
-| `approval-3-2/translation-guide.md` | `docs/translation-guide.md` |
-| `approval-3-2/AGENTS.proposed.md` | `AGENTS.md` |
-| `approval-3-2/data-format.md` | `docs/data-format.md` |
-| `approval-3-2/question.schema.json`、`doc-gap.schema.json` | `schema/` |
+| `AGENTS.md` | 「1-1」「1-2」 |
+| `docs/authoring/authoring-guide.md`、`docs/authoring/templates/exam/exam.md` | 「1-3」「2」 |
+| `docs/translation-guide.md` | 「1-4」 |
+| `docs/data-format.md`、`schema/question.schema.json`、`schema/doc-gap.schema.json`（新しいファイル） | 「1-5」 |
 
-違いだけを見るには（例は `AGENTS.md`）：
-
-```bash
-cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md docs/tasks/claude-005-authoring-process/approval-3-2/AGENTS.proposed.md
-```
+**段階4と5は、「4」（計画・`exam.json`・`targets.json` の形）と「6」（申し送り）を使う。**
 
 ## 1. 今の決まりから変わるところ
 
@@ -31,7 +26,7 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | A1 | 問題の英文と直しは Codex | Claude（計画を書いたサブエージェントが続けて書く） | 見比べで、Claude が同じかよかった | Claude、Codex | 決定済み |
 | A2 | レビューはすべて Claude | 解く役・選択肢だけの役・設計の筋・計画や資料との突き合わせは Codex。現場の確認役と、判定・記録は Claude | 書いた人と別の目にする | Claude、Codex | 決定済み。**Codex は答えを返すだけで、ファイルを書かない**のは新しい案 |
 | A3 | 問題は `content/<試験ID>-author`（Codex）に置く | `app/<試験ID>-batches`（Claude）に置く。Codex は `content/<試験ID>-translate` で `ja` だけを書く。公開まで `main` にマージしない | 英文を Claude が書くため | Claude、Codex | 新しい案 |
-| A4 | （決まりなし） | **同じファイルを書くのは、一度にどちらか1人。** 和訳に出した問題・「注意」・指示書は、戻るまで Claude は直さない。戻ったら、`ja` 以外が変わっていないことを確かめて取り込む（くわしくは「1-1-1」） | 同じファイルを2人が書くようになるため | Claude、Codex | 新しい案 |
+| A4 | （決まりなし） | **同じファイルを書くのは、一度にどちらか1人。** 和訳に出した問題・「注意」・指示書は、戻るまで Claude は直さない。戻ったら、`ja` 以外と英文が変わっていないことを確かめて取り込む（くわしくは「1-1-1」） | 同じファイルを2人が書くようになるため | Claude、Codex | 新しい案 |
 | A5 | （決まりなし） | 正解を隠す役の Codex には、用紙の中身だけを渡し、リポジトリの外の空のフォルダで動かす | 計画も答えも同じ場所にあるため | Codex | 新しい案 |
 | A6 | Claude が書ける場所を、ファイル名と試験名で並べる | `tools/`（`import_*.py` を除く）、`docs/authoring/`、`docs/<試験ID>/`、`.agents/` のように、試験を足しても直さない書き方にする。`data/questions/` は、自作の問題の `ja` 以外 | 試験を足すたびに直さないため | Claude | 新しい案 |
 | A7 | 差の「注意」はない | `data/doc-gaps/` の英文は Claude、和訳は Codex | 差の扱いの決定 | Claude、Codex | 決定済み |
@@ -48,8 +43,8 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | 指示書 `docs/tasks/codex-*.md` | 本文 | 「状態」「作業メモ」 | A4。過去の3試験と同じ |
 | 過去の3試験の問題 | `checked` | そのほか | 前の分担のまま |
 
-- 決まりで防ぐもので、git が同時の編集を止めるわけではない。破られたときは、取り込む前の確認か、マージの衝突で気づく。
-- 英文と和訳を別のファイルに分ければ、重なりはなくなる。ただし、公開済みの948問の形、検証、ビルドを変えることになる。順番に書けば足りるので、勧めない。
+- 決まりで防ぐもので、git が同時の編集を止めるわけではない。英文と `ja` は同じファイルの離れた所にあるので、**git は衝突を出さずに合わせ、訳が古くなっても気づけないことがある。** 取り込む前に、`ja` 以外が変わっていないことと、渡したときから英文が変わっていないことの両方を確かめる。
+- 英文と和訳を別のファイルに分ける案は採らない（2026-12-24、ユーザー）。分けても、訳している間に英文を直せば訳し直しになるので、待つ必要は残る。別のバッチの並行は、今の形でもできる。
 
 ### 1-2. 承認の要る範囲（`AGENTS.md`）
 
@@ -110,7 +105,9 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 - `docs/ccar-f/`、`docs/ccdv-f-2612/`、`docs/ccar-p-2612/` の `authoring-guide.md`、`batches.md`、`plan/README.md`、`notes/README.md`（12ファイル）
 - `docs/ccar-f/review/README.md`、`docs/ccar-p-2612/review/README.md`（2ファイル。CCDV-F 2612 には、このファイルがない）
 
-## 2. 選んでほしいこと
+## 2. ユーザーが選んだこと
+
+どちらも推奨の案に決まった（2026-12-24）。下は、選んでもらったときの材料。
 
 ### 2-1. 問題文の長さの上限
 
@@ -192,7 +189,7 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | `gaps` | — | CHANGED の差に関わる問題だけ。`[{ "id": "G-2.1-a", "handling": "compatible" }]`。`handling` は `compatible`（両立した）か `guide`（ガイドに沿った） |
 
 - 差の ID は `G-<スキルの番号>-<英小文字1字>`。まとめ資料の差の節の、CHANGED の行に付ける。計画・問題・「注意」で同じ ID を使う。
-- ツールが確かめること：問題の `doc_gaps` が、計画の `gaps` のうち `guide` のものと同じか。`guide` の差の文が `data/doc-gaps/<試験ID>/<差のID>.json` にあるか。Codex の和訳を取り込む前に、渡したファイルの `ja` 以外が変わっていないか（段階5-2で足す）。
+- ツールが確かめること：問題の `doc_gaps` が、計画の `gaps` のうち `guide` のものと同じか。`guide` の差の文が `data/doc-gaps/<試験ID>/<差のID>.json` にあるか。Codex の和訳を取り込む前に、渡したファイルの `ja` 以外が変わっていないか、渡したときから英文が変わっていないか（段階5-2で足す）。
 - 過去の計画には、`keep`・`withhold`・`question` がない。ツールは `exam.json` の `plan_format` で見分ける。
 
 ### 4-2. 試験の設定 `docs/<試験ID>/exam.json`
@@ -266,3 +263,38 @@ cd ~/repos/claude-code-training.claude-docs && git diff --no-index AGENTS.md doc
 | 意味で使い分ける | coverage：今は line coverage（行カバレッジ）だけ | 医療保険の文脈の「保険適用」を足す |
 | 意味で使い分ける | index：今は検索の「インデックス」 | index file（インデックスファイル）を足す |
 | ない | 上のほかの行すべて | 足す |
+
+## 6. 申し送り
+
+### 段階4-1（計画と英文まで）
+
+- 計画の欄は「4-1」のとおり。もとの `writer-eval/plan-steps.md`・`plan-situation.md` から直す所：`show` は公式の形式の引用があるときだけ、`avoid` は文字列の配列、`references` の題名は台帳のとおり、`gaps` を足す。例に使う `writer-eval/plan-new-922.json` の `show` は消す。
+- **現場の確認役を、計画の段階でも通す。** もっと簡単な手を `avoid` に書いて済ませていないかも見る。計画ができたらすぐに通す（5分を超えると、サブエージェントのキャッシュが切れる）。
+- まとめ資料と、計画・英文は、別のサブエージェントにする。`README-full.md` の「1スキルのまとめ資料と計画を続けて書いてよい」は外す。
+- 作問ガイドは、計画の前と英文の前の2回に分けて読ませる（読む所は、作問ガイドの「読む人」の表）。
+- まとめ資料の差の節では、CHANGED の行に差の ID（`G-<スキルの番号>-<英小文字1字>`）を付ける。
+- `docs/authoring/README.md` を合わせる：「4」の `targets.json` は `plan/targets.json`、「注意」は `data/doc-gaps/<試験ID>/<差のID>.json`、問題を書く人、`authoring-guide.md` の承認の状態。「5」の `doc-gap.json` は1件のファイルのひな形。
+- `exam.json` と `plan/targets.json` のひな形は「4-2」「4-3」の形で作る。工程0で、サンプルの語数を数えて長さを決める（`exam.md` のひな形の「5」）。
+
+### 段階4-2（レビュー・量産の回し方・和訳）
+
+- 1スキル（1バッチ）ごとに「計画 → 現場の確認役 → 英文 → レビュー → 直し」と回す。
+- 和訳の受け渡しは `AGENTS.md` の「3-1」の順番。和訳の指示書のひな形に、**渡すファイルの一覧と、渡したときのコミット**を書く欄を作る。
+- Codex に頼むレビューの用紙は、答えを返すだけの形にする。判定と記録は Claude が書く。機械的な確認は頼まない。
+- `app/<試験ID>-batches` は公開まで `main` にマージしない。**量産の途中で共通の手順書を直すときは、別の `app/*` ブランチで直して `main` に入れてもらい、取り込む**（`batches.md` に書く）。
+- 和訳の指示書に、訳語の一覧（「5」）を付ける。
+
+### 段階5-1（CCDV-P を始める前のツール）
+
+- `exam.json` を読む（「4-2」）。過去の3試験にも、今の `EXAMS` と同じ値の `exam.json` を足す（`plan_format` は `1`）。`prefix` は `data/exams/` の `id_prefix` を読む。結果が変わらないことを確かめる。
+- `exam.json` がない試験の名前は、エラーにする。`dev` と `fetch_sources.py` の既定の `ccar-f` も見直す。
+- 計画の新しい欄は、`plan_format` が `2` のときだけ確かめる（`keep` は1つ以上、`withhold` は `[]` でもよい、`show` と `gaps` は任意）。
+- 語数の警告は、目安を超えたときと、上限（`stem_max`）を超えたときで文を分ける。
+
+### 段階5-2（試作の前のツール）
+
+- `doc_gaps`：`tools/validate.py`・`tools/build.py` を `docs/data-format.md` の「2-6」に合わせる。問題の `doc_gaps`、計画の `gaps`（`guide`）、「注意」のファイルの3つを突き合わせる。長さ（英文 約35語、和訳 約100字）は警告。できたら「2-6」の最後の「まだ対応していません」を消す（共通の取り決めなので、ユーザーに伝える）。
+- **和訳を取り込む前の確認**：渡したときのコミットと比べて、Codex の側で `ja` 以外が変わっていないか、Claude の側で英文が変わっていないか。
+- 判定の sha256（`review_sha256`）は `ja` と `supplement` を除いている。`doc_gaps` は除かない（レビューの対象のため）。
+- `./dev author-status` は、`exam.json` の `questions_ref` のブランチを読む。
+- 用紙だけを渡して空のフォルダで動かすコマンドと、Claude の worktree を読むだけで動かす起動（計画や資料との突き合わせ）。
