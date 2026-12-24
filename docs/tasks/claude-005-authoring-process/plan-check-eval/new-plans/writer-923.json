@@ -1,0 +1,90 @@
+{
+  "id": "ccarp2612-og-3.4-923",
+  "domain": "d3",
+  "ts": "3.4",
+  "setting": "it-ops",
+  "material": "trace",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "Every night an IT operations team runs 400 agent sessions, one for each branch office. Each session goes through its office's backup jobs and opens a ticket for every backup that failed, so an office without tickets is taken to have healthy backups. A session logs an error when a request to the model still fails after its retries, and it usually carries on with the next backup job. When it has gone through all its jobs, it simply stops logging, with no closing entry. One night, six sessions logged one error each and then stopped partway, so failed backups at those offices got no ticket. The team found out nine days later, when one of the offices needed a restore. The team's only alert fires when all sessions together log more than 60 errors in an hour. The busiest hour of that night had 28, and the busiest hour of an ordinary night has 25 to 35. The log shows `session 087: 02:11 error, retries used up; 02:12 next job started` and `session 212: 02:14 error, retries used up; no later entries`. Session 087 went through the rest of its jobs. The other five stopped sessions look like session 212.",
+  "show": [
+    "Quote the log lines for sessions 087 and 212 as short backticked fragments inside a sentence.",
+    "Give the rest in prose."
+  ],
+  "withhold": [
+    "That the sign to watch for is an error followed by silence.",
+    "That the error total was ordinary, or that most errors come from sessions that carry on."
+  ],
+  "keep": [
+    "One session per office, 400 a night, and what each session does.",
+    "A session writes no closing entry when it has gone through all its jobs.",
+    "No ticket is read as healthy backups, which is why nobody noticed.",
+    "Session 087 logged the same error and went through the rest of its jobs.",
+    "The five other stopped sessions look like session 212.",
+    "The alert's level of 60, that night's 28, and the ordinary 25 to 35."
+  ],
+  "question": "Which alert would most effectively have surfaced this failure?",
+  "tests": "An error count cannot tell a session that recovered from one that stalled. Following each session, and alerting on an error with no later activity, can.",
+  "correct": [
+    {
+      "point": "Follow each session's log separately, and alert when a failed request is the last thing a session has logged for several minutes.",
+      "basis": [
+        "S121"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Notify the team at once of each request that still fails after its retries, naming the session and the office it belongs to.",
+      "why_wrong": "An ordinary night brings 25 to 35 such errors in its busiest hour alone, mostly from sessions that carry on as session 087 did, so the notices would not set the stopped sessions apart.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "Compare the errors in each hour with the same hour on recent nights, and alert when the count is unusually high.",
+      "why_wrong": "That night's busiest hour had 28 errors, inside the ordinary 25 to 35, so the comparison would have found nothing unusual.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S121",
+        "S152"
+      ]
+    },
+    {
+      "point": "Have a second Claude model check each morning's tickets against the backup results behind them, and alert on any mismatch.",
+      "why_wrong": "The failed backups at those offices got no ticket, so a check that starts from the tickets would not have reached them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "avoid": [
+    "Facts that rule out the wrong options: wrong 1 falls to the ordinary 25 to 35 errors an hour and session 087, which carried on; wrong 2 to 28 against 25 to 35; wrong 3 to 'failed backups at those offices got no ticket'.",
+    "Wrong 1 would be right if an error that outlasts its retries were rare and always stopped the session.",
+    "Wrong 2 would be right if the failure had come with a burst of errors well above an ordinary night.",
+    "Wrong 3 would be right if the sessions had opened tickets with the wrong contents.",
+    "All four options are alerts: do not offer more retries or a rerun of stopped sessions, which are fixes.",
+    "Do not write 'silence', 'stalled' or 'stopped' in any option.",
+    "Equally effective, so not offered: alerting when a session has logged fewer jobs than its office has.",
+    "Use no event or field names from a real telemetry product."
+  ]
+}

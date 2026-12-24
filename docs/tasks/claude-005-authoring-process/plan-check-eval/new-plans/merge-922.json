@@ -1,0 +1,93 @@
+{
+  "id": "ccarp2612-og-4.1-922-m",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "fin-services",
+  "material": "process",
+  "verified": "2026-12-22",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A card issuer uses Claude to write the letter that tells a cardholder how a disputed charge was decided. Claude runs inside a vendor's case-handling product that mails its text as written, so the team can change the prompt but not the steps around it. Dispute staff make the decision and enter it in the case record. Each letter opens with the refund amount and the payment date, which should match the case record, and then explains the decision in wording that varies from one run to the next, even for the same case. Before each prompt change is released, the team's own release gate runs Claude on 500 test cases and checks that every letter has the required sections. Last month, 41 of the 900 letters sent gave an amount or a date that differed from the case record. Two compliance analysts needed three days to compare the 900 letters with their records. The team now wants the gate to catch these errors before a release. The gate must finish within one hour. Internal auditors also rerun it on the saved letters of past releases, and each letter must get the same verdict as it did the first time.",
+  "show": [
+    "Describe the letters, the gate and its two requirements in prose."
+  ],
+  "withhold": [
+    "Which requirement rules out which option.",
+    "That a comparison by code, by a model or by people is reproducible, slow or brittle.",
+    "Any estimate of how long the analysts would need for 500 letters."
+  ],
+  "keep": [
+    "The team can change the prompt but not the steps around Claude in the vendor's product; the gate is the team's own.",
+    "The amount and the date open every letter and should match the case record.",
+    "The rest of the wording varies from one run to the next, even for the same case.",
+    "What the gate checks today: that the required sections are there.",
+    "The two analysts needed three days for 900 letters.",
+    "Both requirements are musts: one hour, and the same verdict when auditors rerun the gate on saved letters."
+  ],
+  "question": "Which addition to the gate best meets these requirements?",
+  "tests": "When the failed property can be checked by a rule and the gate must be fast and repeatable, use a code-based grader on exactly that property, and accept that it covers nothing else.",
+  "correct": [
+    {
+      "point": "Have code compare the amount and the date that open each letter with the case record; accept that the explanation below them goes unchecked.",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a second Claude call compare the amount, the date and the explanation in each letter with the case record; accept the cost of one more call per letter.",
+      "why_wrong": "It looks at more of the letter, but a model grader is non-deterministic, so a rerun on the same saved letters can give a different verdict.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Have the compliance analysts compare all 500 letters with their case records; accept their hours as part of preparing each release.",
+      "why_wrong": "At the pace of last month's review, 500 letters take the two analysts more than a day, and the gate has one hour.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    },
+    {
+      "point": "Have code score how closely each letter matches one that compliance approved for the same case; accept the work of keeping approved letters up to date.",
+      "why_wrong": "Correct letters differ in wording from run to run, while a wrong amount changes only a few characters, so closeness to an approved letter does not show whether the amount and date are right.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "What decides: the two facts sit in a fixed place and have a known right value, and the gate must finish in one hour and repeat its verdicts.",
+    "Facts that rule out the wrong options: 'the same verdict' on the same saved letters rules out the model judge; one hour rules out the analysts (900 letters / 3 days = 300 a day, so 500 letters take about 1.7 working days); wording that varies from run to run rules out closeness to an approved letter.",
+    "Wrong 1 would be right if the errors were in the explanation and the auditors did not need the same verdict on a rerun.",
+    "Wrong 2 would be right if the gate had several days and the errors needed a specialist's judgment.",
+    "Wrong 3 would be right if every correct letter for a case had the same fixed wording.",
+    "Each wrong option breaks one thing only.",
+    "41 / 900 = 4.6%; it only shows that the failure is real.",
+    "Do not hint in an option at its weakness (no 'accept some variation', 'accept a longer gate' or 'accept some false failures').",
+    "Do not say that the suite already has a model judge, because that would clash with the same-verdict rule.",
+    "Do not turn this into a question about calibrating a judge (4.3)."
+  ]
+}

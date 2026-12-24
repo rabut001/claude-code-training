@@ -1,0 +1,77 @@
+{
+  "id": "b1",
+  "domain": "d4",
+  "ts": "4.1",
+  "pattern": "symptom",
+  "type": "single",
+  "select": 1,
+  "setting": "rail operator",
+  "material": "description of an evaluation suite and passengers' complaints",
+  "verified": null,
+  "difficulty": 2,
+  "ask": "best-approach",
+  "situation": "A rail operator's agent, built on Claude, helps passengers plan trips in a chat. Before each release, the team sends it 400 questions recorded from passengers, each in a new conversation and through the live timetable service. A release goes out if the answers are correct and 95% of the replies arrive within 6 seconds. The last release passed, and no reply in the test took longer than 4 seconds. Since then passengers have complained that replies often take over 12 seconds. The complaints come at busy and quiet hours alike. Most are from passengers who had been planning a trip with the agent for half an hour or more, and many are about short questions, such as which platform a train leaves from.",
+  "keep": [
+    "the suite sends 400 recorded questions, each in a new conversation, through the live timetable service",
+    "the release gate: correct answers, and 95% of replies within 6 seconds; no reply took longer than 4 seconds",
+    "in production, replies often take over 12 seconds, at busy and quiet hours alike",
+    "most complaints are from passengers half an hour or more into planning, and many are about short questions"
+  ],
+  "withhold": [
+    "that reply time grows with the length of the conversation",
+    "that the suite never measures a reply late in a conversation"
+  ],
+  "question": "Which addition to the suite would best have detected this problem before the release?",
+  "tests": "A metric on the right dimension detects nothing if the suite does not run the agent under the condition in which it fails. The test cases must reproduce that condition as production does.",
+  "correct": [
+    {
+      "point": "Replay whole conversations recorded from passengers, and apply the 6-second limit to the replies in their later turns",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the 400 questions at the rate of the busiest hour, and apply the 6-second limit to the replies under that load",
+      "why_wrong": "The complaints come at quiet hours as often as at busy ones, so load is not the condition that makes replies slow.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Add the longest and most complicated questions that passengers send, and apply the 6-second limit to the replies to them",
+      "why_wrong": "Many of the slow replies are to short questions, so the length of the question is not the condition that makes replies slow.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149",
+        "S54"
+      ]
+    },
+    {
+      "point": "Sort the 400 questions by topic, such as fares and platforms, and apply the 6-second limit to each topic separately",
+      "why_wrong": "No reply in the test took longer than 4 seconds, so every topic would pass.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S54"
+      ]
+    }
+  ],
+  "references": [],
+  "avoid": [
+    "Numbers: the slowest test reply is 4 seconds, 67% of the 6-second limit; the slow production replies are over 12 seconds, 200% of it.",
+    "Wrong option (load of the busiest hour): refuted by complaints at busy and quiet hours alike. It would be right if the complaints came mainly at rush hour.",
+    "Wrong option (longest questions): refuted by the slow replies to short questions. It would be right if the slow replies were to long requests with many stops.",
+    "Wrong option (limit per topic): refuted by the slowest test reply of 4 seconds. It would be right if a few slow topics were hidden among the 5% that the gate allows.",
+    "Do not offer a stricter limit or a limit on the slowest 1%: the 4-second fact refutes them in the same way as the limit per topic.",
+    "Do not offer a gate on the length of the conversation history in tokens: it would also detect the problem.",
+    "Do not offer a shorter history, a summary of it, or caching: they are fixes, and the question asks what would have detected the problem.",
+    "Do not offer an alert on reply times in production: the question asks for detection before the release."
+  ],
+  "gaps": []
+}

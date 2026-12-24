@@ -124,8 +124,9 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 | `exam/triage.md`（未） | 旧版の問題の仕分けの記録（**部分更新だけ**） | 0-2 |
 | `data-exam.json` | `data/exams/<試験ID>.json` になる | 0 |
 | `approval.md` | 取り決めの承認を頼む表（関門①）。改訂では、新旧の比較の表を含む | 0 |
-| `briefs/notes-writer.md`、`briefs/question-writer.md` | サブエージェントへの依頼（1スキル分。1回ごとに変わる値だけ） | 2、4 |
+| `briefs/notes-writer.md`、`briefs/question-writer.md`、`briefs/plan-check.md` | サブエージェントへの依頼（1回ごとに変わる値だけ） | 2、4 |
 | `plan.json` | 計画の1問 | 4 |
+| `question.json` | 問題の1問 | 4 |
 | `doc-gap.json` | 「注意」の1件 | 4 |
 | `review/plan-check.md` | 現場の確認役に、計画の段階で見せる用紙 | 4 |
 | `codex/translate.md`、`codex/translation-fix.md`（未） | Codex の指示書：和訳、和訳の直し | 7 |

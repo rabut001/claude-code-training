@@ -1,0 +1,71 @@
+{
+  "id": "b3",
+  "domain": "d4",
+  "ts": "4.1",
+  "pattern": "direct",
+  "type": "single",
+  "select": 1,
+  "setting": "online auction house",
+  "material": "description of an evaluation suite and an incident",
+  "verified": null,
+  "difficulty": 2,
+  "ask": "best-approach",
+  "situation": "An online auction house uses an agent built on Claude to write the descriptions of the items it sells. For each item, a specialist examines it and writes notes, and the agent turns the notes into a description. It may use any detail in the notes. The descriptions go online without another reading, because the house lists 2,000 items a week. Before each release, the team has the agent describe 300 past items and checks that each description contains the ten facts that every listing must have, such as size and material. The last release passed. Since then buyers have returned items because the descriptions mentioned signatures and repairs that did not exist, and that the specialists' notes had never mentioned.",
+  "keep": [
+    "a specialist examines each item and writes notes; the agent turns the notes into the description and may use any detail in them",
+    "descriptions go online without another reading, because the house lists 2,000 items a week",
+    "the suite checks 300 past items for the ten facts that every listing must have",
+    "descriptions mentioned signatures and repairs that did not exist and that the notes had never mentioned"
+  ],
+  "withhold": [],
+  "question": "Which additional check on the 300 descriptions would best have detected this problem before the release?",
+  "tests": "A check that required facts are present passes a text that also states unsupported things. Detecting those needs a comparison of each statement with the source the agent was given.",
+  "correct": [
+    {
+      "point": "Compare each statement in a description with the specialist's notes on that item, and count the descriptions with a statement the notes do not support",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Compare each statement in a description with the ten required facts for that item, and count the descriptions with a statement beyond those facts",
+      "why_wrong": "The agent may use any detail in the notes, so correct descriptions also go beyond the ten facts and would be counted as failures.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Compare each fact in the specialist's notes with the description of that item, and count the descriptions that leave one of the facts out",
+      "why_wrong": "It finds what a description omits. An added signature leaves nothing out, so the description passes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S149"
+      ]
+    },
+    {
+      "point": "Compare each statement in a description with reference books on the item's maker, and count the descriptions with a statement the books contradict",
+      "why_wrong": "The books say what is usual for the maker, not what is true of this item, so an invented signature can agree with them.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S149"
+      ]
+    }
+  ],
+  "references": [],
+  "avoid": [
+    "Wrong option (ten required facts): refuted by the fact that the agent may use any detail in the notes. It would be right if a description were allowed to state only the ten facts.",
+    "Wrong option (facts left out): refuted by the direction of the failure, which is added statements. It would be right if buyers had complained that known damage was not mentioned.",
+    "Wrong option (reference books): refuted by the failure being about single items. It would be right if the descriptions had given wrong general facts about makers.",
+    "Do not offer a reading of each description by the specialist before it goes online: the 2,000 items a week rule it out, and it is not a check before the release.",
+    "Do not offer a prompt that tells the agent to use only the notes: it is a fix, and the suite would still not show whether it worked.",
+    "Do not use the words 'groundedness' or 'hallucination' in the stem or the options.",
+    "Do not mention retrieval or updated documents: that is close to the old sample Q3."
+  ],
+  "gaps": []
+}

@@ -11,12 +11,12 @@ omitClaudeMd: true
 
 ## 計画を頼まれたとき
 
-次の順に読む。ほかのものは読まない。
+次の順に読む。ほかに読んでよいのは、`plan.md` が指すものだけ。
 
 1. `docs/<試験ID>/exam.md`（この試験だけの決まり）
 2. `docs/authoring/authoring-guide.md` の「1」〜「4」「5-1」「5-3」「5-4」「7」（ドロップダウンと複数選ぶ問題があれば「6」も）
 3. `docs/authoring/plan.md` の「1」〜「5」と `docs/authoring/plan-examples.md`
-4. `docs/<試験ID>/notes/ts/<スキル>.md`
+4. `docs/<試験ID>/notes/00-exam.md` の「3」「5」（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
 6. `docs/<試験ID>/plan/targets.json` の `settings` と `materials`、`docs/<試験ID>/sources.md` のうち `references` に使う行
 
@@ -29,7 +29,7 @@ omitClaudeMd: true
 ## 守ること
 
 - 過去の試験の問題・計画と、ほかの試験の資料を開かない。Web を探さない。
-- 書くのは、自分の計画、問題、「注意」のファイルだけ。手順書、`exam.md`、割り当て表、まとめ資料は直さず、報告に書く。
+- 書くのは、自分の計画、問題、「注意」のファイルだけ。手順書、`exam.md`、割り当て表、まとめ資料、作業メモ（`log.md`）は直さない。作問ガイドに「まとめ資料を直す」「作業メモに書く」とあるときも、報告に書けばよい（指揮役が書く）。
 - ブランチを切り替えない。stash、reset、push をしない。コミットするのは自分のファイルだけ（名指しで `git add` する）。
 - コミットの前に `./dev check` と `./dev py tools/check_ccar_f.py --exam <試験ID>` を通す。コミットの文は日本語で、最後に依頼の署名を付ける。
 - 会話が要約されたら、読んだものをもう一度読む。
