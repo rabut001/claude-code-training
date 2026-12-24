@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""自作の問題（CCAR-F、CCDV-F 2612、CCAR-P 2612）の出題計画と問題を確かめ、進み具合を集計する。
+"""自作の問題の出題計画と問題を確かめ、進み具合を集計する。
 
-作問ガイド（docs/<試験ID>/authoring-guide.md）と指示書（CCAR-F は docs/tasks/claude-001-ccar-f-roadmap.md、
-CCDV-F 2612 は docs/tasks/claude-003-ccdv-f-2612-roadmap.md、CCAR-P 2612 は docs/tasks/claude-004-ccar-p-2612-roadmap.md）
-の工程4・7・8で使う。
-試験は --exam で選ぶ（既定は ccar-f）。計画の状況の軸は、CCAR-F がシナリオ（scenario）、
-CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、こちらは
-「計画どおりか」「作問ガイドの目安に合うか」を確かめる。
+試験は --exam で選ぶ。試験ごとの違い（状況の軸、形式、問い方、語数の目安など）は docs/<試験ID>/exam.json から読む
+（tools/exam_config.py。exam.json がない試験はエラー）。計画の状況の軸は、CCAR-F がシナリオ（scenario）、
+CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tools/validate.py が問題ファイルの形を確かめるのに対して、
+こちらは「計画どおりか」「作問ガイドの目安に合うか」を確かめる。名前に ccar_f とあるのは、最初の試験で作ったなごり。
 
 使い方（開発用コンテナ経由）:
-    ./dev py tools/check_ccar_f.py                 # docs/ccar-f/plan/ と data/questions/ccar-f/
-    ./dev py tools/check_ccar_f.py --questions tests/fixtures/questions
-    ./dev py tools/check_ccar_f.py --exam ccdv-f-2612   # docs/ccdv-f-2612/plan/ と data/questions/ccdv-f-2612/
-    ./dev py tools/check_ccar_f.py --exam ccar-p-2612   # docs/ccar-p-2612/plan/ と data/questions/ccar-p-2612/
+    ./dev py tools/check_ccar_f.py --exam <試験ID>   # docs/<試験ID>/plan/ と data/questions/<試験ID>/
+    ./dev py tools/check_ccar_f.py                   # --exam を省くと ccar-f（docs/ccar-f/ の手順書のコマンドのため。画面に知らせる）
+    ./dev py tools/check_ccar_f.py --exam <試験ID> --questions tests/fixtures/questions
 
 量産（docs/ccar-f/batches.md）で使う機能:
-    ./dev ccarf-status                              # Codex のブランチの問題を取り出して --status を実行する
+    ./dev author-status <試験ID>                    # exam.json の questions_ref のブランチの問題を取り出して --status を実行する
     ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --status
         TS ごとの進み具合（計画・作問・判定）と、次にやることを表示する。
         判定は docs/ccar-f/review/verdicts.json から読み、レビューしたときの問題の sha256 と
@@ -48,73 +45,30 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exam_config import DROPDOWN_ASKS, TRAPS, YES_NO_ASKS, Exam, exam_or_default, load_exam  # noqa: E402
+from validate import unfilled  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@dataclass(frozen=True)
-class Exam:
-    """試験ごとの違い。"""
-    name: str                      # 試験ID（data/exams/<name>.json、data/questions/<name>/、docs/<name>/）
-    prefix: str                    # 問題IDの頭（<prefix>-og-<TS>-<連番>）
-    axes: tuple[str, ...]          # 計画の1問のファイルにある、状況の軸の項目（最初のものでまとめて集計する）
-    ccar_f_policies: bool = False  # CCAR-F の差の方針（G-1.3-a・b）を問題で確かめる
-    no_invented_names: bool = False  # 誤りの選択肢に存在しない名前を作らない（CCDV-F 2612 の作問ガイドの「3-2」）
-    types: tuple[str, ...] = ("single", "multi")  # 作る問題の型（CCAR-P 2612 は single と dropdown）
-    extra_asks: frozenset = frozenset()   # この試験の作問ガイドで足した問い方
-    extra_traps: frozenset = frozenset()  # この試験の作問ガイドで足した誤りの手口
-    stem_words: tuple[int, int] = (30, 100)   # 問題文の語数の目安（警告だけ）
-    option_words: tuple[int, int] = (8, 35)   # 選択肢の語数の目安（警告だけ）
-
-    @property
-    def asks(self) -> set[str]:
-        return ASKS | self.extra_asks | (DROPDOWN_ASKS if "dropdown" in self.types else set())
-
-    @property
-    def traps(self) -> set[str]:
-        return TRAPS | self.extra_traps
-
-    @property
-    def id_re(self) -> re.Pattern:
-        return re.compile(rf"^{re.escape(self.prefix)}-og-([0-9])\.([0-9])-([0-9]{{3}})$")
-
-    @property
-    def docs(self) -> str:
-        return f"docs/{self.name}"
-
-
-EXAMS = {
-    "ccar-f": Exam("ccar-f", "ccarf", ("scenario",), ccar_f_policies=True),
-    "ccdv-f-2612": Exam("ccdv-f-2612", "ccdvf2612", ("setting", "material"), no_invented_names=True),
-    "ccar-p-2612": Exam("ccar-p-2612", "ccarp2612", ("setting", "material"), no_invented_names=True,
-                        types=("single", "dropdown"),
-                        extra_asks=frozenset({"binding-constraint", "fails-first", "missing-element"}),
-                        extra_traps=frozenset({"rarer-not-removed", "control-for-other-property", "after-the-fact",
-                                               "no-tradeoff-claimed"}),
-                        stem_words=(50, 110), option_words=(10, 35)),
-}
 AXIS_LABELS = {"scenario": "シナリオ", "setting": "現場", "material": "材料"}
 TS_RE = re.compile(r"^[0-9]\.[0-9]$")
 SOURCE_ROW_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
 # 問題の型（作問ガイドの「3-1」）。配分の目安は plan/targets.json の patterns
 PATTERNS = ("direct", "symptom", "tradeoff", "knowledge")
-ASKS = {"first-step", "most-effective", "root-cause", "best-approach", "evaluate-proposal", "select-n"}
 KINDS = {"judgment", "knowledge"}
-TRAPS = {
-    # 判断の誤り
-    "prompt-instead-of-enforcement", "vague-instruction", "over-engineered", "solves-different-problem",
-    "blames-wrong-component", "unreliable-proxy", "suppresses-signal", "shifts-burden", "overreacts-to-failure",
-    "more-capacity", "over-privileged", "premature-action", "ignores-constraint", "guesses-instead-of-asking",
-    "self-review",
-    # 知識の誤り
-    "nonexistent-feature", "wrong-scope", "wrong-mechanism", "false-limitation",
-}
 ITEM_KEYS = {"id", "domain", "ts", "type", "select", "difficulty", "pattern", "ask", "situation", "tests",
              "correct", "wrong", "choices", "rows", "references", "avoid"}
 ITEM_REQUIRED = ITEM_KEYS - {"avoid", "correct", "wrong", "choices", "rows"}  # 型ごとの項目は TYPE_KEYS
+# plan_format 2（CCDV-P から）の計画で増える項目。show と gaps は、要る問題だけに書く
+ITEM_KEYS_2 = {"keep", "withhold", "question", "show", "gaps"}
+ITEM_REQUIRED_2 = {"keep", "withhold", "question", "avoid"}
+GAP_KEYS = {"id", "handling"}
+GAP_ID_RE = re.compile(r"^G-([0-9]\.[0-9])-[a-z]$")
+GAP_HANDLINGS = ("compatible", "guide")  # 両立した、試験ガイドに沿った
 TYPE_KEYS = {"single": {"correct", "wrong"}, "multi": {"correct", "wrong"}, "dropdown": {"choices", "rows"}}
 # ドロップダウンの問題（CCAR-P 2612 の作問ガイドの「4-6」、docs/data-format.md の「2-5」）
-YES_NO_ASKS = {"yes-no-effective", "yes-no-valid", "yes-no-adopt"}
-DROPDOWN_ASKS = YES_NO_ASKS | {"phase", "actor"}
 YES_NO_CHOICES = [{"id": "yes", "text": "Yes"}, {"id": "no", "text": "No"}]
 CHOICE_ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,23}$")
 ROW_KEYS = {"point", "answer", "why", "kind", "trap", "basis"}
@@ -123,7 +77,6 @@ ROWS = (4, 6)              # 行の数
 CHOICES = (3, 4)           # 選択の形の答えの数
 CHOICE_WORDS = 4           # 答えの名前の語数の上限（ドロップダウンに出る）
 ROW_WORDS = (8, 20)        # 行の語数の目安（警告だけ）
-DROPDOWN_STEM_WORDS = (50, 90)  # 問題文の語数の目安（警告だけ。行を読む分だけ短くする）
 # 最後の指示の文に、基準や条件を入れない（条件は問題文の前半に要件の文として書く。作問ガイドの「4-6」）
 INSTRUCTION_CONDITION = re.compile(r"\b(without|while|so that|in order to|to stop|to keep|to prevent|to avoid)\b", re.I)
 ROW_RATIO = 2.0            # 1問の中の行の長さの差の上限（警告だけ）
@@ -138,14 +91,12 @@ WRONG_KEYS = {"point", "why_wrong", "kind", "trap", "basis"}
 WRONG_REQUIRED = WRONG_KEYS - {"trap"}
 NUMBER_WORDS = {2: "TWO", 3: "THREE", 4: "FOUR"}
 
-# 作問ガイドの目安（警告だけ。問題文と選択肢の語数は試験ごと：Exam.stem_words・option_words）
+# 作問ガイドの目安（警告だけ。問題文と選択肢の語数は試験ごと：exam.json の words）
 OPTION_RATIO = 1.5
 NOTE_WORDS = {"correct": 25, "wrong": 20}   # 理由（note）の語数の上限
 EXPLANATION_WORDS = 30                      # 解説の語数の上限
 FEEDBACK_WORDS = 110                        # 4択の問題の理由と解説の合計の上限（目安は 80〜100語）
 FEEDBACK_PER_EXTRA_OPTION = 15              # 選択肢が5つ以上のとき、1つにつき足す語数
-ALLOWED_TOOLS = re.compile(r"(?<![A-Za-z_])(allowedTools|allowed_tools)")
-TASK_TOOL_FIRST = re.compile(r"Task tool \(named `Agent` in current versions of the Agent SDK\)")
 LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になっている割合の上限（12問以上で確かめる）
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
 SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
@@ -265,9 +216,10 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
         r.err(where, "計画の1問はオブジェクトにしてください")
         return
     typ = it.get("type")
-    for k in sorted((ITEM_REQUIRED | TYPE_KEYS.get(typ, set())) - it.keys()):
+    v2 = exam.plan_format == 2
+    for k in sorted((ITEM_REQUIRED | TYPE_KEYS.get(typ, set()) | (ITEM_REQUIRED_2 if v2 else set())) - it.keys()):
         r.err(where, f"{k} がありません")
-    for k in sorted(it.keys() - ITEM_KEYS):
+    for k in sorted(it.keys() - ITEM_KEYS - (ITEM_KEYS_2 if v2 else set())):
         r.err(where, f"知らない項目 {k} があります")
     for k in sorted((it.keys() & (ITEM_KEYS - ITEM_REQUIRED - {"avoid"})) - TYPE_KEYS.get(typ, set())):
         r.err(where, f"{k} は {typ} の問題には書きません")
@@ -304,6 +256,8 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
     for k in ("situation", "tests"):
         if k in it and not nonempty(it[k]):
             r.err(where, f"{k} が空です")
+    if v2:
+        check_item_v2(r, where, it, targets)
     if typ == "dropdown":
         check_dropdown_item(r, where, it, sources, exam)
         check_item_tail(r, where, it, sources)
@@ -363,11 +317,50 @@ def check_item_tail(r: Report, where: str, it: dict, sources: dict[str, tuple[st
         r.err(where, "avoid は空でない文字列の配列にしてください")
 
 
+def check_item_v2(r: Report, where: str, it: dict, targets: dict) -> None:
+    """plan_format 2 で増えた項目（docs/tasks/claude-005-authoring-process/approval-3-2.md の「4-1」）。"""
+    def texts(v) -> bool:
+        return isinstance(v, list) and all(nonempty(x) for x in v)
+    if "keep" in it and not (texts(it["keep"]) and it["keep"]):
+        r.err(where, "keep は1つ以上の、空でない文字列の配列にしてください")
+    if "withhold" in it and not texts(it["withhold"]):
+        r.err(where, "withhold は空でない文字列の配列にしてください（なければ []）")
+    if "question" in it and not nonempty(it["question"]):
+        r.err(where, "question が空です")
+    if "show" in it and not (texts(it["show"]) and it["show"]):
+        r.err(where, "show は1つ以上の、空でない文字列の配列にしてください（見せる引用がなければ、項目ごと書かない）")
+    if it.get("avoid") == []:
+        r.err(where, "avoid は1つ以上書いてください（どの事実がどの誤りを退けるか）")
+    if "gaps" not in it:
+        return
+    gaps = it["gaps"]
+    if not isinstance(gaps, list) or not gaps:
+        r.err(where, "gaps は1つ以上の要素を持つ配列にしてください（関わる差がなければ、項目ごと書かない）")
+        return
+    seen = set()
+    for i, g in enumerate(gaps):
+        w = f"{where} gaps[{i}]"
+        if not isinstance(g, dict) or set(g) != GAP_KEYS:
+            r.err(w, "{ \"id\", \"handling\" } にしてください")
+            continue
+        m = GAP_ID_RE.match(g["id"]) if isinstance(g["id"], str) else None
+        if not m:
+            r.err(w, f"id {g['id']!r} は G-<スキルの番号>-<英小文字1字> にしてください（例: G-2.1-a）")
+        elif m.group(1) not in targets["task_statements"]:
+            r.err(w, f"id {g['id']} のスキル {m.group(1)} が plan/targets.json にありません")
+        elif g["id"] in seen:
+            r.err(w, f"id {g['id']} が重複しています")
+        else:
+            seen.add(g["id"])
+        if g["handling"] not in GAP_HANDLINGS:
+            r.err(w, f"handling は {' か '.join(GAP_HANDLINGS)} にしてください")
+
+
 def check_trap(r: Report, w: str, trap, exam: Exam) -> None:
-    if trap not in exam.traps:
+    if trap not in TRAPS:
         r.err(w, f"trap {trap!r} は作問ガイドの「5」の一覧にありません")
-    if exam.no_invented_names and trap == "nonexistent-feature":
-        r.warn(w, "この試験では、存在しない名前の誤り（nonexistent-feature）を使いません（作問ガイドの「3-2」）")
+    elif trap in exam.banned_traps:
+        r.warn(w, f"この試験では、誤りの手口 {trap} を使いません（exam.json の banned_traps）")
 
 
 def check_dropdown_item(r: Report, where: str, it: dict, sources: dict[str, tuple[str, str]], exam: Exam) -> None:
@@ -611,9 +604,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
     nw = len(words(stem))
-    lo, hi = exam.stem_words
-    if not lo <= nw <= hi:
-        r.warn(w, f"問題文が {nw} 語です（目安は {lo}〜{hi} 語）")
+    check_stem_words(r, w, nw, exam.stem_words, exam.stem_max, "目安")
     lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
     for oid, n in lens.items():
         if not exam.option_words[0] <= n <= exam.option_words[1]:
@@ -636,20 +627,38 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     limit = FEEDBACK_WORDS + FEEDBACK_PER_EXTRA_OPTION * max(0, len(opts) - 4)
     if total > limit:
         r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
-    # ガイドと現行ドキュメントの差の方針（CCAR-F の 00-exam.md の「5」）
-    if exam.ccar_f_policies:
-        for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
-            if ALLOWED_TOOLS.search(text):  # disallowedTools / disallowed_tools は別の設定なので数えない
-                r.warn(w, f"{field} に allowedTools が出ています（G-1.3-b：この切り口は使わない）")
-        seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
-        first = next((t for t in seq if "Task tool" in t), None)
-        if first is not None and not TASK_TOOL_FIRST.search(first[:first.index("Task tool") + 80]):
-            r.warn(w, "Task ツールの初出に \"Task tool (named `Agent` in current versions of the Agent SDK)\" と書いていません（G-1.3-a）")
+    check_terms(r, w, en, exam)
     check_sample_overlap(r, w, [stem] + [o.get("text", "") for o in opts], samples)
     if q.get("type") == "single" and lens and q.get("answer"):
         a = q["answer"][0]
         return all(lens[a] > n for oid, n in lens.items() if oid != a)
     return None
+
+
+def check_stem_words(r: Report, w: str, n: int, guide: tuple[int, int], limit: int | None, label: str) -> None:
+    """問題文の語数。目安を外れたときと、上限（exam.json の stem_max など）を超えたときで、文を分ける。"""
+    lo, hi = guide
+    if limit is not None and n > limit:
+        r.warn(w, f"問題文が {n} 語で、上限の {limit} 語を超えています（{label}は {lo}〜{hi} 語）。"
+                  "説明やつながりではなく、答えにも話の理解にも使わない事実を減らしてください")
+    elif not lo <= n <= hi:
+        r.warn(w, f"問題文が {n} 語です（{label}は {lo}〜{hi} 語{f'、上限は {limit} 語' if limit is not None else ''}）")
+
+
+def check_terms(r: Report, w: str, en: dict, exam: Exam) -> None:
+    """出さない語（banned_terms）と、初めて出す名前の書き方（first_mentions）。ガイドと今の資料の差の扱いなどを、exam.json で決める。"""
+    stem = en.get("question", "")
+    opts = [o for o in en.get("options") or [] if isinstance(o, dict)]
+    for field, text in [("question", stem)] + [(f"選択肢 {o.get('id')}", o.get("text", "")) for o in opts]:
+        for term, why in exam.banned_terms:
+            # 語の途中は数えない（disallowedTools は allowedTools ではない）。後ろは見ない（複数形なども拾う）
+            if re.search(rf"(?<![A-Za-z_]){re.escape(term)}", text):
+                r.warn(w, f"{field} に {term} が出ています（{why}）")
+    seq = [stem] + [o.get("text", "") for o in opts] + [o.get("note", "") for o in opts] + [en.get("explanation", "")]
+    for term, write in exam.first_mentions:
+        first = next((t for t in seq if term in t), None)
+        if first is not None and not first[max(0, first.index(term) - write.index(term)):].startswith(write):
+            r.warn(w, f"{term} の初出に \"{write}\" と書いていません（exam.json の first_mentions）")
 
 
 def check_question_common(r: Report, w: str, q: dict, it: dict) -> None:
@@ -691,13 +700,13 @@ def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict,
     if not nonempty(en.get("explanation")):
         r.err(w, "explanation が空です")
     check_question_common(r, w, q, it)
+    check_terms(r, w, en, exam)
 
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
     nw = len(words(stem))
-    lo, hi = DROPDOWN_STEM_WORDS
-    if not lo <= nw <= hi:
-        r.warn(w, f"問題文が {nw} 語です（ドロップダウンの問題の目安は {lo}〜{hi} 語）")
+    if exam.dropdown_stem_words:  # 型が dropdown でない試験の問題は、計画の確認でエラーになっている
+        check_stem_words(r, w, nw, exam.dropdown_stem_words, exam.dropdown_stem_max, "ドロップダウンの問題の目安")
     # 最後の指示の文（作問ガイドの「4-2」の決まった短い文）
     at = stem.rfind("For each")
     instruction = stem[at:] if at >= 0 else ""
@@ -930,14 +939,18 @@ def summarize(items: dict[str, tuple[str, dict]], written: dict[str, str], targe
     return "\n".join(lines)
 
 
-def run(root: Path, questions_root: Path, samples_path: Path | None, *, with_status: bool = False,
-        exam: str = "ccar-f") -> tuple[Report, str]:
-    ex = EXAMS[exam]
+def run(root: Path, questions_root: Path, samples_path: Path | None, *, exam: str,
+        with_status: bool = False) -> tuple[Report, str]:
+    ex = load_exam(root, exam)
     r = Report()
     docs = root / ex.docs
     targets = load_json(r, docs / "plan" / "targets.json")
     exam_file = load_json(r, root / "data" / "exams" / f"{ex.name}.json")
     if targets is None or exam_file is None:
+        return r, ""
+    left = unfilled(targets)
+    if left:
+        r.err("plan/targets.json", f"書きかけです。まだ <…> が残っています: {'、'.join(left)}")
         return r, ""
     sources = load_sources(docs / "sources.md")
     if not sources:
@@ -954,7 +967,7 @@ def run(root: Path, questions_root: Path, samples_path: Path | None, *, with_sta
     verdicts = load_verdicts(r, docs / "review" / "verdicts.json", items, ex)
     dropped = {iid for iid, v in verdicts.items() if v.get("verdict") == "drop"}
     check_counts(r, items, targets, ex, dropped)
-    if "material" in ex.axes:
+    if {"setting", "material"} <= set(ex.axes):
         check_spread(r, items, targets)
     samples = load_samples(samples_path)
     if samples_path is not None and not samples:
@@ -1006,7 +1019,7 @@ Reply with a single JSON object, with no other text:
 
 
 def blind(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | None, seed: str,
-          exam: str = "ccar-f") -> list[str]:
+          exam: str) -> list[str]:
     """正解を隠した問題用紙と、採点用の鍵を書き出す。書き出した問題IDを返す。"""
     exam_file = json.loads((root / "data" / "exams" / f"{exam}.json").read_text(encoding="utf-8"))
     scen = {s["id"]: s for s in exam_file.get("scenarios", [])}
@@ -1126,7 +1139,7 @@ def load_questions(questions_root: Path, exam: str, ids: list[str] | None) -> li
 
 
 def realism(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | None, seed: str,
-            exam: str = "ccar-p-2612") -> list[str]:
+            exam: str) -> list[str]:
     """現場の確認役の用紙（意図した答えを見せる）と鍵を書き出す。書き出した問題IDを返す。"""
     exam_file = json.loads((root / "data" / "exams" / f"{exam}.json").read_text(encoding="utf-8"))
     scen = {s["id"]: s for s in exam_file.get("scenarios", [])}
@@ -1212,7 +1225,7 @@ def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path, 
                     ids: list[str] | None) -> int:
     """作風の確認（verdicts.json の user が pending）の問題を、英文と確認用の和訳を並べた HTML にする。問題数を返す。"""
     import html
-    ex = EXAMS[exam]
+    ex = load_exam(root, exam)
     docs = root / ex.docs
     verdicts = json.loads((docs / "review" / "verdicts.json").read_text(encoding="utf-8"))
     ja_all = json.loads(ja_path.read_text(encoding="utf-8")) if ja_path else {}
@@ -1359,8 +1372,8 @@ document.getElementById('copy').onclick=async()=>{
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="自作の問題（CCAR-F、CCDV-F 2612）の出題計画と問題を確かめる")
-    ap.add_argument("--exam", choices=sorted(EXAMS), default="ccar-f", help="試験ID（既定: ccar-f）")
+    ap = argparse.ArgumentParser(description="自作の問題の出題計画と問題を確かめる")
+    ap.add_argument("--exam", help="試験ID（docs/<試験ID>/exam.json のある試験。省くと ccar-f）")
     ap.add_argument("--root", type=Path, default=ROOT, help="リポジトリのフォルダ（既定: このリポジトリ）")
     ap.add_argument("--questions", type=Path, default=None, help="問題フォルダ（既定: <root>/data/questions）")
     ap.add_argument("--samples", type=Path, default=None,
@@ -1377,8 +1390,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ja", type=Path, default=None, help="--user-check-html で使う確認用の和訳（{問題ID: {question, options, …}}）")
     ap.add_argument("--status", action="store_true", help="TS ごとの進み具合と次にやることを表示する（警告は件数だけ）")
     ap.add_argument("--sha", metavar="ID", help="問題フォルダにある問題 ID の、レビューの対象の sha256 を表示する（判定の記録用。ja と supplement は除く）")
+    ap.add_argument("--questions-ref", action="store_true", help="問題を読むブランチ（exam.json の questions_ref）を表示する（./dev author-status 用）")
     args = ap.parse_args(argv)
     root = args.root.resolve()
+    if args.grade:  # 鍵と解答だけを使うので、試験は選ばない
+        print("\n".join(grade(args.grade)))
+        return 0
+    args.exam = exam_or_default(args.exam)
+    ex = load_exam(root, args.exam)
+    if args.questions_ref:
+        print(ex.questions_ref)
+        return 0
     qroot = (args.questions or root / "data" / "questions").resolve()
     if args.questions and not qroot.is_dir():
         # コンテナからはリポジトリの中しか見えない。外のフォルダを渡すと0問として黙って通ってしまうので止める
@@ -1388,9 +1410,6 @@ def main(argv: list[str] | None = None) -> int:
         done = blind(root, qroot, args.blind, ids, args.seed or args.exam, args.exam)
         print(f"{len(done)}問の問題用紙を {args.blind} に書き出しました（sheet.md、options-only.md、key.json）")
         return 0
-    if args.grade:
-        print("\n".join(grade(args.grade)))
-        return 0
     if args.realism:
         ids = [i.strip() for i in args.ids.split(",")] if args.ids else None
         done = realism(root, qroot, args.realism, ids, args.seed or args.exam, args.exam)
@@ -1398,7 +1417,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.realism_record:
         import datetime
-        path = root / EXAMS[args.exam].docs / "review" / "realism.json"
+        path = root / ex.docs / "review" / "realism.json"
         print("\n".join(record_realism(args.realism_record, path, datetime.date.today().isoformat())))
         print(f"{path.relative_to(root)} に記録しました")
         return 0
