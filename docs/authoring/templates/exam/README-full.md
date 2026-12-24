@@ -13,7 +13,7 @@
 | 1 | 資料 | 未着手 | | | |
 | 2 | まとめ資料 | 未着手 | | | |
 | 3 | 差の確認 | 未着手 | | | |
-| 4 | 計画 | 未着手 | | | |
+| 4 | 計画と英文 | 未着手 | | | |
 | 5 | 試作（関門②） | 未着手 | | | |
 | 6 | 量産（関門③） | 未着手 | | | |
 | 7 | 和訳（関門④） | 未着手 | | | |
@@ -31,69 +31,77 @@
 ## 3. 流れ
 
 ```
-工程0 取り決め ─(関門① 承認)→ 1 資料 → 2 まとめ資料 → 3 差の確認 → 4 計画（試作の分野だけ）
-  → 5 試作 → レビュー → 試作の和訳 ─(関門② 作風)→ exam.md・checks.md に反映
-  → 6 量産：分野ごとに [2 → 3 → 4 → バッチ（作問・レビュー・直し）] ─(関門③ 抜き取り。作業は止めない)
+工程0 取り決め ─(関門① 承認。main にマージ)→ 1 資料
+  → 試作の分野だけ：2 まとめ資料 → 3 差の確認 → 4・5 計画、英文、レビュー → 試作の和訳
+      ─(関門② 作風)→ exam.md・checks.md に反映
+  → 6 量産：残りの分野を1つずつ [2 → 3 → スキルごとに回す] ─(関門③ 抜き取り。作業は止めない)
   → 7 和訳（合格したバッチから） → Claude のクロスレビュー（checked） ─(関門④ 和訳)
   → 8 公開（ユーザーが main にマージ）
   → 9 振り返り（共通の手順・checks.md・ひな形に上げるものを反映）
+
+スキルごとに回す：計画 → 現場の確認役（計画） → 英文 → レビュー → 直し
 ```
 
-- 工程2〜4は、**最初に試作の分野だけ**行う。残りの分野は、工程6の中で**分野ごとに** 2 → 3 → 4 → バッチ と回す。
-- 1つのサブエージェントが、1スキルのまとめ資料と計画を続けて書いてよい。
+- **計画と英文は、1スキル（1バッチ）ごとに回す。** 分野の計画がそろうのを待たない。まとめ資料と差の確認は、分野のぶんを先に終える（となりのスキルとの境目を決めるため）。
+- まとめ資料と、計画・英文は、別のサブエージェントに頼む。計画を書いたサブエージェントが、続けて英文を書く。
 - 量産と和訳は、分野ごとに並行してもよい。必須ではなく、トークンに余裕があるときに使う手段（`docs/authoring/batches.md`）。
-- **旧版の `exam.md`、ロードマップ、台帳、まとめ資料、計画、問題は、どの工程でも読まない。** 旧版で見るのは、進め方を決めるときの試験ガイドだけ。
+- **旧版の `exam.md`、ロードマップ、台帳、まとめ資料、計画、問題は、どの工程でも読まない。** 旧版で見るのは、進め方を決めるときの試験ガイドと、工程0の引き継ぐ表（`inherit.md`。過去の3試験は `docs/authoring/setup.md` の「5」にある場所）だけ。
 
 ## 4. 工程ごとの中身
 
 ### 工程0 取り決め
 
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程1に進まない）
-- 読むもの：`docs/authoring/setup.md`、公式の資格ページからたどった最新の試験ガイド、`AGENTS.md` の試験の一覧
-- 書くもの：`exam.md`、`exam.json`、`targets.json`、`data/exams/<試験ID>.json`、このファイルの「2」。`AGENTS.md` の試験の一覧に1行足す
-- 終わりの条件：ユーザーが承認し、「2」に記録した。`./dev check` が通る
+- ブランチ：`app/<試験ID>-setup`
+- 読むもの：`docs/authoring/setup.md`（最新の試験ガイドのたどり方も、ここにある）
+- 書くもの：`exam.md`、`exam.json`、`plan/targets.json`、`inherit.md`（引き継ぐ表がある場合）、`approval.md`、`data/exams/<試験ID>.json`、`data/editions.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
+- 終わりの条件：
+  - 引き継ぐ表の「使う」とした行を、すべて移す先に書いた。用語の補足の全件を確かめた
+  - ユーザーが承認し、「2」に記録した。`./dev check` が通る
+  - ユーザーが `main` にマージし、`main` から `app/<試験ID>-batches` を作った
 
 ### 工程1 資料
 
 - 担当：Claude
-- 読むもの：`docs/authoring/sources.md`、`exam.md` の資料の範囲
+- ブランチ：ここから工程7まで `app/<試験ID>-batches`（公開まで `main` にマージしない）
+- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」と「11」
 - 書くもの：`sources.md`（台帳）、`.cache/<試験ID>/sources/`（取得した資料、`chunks/`、`index/`。git の外）
-- 終わりの条件：台帳の資料をすべて取得し、スキルごとに資料があるか（ないスキルはガイドだけが根拠になること）を「1」のメモに書いた
+- 終わりの条件：台帳の資料をすべて取得し、スキルごとに資料があるか（ないスキルは「ガイドだけ」）を台帳に書いた
 
 ### 工程2 まとめ資料
 
-- 担当：Claude（スキルごとにサブエージェント）
-- 読むもの：`docs/authoring/notes.md`、まとめ資料とサブエージェントへの指示のひな形、`exam.md`、資料の索引と `chunks/`
+- 担当：Claude。`notes/00-exam.md` は指揮役、スキルごとの資料はサブエージェント `notes-writer`（1スキルに1つ）
+- 読むもの：指揮役は `docs/authoring/notes.md` の「5」。サブエージェントの読むものは、その定義にある
 - 書くもの：`notes/00-exam.md`（最初の分野のときだけ）、`notes/ts/<スキル>.md`
 - 終わりの条件：その分野のすべてのスキルのまとめ資料がある
 
 ### 工程3 差の確認
 
-- 担当：Claude。**ユーザーの確認はない**（決まりで決まらない差が出たときだけ相談する）
-- 読むもの：`docs/authoring/authoring-guide.md` の差の扱い、`docs/authoring/notes.md` の差の節と Question angles の節
+- 担当：Claude（指揮役）。**ユーザーの確認はない**（決まりで決まらない差が出たときだけ相談する）
+- 読むもの：`docs/authoring/notes.md` の「2」「6」、`docs/authoring/authoring-guide.md` の「3」
 - 書くもの：`notes/ts/<スキル>.md` の差の節（CHANGED の行だけ）を確かめ直し、何問にもまたがる条件を Question angles の節に書く
 - 終わりの条件：その分野の CHANGED の行をすべて確かめた。相談の要る差がない（あれば相談して「2」に記録した）
 
-### 工程4 計画
+### 工程4 計画と英文
 
-- 担当：Claude（サブエージェント）
-- 読むもの：`docs/authoring/plan.md`、`docs/authoring/checks.md`（計画の確認）、`exam.md`、`targets.json`、まとめ資料
-- 書くもの：`plan/d<N>/<問題ID>.json`。差の区分が「ガイドに沿った」問題があれば、「注意」の英文
-- 終わりの条件：その分野の問題数がそろい、計画の確認のツールにエラーがない
+- 担当：Claude。割り当てと確認役への受け渡しは指揮役、計画と英文はサブエージェント `question-writer`（1スキルに1つ）、計画の確認は現場の確認役（別の新しいサブエージェント）
+- 読むもの：指揮役は `docs/authoring/plan-loop.md`、`exam.md`、`plan/targets.json`、その分野のまとめ資料の Question angles。サブエージェントの読むものは、その定義にある
+- 書くもの：`plan/allocation.md`、`plan/d<N>/<問題ID>.json`、`data/questions/<試験ID>/`（`ja` 以外）、「注意」の英文（`data/doc-gaps/<試験ID>/`。差の区分が `guide` の問題があれば）、`log.md` の「計画の確認」
+- 終わりの条件（1スキルごと）：割り当てた問題の計画が確認役を通り、英文がコミットされ、確認ツールにエラーがない。続けて、同じスキルのレビューに進む
 
 ### 工程5 試作
 
-- 担当：Codex が英文を書き、Claude がレビューする。合格したら Codex が和訳し、Claude がクロスレビューしてから、ユーザーが作風を確かめる（関門②。反映するまで工程6に進まない）
-- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。Codex は指示書、`docs/authoring/authoring-guide.md`、`exam.md`、まとめ資料、計画。和訳は工程7の文書
-- 書くもの：Codex の指示書（`docs/tasks/codex-<番号>-*.md`）、問題とその和訳（`data/questions/<試験ID>/`。Codex）、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`。関門②の指摘は `exam.md`・`docs/authoring/checks.md`（・計画）に反映する
+- 担当：試作の分野を、工程4 → レビュー → 直しと回す。合格したら Codex が和訳し、Claude がクロスレビューしてから、ユーザーが作風を確かめる（関門②。反映するまで工程6に進まない）
+- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。和訳は工程7の文書
+- 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`。関門②の指摘は `exam.md`・`docs/authoring/checks.md`（・計画）に反映する
 - 終わりの条件：試作の問題がレビューで合格し、ユーザーが作風を確かめ、指摘を反映した
 
 ### 工程6 量産
 
-- 担当：Claude が指揮役（まとめ資料・計画・レビュー、Codex の起動）、Codex が英文と直し、ユーザーが抜き取りで作風を確かめる（関門③。作業は止めない）
+- 担当：Claude（まとめ資料、計画、英文、直し、レビューの判定と記録）、Codex（レビューの一部。答えを返すだけ）、ユーザーが抜き取りで作風を確かめる（関門③。作業は止めない）
 - 読むもの：`docs/authoring/` の `batches.md`、`review.md`、`checks.md`。分野の最初に工程2〜4の手順書
-- 書くもの：分野ごとの工程2〜4の成果物、バッチの指示書、問題、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
-- 終わりの条件：`targets.json` のすべての問題が合格した（`review/verdicts.json`）。関門③の指摘を反映した
+- 書くもの：分野ごとの工程2〜4の成果物、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
+- 終わりの条件：`plan/targets.json` のすべての問題が合格した（`review/verdicts.json`）。関門③の指摘を反映した
 
 ### 工程7 和訳
 
