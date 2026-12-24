@@ -28,6 +28,7 @@ VIEWPORT = {"width": 390, "height": 844}
 SUPPLEMENT = {"ja": "テスト用の補足です。{c} ではなく {a} を選びます。", "en": "A test supplement. Choose {a}, not {c}."}
 SINGLE = "ccdvf-bz-d2-001"
 MULTI = "ccdvf-bz-d7-005"
+EXAM_COUNT = len(list((ROOT / "data" / "exams").glob("*.json")))  # ホームに並ぶ試験の数。試験を足しても直さなくてよいように数える
 
 
 def fixture_questions():
@@ -149,6 +150,10 @@ class AppTest(unittest.TestCase):
     def btn(self, name):
         return self.page.get_by_role("button", name=name, exact=True)
 
+    def card(self, exam):
+        """ホームの、その試験のタイル。試験が増えると位置が変わるので、何番目かではなく試験IDで選ぶ"""
+        return self.page.locator(f'a.card--exam[href="#/exam/{exam}"]')
+
     def nums(self):
         return self.page.locator(".strip .num")
 
@@ -158,33 +163,37 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator("#title")).to_have_text("Claude認定資格 問題集")
         expect(self.page).to_have_title("Claude認定資格 問題集")
         cards = self.page.locator("a.card--exam")
-        expect(cards).to_have_count(5)
+        expect(cards).to_have_count(EXAM_COUNT)
         # 版を確かめた日（data/editions.json）を一覧のすぐ上に出す
         checked = json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"]
         expect(self.page.locator(".edition-asof")).to_have_text(f"現行版・旧版は {checked.replace('-', '/')} 時点の情報です")
         # 並び順（data.js の compareExams）：いま受けられる版 → 区分（CCDV → CCAR）→ 段階（F → P）→ 開始日の新しい順。
         # 旧版（2026/12/06 以前）はこの日付を過ぎているので後ろに並ぶ（並び順そのものの確かめは test_exam_order）
-        expect(cards.nth(0).locator(".card__code")).to_have_text("CCDV-F")
-        expect(cards.nth(0).locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
+        # ほかの試験が間に入ってもよいように、この5つの前後だけを見る
+        known = ["ccdv-f-2612", "ccar-f", "ccar-p-2612", "ccdv-f", "ccar-p"]
+        shown = [h.removeprefix("#/exam/") for h in cards.evaluate_all("els => els.map((e) => e.getAttribute('href'))")]
+        self.assertEqual([e for e in shown if e in known], known)
+        expect(self.card("ccdv-f-2612").locator(".card__code")).to_have_text("CCDV-F")
+        expect(self.card("ccdv-f-2612").locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
         # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）。問題がまだなくても出す
         # 日付の横に、現行版は緑の「（現行版）」、旧版は赤の「（旧版）」を添える。注意の文は出さない
-        expect(cards.nth(0).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
-        expect(cards.nth(0).locator(".edition-badge--ok")).to_have_text("（現行版）")
-        expect(cards.nth(0).locator(".card__count")).to_have_text("0問 (回答済: 0問)")
+        expect(self.card("ccdv-f-2612").locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
+        expect(self.card("ccdv-f-2612").locator(".edition-badge--ok")).to_have_text("（現行版）")
+        expect(self.card("ccdv-f-2612").locator(".card__count")).to_have_text("0問 (回答済: 0問)")
         # 自作の問題の試験（CCAR-F）。版の開始日は試験が始まった日
-        expect(cards.nth(1).locator(".card__code")).to_have_text("CCAR-F")
-        expect(cards.nth(1).locator(".card__edition")).to_have_text("2026/03/12 以降の試験向け（現行版）")
-        expect(cards.nth(1).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
-        expect(cards.nth(2).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(2).locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
-        expect(cards.nth(2).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        expect(cards.nth(3).locator(".card__code")).to_have_text("CCDV-F")
-        expect(cards.nth(3).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
-        expect(cards.nth(3).locator(".edition-badge--ng")).to_have_text("（旧版）")
-        expect(cards.nth(3).locator(".card__count")).to_have_text("2問 (回答済: 0問)")
-        expect(cards.nth(4).locator(".card__code")).to_have_text("CCAR-P")
-        expect(cards.nth(4).locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
-        expect(cards.nth(4).locator(".card__count")).to_have_text("1問 (回答済: 0問)")
+        expect(self.card("ccar-f").locator(".card__code")).to_have_text("CCAR-F")
+        expect(self.card("ccar-f").locator(".card__edition")).to_have_text("2026/03/12 以降の試験向け（現行版）")
+        expect(self.card("ccar-f").locator(".card__count")).to_have_text("1問 (回答済: 0問)")
+        expect(self.card("ccar-p-2612").locator(".card__code")).to_have_text("CCAR-P")
+        expect(self.card("ccar-p-2612").locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
+        expect(self.card("ccar-p-2612").locator(".card__count")).to_have_text("2問 (回答済: 0問)")
+        expect(self.card("ccdv-f").locator(".card__code")).to_have_text("CCDV-F")
+        expect(self.card("ccdv-f").locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
+        expect(self.card("ccdv-f").locator(".edition-badge--ng")).to_have_text("（旧版）")
+        expect(self.card("ccdv-f").locator(".card__count")).to_have_text("2問 (回答済: 0問)")
+        expect(self.card("ccar-p").locator(".card__code")).to_have_text("CCAR-P")
+        expect(self.card("ccar-p").locator(".card__edition")).to_have_text("2026/12/06 以前の試験向け（旧版）")
+        expect(self.card("ccar-p").locator(".card__count")).to_have_text("1問 (回答済: 0問)")
         expect(self.page.locator(".card__note")).to_have_count(0)  # 範囲が変わる予告は、いまの版に終わりの日が決まったときだけ
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
 
@@ -574,7 +583,7 @@ class AppTest(unittest.TestCase):
         self.click_options(["a"])
         self.open("#/")
         # ホームが試験データを読み終えてから読み直す（読み込みの途中で中断すると fetch のエラーが記録される）
-        expect(self.page.locator("a.card--exam")).to_have_count(5)
+        expect(self.page.locator("a.card--exam")).to_have_count(EXAM_COUNT)
         self.page.reload()
         resume = self.page.locator(".card--resume")
         expect(resume).to_contain_text("続きから")
@@ -774,10 +783,10 @@ class AppTest(unittest.TestCase):
             page.evaluate("navigator.serviceWorker.ready.then(() => true)")
             page.reload()  # Service Worker の管理下で読み直す
             page.wait_for_function("navigator.serviceWorker.controller !== null")
-            expect(page.locator("a.card--exam")).to_have_count(5)
+            expect(page.locator("a.card--exam")).to_have_count(EXAM_COUNT)
             ctx.set_offline(True)
             page.reload()
-            expect(page.locator("a.card--exam")).to_have_count(5)
+            expect(page.locator("a.card--exam")).to_have_count(EXAM_COUNT)
             page.locator("a.card--exam").first.click()
             page.get_by_role("link", name="クイック10問").click()
             expect(page.locator(".checkrow")).to_have_count(3)

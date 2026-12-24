@@ -409,7 +409,9 @@ class Build(Base):
         self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
-        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccdv-f-2612": (0, 0), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
+        self.assertEqual(set(counts), {p.stem for p in (ROOT / "data" / "exams").glob("*.json")})
+        # 試験が増えてもよいように、サンプル問題のある試験だけ数を見る
+        self.assertEqual({k: v for k, v in counts.items() if v != (0, 0)}, {"ccdv-f": (2, 2), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
         self.assertEqual(index["editions_checked"], json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"])
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
