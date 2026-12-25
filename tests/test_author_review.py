@@ -175,6 +175,25 @@ class Replies(Base):
         out, problems = ar.save(self.out / "realism/realism.md", "\n".join(map(json.dumps, lines)), transcript=True)
         self.assertEqual((load(out), problems), (self.replies["realism/realism.md"], []))
 
+    def test_crosscheck_request_from_template(self):
+        """依頼のひな形の「対象」だけを問題ID とみなす（返事の形の説明の行は数えない）。"""
+        text = (self.root / "docs/authoring/templates/codex/crosscheck.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+        path = self.out / f"crosscheck-{EXAM}-pilot.md"
+        path.write_text(text.replace("<問題ID>", IDS[0]), encoding="utf-8")
+        self.assertEqual(ar.sheet_labels(path), [IDS[0]])
+
+    def test_dropdown_shows_only_missed_rows(self):
+        label = next(x for x, k in self.key.items() if k.get("type") == "dropdown")
+        k = self.key[label]
+        other = {"Yes": "No", "No": "Yes"}[k["answer"]["2"]]
+        self.replies["sheet.md"][label] = {"choice": {**k["answer"], "2": other}, "confidence": 5, "also_defensible": [],
+                                           "reasons": {i: f"reason {i}" for i in k["answer"]}}
+        self.save_all()
+        text = ar.show(self.root, self.ex, "pilot", 1)
+        self.assertIn(f"合わなかった行：2（問題の {k['rows']['2']}）を {other} とした（正解は {k['answer']['2']}）", text)
+        self.assertIn("reason 2", text)
+        self.assertNotIn("reason 1", text)
+
     def test_does_not_overwrite_a_reply(self):
         self.save_all()
         self.assertStops("もう返事があります", self.save_all)

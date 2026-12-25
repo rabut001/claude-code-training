@@ -102,8 +102,8 @@ def verify(root: Path, task_path: str, snap: Path, *, merged: bool) -> tuple[boo
     bad, untranslated, own = [], [], []
     if not merged:
         bad.append(f"Codex のブランチ {task.branch} に、渡したときのコミット（{task.commit}）が入っていません")
-    if not changed:
-        bad.append(f"{task.branch} に、まだ取り込んでいない変更がありません（もう取り込んだか、Codex がコミットしていません）")
+    if not changed:  # 取り込んだあとでは、自分の側の変更は訳そのものなので、比べない
+        return False, [f"{task.branch} に、まだ取り込んでいない変更がありません（もう取り込んだか、Codex がコミットしていません）"]
     for kind, path in changed:
         if path == GLOSSARY and kind == "M":
             continue
