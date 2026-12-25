@@ -33,38 +33,46 @@
 
 ```bash
 ./dev py tools/check_ccar_f.py --exam <試験ID> -q
-./dev py tools/check_ccar_f.py --exam <試験ID> --blind .cache/<試験ID>/review/<B>/r1 --ids <ID>
-./dev py tools/check_ccar_f.py --exam <試験ID> --realism .cache/<試験ID>/review/<B>/r1/realism --ids <ID>
+./dev review sheets <試験ID> <B> 1 --ids <ID>
 ```
 
-1. 1行目で、確認ツールにエラーがないこと、`git status` で、対象の問題と計画に未コミットの変更がないことを確かめる。エラーがあれば、用紙を作らずに「直す」にする。
-2. ①②の用紙は、2行目の `sheet.md` と `options-only.md`。
-3. ③の用紙は `docs/authoring/templates/review/design.md`、④の用紙は `docs/authoring/templates/review/realism.md` の文面に、3行目でできた `realism.md` の問題（`### Q1` から後ろ）を付けたもの（段階5-2）。③と④で、問題の番号は同じにする。
+1. 1行目で、確認ツールにエラーがないことを確かめる。エラーのある問題は、用紙を作らずに「直す」にする（エラーか未コミットの変更があると、2行目は用紙を作らずに止まる）。
+2. 2行目で、①〜④の用紙4枚と、鍵が1つできる。**番号と選択肢の並びは、4枚とも同じ。**
+3. ①②③は、用紙を並べて1つのコマンドで動かす（同時に動く）：`./dev codex-sheet <フォルダ>/sheet.md <フォルダ>/options-only.md <フォルダ>/realism/design.md`
 4. ④には `docs/authoring/templates/briefs/realism.md` を埋めて渡す。
-5. ⑤には `docs/authoring/templates/codex/crosscheck.md` を埋めて渡す。**返事が来るまで、対象の計画と問題を直さない。**
+5. ⑤には `docs/authoring/templates/codex/crosscheck.md` を埋めて渡す（`./dev codex-read <依頼>`）。**返事が来るまで、対象の計画と問題を直さない。**
 
-用紙・鍵・返事は、`.cache/<試験ID>/review/<B>/r<回>/` に置く（直したあとは `r2`）。**前の回のものに上書きしない。** 依頼も、回ごとに新しく作る。
+用紙・鍵・返事は、`.cache/<試験ID>/review/<B>/r<回>/` に置く。直したあとは、`<回>` を1つ増やす（`r2`。用紙は4枚ともできるので、「6」の表で決めた役だけを動かす）。**前の回のものに上書きしない。** 依頼も、回ごとに新しく作る。
 
 | 役 | 用紙 | 鍵 | 返事のファイル |
 |---|---|---|---|
-| ① | `sheet.md` | `key.json` | `answers.json` の `full` |
-| ② | `options-only.md` | `key.json` | `answers.json` の `options_only` |
-| ③ | `realism/design.md` | `realism/key.json` | `realism/design-answers.json` |
-| ④ | `realism/realism.md` | `realism/key.json` | `realism/realism-answers.json`（2回目は `realism-2/` に、用紙から作り直す） |
+| ① | `sheet.md` | `key.json` | `sheet-answers.json` |
+| ② | `options-only.md` | `key.json` | `options-only-answers.json` |
+| ③ | `realism/design.md` | `key.json` | `realism/design-answers.json` |
+| ④ | `realism/realism.md` | `key.json` | `realism/realism-answers.json` |
+| ④の2回目 | `realism-2/realism.md` | `realism-2/key.json` | `realism-2/realism-answers.json` |
 | ⑤ | `crosscheck-<試験ID>-<B>.md` | — | `crosscheck-answers.json` |
 
-**①②の `Q1` と、③④の `Q1` は、別の問題**（鍵が別。段階5-2でそろえる）。必ず鍵で問題ID に直してから照らす。
+④の2回目（「3」の表）の用紙は `./dev review again <試験ID> <B> <回> --ids <ID>` で作る。番号は振り直される。
 
 ## 3. 返事を受ける
 
-返事はファイルに保存し、**指摘のある問題だけを開く**（段階5-2）。①②の採点は `--grade <用紙のフォルダ>`、④の記録は `--realism-record <用紙のフォルダ>`（`review/realism.json` に書かれる）。
+返事はファイルに保存し、**指摘のある問題だけを読む。**
+
+```bash
+./dev review save <④の用紙> <サブエージェントのID>
+./dev review show <試験ID> <B> <回>
+```
+
+- ①②③は `./dev codex-sheet`、⑤は `./dev codex-read` が、終わったときに保存する。`save` が要るのは④だけ。
+- `show` は、`review/<B>.md` の表の形の1行ずつと、指摘のある問題の中身だけを出し、④を `review/realism.json` に記録する。何度動かしてもよい（まだ返事のない役は、そう出る）。
 
 | 役 | 返事 | すること |
 |---|---|---|
 | ① | 正解を選び、`also_defensible` が空 | 合格 |
 | ① | 別の選択肢を選んだ、または `also_defensible` に挙げた | 理由を読む。**その選択肢を、解く役自身が問題文の条件で退けていれば合格**とし、その1文を記録に引く。退けていなければ「直す」 |
 | ① | 今の資料の知識で、別の選択肢を選んだ | まとめ資料の差の節（CHANGED）を見る。計画の `gaps` が `compatible` なら、両立できていないので直す。`guide` なら、`doc_gaps` と「注意」があれば合格。差の節にない違いなら、差を足してから計画を直す |
-| ② | 当たった（ドロップダウンは全行）。`why` は、今の用紙では自由な文なので、指揮役が3つに分ける（段階5-2で、役に選ばせる） | 下の2行で分ける |
+| ② | 当たった（ドロップダウンは全行）。理由は、役が `why` で選ぶ | 下の2行で分ける |
 | ② | 当たって、`why` が `shape`（詳しさ、長さ、ほかが弱い） | 選択肢を直す |
 | ② | 当たって、`why` が `principle` か `guess` | 直さない。**当たった数は合否に使わず**、数だけ記録する（公式サンプルでも12問中12問が当たった） |
 | ③ | `ok: false` | 指摘を、問題文の数字と事実で確かめてから仕分ける（下の表）。もう一度見せない |
@@ -102,8 +110,12 @@
 | `drop` | **同じ指摘が、2回直しても通らない。** または、直しの途中の計画の確認（`plan-loop.md` の「3」）に2回通らない | 計画と問題のファイル（と、ほかに使う問題のない「注意」）を消し、割り当て表に新しい連番の行を足して、`plan-loop.md` の「2」から作り直す。元の ID は使い回さない（ユーザーの指摘による作り直しだけは、同じ ID のまま。「8」） |
 
 - `review/<B>.md`（形は `docs/authoring/templates/review/batch.md`）と `review/verdicts.json` に書き、**1問ずつコミットする**（`realism.json` は、まとめてでよい）。
-- 「注意」のある問題は、`review/<B>.md` に、見た「注意」の差の ID を書く。**`verdicts.json` の sha256 には「注意」の文が入らない**ので、合格のあとで「注意」の英文を直したら、⑤で確かめ直し、`review/<B>.md` に書き足す。
-- `verdicts.json` の1問：`{"verdict": "pass", "round": 1, "sha256": "<レビューした問題の値>", "batch": "<B>"}`。`round` は何回目のレビューか。sha256 は `--sha <問題ID>` で出す（段階5-2で、自動で書く）。`ja` と `supplement` は計算に入らないので、和訳しても判定は残る。ユーザーに見せる問題には `"user": "pending"` を足す。
+- 「注意」のある問題は、`review/<B>.md` に、見た「注意」の差の ID を書く。合格のあとで「注意」の英文を直すと、`./dev author-status` の「再レビュー」に出る。⑤で確かめ直し、判定を書き直す。
+- `verdicts.json` は、手で書かずに、次のコマンドで書く（レビューした問題の sha256 と、見た「注意」も記録される）。用紙を作ったあとで変わった問題には書けない。ユーザーに見せる問題には `--user pending` を付ける。`ja` と `supplement` は sha256 の計算に入らないので、和訳しても判定は残る。
+
+  ```bash
+  ./dev review verdict <試験ID> <B> <回> pass|fix|drop <ID>
+  ```
 - 記録には、正解の決め手になる事実を、問題文から1文引く。直さないと決めた指摘も、理由と一緒に書く。
 - 決まりを変えたら、合格した問題にもさかのぼって当てはめる。
 - 用語の補足は、承認済みの文面（`terms.json`）なら和訳に渡すときに入れる（`translation.md` の「2」）。**一覧にない補足が要るときだけ**、`review/supplements.md` に文面の案を書き、ユーザーの確認を受ける。
@@ -154,7 +166,7 @@
 
 ### 見せる
 
-1. 確認用のページを、問題の `ja`（Codex が訳し、Claude が確かめたもの）から作る（段階5-2）。置き場所は `.cache/<試験ID>/user-check/`。**ユーザーにはフルパスで知らせる。** ページのために Claude が訳さない。
+1. 確認用のページを、問題の `ja`（Codex が訳し、Claude が確かめたもの）から `./dev author-page <試験ID>` で作る（判定で `user` が `pending` の問題が出る。選ぶときは `--ids`）。置き場所は `.cache/<試験ID>/user-check/`。**ユーザーにはフルパスで知らせる。** ページのために Claude が訳さない。
 2. 問題ごとに、**確認してほしい点を1〜3行**、`review/<B>.md` のその問題の節に書いておく（割れた判断、④の軽い注意、「覆す」筋など）。ページは、この節を問題と一緒に出す。
 3. 次を聞く。
 

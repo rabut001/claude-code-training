@@ -98,5 +98,5 @@
 3. 計画と突き合わせる。`keep` が全部あるか、`withhold` と `tests` を書いていないか。
 4. **誤りごとに、それを退ける文を問題文から抜き出す。** 抜き出せなければ、計画を先に直してから英文に書く（原則で退ける誤りは除く）。
 5. `checks.md` の「4」「5」（差のある問題は「6」、ドロップダウンは「7」も）と、作問ガイドの「9」を当てはめる。
-6. 計画の `gaps` に `guide` があれば、`doc_gaps` を書き、「注意」のファイル（`data/doc-gaps/<試験ID>/<差のID>.json`。形は `docs/authoring/templates/doc-gap.json`、決まりは `docs/data-format.md` の「2-6」）を作る。すでにあれば、作らない。（検証ツールの対応は、段階5-2で行う。それまでは `doc_gaps` を書くとエラーになるので、この問題は英文にせずに報告する。）
+6. 計画の `gaps` に `guide` があれば、`doc_gaps` を書き、「注意」のファイル（`data/doc-gaps/<試験ID>/<差のID>.json`。形は `docs/authoring/templates/doc-gap.json`、決まりは `docs/data-format.md` の「2-6」）を作る。すでにあれば、作らない。
 7. 確認ツールと `./dev check` を通し、1問ずつコミットする（直した計画と「注意」も同じコミット）。

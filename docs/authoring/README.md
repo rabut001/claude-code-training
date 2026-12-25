@@ -1,6 +1,6 @@
 # 作問の共通の手順：入口
 
-- 状態：**作成中**（2026-12-25、Claude Code）。工程0〜7の手順書とひな形、作成コマンドはできている。`update.md` と部分更新のひな形（段階7-2）、`release.md`（段階7-3）は、まだ目次か途中。手順書の「（段階5-2）」の印は、まだツールがない所（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
+- 状態：**作成中**（2026-12-26、Claude Code）。工程0〜7の手順書とひな形、作成コマンドはできている。`update.md` と部分更新のひな形（段階7-2）、`release.md`（段階7-3）は、まだ目次か途中（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
 - 元にした検討：`docs/tasks/claude-005-authoring-process/flow-redesign.md` の「4」「5」、`doc-gap-changes.md`、`codex-role.md`。食い違うところは、このフォルダの文書を正とする
 
