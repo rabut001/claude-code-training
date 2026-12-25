@@ -76,6 +76,14 @@ class Sheets(Base):
         self.assertEqual(ar.full_ids(self.ex, "1.1-001, zznew-og-1.1-002"), IDS[:2])
         self.assertStops("形が違います", ar.full_ids, self.ex, "1.1")
 
+    def test_answer_examples_do_not_name_a_letter(self):
+        """返事の形の例に B と書くと、答えの当てになる。"""
+        out = ar.make_sheets(self.root, self.ex, "b01", 1, IDS)
+        for name in ("sheet.md", "options-only.md"):
+            self.assertNotIn('["B"]', (out / name).read_text(encoding="utf-8"))
+        for f in ("review/plan-check.md", "briefs/plan-check.md"):
+            self.assertNotIn('"pick": "B"', (ar.ROOT / "docs/authoring/templates" / f).read_text(encoding="utf-8"))
+
     def test_plan_sheets(self):
         out = ar.make_plan_sheets(self.root, self.ex, "1.1", 1, IDS)
         key = load(ar.plan_key_path(out))

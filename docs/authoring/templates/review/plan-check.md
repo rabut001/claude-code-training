@@ -72,7 +72,7 @@ These are the writer's notes on what to keep out of each question. Notes on whic
 ## 返事の形
 
 ---8<---
-{"Q1": {"pick": "B", "sure": 4, "why": "principle",
+{"Q1": {"pick": "<letter>", "sure": 4, "why": "principle",
   "walkthrough": "...", "simplest": "...",
   "cause": {"ok": true, "note": ""}, "obvious_check": {"ok": true, "note": ""},
   "better_fix": {"ok": false, "note": "..."}, "wording": {"ok": true, "note": ""},

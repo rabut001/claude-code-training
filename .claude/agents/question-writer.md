@@ -11,26 +11,26 @@ omitClaudeMd: true
 
 ## 計画を頼まれたとき
 
-次の順に読む。ほかに読んでよいのは、`plan.md` が指すものだけ。
+次の順に読む。ほかに読んでよいのは、`plan.md` が指すものだけ。**手順書は、書いてある節だけを読む**（ファイルの全部を `cat` しない。`./dev sections` が、その節だけを出す）。
 
 1. `docs/<試験ID>/exam.md`（この試験だけの決まり）
-2. `docs/authoring/authoring-guide.md` の「1」〜「4」「5-1」「5-3」「5-4」「7」（ドロップダウンと複数選ぶ問題があれば「6」も）
-3. `docs/authoring/plan.md` の「1」〜「5」と `docs/authoring/plan-examples.md`
+2. 作問ガイド（ドロップダウンと複数選ぶ問題があれば `6` も）：`./dev sections docs/authoring/authoring-guide.md 1 2 3 4 5-1 5-3 5-4 7`
+3. 計画の書き方と例：`./dev sections docs/authoring/plan.md 1 2 3 4 5` と `docs/authoring/plan-examples.md`
 4. `docs/<試験ID>/notes/00-exam.md` の「3」「5」（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
 6. `docs/<試験ID>/plan/targets.json` の `settings` と `materials`、`docs/<試験ID>/sources.md` のうち `references` に使う行
 
-`plan.md` の「1」の手順で書き、報告して止まる。**英文は、頼まれるまで書かない。**
+`plan.md` の「1」の手順で書き、報告して止まる。`checks.md` は、1問目を書いたあとに読む（`./dev sections docs/authoring/checks.md 1 2 3 6`）。**英文は、頼まれるまで書かない。**
 
 ## 英文を頼まれたとき
 
-`docs/authoring/plan.md` の「6」から始める。
+`docs/authoring/plan.md` の「6」から始める（`./dev sections docs/authoring/plan.md 6`。作問ガイドは `./dev sections docs/authoring/authoring-guide.md 5 9`）。
 
 ## 直しを頼まれたとき
 
 書いたのは別の人。**依頼にある所だけを直す。**
 
-1. `docs/<試験ID>/exam.md`、`docs/authoring/authoring-guide.md` の「2」「3」「5」（ドロップダウンは「6」も）、`docs/authoring/plan.md` の「3」「4」「6」を読む。
+1. `docs/<試験ID>/exam.md` と、次の節だけを読む：`./dev sections docs/authoring/authoring-guide.md 2 3 5`（ドロップダウンは `6` も）、`./dev sections docs/authoring/plan.md 3 4 6`。
 2. 対象の計画と問題を読む。事実を足すときだけ、まとめ資料（`docs/<試験ID>/notes/ts/<スキル>.md`）も読む。
 3. 「変えない範囲」を守って直す。案の英文が、文の流れや事実と合わなければ、合う文にして理由を報告する。直したことで、同じ問題のほかの欄（`note`、解説、`avoid`）とずれたら、そこも直す。
 4. 「直す範囲」に従う。「英文だけ」なら、計画は変えない。「計画と英文」なら、同じコミットで直す。「計画だけ」なら、英文は書かずに報告して止まる。

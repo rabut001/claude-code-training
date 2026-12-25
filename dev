@@ -40,6 +40,8 @@ usage() {
   codex-sheet <用紙...>
                      Codex に用紙の中身だけを渡して答えさせる（リポジトリの外の空のフォルダで、道具なし。用紙を並べると同時に動く。返事は <用紙の名前>-answers.json）
   codex-read <依頼>  Codex にこの worktree を読むだけで見せ、計画や資料と突き合わせさせる（.cache/…/crosscheck-<試験ID>-<バッチ>.md。返事は、となりの crosscheck-answers.json）
+  sections <ファイル> <節の番号...>
+                     手順書の、指定した節だけを出す（例: ./dev sections docs/authoring/authoring-guide.md 1 2 5-1）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -136,7 +138,7 @@ cmd="${1:-help}"
 shift || true
 # Codex を動かすコマンドは、-h で使い方だけを出す（-h を指示書や用紙の名前とみなさない）
 if [[ "$cmd" == codex || "$cmd" == codex-sheet || "$cmd" == codex-read ]] && [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
-  usage | sed -n '/^  codex /,/^  py /p' | sed '$d'; exit 0
+  usage | sed -n '/^  codex /,/^  sections /p' | sed '$d'; exit 0
 fi
 
 case "$cmd" in
@@ -320,6 +322,8 @@ case "$cmd" in
     run python3 tools/author_page.py --commit "$(git rev-parse --short HEAD)" "$@" ;;
   author-terms)
     run python3 tools/author_terms.py "$@" ;;
+  sections)
+    run python3 tools/sections.py "$@" ;;
   new-exam)
     run python3 tools/new_exam.py "$@" ;;
   py)

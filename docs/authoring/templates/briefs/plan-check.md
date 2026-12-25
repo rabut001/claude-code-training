@@ -12,4 +12,4 @@ Review the questions in these three sheets. Open them in this order:
 
 Each file says what to look for. Your last message must be a single JSON object covering all <問題数> questions, in this form (keep the picks you made after file 1 unchanged):
 
-{"Q1": {"pick": "B", "sure": 4, "why": "principle", "walkthrough": "...", "simplest": "...", "cause": {"ok": true, "note": ""}, "obvious_check": {"ok": true, "note": ""}, "better_fix": {"ok": false, "note": "..."}, "wording": {"ok": true, "note": ""}, "loophole": {"ok": true, "note": ""}, "most_serious": "one sentence, or empty if all ok"}}
+{"Q1": {"pick": "<letter>", "sure": 4, "why": "principle", "walkthrough": "...", "simplest": "...", "cause": {"ok": true, "note": ""}, "obvious_check": {"ok": true, "note": ""}, "better_fix": {"ok": false, "note": "..."}, "wording": {"ok": true, "note": ""}, "loophole": {"ok": true, "note": ""}, "most_serious": "one sentence, or empty if all ok"}}

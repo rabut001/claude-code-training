@@ -56,7 +56,7 @@ Work only from the text below. Do not read files or search for anything.
 
 Reply with a single JSON object, with no other text:
 
-{"Q1": {"choice": ["B"], "confidence": 2, "why": "principle", "reason": "..."},
+{"Q1": {"choice": ["<letter>"], "confidence": 2, "why": "principle", "reason": "..."},
  "Q2": {"choice": {"1": "Yes", "2": "No", "3": "No", "4": "Yes"}, "confidence": 2, "why": "guess", "reason": "..."}}
 """
 
@@ -242,6 +242,7 @@ def make_sheets(root: Path, ex: Exam, batch: str, rnd: int, ids: list[str]) -> P
     rows = shuffled(root, ex, ids, f"{ex.name}:{batch}:{rnd}")
     heads = {"realism/design.md": sheet_head(root, "design.md"), "realism/realism.md": sheet_head(root, "realism.md")}
     solve = [cc.SOLVER_FULL if any(sc for *_, sc in rows) else cc.SOLVER_FULL.replace(cc.SCENARIO_LINE, "")]
+    solve[0] = solve[0].replace('"choice": ["B"]', '"choice": ["<letter>"]')  # 返事の例の B に引きずられないようにする
     only, current = [OPTIONS_ONLY], None
     for label, q, opts, sc in rows:
         if sc and sc["id"] != current:
