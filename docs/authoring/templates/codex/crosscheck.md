@@ -1,6 +1,6 @@
 # 依頼のひな形：計画や資料との突き合わせ（Codex。読むだけ）
 
-`<…>` を埋めて、`---` の下だけを `.cache/<試験ID>/review/<バッチ>/crosscheck-<試験ID>-<バッチ>.md` に書く。コミットしない。手順は `docs/authoring/review.md` の「9」にあるので、書き足さない。
+`<…>` を埋めて、`---` の下だけを `.cache/<試験ID>/review/<バッチ>/r<回>/crosscheck-<試験ID>-<バッチ>.md` に書く。コミットしない。手順は `docs/authoring/review.md` の「9」にあるので、書き足さない。
 
 ---
 

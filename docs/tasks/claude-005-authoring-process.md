@@ -1,6 +1,6 @@
 # claude-005 作問の流れの見直し
 
-- 状態：作業中（段階4-1・5-1まで完了。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
+- 状態：作業中（段階4-1・4-2・5-1まで完了。次は5-2。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
 - 担当：Claude Code
 - ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。ほかのブランチの成果も、2026-12-25 にここへ集約した。段階5-2だけは `app/authoring-tools`（`~/repos/claude-code-training.claude-tools`）で行う
 - 始めた日：2026-12-20
@@ -19,10 +19,12 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 | `roadmap.md` | **全体の計画と進み具合（正）。** 担当の変更と、その影響 |
 | `approval-3-2.md` | 段階3-2で承認された変更、計画・`exam.json`・`targets.json` の形、段階4・5への申し送り |
 | `stage4-1.md`、`plan-check-eval.md` | 段階4-1の記録と申し送り、計画の確認の用紙と誤りの作り方の試し |
+| `stage4-2.md` | 段階4-2の記録、**段階5-2への注文の表**、申し送り |
+| `agents-slim.md` | `AGENTS.md` を小さくした案（承認・反映済み） |
 | `stage5-1.md` | 段階5-1（試験の設定、作成コマンド）の記録と申し送り |
 | `handover-stage3-5.md` | 段階ごとの細かい作業の一覧 |
 | `handbook-items.md` | 手順書に入れる項目（「6」「7」は、前の担当で書いてある） |
-| `skills-plan.md` | 役割ごとのスキルの置き場所と形（担当は `roadmap.md` に読み替える） |
+| `skills-plan.md` | 役割ごとのスキルの置き場所と形 |
 | `doc-gap-changes.md` | 差の扱いの決定（「注意」のファイルは、1件1ファイルに変わった） |
 | `inheritance/`、`inheritance-trial/` | 試験の単位で引き継ぐものと、その試し |
 | `translation-guide-candidates.md` | 和訳のルールの候補（反映済み）。「3」の訳語は、次の和訳の指示書で Codex に渡す |
@@ -76,6 +78,6 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 
 ## 残っていること
 
-- 段階4-2（レビュー・量産・和訳の手順書）、段階5-2（試作の前のツール）、段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
+- 段階5-2（試作の前のツール）、段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
 - まだ決まっていないこと：`roadmap.md` の「5」。
 - 訳語を `docs/glossary.md` に足すこと（Codex。`approval-3-2.md` の「5」。次の和訳の指示書で渡す）。
