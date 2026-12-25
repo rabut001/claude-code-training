@@ -1,6 +1,6 @@
 # claude-005 作問の流れの見直し
 
-- 状態：作業中（段階5-2まで完了。次は段階6。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
+- 状態：作業中（段階6の確認と準備まで完了。次は、ユーザーの `main` へのマージと、段階7-1。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
 - 担当：Claude Code
 - ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。ほかのブランチの成果も、2026-12-25 にここへ集約した。段階5-2の `app/authoring-tools` も、2026-12-26 に取り込んだ
 - 始めた日：2026-12-20
@@ -22,7 +22,8 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 | `stage4-2.md` | 段階4-2の記録、**段階5-2への注文の表**、申し送り |
 | `agents-slim.md` | `AGENTS.md` を小さくした案（承認・反映済み） |
 | `stage5-1.md` | 段階5-1（試験の設定、作成コマンド）の記録と申し送り |
-| `stage5-2.md` | 段階5-2（レビュー・和訳・確認用のページのツール）の記録、**手順書の印の置き換え案** |
+| `stage5-2.md` | 段階5-2（レビュー・和訳・確認用のページのツール）の記録 |
+| `stage6.md` | 段階6（通しの確認）の記録、測った量、**7-1〜7-3 への申し送り** |
 | `handover-stage3-5.md` | 段階ごとの細かい作業の一覧 |
 | `handbook-items.md` | 手順書に入れる項目（「6」「7」は、前の担当で書いてある） |
 | `skills-plan.md` | 役割ごとのスキルの置き場所と形 |
@@ -49,7 +50,7 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 | `feedback-from-explain.md` | AsIs・ToBe の説明のセッションで出た、事実と決定 |
 | `codex-story-eval-design.md`、`codex-story-eval.md` | Codex の筋を作る力の評価の設計と結果 |
 | `english-flow-rules.md` | 「英文の流れ」の決まりの案（作問ガイドの「5-2」に反映済み） |
-| `scripts/` | Claude の利用量を集計したスクリプト（Claude のセッション記録を読む。`python3 -I <スクリプト>`）と、計画の確認の用紙を作る `plan_sheet.py`（段階5-2でコマンドにするまでの代わり） |
+| `scripts/` | Claude の利用量を集計したスクリプト（Claude のセッション記録を読む。`python3 -I <スクリプト>`）と、計画の確認の用紙を作る `plan_sheet.py`（`./dev review plan-sheets` ができたので、もう使わない） |
 
 `proposal.md` などの最初の資料は、リポジトリの外の `~/repos/handoff-authoring-review/` から写した（2026-12-20）。説明のセッションは、あちらの `feedback-from-explain.md` に書き足すことがある。続きは、こちらに写してから進める。
 
