@@ -121,6 +121,24 @@ def check_text(r: Report, where: str, v, *, allow_empty: bool = False) -> None:
         r.warn(where, "前後に空白があります")
 
 
+PLACEHOLDER_RE = re.compile(r"<[^<>\n]+>")
+
+
+def unfilled(v, at: str = "") -> list[str]:
+    """ひな形から作ったままの <…> が残っている所（JSON の値の中）を「場所: 印」の一覧で返す。
+
+    中に日本語などの ASCII 以外の文字があるものと、値の全体が <…> のものだけを数える（問題文に出る <example> のような
+    タグを、書きかけとみなさないため）。"""
+    if isinstance(v, dict):
+        return [x for k, w in v.items() for x in unfilled(w, f"{at}.{k}" if at else str(k))]
+    if isinstance(v, list):
+        return [x for i, w in enumerate(v) for x in unfilled(w, f"{at}[{i}]")]
+    if not isinstance(v, str):
+        return []
+    found = [m for m in PLACEHOLDER_RE.findall(v) if not m.isascii() or m == v.strip()]
+    return [f"{at}: {m}" if at else m for m in found]
+
+
 def load_json(r: Report, path: Path):
     try:
         text = path.read_text(encoding="utf-8")
@@ -588,6 +606,12 @@ def load_dataset(r: Report, data_dir: Path, questions_dir: Path, only_exam: str 
             ex = load_json(r, path)
             if ex is None:
                 continue
+            left = unfilled(ex)
+            if left:
+                # ./dev new-exam で作ったばかりの試験。1つずつのエラー（日付、配分など）は埋めるまで意味がないので、まとめて1件にする
+                r.error(rel(path), f"書きかけの試験です。まだ <…> が {len(left)} か所残っています（{'、'.join(left[:3])}"
+                                   f"{' …' if len(left) > 3 else ''}）。すべて埋めるまで、検証とビルドは通りません")
+                continue
             check_exam(r, path, ex)
             if isinstance(ex, dict) and isinstance(ex.get("id"), str):
                 exams[ex["id"]] = ex
@@ -713,11 +737,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--exam", help="この試験だけを検証する（試験ID。例: ccdv-f）")
     ap.add_argument("--strict-counts", action="store_true", help="問題数が出典の予定数と違えばエラーにする")
     ap.add_argument("-q", "--quiet", action="store_true", help="警告を表示しない")
+    ap.add_argument("--errors-only", action="store_true",
+                    help="エラーがなければ何も表示しない（./dev check が、データの間違いをテストの失敗より先に知らせるため）")
     args = ap.parse_args(argv)
     questions_dir = args.questions or args.data / "questions"
 
     r, ds = validate(args.data, questions_dir, only_exam=args.exam, strict_counts=args.strict_counts)
-    if r.warnings and not args.quiet:
+    if args.errors_only and not r.errors:
+        return 0
+    if r.warnings and not args.quiet and not args.errors_only:
         print(f"警告 {len(r.warnings)} 件:")
         for m in r.warnings:
             print(f"  ⚠ {m}")

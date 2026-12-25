@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_ccar_f  # noqa: E402
+import exam_config  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "questions" / "ccar-f" / "d1" / "ccarf-og-1.3-900.json"
 QID = "ccarf-og-1.3-002"  # 計画（docs/ccar-f/plan/d1/ccarf-og-1.3-002.json）にある1つ選ぶ問題
@@ -23,7 +24,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("docs/ccar-f/sources.md", "docs/ccar-f/plan", "data/exams/ccar-f.json"):
+        for rel in ("docs/ccar-f/exam.json", "docs/ccar-f/sources.md", "docs/ccar-f/plan", "data/exams/ccar-f.json"):
             src, dst = ROOT / rel, self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
@@ -61,7 +62,7 @@ class Base(unittest.TestCase):
         path.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def run_check(self, samples=None):
-        r, summary = check_ccar_f.run(self.tmp, self.qroot, samples)
+        r, summary = check_ccar_f.run(self.tmp, self.qroot, samples, exam="ccar-f")
         return r, summary
 
     def assertError(self, r, text):
@@ -277,7 +278,7 @@ class Questions(Base):
         q = self.question()
         q["en"]["question"] += " The coordinator uses the Task tool."
         self.save_question(q)
-        self.assertWarning(self.run_check()[0], "G-1.3-a")
+        self.assertWarning(self.run_check()[0], "Task tool の初出に")
 
     def test_long_notes_and_explanation(self):
         q = self.question()
@@ -314,14 +315,14 @@ class Questions(Base):
         q["en"]["question"] += " The coordinator calls the Task tool (named `Agent` in current versions of the Agent SDK)."
         q["en"]["options"][0]["text"] = "Make fewer Task tool calls."
         self.save_question(q)
-        self.assertFalse(any("G-1.3-a" in w for w in self.run_check()[0].warnings))
+        self.assertFalse(any("の初出に" in w for w in self.run_check()[0].warnings))
 
     def test_task_tool_named_later_only(self):
         q = self.question()
         q["en"]["question"] += " The coordinator calls the Task tool."
         q["en"]["options"][0]["text"] = "Use the Task tool (named `Agent` in current versions of the Agent SDK) twice."
         self.save_question(q)
-        self.assertWarning(self.run_check()[0], "G-1.3-a")
+        self.assertWarning(self.run_check()[0], "Task tool の初出に")
 
     def test_overlap_with_sample_questions(self):
         q = self.question()
@@ -349,7 +350,7 @@ class Blind(Base):
         self.out = self.tmp / "blind"
 
     def test_sheet_hides_answer_and_notes(self):
-        done = check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        done = check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t", "ccar-f")
         self.assertEqual(done, [QID])
         sheet = (self.out / "sheet.md").read_text(encoding="utf-8")
         only = (self.out / "options-only.md").read_text(encoding="utf-8")
@@ -364,7 +365,7 @@ class Blind(Base):
             self.assertIn(o["text"], only)
 
     def test_key_maps_letters_to_answer(self):
-        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t", "ccar-f")
         key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))["Q1"]
         self.assertEqual(key["id"], QID)
         self.assertEqual(sorted(key["letters"].values()), ["a", "b", "c", "d"])
@@ -376,10 +377,10 @@ class Blind(Base):
 
     def test_unknown_id(self):
         with self.assertRaises(SystemExit):
-            check_ccar_f.blind(self.tmp, self.qroot, self.out, ["ccarf-og-1.2-009"], "t")
+            check_ccar_f.blind(self.tmp, self.qroot, self.out, ["ccarf-og-1.2-009"], "t", "ccar-f")
 
     def test_grade(self):
-        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t")
+        check_ccar_f.blind(self.tmp, self.qroot, self.out, None, "t", "ccar-f")
         key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))["Q1"]
         wrong = next(l for l in key["letters"] if l not in key["answer"])
         (self.out / "answers.json").write_text(json.dumps({
@@ -441,7 +442,7 @@ class Status(Base):
         return check_ccar_f.review_sha256(json.loads(path.read_text(encoding="utf-8")))
 
     def status(self):
-        r, text = check_ccar_f.run(self.tmp, self.qroot, None, with_status=True)
+        r, text = check_ccar_f.run(self.tmp, self.qroot, None, exam="ccar-f", with_status=True)
         return r, text
 
     def test_planned_and_unreviewed(self):
@@ -519,7 +520,7 @@ class Ccdvf2612(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("docs/ccdv-f-2612/sources.md", "docs/ccdv-f-2612/plan", "data/exams/ccdv-f-2612.json"):
+        for rel in ("docs/ccdv-f-2612/exam.json", "docs/ccdv-f-2612/sources.md", "docs/ccdv-f-2612/plan", "data/exams/ccdv-f-2612.json"):
             src, dst = ROOT / rel, self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
@@ -594,7 +595,7 @@ class Main(unittest.TestCase):
     def test_missing_questions_folder_stops(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(SystemExit) as cm:
-                check_ccar_f.main(["--questions", str(Path(d) / "nowhere")])
+                check_ccar_f.main(["--exam", "ccar-f", "--questions", str(Path(d) / "nowhere")])
             self.assertIn("問題フォルダがありません", str(cm.exception.code))
 
 
@@ -606,7 +607,7 @@ class Ccarp2612(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
+        for rel in ("docs/ccar-p-2612/exam.json", "docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
             src, dst = ROOT / rel, self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
@@ -637,10 +638,11 @@ class Ccarp2612(unittest.TestCase):
         self.path.write_text(json.dumps(it), encoding="utf-8")
         self.assertEqual(self.run_check()[0].errors, [])
 
-    def test_extra_ask_is_not_shared_with_other_exams(self):
-        self.assertNotIn("binding-constraint", check_ccar_f.EXAMS["ccdv-f-2612"].asks)
-        self.assertIn("rarer-not-removed", check_ccar_f.EXAMS["ccar-p-2612"].traps)
-        self.assertEqual(check_ccar_f.EXAMS["ccar-p-2612"].stem_words, (50, 110))
+    def test_asks_are_per_exam(self):
+        load = lambda name: exam_config.load_exam(ROOT, name)  # noqa: E731
+        self.assertNotIn("binding-constraint", load("ccdv-f-2612").asks)
+        self.assertIn("binding-constraint", load("ccar-p-2612").asks)
+        self.assertEqual(load("ccar-p-2612").stem_words, (50, 110))
 
 
 class Ccarp2612Dropdown(unittest.TestCase):
@@ -652,7 +654,7 @@ class Ccarp2612Dropdown(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
+        for rel in ("docs/ccar-p-2612/exam.json", "docs/ccar-p-2612/sources.md", "docs/ccar-p-2612/plan", "data/exams/ccar-p-2612.json"):
             src, dst = ROOT / rel, self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)

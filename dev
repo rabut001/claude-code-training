@@ -19,10 +19,12 @@ usage() {
   serve              開発サーバーを起動する（http://localhost:8000、止めるときは Ctrl+C）
   pdf <PDF> [出力]   PDF をテキストにする（出力を省略すると画面に表示）
   author-status <試験ID> [引数]
-                     自作の問題の進み具合と次にやること（Codex のブランチ content/<試験ID>-author の問題で。AUTHOR_REF で変えられる）
+                     自作の問題の進み具合と次にやること（docs/<試験ID>/exam.json の questions_ref のブランチの問題で。AUTHOR_REF で変えられる）
+  new-exam <試験ID> --flow full|partial
+                     新しい試験のフォルダを、ひな形から作る（full は全更新、partial は部分更新。docs/authoring/setup.md）
   ccarf-status [引数] author-status ccar-f と同じ（CCARF_REF でブランチを変えられる）
   codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を、APP_REF で取り込むブランチを変えられる。docs/<試験ID>/batches.md。
-                     試験は指示書のファイル名で決まる：ccdv-f-2612 を含めば CCDV-F 2612、ccar-p-2612 を含めば CCAR-P 2612、ほかは CCAR-F）
+                     試験は、指示書のファイル名に入っている試験IDで決まる。docs/<試験ID>/exam.json のある試験だけで、決まらなければエラー）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -38,12 +40,28 @@ if [[ ! -t 0 || ! -t 1 ]]; then tty_flag=(-T); fi
 
 run() { docker compose run --rm "${tty_flag[@]}" dev "$@"; }
 
+# 指示書のファイル名に入っている試験ID（docs/<試験ID>/exam.json のあるもの）を表示する。決まらなければ失敗する
+exam_of_task() {
+  local name="-$(basename "$1" .md)-" conf id found=""
+  for conf in docs/*/exam.json; do
+    [[ -f "$conf" ]] || continue
+    id="$(basename "$(dirname "$conf")")"
+    # 区切り（-）まで一致するものだけ。ccdv-p と ccdv-p-2705 の両方に合うときは、長いほう
+    if [[ "$name" == *"-$id-"* && ${#id} -gt ${#found} ]]; then found="$id"; fi
+  done
+  [[ -n "$found" ]] || return 1
+  # ID のすぐ後ろが版の番号（4桁）なら、まだフォルダのない別の版の指示書なので、旧版とみなさない
+  if [[ "${name#*"-$found-"}" =~ ^[0-9]{4}- ]]; then return 1; fi
+  echo "$found"
+}
+
 cmd="${1:-help}"
 shift || true
 
 case "$cmd" in
   check)
-    run sh -c 'python3 -m unittest discover -s tests && python3 tools/validate.py && python3 tools/build.py' ;;
+    # 先にデータのエラーだけを見る。データが壊れているとテストもいくつも失敗し、原因が埋もれるため（書きかけの試験など）
+    run sh -c 'python3 tools/validate.py --errors-only && python3 -m unittest discover -s tests && python3 tools/validate.py && python3 tools/build.py' ;;
   test)
     run python3 -m unittest discover -s tests "$@" ;;
   e2e)
@@ -59,13 +77,16 @@ case "$cmd" in
     [[ $# -ge 1 ]] || { echo "PDF のパスを指定してください" >&2; exit 2; }
     run pdftotext -layout "$1" "${2:--}" ;;
   ccarf-status|author-status)
-    # Codex のブランチにコミットされた自作の問題を取り出し、進み具合を表示する（docs/<試験ID>/batches.md）
+    # ブランチにコミットされた自作の問題を取り出し、進み具合を表示する（docs/<試験ID>/batches.md）
     if [[ "$cmd" == ccarf-status ]]; then
-      exam=ccar-f; ref="${CCARF_REF:-content/ccar-f-author}"
+      exam=ccar-f; ref="${CCARF_REF:-}"
     else
-      [[ $# -ge 1 ]] || { echo "試験IDを指定してください（ccar-f、ccdv-f-2612、ccar-p-2612）" >&2; exit 2; }
-      exam="$1"; shift; ref="${AUTHOR_REF:-content/$exam-author}"
+      [[ $# -ge 1 ]] || { echo "試験IDを指定してください（docs/<試験ID>/exam.json のある試験）" >&2; exit 2; }
+      exam="$1"; shift; ref="${AUTHOR_REF:-}"
     fi
+    # 設定を先に確かめる（知らない試験や、設定の間違いは、ここで止まる）。出力を受け取るので、いつも -T
+    conf_ref="$(docker compose run --rm -T dev python3 tools/check_ccar_f.py --exam "$exam" --questions-ref </dev/null)"
+    ref="${ref:-$conf_ref}"
     dir=".cache/$exam/author"
     rm -rf "$dir" && mkdir -p "$dir/data/questions"
     # まだ問題が1つもないブランチでは、git archive がパスを見つけられずに失敗するので、空のまま進める
@@ -77,13 +98,14 @@ case "$cmd" in
     # Codex に自作の問題の指示書を実行させる（Linux 側の codex exec。docs/<試験ID>/batches.md の「4」）
     [[ $# -ge 1 ]] || { echo "指示書のパスを指定してください（例: docs/tasks/codex-011-ccar-f-b01.md）" >&2; exit 2; }
     task="$1"
+    exam="$(exam_of_task "$task")" || {
+      echo "指示書の名前から試験が決まりません: $(basename "$task")" >&2
+      echo "名前に試験IDを入れてください（例: codex-300-<試験ID>-b01.md）。使える試験（docs/<試験ID>/exam.json のあるもの）:" >&2
+      for conf in docs/*/exam.json; do [[ ! -f "$conf" ]] || echo "  $(basename "$(dirname "$conf")")" >&2; done
+      exit 2
+    }
     wt="${CODEX_WORKTREE:-$(cd .. && pwd)/claude-code-training.codex}"
     [[ -d "$wt" ]] || { echo "Codex の worktree がありません: $wt" >&2; exit 2; }
-    case "$(basename "$task")" in
-      *ccdv-f-2612*) exam=ccdv-f-2612 ;;
-      *ccar-p-2612*) exam=ccar-p-2612 ;;
-      *) exam=ccar-f ;;
-    esac
     mkdir -p ".cache/$exam/codex"
     log=".cache/$exam/codex/$(basename "$task" .md)-$(date +%Y%m%d-%H%M%S)"
     # 分野ごとに並行して作るときは、APP_REF で取り込む app/* のブランチを変える（docs/<試験ID>/batches.md）
@@ -97,6 +119,8 @@ case "$cmd" in
     set -e
     echo "Codex が終了しました（終了コード $status）。最後の返事: $log.last.md"
     exit "$status" ;;
+  new-exam)
+    run python3 tools/new_exam.py "$@" ;;
   py)
     run python3 "$@" ;;
   run)
