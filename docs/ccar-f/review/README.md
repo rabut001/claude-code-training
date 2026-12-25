@@ -31,19 +31,19 @@ C=<レビューする Codex のコミット>            # 例: content/ccar-f-pi
 mkdir -p .cache/ccar-f/review/$B/src
 git archive $C data/questions/ccar-f | tar -x -C .cache/ccar-f/review/$B/src
 ./dev validate --questions .cache/ccar-f/review/$B/src/data/questions
-./dev py tools/check_ccar_f.py --questions .cache/ccar-f/review/$B/src/data/questions
+./dev py tools/check_ccar_f.py --exam ccar-f --questions .cache/ccar-f/review/$B/src/data/questions
 ```
 
 - `git archive` で取り出すのは、コンテナからは Codex の worktree が見えないためと、作業中の未コミットの変更を見ないためです。
 - `check_ccar_f.py` のエラーは、それだけで「直す」です。警告は、理由が作業メモにあり納得できれば問題にしません。
-- 公式サンプルとの言い回しの重なりは、Claude の worktree にある `.cache/ccar-f/sources/S01.txt` で確かめられます（なければ `./dev py tools/fetch_sources.py S01`）。
+- 公式サンプルとの言い回しの重なりは、Claude の worktree にある `.cache/ccar-f/sources/S01.txt` で確かめられます（なければ `./dev py tools/fetch_sources.py --exam ccar-f S01`）。
 
 ## 3. 正解を隠して解く
 
 **問題文と選択肢だけで、正解が1つに決まるか**を確かめます。計画を作った Claude は正解を知っているので、意図どおりに読めてしまい、欠陥を見落とします。そこで、計画もまとめ資料も持たない新しいサブエージェントに解かせます。
 
 ```bash
-./dev py tools/check_ccar_f.py --questions .cache/ccar-f/review/$B/src/data/questions --blind .cache/ccar-f/review/$B
+./dev py tools/check_ccar_f.py --exam ccar-f --questions .cache/ccar-f/review/$B/src/data/questions --blind .cache/ccar-f/review/$B
 ```
 
 これで次の3つのファイルができます。
@@ -131,6 +131,6 @@ git archive $C data/questions/ccar-f | tar -x -C .cache/ccar-f/review/$B/src
 ````
 
 - 直すことは、**Codex がそのまま作業できるように**書きます。どの選択肢のどの部分が、なぜ問題か、どう直してほしいか（例：「選択肢 c を、ほかの選択肢と同じ20語程度に短くする。`note` は変えない」）。
-- 判定は、記録と同時に `verdicts.json` にも書きます（`{"<問題ID>": {"verdict": "pass|fix|drop", "round": <回>, "sha256": "<レビューした問題の sha256>", "batch": "<バッチ>", "user": "pending|ok|ng"}}`。`user` は、ユーザーに見てもらう問題だけ）。`./dev ccarf-status` は、これと今の問題の sha256 を比べて、直したか・合格のあとで変わったかを見分けます。sha256 は `check_ccar_f.py --sha <ID>` で表示します。レビューの対象ではない `ja`（和訳）と `supplement`（補足）を除いて計算するので、和訳しても「再レビュー」にはなりません（2026-12-10 から。それまでの記録も、この計算に置き換えた）。
+- 判定は、記録と同時に `verdicts.json` にも書きます（`{"<問題ID>": {"verdict": "pass|fix|drop", "round": <回>, "sha256": "<レビューした問題の sha256>", "batch": "<バッチ>", "user": "pending|ok|ng"}}`。`user` は、ユーザーに見てもらう問題だけ）。`./dev ccarf-status` は、これと今の問題の sha256 を比べて、直したか・合格のあとで変わったかを見分けます。sha256 は `check_ccar_f.py --exam ccar-f --sha <ID>` で表示します。レビューの対象ではない `ja`（和訳）と `supplement`（補足）を除いて計算するので、和訳しても「再レビュー」にはなりません（2026-12-10 から。それまでの記録も、この計算に置き換えた）。
 - 量産（`docs/ccar-f/batches.md`）では、判定を1問ずつコミットします。
 - バッチが終わったら、指示書（`claude-001`）の「シナリオごと」の表の数を更新します。

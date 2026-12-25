@@ -131,11 +131,14 @@ class CommandLine(unittest.TestCase):
             self.assertIn("試験 'ccdv-x' の設定", str(code))
             self.assertEqual(out, "")
 
-    def test_default_exam_is_announced(self):
-        code, out, err = self.run_main(check_ccar_f.main, "--questions-ref")
-        self.assertEqual((code, out), (0, "content/ccar-f-author\n"))
-        self.assertIn("--exam がないので ccar-f を使います", err)
-        self.assertEqual(self.run_main(check_ccar_f.main, "--exam", "ccar-f", "--questions-ref")[2], "")
+    def test_exam_is_required(self):
+        """付け忘れたときに、別の試験を確かめて「エラー 0 件」と出さない。"""
+        for main in (check_ccar_f.main, fetch_sources.main):
+            code, out, _ = self.run_main(main)
+            self.assertIn("--exam <試験ID> を付けてください", str(code))
+            self.assertIn("ccar-f", str(code))
+            self.assertEqual(out, "")
+        self.assertEqual(self.run_main(check_ccar_f.main, "--exam", "ccar-f", "--questions-ref"), (0, "content/ccar-f-author\n", ""))
 
 
 class PlanFormat2(unittest.TestCase):

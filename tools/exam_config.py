@@ -16,9 +16,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate import EXAM_ID_RE, unfilled  # noqa: E402
 
-# --exam を省いたときの試験。docs/ccar-f/ の手順書のコマンドが --exam を付けない形なので残す。使うときは画面に知らせる
-LEGACY_DEFAULT = "ccar-f"
-
 # ---- ツールが知っている値。exam.json に書けるのは、この中のものだけ ----
 AXES = ("scenario", "setting", "material")
 TYPES = ("single", "multi", "dropdown")
@@ -90,12 +87,10 @@ def config_path(root: Path, name: str) -> Path:
     return path
 
 
-def exam_or_default(name: str | None) -> str:
-    """--exam の値。省いたときは CCAR-F とし、黙って決めずに画面（標準エラー出力）に知らせる。"""
-    if name is not None:
-        return name
-    print(f"（--exam がないので {LEGACY_DEFAULT} を使います。ほかの試験は --exam <試験ID> で選びます）", file=sys.stderr)
-    return LEGACY_DEFAULT
+def require_exam(root: Path, name: str | None) -> None:
+    """--exam がなければエラーにする。既定の試験があると、付け忘れたときに別の試験を確かめて「エラー 0 件」になるため。"""
+    if not name:
+        raise ConfigError(f"--exam <試験ID> を付けてください。使える試験: {'、'.join(configured_exams(root)) or 'なし'}")
 
 
 def _names(errs: list[str], conf: dict, key: str, known, *, allow_empty: bool = False) -> list[str]:

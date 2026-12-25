@@ -26,7 +26,7 @@
   1. Claude が、その分野のまとめ資料（`notes/ts/<TS>.md`、必要ならシナリオの `notes/scenarios/s<N>.md`）を書く。資料は索引から読む（「7」）。
   2. ユーザーが、その分野のガイドと現行ドキュメントの差への方針を、まとめて決める（工程3）。
   3. TS ごとにバッチを回す（「3」）。Codex が作問している間に、Claude は次の TS の計画やレビュー、次の分野のまとめ資料を進める。
-- 型（`pattern`）の配分は、全体で `targets.json` の `patterns` に合わせます。`./dev ccarf-status` の前に `./dev py tools/check_ccar_f.py -q` で「型」の行を見て、足りない型を優先します。
+- 型（`pattern`）の配分は、全体で `targets.json` の `patterns` に合わせます。`./dev ccarf-status` の前に `./dev py tools/check_ccar_f.py --exam ccar-f -q` で「型」の行を見て、足りない型を優先します。
 
 ## 3. 流れ
 
@@ -51,7 +51,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
 1回ごとに `./dev ccarf-status` を見て、次のどれかを行います。Codex を動かすのは**一度に1つ**、Claude の重いサブエージェントも**一度に1つ**です（並べても上限までに進む量は増えず、止まったときに失う作業が増えるため）。
 
-1. **計画**：足りない TS を1つ選び、`plan/README.md` の確認をしながら計画を書く。1問書くたびに `./dev check` と `./dev py tools/check_ccar_f.py -q` を通してコミットする（`check_ccar_f.py` だけでは足りない。計画が増えるとテストが落ちることがあり、Codex の `./dev check` が止まる。b01 の codex-012 で起きた）。サブエージェントに任せるときも、1つのサブエージェントは1つの TS だけを受け持ち、1問ごとにコミットさせる。
+1. **計画**：足りない TS を1つ選び、`plan/README.md` の確認をしながら計画を書く。1問書くたびに `./dev check` と `./dev py tools/check_ccar_f.py --exam ccar-f -q` を通してコミットする（`check_ccar_f.py` だけでは足りない。計画が増えるとテストが落ちることがあり、Codex の `./dev check` が止まる。b01 の codex-012 で起きた）。サブエージェントに任せるときも、1つのサブエージェントは1つの TS だけを受け持ち、1問ごとにコミットさせる。
 2. **作問を頼む**：計画済みで未作問の問題を1バッチにまとめ、指示書（「6」のひな形）を `docs/tasks/codex-<番号>-ccar-f-<バッチ>.md` に書いてコミットする。そのあと、Codex を起動する。
 
    ```bash
@@ -59,7 +59,7 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
    ```
 
    Bash の `run_in_background` で起動すると、終わったときに通知が来ます。待つ間は、次の計画かレビューを進めます。
-3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題の sha256 を書く（`./dev py tools/check_ccar_f.py --questions <取り出したフォルダ> --sha <ID>`。`ja` と `supplement` は除いて計算する）。
+3. **レビュー**：作問済みで未レビューの問題を、`review/README.md` の手順でバッチごとに見る。正解を隠して解くのはバッチでまとめて行い、判定は**1問ずつ** `review/<バッチ>.md` と `review/verdicts.json` に書いてコミットする。`verdicts.json` には、レビューした問題の sha256 を書く（`./dev py tools/check_ccar_f.py --exam ccar-f --questions <取り出したフォルダ> --sha <ID>`。`ja` と `supplement` は除いて計算する）。
 4. **直しを頼む**：「直す」の問題があれば、修正の指示書（`codex-<番号>-ccar-f-<バッチ>-fix<回>.md`）を出して Codex を起動する。Codex が `en` などを直すと sha256 が変わり（和訳では変わらない）、`./dev ccarf-status` に「再レビュー」と出る。
 5. **ユーザーに見てもらう問題を選ぶ**：最初の2バッチは全問、それ以降は合格した問題の約1割（無作為）と判断が割れた問題を、`verdicts.json` で `"user": "pending"` にする。作業は止めずに続け、溜まったところでまとめて見てもらう。ユーザーが了承したら `"ok"`、指摘があれば `"ng"` にして直しに回す。
 
@@ -81,12 +81,12 @@ Codex :            [b01 作問]   [b02 作問]     [b01 直し]   [b03 作問] .
 
      ```bash
      ./dev validate
-     ./dev py tools/check_ccar_f.py
+     ./dev py tools/check_ccar_f.py --exam ccar-f
      ./dev check
      ```
 
    - **`./dev` と `git add`・`git commit`・`git merge` は、1行に1つずつ単独で実行します。** 実行ルールはコマンドの先頭で判定するので、`cp … && ./dev …` や `git add … && git commit …` のようにつなぐと、制限の中で動いて失敗します。
-   - `.cache/ccar-f/sources/S01.txt` がなければ、最初に `./dev py tools/fetch_sources.py S01` で取得します（公式サンプルとの言い回しの重なりを確かめるため）。
+   - `.cache/ccar-f/sources/S01.txt` がなければ、最初に `./dev py tools/fetch_sources.py --exam ccar-f S01` で取得します（公式サンプルとの言い回しの重なりを確かめるため）。
 6. 全部できたら、`./dev check`（または `python3 -m unittest discover -s tests && python3 tools/validate.py && python3 tools/build.py`）を通し、作業メモと「状態」（`完了`）を書いてコミットする。
 7. push はしない。最後の返事に、作った問題、残った警告、計画への申し送りを短く書く（Claude はこれを読みます）。
 

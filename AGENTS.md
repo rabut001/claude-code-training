@@ -141,6 +141,12 @@ Dockerfile、compose.yaml、dev、requirements-dev.txt   開発用コンテナ
 ./dev pdf .cache/guide.pdf .cache/guide.txt        # PDF をテキストにする
 ./dev py tools/check_ccar_f.py --exam <試験ID>     # 自作の問題の計画と問題を確かめる
 ./dev new-exam <試験ID> --flow full|partial        # 新しい試験のフォルダを、ひな形から作る（docs/authoring/setup.md）
+./dev review <すること> …                          # 自作の問題のレビューの用紙・返事・判定（引数は ./dev review -h）
+./dev codex-sheet <用紙…>                          # Codex に用紙の中身だけを渡して答えさせる
+./dev codex-read <依頼>                            # Codex に、読むだけで計画や資料と突き合わせさせる
+./dev translate verify|check|diff …                # 和訳を取り込む前の確認、中身の確認、変わった欄
+./dev author-page <試験ID>                         # ユーザーに見せる確認用のページを作る
+./dev author-terms check|apply …                   # 承認済みの用語の補足を比べる・写す
 ./dev py tools/import_bajor.py                     # 任意の Python スクリプトを実行する
 ./dev help                                         # すべてのコマンド
 ```

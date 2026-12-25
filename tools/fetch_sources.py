@@ -5,8 +5,7 @@
     ./dev py tools/fetch_sources.py --exam <試験ID>           # 台帳のすべての資料
     ./dev py tools/fetch_sources.py --exam <試験ID> S10 S32   # 番号を指定する
     ./dev py tools/fetch_sources.py --exam <試験ID> --index   # 取得せずに索引だけ作る
-    （--exam には docs/<試験ID>/exam.json と sources.md がある試験を指定できる。exam.json の中身は、書きかけでもよい。
-      省くと ccar-f（docs/ccar-f/ の手順書のコマンドのため。画面に知らせる））
+    （--exam には docs/<試験ID>/exam.json と sources.md がある試験を指定できる。exam.json の中身は、書きかけでもよい）
 
 保存先は .cache/<試験ID>/sources/（git の管理対象外）。
 - Markdown（公式ドキュメント）は <番号>.md
@@ -42,7 +41,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from exam_config import config_path, exam_or_default  # noqa: E402
+from exam_config import config_path, require_exam  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ROW_RE = re.compile(r"^\|\s*(S[0-9]{2,3})\s*\|\s*(.+?)\s*\|\s*(https://\S+?)\s*\|")
@@ -379,10 +378,10 @@ def skills_index(exam: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="自作の問題の公式資料を取得する")
     ap.add_argument("ids", nargs="*", help="取得する資料の番号（省略するとすべて）")
-    ap.add_argument("--exam", help="試験ID（docs/<試験ID>/exam.json のある試験。省くと ccar-f）")
+    ap.add_argument("--exam", help="試験ID（docs/<試験ID>/exam.json のある試験）。必須")
     ap.add_argument("--index", action="store_true", help="取得せず、取得済みの資料から索引だけを作る")
     args = ap.parse_args(argv)
-    args.exam = exam_or_default(args.exam)
+    require_exam(ROOT, args.exam)
     config_path(ROOT, args.exam)  # 知らない試験の名前は、ここでエラーになる
     if not (ROOT / "docs" / args.exam / "sources.md").is_file():
         raise SystemExit(f"資料の台帳（docs/{args.exam}/sources.md）がありません")

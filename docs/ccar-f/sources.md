@@ -3,7 +3,7 @@
 CCAR-F の自作の問題で根拠にする公式資料の一覧です（`AGENTS.md` の「3-1」）。
 まとめ資料（`notes/`）と出題計画（`plan/`）では、資料をここの番号（`S10` など）で指します。
 
-- 取得：`./dev py tools/fetch_sources.py`。この表の資料を `.cache/ccar-f/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccar-f/sources/manifest.json` に記録します（git の管理対象外）。
+- 取得：`./dev py tools/fetch_sources.py --exam ccar-f`。この表の資料を `.cache/ccar-f/sources/<番号>.<拡張子>` に保存し、取得日時・URL・ハッシュを `.cache/ccar-f/sources/manifest.json` に記録します（git の管理対象外）。
   公式ドキュメントは Markdown 版を、試験ガイドは PDF とそのテキストを、記事は HTML から取り出した本文を保存します。
   取得すると、資料を種類ごとに読みやすい形にした `.cache/ccar-f/sources/chunks/` と、その索引 `.cache/ccar-f/sources/index/` も作ります。**資料は `chunks/` のファイルを索引から選んで読みます**（元のファイルは読みません。「読み方の例外」）。
 - 資料を足すときは、この表に行を足してから取得し直します。番号は一度決めたら変えません（まとめ資料から参照するため）。

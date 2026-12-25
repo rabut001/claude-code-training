@@ -281,7 +281,7 @@ CCDV-P から使います。過去の試験の問題には付けません。
 - アプリは、答え合わせのときに「注意」（英語では "Note"）という見出しで、**解説 → 注意 → 補足**の順に、開いた状態で出します。`ja.status` が `todo` か `draft` のときは、英語で出します。
 - 決まった時期の確かめ直しはしません。資料を取り直して、`basis` の資料が変わっていたときだけ確かめ、直して `checked` を更新するか、差がなくなっていれば問題の `doc_gaps` とともに消します。
 - 書式は `en` / `ja` と同じです（プレーンテキスト、バッククォートだけ使える、改行なし）。
-- `tools/validate.py`・`tools/build.py`・アプリは、まだこの欄に対応していません（`docs/tasks/claude-005-authoring-process/roadmap.md` の段階5-2と7-3）。**対応するまでは、書くと検証でエラーになります。**
+- `tools/validate.py` が形とファイルの有無を、`tools/check_ccar_f.py` が計画の `gaps`・資料の台帳との一致を確かめます。アプリの画面には、まだ出ません（`docs/tasks/claude-005-authoring-process/roadmap.md` の段階7-3）。
 
 ## 3. ID の決め方
 

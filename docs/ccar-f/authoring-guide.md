@@ -18,7 +18,7 @@ CCAR-F の英語の問題を作るときの**共通の取り決め**です（作
 | まとめ資料 | `docs/ccar-f/notes/` の `00-exam.md`（試験全体）、`scenarios/s<N>.md`（シナリオの設定）、`ts/<TS>.md`（TS ごと） | 計画の背景になる事実・用語・正確な名前（Identifiers）・ガイドと現行ドキュメントの差とその方針。言い回しを決めるときに参照する |
 
 - 計画とまとめ資料だけでは書けない事実が必要になったら、自分で資料を探さず、作業メモに書いて Claude に計画の補足を頼みます。
-- 資料の原文を見たいときは、`docs/ccar-f/sources.md`（台帳）の番号で `.cache/ccar-f/sources/<番号>.*` を開けます（取得は `./dev py tools/fetch_sources.py`）。必須ではありません。
+- 資料の原文を見たいときは、`docs/ccar-f/sources.md`（台帳）の番号で `.cache/ccar-f/sources/<番号>.*` を開けます（取得は `./dev py tools/fetch_sources.py --exam ccar-f`）。必須ではありません。
 
 使ってはいけないもの（`AGENTS.md` の「3」「3-1」と同じ）：
 
@@ -185,7 +185,7 @@ CCAR-F の英語の問題を作るときの**共通の取り決め**です（作
 
 ```bash
 ./dev validate
-./dev py tools/check_ccar_f.py
+./dev py tools/check_ccar_f.py --exam ccar-f
 ```
 
 `check_ccar_f.py` は、計画との一致、選択肢の数、`note` と `explanation`、参考資料が計画どおりか、長さの目安、公式サンプルとの言い回しの重なりなどを確かめます。エラーは直し、警告は理由があれば作業メモに書きます。

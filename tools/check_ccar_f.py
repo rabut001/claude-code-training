@@ -8,19 +8,18 @@ CCDV-F 2612 と CCAR-P 2612 が現場（setting）と材料（material）。tool
 
 使い方（開発用コンテナ経由）:
     ./dev py tools/check_ccar_f.py --exam <試験ID>   # docs/<試験ID>/plan/ と data/questions/<試験ID>/
-    ./dev py tools/check_ccar_f.py                   # --exam を省くと ccar-f（docs/ccar-f/ の手順書のコマンドのため。画面に知らせる）
     ./dev py tools/check_ccar_f.py --exam <試験ID> --questions tests/fixtures/questions
 
 量産（docs/ccar-f/batches.md）で使う機能:
     ./dev author-status <試験ID>                    # exam.json の questions_ref のブランチの問題を取り出して --status を実行する
-    ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --status
+    ./dev py tools/check_ccar_f.py --exam <試験ID> --questions <問題フォルダ> --status
         TS ごとの進み具合（計画・作問・判定）と、次にやることを表示する。
         判定は docs/ccar-f/review/verdicts.json から読み、レビューしたときの問題の sha256 と
         今の問題を比べて、直したか・合格のあとで変わったかを見分ける。sha256 は、レビューの
         対象ではない ja（和訳）と supplement（補足）を除いて計算する（review_sha256）
 
 レビュー（docs/ccar-f/review/README.md）で使う機能:
-    ./dev py tools/check_ccar_f.py --questions <問題フォルダ> --blind .cache/ccar-f/review/<バッチ> [--ids <ID>,...]
+    ./dev py tools/check_ccar_f.py --exam ccar-f --questions <問題フォルダ> --blind .cache/ccar-f/review/<バッチ> [--ids <ID>,...]
         正解を隠した問題用紙（sheet.md、options-only.md）と、採点用の鍵（key.json）を作る
     ./dev py tools/check_ccar_f.py --grade .cache/ccar-f/review/<バッチ>
         解答（answers.json）を鍵と照らして採点する
@@ -47,7 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from author_task import open_tasks  # noqa: E402
-from exam_config import DROPDOWN_ASKS, TRAPS, YES_NO_ASKS, Exam, exam_or_default, load_exam  # noqa: E402
+from exam_config import DROPDOWN_ASKS, TRAPS, YES_NO_ASKS, Exam, load_exam, require_exam  # noqa: E402
 from validate import GAP_ID_RE, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1562,7 +1561,7 @@ document.getElementById('copy').onclick=async()=>{
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="自作の問題の出題計画と問題を確かめる")
-    ap.add_argument("--exam", help="試験ID（docs/<試験ID>/exam.json のある試験。省くと ccar-f）")
+    ap.add_argument("--exam", help="試験ID（docs/<試験ID>/exam.json のある試験）。--grade のほかは必須")
     ap.add_argument("--root", type=Path, default=ROOT, help="リポジトリのフォルダ（既定: このリポジトリ）")
     ap.add_argument("--questions", type=Path, default=None, help="問題フォルダ（既定: <root>/data/questions）")
     ap.add_argument("--samples", type=Path, default=None,
@@ -1585,7 +1584,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.grade:  # 鍵と解答だけを使うので、試験は選ばない
         print("\n".join(grade(args.grade)))
         return 0
-    args.exam = exam_or_default(args.exam)
+    require_exam(root, args.exam)
     ex = load_exam(root, args.exam)
     if args.questions_ref:
         print(ex.questions_ref)
