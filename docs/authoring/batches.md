@@ -135,7 +135,7 @@ JSON は、全体を画面に出さず、要る欄だけを出す（`python3 -c`
 
 ふつうは使わない。**トークンに余裕があり、ユーザーが急ぐと言ったときだけ。**
 
-1. 先に、次を分野ごとに分けて、試験フォルダの `README.md` の「2」に書く：Claude のブランチ `app/<試験ID>-d<N>` と worktree、Codex のブランチ `content/<試験ID>-translate-d<N>` と worktree、指示書の番号の範囲、バッチの名前の範囲（例：`b50`〜）。`.env` は `AGENTS.md` の「2」のとおり。
+1. 先に、次を分野ごとに分けて、試験フォルダの `README.md` の「2」に書く：Claude のブランチ `app/<試験ID>-d<N>` と worktree、Codex のブランチ `content/<試験ID>-translate-d<N>` と worktree、指示書の番号の範囲、バッチの名前の範囲（例：`b50`〜）。worktree の作り方と `.env` は `docs/dev-environment.md` の「1」「2」のとおり。
 2. Claude のブランチは `app/<試験ID>-batches` から作る。和訳の指示書の「取り込むブランチ」を、その分野の `app/*` にする。起動は `APP_REF=<app のブランチ> CODEX_WORKTREE=<フォルダ> ./dev codex <指示書>`、進み具合は `AUTHOR_REF=<app のブランチ> ./dev author-status <試験ID>`。
 3. `exam.md` と共通の手順は、並行している間は直さない。要るときは、両方を止めて `app/<試験ID>-batches` で直し、両方に取り込む。
 4. 分野が終わったら、`app/<試験ID>-batches` にマージする。`verdicts.json`・`realism.json` は両方の行を残し、JSON として読めることを確かめる。
