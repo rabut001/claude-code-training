@@ -40,8 +40,8 @@
    ```
 
    部分更新は `--flow partial`。`docs/<試験ID>/` と `data/exams/<試験ID>.json` ができる。
-4. 台帳（`sources.md`）に試験ガイドを `S01` として書き、`./dev py tools/fetch_sources.py --exam <試験ID> S01` で取得する。ガイドは `.cache/<試験ID>/sources/chunks/S01.md` で通して読む。
-5. **次に `data/exams/<試験ID>.json` を埋め、`data/editions.json` に試験ガイドの URL を足す。** ガイドを読めば埋まる。埋まるまで、`./dev check` はわざと「書きかけの試験です」のエラーになり、コミットできない。
+4. 台帳（`sources.md`）に試験ガイドを `S01`、近い試験のガイドを `S02` から書き（「4」の「避けるサンプル」）、`./dev py tools/fetch_sources.py --exam <試験ID> S01 S02 …` で取得する。`S01` は `.cache/<試験ID>/sources/chunks/S01.md` で通して読む。近い試験のガイドは、サンプル問題の節だけを読む。
+5. **次に `data/exams/<試験ID>.json` を埋め、`data/editions.json` に試験ガイドの URL を足す。** ガイドと「4」の決め方で埋まる。埋まるまで、`./dev check` はわざと「書きかけの試験です」のエラーになり、コミットできない。
 6. 残った `<…>` を、「4」の順に埋める（`docs/<試験ID>/` のファイルは、その工程で埋めればよい）。
 
 ## 4. 決める項目
@@ -57,10 +57,11 @@
 | スキルの番号 | 分野ごとに、ガイドに載っている順。**決めたら変えない** | `exam.md` の「11」 |
 | スキルごとの問題数 | 分野の数をほぼ均等に割る。範囲の広いスキルを多くする | `exam.md` の「11」、`plan/targets.json` |
 | 形式と数 | ガイドの形式の欄、サンプル、「1」の4の答え | `exam.md` の「2」。1つ選ぶ問題のほかも使うなら、`exam.json` の `types`・`asks` と `plan/targets.json` にも書く（ドロップダウンの形は `docs/ccar-p-2612/plan/targets.json` の `dropdown`） |
-| 場面、型の配分、語数、問い方、知識の細かさ、避けるサンプル、この試験だけの決まり | `exam.md` のひな形の候補から選ぶ。決めたら、候補とコメントを消す | `exam.md` の「3」〜「9」 |
+| 場面、型の配分、語数、問い方、知識の細かさ、この試験だけの決まり | `exam.md` のひな形の候補から選ぶ。決めたら、候補とコメントを消す。型の定義は作問ガイドの「4-1」、問い方は「5-3」 | `exam.md` の「3」〜「7」「9」 |
+| 避けるサンプル | この試験の全部の版と、**近い試験**のサンプル。近い試験は、ガイドが前提にする試験と、同じ段階（Foundations か Professional）の今の試験。ガイドの URL は `data/editions.json` にある。確認ツールが重なりを見るのは `S01` だけなので、近い試験は切り口をここに書いて避ける | `exam.md` の「8」 |
 | 補足を付ける用語 | `terms.json` から推奨を出し、ユーザーが選ぶ | `exam.md` の「10」 |
 | 根拠の資料の範囲 | スキルの用語が、公式ドキュメントにあるかを検索する。なければ、資料の種類を足す案を出す | `exam.md` の「1」 |
-| 試作の分野（全更新だけ） | サンプル問題と比べやすい1分野。1回、6〜8問。新しい形式を含める | `README.md` の「2」 |
+| 試作の分野とスキル（全更新だけ） | サンプル問題と比べやすい1分野。1回、6〜8問を、**2〜3スキルに2〜3問ずつ**（書く役は1スキルに1つなので、1問ずつに散らすと高くつく）。おもな型と、新しい形式を含める | `README.md` の「2」 |
 
 - `exam.json` には、`exam.md` で決めたうち、ツールが確かめる値を書く。食い違ったら `exam.md` が正。ひな形の `<…>` は数に直す。
 
@@ -118,14 +119,14 @@
 | `data/editions.json` | `exams` に足す。改訂では入れ替える。`checked` は、`exams` の**全試験を資格ページで確かめたときだけ**変える（`docs/data-format.md` の「4-3」）。1つだけ確かめたなら、変えない | はい（同上） |
 | `data/exams/<旧版の試験ID>.json` | 改訂のときだけ、`until` | はい（同上） |
 | `docs/authoring/terms.json` | `checked`、`exams`、承認された文面 | 文面だけ |
-| `docs/<試験ID>/` | `exam.md`、`exam.json`、`plan/targets.json`、`README.md`、`inherit.md`、`approval.md`、`sources.md`（S01 だけ） | いいえ |
+| `docs/<試験ID>/` | `exam.md`、`exam.json`、`plan/targets.json`、`README.md`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ） | いいえ |
 
 ## 8. 承認を頼む（関門①）
 
 1. `docs/authoring/templates/approval.md` を `docs/<試験ID>/approval.md` に写して埋める。
 2. **ユーザーが選ぶことを先に、1つずつ推奨と理由を付けて並べる。** 決まりきった項目は、下の表にまとめる。
-3. `./dev check` を通し、コミットしてから見せる。
+3. `./dev check` を通し、コミットしてから見せる。共通の取り決め（`AGENTS.md` の1行、`data/exams/` など）も、このブランチには案として書いてよい。`main` に入るのは、承認のあと。
 4. 承認されたら、`README.md` の「2」に、日付と決めたことを書く。用語の文面が承認されたら、`terms.json` を直す。
-5. ユーザーに `main` へのマージを頼む。マージのあと、`main` から `app/<試験ID>-batches` を作り、工程1に進む。
+5. ユーザーに `main` へのマージを頼み、`README.md` の「1-1」に続きを書いて、セッションを区切る。マージのあと、`main` から `app/<試験ID>-batches` を作り、工程1に進む。
 
 承認まで、工程1に進まない。

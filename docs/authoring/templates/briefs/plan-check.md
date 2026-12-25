@@ -6,9 +6,9 @@
 
 Review the questions in these three sheets. Open them in this order:
 
-1. <フルパス>/1-options.md — then write your picks as text before you go on.
-2. <フルパス>/2-story.md
-3. <フルパス>/3-avoid.md
+1. <用紙のフォルダのフルパス>/1-options.md — then write your picks as text before you go on.
+2. <用紙のフォルダのフルパス>/2-story.md
+3. <用紙のフォルダのフルパス>/3-avoid.md
 
 Each file says what to look for. Your last message must be a single JSON object covering all <問題数> questions, in this form (keep the picks you made after file 1 unchanged):
 

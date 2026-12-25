@@ -29,17 +29,17 @@ usage() {
                      和訳の受け渡しと確認（docs/authoring/translation.md）
                      verify <指示書>                       取り込む前に、決めた所だけが変わっているかを確かめる
                      check <指示書>｜<試験ID> --ids <ID,…>   和訳の中身を機械で確かめる
-                     diff <前> <後> <指示書>｜<試験ID> --ids <ID,…>  2つのコミットの間で変わった欄だけを出す
+                     diff <前> <後> <指示書>｜<試験ID> --ids <ID,…>  2つのコミットの間で変わった欄だけを出す（直しの確認は、渡したときのコミットと HEAD）
   author-page <試験ID> [引数]
                      ユーザーに見せる確認用のページを、問題の ja から作る（./dev author-page -h）
   author-terms check|apply [引数]
                      承認済みの用語の補足（docs/authoring/terms.json）と、問題の supplement を比べる・写す
   ccarf-status [引数] author-status ccar-f と同じ（CCARF_REF でブランチを変えられる）
-  codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を、APP_REF で取り込むブランチを変えられる。docs/<試験ID>/batches.md。
+  codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を、APP_REF で取り込むブランチを変えられる。docs/authoring/batches.md の「6」。過去の試験は docs/<試験ID>/batches.md。
                      試験は、指示書のファイル名に入っている試験IDで決まる。docs/<試験ID>/exam.json のある試験だけで、決まらなければエラー）
   codex-sheet <用紙...>
-                     Codex に用紙の中身だけを渡して答えさせる（リポジトリの外の空のフォルダで、道具なし。用紙を並べると同時に動く）
-  codex-read <依頼>  Codex にこの worktree を読むだけで見せ、計画や資料と突き合わせさせる（.cache/…/crosscheck-<試験ID>-<バッチ>.md）
+                     Codex に用紙の中身だけを渡して答えさせる（リポジトリの外の空のフォルダで、道具なし。用紙を並べると同時に動く。返事は <用紙の名前>-answers.json）
+  codex-read <依頼>  Codex にこの worktree を読むだけで見せ、計画や資料と突き合わせさせる（.cache/…/crosscheck-<試験ID>-<バッチ>.md。返事は、となりの crosscheck-answers.json）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -159,6 +159,7 @@ case "$cmd" in
       exam=ccar-f; ref="${CCARF_REF:-}"
     else
       [[ $# -ge 1 ]] || { echo "試験IDを指定してください（docs/<試験ID>/exam.json のある試験）" >&2; exit 2; }
+      [[ "$1" != -h && "$1" != --help ]] || { echo "使い方: ./dev author-status <試験ID>（既定は docs/<試験ID>/exam.json の questions_ref のブランチ。AUTHOR_REF=<ブランチ> で変えられる）"; exit 0; }
       exam="$1"; shift; ref="${AUTHOR_REF:-}"
     fi
     # 設定を先に確かめる（知らない試験や、設定の間違いは、ここで止まる）。出力を受け取るので、いつも -T
@@ -267,6 +268,7 @@ case "$cmd" in
     esac ;;
   translate)
     what="${1:-}"; shift || true
+    [[ "$what" != -h && "$what" != --help && "${1:-}" != -h && "${1:-}" != --help ]] || { usage | sed -n '/^  translate /,/^  author-page /p' | sed '$d'; exit 0; }
     case "$what" in
       verify)
         [[ $# -eq 1 ]] || die "使い方: ./dev translate verify <指示書>"

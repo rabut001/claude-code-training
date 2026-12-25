@@ -9,7 +9,7 @@ description: 自作の試験問題の英文を、1バッチ分レビューし、
 
 次の順に読み、そこに書いてあるとおりに進める。決まりは、この入口には書いていない。
 
-1. `docs/authoring/review.md` の「1」〜「7」（作風の確認では「8」だけ）
+1. `docs/authoring/review.md` の「1」〜「7」（作風の確認では「8」。直しを頼むときに「6」も）
 2. `docs/<試験ID>/exam.md`
 3. 英文を読む前に：`docs/authoring/checks.md` の「4」「5」（差のある問題は「6」、ドロップダウンは「7」も）
 4. Codex を動かすとき：`docs/authoring/batches.md` の「5」「6」

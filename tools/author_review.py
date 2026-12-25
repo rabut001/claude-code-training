@@ -33,6 +33,7 @@ TEMPLATES = "docs/authoring/templates/review"
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")
 LABEL_RE = re.compile(r"^### (Q[0-9]+)$", re.M)
 WHYS = ("principle", "shape", "guess")
+IDS_HELP = "問題ID（カンマ区切り。1.1-001 と略してもよい）"
 REALISM = cc.REALISM_CHECKS
 DESIGN = ("simpler_fix", "numbers", "follows")
 PLAN = REALISM + ("loophole",)
@@ -641,20 +642,20 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             p.add_argument("name", type=name_arg, help="スキル（1.1 など）")
             p.add_argument("--round", type=positive, default=1, help="何回目の確認か（2回目からは別のフォルダ）")
         return p
-    add("plan-sheets", "計画の確認の用紙3枚と鍵を作る", batch=False).add_argument("--ids", required=True)
+    add("plan-sheets", "計画の確認の用紙3枚と鍵を作る", batch=False).add_argument("--ids", required=True, help=IDS_HELP)
     add("plan-show", "計画の確認の返事のうち、指摘のある問題だけを出す", batch=False)
-    add("sheets", "英文の用紙4枚と鍵を作る", batch=True).add_argument("--ids", required=True)
-    add("again", "現場の確認役の2回目の用紙を作る", batch=True).add_argument("--ids", required=True)
-    add("show", "返事を集め、指摘のある問題だけを出す。現場の確認を realism.json に記録する", batch=True)
+    add("sheets", "英文の用紙4枚と鍵を作る", batch=True).add_argument("--ids", required=True, help=IDS_HELP)
+    add("again", "現場の確認役の2回目の用紙を、その回の realism-2/ に作る", batch=True).add_argument("--ids", required=True, help=IDS_HELP)
+    add("show", "返事を集め（realism-2/ も）、指摘のある問題だけを出す。現場の確認を realism.json に記録する", batch=True)
     p = add("verdict", "判定を verdicts.json に書く", batch=True)
     p.add_argument("verdict", choices=("pass", "fix", "drop"))
-    p.add_argument("ids")
-    p.add_argument("--user", choices=sorted(cc.USER_CHECKS), help="ユーザーの確認（関門②③）")
-    p.add_argument("--note")
+    p.add_argument("ids", help=IDS_HELP)
+    p.add_argument("--user", choices=sorted(cc.USER_CHECKS), help="ユーザーの確認（関門②③）。省くと、前の印を残す")
+    p.add_argument("--note", help="判定に残す短い理由（任意）")
     p = sub.add_parser("save", help="返事を確かめて、用紙のとなりに保存する")
-    p.add_argument("sheet", type=Path, help="用紙（計画の確認は、用紙のフォルダ）")
-    p.add_argument("reply", help="返事のファイル（- は標準入力）")
-    p.add_argument("--transcript", action="store_true", help="返事が、サブエージェントの記録（.jsonl）")
+    p.add_argument("sheet", type=Path, help="用紙の .md（計画の確認だけは、用紙3枚のフォルダ）")
+    p.add_argument("reply", help="サブエージェントのID か、返事のファイル")
+    p.add_argument("--transcript", action="store_true", help=argparse.SUPPRESS)  # サブエージェントの記録（.jsonl）。dev が付ける
     args = ap.parse_args(argv)
 
     if args.cmd == "save":

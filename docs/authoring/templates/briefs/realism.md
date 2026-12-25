@@ -4,7 +4,7 @@
 
 ---
 
-Review the questions in this sheet: <用紙のフルパス>/realism.md
+Review the questions in this sheet: <用紙のフォルダのフルパス>/realism.md
 
 Reply with a single JSON object covering all <問題数> questions, in this form:
 
