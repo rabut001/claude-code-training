@@ -22,6 +22,16 @@
 | 8 | 公開 | 未着手 | | | |
 | 9 | 振り返り | 未着手 | | | |
 
+### 1-1. いまの続き
+
+セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status <試験ID>` で見る）。
+
+- 次にすること：
+- 動いているもの：
+- 和訳に渡していて、直してはいけないファイル：
+- 控えてある直し：
+- ユーザーの答え待ち：
+
 ## 2. 決めたことと、関門の記録
 
 | 日付 | 工程・関門 | 決めたこと |
@@ -93,26 +103,27 @@
 
 ### 工程5 試作
 
-- 担当：試作の分野を、工程4 → レビュー → 直しと回す。合格したら Codex が和訳し、Claude がクロスレビューしてから、ユーザーが作風を確かめる（関門②。反映するまで工程6に進まない）
-- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。和訳は工程7の文書
-- 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`。関門②の指摘は `exam.md`・`docs/authoring/checks.md`（・計画）に反映する
-- 終わりの条件：試作の問題がレビューで合格し、ユーザーが作風を確かめ、指摘を反映した
+- 担当：Claude が指揮し、サブエージェントと Codex に頼む（役の表は `docs/authoring/review.md` の「1」）。ユーザーが作風を確かめる（**関門②。反映するまで工程6に進まない**）
+- 進め方：スキル `author-batches`（試験ID を渡す）。試作の分野で、試作の問題だけを1つのバッチ `pilot` にする
+- 順番：工程4 → レビューと直し → 全問が合格 → 和訳と確認（工程7と同じ手順）→ 確認用のページ → 関門② → 反映
+- 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`、`review/translation-notes.md`、`review/translation.md`、`review/style-check.md`。反映は `exam.md`、`exam.json`、`plan/targets.json`、`docs/authoring/checks.md`
+- 終わりの条件：試作の全問が合格し、和訳が `checked` になり、ユーザーが作風を確かめた。指摘を反映し、直した問題をユーザーがもう一度見た。`exam.md` の語数を確定した
 
 ### 工程6 量産
 
-- 担当：Claude（まとめ資料、計画、英文、直し、レビューの判定と記録）、Codex（レビューの一部。答えを返すだけ）、ユーザーが抜き取りで作風を確かめる（関門③。作業は止めない）
-- 読むもの：`docs/authoring/` の `batches.md`、`review.md`、`checks.md`。分野の最初に工程2〜4の手順書
-- 順番：試作の分野の残りの問題（まとめ資料はできている。割り当てを足して工程4から）→ ほかの分野
-- 書くもの：分野ごとの工程2〜4の成果物、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
-- 終わりの条件：`plan/targets.json` のすべての問題が合格した（`review/verdicts.json`）。関門③の指摘を反映した
+- 担当：工程5と同じ。ユーザーは、抜き取りで作風を確かめる（**関門③。作業は止めない**）
+- 進め方：スキル `author-batches`（試験ID を渡す）。1つのセッションでバッチ3つまで
+- 順番：試作の分野の残りの問題（まとめ資料はできている。割り当て表に行を足して工程4から）→ ほかの分野を、配分の大きい順に1つずつ（工程2・3 → 割り当て → スキルごとに回す → 配分の確認 → 関門③）
+- 書くもの：分野ごとの工程2〜4の成果物、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/style-check.md`、`review/supplements.md`（一覧にない補足が要るときだけ）
+- 終わりの条件：`plan/targets.json` の問題数だけ合格した（`./dev author-status <試験ID>`）。関門③の指摘をすべて直した
 
 ### 工程7 和訳
 
-- 担当：Codex が和訳と直し、Claude がクロスレビューして `checked` を付け、ユーザーが和訳を確かめる（関門④。確かめるまで公開しない）
-- 読むもの：`docs/authoring/translation.md`、`docs/translation-guide.md`、`docs/glossary.md`、`review/supplements.md`、`review/translation-notes.md`
-- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`
-- 始める時期：試作の和訳は工程5で行う。量産は、合格したバッチから、工程6と並行して始めてよい（関門③で見せる問題は先に訳す）
-- 終わりの条件：すべての問題の `ja.status` が `checked` 以上で、ユーザーが和訳を確かめた
+- 担当：Codex が和訳と直し、Claude が全問を確かめて `checked` を付け、ユーザーが和訳を確かめる（**関門④。確かめるまで公開しない**）
+- 進め方：Claude はスキル `author-translation-check`、Codex はスキル `author-translate`
+- 始める時期：試作のぶんは工程5で行う。量産のぶんは、合格したバッチから工程6と並行する（関門③で見せる問題は、見せる前に `checked` まで終える）
+- 書くもの：和訳の指示書と直しの指示書（`docs/tasks/`）、補足（`supplement`。Claude）、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation-notes.md`、`review/translation.md`
+- 終わりの条件：すべての問題と「注意」の `ja.status` が `checked` 以上で、ユーザーが和訳を確かめ、指摘を直した。渡している指示書が残っていない
 
 ### 工程8 公開
 

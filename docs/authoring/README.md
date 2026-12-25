@@ -1,6 +1,6 @@
 # 作問の共通の手順：入口
 
-- 状態：**作成中**（2026-12-25、Claude Code）。工程0〜4の手順書とひな形、作成コマンドはできている。`batches.md`・`review.md`・`translation.md`（段階4-2）、`update.md` と部分更新のひな形（段階7-2）、`release.md`（段階7-3）は、まだ目次か途中。レビューと和訳のツールは段階5-2で作る（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
+- 状態：**作成中**（2026-12-25、Claude Code）。工程0〜7の手順書とひな形、作成コマンドはできている。`update.md` と部分更新のひな形（段階7-2）、`release.md`（段階7-3）は、まだ目次か途中。手順書の「（段階5-2）」の印は、まだツールがない所（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
 - 元にした検討：`docs/tasks/claude-005-authoring-process/flow-redesign.md` の「4」「5」、`doc-gap-changes.md`、`codex-role.md`。食い違うところは、このフォルダの文書を正とする
 
@@ -63,15 +63,16 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 
 いまどこかは、次の3つで確かめます。会話の記憶や作業メモから推し量りません。
 
-1. **試験フォルダの README の「進み具合」の表**（`docs/<試験ID>/README.md`）：工程ごとの状態、ブランチ、終わった日
+1. **試験フォルダの README の「進み具合」の表と「いまの続き」**（`docs/<試験ID>/README.md` の「1」）：工程ごとの状態、次にすること、動いているもの
 2. **`./dev author-status <試験ID>`**：計画・英文・判定の数（量産中）
 3. **git**：`git worktree list`、各ブランチの `git log`、`git status`（未コミットの変更）
 
-止まったとき（利用枠の上限、セッションの終わり）は、次の順で再開します。詳しくは `batches.md`。
+止まったとき（利用枠の上限、セッションの終わり）は、次の順で再開します。量産中の、止まったもの別の再開のしかたは `batches.md` の「8」にあります。
 
 - 未コミットの変更を見る。書きかけの1問は、捨てるか書き終える（計画・英文・判定は1問ずつコミットするので、失うのは1問だけ）。
 - サブエージェントが途中で止まったら、新しく起動し、コミットされていない問題から続けさせる。
-- `pgrep -af "codex exec"` で、Codex がまだ動いているかを見る。止まっていたら、時間をおいて**同じ指示書で** `./dev codex` をもう一度動かす。同じ理由で2回続けて止まったら、ユーザーに知らせる。
+- `pgrep -af "codex exec"` で、Codex がまだ動いているかを見る。
+- 同じ理由で2回続けて止まったら、ユーザーに知らせる。
 - 会話にしかない決まりは残さない。決めたことは試験フォルダの README の「決めたこと」に、気づいたことは `log.md` に書いてから区切る。
 
 ## 4. 試験ごとのフォルダ（作成コマンドが作る）
@@ -91,7 +92,12 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 | `plan/targets.json` | 数の目標、スキルの題名、現場と材料の一覧、型の配分 | 0、4 |
 | `plan/allocation.md` | 問題ごとの割り当て（型、切り口、現場、材料、題材） | 4 |
 | `plan/d<N>/<問題ID>.json` | 1問1ファイルの計画 | 4 |
-| `review/` | `pilot.md`、`<バッチ>.md`、`verdicts.json`、`realism.json`、`supplements.md`、`translation.md`、`translation-notes.md` | 5〜7 |
+| `review/<バッチ>.md` | レビューの記録（試作は `pilot.md`） | 5、6 |
+| `review/verdicts.json`、`review/realism.json` | 判定と、現場の確認役の結果（ツールが読む） | 5、6 |
+| `review/style-check.md` | 作風の確認の記録（関門②③） | 5、6 |
+| `review/supplements.md` | 一覧にない補足の案 | 5、6 |
+| `review/translation-notes.md` | 和訳の申し送り（試験の特徴、問題ごとの訳し方） | 5〜7 |
+| `review/translation.md` | 和訳の確認の記録（Claude の確認と、関門④） | 5〜7 |
 | `triage.md` | 旧版の問題の仕分け（**部分更新だけ**） | 0-2 |
 | `log.md` | 作業メモ（README から分ける。工程9で読む） | すべて |
 
@@ -99,10 +105,10 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 
 | 場所 | 中身 |
 |---|---|
-| `docs/tasks/codex-<番号>-*.md` | Codex の指示書（和訳、和訳の直し） |
+| `docs/tasks/codex-<番号>-<試験ID>-translate-<範囲>.md` | Codex の指示書（和訳、和訳の直し）。**名前に必ず試験ID を入れる**（`batches.md` の「6」） |
 | `data/exams/<試験ID>.json` | 試験の情報（共通の取り決め） |
 | `data/doc-gaps/<試験ID>/<差のID>.json` | 「注意」の文。1件1ファイル（英文は Claude、和訳は Codex。`docs/data-format.md` の「2-6」） |
-| `data/questions/<試験ID>/` | 問題（`ja` 以外は Claude、`ja` は Codex） |
+| `data/questions/<試験ID>/` | 問題（`ja` 以外と `ja.status` の `checked` は Claude、`ja` は Codex） |
 | `.cache/<試験ID>/` | 取得した資料、Codex の記録、レビューの用紙、確認用のページ（git の外） |
 
 過去の3試験で使っていたロードマップ（`docs/tasks/claude-<番号>-<試験ID>-roadmap.md`）は、新しい試験では作りません。試験フォルダの `README.md` にまとめます（2026-12-22、ユーザー）。
@@ -124,15 +130,17 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 | `exam/triage.md`（未） | 旧版の問題の仕分けの記録（**部分更新だけ**） | 0-2 |
 | `data-exam.json` | `data/exams/<試験ID>.json` になる | 0 |
 | `approval.md` | 取り決めの承認を頼む表（関門①）。改訂では、新旧の比較の表を含む | 0 |
-| `briefs/notes-writer.md`、`briefs/question-writer.md`、`briefs/plan-check.md` | サブエージェントへの依頼（1回ごとに変わる値だけ） | 2、4 |
+| `briefs/notes-writer.md`、`briefs/question-writer.md`、`briefs/plan-check.md` | サブエージェントへの依頼（1回ごとに変わる値だけ）：まとめ資料、計画と英文、計画の確認 | 2、4 |
+| `briefs/realism.md`、`briefs/question-fix.md`、`briefs/translation-check.md` | 同じ：英文の現場の確認、直し、和訳の確認 | 5〜7 |
 | `plan.json` | 計画の1問 | 4 |
 | `question.json` | 問題の1問 | 4 |
 | `doc-gap.json` | 「注意」の1件 | 4 |
 | `review/plan-check.md` | 現場の確認役に、計画の段階で見せる用紙 | 4 |
-| `codex/translate.md`、`codex/translation-fix.md`（未） | Codex の指示書：和訳、和訳の直し | 7 |
-| `review/pilot.md`、`review/batch.md`（未） | レビューの記録：試作、バッチ | 5、6 |
-| `review/style-check.md`（未） | 作風の確認の記録（関門②③） | 5、6 |
-| `review/translation.md`（未） | 和訳の確認の記録（関門④） | 7 |
+| `review/realism.md`、`review/design.md` | 英文の段階の用紙：現場の確認役、設計の筋（Codex）。解く役と選択肢だけの役の用紙は、ツールの中にある | 5、6 |
+| `review/batch.md` | レビューの記録（試作も同じ形） | 5、6 |
+| `codex/crosscheck.md` | Codex への依頼：計画や資料との突き合わせ | 5、6 |
+| `codex/translate.md`、`codex/translation-fix.md` | Codex の指示書：和訳、和訳の直し | 5〜7 |
+| `exam/review/` の `style-check.md`、`supplements.md`、`translation-notes.md`、`translation.md` | 作風の確認、補足の案、和訳の申し送り、和訳の確認の記録 | 5〜7 |
 
 公開のチェックリストは `release.md` の中に置きます。
 
@@ -159,6 +167,18 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 | `translation.md` | 和訳の頼み方、クロスレビュー、`checked`、関門④ | 7 | いいえ（教訓は `docs/translation-guide.md`：**はい**） |
 | `release.md` | 公開のチェックリスト、公開のあとの振り返り | 8、9 | いいえ |
 
-サブエージェントの定義は `.claude/agents/` にあります（`notes-writer`、`question-writer`）。それぞれが読むものは、定義に書いてあります。
+### 6-1. 役ごとの入口
+
+**読むものの一覧は、入口（スキルかサブエージェントの定義）だけに書きます。** 流れのひな形には、入口の名前だけを書きます。試験ごとの入口は作らず、試験ID を渡します。
+
+| 役 | 使う側 | 入口 |
+|---|---|---|
+| 量産の指揮、レビュー、和訳の受け渡しと確認 | Claude Code | スキル `author-batches`、`author-review`、`author-translation-check` |
+| 和訳、計画や資料との突き合わせ | Codex | スキル `author-translate`、`author-crosscheck` |
+| まとめ資料、計画と英文と直し、現場の確認、和訳の確認 | Claude のサブエージェント | `.claude/agents/` の `notes-writer`、`question-writer`、`realism-checker`、`translation-checker` |
+| 解く役、選択肢だけの役、設計の筋 | Codex | 入口はない。用紙だけを渡す |
+| 準備、公開 | Claude Code | 入口はない。試験フォルダの `README.md` から手順書を開く |
+
+スキルの本体は `docs/authoring/skills/<名前>/SKILL.md` です。`.claude/skills/`（Claude Code）と `.agents/skills/`（Codex）は、そこへのリンクです。
 
 試験ごとの手順書（`batches.md`、`plan/README.md`、`review/README.md`、`notes/README.md`）は、新しい試験では作りません。試験だけの決まりは `exam.md` に、流れと進み具合は試験フォルダの `README.md` に書きます。

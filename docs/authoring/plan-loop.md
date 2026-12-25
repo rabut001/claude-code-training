@@ -1,12 +1,12 @@
 # 工程4：1スキルの回し方（計画から英文まで）
 
 - 読む人：指揮役の Claude。計画と英文を書く役は、`plan.md` を読む
-- 対象のスキルと順番は、試験フォルダの `README.md` に従う。英文のあとのレビューと直しは `batches.md`・`review.md`
+- 対象のスキルと順番は、試験フォルダの `README.md` に従う。英文のあとのレビューと直しは `review.md`、バッチの区切り方は `batches.md`
 
 ```
 分野の最初：割り当て（「1」）
 スキルごと：question-writer に計画を頼む（「2」）→ すぐに現場の確認役（「3」）
-            → 同じ question-writer に結果を渡し、直しと英文を頼む（「4」）→ レビュー（`review.md`）
+            → 同じ question-writer に結果を渡し、直しと英文を頼む（「4」）→ レビュー（スキル `author-review`）
 分野の最後：配分の確認（「5」）
 ```
 
@@ -36,8 +36,8 @@
 
 **計画の報告が来たら、すぐに通す。** 報告が来てから続きを頼むまでが5分を超えると、書く役のキャッシュが切れ、続きが高くつく（確認役は、6問で約1分）。先に計画を読み込んだり、記録を書いたりしない。
 
-1. 用紙を3枚作る（`.cache/<試験ID>/plan-check/<スキル>/`）。中身は `docs/authoring/templates/review/plan-check.md` のとおり。選択肢だけ → 筋と意図した答え → `avoid` の順に見せる。作るコマンドは段階5-2で足す。それまでは `docs/tasks/claude-005-authoring-process/scripts/plan_sheet.py` を使う。
-2. 新しいサブエージェント（現場の確認役。定義ができるまでは汎用のもの）に、`docs/authoring/templates/briefs/plan-check.md` を埋めて渡す。1枚目の答えを書いてから2枚目に進ませるため、用紙は順に開かせる。決まりや計画の全文は見せない。
+1. 用紙を3枚作る（`.cache/<試験ID>/plan-check/<スキル>/`）。中身は `docs/authoring/templates/review/plan-check.md` のとおり。選択肢だけ → 筋と意図した答え → `avoid` の順に見せる。用紙を作り、返事を記録する（段階5-2）。それまでは `docs/tasks/claude-005-authoring-process/scripts/plan_sheet.py` で作る。
+2. 新しい `realism-checker`（現場の確認役）に、`docs/authoring/templates/briefs/plan-check.md` を埋めて渡す。1枚目の答えを書いてから2枚目に進ませるため、用紙は順に開かせる。決まりや計画の全文は見せない。
 3. 返事を次の表で受ける。
 
 | 返事 | すること |

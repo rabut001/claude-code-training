@@ -1,10 +1,10 @@
-# 依頼のひな形：現場の確認役（計画の段階）
+# 依頼のひな形：realism-checker（計画の段階）
 
 `<…>` を埋めて、`---` の下だけを渡す。返事の形は `docs/authoring/templates/review/plan-check.md` の最後と同じ。
 
 ---
 
-You are a reviewer. Open only the three files below, in this order, with the Read tool. Do not open any other file, do not search, do not run commands.
+Review the questions in these three sheets. Open them in this order:
 
 1. <フルパス>/1-options.md — then write your picks as text before you go on.
 2. <フルパス>/2-story.md
