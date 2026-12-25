@@ -24,7 +24,7 @@ CCAR-F の試験ガイド v1.2（2026-12-10 に掲載、「Effective December 20
 
 - **試験IDを分け、v1.1 の問題も参照できるように残す。** `docs/data-format.md` の「4-1」のとおりで、例外は作らない。
 - **CCAR-F v1.2 を小さな改訂の例として、対応の流れを別に考える。** 新しい試験を作る作業は、流れが決まってから行う。
-- 調べた結果と論点の詳細：ブランチ `app/ccar-f-v1.2`（`17bdfb99`）の `docs/tasks/claude-006-ccar-f-v1.2.md`
+- 調べた結果と論点の詳細：`docs/tasks/claude-006-ccar-f-v1.2.md`
 
 ## 4. まだ決めていないこと
 
