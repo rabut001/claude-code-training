@@ -22,9 +22,24 @@ usage() {
                      自作の問題の進み具合と次にやること（docs/<試験ID>/exam.json の questions_ref のブランチの問題で。AUTHOR_REF で変えられる）
   new-exam <試験ID> --flow full|partial
                      新しい試験のフォルダを、ひな形から作る（full は全更新、partial は部分更新。docs/authoring/setup.md）
+  review <すること> <引数...>
+                     レビューの用紙を作り、返事を受けて、判定を書く（./dev review -h。docs/authoring/review.md、plan-loop.md）
+                     plan-sheets・plan-show（計画の確認）、sheets・again・save・show・verdict（英文のレビュー）
+  translate <すること> <引数...>
+                     和訳の受け渡しと確認（docs/authoring/translation.md）
+                     verify <指示書>                       取り込む前に、決めた所だけが変わっているかを確かめる
+                     check <指示書>｜<試験ID> --ids <ID,…>   和訳の中身を機械で確かめる
+                     diff <前> <後> <指示書>｜<試験ID> --ids <ID,…>  2つのコミットの間で変わった欄だけを出す
+  author-page <試験ID> [引数]
+                     ユーザーに見せる確認用のページを、問題の ja から作る（./dev author-page -h）
+  author-terms check|apply [引数]
+                     承認済みの用語の補足（docs/authoring/terms.json）と、問題の supplement を比べる・写す
   ccarf-status [引数] author-status ccar-f と同じ（CCARF_REF でブランチを変えられる）
   codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を、APP_REF で取り込むブランチを変えられる。docs/<試験ID>/batches.md。
                      試験は、指示書のファイル名に入っている試験IDで決まる。docs/<試験ID>/exam.json のある試験だけで、決まらなければエラー）
+  codex-sheet <用紙...>
+                     Codex に用紙の中身だけを渡して答えさせる（リポジトリの外の空のフォルダで、道具なし。用紙を並べると同時に動く）
+  codex-read <依頼>  Codex にこの worktree を読むだけで見せ、計画や資料と突き合わせさせる（.cache/…/crosscheck-<試験ID>-<バッチ>.md）
   py <引数...>       コンテナの python3 を実行する（例: ./dev py tools/import_bajor.py）
   run <コマンド...>  コンテナで任意のコマンドを実行する
   shell              コンテナのシェルに入る
@@ -54,6 +69,68 @@ exam_of_task() {
   if [[ "${name#*"-$found-"}" =~ ^[0-9]{4}- ]]; then return 1; fi
   echo "$found"
 }
+
+# この worktree の中のパスを、リポジトリからの相対にする（コンテナからは、リポジトリの中しか見えないため）
+rel() { echo "${1#"$PWD"/}"; }
+
+die() { echo "$*" >&2; exit 2; }
+
+# exam.json の plan_format が 2 の試験か（1 は過去の3試験。今までの手順のまま）
+is_v2() { grep -qE '"plan_format"[[:space:]]*:[[:space:]]*2\b' "docs/$1/exam.json" 2>/dev/null; }
+
+# 対象の問題・計画・「注意」に、コミットしていない変更があれば止める。使い方: need_committed <試験ID> <ID,ID,…>
+need_committed() {
+  local exam="$1" id dirty found=""
+  dirty="$(git -c core.quotePath=false status --porcelain --untracked-files=all -- "data/questions/$exam" "docs/$exam/plan" "data/doc-gaps/$exam")"
+  for id in ${2//,/ }; do
+    found+="$(grep -F -- "-og-${id##*-og-}.json" <<<"$dirty" || true)"
+  done
+  found+="$(grep -F "data/doc-gaps/" <<<"$dirty" || true)"
+  [[ -z "$found" ]] || die "コミットしていない変更があります。用紙は、コミットした問題から作ってください:"$'\n'"$found"
+}
+
+# サブエージェントの記録（.jsonl）の場所。使い方: transcript_of <サブエージェントのID>
+transcript_of() {
+  [[ "$1" =~ ^[A-Za-z0-9_-]+$ ]] || return 1
+  find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -path "*/subagents/*" -name "agent-$1.jsonl" -print -quit 2>/dev/null | grep .
+}
+
+# 用紙1枚を、用紙の中身だけで Codex に答えさせる。リポジトリの外の空のフォルダで動かし、シェルなどの道具も渡さない
+codex_sheet() {
+  local sheet="$1" exam log empty status left
+  exam="$(cut -d/ -f2 <<<"$sheet")"
+  log=".cache/$exam/codex/$(sed -e "s#^\.cache/$exam/##" -e 's#\.md$##' -e 's#/#-#g' <<<"$sheet")-$(date +%Y%m%d-%H%M%S)"
+  empty="$(mktemp -d "${TMPDIR:-/tmp}/sheet.XXXXXX")"
+  status=0
+  codex exec --skip-git-repo-check --ignore-rules -s read-only "${SHEET_ONLY[@]}" -C "$empty" -o "$log.last.md" - \
+    <"$sheet" >"$log.log" 2>&1 || status=$?
+  left="$(ls -A "$empty")"
+  if [[ -n "$left" ]]; then echo "空のフォルダに、ファイルが残っています: $empty" >&2; else rmdir "$empty"; fi
+  if [[ $status -ne 0 ]]; then
+    echo "Codex が失敗しました（終了コード $status）: $sheet（記録: $log.log）" >&2
+    return "$status"
+  fi
+  run python3 tools/author_review.py save "$sheet" "$log.last.md" </dev/null
+}
+SHEET_ONLY=(-c 'web_search="disabled"' --disable shell_tool --disable unified_exec --disable apps --disable plugins
+            --disable multi_agent --disable browser_use --disable computer_use --disable image_generation --disable goals)
+
+# 指示書の中身（試験ID、ブランチ、コミット）を読む。間違いがあれば止まる。使い方: read_task <指示書>
+read_task() {
+  local out
+  out="$(docker compose run --rm -T dev python3 tools/author_translate.py info "$1" </dev/null)" || return 1
+  { read -r t_exam; read -r t_branch; read -r t_app; read -r t_commit; } <<<"$out"
+}
+
+# あるコミットの、一覧にあるファイルを取り出す（ないファイルは飛ばす）。使い方: snapshot <コミット> <一覧のファイル> <出力先>
+snapshot() {
+  local -a paths
+  mapfile -t paths < <(git ls-tree -r --name-only "$1" -- $(cat "$2"))
+  mkdir -p "$3"
+  [[ ${#paths[@]} -eq 0 ]] || git archive "$1" -- "${paths[@]}" | tar -x -C "$3"
+}
+
+commit_of() { git rev-parse --verify --quiet "$1^{commit}" || die "コミットかブランチがありません: $1"; }
 
 cmd="${1:-help}"
 shift || true
@@ -91,6 +168,7 @@ case "$cmd" in
     rm -rf "$dir" && mkdir -p "$dir/data/questions"
     # まだ問題が1つもないブランチでは、git archive がパスを見つけられずに失敗するので、空のまま進める
     git archive "$ref" "data/questions/$exam" 2>/dev/null | tar -x -C "$dir" 2>/dev/null || true
+    git archive "$ref" "data/doc-gaps/$exam" 2>/dev/null | tar -x -C "$dir" 2>/dev/null || true  # 「注意」（ない試験もある）
     mkdir -p "$dir/data/questions/$exam"
     echo "問題: $ref の $(git rev-parse --short --verify --quiet "$ref" || echo "（ブランチがまだありません）")"
     run python3 tools/check_ccar_f.py --exam "$exam" --questions "$dir/data/questions" --status "$@" ;;
@@ -111,6 +189,16 @@ case "$cmd" in
     # 分野ごとに並行して作るときは、APP_REF で取り込む app/* のブランチを変える（docs/<試験ID>/batches.md）
     app_ref="${APP_REF:-app/$exam-batches}"
     prompt="AGENTS.md と docs/$exam/batches.md の「3. Codex の手順」に従って、指示書 $task を実行してください。指示書・手順書・計画は $app_ref ブランチにあり、取り込む前は git show $app_ref:docs/$exam/batches.md や git show $app_ref:$task で読めます。まず指示書の「前提」を確かめ、満たしていなければ何も変えずに止めてください。ただし、この指示書の前回の実行が残した変更（作業メモに再開位置として書いたもの）は前提を満たさない理由にせず、その再開位置から続けてください。ユーザーは見ていないので、質問せずに最後まで進め、判断に迷う点は作業メモに書いてください。"
+    if is_v2 "$exam"; then
+      # 今の流れでは、Codex に頼むのは和訳だけ。手順はスキルにある（docs/authoring/batches.md の「6」）
+      read_task "$task" || exit 2
+      [[ "$t_exam" == "$exam" ]] || die "指示書の試験ID（$t_exam）が、ファイル名の試験（$exam）と違います"
+      app_ref="${APP_REF:-$t_app}"
+      [[ "$app_ref" == "$t_app" ]] || die "APP_REF（$APP_REF）が、指示書の「取り込むブランチ」（$t_app）と違います"
+      git show "$app_ref:$task" 2>/dev/null | cmp -s - "$task" || die "指示書が $app_ref にコミットされていません: $task"
+      git merge-base --is-ancestor "$t_commit" "$app_ref" || die "「渡したときのコミット」（$t_commit）が $app_ref にありません"
+      prompt="スキル \$author-translate を使って、指示書 $task を実行してください。指示書とスキルは $app_ref ブランチにあり、取り込む前は git show $app_ref:$task と git show $app_ref:docs/authoring/skills/author-translate/SKILL.md で読めます。この指示書の前回の実行が残した変更があれば、その続きから進めてください。ユーザーは見ていないので、質問せずに最後まで進め、判断に迷う点は作業メモに書いてください。"
+    fi
     # 実行制限は、ユーザーの Codex の設定（~/.codex/config.toml と ~/.codex/rules/）のまま。ここでは何も足さない
     echo "Codex を起動します（記録: $log.log）"
     set +e
@@ -119,6 +207,113 @@ case "$cmd" in
     set -e
     echo "Codex が終了しました（終了コード $status）。最後の返事: $log.last.md"
     exit "$status" ;;
+  codex-sheet)
+    # 解く役、選択肢だけの役、設計の筋の役（docs/authoring/batches.md の「6」）
+    [[ $# -ge 1 ]] || die "用紙のパスを指定してください（例: .cache/<試験ID>/review/<バッチ>/r1/sheet.md）"
+    sheets=()
+    for s in "$@"; do
+      s="$(rel "$s")"
+      exam="$(cut -d/ -f2 <<<"$s")"
+      [[ "$s" == .cache/*/review/*.md && "$s" != *..* && -f "docs/$exam/exam.json" ]] || die "用紙は .cache/<試験ID>/review/ の下の .md にしてください: $s"
+      [[ -f "$s" ]] || die "用紙がありません: $s"
+      [[ "$(basename "$s")" != crosscheck-* ]] || die "突き合わせの依頼は ./dev codex-read で動かしてください: $s"
+      [[ ! -e "${s%.md}-answers.json" ]] || die "もう返事があります: ${s%.md}-answers.json"
+      ! grep -nE -- '-og-[0-9]|\.cache/|docs/|data/questions/' "$s" >&2 || die "用紙に、問題ID かリポジトリのパスが入っています: $s"
+      mkdir -p ".cache/$exam/codex"
+      sheets+=("$s")
+    done
+    echo "Codex を起動します（用紙 ${#sheets[@]} 枚）"
+    pids=(); status=0
+    for s in "${sheets[@]}"; do codex_sheet "$s" & pids+=("$!"); done
+    for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+    exit "$status" ;;
+  codex-read)
+    # 計画や資料との突き合わせ（docs/authoring/review.md の「9」）。ファイルは書かせない
+    [[ $# -eq 1 ]] || die "依頼のパスを1つ指定してください（.cache/<試験ID>/review/<バッチ>/r<回>/crosscheck-<試験ID>-<バッチ>.md）"
+    req="$(rel "$1")"
+    [[ -f "$req" && "$(basename "$req")" == crosscheck-*.md ]] || die "突き合わせの依頼（crosscheck-<試験ID>-<バッチ>.md）がありません: $req"
+    exam="$(exam_of_task "$req")" || die "依頼の名前から試験が決まりません: $(basename "$req")"
+    [[ ! -e "$(dirname "$req")/crosscheck-answers.json" ]] || die "もう返事があります: $(dirname "$req")/crosscheck-answers.json"
+    mkdir -p ".cache/$exam/codex"
+    log=".cache/$exam/codex/$(basename "$req" .md)-$(basename "$(dirname "$req")")-$(date +%Y%m%d-%H%M%S)"
+    prompt="スキル \$author-crosscheck を使って、依頼 $req を実行してください。作業フォルダは読むだけです。ファイルを書かず、git の操作もしないでください。ユーザーは見ていないので、質問せずに最後まで進め、最後の返事は依頼にある形の JSON だけにしてください。"
+    echo "Codex を起動します（記録: $log.log）"
+    # --ignore-rules：ユーザーの許可の一覧（git commit など）にあるコマンドは、読むだけの制限の外で動くため、使わせない
+    status=0
+    codex exec --ignore-rules -s read-only -C "$PWD" -o "$log.last.md" "$prompt" </dev/null >"$log.log" 2>&1 || status=$?
+    [[ $status -eq 0 ]] || { echo "Codex が失敗しました（終了コード $status）" >&2; exit "$status"; }
+    run python3 tools/author_review.py save "$req" "$log.last.md" ;;
+  review)
+    what="${1:-}"
+    case "$what" in
+      plan-sheets|sheets|again)
+        ids=""; prev=""
+        for a in "$@"; do
+          [[ "$prev" != --ids ]] || ids="$a"
+          [[ "$a" != --ids=* ]] || ids="${a#--ids=}"
+          prev="$a"
+        done
+        [[ $# -lt 2 ]] || need_committed "$2" "$ids"
+        run python3 tools/author_review.py "$@" ;;
+      save)
+        [[ $# -eq 3 ]] || die "使い方: ./dev review save <用紙> <サブエージェントのID か 返事のファイル>"
+        if [[ -f "$3" ]]; then
+          docker compose run --rm -T dev python3 tools/author_review.py save "$(rel "$2")" - <"$3"
+        else
+          t="$(transcript_of "$3")" || die "返事のファイルも、サブエージェントの記録もありません: $3"
+          docker compose run --rm -T dev python3 tools/author_review.py save "$(rel "$2")" - --transcript <"$t"
+        fi ;;
+      *) run python3 tools/author_review.py "$@" ;;
+    esac ;;
+  translate)
+    what="${1:-}"; shift || true
+    case "$what" in
+      verify)
+        [[ $# -eq 1 ]] || die "使い方: ./dev translate verify <指示書>"
+        task="$(rel "$1")"
+        read_task "$task" || exit 2
+        handed="$(commit_of "$t_commit")"; codex="$(commit_of "$t_branch")"; own="$(commit_of "$t_app")"
+        base="$(git merge-base "$own" "$codex")" || die "$t_branch と $t_app に、共通のコミットがありません"
+        dir=".cache/$t_exam/translate/$(basename "$task" .md)"
+        rm -rf "$dir" && mkdir -p "$dir"
+        docker compose run --rm -T dev python3 tools/author_translate.py files "$task" </dev/null >"$dir/files.txt"
+        cp "$dir/files.txt" "$dir/paths.txt"; echo "$task" >>"$dir/paths.txt"
+        git -c core.quotePath=false diff --name-status --no-renames "$base" "$codex" >"$dir/changed.txt"
+        snapshot "$handed" "$dir/files.txt" "$dir/handed"
+        snapshot "$base" "$dir/paths.txt" "$dir/base"
+        snapshot "$codex" "$dir/paths.txt" "$dir/codex"
+        snapshot "$own" "$dir/paths.txt" "$dir/own"
+        note=()
+        git merge-base --is-ancestor "$handed" "$base" || note+=(--not-merged)
+        # コミットし忘れた変更は、比べたものに入らないので知らせる（どちらの worktree でも）
+        while read -r wt; do
+          for b in "$t_branch" "$t_app"; do
+            [[ "$(git -C "$wt" symbolic-ref --quiet --short HEAD 2>/dev/null)" == "$b" ]] || continue
+            left="$(git -C "$wt" status --porcelain -- $(cat "$dir/paths.txt"))"
+            [[ -z "$left" ]] || printf 'コミットしていない変更があります（%s、%s）:\n%s\n' "$b" "$wt" "$left"
+          done
+        done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
+        echo "比べたもの: 渡したとき $(git rev-parse --short "$handed")、Codex $t_branch $(git rev-parse --short "$codex")、自分 $t_app $(git rev-parse --short "$own")"
+        run python3 tools/author_translate.py verify "$task" "$dir" "${note[@]}" ;;
+      diff)
+        [[ $# -ge 3 ]] || die "使い方: ./dev translate diff <前のコミット> <後のコミット> <指示書>｜<試験ID> --ids <ID,…>"
+        before="$(commit_of "$1")"; after="$(commit_of "$2")"; shift 2
+        dir="$(mktemp -d .cache/translate-diff.XXXXXX)"; trap 'rm -rf "$dir"' EXIT
+        what="$(rel "$1")"; shift
+        docker compose run --rm -T dev python3 tools/author_translate.py files "$what" "$@" </dev/null >"$dir/files.txt" || exit 2
+        snapshot "$before" "$dir/files.txt" "$dir/before"
+        snapshot "$after" "$dir/files.txt" "$dir/after"
+        run python3 tools/author_translate.py diff "$dir" ;;
+      check)
+        [[ $# -ge 1 ]] || die "使い方: ./dev translate check <指示書>｜<試験ID> --ids <ID,…>"
+        what="$(rel "$1")"; shift
+        run python3 tools/author_translate.py check "$what" "$@" ;;
+      *) die "./dev translate の後ろは verify・check・diff のどれかにしてください（./dev help）" ;;
+    esac ;;
+  author-page)
+    run python3 tools/author_page.py --commit "$(git rev-parse --short HEAD)" "$@" ;;
+  author-terms)
+    run python3 tools/author_terms.py "$@" ;;
   new-exam)
     run python3 tools/new_exam.py "$@" ;;
   py)

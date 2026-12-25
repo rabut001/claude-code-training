@@ -36,8 +36,8 @@ ORIGINAL_ID_RE = re.compile(r"^[a-z][a-z0-9]*-[a-z]{2}-([0-9]+)\.[0-9]+-[0-9]{3}
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 QUESTION_KEYS = {"schema", "id", "exam", "domain", "scenario", "subdomain", "type", "select", "difficulty",
-                 "tags", "answer", "en", "ja", "supplement", "references", "source"}
-QUESTION_REQUIRED = QUESTION_KEYS - {"supplement", "scenario"}  # scenario はシナリオを持つ試験でだけ必須
+                 "tags", "answer", "en", "ja", "supplement", "doc_gaps", "references", "source"}
+QUESTION_REQUIRED = QUESTION_KEYS - {"supplement", "doc_gaps", "scenario"}  # scenario はシナリオを持つ試験でだけ必須
 SUPPLEMENT_KEYS = {"ja", "en"}
 OPTION_REF_RE = re.compile(r"\{([a-z])\}")  # 補足の中で選択肢を指す目印（{a} など）
 EN_KEYS = {"question", "choices", "options", "explanation"}
@@ -61,6 +61,13 @@ EXAM_SOURCE_KEYS = {"abbr", "repo", "commit", "license", "questions"}
 EXAM_ORIGINAL_SOURCE_KEYS = {"abbr", "kind", "license", "questions"}
 SCENARIO_KEYS = {"id", "name", "description", "domains"}
 EDITIONS_KEYS = {"schema", "checked", "exams"}
+# 「注意」（試験ガイドと今の資料の違い。docs/data-format.md「2-6」）
+GAP_ID_RE = re.compile(r"^G-([0-9]\.[0-9])-[a-z]$")
+GAP_KEYS = {"schema", "id", "exam", "checked", "basis", "references", "en", "ja"}
+GAP_JA_KEYS = {"status", "text"}
+BASIS_RE = re.compile(r"^S[0-9]{2,3}$")
+GAP_EN_WORDS = 35   # 英文の長さの目安（警告）
+GAP_JA_CHARS = 100  # 和訳の長さの目安（警告）
 
 
 @dataclass
@@ -80,6 +87,7 @@ class Dataset:
     exams: dict[str, dict]
     questions: list[tuple[Path, dict]]
     editions: dict | None = None  # data/editions.json（版を確かめた日）
+    doc_gaps: dict[str, dict[str, dict]] = field(default_factory=dict)  # {試験ID: {差のID: 「注意」}}
 
 
 def rel(path: Path) -> str:
@@ -541,18 +549,15 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
             if refs_ja != refs_en:
                 r.warn(f"{w}.supplement", f"ja と en で指している選択肢が違います（ja: {refs_ja}、en: {refs_en}）")
 
-    # references
-    refs = q.get("references")
-    if not isinstance(refs, list):
-        r.error(f"{w}.references", "配列にしてください")
-    else:
-        for i, ref in enumerate(refs):
-            rw = f"{w}.references[{i}]"
-            if check_keys(r, rw, ref, REFERENCE_KEYS):
-                if "title" in ref:
-                    check_text(r, f"{rw}.title", ref["title"])
-                if not isinstance(ref.get("url"), str) or not ref["url"].startswith("https://"):
-                    r.error(f"{rw}.url", "https:// で始まる URL にしてください")
+    # doc_gaps（任意。差の ID。ファイルとの対応は check_gap_links）
+    if "doc_gaps" in q:
+        gaps = q["doc_gaps"]
+        if not isinstance(gaps, list) or not gaps or not all(isinstance(g, str) and GAP_ID_RE.match(g) for g in gaps):
+            r.error(f"{w}.doc_gaps", "差の ID（G-2.1-a など）を1つ以上持つ配列にしてください（なければ、項目ごと書かない）")
+        elif len(set(gaps)) != len(gaps):
+            r.error(f"{w}.doc_gaps", "同じ ID が2つあります")
+
+    check_reference_list(r, f"{w}.references", q.get("references"))
 
     # source
     src = q.get("source")
@@ -574,6 +579,81 @@ def check_question(r: Report, path: Path, q: dict, exams: dict[str, dict], quest
                 r.error(f"{w}.source.repo", f"'{s.get('repo')}' にしてください（略号 {m.group(2)}）")
             if src.get("commit") != s.get("commit"):
                 r.error(f"{w}.source.commit", f"data/exams/{exam_id}.json の commit と一致しません")
+
+
+def check_reference_list(r: Report, where: str, refs) -> None:
+    if not isinstance(refs, list):
+        r.error(where, "配列にしてください")
+        return
+    for i, ref in enumerate(refs):
+        rw = f"{where}[{i}]"
+        if check_keys(r, rw, ref, REFERENCE_KEYS):
+            if "title" in ref:
+                check_text(r, f"{rw}.title", ref["title"])
+            if not isinstance(ref.get("url"), str) or not ref["url"].startswith("https://"):
+                r.error(f"{rw}.url", "https:// で始まる URL にしてください")
+
+
+def check_doc_gap(r: Report, path: Path, g: dict, exam_id: str) -> None:
+    """「注意」のファイル1つ（docs/data-format.md「2-6」）。basis が資料の台帳にあるかは tools/check_ccar_f.py が見る。"""
+    w = rel(path)
+    if not check_keys(r, w, g, GAP_KEYS):
+        return
+    if g.get("schema") != SCHEMA_VERSION:
+        r.error(f"{w}.schema", f"{SCHEMA_VERSION} にしてください")
+    if not isinstance(g.get("id"), str) or not GAP_ID_RE.match(g["id"]):
+        r.error(f"{w}.id", f"G-<スキルの番号>-<英小文字1字> にしてください: {g.get('id')!r}")
+    elif g["id"] != path.stem:
+        r.error(w, f"ファイル名を {g['id']}.json にしてください")
+    if g.get("exam") != exam_id:
+        r.error(f"{w}.exam", f"フォルダの名前と同じ {exam_id!r} にしてください")
+    if g.get("checked") is None or not check_date(r, f"{w}.checked", g["checked"]):
+        if g.get("checked") is None:
+            r.error(f"{w}.checked", "今の資料で確かめた日（YYYY-MM-DD）を書いてください")
+    basis = g.get("basis")
+    if not isinstance(basis, list) or not basis or not all(isinstance(b, str) and BASIS_RE.match(b) for b in basis):
+        r.error(f"{w}.basis", "資料の番号（S12 など）を1つ以上持つ配列にしてください")
+    elif len(set(basis)) != len(basis):
+        r.error(f"{w}.basis", "同じ番号が2つあります")
+    check_reference_list(r, f"{w}.references", g.get("references"))
+    if isinstance(g.get("references"), list) and len(g["references"]) != 1:
+        r.error(f"{w}.references", f"1件にしてください（いま {len(g['references'])} 件）")
+    if "en" in g:
+        check_text(r, f"{w}.en", g["en"])
+        n = len(g["en"].split()) if isinstance(g["en"], str) else 0
+        if n > GAP_EN_WORDS:
+            r.warn(f"{w}.en", f"{n} 語です（約{GAP_EN_WORDS}語まで）")
+    ja = g.get("ja")
+    status = ja.get("status") if isinstance(ja, dict) else None
+    if not check_keys(r, f"{w}.ja", ja, GAP_JA_KEYS, {"status"} if status == "todo" else GAP_JA_KEYS):
+        return
+    if status not in JA_STATUSES:
+        r.error(f"{w}.ja.status", f"{' / '.join(JA_STATUSES)} のどれかにしてください")
+    elif status == "todo":
+        if "text" in ja:
+            r.error(f"{w}.ja", "status が todo のときは text を書かないでください")
+    elif "text" in ja:
+        check_text(r, f"{w}.ja.text", ja["text"])
+        if isinstance(ja["text"], str) and len(ja["text"]) > GAP_JA_CHARS:
+            r.warn(f"{w}.ja.text", f"{len(ja['text'])} 字です（約{GAP_JA_CHARS}字まで）")
+
+
+def check_gap_links(r: Report, ds: Dataset, gaps_dir: Path) -> None:
+    """問題の doc_gaps のファイルがあるか、どの問題も使わないファイルが残っていないか。"""
+    used: dict[str, set[str]] = {}
+    for path, q in ds.questions:
+        ids = q.get("doc_gaps") if isinstance(q, dict) else None
+        if not isinstance(ids, list) or not isinstance(q.get("exam"), str):
+            continue
+        for g in ids:
+            if not isinstance(g, str):
+                continue
+            used.setdefault(q["exam"], set()).add(g)
+            if g not in ds.doc_gaps.get(q["exam"], {}):
+                r.error(f"{rel(path)}.doc_gaps", f"「注意」のファイル {rel(gaps_dir / q['exam'] / (g + '.json'))} がありません")
+    for exam_id, gaps in ds.doc_gaps.items():
+        for g in sorted(gaps.keys() - used.get(exam_id, set())):
+            r.error(rel(gaps_dir / exam_id / f"{g}.json"), "どの問題の doc_gaps にもありません（使わない「注意」は消してください）")
 
 
 def check_original(r: Report, w: str, q: dict, src, domain, en) -> None:
@@ -634,6 +714,7 @@ def load_dataset(r: Report, data_dir: Path, questions_dir: Path, only_exam: str 
             q = load_json(r, path)
             if q is not None:
                 questions.append((path, q))
+    doc_gaps = load_doc_gaps(r, questions_dir.parent / "doc-gaps", exams, only_exam)
     editions = None
     editions_path = data_dir / "editions.json"
     if not editions_path.is_file():
@@ -642,7 +723,26 @@ def load_dataset(r: Report, data_dir: Path, questions_dir: Path, only_exam: str 
         editions = load_json(r, editions_path)
         if editions is not None:
             check_editions(r, editions_path, editions, exams)
-    return Dataset(exams, questions, editions)
+    return Dataset(exams, questions, editions, doc_gaps)
+
+
+def load_doc_gaps(r: Report, gaps_dir: Path, exams: dict[str, dict], only_exam: str | None) -> dict[str, dict[str, dict]]:
+    """「注意」のファイルを読んで確かめる。置き場所は、問題フォルダのとなりの doc-gaps/<試験ID>/<差のID>.json。"""
+    out: dict[str, dict[str, dict]] = {}
+    for path in sorted(p for p in gaps_dir.rglob("*") if p.is_file() and p.name != ".gitkeep"):
+        parts = path.relative_to(gaps_dir).parts
+        if only_exam and parts[0] != only_exam:
+            continue
+        if len(parts) != 2 or path.suffix != ".json" or parts[0] not in exams:
+            r.error(rel(path), "「注意」は doc-gaps/<試験ID>/<差のID>.json に置いてください")
+            continue
+        g = load_json(r, path)
+        if g is None:
+            continue
+        check_doc_gap(r, path, g, parts[0])
+        if isinstance(g, dict):
+            out.setdefault(parts[0], {})[path.stem] = g
+    return out
 
 
 def check_editions(r: Report, path: Path, ed, exams: dict[str, dict]) -> None:
@@ -705,6 +805,8 @@ def validate(data_dir: Path, questions_dir: Path, *, only_exam: str | None = Non
                     r.error(rel(path), f"同じ元問題（{key[1]} {key[2]}）が {rel(origin[key])} にもあります")
                 origin.setdefault(key, path)
 
+    check_gap_links(r, ds, questions_dir.parent / "doc-gaps")
+
     for exam_id, ex in ds.exams.items():
         if only_exam and exam_id != only_exam:
             continue
@@ -727,6 +829,11 @@ def summarize(ds: Dataset) -> str:
         st = Counter((q.get("ja") or {}).get("status", "?") for q in qs if isinstance(q.get("ja"), dict))
         lines.append(f"  {exam_id}: {len(qs)}問（未訳 {st['todo']}・確認前 {st['draft']}・AI確認済み {st['checked']}"
                      f"・人が確認済み {st['reviewed']}）")
+        gaps = ds.doc_gaps.get(exam_id)
+        if gaps:
+            st = Counter((g.get("ja") or {}).get("status", "?") for g in gaps.values() if isinstance(g.get("ja"), dict))
+            lines.append(f"    「注意」 {len(gaps)}件（未訳 {st['todo']}・確認前 {st['draft']}・AI確認済み {st['checked']}"
+                         f"・人が確認済み {st['reviewed']}）")
     return "\n".join(lines)
 
 

@@ -46,8 +46,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from author_task import open_tasks  # noqa: E402
 from exam_config import DROPDOWN_ASKS, TRAPS, YES_NO_ASKS, Exam, exam_or_default, load_exam  # noqa: E402
-from validate import unfilled  # noqa: E402
+from validate import GAP_ID_RE, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -65,7 +66,6 @@ ITEM_REQUIRED = ITEM_KEYS - {"avoid", "correct", "wrong", "choices", "rows"}  # 
 ITEM_KEYS_2 = {"keep", "withhold", "question", "show", "gaps"}
 ITEM_REQUIRED_2 = {"keep", "withhold", "question", "avoid"}
 GAP_KEYS = {"id", "handling"}
-GAP_ID_RE = re.compile(r"^G-([0-9]\.[0-9])-[a-z]$")
 GAP_HANDLINGS = ("compatible", "guide")  # 両立した、試験ガイドに沿った
 TYPE_KEYS = {"single": {"correct", "wrong"}, "multi": {"correct", "wrong"}, "dropdown": {"choices", "rows"}}
 # ドロップダウンの問題（CCAR-P 2612 の作問ガイドの「4-6」、docs/data-format.md の「2-5」）
@@ -101,10 +101,21 @@ LONGEST_CORRECT_SHARE = 1 / 3  # 正解が最も長い選択肢になってい�
 SHINGLE = 6                      # 公式サンプルとの重なりを見る語の並びの長さ
 SHINGLE_SHARE = 0.08             # 問題の語の並びのうち、サンプルと同じものの割合の上限
 
+# plan_format 2 の試験だけの警告。過去の3試験（540問）で何件出るかを数えて決めた
+# （docs/tasks/claude-005-authoring-process/stage5-2.md の「4」）
+SITUATION_RATIO = 1.3            # situation の語数の上限（問題文の上限の何倍か。plan.md の「2」の6）
+PLAN_OVERLAP = 3                 # 計画の文が、例や公式サンプルと同じ語の並び（SHINGLE 語）をいくつ持ったら知らせるか
+SAME_OPENING = (3, 3)            # 選択肢の先頭の（語数, 同じ書き出しの選択肢の数）
+REASON_RE = re.compile(r"\bbecause\b|, so\b", re.I)
+SO_CAN_RE = re.compile(r", so (?!that\b)[^,.;]*\bcan\b", re.I)
+ALL_NONE_RE = re.compile(r"\b(?:all|none|neither|both) of the (?:above|other)\b|\bboth [A-F] and [A-F]\b", re.I)
+CODE_RE = re.compile(r"`([^`]+)`")
+AVOID_WRONG_RE = re.compile(r"\bwrong (?:option|answer|row|[0-9])(?!s)", re.I)
+
 # レビューの判定（docs/ccar-f/review/verdicts.json）
 VERDICTS = {"pass", "fix", "drop"}
 USER_CHECKS = {"pending", "ok", "ng"}
-VERDICT_KEYS = {"verdict", "round", "sha256", "batch", "user", "note"}
+VERDICT_KEYS = {"verdict", "round", "sha256", "batch", "user", "note", "doc_gaps"}  # doc_gaps：見た「注意」の {差のID: sha256}
 VERDICT_REQUIRED = {"verdict", "round", "batch"}
 # 問題ごとの状態（--status）。表の列の順
 STATES = ("planned", "unreviewed", "fixing", "rereview", "passed")
@@ -427,6 +438,46 @@ def check_dropdown_item(r: Report, where: str, it: dict, sources: dict[str, tupl
             r.warn(where, f"答え {top} に {n} 行が集まっています（行の半分まで）")
 
 
+def point_texts(it: dict, key: str) -> list[str]:
+    """計画の correct・wrong・rows の point（形の崩れたものは除く）。"""
+    v = it.get(key)
+    return [x["point"] for x in v if isinstance(x, dict) and isinstance(x.get("point"), str)] if isinstance(v, list) else []
+
+
+def warn_plan_v2(r: Report, where: str, it: dict, exam: Exam, known: dict[str, set]) -> None:
+    """plan_format 2 の計画の警告。known は {題名: 語の並び}（公式サンプルと、plan-examples.md の例）。"""
+    situation = it.get("situation") if isinstance(it.get("situation"), str) else ""
+    guide, limit = ((exam.dropdown_stem_words, exam.dropdown_stem_max) if it.get("type") == "dropdown"
+                    else (exam.stem_words, exam.stem_max))
+    if guide:
+        top = int((limit or guide[1]) * SITUATION_RATIO)
+        n = len(words(situation))
+        if n > top:
+            r.warn(where, f"situation が {n} 語です（{top} 語まで。問題文の上限の約{SITUATION_RATIO}倍）。筋を簡単にしてください")
+    correct, wrong = point_texts(it, "correct"), point_texts(it, "wrong")
+    avoid = " ".join(a for a in it.get("avoid") or [] if isinstance(a, str)) if isinstance(it.get("avoid"), list) else ""
+    noted = len(AVOID_WRONG_RE.findall(avoid))
+    if noted < len(wrong):
+        r.warn(where, f"avoid に、誤りごとの行（\"Wrong option (…): ruled out by …\"）が足りません（誤り {len(wrong)}、行 {noted}）")
+    if any(map(REASON_RE.search, correct)) and not any(map(REASON_RE.search, wrong)):
+        r.warn(where, "正解の point だけに理由（because、\", so\"）があります。理由は why_wrong か tests に書いてください")
+    question = it.get("question") if isinstance(it.get("question"), str) else ""
+    mine = shingles(words(" ".join([situation, question, *correct, *wrong, *point_texts(it, "rows")])))
+    for name, theirs in known.items():
+        if len(mine & theirs) >= PLAN_OVERLAP:
+            r.warn(where, f"{name} と言い回しが重なっています（例: \"{' '.join(min(mine & theirs))}\"）")
+
+
+def load_plan_examples(root: Path) -> dict[str, set]:
+    """計画の例（docs/authoring/plan-examples.md）の、例ごとの語の並び。"""
+    path = root / "docs" / "authoring" / "plan-examples.md"
+    if not path.is_file():
+        return {}
+    parts = re.split(r"^## (例[0-9]+)", path.read_text(encoding="utf-8"), flags=re.M)[1:]
+    return {f"計画の{parts[i]}（plan-examples.md）": shingles(words(" ".join(re.findall(r"^```json$(.*?)^```$", parts[i + 1], re.S | re.M))))
+            for i in range(0, len(parts) - 1, 2)}
+
+
 def load_plans(r: Report, plan_dir: Path, choices: dict[str, set[str]], targets: dict,
                sources: dict[str, tuple[str, str]], exam: Exam) -> dict[str, tuple[str, dict]]:
     """計画をすべて読み、{問題ID: (最初の軸の値, 計画の1問)} を返す。計画は plan/<分野>/<問題ID>.json に1問ずつ置く。
@@ -599,7 +650,12 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
             r.err(w, f"選択肢 {o.get('id')} に note がありません")
     if not nonempty(en.get("explanation")):
         r.err(w, "explanation が空です")
+    unknown = [a for a in q.get("answer") or [] if a not in [o.get("id") for o in opts]]
+    if unknown:
+        r.err(w, f"正解 {', '.join(map(str, unknown))} が選択肢にありません")
     check_question_common(r, w, q, it)
+    if exam.plan_format == 2:
+        warn_options_v2(r, w, opts, q.get("answer") or [])
 
     # 作問ガイドの目安（警告）
     stem = en.get("question", "")
@@ -629,10 +685,28 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
         r.warn(w, f"理由と解説の合計が {total} 語です（{limit} 語まで）")
     check_terms(r, w, en, exam)
     check_sample_overlap(r, w, [stem] + [o.get("text", "") for o in opts], samples)
-    if q.get("type") == "single" and lens and q.get("answer"):
+    if q.get("type") == "single" and lens and q.get("answer") and not unknown:
         a = q["answer"][0]
         return all(lens[a] > n for oid, n in lens.items() if oid != a)
     return None
+
+
+def warn_options_v2(r: Report, w: str, opts: list[dict], answer: list[str]) -> None:
+    """選択肢だけで正解が分かる印（plan_format 2 の試験だけの警告。checks.md の ck29・ck30・ck35）。"""
+    text = {o.get("id"): o.get("text", "") for o in opts}
+    correct, wrong = [t for i, t in text.items() if i in answer], [t for i, t in text.items() if i not in answer]
+    n, same = SAME_OPENING
+    for head, k in Counter(tuple(words(t)[:n]) for t in text.values()).items():
+        if k >= same and len(head) == n:
+            r.warn(w, f"選択肢 {k} つの書き出しが同じです（\"{' '.join(head)} …\"）")
+    names = sorted({x for t in correct for x in CODE_RE.findall(t)})
+    if names and not any(CODE_RE.search(t) for t in wrong):
+        r.warn(w, f"識別子（{', '.join(names)}）が正解の選択肢だけにあります")
+    if any(map(SO_CAN_RE.search, wrong)) and not any(map(SO_CAN_RE.search, correct)):
+        r.warn(w, "誤りの選択肢だけに \", so X can …\" が付いています")
+    for i, t in text.items():
+        if ALL_NONE_RE.search(t):
+            r.warn(w, f"選択肢 {i} が、ほかの選択肢を指しています（All of the above など）。並びが変わるので使えません")
 
 
 def check_stem_words(r: Report, w: str, n: int, guide: tuple[int, int], limit: int | None, label: str) -> None:
@@ -766,6 +840,55 @@ def check_questions(r: Report, qdir: Path, items: dict[str, tuple[str, dict]], t
     return written
 
 
+# ---------------------------------------------------------------- 差（「注意」）
+
+def gap_dir(questions_root: Path, exam: str) -> Path:
+    """「注意」のフォルダ。問題フォルダのとなり（data/questions なら data/doc-gaps）。"""
+    return questions_root.parent / "doc-gaps" / exam
+
+
+def gap_sha256(gap: dict) -> str:
+    """「注意」のうち、レビューで見る所（英文と、画面に出す資料）の sha256。和訳と、確かめた日は入れない。"""
+    text = json.dumps([gap.get("en"), gap.get("references")], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def check_doc_gaps(r: Report, questions_root: Path, items: dict[str, tuple[str, dict]],
+                   sources: dict[str, tuple[str, str]], exam: Exam) -> dict[str, str]:
+    """問題の doc_gaps、計画の gaps（guide）、「注意」のファイルを突き合わせ、{差のID: 英文の sha256} を返す。
+
+    ファイルの形と、使われていないファイルは tools/validate.py が見る。ここでは、計画と資料の台帳に合うかを見る。
+    """
+    gaps: dict[str, dict] = {}
+    for path in sorted(gap_dir(questions_root, exam.name).glob("*.json")):
+        g = load_json(r, path)
+        if not isinstance(g, dict):
+            continue
+        gaps[path.stem] = g
+        w = f"doc-gaps {path.stem}"
+        basis = g.get("basis")
+        check_basis(r, w, basis, sources, required=True)
+        check_references(r, w, g.get("references"), sources)
+        urls = {u for b in basis if b in sources for u in reference_urls({b: sources[b]})} if isinstance(basis, list) else set()
+        for ref in g.get("references") if isinstance(g.get("references"), list) else []:
+            if isinstance(ref, dict) and urls and ref.get("url") not in urls:
+                r.err(w, "references は basis のどれかの資料にしてください")
+    for path in sorted((questions_root / exam.name).glob("*/*.json")):
+        q = load_json(r, path)
+        if not isinstance(q, dict) or q.get("id") not in items:
+            continue  # 計画にない問題は check_questions がエラーにする
+        plan = items[q["id"]][1].get("gaps")
+        want = sorted(str(g.get("id")) for g in plan if isinstance(g, dict) and g.get("handling") == "guide") if isinstance(plan, list) else []
+        have = q.get("doc_gaps", [])
+        have = sorted(map(str, have)) if isinstance(have, list) else [str(have)]
+        if have != want:
+            r.err(q["id"], f"doc_gaps（{', '.join(have) or 'なし'}）が、計画の gaps の guide（{', '.join(want) or 'なし'}）と違います")
+        for gid in want:
+            if gid not in gaps:
+                r.err(q["id"], f"「注意」のファイル data/doc-gaps/{exam.name}/{gid}.json がありません")
+    return {gid: gap_sha256(g) for gid, g in gaps.items()}
+
+
 # レビューの対象ではないキー。和訳や用語の補足を足しても、合格した問題が「再レビュー」にならないようにする
 NOT_REVIEWED = ("ja", "supplement")
 
@@ -808,6 +931,10 @@ def load_verdicts(r: Report, path: Path, items: dict[str, tuple[str, dict]], exa
             r.err(w, "round は1以上の整数にしてください")
         if verdict in ("pass", "fix") and not re.fullmatch(r"[0-9a-f]{64}", str(v.get("sha256", ""))):
             r.err(w, "合格と直すには、レビューした問題の sha256（--sha で表示）を書いてください")
+        seen_gaps = v.get("doc_gaps", {})
+        if not isinstance(seen_gaps, dict) or not all(
+                GAP_ID_RE.match(g) and re.fullmatch(r"[0-9a-f]{64}", str(s)) for g, s in seen_gaps.items()):
+            r.err(w, "doc_gaps は、見た「注意」の {差のID: sha256} にしてください（./dev review verdict が書きます）")
         if "user" in v and v["user"] not in USER_CHECKS:
             r.err(w, f"user は {', '.join(sorted(USER_CHECKS))} のどれかにしてください")
         if verdict == "drop" and iid in items:
@@ -818,7 +945,8 @@ def load_verdicts(r: Report, path: Path, items: dict[str, tuple[str, dict]], exa
     return out
 
 
-def question_state(iid: str, written: dict[str, str], verdicts: dict[str, dict]) -> str:
+def question_state(iid: str, written: dict[str, str], verdicts: dict[str, dict], gaps: dict[str, str] | None = None) -> str:
+    """問題の状態。gaps は、今の「注意」の {差のID: sha256}（レビューのあとで「注意」が変わったかを見る）。"""
     if iid not in written:
         return "planned"
     v = verdicts.get(iid)
@@ -826,6 +954,9 @@ def question_state(iid: str, written: dict[str, str], verdicts: dict[str, dict])
         return "unreviewed"
     if v.get("sha256") != written[iid]:
         return "rereview"  # 直したあと、または合格のあとで変わった
+    seen = v.get("doc_gaps")
+    if isinstance(seen, dict) and any((gaps or {}).get(g) != s for g, s in seen.items()):
+        return "rereview"  # 「注意」の英文が変わった
     return "passed" if v["verdict"] == "pass" else "fixing"
 
 
@@ -839,9 +970,13 @@ def short(iid: str, exam: Exam) -> str:
 
 
 def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts: dict[str, dict],
-           targets: dict, exam: Exam, realism: dict | None = None) -> str:
-    """TS ごとの進み具合と、次にやることを表にする。"""
-    states = {iid: question_state(iid, written, verdicts) for iid in items}
+           targets: dict, exam: Exam, realism: dict | None = None, gaps: dict[str, str] | None = None,
+           ja: dict[str, str] | None = None, handed: set[str] = frozenset()) -> str:
+    """TS ごとの進み具合と、次にやることを表にする。
+
+    ja は {問題ID: ja.status}、handed は和訳に渡していて、まだ戻っていない問題ID（どちらも plan_format 2 の試験で使う）。
+    """
+    states = {iid: question_state(iid, written, verdicts, gaps) for iid in items}
     dropped = {iid for iid, v in verdicts.items() if v.get("verdict") == "drop" and iid not in items}
     by_ts: dict[str, Counter] = defaultdict(Counter)
     for iid, st in states.items():
@@ -875,11 +1010,19 @@ def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts
     short_ts = [f"{ts} {sum(by_ts.get(ts, Counter())[s] for s in STATES)}/{info['items']}"
                 for ts, info in targets["task_statements"].items()
                 if sum(by_ts.get(ts, Counter())[s] for s in STATES) < info["items"]]
+    if exam.plan_format == 2:  # 英文と直しは Claude、和訳は Codex（docs/authoring/batches.md）
+        held = {short(i, exam) for i in handed}
+        writing = [
+            f"- Claude 英文：{fmt(ids('planned'))}",
+            f"- Claude 直し：{fmt([i for i in ids('fixing') if i not in held])}",
+            f"- Claude 直し（控え。和訳から戻ってから）：{fmt([i for i in ids('fixing') if i in held])}",
+        ]
+    else:
+        writing = [f"- Codex 作問：{fmt(ids('planned'))}", f"- Codex 直し：{fmt(ids('fixing'))}"]
     lines += [
         "",
         "次にやること",
-        f"- Codex 作問：{fmt(ids('planned'))}",
-        f"- Codex 直し：{fmt(ids('fixing'))}",
+        *writing,
         f"- Claude レビュー：{fmt(ids('unreviewed'))}",
         f"- Claude 再レビュー：{fmt(ids('rereview'))}",
         f"- Claude 計画：計画が目標に足りない TS {len(short_ts)}個"
@@ -895,6 +1038,16 @@ def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts
         sort = sorted(short(i, exam) for i, s in states.items() if s == "passed" and (seen(i) or {}).get("triage") == "pending")
         lines.insert(len(lines) - 1, f"- Claude 現場の確認：{fmt(todo)}")
         lines.insert(len(lines) - 1, f"- Claude 現場の確認の仕分け：{fmt(sort)}")
+    if exam.plan_format == 2:
+        ja = ja or {}
+
+        def with_ja(status: str, *, out: bool) -> list[str]:
+            return sorted(short(i, exam) for i in states if ja.get(i) == status and (i in handed) == out)
+        lines += [
+            f"- Claude 和訳へ出す（合格、未訳）：{fmt([i for i in with_ja('todo', out=False) if i in ids('passed')])}",
+            f"- Codex 和訳中：{fmt(sorted(short(i, exam) for i in handed if i in states))}",
+            f"- Claude 和訳の確認（戻った draft）：{fmt(with_ja('draft', out=False))}",
+        ]
     return "\n".join(lines)
 
 
@@ -973,10 +1126,22 @@ def run(root: Path, questions_root: Path, samples_path: Path | None, *, exam: st
     if samples_path is not None and not samples:
         r.warn("公式サンプル", f"{samples_path} を読めないので、言い回しの重なりは確かめていません")
     written = check_questions(r, questions_root / ex.name, items, targets, sources, samples, ex)
+    gaps = check_doc_gaps(r, questions_root, items, sources, ex)
+    if ex.plan_format == 2:
+        known = {f"公式サンプル {k}": v for k, v in samples.items()} | load_plan_examples(root)
+        for iid, (_, it) in items.items():
+            warn_plan_v2(r, iid, it, ex, known)
     if with_status:
         rpath = docs / "review" / "realism.json"
         realism = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
-        return r, status(items, written, verdicts, targets, ex, realism)
+        ja, handed = {}, set()
+        if ex.plan_format == 2:
+            for path in (questions_root / ex.name).glob("*/*.json"):
+                q = load_json(r, path)
+                if isinstance(q, dict) and isinstance(q.get("ja"), dict):
+                    ja[q.get("id")] = q["ja"].get("status")
+            handed = {Path(f).stem for _, task in open_tasks(root, ex.name) for f in task.files}
+        return r, status(items, written, verdicts, targets, ex, realism, gaps, ja, handed)
     return r, summarize(items, written, targets, ex)
 
 
@@ -1168,13 +1333,14 @@ def realism(root: Path, questions_root: Path, out_dir: Path, ids: list[str] | No
     return [q["id"] for q in qs]
 
 
-def record_realism(out_dir: Path, record_path: Path, today: str) -> list[str]:
+def record_realism(out_dir: Path, record_path: Path, today: str, key: dict | None = None) -> list[str]:
     """realism-answers.json を鍵と照らし、問題ごとの結果を realism.json に書く。結果の行を返す。
 
     同じ sha256 の問題をもう一度見たときは、2回とも出た確認を confirmed に残す（1回だけの指摘は揺れがあるため）。
     triage（Claude の仕分け：ok・none・wording・story）は、指摘がなければ ok、あれば pending にする。
+    key を渡さなければ、同じフォルダの key.json を使う。
     """
-    key = json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
+    key = key or json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
     ans = json.loads((out_dir / "realism-answers.json").read_text(encoding="utf-8"))
     rec = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {
         "_comment": "Realism reviewer results (docs/<exam>/review/README.md section 4). sha256 is of the checked question "
@@ -1221,21 +1387,34 @@ def _review_section(docs: Path, batch: str, qid: str) -> str:
     return m.group(0).strip() if m else ""
 
 
-def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path, out: Path,
-                    ids: list[str] | None) -> int:
+@dataclass
+class PageStyle:
+    """問題の ja から作る確認用のページ（tools/author_page.py）で、前のページと変える所。"""
+    title: str
+    lead: str                                                   # 先頭の説明（HTML）
+    want: list[str]                                             # 出す問題ID（この順）
+    ja: dict[str, dict]                                         # {問題ID: 訳（--ja のファイルと同じ形）}
+    reveal: dict[str, str] = field(default_factory=dict)        # {問題ID: 解説の下に出す HTML（正解を開くまで見えない）}
+    tail: str = ""                                              # 問題のあとに足すカード（「注意」）
+    toc: list[tuple[str, str]] = field(default_factory=list)    # 足したカードの (ID, 目次の名前)
+
+
+def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path | None, out: Path,
+                    ids: list[str] | None, style: PageStyle | None = None) -> int:
     """作風の確認（verdicts.json の user が pending）の問題を、英文と確認用の和訳を並べた HTML にする。問題数を返す。"""
     import html
     ex = load_exam(root, exam)
     docs = root / ex.docs
-    verdicts = json.loads((docs / "review" / "verdicts.json").read_text(encoding="utf-8"))
-    ja_all = json.loads(ja_path.read_text(encoding="utf-8")) if ja_path else {}
+    vpath = docs / "review" / "verdicts.json"
+    verdicts = json.loads(vpath.read_text(encoding="utf-8")) if style is None or vpath.exists() else {}
+    ja_all = style.ja if style else json.loads(ja_path.read_text(encoding="utf-8")) if ja_path else {}
     pending = [k for k, v in verdicts.items() if isinstance(v, dict) and v.get("user") == "pending"]
-    want = [i for i in pending if ids is None or i in ids]
+    want = style.want if style else [i for i in pending if ids is None or i in ids]
     qs = {q["id"]: q for q in load_questions(questions_root, exam, want)}
     nwords = lambda t: len(re.findall(r"\S+", t or ""))  # noqa: E731
     cards = []
     for n, qid in enumerate(want, 1):
-        q, v, ja = qs[qid], verdicts[qid], ja_all.get(qid, {})
+        q, v, ja = qs[qid], verdicts.get(qid, {}) if style else verdicts[qid], ja_all.get(qid, {})
         en, ans, is_dd = q["en"], q["answer"], q["type"] == "dropdown"
         en_choices = {c["id"]: c["text"] for c in en.get("choices", [])}
         ja_choices = ja.get("choices", {})
@@ -1275,7 +1454,7 @@ def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path, 
     {choice_line}
     <div class="opts">{''.join(rows)}</div>
     <div class="reveal">
-      <div class="expl"><b>解説</b><div class="pair"><div class="en">{_esc(en['explanation'])}</div><div class="ja">{_esc(ja.get('explanation'))}</div></div></div>
+      <div class="expl"><b>解説</b><div class="pair"><div class="en">{_esc(en['explanation'])}</div><div class="ja">{_esc(ja.get('explanation'))}</div></div></div>{style.reveal.get(qid, '') if style else ''}
       <details><summary>参考資料</summary><ul>{refs}</ul></details>
       <details><summary>レビューの記録（{_esc(v.get('batch'))}.md）</summary><pre>{html.escape(rev)}</pre></details>
     </div>
@@ -1289,13 +1468,23 @@ def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path, 
     prefix = f"{ex.prefix}-og-"
     toc = "".join(f'<a href="#{i}" data-toc="{i}">{i.replace(prefix, "")}</a>' for i in want)
     title = f"{exam.upper().replace('-2612', ' 2612')} 作風の確認"
-    page = (USER_CHECK_TEMPLATE.replace("{{TITLE}}", title).replace("{{TOC}}", toc)
+    template = USER_CHECK_TEMPLATE
+    if style:
+        title = style.title
+        toc += "".join(f'<a href="#{i}" data-toc="{i}">{name}</a>' for i, name in style.toc)
+        cards.append(style.tail)
+        # 印と指摘はブラウザに残る。中身の変わったページに前の印が出ないように、保存の名前に中身の sha256 を足す
+        digest = hashlib.sha256("".join(cards).encode("utf-8")).hexdigest()[:12]
+        template = (template.replace("'usercheck-'+document.title", f"'usercheck-{exam}-{digest}'")
+                    .replace("'作風の確認の結果\\n'", json.dumps(f"{title}の結果\n", ensure_ascii=False)))
+    page = (template.replace("{{LEAD}}", style.lead if style else USER_CHECK_LEAD).replace("{{TITLE}}", title).replace("{{TOC}}", toc)
             .replace("{{CARDS}}", "".join(cards)).replace("{{COUNT}}", str(len(want))))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
     return len(want)
 
 
+USER_CHECK_LEAD = """和訳は確認のための仮の訳です（問題データの <code>ja</code> にはまだ入っていません）。正解の選択肢は、アプリでは並べ替えて表示されます。「正解と解説を見る」を押すまで、正解と選択肢ごとの解説は隠れています。チェックの状態はこのブラウザに保存されます。レビューの記録の中の選択肢の記号（a〜d）は、計画のときの記号で、この画面の記号とは違うことがあります。"""
 USER_CHECK_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{TITLE}}（{{COUNT}}問）</title>
@@ -1341,7 +1530,7 @@ code{background:var(--code);padding:0 3px;border-radius:3px;font-size:.92em}
   </div>
 </div>
 <main>
-<p style="font-size:13px;color:var(--mut)">和訳は確認のための仮の訳です（問題データの <code>ja</code> にはまだ入っていません）。正解の選択肢は、アプリでは並べ替えて表示されます。「正解と解説を見る」を押すまで、正解と選択肢ごとの解説は隠れています。チェックの状態はこのブラウザに保存されます。レビューの記録の中の選択肢の記号（a〜d）は、計画のときの記号で、この画面の記号とは違うことがあります。</p>
+<p style="font-size:13px;color:var(--mut)">{{LEAD}}</p>
 {{CARDS}}
 </main>
 <textarea id="out" readonly></textarea>

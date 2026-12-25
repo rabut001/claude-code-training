@@ -10,7 +10,8 @@ docker が使えない環境では python3 tools/build.py で直接実行して�
 出力:
     app/data/index.json      試験の一覧（問題数、和訳の進み具合、各ファイルの version）
     app/data/<exam>.json     試験の情報と全問題（和訳は status が checked か reviewed のものだけ。
-                             draft の問題は訳を除き、{"status": "draft"} だけにする。docs/data-format.md「2-2」）
+                             draft の問題は訳を除き、{"status": "draft"} だけにする。docs/data-format.md「2-2」）。
+                             「注意」（doc_gaps）のある試験だけ、{差のID: 文、訳、資料、確かめた日} も入る（同「2-6」）
     app/data/NOTICE.md       出典と著作権表示（アプリの「ライセンス・出典」画面で表示）
 
 先に tools/validate.py と同じ検証を行い、エラーがあれば何も出力しない。
@@ -48,6 +49,12 @@ def publishable(q: dict) -> dict:
     return {**q, "ja": {"status": status}}
 
 
+def publish_gap(g: dict) -> dict:
+    """公開する形の「注意」。画面に出すものだけにし、確認の済んでいない訳は出さない。"""
+    ja = g["ja"] if g["ja"]["status"] in validate.JA_PUBLISHED else {"status": g["ja"]["status"]}
+    return {"checked": g["checked"], "references": g["references"], "en": g["en"], "ja": ja}
+
+
 def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
     report, ds = validate.validate(data_dir, questions_dir)
     if report.errors:
@@ -72,6 +79,8 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
             key=lambda q: (domain_order[q["domain"]], q["id"]),
         )
         body = {"schema": BUNDLE_SCHEMA, "exam": exam, "questions": questions}
+        if ds.doc_gaps.get(exam_id):
+            body["doc_gaps"] = {i: publish_gap(g) for i, g in sorted(ds.doc_gaps[exam_id].items())}
         version = digest(dumps(body))
         text = dumps({**body, "version": version})
         (out_dir / f"{exam_id}.json").write_text(text + "\n", encoding="utf-8")
