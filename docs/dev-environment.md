@@ -17,6 +17,7 @@ git worktree add ../claude-code-training.codex -b content/<内容> main
 
 `./dev serve` を複数の worktree で同時に動かすと、コンテナの名前とポートがぶつかります。
 そこで、各 worktree の直下に `.env`（git の管理対象外）を置いて分けます。コンテナのイメージは共通なので、作り直す必要はありません。
+ネットワークも、Docker に最初からある共用のもの（`compose.yaml` の `network_mode: bridge`）を使うので、worktree ごとには作られません。
 
 | worktree | `.env` の中身 |
 |---|---|

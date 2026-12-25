@@ -85,9 +85,10 @@
 
 ## 6. 申し送り
 
-### すぐ（ユーザーの判断が要る）
+### 済んだこと（2026-12-26）
 
-- **Docker のネットワークの空きがない。** 新しい worktree で `./dev` を動かすと、`all predefined address pools have been fully subnetted` で止まることがある（和訳の Codex は、Linux 側の `python3` に切り替えて続けた）。`git worktree remove` をしても、worktree ごとのネットワークが残るため。いまある worktree（`.claude`、`.codex`、`.claude-docs`）のものはあるので、7-1 はそのまま始められる。使い終わったネットワークを消すかは、ユーザーが決める。`docs/dev-environment.md` の「1」に、worktree を消すときのネットワークの消し方を足すとよい。
+- **Docker のネットワークの空きがない問題は、片付けた。** 前は worktree ごとに専用のネットワークが作られ、`git worktree remove` をしても残るので、新しい worktree の `./dev` が `all predefined address pools have been fully subnetted` で止まることがあった。使い終わったネットワーク15個を消し、`compose.yaml` を共用のネットワーク（`network_mode: bridge`）に変えた。
+- 使い終わった worktree の `.claude-plan-en` と `.claude-tools` を消した。ブランチ（`app/eval-plan-english`、`app/authoring-tools`）は残してある。git の外の記録（`.cache/` と `.env`）は `~/repos/handoff-authoring-review/archive/worktree-claude-plan-en-cache-20261226.tgz` と `worktree-claude-tools-cache-20261226.tgz` に控えた。
 
 ### 段階7-1
 
