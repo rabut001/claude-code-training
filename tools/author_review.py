@@ -349,7 +349,7 @@ def save(sheet: Path, reply: str, *, transcript: bool) -> tuple[Path, list[str]]
         fail(f"もう返事があります: {out}（上書きしません。見直すときは、次の回か realism-2 の用紙を使ってください）")
     ans = find_answer(transcript_texts(reply) if transcript else [reply], labels)
     if ans is None:
-        fail("返事の中に、用紙の番号を使った JSON がありません。同じ用紙で、もう一度頼んでください")
+        fail("返事の中に、用紙の番号を使った JSON がありません。まだ終わっていなければ、完了の通知を待ってください。終わっているなら、同じ用紙で、もう一度頼んでください")
     missing = [x for x in labels if not isinstance(ans.get(x), dict)]
     if missing:
         fail(f"返事のない問題があります（{', '.join(missing)}）。保存していません。同じ用紙で、もう一度頼んでください")

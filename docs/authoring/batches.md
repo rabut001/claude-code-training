@@ -116,7 +116,7 @@ JSON は、全体を画面に出さず、要る欄だけを出す（`python3 -c`
   1. 急がないものは `log.md` の「共通の手順に上げるか」に書き、分野の終わりか関門の反映でまとめる。
   2. 統合用のフォルダで `git worktree add ../claude-code-training.claude-docs -b app/authoring-<内容> main` を行い、そこで直す（同じ名前の worktree が残っていたら、その中で `main` から新しいブランチを作る）。`docs/authoring/authoring-guide.md` など、共通の取り決め（`AGENTS.md` の「2」の一覧）は、先にユーザーの承認を得る。
   3. `./dev check` を通してコミットし、**ユーザーに `main` へのマージを頼む。**
-  4. マージされたら、`app/<試験ID>-batches` で `git merge main` を行う。動いているサブエージェントと Codex がないときに行う。
+  4. マージされたら、`app/<試験ID>-batches` で `git merge main` を行う。動いているサブエージェントと Codex がないときに行う。**サブエージェントの定義（`.claude/agents/`）の直しは、次に始めたセッションから効く**ので、直したらセッションを区切る。
 - マージを待つ間も、直しがどうしても要るときは、決まりの文を `exam.md` の「9」に一時的に書き、`main` が入ったら消す。
 
 ## 8. 止まったときの再開

@@ -16,9 +16,10 @@ omitClaudeMd: true
 1. `docs/<試験ID>/exam.md`（この試験だけの決まり）
 2. 作問ガイド（ドロップダウンと複数選ぶ問題があれば `6` も）：`./dev sections docs/authoring/authoring-guide.md 1 2 3 4 5-1 5-3 5-4 7`
 3. 計画の書き方と例：`./dev sections docs/authoring/plan.md 1 2 3 4 5` と `docs/authoring/plan-examples.md`
-4. `docs/<試験ID>/notes/00-exam.md` の「3」「5」（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
+4. `./dev sections docs/<試験ID>/notes/00-exam.md 3 5`（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
-6. `docs/<試験ID>/plan/targets.json` の `settings` と `materials`、`docs/<試験ID>/sources.md` のうち `references` に使う行
+6. 現場と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
+7. 計画の形：`docs/authoring/templates/plan.json`（`domain` と分野のフォルダ名は、`d2` のように小文字）
 
 `plan.md` の「1」の手順で書き、報告して止まる。`checks.md` は、1問目を書いたあとに読む（`./dev sections docs/authoring/checks.md 1 2 3 6`）。**英文は、頼まれるまで書かない。**
 

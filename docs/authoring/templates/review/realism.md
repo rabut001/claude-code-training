@@ -25,7 +25,7 @@ Then answer:
 3. **better_fix** — Is the simplest thing you named missing from the options and not ruled out by the text? Plain code, a required form field, or an ordinary procedure all count. Also flag facts that play no part in choosing the answer but steer the reader toward a design decision.
 4. **wording** — Can every part, person, and term be read only one way without outside explanation? Is each one introduced? If one example is given (one session, one case), does the text say which group it belongs to? Many test takers are not native English speakers and live outside the United States, so flag terms that only one country's industry would know.
 
-Flag only what a practitioner would raise, not style or the simplification normal in exam questions. Missing detail is fine unless it makes the story implausible or ambiguous. Put minor remarks in the note and keep "ok": true.
+Flag only what a practitioner would raise, not style or the simplification normal in exam questions. Missing detail is fine unless it makes the story implausible or ambiguous. Put minor remarks in the note and keep "ok": true. Leave the note empty when you have no remark; do not explain why something is fine.
 
 ### Q1
 

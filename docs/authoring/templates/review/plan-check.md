@@ -39,7 +39,7 @@ First write a short **walkthrough**: the key event, who or what produces it and 
 3. **better_fix** — Is the simplest thing you named missing from the options and not ruled out by the situation? Plain code, a required form field, or an ordinary procedure all count.
 4. **wording** — Is every part, person, and term introduced, and can it be read only one way? If one example is given (one session, one case), does the text say which group it belongs to?
 
-Flag only what a practitioner would raise. Put minor remarks in the note and keep "ok": true.
+Flag only what a practitioner would raise. Put minor remarks in the note and keep "ok": true. Leave the note empty when you have no remark; do not explain why something is fine.
 
 ### Q1
 
