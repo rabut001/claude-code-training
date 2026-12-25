@@ -134,6 +134,10 @@ commit_of() { git rev-parse --verify --quiet "$1^{commit}" || die "コミット�
 
 cmd="${1:-help}"
 shift || true
+# Codex を動かすコマンドは、-h で使い方だけを出す（-h を指示書や用紙の名前とみなさない）
+if [[ "$cmd" == codex || "$cmd" == codex-sheet || "$cmd" == codex-read ]] && [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
+  usage | sed -n '/^  codex /,/^  py /p' | sed '$d'; exit 0
+fi
 
 case "$cmd" in
   check)
