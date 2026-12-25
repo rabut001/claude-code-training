@@ -144,7 +144,7 @@ def verify(root: Path, task_path: str, snap: Path, *, merged: bool) -> tuple[boo
     task_now, task_then = snap / "own" / task_path, snap / "base" / task_path
     if task_now.is_file() and task_then.is_file() and task_now.read_text(encoding="utf-8") != task_then.read_text(encoding="utf-8"):
         own.append(f"{task_path}: Codex が取り込んだあとで、指示書が変わっています")
-    out = [f"Codex の側（{task.branch}）：" + (f"エラー {len(bad)} 件。取り込まないでください" if bad else "決めた所だけが変わっています")]
+    out = [f"Codex の側（{task.branch}）：" + (f"エラー {len(bad)} 件。そのままは取り込まないでください（docs/authoring/translation.md の「3」）" if bad else "決めた所だけが変わっています")]
     out += [f"  - {x}" for x in bad]
     out.append(f"自分の側（{task.app}）：" + (f"渡したあとで {len(own)} 件変わっています。控えて、取り込んだあとに訳を直しに出してください"
                                         if own else "渡したファイルは変わっていません"))
