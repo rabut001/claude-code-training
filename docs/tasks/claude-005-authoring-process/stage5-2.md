@@ -2,6 +2,7 @@
 
 - 状態：完了（2026-12-26、Claude Code）
 - ブランチ：`app/authoring-tools`（`~/repos/claude-code-training.claude-tools`）。`f40ad3d8` から。push とマージはしていない
+- 完了のあとに直したこと：`0193c3af` の `tools/author_review.py` は、字下げした行の5文字目が「.」に置き換わって壊れていた（`./dev check` も `./dev review` も動かない状態）。`9b152289` と照らして全部戻し、テスト291件と E2E 32件の成功を確かめた（`1a640103`）
 - 注文：`stage4-2.md` の「4」。もとの決定は `approval-3-2.md` の「4」「6」
 
 ## 1. コマンド
