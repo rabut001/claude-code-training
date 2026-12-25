@@ -1,6 +1,6 @@
 # 段階4-2：手順書とひな形、レビュー・量産の回し方・和訳（記録）
 
-- 状態：完了（2026-12-25、Claude Code）
+- 状態：完了（2026-12-25、Claude Code。同日、ユーザーがレビューして了承）
 - ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。push とマージはしていない
 
 ## 1. 作ったもの
