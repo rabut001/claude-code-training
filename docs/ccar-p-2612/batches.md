@@ -1,5 +1,7 @@
 # CCAR-P（2026/12/07 以降）の量産の手順（バッチ）
 
+**記録。新しい試験は `docs/authoring/` を使う。この試験の問題を直すときだけ、この手順に従う。**
+
 試作と、そのあと残りの問題を作るときの進め方です（`docs/tasks/claude-004-ccar-p-2612-roadmap.md` の工程4〜8）。
 計画の作り方は `plan/README.md`、作問の決まりは `authoring-guide.md`、レビューとユーザーの作風の確認の手順は `review/README.md` にあります。
 この手順は CCDV-F 2612 の量産の手順（`docs/ccdv-f-2612/batches.md`）をそのまま使い、試験IDと分野の順番、ドロップダウンの問題の扱い（「2」）だけを変えています。もとは CCAR-F の量産の手順（`docs/ccar-f/batches.md`）です。CCAR-F で起きたことを理由に書いた項目は、そのまま残しています。

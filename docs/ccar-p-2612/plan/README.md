@@ -1,5 +1,7 @@
 # CCAR-P（2026/12/07 以降）出題計画の作り方（Claude）
 
+**記録。新しい試験は `docs/authoring/` を使う。この試験の問題を直すときだけ、この手順に従う。**
+
 出題計画（`<分野>/<問題ID>.json`、1問1ファイル）を作るときに、Claude が確かめることです。
 1問のファイルは、計画の項目（作問ガイド `docs/ccar-p-2612/authoring-guide.md` の「3」）に、`setting`（現場）、`material`（材料）、`verified`（資料と突き合わせた日）を足したものです。ファイル名は `id`、フォルダ名は `domain` と同じにします。
 数の目標と、現場と材料の一覧は `targets.json` にあります。確認ツールは `./dev py tools/check_ccar_f.py --exam ccar-p-2612` です。

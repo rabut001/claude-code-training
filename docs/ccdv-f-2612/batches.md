@@ -1,5 +1,7 @@
 # CCDV-F（2026/12/07 以降）の量産の手順（バッチ）
 
+**記録。新しい試験は `docs/authoring/` を使う。この試験の問題を直すときだけ、この手順に従う。**
+
 試作と、そのあと残りの問題を作るときの進め方です（`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` の工程4〜8）。
 計画の作り方は `plan/README.md`、作問の決まりは `authoring-guide.md` にあります。レビューは、CCAR-F の手順（`docs/ccar-f/review/README.md`）を使い、記録はこの試験の `review/` に置きます。
 この手順は CCAR-F の量産の手順（`docs/ccar-f/batches.md`）をもとにしています。CCAR-F で起きたことを理由に書いた項目は、そのまま残しています。

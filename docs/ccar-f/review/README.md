@@ -1,5 +1,7 @@
 # CCAR-F レビューの手順
 
+**記録。新しい試験は `docs/authoring/` を使う。この試験の問題を直すときだけ、この手順に従う。**
+
 Codex が作った CCAR-F の問題を、Claude がレビューする手順です（`docs/tasks/claude-001-ccar-f-roadmap.md` の工程8）。
 問題を作る決まりは `docs/ccar-f/authoring-guide.md`、全体の流れは指示書にあります。
 
