@@ -53,7 +53,7 @@
 | 3-2 | 作問ガイドの「読む人」と「4 計画の読み方」。`AGENTS.md` の担当と、編集してよい場所（`data/questions/`）。計画の欄。下の「流れへの影響」の案 |
 | 4-1 | 計画のサブエージェントの指示に、英文を書く手順を続ける。もとは `writer-eval/plan-steps.md`・`plan-situation.md`・`writer-instructions.md` |
 | 4-2 | Codex への指示書は、作問ではなくレビューと和訳のもの。スキルの入口も同じ |
-| 5-2 | `./dev codex` で起動するのは、レビューと和訳 |
+| 5-2 | `./dev codex` で起動するのは、和訳（指示書）と、レビューの一部（用紙だけ、または読むだけ） |
 | 6 | 通しの確認で Codex に頼むのは、作問ではなくレビュー |
 | 7-1 | 関門②で、まだ試していないこと（設計の筋に絞った聞き方、Codex による解く役・突き合わせ）と、担当の変更そのものを見直す |
 
@@ -84,7 +84,7 @@
 | 3-2 | （済み。2026-12-24）`docs/authoring/authoring-guide.md` の「読む人」「1」「4」と、作業メモに書く決まり。`docs/authoring/templates/exam/exam.md` の「読む人」と「5 語数」 |
 | 4-1 | `docs/authoring/plan.md` の「1」。`README-full.md` の「3」と工程2〜4 |
 | 4-2 | `batches.md` の「1」「3」〜「6」、`review.md` の「1」「10」、`README-full.md` の工程5〜7、`docs/authoring/README.md` の「4」「5」（問題を書く人、`codex/author.md`・`codex/fix.md`）。`skills-plan.md` の「2」（作問のスキルと、解く役のサブエージェントの定義は作らない。Codex のスキルは、和訳と、計画や資料との突き合わせ） |
-| 7-2 | `README-partial.md` の工程6 |
+| 7-2 | `README-partial.md`：工程6の担当は直した（2026-12-25）。残りは全更新とそろえる：1スキルごとに「計画 → 現場の確認役 → 英文 → レビュー → 直し」と回す流れ、`question-writer`・`notes-writer`、工程ごとのブランチ、工程0の引き継ぐ表と用語の補足の確認 |
 
 ### 前の計画から変えたこと
 
@@ -161,6 +161,9 @@
 - **4-2 で、ほかに行うこと**（段階4-1・5-1 の申し送り。2026-12-25 に照合して足した。4-1 の分の全部は `stage4-1.md` の「4」）：
   - `AGENTS.md` を小さくする案を `batches.md` と一緒に作る。**案を見せて承認をもらってから直す。**「5」のコマンドの一覧に `./dev new-exam` を足すことも、同じ案に入れる。直したら、サブエージェントの定義に書き写した決まりも見直す。
   - Codex への指示書のひな形で、**ファイル名に試験ID を入れると決める**。`./dev codex` は、指示書のファイル名の試験ID で試験を決める（決まらなければエラー。`stage5-1.md` の「1」の4）。
+  - `handbook-items.md` の「6」「7」は、Codex が英文と直しを行う前提で書いてある。担当だけでなく、中身も合わない行がある：bt5（計画だけを先に直さない → 今は、計画を先に直してから英文に書く）、rv9・bt3・bt4・bt8（直しや作問の指示書 → 和訳と突き合わせの指示書だけに当てはめる）、rv5（まとめて15問 → 計画の段階でもスキルごとに通す）。
+  - 作風の確認の記録（`review/style-check.md` のひな形）を、試験フォルダのどのファイルに書くかを決め、`docs/authoring/README.md` の「4」の `review/` の一覧とそろえる。
+  - `AGENTS.md` の案に、言葉の直しも入れる：「IDの略号」は、`docs/data-format.md` の「3」では「出典の略号」（`og`・`bz`・`bj`）。「試験の略号」（`id_prefix`）と取り違えないようにする。
   - 段階5-2のコマンドがまだないときは、その所に「（段階5-2）」と印を付ける。印は段階6で置き換える。
 - **使う直前に書くもの**：`release.md`・工程8〜9・`inherit.md` を書く手順は 7-3、`update.md`・`README-partial.md` は 7-2。それまでは「目次だけ」と書いておく。
 - 注意：`.claude/` をコミットするときは、`skills/` と `agents/` だけを名指しで足す。`~/repos/claude-code-training.claude/.claude/worktrees/` に別の worktree があり、git の対象から外していない。
@@ -215,7 +218,7 @@
 ## 3. 進め方
 
 - **段階（まとまり）ごとに、新しいセッションで始める。** 依頼には、このファイルと、読むファイルだけを書く。会話を長くしないため。
-- ブランチ：段階3・4は `app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）の続き。段階5は、3-2 のあとに `app/authoring-docs` から `app/authoring-tools` を切り、別の worktree（例：`~/repos/claude-code-training.claude-tools`）で行う。触るのは `tools/`・`dev`・`tests/`・`app/` で、`docs/authoring/` は触らない。
+- ブランチ：段階3・4は `app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）の続き。段階5は `app/authoring-tools`（`~/repos/claude-code-training.claude-tools`）で行う。5-1 までは `app/authoring-docs` に集約した（2026-12-25）。触るのは `tools/`・`dev`・`tests/`・`app/` で、`docs/authoring/` は触らない。
 - 1つの worktree に書くセッションは、一度に1つ。
 - `app/authoring-process` は、ここまでの検討の記録。`app/authoring-docs` がその全部を含むので、続きは書かない。
 

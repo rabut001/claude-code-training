@@ -1,8 +1,8 @@
 # claude-005 作問の流れの見直し
 
-- 状態：作業中（段階3-2まで完了。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
+- 状態：作業中（段階4-1・5-1まで完了。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
 - 担当：Claude Code
-- ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。`app/authoring-process` は、2026-12-22 までの検討の記録で、`app/authoring-docs` が全部を含む
+- ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。ほかのブランチの成果も、2026-12-25 にここへ集約した。段階5-2だけは `app/authoring-tools`（`~/repos/claude-code-training.claude-tools`）で行う
 - 始めた日：2026-12-20
 
 ## 目的
@@ -19,13 +19,15 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 | `roadmap.md` | **全体の計画と進み具合（正）。** 担当の変更と、その影響 |
 | `approval-3-2.md` | 段階3-2で承認された変更、計画・`exam.json`・`targets.json` の形、段階4・5への申し送り |
 | `stage4-1.md`、`plan-check-eval.md` | 段階4-1の記録と申し送り、計画の確認の用紙と誤りの作り方の試し |
+| `stage5-1.md` | 段階5-1（試験の設定、作成コマンド）の記録と申し送り |
 | `handover-stage3-5.md` | 段階ごとの細かい作業の一覧 |
-| `handbook-items.md` | 手順書に入れる項目 |
+| `handbook-items.md` | 手順書に入れる項目（「6」「7」は、前の担当で書いてある） |
 | `skills-plan.md` | 役割ごとのスキルの置き場所と形（担当は `roadmap.md` に読み替える） |
 | `doc-gap-changes.md` | 差の扱いの決定（「注意」のファイルは、1件1ファイルに変わった） |
 | `inheritance/`、`inheritance-trial/` | 試験の単位で引き継ぐものと、その試し |
 | `translation-guide-candidates.md` | 和訳のルールの候補（反映済み）。「3」の訳語は、次の和訳の指示書で Codex に渡す |
 | `update-flow-memo.md` | 公開した問題を直すときの流れのメモ（あとで検討する） |
+| `../claude-006-ccar-f-v1.2.md` | CCAR-F v1.2 の調査の記録（段階7-2で使う） |
 
 **検討と試しの記録**
 
@@ -44,7 +46,7 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 | `feedback-from-explain.md` | AsIs・ToBe の説明のセッションで出た、事実と決定 |
 | `codex-story-eval-design.md`、`codex-story-eval.md` | Codex の筋を作る力の評価の設計と結果 |
 | `english-flow-rules.md` | 「英文の流れ」の決まりの案（作問ガイドの「5-2」に反映済み） |
-| `scripts/` | Claude の利用量を集計したスクリプト（Claude のセッション記録を読む。`python3 -I <スクリプト>`） |
+| `scripts/` | Claude の利用量を集計したスクリプト（Claude のセッション記録を読む。`python3 -I <スクリプト>`）と、計画の確認の用紙を作る `plan_sheet.py`（段階5-2でコマンドにするまでの代わり） |
 
 `proposal.md` などの最初の資料は、リポジトリの外の `~/repos/handoff-authoring-review/` から写した（2026-12-20）。説明のセッションは、あちらの `feedback-from-explain.md` に書き足すことがある。続きは、こちらに写してから進める。
 
@@ -62,7 +64,7 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 - レビューの資料との突き合わせは、絞る。
 - 和訳は、Claude による全問のクロスレビューを続ける。確認用のページのために、Claude が訳すのはやめる。
 - 過去の3試験の資料は、書き直さずに記録として残す。
-- 差の扱い（`feedback-from-explain.md` の「4」「5」）：
+- 差の扱い（`feedback-from-explain.md` の「4」「5」）。**このあと、「まず両立させ、できないときだけガイドに沿って問い、「注意」を付ける」に決まった**（`docs/authoring/authoring-guide.md` の「3」）：
   - CHANGED・INVERTED は、既定で「ガイドを正」とする。
   - 今のドキュメントとの違いは、回答を確認する画面の「注意」の欄で伝える。
 
@@ -74,6 +76,6 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 
 ## 残っていること
 
-- 段階4（手順書とひな形）、段階5（ツール）、段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
+- 段階4-2（レビュー・量産・和訳の手順書）、段階5-2（試作の前のツール）、段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
 - まだ決まっていないこと：`roadmap.md` の「5」。
 - 訳語を `docs/glossary.md` に足すこと（Codex。`approval-3-2.md` の「5」。次の和訳の指示書で渡す）。

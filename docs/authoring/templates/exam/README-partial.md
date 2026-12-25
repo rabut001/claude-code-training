@@ -95,9 +95,9 @@
 ### 工程6 作問とレビュー
 
 - 対象：`triage.md` の足す・直す問題
-- 担当：Claude が指揮役（レビュー、Codex の起動）、Codex が英文と直し、ユーザーが作風を確かめる（関門③。作業は止めない）
-- 読むもの：Claude は `docs/authoring/` の `batches.md`、`review.md`、`checks.md`。Codex は指示書、`docs/authoring/authoring-guide.md`、`exam.md`、まとめ資料、計画
-- 書くもの：バッチの指示書（`docs/tasks/codex-<番号>-*.md`）、問題（`data/questions/<試験ID>/`。Codex）、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
+- 担当：Claude（英文、直し、レビューの判定と記録）、Codex（レビューの一部。答えを返すだけ）、ユーザーが抜き取りで作風を確かめる（関門③。作業は止めない）
+- 読むもの：`docs/authoring/` の `batches.md`、`review.md`、`checks.md`
+- 書くもの：問題（`data/questions/<試験ID>/`。`ja` 以外）、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
 - 終わりの条件：対象のすべての問題が合格した。残す問題と合わせて、`targets.json` の問題数がそろった。関門③の指摘を反映した
 
 ### 工程7 和訳

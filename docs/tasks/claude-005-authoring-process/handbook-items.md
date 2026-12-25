@@ -1,6 +1,7 @@
 # 手順書に入れる項目（まとめ直した一覧）
 
-- 状態：**「1」〜「3」「8」「11」は本文に移した**（2026-12-22）。移したあとの正は、`docs/authoring/checks.md`、`docs/authoring/authoring-guide.md`、`docs/authoring/templates/exam/exam.md`、`translation-guide-candidates.md`。「4」〜「7」「9」「10」は、段階4で本文を書くときの材料
+- 状態：**「1」〜「3」「8」「11」は本文に移した**（2026-12-22）。移したあとの正は、`docs/authoring/checks.md`、`docs/authoring/authoring-guide.md`、`docs/authoring/templates/exam/exam.md`、`translation-guide-candidates.md`。「4」「5」は段階4-1で使った（`update.md` の分は段階7-2）。「6」「7」「9」は段階4-2、「10」は段階7-3の材料
+- **「6」「7」は、Codex が英文と直しを行う前提で書いてある。** 2026-12-23 に担当が変わったので、使うときは `roadmap.md` の「担当の変更」と、「段階4」の「4-2 で、ほかに行うこと」に読み替える
 - 書いた日：2026-12-22（Claude Code）
 - もと：`rules-inventory.md` の292行。仕分けの一覧は、由来を調べるときだけ見る
 

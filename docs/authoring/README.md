@@ -1,6 +1,6 @@
 # 作問の共通の手順：入口
 
-- 状態：**作成中**（2026-12-24、Claude Code）。工程0〜4の手順書とひな形は本文がある。`batches.md`・`review.md`・`translation.md`・`release.md`・`update.md` は目次だけで、作成コマンドなどのツールは作っている途中（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
+- 状態：**作成中**（2026-12-25、Claude Code）。工程0〜4の手順書とひな形、作成コマンドはできている。`batches.md`・`review.md`・`translation.md`（段階4-2）、`update.md` と部分更新のひな形（段階7-2）、`release.md`（段階7-3）は、まだ目次か途中。レビューと和訳のツールは段階5-2で作る（計画は `docs/tasks/claude-005-authoring-process/roadmap.md`）
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
 - 元にした検討：`docs/tasks/claude-005-authoring-process/flow-redesign.md` の「4」「5」、`doc-gap-changes.md`、`codex-role.md`。食い違うところは、このフォルダの文書を正とする
 
@@ -37,7 +37,7 @@ Claude が新旧の試験ガイドを比べ（`setup.md` の「2」）、次の�
 | 進め方 | 始めかた |
 |---|---|
 | 全更新 | `setup.md` の「3」で試験IDを決め、`./dev new-exam <試験ID> --flow full` で試験フォルダを作る（`README.md` は `README-full.md` から作られる） |
-| 部分更新 | 同じ。`--flow partial`（`README.md` は `README-partial.md` から作られる） |
+| 部分更新 | 同じ。`--flow partial`（`README.md` は `README-partial.md` から作られる）。**ひな形と `update.md` を仕上げるまで（段階7-2）は始めない** |
 | 版の情報だけ直す | 試験フォルダは作らない。`release.md` の版の情報の手順だけを行う |
 
 - 試験フォルダには、選んだ流れの README だけを置きます。**作業中は、もう一方の流れのひな形を見ません。**
