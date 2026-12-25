@@ -29,7 +29,7 @@
 | — | `./dev author-terms apply <試験ID> --terms <用語,…> [--write]` | 用語が英文に出る問題の一覧。`--write` で補足を写す |
 | — | `./dev py tools/check_skills.py` | スキルのリンク切れ、指す先の節、入口の大きさ（`./dev check` と CI のテストでも同じ確認が動く） |
 
-ファイル：`tools/author_review.py`（1・2・5・6）、`author_translate.py`（8・9・11）、`author_task.py`（指示書を読む）、`author_page.py`（10）、`author_terms.py`、`check_skills.py`。3・4・7 と、git を使う所は `dev`（コンテナに git がないため）。
+ファイル：`tools/author_review.py`（1・2・5・6）、`author_translate.py`（8・9・11）、`author_task.py`（指示書を読む）、`author_page.py`（10）、`author_terms.py`、`check_skills.py`。3・4・7 と、git を使う所は `dev`（worktree の `.git` は、コンテナから見えないため）。
 
 ## 2. 注文の形から変えた所
 
@@ -86,7 +86,7 @@
   | 正解に書いた選択肢が問題にない | `KeyError` で落ちる | エラーとして知らせる |
   | 問題に `doc_gaps` がある、`data/doc-gaps/` にファイルがある | 「仕様にないフィールド」のエラー、または見ない | 「2-6」のとおりに確かめる |
 
-- E2E は32件すべて成功。テストは208件 → 291件。うち10件は git を使うので、開発用コンテナでは飛ばし、Linux 側と CI で動く（Linux 側で成功を確かめた）。
+- E2E は32件すべて成功。テストは208件 → 291件。うち10件は git を使う。開発用コンテナに git がなく飛ばされていたので、ユーザーの承認を得て `Dockerfile` に git を足した（2026-12-26）。**イメージを作り直していない環境では、`./dev image` を1回動かす**（git がなければ、10件は今までどおり飛ばされる）。
 
 ### 5-2. Codex の起動
 
@@ -165,6 +165,8 @@
 - `plan_sheet.py` は、置き換えたら使わない。
 - `question-writer` の定義は直さなくてよい（コマンドは `./dev check` と `check_ccar_f.py` だけで、どちらも同じ形）。
 - 通し読みでは、`./dev review -h` と `./dev help` だけで引数が分かるかも見る。
+
+- `Dockerfile` に git を足したので、`main` に入れたあと、ほかの PC などで使うときは `./dev image` で作り直す。この PC のイメージは作り直した（全部の worktree で共通）。
 
 ### 段階7-1
 

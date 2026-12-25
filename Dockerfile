@@ -21,4 +21,10 @@ RUN pip install -r /tmp/requirements-dev.txt \
  && chmod -R a+rX /opt/ms-playwright \
  && rm -rf /var/lib/apt/lists/* /tmp/requirements-dev.txt
 
+# テストが、一時フォルダに小さなリポジトリを作るために使う（tests/test_dev.py）。
+# このリポジトリの git の操作は、ホスト側の git で行う（worktree の .git は、コンテナから見えない）
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /work

@@ -193,7 +193,7 @@ class NewFlow(unittest.TestCase):
         self.assertIn("サブエージェントの記録もありません", self.dev("review", "save", str(sheet), "zzz")[0].stderr)
 
 
-@unittest.skipUnless(shutil.which("git"), "git がない（開発用コンテナ）。CI と Linux 側で動く")
+@unittest.skipUnless(shutil.which("git"), "git がない（開発用コンテナが古いときは ./dev image で作り直す）")
 class NewFlowWithGit(NewFlow):
     """git を本当に使うところ。NewFlow のテストも、git のあるリポジトリでもう一度動く。"""
 
