@@ -2,95 +2,78 @@
   "id": "ccdvp-og-8.2-004",
   "domain": "d8",
   "ts": "8.2",
-  "setting": "coding-agents",
-  "material": "fleet-telemetry",
-  "verified": "2026-12-26",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 3,
   "pattern": "symptom",
-  "ask": "best-approach",
-  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. During each run, the console shows Claude's text messages, permission prompts, and a stop button. In telemetry, the team compares two groups of engineers who do similar tasks. For most accepted edits and commands, the `tool_decision` event has the source `user_temporary` for newer engineers and `config` for experienced ones. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. The team wants to support the way the experienced engineers supervise the agent.",
+  "ask": "root-cause",
+  "situation": "A delivery pipeline has Claude review each pull request and return a verdict of pass or block. Before the verdict could stop a merge, the team tested the reviewer on past pull requests: half had introduced a known bug, and the other half were healthy. Precision and recall of the block verdict were both high, so the team made the check required for merging. Since then, engineers have overridden most of the blocks. To find out why, the team had other engineers label a large random sample of live pull requests without seeing the verdicts. Against these labels, recall and the false-positive rate match those of the trial, but precision is far lower.",
   "keep": [
-    "What the console shows during a run: text messages, permission prompts, a stop button.",
-    "The two groups do similar tasks; the `tool_decision` source of most accepted edits and commands is `user_temporary` for newer engineers and `config` for experienced ones.",
-    "Experienced engineers interrupt more turns, usually to correct Claude's approach.",
-    "The question asks what supports the way the experienced engineers supervise, not what makes oversight strongest."
+    "Claude gives each pull request one verdict, pass or block, and the trial and the live sample both score that same verdict.",
+    "In the trial set, half of the pull requests had introduced a known bug and half were healthy.",
+    "Engineers override most of the blocks in production.",
+    "Other engineers labeled a large random sample of live pull requests without seeing the verdicts.",
+    "Against these labels, recall and the false-positive rate match the trial, but precision is far lower."
   ],
   "withhold": [
-    "What the experienced engineers' way of supervising is: watching and stepping in, not approving each call.",
-    "What the two source values mean, and that a call allowed by configuration raises no prompt, so it does not appear in the console during the run.",
-    "What the auto mode classifier judges, and what happens at the `max_turns` limit."
+    "That few live pull requests contain a bug.",
+    "That precision depends on the share of buggy changes in the set, while recall and the false-positive rate do not.",
+    "What precision, recall and the false-positive rate measure."
   ],
-  "question": "Which change would best support the way experienced engineers supervise the agent?",
-  "tests": "Human oversight design: more calls allowed by rule together with more interruptions show a shift from approving each action to monitoring and stepping in, so the product should support that way of supervising with live visibility into the agent's actions, not with more approvals.",
+  "question": "What is the most likely root cause of the overrides?",
+  "tests": "Calibration before merge gating: the precision of a reviewer depends on how common bugs are in the set as well as on the reviewer itself. High precision on a balanced set does not carry over to live changes, where the same false-positive rate produces mostly wrong blocks.",
   "correct": [
     {
-      "point": "Stream each tool call and diff to the engineer while Claude is still working.",
-      "basis": [
-        "S215",
-        "S160",
-        "S111"
-      ]
+      "point": "Buggy pull requests are a much smaller share of live changes than of the trial set, so wrong blocks on healthy ones outnumber the correct blocks.",
+      "basis": ["S142"]
     }
   ],
   "wrong": [
     {
-      "point": "Ask the engineer to approve each edit and command at a prompt before it runs.",
-      "why_wrong": "It puts these engineers back to approving each action, which is how the newer ones supervise. Their calls allowed by configuration and their frequent interruptions show another way: they let calls run and step in when something needs correcting. Approving every action adds friction without necessarily adding safety.",
+      "point": "The reviewer is less accurate on live changes than on the past ones, so it now blocks a larger share of the healthy pull requests.",
+      "why_wrong": "The share of healthy pull requests that it blocks is the false-positive rate, and that rate matches the trial. Precision can fall without any change in how the reviewer behaves.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": ["S142"]
+    },
+    {
+      "point": "The trial set held too few pull requests to give steady scores, so the high precision that the team saw there came from chance.",
+      "why_wrong": "A small set does give unsteady scores, but the large live sample reproduced both the recall and the false-positive rate of the trial. The trial measured the reviewer correctly; the mix of changes is what differs.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": ["S142", "S224"]
+    },
+    {
+      "point": "Engineers have become so used to being blocked that they override without reading the findings, and so they dismiss many correct blocks.",
+      "why_wrong": "Engineers who did not see the verdicts labeled the sample, and precision is far lower against their labels too. Most blocks really are wrong, whatever the habits of the people who override them.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": [
-        "S215"
-      ]
-    },
-    {
-      "point": "Run the sessions in `auto` permission mode, with its classifier reviewing calls before they run.",
-      "why_wrong": "The classifier takes the place of a human approver and blocks risky or unrequested actions. It does not judge whether the approach to the code is right, which is what the engineers correct, and it shows them nothing more.",
-      "kind": "knowledge",
-      "trap": "control-for-other-property",
-      "basis": [
-        "S170",
-        "S211"
-      ]
-    },
-    {
-      "point": "Set a lower `max_turns` for each run, with the engineer checking the work at every stop.",
-      "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before, so it does not help them notice when to step in.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": [
-        "S111",
-        "S215"
-      ]
+      "basis": ["S224"]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Measuring AI agent autonomy in practice",
-      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+      "title": "Claude Code: Test and tune code review with /eval-builder",
+      "url": "https://code.claude.com/docs/en/eval-builder.md"
     },
     {
-      "title": "Claude Code: Monitoring",
-      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
-    },
-    {
-      "title": "Claude Code: Choose a permission mode",
-      "url": "https://code.claude.com/docs/en/permission-modes.md"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "avoid": [
-    "The `tool_decision` source values are shown without their meaning; the explanation gives it. Do not write that `user_temporary` shows approval call by call: in Agent SDK apps, calls that match an earlier session approval also report it (S160). It only traces back to a person's choice at a prompt.",
-    "Do not say in the stem that calls allowed by configuration run without a prompt or stay out of the console. The note on the correct option says it.",
-    "Options name the change and where it applies, with no 'so that' clause. The correct option makes one change, as the others do: visibility. Do not add a way to send messages; the console already has a stop button.",
-    "Do not describe the experienced engineers' way of supervising in the stem, or write that oversight has moved, weakened, or stayed the same. Do not ask what makes oversight strongest: approving every call could then be defended.",
-    "Wrong option (approve each call): ruled out by the source `config` and the interruptions, which show another way of supervising. Right if the calls could not be undone, or if these engineers hardly ever interrupted and needed closer control.",
-    "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and because it shows them nothing more. Right if the problem were risky or unrequested commands that run without review.",
-    "Wrong option (`max_turns`): ruled out by how the limit works. Right if sessions ran on without an end.",
-    "Not offered, also sound: plan mode, where a person approves the approach before any edit.",
-    "Not offered, also sound: having Claude ask when it is unsure. The source counts such stops as a form of oversight.",
-    "Not offered, because 7.1-006 tests it: the `canUseTool` callback never receives calls that are already approved.",
-    "Do not mention actions that cannot be undone (7.1-001), a worker's approval (1.1-003), or the review of pull requests (8.2-001 to 8.2-003).",
-    "Do not use the percentages in the source. State degrees in words."
+    "Correct option: decided by the half-and-half trial set together with the unchanged recall and false-positive rate and the lower precision. With both rates fixed, only the share of buggy changes can move precision. Do not state in the stem that bugs are rare in live changes.",
+    "Correct option: do not add that the reviewer is as accurate as before; that would explain the reading of the metrics.",
+    "Wrong option (less accurate on live changes): ruled out by the matching false-positive rate. Right if that rate were clearly higher on the live sample. Write 'a larger share of the healthy pull requests', never 'more healthy pull requests', because the number of wrong blocks may well be higher.",
+    "Wrong option (trial set too small): ruled out because the large live sample gives the same recall and false-positive rate. Right if those rates also differed from the trial, or moved between identical runs.",
+    "Wrong option (override without reading): ruled out by the low precision against labels made without the verdicts. Right if precision against those labels were still high.",
+    "Do not explain precision, recall or the false-positive rate in the stem or in the options. Explain them in the notes or the explanation.",
+    "No figures or shares except 'half'; no calculation in the stem or the options.",
+    "Not offered, fixes and not causes: block only on some kinds of finding, raise the bar for a block, rebuild the trial set with the live mix, run without blocking first.",
+    "Do not name product commands, settings or Claude Approvals.",
+    "Keep apart from the planned items of this skill and of 5.2: a trial with buggy changes only, rules scored on the bugs they were written from, comments that disappear when noise drops, and an agreement rate on a sample in which most cases pass."
   ]
 }
