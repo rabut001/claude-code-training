@@ -10,30 +10,31 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "An agent works for days at a time and calls the Messages API in its own loop. To catch runaway use, a monitor queries the organization's usage report every minute. It alerts when the tokens of the agent's API key in any one hour are far above the normal level. Last week, the agent got stuck and repeated the same expensive calls. Its use was far above the alert level from the first hour. The monitor ran without errors, but the alert did not fire until many hours later.",
+  "situation": "An agent works for days at a time and calls the Messages API in its own loop. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls, but the alert fired only many hours later. Until then, every query had succeeded and returned normal use. The next day, the same query showed use far above the alert level from the first hour.",
   "keep": [
     "The agent calls the Messages API in its own loop.",
-    "The monitor queries the organization's usage report every minute and alerts on the tokens of the agent's API key in any one hour.",
-    "The use was far above the alert level from the first hour, but the alert fired many hours later."
+    "The monitor queries the organization's Usage and Cost Analytics API every minute and alerts on the tokens of the agent's API key in any one hour.",
+    "Until the alert, every query succeeded and returned normal use; the next day, the same query showed use far above the alert level from the first hour."
   ],
   "withhold": [
-    "That the report receives its data late.",
+    "That the usage data of this API arrives late.",
     "That asking more often, or for finer detail, does not make the data newer."
   ],
-  "question": "Which change would best make the alert fire soon after such a loop starts?",
-  "tests": "Anomalous usage and alerting: an alert is only as fast as the data that it reads, so drive it from the usage reported with each response, not from a report that is filled later.",
+  "question": "Which change would best let the alert fire within minutes after such a loop starts?",
+  "tests": "Anomalous usage and alerting: an alert is only as fast as the data that it reads, so drive it from the usage reported with each response, not from an organization-wide report that is filled later.",
   "correct": [
     {
-      "point": "Add up the usage field of each API response in the agent's code, and alert on the hourly total, so that the check follows each call.",
+      "point": "Add up the usage field of each API response in the agent's code, and alert on their recent rate, so that the check follows each call.",
       "basis": [
         "S42",
+        "S43",
         "S24"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Request the report in one-minute buckets instead of hourly ones, so that a sudden rise is not hidden inside a longer period.",
+      "point": "Request the usage in one-minute buckets instead of hourly ones, so that a sudden rise is not hidden inside a longer period.",
       "why_wrong": "Smaller buckets give finer detail of the same data. They do not arrive sooner.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -43,7 +44,7 @@
     },
     {
       "point": "Compare the key's tokens with its usual level for that time of day, so that an unusual rise is recognized at a lower level of use.",
-      "why_wrong": "The use was far above the alert level from the first hour. The monitor still has to wait for the report to show it.",
+      "why_wrong": "Until the alert, the queries returned normal use, so a finer comparison would have found nothing unusual either.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -51,8 +52,8 @@
       ]
     },
     {
-      "point": "Query the organization's cost report instead, since repeated expensive calls show up in the spending before they stand out in the tokens.",
-      "why_wrong": "The cost report is no fresher than the usage report, so spending does not show up there first.",
+      "point": "Query the cost data of the same API instead, since repeated expensive calls show up in the spending before they stand out in the tokens.",
+      "why_wrong": "The cost data is no fresher than the usage data, so spending does not show up there first.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -72,11 +73,11 @@
   ],
   "avoid": [
     "Wrong option (one-minute buckets): fails because finer is not fresher. Right if short spikes were lost in an hourly total. This is the most tempting option.",
-    "Wrong option (usual level for the time of day): fails because the use was already far above the alert level. Right if the rise had been too small for a fixed level.",
+    "Wrong option (usual level for the time of day): fails because the use was already far above the alert level. Right if the data had shown a rise that was too small for a fixed level.",
     "Wrong option (cost report): fails because its data is no fresher. Right if the team wanted to reconcile spending.",
-    "Not offered: the older usage report, which usually receives its data sooner. The correct option is still faster.",
+    "Not offered: moving the monitor to the legacy Usage and Cost API. Its data usually appears within about 30 minutes, and only for periods that have ended [S43], so it cannot meet 'within minutes' in the question.",
     "Not offered, limits and not alerts (6.1): a budget for a session, or a maximum number of turns.",
-    "Not offered: asking for the report more often. It is already queried every minute.",
-    "Do not say in the stem that the report lags, and do not give a number of hours."
+    "Not offered: asking the API more often. It is already queried every minute.",
+    "Do not say in the stem that the usage data lags, and do not give a number of hours."
   ]
 }
