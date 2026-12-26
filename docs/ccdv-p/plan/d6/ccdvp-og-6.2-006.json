@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-6.2-006",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "A long-running agent works with one user for hours. Each request sends the whole conversation so far, with prompt caching on, and the turns follow one another closely. To answer easy turns faster, the application now lowers the effort setting on the requests for those turns. Traces show that exactly those turns start later than they did before and have few cache reads, while the other turns still read nearly everything from the cache. The model in use supports every change listed below.",
+  "keep": [
+    "Each request sends the whole conversation, with prompt caching on.",
+    "The application lowers the effort setting on the requests for easy turns only.",
+    "Exactly those turns start later and have few cache reads; the others still read nearly everything.",
+    "The turns follow one another closely.",
+    "The model supports every change listed below."
+  ],
+  "withhold": [
+    "That changing the request's effort setting makes the cached conversation unusable for that request.",
+    "That effort can be set in a message; say only that the model supports every change listed."
+  ],
+  "question": "Which change best gives the easy turns both a lower effort level and an early start?",
+  "tests": "Effort-level tuning and cache checkpointing: the request's effort setting is part of what the cache matches, so changing it loses the cached conversation. A level set in a message added at the end keeps everything before it cached.",
+  "correct": [
+    {
+      "point": "Keep the request's effort setting unchanged, and set the lower level in a system message that is added at each easy turn.",
+      "basis": [
+        "S360",
+        "S57",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Lower the request's effort setting by one more level on easy turns, so that Claude spends even less time thinking before it replies.",
+      "why_wrong": "The setting still differs from the other turns, so the whole conversation is processed again first.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57",
+        "S51"
+      ]
+    },
+    {
+      "point": "Choose the longer cache lifetime for the conversation, so that its entry is still available when the next easy turn arrives.",
+      "why_wrong": "The turns follow one another closely, so the entry has not expired; it does not match the changed setting.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Put a cache breakpoint at the end of the conversation on each easy turn, so that the request reads all the earlier turns from the cache.",
+      "why_wrong": "A breakpoint cannot make the request match entries that were written under a different effort setting.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Per-message effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort-per-message.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one more level lower): ruled out by the slow start, which comes before any thinking. Right if the easy turns read the cache and spent long on thinking.",
+    "Wrong option (longer lifetime): ruled out by 'the turns follow one another closely'. Right if easy turns came after long pauses.",
+    "Wrong option (breakpoint): ruled out because the change of setting causes the misses. Right if no breakpoint covered the recent turns and the other turns missed too.",
+    "Not offered, it gives up the lower effort: one effort setting for the whole session. That is the documented choice on a model without the per-message setting.",
+    "Not offered, it could be defended: a prompt that asks for brief thinking, or turning thinking off.",
+    "Not offered (6.1-002): a smaller model for easy turns.",
+    "In the explanation, say that a later message must raise the level again for a harder turn, and that the per-message setting is in beta on select models.",
+    "Do not name the feature or its beta header in the question text or the options."
+  ]
+}
