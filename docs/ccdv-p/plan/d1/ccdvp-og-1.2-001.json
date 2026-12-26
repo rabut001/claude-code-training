@@ -1,0 +1,97 @@
+{
+  "id": "ccdvp-og-1.2-001",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "long-running-agent",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A research agent built on the Agent SDK works on each user's report for days. The application keeps every session ID in its own database and resumes the session by that ID whenever the user returns. This works while the session's container is running. When a host is drained for maintenance, its containers are removed, and identical ones start on another host. Sessions resumed there have none of the earlier conversation, and the agent cannot open the draft files that it wrote before the move.",
+  "keep": [
+    "The application already has the session ID and resumes by it, and this works until the container is removed.",
+    "Two separate symptoms after the move: the earlier conversation is missing, and the draft files are missing.",
+    "The old container is removed when its host is drained."
+  ],
+  "withhold": [
+    "Where the SDK keeps transcripts and working files.",
+    "That a session store holds transcripts only."
+  ],
+  "question": "Which TWO changes together let a session continue on the new host as it was?",
+  "tests": "Session persistence: a session's transcript and its working files are separate state on the container's local disk. Both are lost with the container, and each needs its own durable copy.",
+  "correct": [
+    {
+      "point": "Attach a session store that mirrors each transcript to shared storage, and resume by ID from that store on the new host.",
+      "basis": [
+        "S112",
+        "S113",
+        "S116"
+      ]
+    },
+    {
+      "point": "Keep each session's working directory on durable storage, and mount or copy it back before the session resumes.",
+      "basis": [
+        "S116"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Route each session to one container by hashing its ID, so that every request reaches the container that holds its state.",
+      "why_wrong": "Pinning helps only while that container exists. Here the container is removed when its host is drained, and its local state goes with it.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S116"
+      ]
+    },
+    {
+      "point": "Turn on file checkpointing, and rewind to the latest checkpoint on the new host so that the agent's drafts come back.",
+      "why_wrong": "File checkpointing undoes edits on the same machine. Its backups are written to the local disk and are not mirrored, so they are lost with the container too.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S113",
+        "S114"
+      ]
+    },
+    {
+      "point": "Interrupt the agent cleanly before each drain, so that its current turn ends and is recorded before the container is removed.",
+      "why_wrong": "A clean interrupt completes the record of the last turn, but that record is still on the disk of the container that is removed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S116",
+        "S137"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hosting the Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting.md"
+    },
+    {
+      "title": "Agent SDK: Persist sessions to external storage",
+      "url": "https://code.claude.com/docs/en/agent-sdk/session-storage.md"
+    },
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions.md"
+    }
+  ],
+  "avoid": [
+    "Correct options: each one fixes one symptom, and neither depends on the other.",
+    "Wrong option (route to one container): the removed container rules it out. Right if containers stayed up and requests only reached the wrong one.",
+    "Wrong option (file checkpointing): the removed local disk rules it out. Right if the user wanted to undo the agent's edits in a running container.",
+    "Wrong option (clean interrupt): the removed local disk rules it out. Right if resumed sessions had their history but ended in an unfinished turn.",
+    "Not offered, because it is an equally good answer: one mounted volume that holds both the transcript directory and the working directory.",
+    "Not offered, because it is a defensible alternative: pass saved results into a fresh session.",
+    "In the stem, do not say that anything is on local disk. Say only what is missing after the move.",
+    "Do not suggest that the session ID was lost or that the working directory path changed: the containers are identical.",
+    "Keep apart from ccdvp-og-1.2-008, which is about splitting the loop, the log, and the sandbox."
+  ]
+}
