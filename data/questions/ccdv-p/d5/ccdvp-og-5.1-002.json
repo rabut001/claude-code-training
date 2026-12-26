@@ -6,36 +6,36 @@
   "subdomain": "5.1 Evaluation System Design",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "An agent resolves alerts on services. Its tools read logs, metrics, and runbooks, and can restart services. It must read a service's runbook before changing that service. In the evaluation suite, a case passes only if its tool calls match a recorded run in the same order. A new model fails most cases. In each failed run, it read the runbook first and left the service in the correct state, but checked logs and metrics in another order. Which way of grading would work best for this and later model upgrades?",
+    "question": "An agent edits network configurations through tools, and a regression suite gates every change to its model or prompt. A task passes only if all three graders pass: an outcome grader on the final configuration, an assertion that the mandatory `validate_config` call came before `apply_config`, and an exact match of the tool calls against a reference trajectory. With a newer model, the pass rate collapses. The outcome grader and the assertion pass as often as before; only the trajectory match fails. Which change makes the suite a reliable gate for this model and later ones?",
     "options": [
       {
         "id": "a",
-        "text": "Record the new model's runs as the expected ones after confirming their results, so that the suite matches how it works.",
-        "note": "The next model may choose yet another valid order, and it would fail for the same reason."
+        "text": "Record new reference trajectories from the new model's runs that reach the right outcome, and require all three graders to pass.",
+        "note": "The path changed while the results held, so new recordings will break again at the next change."
       },
       {
         "id": "b",
-        "text": "Grade only the final state of the service, whatever tools the agent called on the way to that state.",
-        "note": "A run that skips the runbook can still end in the correct state, so a broken rule would pass."
+        "text": "Give the three graders equal weights, and pass a task when its score reaches the level of any two of them.",
+        "note": "A run that skips the mandatory validation could then pass on the other two graders."
       },
       {
         "id": "c",
-        "text": "Compare the runbook reads and other tool calls with the recorded run as an unordered set, so that any order passes.",
-        "note": "Without order, a run that reads the runbook only after the change would pass."
+        "text": "Take the trajectory match out of the scoring, and require both the outcome grader and the assertion to pass.",
+        "note": "A gate should check the result and the steps that must always hold, not the one path that an earlier version took."
       },
       {
         "id": "d",
-        "text": "Grade the final state of the service, and add a separate check that the runbook was read before any change.",
-        "note": "More than one path can be right, so check the result, plus only the step that must hold on every path."
+        "text": "Take the trajectory match and the assertion out of the scoring, and let the outcome grader alone decide each task.",
+        "note": "The final configuration looks the same whether or not it was validated, so a skipped validation would go unnoticed."
       }
     ],
-    "explanation": "Behavioral checks should judge the outcome and the few steps that are required, because agents often find valid paths that a recorded sequence does not contain."
+    "explanation": "Agents often find valid paths that the author of a task did not foresee, so grade the outcome and assert only the steps that are mandatory."
   },
   "ja": {
     "status": "todo"
