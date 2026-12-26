@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-2.1-005",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "multi-tenant-service",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A service calls Claude for many customers' tenants through a cloud platform. It uses the platform's regional endpoint for one EU region. When that region had an outage, every call failed for hours, so no tenant could use the service. For the same model, the platform also offers a multi-region endpoint for the EU and a global endpoint, and both kept working during the outage. All tenants' requests must be processed inside the EU, but no tenant requires a particular region. The team wants the service to keep running through the next outage of a single region.",
+  "keep": [
+    "The service calls Claude through a regional endpoint for one EU region.",
+    "The region's outage made every call fail for hours.",
+    "The platform offers the same model on an EU multi-region endpoint and on a global endpoint, and both kept working.",
+    "All requests must be processed inside the EU; no tenant requires a particular region."
+  ],
+  "withhold": [
+    "Where each endpoint type sends requests.",
+    "That a regional endpoint fails together with its region, whichever model or capacity is used there."
+  ],
+  "question": "Which approach best meets these requirements?",
+  "tests": "Cross-region fallbacks: a regional endpoint fails with its region. A multi-region endpoint can route around the failed region and stays inside its geography, while a global endpoint can send requests to any region.",
+  "correct": [
+    {
+      "point": "Send the calls to the EU multi-region endpoint; accept that requests are no longer processed in one known region.",
+      "basis": [
+        "S01",
+        "S29"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the calls to the global endpoint; accept that the platform chooses the region for each request.",
+      "why_wrong": "The global endpoint can send requests to any region with capacity, including regions outside the EU.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S29"
+      ]
+    },
+    {
+      "point": "Keep the regional endpoint and reserve provisioned throughput there; accept a fixed commitment for the reserved capacity.",
+      "why_wrong": "Reserved capacity in the region protects against congestion, but it is unavailable when the region itself is down.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S29"
+      ]
+    },
+    {
+      "point": "Keep the regional endpoint and fail over to a second Claude model there; accept some differences between the models' answers.",
+      "why_wrong": "The outage affected the region and not one model, so a second model behind the same endpoint fails with it.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S29"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Claude models on Google Cloud (Google managed)（地域の endpoint）",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md"
+    },
+    {
+      "title": "Claude API: Amazon Bedrock",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the outage of one region and from the EU requirement. The EU multi-region endpoint covers several regions inside the EU [S29].",
+    "Wrong option (global endpoint): ruled out by processing inside the EU. Right if requests could be processed anywhere.",
+    "Wrong option (provisioned throughput): ruled out by the outage of the whole region. Right if calls failed because of congestion in a healthy region.",
+    "Wrong option (second model): ruled out by the outage of the whole region. Right if only one model were overloaded and the others had capacity.",
+    "Not offered, as good: client-side failover to a regional endpoint in a second EU region. It gives the same protection with more work.",
+    "Do not explain in the stem where each endpoint type sends requests. Name the types only as what this platform offers for this model, because that varies by platform and model.",
+    "Do not name the platform, and do not mention prices: the endpoint types are priced differently, and the item must not turn on that.",
+    "Keep the EU requirement to one sentence, as a condition on processing. Do not name a law or a contract. Residency as the binding constraint among three demands is CCAR-P 2612 sample 1.",
+    "Say 'processed', not 'stored'."
+  ]
+}
