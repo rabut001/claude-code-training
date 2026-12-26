@@ -371,3 +371,13 @@
 | screening service / verdict | 審査サービス / 判定 | ツール呼び出しの審査の文脈 |
 | customer lookup tool | 顧客検索ツール | CCDV-P 7.1-002 の問題別の申し送り。注文・記録などの lookup＝照会と区別する |
 | primary model | プライマリーモデル | |
+| precision | 適合率 | 検索や評価の文脈 |
+| false-positive rate | 偽陽性率 | |
+| groundedness | グラウンデッドネス（groundedness） | 問題文の初出だけ英語を添える。2回目からは「グラウンデッドネス」 |
+| confidence interval | 信頼区間 | |
+| Cohen's kappa | コーエンのカッパ係数 | 2回目からは「カッパ係数」 |
+| stratified sample | 層化サンプル | |
+| cascade / router | カスケード / ルーター | モデルの使い分けの設計 |
+| BM25 | BM25 | 補足だけで説明する |
+| retriever | 検索器 | |
+| tool search tool | ツール検索ツール | |

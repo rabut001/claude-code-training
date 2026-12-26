@@ -38,7 +38,31 @@
     "explanation": "An indicator must count the event that users care about: a finished report, which needs both the `subtype` `success` and `is_error` set to `false`."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "定期実行のジョブが、Agent SDK を使ってレポートを書きます。各実行のあと、ワーカーは `ResultMessage` の `result` のテキストをレポートとして保存します。サービスレベル指標は、`ResultMessage` の `subtype` が `success` である実行の割合を示しており、ほぼすべての実行が該当します。それでも、保存されたレポートの一部には、Claude API からのレート制限のメッセージしか入っていません。それらの実行のログでは、`subtype` が `success`、`is_error` が `true` で、`result` にそのメッセージが入っています。この指標がそれらを良好な実行として数えている理由として、最も考えられるものはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`is_error` は実行の途中で失敗したツール呼び出しを示し、`success` は Claude がその失敗を回避して最後まで進めたことを示す",
+        "note": "Claude が失敗を回避していたなら、`result` にはレポートが入るはずです。ここでの `is_error` は実行全体についてのものです。"
+      },
+      {
+        "id": "b",
+        "text": "`ResultMessage` は SDK がまだリクエストを再試行している間に送られるため、その `subtype` は最終的な失敗より前の状態を示している",
+        "note": "`ResultMessage` はループの終了を示しており、すでに最終的なエラーを含んでいます。"
+      },
+      {
+        "id": "c",
+        "text": "`success` はエージェントループが終わったことを示し、最後の API リクエストが失敗した場合にもループはこの形で終わる",
+        "note": "`subtype` が示すのはループがどう終わったかであり、作業が完了したかどうかではありません。`is_error` は作業が完了しなかったことを示しています。"
+      },
+      {
+        "id": "d",
+        "text": "実行はターン数の上限に達し、SDK はそれを通常の終了として扱うため、`result` には最後に発生したエラーが残っている",
+        "note": "ターン数の上限には固有のエラーの `subtype` があり、`result` のテキストは残りません。"
+      }
+    ],
+    "explanation": "指標は、ユーザーが重視する出来事を数えなければなりません。ここではレポートの完成であり、それには `subtype` が `success` であることと、`is_error` が `false` であることの両方が必要です。"
   },
   "references": [
     {
