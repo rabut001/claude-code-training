@@ -2,62 +2,59 @@
   "id": "ccdvp-og-5.1-007",
   "domain": "d5",
   "ts": "5.1",
-  "setting": "long-running-agent",
-  "material": "architecture",
+  "setting": "chat-assistant",
+  "material": "eval-results",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "direct",
-  "ask": "most-effective",
-  "situation": "An agent migrates code for hours at a time, in a loop with a system prompt, tools, and a turn limit. To compare models, the team sends each evaluation task as a single API request without tools, and grades the reply. A new model scored higher than the current one, so the team switched to it and changed nothing else. In production, the agent now completes fewer migrations than before.",
+  "ask": "best-approach",
+  "situation": "A support agent resolves customer requests without review, and customers expect it to work every time. The release gate runs every evaluation task ten times and reports pass@10 and pass^10. For a new system prompt, pass@10 is higher than for the current one, while pass^10 is clearly lower. The tasks and graders have not changed.",
   "keep": [
-    "The agent runs in a loop with a system prompt, a set of tools, and a limit on turns.",
-    "The evaluation sends each task as a single API request without tools, and grades the reply.",
-    "The new model scored higher, and only the model was changed.",
-    "The agent now completes fewer migrations."
+    "The agent resolves requests without review, and customers expect it to work every time.",
+    "For the new prompt, pass@10 is higher and pass^10 is clearly lower.",
+    "The tasks and graders have not changed."
   ],
   "withhold": [
-    "That the evaluation tested something other than the agent that runs in production.",
-    "That a result belongs to the model and its setup together."
+    "What pass@10 and pass^10 mean.",
+    "Which of the two metrics fits this agent.",
+    "That the two metrics move apart as the number of trials grows."
   ],
-  "question": "Which change to the evaluation would best predict how the next model performs in this agent?",
-  "tests": "Release criteria for model and agent changes: a result belongs to the model together with its harness (system prompt, tools, limits). Run the gate on the configuration that will be deployed.",
+  "question": "Which reading should decide the release?",
+  "tests": "pass@k and pass^k as release criteria: pass@k counts at least one success in k trials, and pass^k requires all k trials to succeed. An agent that customers rely on every time is judged by pass^k.",
   "correct": [
     {
-      "point": "Run each model in the agent's own loop, with its prompt, tools, and turn limit, and grade the finished migrations.",
+      "point": "The new prompt makes the agent less reliable, because fewer tasks succeed on every attempt.",
       "basis": [
-        "S01",
-        "S205",
-        "S224"
+        "S205"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add the production system prompt and the tool definitions to each request, and grade the first reply that the model gives.",
-      "why_wrong": "One reply does not show how the model uses tool results or keeps going over many turns, which is where migrations succeed or fail.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
-      "basis": [
-        "S205",
-        "S224"
-      ]
-    },
-    {
-      "point": "Build the evaluation tasks from recent production migrations, and send each one to the model as a single request.",
-      "why_wrong": "The tasks would be realistic, but the model would still answer once, without tools or a loop.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The new prompt is better, because the agent can now solve tasks that it could not solve before.",
+      "why_wrong": "Pass@10 counts a task that succeeds once in ten attempts, which is not what customers expect.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S205"
       ]
     },
     {
-      "point": "Send each request several times to both models, and compare the averages so that chance has less effect on the scores.",
-      "why_wrong": "The scores would be steadier, but they would still measure single replies and not the work of the agent.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The result is not usable yet, because both metrics should move together once there are enough trials.",
+      "why_wrong": "The two metrics move apart as the number of trials grows; they do not converge.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "The suite is saturated, because the metrics disagree, so harder tasks are needed before a decision.",
+      "why_wrong": "Saturation means that nearly every task passes, and pass^10 has just fallen.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S205"
       ]
@@ -67,20 +64,15 @@
     {
       "title": "Anthropic: Demystifying evals for AI agents",
       "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
-    },
-    {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "avoid": [
-    "Correct option: follows from an evaluation without tools or a loop, and an agent that needs both.",
-    "Wrong option (prompt and tool definitions, first reply), the most tempting: right if the product made one call and used only the first reply.",
-    "Wrong option (tasks from production): right if the evaluation already ran the agent, but on tasks unlike the real ones.",
-    "Wrong option (several runs): right if the two models had scored close together and the order changed from run to run.",
-    "Not offered, a release step and not an evaluation (2.3): moving a small share of the work to the new model first.",
-    "Not offered: adjusting the prompt for the new model. It may be the next step, but the question is how to evaluate.",
-    "Only the model changed, so this is not about separating changes that shipped together (ccdvp-og-2.3-005).",
-    "Do not quote the difference in points that S224 reports."
+    "The user approved this stem and these four options (`review/harder-samples.md`, 5.1-007). Keep their wording.",
+    "Wrong option (the new prompt is better): right for a tool that proposes many solutions, where one success is enough.",
+    "Wrong option (not usable yet): right if one metric swung between identical runs of the same version.",
+    "Wrong option (saturated): right if both versions passed nearly every task on every attempt.",
+    "The guide does not contain pass@k and pass^k; they come from S205. The notes or the explanation must say what each one means.",
+    "'ten times', pass@10 and pass^10 belong to the names of the metrics. Do not add rates or calculations.",
+    "Not offered: a floor for each metric set in advance, and a gradual rollout."
   ]
 }
