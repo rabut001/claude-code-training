@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-5.2-007",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "knowledge-assistant",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A knowledge assistant retrieves passages from a document collection, and Claude answers from them. A judge model receives the question and the answer, and marks the answer supported or unsupported. To check the judge, raters see the question, passages, answer, and the judge's mark on one screen, then enter a label. Their labels almost always match the marks. An audit by people who saw no marks found many answers marked supported whose claims appear in none of the passages.",
+  "keep": [
+    "The judge receives only the question and the answer.",
+    "The raters see the judge's mark before they enter their own label.",
+    "The audit, done without the marks, found answers marked supported whose claims appear in none of the passages."
+  ],
+  "withhold": [
+    "That the judge cannot check support without the passages.",
+    "That the raters follow the mark they are shown."
+  ],
+  "question": "Which TWO changes best fix how the judge grades and how it is checked?",
+  "tests": "Calibration and rubric design: human labels test a judge only if people label without seeing its verdict, and a judge can check support only against evidence that it is given.",
+  "correct": [
+    {
+      "point": "Send the retrieved passages to the judge with the question and answer, and have it check each claim against them.",
+      "basis": [
+        "S01",
+        "S205",
+        "S32"
+      ]
+    },
+    {
+      "point": "Hide the judge's mark until a rater has entered a label, and recompute the agreement from labels collected this way.",
+      "basis": [
+        "S01",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Assign several raters to each answer on the same screen, and compare the judge's mark with the label that most of them choose.",
+      "why_wrong": "Every rater would still see the mark first, so the majority can follow it too.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Tell the judge to grade more strictly, and to mark an answer unsupported whenever one of its claims sounds doubtful.",
+      "why_wrong": "Without the passages, the judge can only tell how a claim sounds, not whether a passage supports it.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Report the agreement between raters and judge corrected for chance, so that lucky matches no longer raise the figure.",
+      "why_wrong": "The labels match because the raters see the mark, not by luck; the corrected figure rests on the same labels.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (several raters, same screen): ruled out by the mark on the screen. Right if raters labeled without the mark and single labels were unsteady.",
+    "Wrong option (stricter grading): ruled out by what the judge receives. Right if the judge had the passages and let weak support through.",
+    "Wrong option (agreement corrected for chance): ruled out by the mark on the screen. Right if raters labeled without the mark and nearly all the answers were good.",
+    "Each correct option stands alone: one repairs the judge's input, the other repairs the labels that test it.",
+    "Not offered: an 'Unknown' verdict for the judge (near a CCDV-F 2612 item).",
+    "Not offered, a repair of the assistant and not of the judge: changing the retrieval or the assistant's prompt.",
+    "Do not say in the stem that the raters are influenced, or that the judge lacks what it needs."
+  ]
+}
