@@ -6,48 +6,48 @@
   "subdomain": "8.4 Organization-Wide Coding Agent Configuration",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "A company runs an LLM gateway for Claude Code. The gateway holds the provider credential, stops requests from teams that have used up their budget, and logs each developer's usage. Managed settings on every company machine contain the gateway's address. Most developers work through it, but some have configured Claude Code on these machines to call Claude through their personal cloud provider accounts. The gateway's logs show nothing from those sessions. All Claude Code use on company machines must stay within team budgets and appear in these logs. Which approach best meets this requirement?",
+    "question": "An organization manages Claude Code through the managed settings in the claude.ai admin console, which turn on OpenTelemetry export to the company's collector. One department moves to a new third-party LLM gateway and must stay on it. Its developers export the gateway's address as `ANTHROPIC_BASE_URL` in their shells, and their requests to Claude work. Since then, the collector receives data only from the other departments. In `/status`, the `Setting sources` line on the other laptops lists `Enterprise managed settings (remote)`. On this department's laptops, that entry is missing. Which change best restores their telemetry?",
     "options": [
       {
         "id": "a",
-        "text": "At the gateway, require company sign-in and issue each developer a separate credential, so that every request counts against the right person's team.",
-        "note": "The sessions in question never call the gateway, so its sign-in and credentials do not affect them."
+        "text": "Configure the gateway to forward the OpenTelemetry data of these sessions to the company's collector.",
+        "note": "The export is not turned on in these sessions, so there is nothing to forward."
       },
       {
         "id": "b",
-        "text": "Through managed settings, export usage telemetry from Claude Code on every machine, so that sessions outside the gateway are recorded alongside the others.",
-        "note": "The company would see this usage, but nothing would stop those sessions when a team's budget runs out."
+        "text": "Deploy the telemetry settings to the department's laptops as a managed settings file or an MDM profile.",
+        "note": "With another base URL in the shell, Claude Code skips the console's settings, so the policy must reach the machine another way."
       },
       {
         "id": "c",
-        "text": "Connect the gateway to a cloud provider as a second upstream, so that developers who prefer that provider can reach it through the gateway.",
-        "note": "Developers could choose this route, but their sessions could still go straight to their personal accounts."
+        "text": "Turn on `forceRemoteSettingsRefresh` in the admin console, to make sessions wait for fresh settings at startup.",
+        "note": "This setting comes from the console too, and a session that skips the fetch does not wait for it."
       },
       {
         "id": "d",
-        "text": "In managed settings, allow the gateway as the only provider, so that Claude Code refuses any session that is set to call another endpoint.",
-        "note": "A gateway controls only the traffic that reaches it, so the client must be prevented from going anywhere else."
+        "text": "Add the gateway's address to the managed `env` block in the admin console, to replace the value from the shell.",
+        "note": "That block arrives with the console's other settings, which do not reach these sessions."
       }
     ],
-    "explanation": "Pair the gateway's address with a client-side rule in managed settings, such as `allowedProviders`, that refuses every other destination."
+    "explanation": "A change of endpoint can also change how policy arrives: sessions that do not fetch the console's settings need them delivered to the device."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Other LLM gateways",
-      "url": "https://code.claude.com/docs/en/llm-gateway.md"
+      "title": "Claude Code: Configure server-managed settings",
+      "url": "https://code.claude.com/docs/en/server-managed-settings.md"
     },
     {
-      "title": "Claude Code: Set up Claude Code for your organization",
-      "url": "https://code.claude.com/docs/en/admin-setup.md"
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
     }
   ],
   "source": {
