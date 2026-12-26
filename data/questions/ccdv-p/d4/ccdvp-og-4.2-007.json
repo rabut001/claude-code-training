@@ -6,50 +6,50 @@
   "subdomain": "4.2 Incident Response and Learning Loops",
   "type": "multi",
   "select": 2,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "a",
+    "b",
     "d"
   ],
   "en": {
-    "question": "Several applications call Claude through a shared gateway. One gateway function lists the tasks agreed in a meeting, calling Claude for each part of the transcript. When many calls to Claude are failing, this function enters a reduced mode: to make fewer calls, it processes only the first part. The result keeps its usual format. During the last incident, applications saved these lists as complete, and users relied on them. The gateway team's banner in each application said only that the incident's cause was being investigated. Which TWO changes would best help applications and users handle reduced results?",
+    "question": "Several applications use the Anthropic SDK and send their Claude calls through a shared gateway. During a short outage, Claude answered many calls with status 529 or 500. For each of them, the gateway returned status 400 and a body that said only that Claude was unavailable. The applications' logs show one attempt for each failed call, although the SDK's retries were on. Afterward, the gateway team sent Anthropic support the times of these calls and the gateway's error text, but support could not find the calls. Which TWO changes would best improve the response to the next outage?",
     "options": [
       {
         "id": "a",
-        "text": "Have the banner name the task list function, say that lists may be missing tasks, and tell users to check the transcript for now.",
-        "note": "Users need to know what is affected, what it means for them, and what to do until it is resolved."
+        "text": "Raise the SDK's retry limit in the applications, so that a call survives a longer outage.",
+        "note": "Retries were already on; the SDK does not repeat a call that comes back as 400, whatever the limit is."
       },
       {
         "id": "b",
-        "text": "Have the banner give the suspected cause, marked as not yet confirmed, and update it whenever the investigation reaches a new finding.",
-        "note": "A cause does not tell users that their lists may be incomplete, so they would still rely on them."
+        "text": "Return Claude's original status and error body from the gateway to the application, instead of the gateway's own.",
+        "note": "The SDK decides from the status whether to retry, so callers need the real failure and not a rewritten one."
       },
       {
         "id": "c",
-        "text": "Describe the reduced mode in the gateway's developer guide, so that every application team knows that lists can be partial in an incident.",
-        "note": "A guide says that partial lists can occur, but an application still cannot tell which response is one."
+        "text": "Create a trace ID in the gateway for each call, write it to the gateway's log, and quote it to support.",
+        "note": "The ID exists only in the gateway, so Anthropic cannot search for it."
       },
       {
         "id": "d",
-        "text": "Add a field to every response that says whether the whole transcript was covered, so that an application can mark or redo a partial list.",
-        "note": "A calling system can treat a reduced result differently only if the response itself says that it is reduced."
+        "text": "Record the request ID from each failed Claude response in the gateway, and include it in support requests.",
+        "note": "Every Claude response carries a request ID, also when it is an error, and support finds a call by it."
       },
       {
         "id": "e",
-        "text": "Log every reduced response at the gateway, and alert the gateway team as soon as the reduced mode starts, so that it is never overlooked.",
-        "note": "This informs only the gateway team; the applications and their users still cannot tell that a list is partial."
+        "text": "Keep status 400, but name the original error type in the gateway's text, so that the SDK recognizes an outage.",
+        "note": "The SDK decides from the status, not from the text, so an outage would still look like a bad request."
       }
     ],
-    "explanation": "During an incident, tell calling systems in the response, and users in the notice, what is affected and how, rather than what may have caused it."
+    "explanation": "During an outage, an intermediate layer has to pass on the facts that others act on: the real status for calling systems, and Claude's request ID for support."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "source": {
