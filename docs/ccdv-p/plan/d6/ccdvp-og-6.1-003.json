@@ -10,12 +10,13 @@
   "difficulty": 1,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A coding agent built on Claude fixes bugs that users report in tickets. Every ticket goes to a larger model, at the lowest effort level that still fixes as many bugs. The team wants to cut the cost further without fixing fewer bugs. In a trial, a smaller Claude model fixed most of the bugs and the rest needed the larger model, but the tickets gave no sign of which bugs those would be. After each fix, the pipeline runs a test suite, which the team trusts to catch a bad fix. Some fixes may take longer.",
+  "situation": "A coding agent built on Claude fixes bugs reported in tickets. Each ticket comes with a test that reproduces the bug. Every ticket goes to a larger model, at the lowest effort level that fixes as many bugs as higher levels do. The team wants to cut the cost further without fixing fewer bugs. In a trial, a smaller Claude model fixed most of the bugs and the rest needed the larger model, but the tickets gave no sign of which bugs those would be. After each fix, the pipeline runs a test suite, which includes the ticket's test and reliably catches bad fixes. Some fixes may take longer.",
   "keep": [
-    "Every ticket now goes to a larger model, at the lowest effort level that still fixes as many bugs.",
+    "Each ticket comes with a test that reproduces the bug.",
+    "Every ticket now goes to a larger model, at the lowest effort level that fixes as many bugs as higher levels do.",
     "The smaller model fixes most bugs, and the rest need the larger model.",
     "The tickets give no sign of which bugs need the larger model.",
-    "A trusted test suite runs after each fix.",
+    "After each fix, the pipeline runs a test suite, which includes the ticket's test and reliably catches bad fixes.",
     "Some fixes may take longer."
   ],
   "withhold": [
@@ -65,8 +66,9 @@
   ],
   "avoid": [
     "Wrong option (rate difficulty first): ruled out by the tickets giving no sign of difficulty. Right if tickets showed which bugs are hard.",
-    "Wrong option (stated confidence): ruled out by the trusted test suite, which is a better signal. Right, at most, if nothing could check the result.",
+    "Wrong option (stated confidence): ruled out by the test suite, which reliably catches bad fixes and is a better signal. Right, at most, if nothing could check the result.",
     "Wrong option (retry on the smaller model): ruled out by the bugs that need the larger model. Right if failures were random and not a matter of ability.",
+    "Do not drop the test that comes with each ticket. The existing tests passed while the reported bug was there, so without it a fix that changes nothing would pass and never reach the larger model.",
     "Do not write in the stem that failure is visible only after the work, or use the words cascade and router.",
     "Not offered: a lower effort level for every ticket on the larger model. The docs say to try it first, and the stem says that the team already has.",
     "Not offered, can be defended: a larger model that plans or advises while the smaller one writes the fix.",
