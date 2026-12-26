@@ -1,0 +1,100 @@
+{
+  "id": "ccdvp-og-8.1-003",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A fleet of coding agents works through a list of features in one repository. Each agent works in its own worktree, runs the full tests on its branch, and opens a pull request when they pass. Reviews are done quickly, and approved pull requests merge at an ordinary pace through the day. Fleet telemetry shows two problems. Many pull requests run into repeated conflicts in the same few shared files, such as the route table, and are abandoned. Others merge without any conflict, but the main branch then fails tests that had passed on each branch.",
+  "keep": [
+    "Each agent has its own worktree and runs the full tests on its own branch.",
+    "Many pull requests are abandoned after repeated conflicts in the same few shared files.",
+    "Other pull requests merge without conflict, but the main branch then fails tests that passed on each branch.",
+    "Reviews are quick, and merges come at an ordinary pace."
+  ],
+  "withhold": [
+    "That a worktree does not prevent conflicts at merge time.",
+    "That changes in different files can break each other.",
+    "That no test covers the combined result before a merge."
+  ],
+  "question": "Which TWO changes would best prevent these two problems?",
+  "tests": "Merge and conflict strategy: worktrees separate edits in progress, so overlapping changes still collide at merge, and one owner for each shared file prevents that. A merge without conflict can still break behavior, and only a test of the combined result shows it before the change lands.",
+  "correct": [
+    {
+      "point": "Give each shared file to one task that makes every edit the features need there and merges first.",
+      "basis": [
+        "S131",
+        "S130"
+      ]
+    },
+    {
+      "point": "Run the full tests on each branch combined with the current main before it merges, so that clashing changes are caught.",
+      "basis": [
+        "S220",
+        "S230"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move each agent from its worktree to a container with its own clone, so that all the agents' files are fully separate.",
+      "why_wrong": "The worktrees already separate the agents' edits. Two branches that change the same lines still conflict when they merge.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S133",
+        "S220"
+      ]
+    },
+    {
+      "point": "Have all the agents work in one shared checkout, so that each one sees the others' edits as soon as they are made.",
+      "why_wrong": "Agents that edit the same files in one checkout overwrite each other's work, so the overlap does more harm than before.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S131",
+        "S130"
+      ]
+    },
+    {
+      "point": "Have each agent add more tests for its own feature on its branch before it opens the pull request.",
+      "why_wrong": "The tests already pass on each branch. The failures come from combining branches, which more tests on a separate branch do not exercise.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S220"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    },
+    {
+      "title": "Anthropic: Building a C compiler with parallel Claudes",
+      "url": "https://www.anthropic.com/research/building-c-compiler"
+    },
+    {
+      "title": "Claude Code: Run agents in parallel",
+      "url": "https://code.claude.com/docs/en/agents.md"
+    }
+  ],
+  "avoid": [
+    "Each correct option handles one of the two problems, and each works without the other: one owner per file for the conflicts, a test of the combined result for the failures on main.",
+    "Correct option (one owner): S131 says to give each teammate a different set of files. 'Merges first' is our reading of the same principle.",
+    "Correct option (combined test): S220 used stricter CI so that new commits cannot break existing code; S230 calls the merge queue the industry standard.",
+    "Wrong option (containers): ruled out by 'each agent works in its own worktree'. Right if the agents shared a database or ports on one host.",
+    "Wrong option (one shared checkout): ruled out by the same few files that many agents edit. Right if each agent already owned separate files and needed to see the others' progress.",
+    "Wrong option (more tests on the branch): ruled out by 'tests that had passed on each branch'. Right if features were merged with defects of their own.",
+    "'Repeated conflicts' stays: it shows that resolving a conflict once does not end the problem. Not offered: having an agent resolve conflicts after they occur.",
+    "Not offered, defensible at a very high merge rate (S230): testing the main branch after each merge.",
+    "Not offered: a smaller fleet or smaller pull requests. They make conflicts rarer.",
+    "Review capacity must not look like a cause (8.2), so keep 'reviews are done quickly'."
+  ]
+}
