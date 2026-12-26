@@ -27,31 +27,40 @@
   "tests": "Calibration before merge gating: the precision of a reviewer depends on how common bugs are in the set as well as on the reviewer itself. High precision on a balanced set does not carry over to live changes, where the same false-positive rate produces mostly wrong blocks.",
   "correct": [
     {
-      "point": "Buggy pull requests are a much smaller share of live changes than of the trial set, so wrong blocks on healthy ones outnumber the correct blocks.",
-      "basis": ["S142"]
+      "point": "Bugs are much less common in live pull requests than they were in the set that the team built for the trial.",
+      "basis": [
+        "S142"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "The reviewer is less accurate on live changes than on the past ones, so it now blocks a larger share of the healthy pull requests.",
-      "why_wrong": "The share of healthy pull requests that it blocks is the false-positive rate, and that rate matches the trial. Precision can fall without any change in how the reviewer behaves.",
+      "point": "Claude is worse at telling buggy changes from healthy ones in live code than in the older code of the trial.",
+      "why_wrong": "Recall and the false-positive rate show how well Claude separates buggy changes from healthy ones, and both match the trial. Precision can fall without any change in how the reviewer behaves.",
       "kind": "knowledge",
       "trap": "false-limitation",
-      "basis": ["S142"]
+      "basis": [
+        "S142"
+      ]
     },
     {
-      "point": "The trial set held too few pull requests to give steady scores, so the high precision that the team saw there came from chance.",
+      "point": "The trial set held too few pull requests, and the high precision that the team saw there was a result of chance.",
       "why_wrong": "A small set does give unsteady scores, but the large live sample reproduced both the recall and the false-positive rate of the trial. The trial measured the reviewer correctly; the mix of changes is what differs.",
       "kind": "knowledge",
       "trap": "false-limitation",
-      "basis": ["S142", "S224"]
+      "basis": [
+        "S142",
+        "S224"
+      ]
     },
     {
-      "point": "Engineers have become so used to being blocked that they override without reading the findings, and so they dismiss many correct blocks.",
+      "point": "Engineers have grown used to overriding the check, and they no longer look at whether a block is right.",
       "why_wrong": "Engineers who did not see the verdicts labeled the sample, and precision is far lower against their labels too. Most blocks really are wrong, whatever the habits of the people who override them.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": ["S224"]
+      "basis": [
+        "S224"
+      ]
     }
   ],
   "references": [
@@ -67,7 +76,8 @@
   "avoid": [
     "Correct option: decided by the half-and-half trial set together with the unchanged recall and false-positive rate and the lower precision. With both rates fixed, only the share of buggy changes can move precision. Do not state in the stem that bugs are rare in live changes.",
     "Correct option: do not add that the reviewer is as accurate as before; that would explain the reading of the metrics.",
-    "Wrong option (less accurate on live changes): ruled out by the matching false-positive rate. Right if that rate were clearly higher on the live sample. Write 'a larger share of the healthy pull requests', never 'more healthy pull requests', because the number of wrong blocks may well be higher.",
+    "All four options name a cause at the same level of detail. Do not add to the correct option how rarer bugs lead to more wrong blocks; that belongs in the note and the explanation.",
+    "Wrong option (worse at telling buggy from healthy changes): ruled out because recall and the false-positive rate both match the trial. Right if either rate were clearly worse on the live sample. Do not write that a rate went up, or that Claude is 'less accurate', because overall accuracy and precision also move with the share of buggy changes.",
     "Wrong option (trial set too small): ruled out because the large live sample gives the same recall and false-positive rate. Right if those rates also differed from the trial, or moved between identical runs.",
     "Wrong option (override without reading): ruled out by the low precision against labels made without the verdicts. Right if precision against those labels were still high.",
     "Do not explain precision, recall or the false-positive rate in the stem or in the options. Explain them in the notes or the explanation.",
