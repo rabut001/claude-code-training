@@ -9,11 +9,12 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "evaluate-proposal",
-  "situation": "Your team starts Claude Code from the repository root. Its committed root `CLAUDE.md` used to hold two sets of conventions. The first is 25 lines on naming and error handling that apply to all the code: the app in `src/`, the scripts in `scripts/`, and the serverless functions in `functions/`. The second was 45 lines on Storybook, for the `*.stories.tsx` files that sit beside components in about 30 folders. Only frontend sessions touch those files, so the team has moved the 45 lines into a rule file in `.claude/rules/` with `paths` set to `**/*.stories.tsx`. A teammate now proposes moving the remaining 25 lines too, into a second rule file with `paths` set to `src/**/*`, so that all conventions sit in `.claude/rules/`.",
+  "situation": "Your team starts Claude Code from the repository root. Its committed root `CLAUDE.md` used to hold two sets of conventions. The first is 25 lines on naming and error handling that apply to all the code: the app in `src/`, the scripts in `scripts/`, and the serverless functions in `functions/`. The second was 45 lines on Storybook, for the `*.stories.tsx` files that sit beside components in about 30 folders. Only frontend sessions touch those files, so the team has moved the 45 lines into a rule file in `.claude/rules/` with `paths` set to `**/*.stories.tsx`. The team wants each set of conventions to load automatically wherever it applies. A teammate now proposes moving the remaining 25 lines too, into a second rule file with `paths` set to `src/**/*`, so that all conventions sit in `.claude/rules/`.",
   "keep": [
     "The 25 lines apply to all the code in `src/`, `scripts/`, and `functions/`",
     "The 45 Storybook lines have already moved to a rule file with `paths` set to `**/*.stories.tsx`",
     "Only frontend sessions touch story files, which sit in about 30 folders",
+    "The team wants each set of conventions to load automatically wherever it applies.",
     "The proposal: the 25 lines go into a second rule file with `paths` set to `src/**/*`"
   ],
   "withhold": [
@@ -21,10 +22,10 @@
     "When a rule with `paths` loads, and that the root CLAUDE.md loads in every session"
   ],
   "question": "How should you evaluate this proposal?",
-  "tests": "Conventions that every kind of work needs stay in the always-loaded root CLAUDE.md. A rule with `paths` is for conventions that concern only some files.",
+  "tests": "Conventions that apply to all the code stay in the always-loaded root CLAUDE.md. A rule with `paths` is for conventions that concern only some files.",
   "correct": [
     {
-      "point": "Reject it: keep the 25 lines in the root `CLAUDE.md`, because work anywhere in the repository needs them.",
+      "point": "Reject it: keep the 25 lines in the root `CLAUDE.md`, because they are meant for all the code, not for one kind of file.",
       "basis": [
         "S01",
         "S10",
@@ -44,7 +45,7 @@
     },
     {
       "point": "Accept it, and add a line to the root `CLAUDE.md` telling Claude to read the new rule file before other work.",
-      "why_wrong": "It replaces lines that are already loaded with a pointer that Claude has to notice and follow, so work in the other folders can still miss them.",
+      "why_wrong": "The team wants the conventions to load automatically. With a pointer, they load only if Claude notices and follows it, so work in the other folders can still miss them.",
       "kind": "judgment",
       "trap": "vague-instruction",
       "basis": [
@@ -72,7 +73,7 @@
   ],
   "avoid": [
     "Wrong option (accept as it stands; the most tempting, by analogy with the Storybook move): ruled out because the lines also apply to `scripts/` and `functions/`. Right if they applied only to code in `src/`.",
-    "Wrong option (accept, with a pointer line): ruled out because the lines are needed in all work, and a pointer depends on Claude following it. Right for reference material needed now and then.",
+    "Wrong option (accept, with a pointer line): ruled out because the team wants each set to load automatically wherever it applies, and a pointer depends on Claude following it. Right for reference material needed now and then.",
     "Wrong option (move the story lines back): ruled out because only frontend sessions touch story files. Right if every session worked on them.",
     "Do not offer a rule whose `paths` lists all three folders, or a rule without `paths`: both could be defended, because the lines would reach the same work.",
     "No subdirectory CLAUDE.md option (that is 3.3-005) and no skill option.",
