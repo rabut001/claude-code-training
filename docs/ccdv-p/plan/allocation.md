@@ -133,3 +133,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・knowledge 1、形式は single 19・multi 2。形は evidence 10・mechanism 7・fit 4・control 0。「数値」は0、「ガイド外」は0。
 
 - 5.3-005 の状況は document-pipeline。5.1-006、5.2-001 と合わせて、分野で3問まで。
+
+## D6 Cost and Latency Optimization at Scale（14問。2026-12-26）
+
+時間も費用も、程度は言葉で書く。足し算や割り算で決まる形にしない。どのスパンがいちばん長いかを読むのはよい。
+
+### 6.2（7問。`b61`）
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-6.2-001 | mechanism | symptom | single | 1 | time-to-first-token、parallel tool execution | 最初の1語までの待ちは、その前のモデルとの往復で決まる。独立した呼び出しは、1回にまとめられる | chat-assistant | trace | 回答の前に、互いに関係のない3つの照会を1つずつ頼み、最初の1語が遅い | 見本5（`review/style-redesign.md` の「4」）を計画に起こす。筋は見本のまま |
+| ccdvp-og-6.2-002 | evidence | symptom | single | 2 | parallel tool execution | 1回にまとめて頼まれても、並べて実行するのはアプリの側 | tool-agent | trace | Claude は1つの応答で独立した呼び出しをいくつも出しているのに、ツールのスパンは1つずつ順に並ぶ | 001 と逆の側。並べて頼ませるプロンプトの手が、いちばん選ばれそうな誤り |
+| ccdvp-og-6.2-003 | mechanism | symptom | single | 5 | streaming | ストリーミングは、読む人の待ちを縮めるだけ。全部そろってから使う処理は速くならない | document-pipeline | metrics | 長い JSON をストリーミングに替えたが、次の処理は全部を読み終えてから始まるので、速くならない | 速いモデル、fast mode、effort を下げる手を誤りに置かない |
+| ccdvp-og-6.2-004 | evidence | symptom | single | 8 | distinguishing time-to-first-token from total latency | キャッシュは最初の1語を早めるが、書く時間は縮めない | knowledge-assistant | metrics | 最初の1語は目標に入り、入力のほとんどをキャッシュから読むのに、長い答えだけ全体の目標を超える | 速いモデル、fast mode、effort を下げる手を誤りに置かない |
+| ccdvp-og-6.2-005 | evidence | symptom | single | 9 | cache checkpointing | キャッシュは使われない間に消える。間が空いたあとの最初の人だけが遅い | web-application | metrics | 目標を外すのは、静かな時間のあとの最初の利用者だけ。その要求だけ、キャッシュの書き込みがあって読み取りがない | ガイド外（前もって温める要求か、長い寿命）。2つの手のうち1つだけを選択肢に出す。費用を見せない |
+| ccdvp-og-6.2-006 | mechanism | knowledge | single | 11 | effort-level tuning、cache checkpointing | 要求の上の段の effort を変えると、キャッシュした部分も作り直しになる | long-running-agent | trace | 易しい番だけ effort を下げたら、その番だけ始まりが遅くなり、キャッシュの読み取りもほとんどない | ガイド外。モデルがメッセージごとの指定に対応すると書く（版で変わる事実）。根拠に S360 を使う |
+| ccdvp-og-6.2-007 | mechanism | symptom | single | 12 | effort-level tuning | effort は手順の数と考える量を決める。出力の上限は、文を途中で切るだけ | coding-agents | trace | 決まりきった仕事なのに、長く考え、何度も確かめてから動く。質には余裕がある | 評価で確かめてから下げる。ccdvf2612-og-5.2-002・5.1-001 と、症状（手順の多さ）で分ける |
+
+選ばなかった切り口：3（1とどちらか）、7（ccdvf2612-og-6.4-005 に近い）、10（ccdvf2612-og-5.3-004 と同じ）、4・6（予備）。
