@@ -25,7 +25,7 @@
   "tests": "Memory poisoning: an instruction saved in shared memory keeps acting in sessions that never saw its source, so what was stored must be removed and sessions that read outside text must not be able to write there.",
   "correct": [
     {
-      "point": "Restore the memory store's content from before that email, and attach the store as read-only in the sessions that read supplier mail.",
+      "point": "Restore the store's content from before that email, and attach it as read-only in every session, so that no email can change it again.",
       "basis": [
         "S96",
         "S103",
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Attach the memory store as read-only in every session from now on, so that no supplier email can change what later sessions look up.",
+      "point": "Attach the store as read-only in every session from now on, so that no supplier email can change what later sessions look up.",
       "why_wrong": "It prevents a new write, but the rule already in the store is still read by every session.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "point": "Screen each supplier email with a small classifier model, and start a session only when the classifier finds no hidden instructions in the email.",
+      "point": "Screen each supplier email with a small classifier model, and start a session only when the classifier finds no hidden instructions in it.",
       "why_wrong": "The affected sessions read harmless emails; the rule reaches them from the store, which this screen never sees.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -80,7 +80,7 @@
     }
   ],
   "avoid": [
-    "Wrong option (read-only alone), the most tempting: ruled out by 'end this behavior', because the stored rule remains. Right if the store were still clean and the team only wanted to prevent a first write.",
+    "Both the correct option and this wrong one cover every session; the only difference is restoring the content. Wrong option (read-only alone), the most tempting: ruled out by 'end this behavior', because the stored rule remains. Right if the store were still clean and the team only wanted to prevent a first write.",
     "Wrong option (screen emails): ruled out by 'none of these sessions read the unusual email'. Right if each affected session had read a hostile email of its own.",
     "Wrong option (block the supplier): ruled out because the affected sessions handle other suppliers and read none of its mail. Right if the odd behavior appeared only in that supplier's own invoices.",
     "Not offered, about as good as the correct option: deleting the one bad entry and then attaching the store as read-only.",
