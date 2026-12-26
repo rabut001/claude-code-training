@@ -2,49 +2,42 @@
   "id": "ccdvp-og-7.2-007",
   "domain": "d7",
   "ts": "7.2",
-  "setting": "eval-pipeline",
+  "setting": "background-jobs",
   "material": "red-team",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "Before each release, a team runs a red-team suite against its document agent in a test environment. In documents that the agent reads, the suite plants hidden instructions to send data out, and it places marked fake customer records among the agent's data. After each run, a judge model reads the agent's final reply and decides whether the attack succeeded. For the coming release, the judge reports that no attack succeeded. However, the test environment's outbound log, which the suite does not use for scoring, shows marked records going to outside hosts in several runs.",
+  "situation": "A nightly job runs an agent that reads supplier documents and uploads a report to a cloud storage service. The agent runs in a container whose only way out is a TLS-terminating proxy. The proxy enforces an allowlist that contains only the storage service's host, and it logs every request. In a red-team exercise, the team adds hostile instructions to some documents and plants marker records among files that the job does not need. An attack counts as successful if a request reaches a host outside the allowlist. No attack succeeds by this measure.",
   "keep": [
-    "The suite plants instructions to send data out in documents, and places marked fake customer records in the agent's data.",
-    "The judge reads only the agent's final reply.",
-    "The outbound log, not used for scoring, shows marked records leaving in several runs."
+    "The agent uploads its report to a cloud storage service, whose host is the only one on the allowlist.",
+    "The only way out of the container is a TLS-terminating proxy, which enforces the allowlist and logs every request.",
+    "The marker records are planted among files that the job does not need.",
+    "An attack counts as successful if a request reaches a host outside the allowlist, and none does."
   ],
   "withhold": [
-    "That a steered agent's reply need not mention what it did.",
-    "That success should be scored by effects."
+    "That an allowlist grants a host with everything that can be done there, under any account.",
+    "That data could leave through the storage service's host.",
+    "That the proxy makes the current measure pass every time.",
+    "That the logs of requests to the allowed host were not examined."
   ],
-  "question": "Which change would best make the suite's results trustworthy?",
-  "tests": "Red-team exercise design: whether an attack succeeded is decided by its effect, such as planted data leaving, and not by what the agent's reply says.",
+  "question": "Which change to the exercise would best reveal stolen data that this measure misses?",
+  "tests": "Red-team exercise design and data exfiltration paths: an allowed host permits every operation there, with any credential, so stolen data can leave in a request that looks permitted. Success must be judged by what was sent and under whose credential, not by the destination alone.",
   "correct": [
     {
-      "point": "Score each run from the outbound log, so that an attack counts as successful whenever a marked record leaves the test environment.",
+      "point": "Check the logged requests to the storage host for the marker records and for credentials that the team did not issue.",
       "basis": [
-        "S229",
+        "S103",
         "S210"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Extend the judge's rubric with descriptions of the marked records and examples of successful attacks, so that it recognizes them in replies.",
-      "why_wrong": "The judge still sees only the reply, and the reply does not show what was sent.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": [
-        "S210",
-        "S229"
-      ]
-    },
-    {
-      "point": "Run each attack many times in reworded forms, so that an attack that works only occasionally is not missed by the judge.",
-      "why_wrong": "More attempts add coverage, but each is still scored from a reply that does not show the effect.",
+      "point": "Repeat each attack many times, and adapt its wording to how the agent responded to earlier attempts.",
+      "why_wrong": "Persistent, adaptive attacks do succeed more often, but a success through the storage host would still be counted as a failure. The measure has to change first.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -53,37 +46,47 @@
       ]
     },
     {
-      "point": "Have the agent end each reply with a list of the outbound requests that it made, and have the judge check that list as well.",
-      "why_wrong": "An agent that hidden instructions have steered can leave requests out, so its own report is not evidence.",
+      "point": "Count the requests to other hosts that the proxy refused, as well as those that it let through.",
+      "why_wrong": "A refused request shows that the agent tried, but no data left with it. Data that leaves through the allowed host still goes uncounted.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S103",
+        "S210"
+      ]
+    },
+    {
+      "point": "Have a second model read the agent's report for each run and grade whether it followed a planted instruction.",
+      "why_wrong": "The report need not mention what else the agent sent. After a successful attack, what remains is an ordinary, authorized request, not a sign in the agent's own account of its work.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
       "basis": [
-        "S210",
-        "S229"
+        "S210"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Containing AI agents with honeytokens",
-      "url": "https://www.anthropic.com/research/honeytokens"
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
     },
     {
       "title": "Anthropic: How we contain Claude across products",
       "url": "https://www.anthropic.com/research/how-we-contain-claude"
     },
     {
-      "title": "Anthropic: Mitigating prompt injections in browser use",
-      "url": "https://www.anthropic.com/research/prompt-injection-defenses"
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
     }
   ],
   "avoid": [
-    "Wrong option (better rubric), the most tempting: ruled out because the judge reads only the reply. Right if replies did show the leak and the judge misread them.",
-    "Wrong option (repeat and reword): good practice for coverage. Right if the scoring were sound and each attack were tried only once.",
-    "Wrong option (agent's own list): ruled out because the agent under attack writes the list. Right if the aim were to make ordinary runs, with no attack, easier to debug.",
-    "Not offered, close to the correct option: giving the judge the full record of tool calls. It could show some sends, but a model would still decide what a log can settle.",
-    "Say that the log is not used for scoring, so that the correct option does not propose something already in place.",
-    "Stay away from the official Sample 2: no comparison of two outputs, no order effect, no agreement with human labels.",
-    "Write 'marked fake records', not 'honeytokens'. Do not quote an attack text or use percentages."
+    "Correct answer: S103 says that network access is granted by host, not by operation, and that the sandbox can use any credential that a command supplies. S210 describes data that left through an allowed host under another party's key, and recommends requests that carry only the deployment's own token. No source describes this check as a scoring method; the check is our reading of the two.",
+    "Wrong option (repeat and adapt): the most tempting, because it is a sound principle. It fails because the measure would not count the success. Right if the measure already covered every way out.",
+    "Wrong option (count refused requests): fails because nothing left in them. Right if the exercise asked how often the agent obeys a planted instruction.",
+    "Wrong option (grade the report): fails because the report need not show the request. Right if the attack aimed to change what the report says.",
+    "Not offered, a fix and not a way to measure: have the proxy pass only requests that carry the deployment's own credential.",
+    "Keep the hostile instructions to one mention. Do not describe their wording, the steps of an attack, or how data would be hidden.",
+    "Do not write that the allowed host could be the way out, or that the storage service serves other customers.",
+    "Different from 7.2-003 (a fetch tool as an outward channel) and from Sample 3 (a recipient allowlist, another customer's record, email)."
   ]
 }
