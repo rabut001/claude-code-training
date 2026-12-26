@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A publisher of industrial standards runs an assistant that answers engineers' questions from its 9,000 standards. A first search compares the meaning of the question with every passage and returns the 100 closest as candidates. The ten that rank highest go to a model, which writes the answer from them alone. The team tested the assistant on 500 questions for which the right passage is known. That passage was among the candidates for 365 questions, and among the ten passed on for 356. The assistant answered 340 questions correctly, all of them among those 356. In a trial in which the first search returned 300 candidates, the right passage was among them for 9 more questions. About 80% of the questions that the assistant got wrong used shop-floor words for things that the standards call by formal terms. The publisher has a glossary that pairs the two. A developer now proposes adding a reranker, a second model that reads the question together with each candidate and chooses the ten to pass on.",
+  "situation": "A publisher of industrial standards runs an assistant that answers engineers' questions from its 9,000 standards. A first search compares the meaning of the question with every indexed passage and returns the 100 closest as candidates. The ten that rank highest go to a model, which writes the answer from them alone. The team tested the assistant on 500 questions for which the right passage is known. That passage was among the candidates for 365 questions, and among the ten passed on for 356. The assistant answered 340 questions correctly, all of them among those 356. In a trial in which the first search returned 300 candidates, the right passage was among them for 9 more questions. About 80% of the questions that the assistant got wrong used factory-floor words for things that the standards call by formal terms. The publisher has a glossary that pairs the two. A developer now proposes adding a reranker, a second model that reads the question together with each candidate and chooses the ten to pass on.",
   "keep": [
     "The three steps: a first search returns 100 candidates by meaning, the ten that rank highest are passed on, and a model answers from those ten alone.",
     "The counts for the same 500 questions: 365 among the candidates, 356 among the ten, 340 answered correctly, and 9 more found when the first search returned 300 candidates.",
-    "About 80% of the wrongly answered questions used shop-floor words, and a glossary pairs them with the standards' formal terms.",
+    "About 80% of the wrongly answered questions used factory-floor words, and a glossary pairs them with the standards' formal terms.",
     "What the reranker does: it reads the question with each candidate and chooses the ten."
   ],
   "withhold": [
@@ -22,10 +22,10 @@
     "The most that each option could gain."
   ],
   "question": "Which change would most effectively raise the number of correct answers?",
-  "tests": "A retrieval failure is fixed at the stage where the right passage is lost. A reranker, a larger passed set or a better answering step cannot use a passage that the first search never returned.",
+  "tests": "Fix a retrieval failure where the right passage is lost. When the first search misses passages because of their wording, change the text that it searches. A reranker, a larger passed set or a better answering step cannot use a passage that the first search never returned.",
   "correct": [
     {
-      "point": "Use the glossary to add the standards' formal terms to each question before the first search, so that passages written in those terms are found.",
+      "point": "Use the glossary to add the matching factory-floor words to each passage before it is indexed, so that questions asked in those words find it.",
       "basis": [
         "S01",
         "S204"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Add the proposed reranker over the 100 candidates, so that a passage written in formal terms can be matched to a question asked in shop-floor words.",
+      "point": "Add the proposed reranker over the 100 candidates, so that a passage written in formal terms can be matched to a question asked in factory-floor words.",
       "why_wrong": "The right passage is among the candidates for only 365 questions, and for 356 of them it already reaches the model. The reranker can rescue at most 9 more.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "point": "Give the glossary to the answering model along with the ten passages, so that it can match shop-floor words to the formal terms in them.",
+      "point": "Give the glossary to the answering model along with the ten passages, so that it can match factory-floor words to the formal terms in them.",
       "why_wrong": "The model already answers 340 of the 356 questions for which it receives the right passage. The glossary at this step can rescue at most 16.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -69,12 +69,14 @@
   ],
   "avoid": [
     "Arithmetic, where the right passage or answer is lost: 500 - 365 = 135 at the first search; 365 - 356 = 9 in choosing the ten; 356 - 340 = 16 in answering; 135 + 9 + 16 = 160.",
-    "Correct option, arithmetic: at most 9 + 16 = 25 of the wrong answers arise after the first search, and about 80% of 160 = 128 used shop-floor words, so at least 128 - 25 = 103 of those fail at the first search.",
+    "Correct option, arithmetic: at most 9 + 16 = 25 of the wrong answers arise after the first search, and about 80% of 160 = 128 used factory-floor words, so at least 128 - 25 = 103 of those fail at the first search.",
     "Wrong option (reranker), arithmetic: at most 365 questions could be answered correctly. Right if the passage were among the candidates for nearly all questions and often missing from the ten.",
     "Wrong option (300 candidates, pass 30), arithmetic: at most 365 + 9 = 374 questions could be answered correctly. Right if the trial had found most of the missing passages.",
     "Wrong option (glossary for the answering model), arithmetic: at most 356 questions could be answered correctly. Right if the model often failed on questions for which it had the right passage.",
     "The trial with 300 candidates also closes 'more candidates plus a reranker'. Do not drop it.",
-    "Not offered, about as good as the correct option: adding the shop-floor words to the passages before indexing, or an embedding model fitted to engineering text.",
+    "Correct option, source: S204 adds context specific to each passage before it is embedded and indexed, and suggests a glossary of key terms in the prompt that writes this context. The words added must match the terms in that passage; generic document summaries gained little there.",
+    "Not offered, about as good as the correct option: using the glossary to add the formal terms to each question before the first search. The sources do not describe it, so do not make it the answer, and do not offer it as a wrong option.",
+    "Not offered, about as good as the correct option: an embedding model fitted to engineering text.",
     "Not offered, about as good but slower for each question: letting the assistant reword the question and search again.",
     "Not offered, closed by the 9,000 standards: putting the whole collection in the prompt.",
     "Do not say in an option how many questions it could rescue, and do not name the step at which most passages are lost.",
