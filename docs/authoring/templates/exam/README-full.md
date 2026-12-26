@@ -76,7 +76,7 @@
 
 - 担当：Claude
 - ブランチ：ここから工程7まで `app/<試験ID>-batches`（公開まで `main` にマージしない）
-- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」と「10」
+- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」、`plan/targets.json` の `task_statements`
 - 書くもの：`sources.md`（台帳）、`.cache/<試験ID>/sources/`（取得した資料、`chunks/`、`index/`。git の外）
 - 終わりの条件：台帳の資料をすべて取得し、スキルごとに資料があるか（ないスキルは「ガイドだけ」）を台帳に書いた
 
