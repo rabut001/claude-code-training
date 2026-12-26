@@ -6,36 +6,36 @@
   "subdomain": "8.3 Unattended and Event-Driven Agent Operations",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "When a deployment alert fires, the monitoring system starts an agent built on Claude instead of paging an engineer. The agent investigates at once, using logs and recent commits, and its tools can also roll back a release or change production configuration. Last week it blamed the wrong release and rolled it back, which made an outage longer. The team still wants every alert to be investigated at once, but an engineer must now decide on the fix for each alert before anything changes in production. Which design best meets both requirements?",
+    "question": "Whenever an alert fires, a monitoring tool starts a Claude Code cloud scheduled task (formerly called a routine) through its API trigger. The task's saved prompt reads \"Check the health of the checkout service and post a summary\". In the call's `text` field, the tool sends a request to investigate the alert, followed by the alert itself. Every run succeeds, but Claude posts a general health summary that does not mention the alert. The transcript contains everything that the tool sent, inside a `<routine-fire-payload>` block. Which change best makes the runs respond to the alert?",
     "options": [
       {
         "id": "a",
-        "text": "Page the on-call engineer first, and have the engineer start the agent and approve each production change that it proposes.",
-        "note": "The investigation would wait for the engineer to respond instead of starting at once."
+        "text": "Send `text` as a JSON object that has separate `instructions` and `alert` fields.",
+        "note": "The trigger does not parse `text`, so the `instructions` field would arrive as plain text inside the same block."
       },
       {
         "id": "b",
-        "text": "Give the agent read-only access to production, and have it draft a fix and page the on-call engineer with its evidence for a decision.",
-        "note": "An automated first responder should investigate and propose, then hand the production decision and the evidence to a person."
+        "text": "Move the request to the end of `text`, after the alert itself.",
+        "note": "The request would still be inside the block, which marks its content as untrusted data wherever it stands."
       },
       {
         "id": "c",
-        "text": "Give the agent read-only access to production, and have it page the on-call engineer only when it cannot find the cause of the alert.",
-        "note": "When the agent finds a cause, no engineer is told, so nobody can decide on the fix."
+        "text": "Have the on-call engineer start the task by hand in the web UI with the same text.",
+        "note": "Text added to a manual start arrives in the same kind of block, and the saved prompt stays unchanged."
       },
       {
         "id": "d",
-        "text": "Let the agent roll back the release it suspects, and page the on-call engineer at once with its evidence to confirm or undo it.",
-        "note": "The engineer would learn of the rollback only after production had already changed."
+        "text": "Edit the saved prompt to tell Claude to investigate the alert in the payload from the trigger.",
+        "note": "Text from a trigger is marked as untrusted data, so Claude acts on it only when the saved prompt says to."
       }
     ],
-    "explanation": "Gathering evidence can start without a person, but changing production cannot, so the handover should carry a proposed fix and the evidence behind it."
+    "explanation": "In an event-driven run, the saved prompt gives the instructions and the event supplies data, so the prompt must say what to do with that data."
   },
   "ja": {
     "status": "todo"
