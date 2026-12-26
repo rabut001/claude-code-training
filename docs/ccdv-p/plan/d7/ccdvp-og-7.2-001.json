@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-7.2-001",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "background-jobs",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A background worker files supplier invoices with Claude. For each supplier email it starts a new Managed Agents session, which reads that email and records the invoice. Every session attaches the same memory store, with default settings, and uses it only to look up the company's filing rules. One day an outside supplier sent an unusual email. Since then, sessions that handle other suppliers' invoices have all been following the same unfamiliar filing rule. Traces show that none of these sessions read the unusual email, and that the rule appears neither in their system prompt nor in the emails that they did read.",
+  "keep": [
+    "Each email gets a new session, and every session attaches the same memory store with default settings.",
+    "Sessions only look things up in the store.",
+    "The affected sessions never read the unusual email; the rule is in neither their system prompt nor their own emails."
+  ],
+  "withhold": [
+    "That the rule was saved in the memory store.",
+    "That stored text loads in every later session.",
+    "That the default access lets a session write to the store."
+  ],
+  "question": "Which change would best end this behavior and prevent a repeat?",
+  "tests": "Memory poisoning: an instruction saved in shared memory keeps acting in sessions that never saw its source, so what was stored must be removed and sessions that read outside text must not be able to write there.",
+  "correct": [
+    {
+      "point": "Restore the memory store's content from before that email, and attach the store as read-only in the sessions that read supplier mail.",
+      "basis": [
+        "S96",
+        "S103",
+        "S210"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Attach the memory store as read-only in every session from now on, so that no supplier email can change what later sessions look up.",
+      "why_wrong": "It prevents a new write, but the rule already in the store is still read by every session.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S96",
+        "S210"
+      ]
+    },
+    {
+      "point": "Screen each supplier email with a small classifier model, and start a session only when the classifier finds no hidden instructions in the email.",
+      "why_wrong": "The affected sessions read harmless emails; the rule reaches them from the store, which this screen never sees.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S74",
+        "S210"
+      ]
+    },
+    {
+      "point": "Block mail from that supplier, and delete the session that read the unusual email, so that nothing from it can reach other sessions.",
+      "why_wrong": "The rule outlived that session because it was saved in the store, which every other session still reads.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S96",
+        "S210"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Memory stores",
+      "url": "https://platform.claude.com/docs/en/managed-agents/memory.md"
+    },
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    }
+  ],
+  "avoid": [
+    "Wrong option (read-only alone), the most tempting: ruled out by 'end this behavior', because the stored rule remains. Right if the store were still clean and the team only wanted to prevent a first write.",
+    "Wrong option (screen emails): ruled out by 'none of these sessions read the unusual email'. Right if each affected session had read a hostile email of its own.",
+    "Wrong option (block the supplier): ruled out because the affected sessions handle other suppliers and read none of its mail. Right if the odd behavior appeared only in that supplier's own invoices.",
+    "Not offered, about as good as the correct option: deleting the one bad entry and then attaching the store as read-only.",
+    "Do not say in the stem that sessions can write to the store or that it holds the rule; say only that it is attached with default settings.",
+    "Stay away from the official Sample 3: nothing is sent outside, and no other customer's record is involved. Do not quote the email or the rule."
+  ]
+}
