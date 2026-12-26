@@ -25,7 +25,7 @@
   "tests": "Delegation and context-isolation boundaries: separate session threads separate the conversation history, not the filesystem, so parallel workers that write to one path replace each other's output.",
   "correct": [
     {
-      "point": "The subagents write to one shared filesystem, so each save to that path replaces the file that another subagent saved before it.",
+      "point": "The subagents' threads share one filesystem, so the saves to that path overwrote one another, and only the last of them remains.",
       "basis": [
         "S95",
         "S131"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Each subagent's thread has a private filesystem, and the lead can open only the copy of the file that one of these threads holds.",
+      "point": "Each subagent's thread has its own filesystem, so the saves to that path created separate files, and the lead opened just one of them.",
       "why_wrong": "In Managed Agents only the conversation history is separate for each thread. All agents share the same sandbox and filesystem, so there are no private copies.",
       "kind": "knowledge",
       "trap": "false-limitation",
