@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-5.1-002",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "tool-agent",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An agent resolves alerts on internal services, with tools that read logs, metrics, and runbooks and restart services. It must read a service's runbook before changing that service. In the evaluation suite, a case passes only if the tool calls match a recorded run, in the same order. A new model fails most cases, although in each failed run it read the runbook first and left the service in the correct state. It checked logs and metrics in a different order.",
+  "keep": [
+    "The tools: read logs, metrics, and runbooks; restart services.",
+    "The rule: the runbook is read before the service is changed.",
+    "A case passes only if the calls match a recorded run, in the same order.",
+    "The failed runs kept the rule and reached the correct state, by another order of log and metric checks."
+  ],
+  "withhold": [
+    "That the exact order is too strict, or that most of the order does not matter.",
+    "That a check of the final state alone cannot see the rule."
+  ],
+  "question": "Which way of grading would work best for this and later model upgrades?",
+  "tests": "Behavioral checks: grade the final state, because more than one path can be right, and check only the steps that must hold on every path. An exact call sequence is brittle.",
+  "correct": [
+    {
+      "point": "Grade the final state of the service, and add a separate check that the runbook was read before any change.",
+      "basis": [
+        "S01",
+        "S205",
+        "S166"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Grade only the final state of the service, so that any order of tool calls passes when the result is correct.",
+      "why_wrong": "A run that changes the service without reading the runbook can still end in the correct state, so a broken rule would pass.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Record the new model's runs as the expected ones after confirming their results, so that the suite matches how it works.",
+      "why_wrong": "The next model may again choose another valid order and fail for the same reason.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Compare the tool calls with the recorded run as an unordered set, so that the same calls pass in any order.",
+      "why_wrong": "Without order, a run that reads the runbook after the change passes. A valid run that needs different calls still fails.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Test plugins with evals",
+      "url": "https://code.claude.com/docs/en/plugin-evals.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the runbook rule, and from correct runs that took another order.",
+    "Wrong option (final state only), the most tempting: ruled out by the runbook rule. Right if no step had to come before another.",
+    "Wrong option (record the new runs): ruled out by 'later model upgrades'. Right if the exact order were itself a requirement and had just been changed.",
+    "Wrong option (unordered set): ruled out by 'before changing that service'. Right if every one of the calls were required and none depended on order.",
+    "Not offered, a control and not grading: a hook that blocks a change until the runbook has been read. The recorded order would still fail valid runs.",
+    "Not offered, about as good for the state but unclear for the rule: a judge model that reads the trace. Judge quality belongs to 5.2.",
+    "Do not use the refund and identity check of S205, or tool descriptions and order numbers (CCDV-F sample 3)."
+  ]
+}
