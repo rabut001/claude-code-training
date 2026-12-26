@@ -1,6 +1,6 @@
 # codex-271：Claude Certified Developer – Professional の和訳を直す（h9、1回目）
 
-- 状態：未着手
+- 状態：完了
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」の「直しの指示書のとき」）
 - 試験ID：`ccdv-p`
@@ -33,3 +33,10 @@ data/questions/ccdv-p/d8/ccdvp-og-8.2-004.json
 
 | # | 結果（案のとおり／別の訳／直さない） | 理由、合わせて直した欄 |
 |---|---|---|
+| 1 | 案のとおり | 問題文の root を「リポジトリのルートにある」、route を「API ルート（route）」にし、場所と API のルートを区別した。 |
+| 2 | 案のとおり | 選択肢 d を「サンプルの API ルートのディレクトリ」とし、その場所に `REVIEW.md` を置いてルールを書く動作が伝わる形にした。 |
+
+- 修正は1問・2か所。`ja.status` は `draft` のまま。指定外の欄・英文・`supplement` は変更していない。`docs/glossary.md` に route（API の文脈）の訳語を追加した。
+- `./dev translate check docs/tasks/codex-271-ccdv-p-translate-h9-fix1.md`：内容の指摘なし。選択肢の日本語÷英語の平均は正解 0.531、誤り 0.631、差 -15.8%（目安±6%の外）。正解が最長の割合は日本語 0/1、英語 1/1、差 -100ポイントで目安内。対象が1問のため参考値とし、英文に対応する語句を足したり落としたりせず残した。修正前も平均の差は -13.1%で目安外だったが、d の場所と動作を明確にする今回の修正で差が広がった。
+- 英文についての申し送り・判断に迷った点はなし。
+- 検証：`./dev check` は315テスト・データ検証・ビルドがすべて成功。`./dev py tools/check_ccar_f.py --exam ccdv-p -q` はエラー0件・警告129件で終了コード0。`git diff --check` も成功。

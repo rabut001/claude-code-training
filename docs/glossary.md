@@ -47,6 +47,7 @@
 | extended thinking | 英語のまま | 回答前に、モデルが内部の推論に追加の処理を使う機能 |
 | payload | ペイロード | |
 | endpoint | エンドポイント | |
+| route | API ルート | API の文脈。root の「ルート」と同じ問題に出るときは「API ルート（route）」 |
 | schema | スキーマ | |
 | typed contract | 型で定めた契約 | |
 | regression | リグレッション | |
