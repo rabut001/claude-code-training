@@ -10,6 +10,8 @@
 - *job*：動かす処理なら「ジョブ」、人やサービスの受け持ちなら「仕事」。整備や修理の *job* は「作業」。
 - 問いの文（*Which change would most effectively …?*）は、比べる基準（最も効果的に、最も適切に）を落とさない。
 - 程度の言葉（*most*、*almost always*、*far below*、*very far down*）は、正解を決める事実になる。強さを変えずに訳す（*most* を「多く」、*almost always* を「よく」にしない）。
+- *precision*、*recall*、*groundedness*、*false-positive rate*、*kappa* などの指標の名前は、`docs/glossary.md` の訳語にそろえ、意味の説明を足さない（読み方を問う問題が多い）。
+- API の欄や値の名前（`usage.iterations`、`is_error` など）は原文のまま。その欄が何を表すかを、訳で補わない。
 - 用語が日本語だけで通じるときは、カタカナか漢字の訳語だけにする。問題文で仕組みの説明を足さない（問うている知識を教えることになる）。
 
 ## 2. 問題ごとの訳し方
@@ -21,13 +23,27 @@
 | ccdvp-og-2.1-003 | whose results no user waits for / share one limit / so far used only during outages / quota | 結果を待っているユーザーはいない／「1つの制限を共有している」／今まで障害のときに使っていただけ、という事実（「障害時専用」という決まりに読ませない）／「割り当て量」。*limit* は「制限」 | Claude・2026-12-26 |
 | ccdvp-og-2.2-001 | binding limit / maximum output set per call / standard sections / *output* のヒント | 「実際に制約になっている制限」／「1回の呼び出しに設定した最大出力」（*limit* の「制限」と混ぜない）／「定型の節」／*Which change relieves …* は、どの制限かを訳で言わない（「出力の制限」と補わない） | Claude・2026-12-26 |
 | ccdvp-og-2.2-002 | worker / calls in progress / sustain | 「ワーカー」／「同時に実行中の呼び出し」／レート制限の範囲で続けられる数 | Claude・2026-12-26 |
-| ccdvp-og-2.4-001 | passage / candidates / of its source document / passed on | 「一節」／「候補」／「元の文書の短い説明」（チャンクごとに違う説明と読ませない）／Claude に渡される | Claude・2026-12-26 |
 | ccdvp-og-2.4-002 | mentions / the others / unrelated to the delay / which mention matters varies by case / payout | 「（ID を）挙げている」／最初の記録のほかの全部（バッチの記録も含む）／「遅れと関係のない」／どの出来事が手がかりになるかは、案件によって違う／「入金」 | Claude・2026-12-26 |
-| ccdvp-og-1.1-003 | supervisor / approval passed on / makes that call | 「スーパーバイザー」（人の上司と読ませない。エージェントだと分かる形）／エージェントが伝えた「承認済み」という言葉／ツールを呼び出す。*A person* は「人」と訳し、エージェントと区別する | Claude・2026-12-26 |
-| ccdvp-og-1.1-004 | stage / one by one / build on one another | 「段階」／「1つずつ順に」（今は並行していない）／互いの結果を必要とする | Claude・2026-12-26 |
-| ccdvp-og-2.1-010 | categorize / typed questions / quality bar / trustworthy | チケットを「分類する」／「入力された質問」／「品質の基準」／（結果を）信頼できる | Claude・2026-12-26 |
 | ccdvp-og-5.1-004 | judge model / full suite / release / skip | 「採点役のモデル」／「スイート全体」／リリース／評価を「飛ばす」 | Claude・2026-12-26 |
-| ccdvp-og-5.1-007 | turn limit / single API request / grade / setup | 「ターン数の上限」／「1回の API リクエスト」／「採点する」／モデルを動かす構成（プロンプト、ツール、上限の組） | Claude・2026-12-26 |
 | ccdvp-og-7.1-001 | payout / draft records / pauses for approval / approver | 「支払い」（2.4-002 の「入金」とは向きが違う）／「下書きの記録」／承認のために「一時停止する」／「承認者」。`auto` が人の承認でないことは、訳で言わない | Claude・2026-12-26 |
 | ccdvp-og-7.1-002 | placeholder / trace store / masking / lookup | 「プレースホルダー」／「トレースの保存先」／「マスキング」／「顧客検索ツール」。フックが動く順番（ツール呼び出しの前・後）を取り違えない | Claude・2026-12-26 |
-| ccdvp-og-7.1-006 | screening service / verdict / proceed / reads | 「審査サービス」／「判定」／そのまま実行される／「読み取り」。*the overloaded service* は審査サービス | Claude・2026-12-26 |
+| ccdvp-og-1.1-004 | session's agent / subagent / thread / trouble / frees no place | 「セッションのエージェント」と「サブエージェント」を区別する／「スレッド」（サブエージェントのスレッド）／新しく起動することを「断られる」（*refusal* の「拒否」にしない）／枠が空かない | Claude・2026-12-27 |
+| ccdvp-og-2.3-006 | image block / left out / on the second | 「`image` ブロック」／画像が「省かれた」。2つ目のプラットフォームではエラーになっていない、という事実を落とさない | Claude・2026-12-27 |
+| ccdvp-og-2.4-001 | source chunks / labeled / list is cut to five / misses the point | 「根拠となるチャンク」／正解のラベル付きの質問／5件に「絞り込む」前に／（答えが）要点を外している | Claude・2026-12-27 |
+| ccdvp-og-2.4-003 | no manual answers / hold back / rank fusion | どのマニュアルにも答えがない質問／答えを「出さずに保留する」／「順位の統合（rank fusion）」 | Claude・2026-12-27 |
+| ccdvp-og-2.4-006 | while they wait / spread over several / routing | 答えが出るまで従業員が待っている（すぐ返す必要がある）／根拠のチャンクが複数の章に散らばっている／質問の「振り分け」 | Claude・2026-12-27 |
+| ccdvp-og-3.2-001 | indicator / good / worked around / turn limit | 「指標」（SLI のこと）／良好な実行として数える／失敗を「回避して」最後まで進めた／「ターン数の上限」 | Claude・2026-12-27 |
+| ccdvp-og-3.2-005 | stop reason / decline / over the same weeks | 「停止理由」／*decline* は、Claude が答えを断る意味で「拒否する」（`refusal` と同じことだと分かる形）。*overload* の失敗と混ぜない／「先週」などと補わない | Claude・2026-12-27 |
+| ccdvp-og-3.3-007 | request span / attempt / outcome / delivered twice | 「リクエストのスパン」／1回の「試行」／最終的な「結果」（*result* と区別が要る所は「最終的な成否」）／同じスパンが2回「届いた」 | Claude・2026-12-27 |
+| ccdvp-og-4.1-003 | agent loop / origin / lookup / pass on | 「エージェントループ」（アプリケーション自身のもの）／誤った答えの「原因となっている箇所」／「照会」／失敗も（Claude に）「伝える」 | Claude・2026-12-27 |
+| ccdvp-og-4.2-004 | thinking / prune / effort level / lacks one block | `thinking` は「思考」、コードの形は原文のまま／古い思考を「取り除く」／「effort のレベル」／直前のリクエストにあった `thinking` ブロックが1つない、という事実を弱めない | Claude・2026-12-27 |
+| ccdvp-og-4.2-005 | toolset / entry / as it is / at once | 「ツールセット」／「（個々のツールの）エントリ」／「そのまま」／追加されたツールを、エージェントが「すぐに」使える | Claude・2026-12-27 |
+| ccdvp-og-4.2-006 | build / custom Skill / leads to / still | 「ビルド」／「カスタム Skill」／ID が今も指している先／選択肢 a〜d の「今も・まだ」の意味を落とさない | Claude・2026-12-27 |
+| ccdvp-og-5.1-006 | paired per-report differences / gain / excludes zero / chance | 「レポートごとに対応づけた差」／「改善」／信頼区間が「0を含まない」／「偶然」 | Claude・2026-12-27 |
+| ccdvp-og-5.3-002 | headline score / intent / stratified / quota / stayed level | 「全体スコア」（*overall quality* の「全体の品質」とそろえる）／「意図」／「層化（抽出）」／意図ごとの「割り当て数」（レート制限の割り当て量と混ぜない）／「横ばいだった」 | Claude・2026-12-27 |
+| ccdvp-og-6.1-003 | cascade / router / signal / labels / near zero | 「カスケード」「ルーター」（仕組みを補わない）／「信号」でなく「シグナル」／人が付けた「ラベル」／「ほぼ0」 | Claude・2026-12-27 |
+| ccdvp-og-6.2-001 | switch / concurrently / opens with / one user message per tool_result | （呼び出し方の）「変化」。設定を切り替えたと読ませない／「同時に」／セッションの始めは／`tool_result` ごとに user メッセージを1つずつ追加する、という事実を正確に | Claude・2026-12-27 |
+| ccdvp-og-6.2-002 | turn / tool spans / overlap / time to first token | 「ターン」／「ツールのスパン」／時間が「重なる」／「最初のトークンまでの時間」 | Claude・2026-12-27 |
+| ccdvp-og-7.1-006 | verdict / policy service / read freely / unlisted | 「判定」／「ポリシーサービス」／許可なしに読んでよい／`allowed_tools` に載せていないツール | Claude・2026-12-27 |
+| ccdvp-og-8.2-003 | noise / recall stayed level / known to have introduced bugs / goes quieter | 「ノイズ」（1件のプルリクエスト当たりのコメント数）／recall は「横ばいだった」／不具合を持ち込んだと分かっている／指摘が減る | Claude・2026-12-27 |
+| ccdvp-og-8.2-004 | healthy / block / override / overrides / live | 「問題のない」プルリクエスト／（マージを）「ブロック」する判定／技術者がブロックの判定を「覆す」。*root cause of the overrides* は、覆されることの原因／「本番の」 | Claude・2026-12-27 |
