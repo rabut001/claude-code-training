@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-5.1-005",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "knowledge-assistant",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An assistant answers employees' questions from a collection of internal documents. A search step finds passages, and Claude writes the answer from them. In offline evaluation, the team tracks one metric, groundedness, and it has stayed high for months. Employees, however, keep reporting answers based on outdated versions of a document, or on documents about a different subject. The team compared the reported answers with the passages that Claude had received, and every answer matched its passages.",
+  "keep": [
+    "The two steps: search finds passages, and Claude writes the answer from them.",
+    "Groundedness is the only metric tracked, and it has stayed high.",
+    "Employees report answers based on outdated versions or on documents about a different subject.",
+    "Every reported answer matched the passages that Claude had received."
+  ],
+  "withhold": [
+    "That groundedness does not judge whether the passages are the right ones.",
+    "That the failure is in the search step."
+  ],
+  "question": "Which change to the evaluation would best reveal these failures?",
+  "tests": "Retrieval precision and groundedness are separate metrics: groundedness compares the answer with what was retrieved, right or wrong. Only a metric on the retrieved passages shows a search that returns the wrong ones.",
+  "correct": [
+    {
+      "point": "Label the current, relevant passages for each test question, and measure how many of the passages found are among them.",
+      "basis": [
+        "S01",
+        "S205",
+        "S204"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Check groundedness claim by claim, so that an answer fails if even one of its statements lacks support in the passages.",
+      "why_wrong": "Every reported answer matched its passages, so a stricter version of the same check would pass them too.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Require a citation for each statement, and score whether the cited passage really supports it.",
+      "why_wrong": "The outdated or unrelated passages do support the statements, so the citations would score well.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Add the reported questions to the test set, and track their groundedness as a separate score so that the rest cannot hide it.",
+      "why_wrong": "The new questions would be scored by the same metric, and these answers match their passages, so the score would be high.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from answers that matched the passages while the passages were outdated or about another subject.",
+    "Wrong option (claim by claim): right if answers mixed supported statements with invented ones.",
+    "Wrong option (citations): right if users could not trace a statement to its source, or if citations pointed to the wrong passage.",
+    "Wrong option (reported questions), the most tempting: the cases are useful, but the metric cannot fail them. Right if the metric could see the failure and only the questions were missing.",
+    "Not offered, about as good: comparing each answer with an agreed reference answer. It shows that the answer is wrong, but not which step failed.",
+    "Not offered, repairs and not measurement (2.4): filtering out old versions, reranking, or rebuilding the index.",
+    "Precision for retrieval is named only in the guide; S205 supports a check of source quality, and S204 supports scoring retrieval against labeled passages.",
+    "Do not explain in the stem what groundedness measures."
+  ]
+}
