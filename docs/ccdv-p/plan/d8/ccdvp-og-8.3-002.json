@@ -2,58 +2,62 @@
   "id": "ccdvp-og-8.3-002",
   "domain": "d8",
   "ts": "8.3",
-  "setting": "tool-agent",
-  "material": "process",
+  "setting": "background-jobs",
+  "material": "incident",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "When a deployment alert fires, the monitoring system starts an agent built on Claude instead of paging an engineer. The agent begins to investigate at once, at any hour. It reads logs, metrics, and recent commits, and its tools can also roll back a release or change production configuration. Last week it blamed the wrong release and rolled it back, which made an outage longer. The team still wants every alert to be investigated at once, but an engineer must now decide on the fix for each alert before anything changes in production.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A monitoring tool starts a Claude Code cloud scheduled task (formerly called a routine) through the task's API trigger whenever an alert fires. The task's saved prompt reads \"Check the health of the checkout service and post a summary\". In the `text` field of the call, the tool sends a request to investigate the alert, followed by the alert itself with its stack trace. Every run starts and ends as Succeeded. Each time, however, Claude posts a general health summary that does not mention the alert. The session's transcript contains everything that the tool sent, unchanged, inside a `<routine-fire-payload>` block.",
   "keep": [
-    "The alert starts the agent, and no engineer is paged.",
-    "The agent can both investigate and change production.",
-    "Two requirements: every alert is investigated at once, and an engineer decides on the fix for each alert before production changes."
+    "The monitoring tool starts the task through its API trigger and sends a request and the alert in `text`.",
+    "The wording of the saved prompt.",
+    "Claude posts only a general health summary.",
+    "The transcript contains the complete text inside a `<routine-fire-payload>` block."
   ],
   "withhold": [
-    "That investigating and changing production should be separated."
+    "That the block marks the text as untrusted data.",
+    "That Claude acts on the text only if the saved prompt refers to it."
   ],
-  "question": "Which design best meets both requirements?",
-  "tests": "Event-driven first response and escalation design: the responder gathers evidence and proposes a fix without waiting for anyone, and hands the decision on production to a person, together with that evidence.",
+  "show": [
+    "<routine-fire-payload>"
+  ],
+  "question": "Which change best makes the runs respond to the alert?",
+  "tests": "Event-driven responders: text sent with a trigger reaches the session as marked data, not as an instruction. Claude acts on it only when the task's saved prompt says to, whatever the text itself asks for.",
   "correct": [
     {
-      "point": "Give the agent read-only access to production, and have it draft a fix and page the on-call engineer with its evidence for a decision.",
+      "point": "Edit the saved prompt so that it tells Claude to investigate the alert in the payload that comes with the trigger.",
       "basis": [
-        "S01",
         "S135"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Let the agent roll back the release it suspects, and page the on-call engineer at once with its evidence to confirm or undo it.",
-      "why_wrong": "The engineer sees the change only after production has changed, so nobody decided on it first. Last week's rollback would happen again.",
-      "kind": "judgment",
-      "trap": "after-the-fact",
+      "point": "Send `text` as a JSON object with separate `instructions` and `alert` fields, so that the request is kept apart from the data.",
+      "why_wrong": "The trigger does not parse `text`. JSON arrives as a literal string inside the same block, including its `instructions` field.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S135"
       ]
     },
     {
-      "point": "Page the on-call engineer first, and have the engineer start the agent and approve each production change that it proposes.",
-      "why_wrong": "An engineer decides on every fix, but the investigation waits until the engineer responds, so it no longer starts at once.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "Move the request to the end of `text`, after the alert and the stack trace, so that it is the last thing Claude reads.",
+      "why_wrong": "This order helps in an ordinary prompt. Here the request is still inside the block, which holds data and not instructions.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S135"
       ]
     },
     {
-      "point": "Give the agent read-only access to production, and have it page the on-call engineer only when it cannot find the cause of the alert.",
-      "why_wrong": "For every alert whose cause the agent does find, no engineer is told, so no engineer can decide on the fix.",
-      "kind": "judgment",
-      "trap": "suppresses-signal",
+      "point": "Have the on-call engineer send the same text with **Run now**, so that the request comes from a signed-in user.",
+      "why_wrong": "Text supplied with **Run now** arrives in the same kind of block, and the saved prompt still asks only for a health check.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
         "S135"
       ]
@@ -66,13 +70,14 @@
     }
   ],
   "avoid": [
-    "Correct option: name what the page carries (the draft fix and the evidence), so that the engineer decides instead of starting from nothing.",
-    "Wrong option (roll back, then page): fails because the engineer decides after the change. Right if rollbacks were allowed without a decision by an engineer.",
-    "Wrong option (engineer starts the agent): fails because the investigation waits. Right if the start time did not matter.",
-    "Wrong option (page only when the cause is unknown): fails because an engineer must decide on the fix for each alert, and a found cause reaches nobody. Right if the agent were allowed to apply its own fix.",
-    "Not offered, equally good: keep the rollback tool and put an approval gate in front of it. It is also the subject of 7.1-001.",
-    "Not offered, ruled out by the requirement that an engineer decides first: an automatic rollback by the deployment pipeline when health checks fail.",
-    "Do not use a confidence threshold, a second model, or a prompt rule as the correct answer.",
-    "Do not turn this into adding or removing approvals across many stages (CCAR-P 2612 sample 3)."
+    "Decider: the request arrived complete, but inside a marked block, and Claude followed the saved prompt. So the instruction has to stand in the saved prompt.",
+    "Wrong option (JSON fields): ruled out because the text is not parsed. Right for an endpoint of the team's own that reads the fields.",
+    "Wrong option (request at the end): ruled out because the position inside the block changes nothing. Right for a long prompt that the team writes itself.",
+    "Wrong option (**Run now**): ruled out because the text arrives in the same way, and the saved prompt is unchanged. Right if the API call never started a run.",
+    "Do not call the text data or untrusted in the stem, and do not explain the block. No hostile text: that belongs to 7.2.",
+    "Say that the text already contains a request. Otherwise the saved prompt is the only place left, and the answer can be read from the stem.",
+    "Not offered, also defensible: a standing instruction in the repository's `CLAUDE.md`, or a connector through which Claude reads the alert at its source.",
+    "Not used: approval of production changes, which was the first version of this item.",
+    "Planned topics nearby: ccdvp-og-8.3-001 (what a goal evaluator sees), ccdvp-og-8.3-003 (lost webhook deliveries)."
   ]
 }
