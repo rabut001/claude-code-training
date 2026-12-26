@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An agent resolves alerts on internal services, with tools that read logs, metrics, and runbooks and restart services. It must read a service's runbook before changing that service. In the evaluation suite, a case passes only if the tool calls match a recorded run, in the same order. A new model fails most cases, although in each failed run it read the runbook first and left the service in the correct state. It checked logs and metrics in a different order.",
+  "situation": "An agent resolves alerts on services. Its tools read logs, metrics, and runbooks, and can restart services. It must read a service's runbook before changing that service. In the evaluation suite, a case passes only if its tool calls match a recorded run in the same order. A new model fails most cases. In each failed run, it read the runbook first and left the service in the correct state, but checked logs and metrics in another order.",
   "keep": [
     "The tools: read logs, metrics, and runbooks; restart services.",
     "The rule: the runbook is read before the service is changed.",
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Grade only the final state of the service, so that any order of tool calls passes when the result is correct.",
+      "point": "Grade only the final state of the service, whatever tools the agent called on the way to that state.",
       "why_wrong": "A run that changes the service without reading the runbook can still end in the correct state, so a broken rule would pass.",
       "kind": "judgment",
       "trap": "ignores-constraint",
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "point": "Compare the tool calls with the recorded run as an unordered set, so that the same calls pass in any order.",
+      "point": "Compare the runbook reads and other tool calls with the recorded run as an unordered set, so that any order passes.",
       "why_wrong": "Without order, a run that reads the runbook after the change passes. A valid run that needs different calls still fails.",
       "kind": "judgment",
       "trap": "solves-different-problem",
