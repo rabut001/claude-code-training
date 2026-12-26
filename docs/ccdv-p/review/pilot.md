@@ -1,69 +1,66 @@
-# Claude Certified Developer – Professional（`ccdv-p`）：レビュー pilot
+# Claude Certified Developer – Professional（`ccdv-p`）：レビュー pilot（作り直した7問）
 
-- 見たコミット：`99c5c964`（1回目）、`205c5c89`（2回目。用紙は 2.1-003、2.2-001、2.4-001、2.4-002 の4問。2.1-001 と 2.2-002 は言い方だけの直しなので、差分を読んだ）
+- 前の方針で書いた7問のレビュー（1・2回目）は、`2c6a2afa` のこのファイルにある。ここは、新しい方針で作り直した同じ ID の7問だけを書く。回は通し番号で、3回目から始まる
+- 見たコミット：3回目は `ba8f16b4` の英文（7問）、4回目は `8c04bbcf` の英文（用紙は 2.1-001、2.1-003、2.4-002 の3問）。5回目は 2.1-003 の言い方だけの直しなので、差分を読んだ
 - 日付：2026-12-26
 
-解く役は「正誤（確信度）」、選択肢だけは「当否（理由）」、現場と設計は確かな指摘の仕分け、突き合わせは OK か指摘の種類を書く。判定が変わったら、同じ行を直す。解く役は、この試作だけ Codex と Claude の両方で行い、「Codex／Claude」の順に書く。
+解く役は「正誤（確信度）」、選択肢だけは「当否（理由）」、現場と設計は確かな指摘の仕分け、突き合わせは OK か指摘の種類を書く。判定が変わったら、同じ行を直す。解く役は、3回目だけ Codex と Claude の両方で行い、「Codex／Claude」の順に書く（4回目は Codex だけ）。
 
 | 問題ID | 判定 | 回 | 解く役 | 選択肢だけ | 現場 | 設計 | 突き合わせ | 直すこと（1行） |
 |---|---|---|---|---|---|---|---|---|
-| ccdvp-og-2.1-001 | pass | 2 | ○（5）／○（5） | 外（shape） | OK | OK | OK | 直した：12件が「1時間に」と分かる形にした |
-| ccdvp-og-2.1-002 | pass | 1 | ○（5）／○（5） | 当（principle） | OK（1回だけの指摘） | OK | OK | なし |
-| ccdvp-og-2.1-003 | pass | 2 | ○（5。ほかの候補 e を自分で退けた）／○（5） | 当（principle） | OK | none | OK | 直した：別の口座で試したのはアプリだと書き、「今まで障害のときだけ」にした |
-| ccdvp-og-2.2-001 | pass | 2 | ○（5）／○（5） | 当（principle） | OK | OK | OK | 直した：「最初に作ったときのまま」を足し、3つの割合を別々の制限と読めるようにした |
-| ccdvp-og-2.2-002 | pass | 2 | ○（5）／○（5） | 外（principle） | OK | none | OK | 直した：Claude workspace と書いた |
-| ccdvp-og-2.4-001 | pass | 2 | ○（5）／○（5） | 当（principle） | OK | OK | OK | 筋を替えた：正解を「用語集を最初の検索で使う」手にした。shop-floor → factory-floor |
-| ccdvp-og-2.4-002 | pass | 2 | ○（5）／○（5） | 当（principle） | OK | none | OK | 直した：「質問に意味が近い10件」「引いて読むまで約20秒」 |
+| ccdvp-og-2.1-001 | pass | 4 | ○（5） | 当（principle） | OK | OK | OK（3回目） | 直した：選択肢 a と c の具体さをそろえた（3回目は `shape`）。"most recent failover" |
+| ccdvp-og-2.1-002 | pass | 3 | ○（5）／○（5） | 当（principle） | OK | none | OK | なし |
+| ccdvp-og-2.1-003 | pass | 5 | ○（5） | 当（principle） | OK | OK | OK（3回目） | 直した：正解 b を「対話用の呼び出し」に限った。"so far used only during outages" |
+| ccdvp-og-2.2-001 | pass | 3 | ○（4。d を条件つきで候補に挙げた）／○（5） | 当（principle） | OK | none | OK | なし |
+| ccdvp-og-2.2-002 | pass | 3 | ○（5）／○（5） | 当（principle） | OK | OK | OK | なし |
+| ccdvp-og-2.4-001 | pass | 3 | ○（5）／○（5） | 外（shape） | OK | OK | OK | なし |
+| ccdvp-og-2.4-002 | pass | 4 | ○（5） | 外（principle） | OK | none | OK（3回目） | 直した：*background events* などの紛らわしい言葉、選択肢 a と b |
 
-選択肢だけで当たった数：5／7（principle 5、shape 0、guess 0）。外れた2問のうち、2.1-001 は `shape` を理由に誤りの手を選んだ。2回目の4問は 4／4（principle 4）で、7問の数は変わらない。
+選択肢だけで当たった数（最後の形）：5／7（principle 5、shape 0、guess 0）。外れた2問のうち、2.4-001 は `shape` を理由に誤りの手を選んだ。3回目は 6／7（principle 4、shape 2）。
 
-解く役の比べ（Codex／Claude）：1回目の7問も2回目の4問も、両方とも全問正解・確信度5。違いは1つだけで、2回目の 2.1-003 で、Codex だけが誤りの e を `also_defensible` に挙げた（自分で退けている）。Claude は、どの回も `also_defensible` が空だった。
+解く役の比べ（3回目、Codex／Claude）：両方とも7問全問正解。違いは 2.2-001 だけで、Codex は確信度4で d を条件つきの候補に挙げ、Claude は確信度5で候補なし。
 
 ## ccdvp-og-2.1-001
 
-- 決め手："Replies would take 70% of its capacity, summaries 50% and amounts 10%." と "got an amount wrong in 4% of files; the bank allows 0.5%"
-- 指摘：④ 軽い注意「check 12 が1時間あたりと書いていない」 → wording。④「要約の期限がない」 → none：担当者は契約書を見るときに要約を使うと書いてあり、契約書は2営業日後
-- 直したこと（8e62207a）："Of about 60 files arriving hourly, the desk's filing clerks can together check 12."
-- 確認してほしい点：金額も要約も止めて、返事だけを予備のモデルで続ける答えです。「金額は人が確かめる」手が外れる理由（1時間に60件に対し、12件）は、無理なく読めますか。
+- 決め手："chat requests succeeded, but every document-extraction request returned an invalid-request error" と "The same extraction requests succeed with this model on the first platform."
+- 指摘：②「互換性の差に具体的に触れるのは正解だけ」（`shape`） → 直した。④ 軽い注意「last が『最後の』とも読める」 → wording。④「エラーの文面を読んだかが書かれていない」 → none：読んだことを書くと、原因（対応しない機能）を教えてしまう
+- 直したこと（e85323eb）：a は「2つ目のプラットフォームが断る要求」に触れ、c は短くした。4回目は ② が `principle`
+- 確認してほしい点：見本2から作りました。抽出だけが失敗する理由（プラットフォームごとに対応する機能が違う）は、問題文に書いていません。難しすぎませんか。
 
 ## ccdvp-og-2.1-002
 
-- 決め手："although the provider reported no trouble" と "in March, when 12% of calls ended in server errors"
-- 指摘：④ 1回目「感染症の質問で、呼び出しの10%以上が拒否されるのは信じにくい（理由が書かれていない）」 → 直さない：2回目は `cause` を合格とした（「多めだが、急に1つの話題が増えたので信じられる」）。③も指摘していない。④「this problem があいまい」 → none：2回とも「要らない停止」と読めている。「止まらないようにする」と書き替えると、上限を35%に上げる誤りが正解に近づく
-- 「注意」：なし（G-2.1-a は `compatible`）
-- 確認してほしい点：感染症のニュースのあとで質問が増え、Claude の拒否が全体の1割を超えた、という出来事に無理がないか。確認役は、1回目に「信じにくい」、2回目に「信じられる」と、割れました。
+- 決め手："Each request held a server thread until its last retry failed, so in time no threads were left."
+- 指摘：③「Claude の呼び出しに使うスレッドの数に上限を付け、超えたらすぐ断る手のほうが簡単」 → none：選択肢になく、計画の `avoid` で「同じくらい有効な手」として外している。④も同じ手に気づいたうえで合格とした
+- 確認してほしい点：見本1とほぼ同じです。選択肢の外に、「タイムアウトを短くする」「専用のスレッドプールに分ける」という手もありますが、選択肢の中ではサーキットブレーカーに決まる、で違和感はありませんか。
 
 ## ccdvp-og-2.1-003
 
-- 決め手："these two models and a newer third one share one rate limit" と "for use the next day"
-- 指摘：③「対話の待ち時間の上限がないので、全部を到着順に並ばせる手（e）も、断られる呼び出しを減らす」 → none：問題文に "employees wait on" とあり、並ばせると、急がない仕事の後ろで待つ。解く役は2人とも同じ理由で退けた。⑤「別の口座は、アプリの動作を確かめ済みという事実が落ちた」 → 直す。④ 軽い注意「used only in outages が会社の規則とも読める（読むと、正解の b が消える）」 → wording
-- 直したこと（ca015878）：別の口座の文と、語数を収めるための言い換え。2回目：④⑤は OK。③はもう一度 e を挙げ、Codex の解く役も e を候補に挙げたが、自分で退けた："FIFO processing would make employees wait behind tagging jobs instead of freeing capacity for interactive traffic."
-- 確認してほしい点：2つ選ぶ問題です。「全部の呼び出しを到着順に並ばせる」手は、断られる呼び出しを減らすので、正解にも見えます。「社員が待っている」だけで外せますか。外しにくければ、問いを「社員を待たせずに」と分かる形に直します。
+- 決め手："These models and a newer third one share one limit." と "for background jobs that tag documents, whose results no user waits for"
+- 指摘：③「b は断られた呼び出しをすべて送るので、裏のジョブが予備の枠を先に使い、対話用が増えるとは限らない」 → 直した：b を "the interactive calls" に限った。④ 軽い注意「used only during outages が、障害専用という決まりにも読める」（3・4回目） → wording。④「Batch API もある」 → none：「それぞれ効くものを2つ」と聞いているので、選択肢にない手は正誤に関わらない
+- 直したこと（f2c3f9c8 と、5回目の言い方の直し）
+- 確認してほしい点：2つ選ぶ問題です。誤りの d（対話用に別の API キーを持たせる）は、「上限は組織の単位で決まる」と知っていないと外せません。知識の細かさとして適切ですか。
 
 ## ccdvp-og-2.2-001
 
-- 決め手："99% on output tokens" と "The output limit counts only tokens written."
-- 指摘：⑤「全文を1回で書かせているのは、最初にそう作ったから、という事実が落ちた」 → 直す（④も軽い注意で「決まり文句まで Claude に書かせるのは意外」とした）。④ 軽い注意「3つの割合が、1つの上限の内訳に読める」 → wording
-- 直したこと（07ac4563）：問題文の2か所。2回目は、③④⑤とも OK
-- 確認してほしい点：毎回同じ決まり文句（不服申し立ての権利など）まで Claude に書かせていた、という出発点に無理がないか。
+- 決め手："Output tokens per minute are close to their limit, but requests and input tokens are far below theirs."
+- 指摘：①（Codex）と③「最大出力の設定の分だけ枠を押さえる仕組みなら、d も効く。問題文に、上限の数え方がない」 → none：Claude API では、出力の上限は生成した分だけを数え、最大出力を大きくしても不利にならない（S12 に明記）。問題文に "through the Claude API" とある。数え方を書くと、問う仕組みを教えることになる（`exam.md` の「7」）。Codex も、d では "actual report output remains unchanged" と書き、b を選んだ。④ 軽い注意「binding は法律の意味にも読める」 → none：ガイドの用語
+- 確認してほしい点：d（1回の最大出力を下げる）を外すには、「出力の上限は、実際に書いた分だけを数える」という知識が要ります。前の版では問題文に説明を書いていましたが、新しい方針で消しました。Codex はここで少し迷いました。このままでよいですか。
 
 ## ccdvp-og-2.2-002
 
-- 決め手："a cap reserves no capacity" と "with a cap of 800,000, which its contract promises at any time"
-- 指摘：③「上限を60,000にすれば、もっとよい」 → none：同じ手の数字違いで、問うていること（ほかの会社の上限を下げて空ける）は変わらない。④ 軽い注意「workspace が、管理サービスの作業場所か、Claude の側のものか分からない」 → wording
-- 直したこと（ae304d6c）："its own Claude workspace"
-- 確認してほしい点：計算で決まる問題です（20社×上限と、残り）。計算の量は多すぎませんか。
+- 決め手："jobs finish no faster than before the workers were added, and most calls return rate-limit errors"
+- 指摘：④ 軽い注意「Batch API や上限の引き上げも考える。急ぐかどうかが書かれていない」 → none：選択肢になく、毎晩キューが空になることで、待たせてよいと読める
+- 確認してほしい点：見本3とほぼ同じです。実際には、急がない仕事なら Batch API に回す手もあります。選択肢にないので正解は決まりますが、気になりますか。
 
 ## ccdvp-og-2.4-001
 
-- 決め手："that passage was among the candidates for 365 and among the ten for 356"（500問のうち135問は、最初の検索で落ちている）
-- 指摘：⑤「質問に用語集の正式用語を足す手そのものは、S204 で確認できない」 → 直す：索引と `chunks/` をもう一度引いたが、ほかの資料にもない。S204 が裏付けるのは、索引を作る前に、箇所ごとに文脈を足す手（用語集を使うことも書いてある）。④ 軽い注意「shop-floor が店の売り場とも読める」 → wording。④「80%は、間違えた質問だけの割合」 → none：答えは段階ごとの数で決まる
-- 直したこと（693e0f79、df2c2967、205c5c89）：計画の1回目の直し（箇所の側に現場の言葉を足す）は、確認役が「質問の側に足すほうが簡単なのに、選択肢にも、ふさぐ事実にもない」と不合格にした。正解を「用語集を最初の検索で使い、2つの言葉を対応させる」にして、どちらの作り方も含めた。次の確認で不合格なし。2回目のレビューは、①〜⑤とも指摘なし（S204 が裏付ける）
-- 確認してほしい点：筋を替えた問題です。数字が多い（500・365・356・340・300・9・80%）ので、読みながら追えるか。用語集を「どの段階で使うか」で答えが決まることが伝わるか。
+- 決め手："That passage is almost always among the candidates, but it is often too far down the list to be passed on."
+- 指摘：④ 軽い注意「まず、渡す件数を増やしてみる」 → none：選択肢になく、"to keep prompts short" がふさいでいる
+- 確認してほしい点：見本4とほぼ同じです。hybrid search を「キーワード検索と埋め込み検索の結果を統合する」と1か所だけ説明しています。構成の説明として残してよいですか。
 
 ## ccdvp-og-2.4-002
 
-- 決め手："The later records never name the merchant or payout, and rank below 2,000th for the question"
-- 指摘：③「全部をたどる手（d）は、並列に取れば15分に間に合う」 → none：20件ずつ4段で8,000ページを超え、1つのプロンプトに入らない。ほとんどは背景で、解く役も2人とも退けた。⑤「20秒に、読む時間も入ることが落ちた」 → 直す。英文の報告にあった「the ten closest in meaning に、何に近いかがない」 → wording
-- 直したこと（b8eb13f4）：問題文の2か所。2回目：④⑤は OK。③の `numbers` は、1回目と同じく「全部をたどる手は、並列なら時間に間に合う」 → none（1回目と同じ理由）
-- 確認してほしい点：支払いの記録が、番号で互いを指す1ページのメモになっている、という形に無理がないか。
+- 決め手："Only the first record mentions the payout; the others rank very far down the results, so answers stop at the batch ID."
+- 指摘：④ 3回目「*background events* の意味が分からない」（1回目は不合格、2回目は軽い注意） → wording。②「遅れの記録と入金の記録が一緒に、という言い方から、つながりが読める」（`shape`） → 直した。③（3・4回目）「ID をコードで全部たどればよい」「結果をもっと多く渡せばよい」 → none：関係のない出来事も多く挙がり、どれが大事かは案件で違う。ほかの記録の順位はずっと下。①は、3回目も4回目も同じ事実で退けている
+- 直したこと（8c04bbcf）：書き出し、*unrelated to the delay*、選択肢 a と b。4回目は ② が外れ（`principle`）
+- 確認してほしい点：入金の記録 → バッチの記録 → 次の記録、と ID でつながることが、1回読んで追えますか。問題文は、上限ちょうどの100語です。

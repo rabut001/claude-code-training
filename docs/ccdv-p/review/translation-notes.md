@@ -9,16 +9,17 @@
 - *refusal*（Claude が答えを断る）は「拒否」。*reject*（レート制限で受け付けない）は「受け付けない」「受け付けられない」とし、「拒否」にしない。
 - *job*：動かす処理なら「ジョブ」、人やサービスの受け持ちなら「仕事」。整備や修理の *job* は「作業」。
 - 問いの文（*Which change would most effectively …?*）は、比べる基準（最も効果的に、最も適切に）を落とさない。
-- 数字の多い問題文は、1つの数字が何の割合・何の件数かが、日本語だけで分かるように訳す。数字は全部残す。
+- 程度の言葉（*most*、*almost always*、*far below*、*very far down*）は、正解を決める事実になる。強さを変えずに訳す（*most* を「多く」、*almost always* を「よく」にしない）。
+- 用語が日本語だけで通じるときは、カタカナか漢字の訳語だけにする。問題文で仕組みの説明を足さない（問うている知識を教えることになる）。
 
 ## 2. 問題ごとの訳し方
 
 | 問題ID | 英語 | 訳し方 | 決めた人・日付 |
 |---|---|---|---|
-| ccdvp-og-2.1-001 | amounts / standby / together check 12 | 「金額」／「予備のモデル」／12件は、係の全員を合わせて1時間に確認できる数 | Claude・2026-12-26 |
-| ccdvp-og-2.1-002 | circuit breaker / turns drafting off / returned no draft / the limit | 「サーキットブレーカー」／「下書きの作成を止める」／「下書きを返さなかった」／ここの *limit* は、作動する割合のしきい値（「上限」としない） | Claude・2026-12-26 |
-| ccdvp-og-2.1-003 | tagging jobs / served only in outages / account | 「タグ付けのジョブ」／今まで障害のときに使っていただけ、という事実（「障害時専用」という決まりに読ませない）／「アカウント」 | Claude・2026-12-26 |
-| ccdvp-og-2.2-001 | That limit counts only tokens written | *That limit* は、直前の出力トークンの制限。3つの割合は、それぞれ別の制限に対する割合 | Claude・2026-12-26 |
-| ccdvp-og-2.2-002 | limit / cap / job reports | 共有の *limit* は「制限」、ワークスペースごとの *cap* は「上限」／「作業報告書」 | Claude・2026-12-26 |
-| ccdvp-og-2.4-001 | factory-floor words / formal terms / candidates / passage | 「現場の言葉」／「正式用語」／「候補」／「一節」（問題文・選択肢・`note` でそろえる） | Claude・2026-12-26 |
-| ccdvp-og-2.4-002 | mentions / closest in meaning to the question / rank below 2,000th | 「番号で挙げている」／「質問に意味が近い」／順位が2,000位より下 | Claude・2026-12-26 |
+| ccdvp-og-2.1-001 | fails over / failover / invalid-request error / tested variant | 「切り替える」／「フェイルオーバー」／「無効なリクエストのエラー（invalid-request エラー）」のように、エラーの種類だと分かる形／「テスト済みの別の形のリクエスト」。c の「対応する機能」は、プラットフォームが対応する機能 | Claude・2026-12-26 |
+| ccdvp-og-2.1-002 | held a server thread / responsive / test call | 「サーバーのスレッドを占有した」／応答し続けられること／「試しの呼び出し」（ソフトウェアのテストと読ませない） | Claude・2026-12-26 |
+| ccdvp-og-2.1-003 | whose results no user waits for / share one limit / so far used only during outages / quota | 結果を待っているユーザーはいない／「1つの制限を共有している」／今まで障害のときに使っていただけ、という事実（「障害時専用」という決まりに読ませない）／「割り当て量」。*limit* は「制限」 | Claude・2026-12-26 |
+| ccdvp-og-2.2-001 | binding limit / maximum output set per call / standard sections / *output* のヒント | 「実際に制約になっている制限」／「1回の呼び出しに設定した最大出力」（*limit* の「制限」と混ぜない）／「定型の節」／*Which change relieves …* は、どの制限かを訳で言わない（「出力の制限」と補わない） | Claude・2026-12-26 |
+| ccdvp-og-2.2-002 | worker / calls in progress / sustain | 「ワーカー」／「同時に実行中の呼び出し」／レート制限の範囲で続けられる数 | Claude・2026-12-26 |
+| ccdvp-og-2.4-001 | passage / candidates / of its source document / passed on | 「一節」／「候補」／「元の文書の短い説明」（チャンクごとに違う説明と読ませない）／Claude に渡される | Claude・2026-12-26 |
+| ccdvp-og-2.4-002 | mentions / the others / unrelated to the delay / which mention matters varies by case / payout | 「（ID を）挙げている」／最初の記録のほかの全部（バッチの記録も含む）／「遅れと関係のない」／どの出来事が手がかりになるかは、案件によって違う／「入金」 | Claude・2026-12-26 |
