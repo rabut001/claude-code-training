@@ -103,3 +103,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-4.1-009 | mechanism | symptom | single | 12 | agent harness、multi-turn | ツールの結果のあとに文を足すと、Claude はそこで番を終えることを覚える | tool-agent | error-log | ツールを呼んだあと、空の応答で終わることが多い。停止の理由は正常な終わり | ガイド外（結果のあとの文）。使うツールは、すべてチームのコードが動かすと書く |
 
 数の内訳（9問）：symptom 8・direct 1、evidence 6・mechanism 3、複数選ぶ1。材料は trace 3・error-log 3・incident 2・fleet-telemetry 1。「ガイド外」2問。
+
+### 4.2（9問）
+
+ほかの自作の3試験の正解の文を検索し、切り口12（プロンプトの変更を評価の関門に通す。ccdvf2612-og-2.3-008）を外した。「postmortem findings」は、切り口11の問題で一緒に問う。切り口7・8は使わない（7 は 6 と近く、8 は 5.3 と重なりうる）。**切り戻し（rollback）が正解になるのは 4.2-001 だけ。**
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-4.2-001 | fit | tradeoff | single | 1 | mitigation、rollback | 切り戻しに要るのは、よい版であって、確かめた原因ではない | chat-assistant | incident | プロンプトを公開した直後から答えが悪くなった。原因は分からない。前の版はすぐ戻せる | `first-step`。前の版に依存するものがないことを、技術の事実で1つだけ書く。会話ごとに版を固定する話（2.3-009）にしない |
+| ccdvp-og-4.2-002 | fit | tradeoff | single | 2 | rollback | 公開のあとに書かれた状態を、古い版が読めなければ、版は戻せない | long-running-agent | architecture | 新しい版は作業の記録を新しい形で書き、前の版はそれを読めない。悪いのは、足した1つの段階だけ | 切り戻しは誤り。悪い段階だけを、設定で止める |
+| ccdvp-og-4.2-003 | evidence | symptom | single | 3 | triage、outage | 変えていないサービスにも同じエラーが出ているなら、原因は公開でなく、共通の頼り先にある | web-application | metrics | プロンプトを公開したあと、過負荷のエラーで失敗し始めた。公開していないサービスも同じように失敗している | 過負荷のエラーだけにする（CCDV-P サンプル1を避ける）。ブレーカーの設計は 2.1。知らせは人向けの話にしない |
+| ccdvp-og-4.2-004 | evidence | symptom | single | 4 | triage、quality regression | 始まりの時期と影響の範囲が違うなら、原因は別々で、手当ても別々 | multi-tenant-service | incident | 2つの利用者の集まりが、別の日から答えが悪いと言う。切り戻しで片方だけ直った | 残りを、2つ目の障害として、その範囲と始まりに合う変更に照らす。S208・S209 の話を写さない |
+| ccdvp-og-4.2-005 | fit | tradeoff | single | 5 | mitigation | 害を確かに止める、いちばん狭いスイッチを使い、モデルの外に置く | tool-agent | config | 下流のサービスが変わり、エージェントの1つの書き込みツールが誤った更新を始めた。読むだけの仕事は正常 | 自分たちのループで動かすエージェントにする。7.1 と重なりうる。社外へのデータの送信にしない |
+| ccdvp-og-4.2-006 | mechanism | direct | single | 6 | rollback | 動いているセッションは、始めたときの設定を持ち続ける | long-running-agent | incident | システムプロンプトを戻すと、新しいセッションは直ったが、動いている長いセッションは悪いまま | ガイド外（Managed Agents のセッションと版）。戻したのはシステムプロンプトだけと書く。仕組みは書かない |
+| ccdvp-og-4.2-007 | mechanism | direct | multi | 9 | communication | 呼ぶ側のシステムと利用者に要るのは、原因の推測でなく、範囲と影響 | shared-gateway | process | 障害の間、1つの機能が簡略な動き方をする。呼ぶ側のサービスは途中の結果を完全なものとして保存し、画面の知らせは「原因を調べています」だけ | 2つの症状に1つずつ手が対応する（応答の状態の欄、知らせの中身）。2.1-010（機能ごとの縮退）と分ける。会議や人への連絡を選択肢にしない |
+| ccdvp-og-4.2-008 | evidence | direct | single | 10 | regression evaluations | 障害から作った課題は、障害を起こした版で失敗して、はじめて役に立つ | eval-pipeline | eval-results | 障害のあとに足した課題が、悪い版でも全部通る。課題は短く、報告は長い会話から来ていた | 原因は分かって直したと書く。判定役が人と合わない話にしない（CCDV-P サンプル2） |
+| ccdvp-og-4.2-009 | evidence | direct | single | 11 | monitoring coverage、postmortem findings | 公開前の評価は、本番の経路にだけある故障を見つけられない | web-application | process | 一部の要求が、設定を誤った経路に回っていた。公開前の評価は正しい経路を直接呼ぶので通る。振り返りの案は、評価の課題を増やすだけ | `evaluate-proposal`。呼び出しは成功していたと書く。しきい値や指標の決め方は 3.2 |
+
+数の内訳（9問）：tradeoff 3・symptom 2・direct 4、fit 3・mechanism 2・evidence 4、複数選ぶ1。「ガイド外」1問。D4 の18問では direct 5・symptom 10・tradeoff 3、evidence 10・mechanism 5・fit 3、複数選ぶ2（目安は direct 5・symptom 9・tradeoff 4、evidence 11・mechanism 4・fit 3）。
