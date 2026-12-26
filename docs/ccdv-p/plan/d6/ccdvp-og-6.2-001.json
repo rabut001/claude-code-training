@@ -10,19 +10,19 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "An agent on the Messages API audits cloud resources in sessions that last for hours. The application's agent loop executes the `tool_use` blocks of a response concurrently, appends a user message with each `tool_result` as it arrives, and sends the next request when all of them are in. Every session opens with several `tool_use` blocks per response. Within a few turns, each response holds only one, even for lookups that do not depend on one another, and every check takes longer. Sessions with short tool output show the same switch. On each request, `cache_read_input_tokens` covers the whole conversation up to the previous request.",
+  "situation": "An agent on the Messages API audits cloud resources in long sessions. The application's agent loop executes the `tool_use` blocks of a response concurrently, appends one user message per `tool_result`, and sends the next request when all results are in. Every session opens with several `tool_use` blocks per response. Within a few turns, each response holds only one, even for independent lookups, so every check takes longer. Sessions with short tool output show the same switch. On each request, `cache_read_input_tokens` covers the conversation up to the previous request.",
   "keep": [
-    "The loop executes the blocks of one response concurrently, appends one user message per finished call, and sends the next request only when all results are in.",
+    "The loop executes the blocks of one response concurrently, appends one user message per `tool_result`, and sends the next request only when all results are in.",
     "Every session opens with several `tool_use` blocks per response and switches to one within a few turns, although the lookups are independent.",
     "Sessions with short tool output show the same switch.",
-    "`cache_read_input_tokens` covers the whole conversation up to the previous request."
+    "`cache_read_input_tokens` covers the conversation up to the previous request."
   ],
   "withhold": [
     "That the separate user messages are the cause, or that the shape of the history influences how Claude calls tools.",
     "That the request settings stay the same during a session, which the reader infers from the cache reads.",
     "That the amount of context is not the cause."
   ],
-  "question": "Which part of the application is the most likely cause of this switch?",
+  "question": "What most likely causes this switch?",
   "tests": "Parallel tool execution: Claude follows the pattern that the message history shows. When the results of one response come back in separate user messages, the history teaches Claude to stop requesting calls together, although nothing in the request settings has changed.",
   "correct": [
     {
@@ -86,7 +86,7 @@
     "Do not offer the way the loop executes the calls: it is the subject of ccdvp-og-6.2-002, and the stem already says that they run concurrently.",
     "Do not offer a stronger prompt for parallel calls: the documentation recommends it too, so it is defensible as a repair.",
     "Not offered, a repair and not a cause: the SDK's Tool Runner, which formats the results itself.",
-    "Do not use the wording 'return all results in one user message' in the question or the options: it is in the correct option of ccdvp-og-6.2-002.",
+    "Do not say in the question or the options that all results should go back in one user message: that is the repair, and it gives the cause away.",
     "Do not name a model: one model is documented to make fewer parallel calls in long agent loops.",
     "Do not write durations or the number of turns as figures."
   ]
