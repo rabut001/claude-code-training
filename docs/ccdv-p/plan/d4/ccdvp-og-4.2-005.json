@@ -7,69 +7,81 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "An agent that the team runs in its own loop helps warehouse staff. It calls one tool to look up stock and another to correct stock counts, and both tools use the same inventory service. A configuration file lists the tools that the loop offers to Claude and runs. Since a change in the inventory service, some corrections have been written to the wrong item. Traces show that Claude's calls name the right item every time. The lookup tool itself still works normally, and staff need it all day. The team that owns the service is working on a repair.",
+  "ask": "most-effective",
+  "situation": "An agent reaches an inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. The server's `adjust_stock` tool has begun to write to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. The server's owners are working on a repair. Until it is done, they keep publishing trial versions of the correction tool on the same server, under new names. No stock may be changed until the repair is confirmed.",
   "keep": [
-    "The team runs the loop, and a configuration file lists the tools that it offers and runs.",
-    "Both tools use the same inventory service.",
-    "Claude's calls name the right item; the wrong item appears only in what the service writes.",
-    "The lookup tool itself works normally and is in use all day."
+    "`find_item` is used all day and works; it has no entry in the toolset that is shown.",
+    "With `defer_loading` set for `adjust_stock`, Claude still finds and calls it.",
+    "The owners keep publishing trial versions of the correction tool under new names on the same server."
   ],
   "withhold": [
-    "That removing one tool is enough.",
-    "That a prompt instruction does not enforce anything."
+    "That a tool without an entry is enabled by default.",
+    "That deferred loading only delays the description and does not block a call.",
+    "That a list of blocked names misses the trial versions."
   ],
-  "question": "Which response best stops these errors and keeps the lookups running for now?",
-  "tests": "Mitigation: use the narrowest switch that surely stops the harm, and put it outside the model.",
+  "question": "Which change to the toolset stops all corrections and keeps the lookups working?",
+  "show": [
+    "{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}"
+  ],
+  "tests": "Mitigation: switch off the harmful part outside the model and keep the rest. When the set of harmful tools changes, allow the known good tool instead of blocking names.",
   "correct": [
     {
-      "point": "Take the correction tool out of the configuration, so that the loop neither offers it to Claude nor runs a call to it.",
+      "point": "Set `enabled` to `false` in `default_config`, and add a `configs` entry for `find_item` that sets `enabled` to `true`.",
       "basis": [
-        "S01",
-        "S119"
+        "S64"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "State in the system prompt that corrections are suspended, so Claude asks staff to wait and does not call the tool.",
-      "why_wrong": "The tool is still offered and still runs, so nothing stops a call that Claude makes in spite of the instruction.",
+      "point": "Set `enabled` to `false` in the `configs` entry for `adjust_stock`, and leave the server's other tools as they are.",
+      "why_wrong": "It blocks one name. The trial versions have new names and no entry, and `find_item` shows that a tool without an entry can be called.",
       "kind": "judgment",
-      "trap": "prompt-instead-of-enforcement",
+      "trap": "ignores-constraint",
       "basis": [
-        "S01"
+        "S64"
       ]
     },
     {
-      "point": "Withdraw the agent's credentials for the inventory service, so that no request from the agent can change a count.",
-      "why_wrong": "The lookups use the same service, so they would stop as well.",
-      "kind": "judgment",
-      "trap": "overreacts-to-failure",
-      "basis": []
+      "point": "Set `defer_loading` to `true` in `default_config`, and add a `configs` entry for `find_item` that sets it to `false`.",
+      "why_wrong": "The stopgap already shows that Claude finds and calls a deferred tool, so the trial versions would stay callable too.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S64",
+        "S53"
+      ]
     },
     {
-      "point": "Have the loop hold each correction until a person approves it, so that calls with the wrong item are turned down.",
-      "why_wrong": "The calls already name the right item. The error happens in the service after the approval.",
-      "kind": "judgment",
-      "trap": "control-for-other-property",
-      "basis": []
+      "point": "Set `enabled` to `false` in `default_config`, and delete the `configs` entry for `adjust_stock`.",
+      "why_wrong": "`find_item` has no entry of its own, so it would take the new default and stop working together with the corrections.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S64"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Agent SDK: Configure permissions",
-      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      "title": "Claude API: MCP connector",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
     }
   ],
   "avoid": [
-    "Wrong option (system prompt): ruled out by 'stops', since an instruction is not enforced. Right for a preference that may sometimes be missed.",
-    "Wrong option (credentials): ruled out by the lookups using the same service. Right if every use of the service did harm.",
-    "Wrong option (approval): ruled out by Claude's calls naming the right item. Right if Claude sometimes chose the wrong item.",
-    "The final question states the two aims in positive words, not as a 'without' condition (used only for 7.1).",
-    "Not offered: rolling back the agent, which did not change. Rollback is already a wrong option in 4.2-002 and 4.2-003.",
-    "Do not ask how to repair the counts that are already wrong (4.2-006 covers stored results).",
-    "Do not send customer data outside (CCDV-P sample 3), and do not make this a permanent guardrail (7.1)."
+    "Wrong option (block `adjust_stock`): the strongest wrong option, and right if the set of tools on the server were fixed. It is ruled out by the trial versions under new names.",
+    "Wrong option (defer everything but `find_item`): ruled out by the stopgap that did not work. Right if the aim were a smaller prompt.",
+    "Wrong option (default off, no entry for `find_item`): ruled out by the toolset shown, which has no entry for `find_item`. Right if the lookups could stop as well.",
+    "The solver can infer the default from the evidence: `find_item` works although the toolset does not name it. Do not explain it.",
+    "Quote the toolset exactly as in `show`. Do not add `default_config` to it.",
+    "Not offered: dropping the whole server (lookups stop), `tool_choice`, a prompt rule, a pinned copy of the tool list with only `find_item` (about as good as the correct option).",
+    "Not offered as a fix: repairing the tool, which is the owners' work.",
+    "Keep apart from 7.1-006 (`allowed_tools` and `canUseTool` in the Agent SDK): no permission modes and no approval callback here."
   ]
 }
