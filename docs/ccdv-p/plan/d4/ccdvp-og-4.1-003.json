@@ -2,7 +2,7 @@
   "id": "ccdvp-og-4.1-003",
   "domain": "d4",
   "ts": "4.1",
-  "setting": "knowledge-assistant",
+  "setting": "tool-agent",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
@@ -10,68 +10,78 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An assistant answers employees' questions from a collection of equipment manuals. For each question, Claude calls a search tool, which returns the best matching sections in order. To save tokens, the assistant's code cuts every section to the same length before it sends the sections to Claude as the tool result. For some questions, the assistant replies that the manuals do not cover the topic, although they do. For these questions, the search log shows the section with the answer in first place. The tool result in the request to Claude also starts with that section, but the section ends before the lines that hold the answer.",
+  "situation": "A support agent calls the Messages API from the application's own agent loop, and looks up orders through an MCP server. Sometimes it tells customers that an order does not exist, although it does. In those runs, Claude's call had the right order number. The MCP server's log shows that the lookup timed out, and that the server returned a result with `isError` set to `true`. In the trace, the next request to Claude contains only a `tool_result` block with empty content.",
   "keep": [
-    "The code between the search and Claude cuts every section to the same length, to save tokens.",
-    "The search log has the right section in first place.",
-    "In the request, that section ends before the lines that hold the answer."
+    "The application's own agent loop sits between the MCP server and the Messages API.",
+    "Claude's call had the right order number.",
+    "The server returned a result with `isError` set to `true` after a timeout.",
+    "The next request to Claude contains only a `tool_result` block with empty content."
   ],
   "withhold": [
-    "That the cut is the cause.",
-    "That Claude's reply is right for the text it received."
+    "That the agent loop dropped the failure.",
+    "That Claude cannot tell a failed lookup from one that found nothing."
   ],
-  "question": "Which change would most effectively fix these answers?",
-  "tests": "Retrieval-grounding failures and the agent harness: text that the search found is not always text that Claude received. The request shows what Claude could use.",
+  "question": "Which change corrects the origin of these wrong answers?",
+  "tests": "Origin among tools and agent harness: Claude knows only what the request carries. A failure must reach it as a failure; an empty result reads as 'nothing found'.",
   "correct": [
     {
-      "point": "Send Claude only the highest-ranked sections for each question, but send every one of them in full.",
+      "point": "Have the application's agent loop set `is_error` on the `tool_result` block and include the error message.",
       "basis": [
-        "S203"
+        "S63",
+        "S186"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add a reranker after the search, so that the section most likely to hold the answer is placed first.",
-      "why_wrong": "The right section is already in first place, and it would still be cut before the answer.",
+      "point": "Set `strict` to `true` on the tool, so that Claude's input always matches the schema.",
+      "why_wrong": "Claude's call was already correct, so a stricter schema changes nothing.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": []
-    },
-    {
-      "point": "Instruct Claude to quote the lines that support its answer before it decides that a topic is missing.",
-      "why_wrong": "The lines are not in the request, so no instruction can make Claude find them there.",
-      "kind": "judgment",
-      "trap": "prompt-instead-of-enforcement",
       "basis": [
-        "S69"
+        "S63"
       ]
     },
     {
-      "point": "Let Claude search again with different words when the sections it receives do not answer the question.",
-      "why_wrong": "The first search already found the right section. A new search would return it to the same code, which would cut it again.",
+      "point": "Raise `max_retries` in the Anthropic SDK, so that a lookup that times out is sent again.",
+      "why_wrong": "`max_retries` covers requests to the Claude API, not the calls that the application makes to an MCP server.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Tell Claude in the system prompt to check the order number again when a result is empty.",
+      "why_wrong": "The number was right. Claude still cannot tell a failed lookup from an empty one.",
       "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S63"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Writing effective tools for agents",
-      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
     },
     {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "avoid": [
-    "Correct option: works because the right section is in first place, so it stays when the lowest-ranked sections are left out.",
-    "Wrong option (reranker): ruled out by 'in first place'. Right if the section were found but ranked too low to be sent (2.4-001).",
-    "Wrong option (quote first): ruled out by 'ends before the lines that hold the answer'. Right if the lines were in the request (2.4-009).",
-    "Wrong option (search again): ruled out by the same two facts. Right if the first search had missed the section.",
-    "Not offered: raising the length of the cut (longer sections would still lose their end, and tokens go up), and splitting the manuals into shorter sections (also works, but needs a new index).",
-    "Do not write that 'retrieved' and 'sent' are different things; that is what the item tests.",
-    "Do not use the word 'truncated' together with the reply; it is the tool result that is cut, not Claude's output."
+    "Decided by two records of the same call that disagree: the server reported a failure, and the request to Claude shows an empty result. The failure was lost in the application's agent loop, between the two.",
+    "Wrong option (`max_retries`): the most tempting. Right if the requests to the Claude API were the ones that timed out.",
+    "Wrong option (`strict`): right if the order number were missing or badly formed.",
+    "Wrong option (system prompt): right if Claude had sent a wrong number.",
+    "In the English, write 'the application's agent loop' at the first mention, never a bare 'the loop'.",
+    "Not offered, about as good for some runs: repeating a failed MCP lookup in the application's code. It lowers the number of failures, but the ones that remain still look empty.",
+    "The English follows the approved example for 4.1-003 in review/harder-samples.md."
   ]
 }
