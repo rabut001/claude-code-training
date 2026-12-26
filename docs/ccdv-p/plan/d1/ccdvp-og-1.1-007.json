@@ -10,31 +10,32 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to check in the logs. The workers run at the same time, and each one ends its work by sending the lead a single report. The reports often contain findings that speak against another worker's theory, but no worker ever responds to them. The lead names the cause from the report that sounds most confident, and it is often wrong. When the team replayed past outages, ruling out a wrong theory took several rounds of objections, new checks of the logs, and replies.",
+  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to check in the logs. The workers run at the same time, and each one ends its work by sending the lead a single report. The reports often contain findings that speak against another worker's theory, but no worker ever responds to them. The lead names the cause from the report that sounds most confident, and it is often wrong. Engineers who replayed past outages found that a wrong theory rarely fell at the first objection. There was usually a plausible reply, which then had to be checked in the logs.",
   "keep": [
     "The lead gives each worker one possible cause, and each worker ends with a single report to the lead.",
     "The reports contain findings against other workers' theories, but no worker responds to them.",
     "The lead goes by the most confident report and is often wrong.",
-    "Ruling out a wrong theory took several rounds of objections, new checks of the logs, and replies."
+    "In the replays, a wrong theory rarely fell at the first objection, and the reply had to be checked in the logs."
   ],
   "withhold": [
-    "That the workers need to talk to each other.",
-    "That reporting only to the lead is the weakness."
+    "That the workers need to exchange objections and replies.",
+    "That ending after a single report is the weakness."
   ],
   "question": "Which change best gets the theories tested before the lead names a cause?",
-  "tests": "Orchestration patterns and inter-agent communication: workers that only report upward never answer each other; when theories must be challenged, checked again, and defended, the workers need direct communication.",
+  "tests": "Orchestration patterns and inter-agent communication: when each worker reports once and stops, the theories are never tested against each other. Testing them takes repeated exchange between the workers, sent directly or passed on by the lead.",
   "correct": [
     {
-      "point": "Let the workers message each other during the investigation, to challenge rival theories and to answer objections.",
+      "point": "Add rounds in which the workers get each other's findings, challenge rival theories, and recheck the logs to reply.",
       "basis": [
-        "S131"
+        "S131",
+        "S95"
       ]
     }
   ],
   "wrong": [
     {
       "point": "Instruct the lead to compare the evidence in all the reports, and to give no weight to how confident each report sounds.",
-      "why_wrong": "The lead would read the same finished reports more carefully, but an objection would still lead to no new check and no reply.",
+      "why_wrong": "The lead would read the same finished reports more carefully, but an objection would still get no reply and no new check of the logs.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -51,8 +52,8 @@
       ]
     },
     {
-      "point": "Run the workers one after another, and give each of them the earlier reports, so that it can object to those theories.",
-      "why_wrong": "Objections go in one direction only. A worker that has already reported cannot check again or reply, and later workers are drawn toward the theory they read first.",
+      "point": "Run the workers in sequence instead of in parallel, so that each one reads all the earlier reports before it sends its own.",
+      "why_wrong": "Each worker still reports once and stops, so a worker that has reported never sees or answers a later objection. Later workers are also drawn toward the theory they read first.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -64,14 +65,18 @@
     {
       "title": "Claude Code: Agent teams",
       "url": "https://code.claude.com/docs/en/agent-teams.md"
+    },
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     }
   ],
   "avoid": [
-    "Wrong option (lead compares the evidence): ruled out because testing a theory took new checks and replies, which finished reports cannot give. Right if the reports already settled the matter and the lead misread them. It is the most tempting one, and the simplest.",
+    "Wrong option (lead compares the evidence): ruled out because an objection gets a plausible reply that must be checked in the logs, which finished reports cannot give. Right if the reports already settled the matter and the lead misread them. It is the most tempting one, and the simplest.",
     "Wrong option (each worker doubts its own theory): ruled out because the objections come from other workers' findings and need a reply. Right if single reports were one-sided and the theories had nothing to do with each other.",
-    "Wrong option (one after another): ruled out because the earlier workers cannot answer, and several rounds are needed. Right if each step only built on the one before.",
-    "Not offered, a roundabout form of the correct answer: the lead passes objections and replies between the workers in every round.",
-    "The one deciding fact is the need for several rounds of objections, new checks, and replies. State it as what the team saw, not as advice.",
+    "Wrong option (in sequence): ruled out because each worker still reports once, so the earlier ones never answer. Keep \"instead of in parallel\" and \"before it sends its own\", so that it cannot be read as repeated rounds. Right if each step only built on the one before.",
+    "The correct option covers both ways to carry the exchange: the workers message each other directly, or the lead sends conflicting findings back to them and collects the replies. Do not say in the option which one is used.",
+    "The one deciding fact is that a wrong theory rarely fell at the first objection. State it as what the engineers saw, not as advice, and do not use the option's words (rounds, challenge, recheck) in the stem.",
     "Do not say that a finding was missing from a report. The findings are in the reports.",
     "Do not decide by cost or by preference. Do not name agent teams, which are experimental in Claude Code."
   ]
