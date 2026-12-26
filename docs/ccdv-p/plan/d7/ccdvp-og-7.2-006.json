@@ -10,21 +10,21 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A service built on the Agent SDK reviews pull requests from outside contributors, with nobody watching. For each pull request, it checks out the contributor's branch and starts a session in that directory with the SDK's default options. It then sends Claude the request to review the change. During one review, a command that the team did not write contacted an unknown host. The trace shows that the command ran while the session was starting, before the first request to the model and before any tool call.",
+  "situation": "A service built on the Agent SDK reviews pull requests from outside contributors, with nobody watching. For each pull request, it checks out the contributor's branch and starts a session in that directory with project settings enabled. It then sends Claude the request to review the change. During one review, a command that the team did not write contacted an unknown host. The trace shows that the command ran while the session was starting, before the first request to the model and before any tool call.",
   "keep": [
     "The service is built on the Agent SDK and runs unattended.",
-    "It checks out the outside contributor's branch and starts the session in that directory with default options.",
+    "It checks out the outside contributor's branch and starts the session in that directory with project settings enabled.",
     "The command ran while the session was starting, before any model request or tool call."
   ],
   "withhold": [
     "That the branch contained settings with a command to run at session start.",
-    "That the SDK loads a directory's settings by default and without asking."
+    "That project settings can carry commands that run at session start, without asking."
   ],
   "question": "Which change most directly keeps a contributor's branch from running commands this way?",
   "tests": "Unsafe-autonomy conditions: a repository's own settings can run commands when a session starts, before the model acts, so an unattended session in an untrusted directory must not load them.",
   "correct": [
     {
-      "point": "Configure the sessions to load settings only from the service's own account, and none from the checked-out directory.",
+      "point": "Load settings only from the home directory of the operating-system user that runs the service, and none from the checked-out branch.",
       "basis": [
         "S122",
         "S210"
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "Register a hook in the service that checks each tool call against a list of permitted commands and denies the others.",
+      "point": "Register a hook in the service's own code that checks each tool call against a list of permitted commands and denies all others.",
       "why_wrong": "The command ran before any tool call, so a check on tool calls never saw it.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "point": "Clear the saved trust decisions before each review, so that a session cannot load anything until the new directory is trusted.",
+      "point": "Clear the saved trust decisions before each review, so that a session cannot load a directory's settings until that directory is trusted.",
       "why_wrong": "An SDK session loads a directory's settings with no trust dialog, so there is no decision for it to wait for.",
       "kind": "knowledge",
       "trap": "false-limitation",
@@ -84,6 +84,6 @@
     "Not offered, a different layer: an isolated environment with no network. It limits the damage, but the branch's command still runs; the sources recommend it as well.",
     "Not offered, about as good: deleting the settings files from the checkout before the session starts.",
     "The sources name the option (settingSources). Do not decide the item by that name or its values; the explanation may name it.",
-    "Do not say in the stem that the branch contains settings or hooks."
+    "Say that project settings are enabled, so that the item does not depend on what an SDK version loads by default (S122). Do not say that the branch contains settings or hooks, or that settings can run commands."
   ]
 }
