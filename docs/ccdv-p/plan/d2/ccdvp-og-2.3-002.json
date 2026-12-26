@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-2.3-002",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "mcp-service",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Several applications that call Claude use a remote MCP server for writing reports. The server and its clients use the current revision of the protocol. One tool starts a draft and returns a draft ID. Claude passes this ID in later calls, which add sections to the draft and submit it. For months, a single instance of the server ran without problems. Since last week, an autoscaler has been adding and removing instances behind a load balancer as traffic changes. Now many later calls fail with an unknown-draft error, some only seconds after the draft was started. Traces show that these calls carry the correct ID, and that another call with the same ID often succeeds a moment later.",
+  "keep": [
+    "One tool starts a draft and returns a draft ID, and later calls pass this ID.",
+    "A single instance ran without problems, and the failures began when an autoscaler started to add and remove instances behind a load balancer.",
+    "Failed calls carry the correct ID, and some fail only seconds after the draft was started.",
+    "Another call with the same ID often succeeds a moment later.",
+    "The server and its clients use the current revision of the protocol."
+  ],
+  "withhold": [
+    "That each instance keeps its drafts in its own memory.",
+    "That the protocol has no session."
+  ],
+  "question": "Which change best solves this problem?",
+  "tests": "Remote MCP deployment: state that only one instance holds is invisible to the others, and the protocol carries no session that ties calls together. A handle such as a draft ID works only if every instance can reach the state behind it.",
+  "correct": [
+    {
+      "point": "Store the drafts in a database that all instances share, and have each call load its draft from there by its ID.",
+      "basis": [
+        "S01",
+        "S186",
+        "S188"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the load balancer read the MCP session ID of each call, and send all calls of one session to the same instance.",
+      "why_wrong": "The current protocol revision has no sessions and no session ID to route by. Drafts would also be lost whenever the autoscaler removes an instance.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S186",
+        "S188"
+      ]
+    },
+    {
+      "point": "Keep each draft open for longer before it expires, so that Claude has enough time to add all the sections and submit it.",
+      "why_wrong": "Some calls fail only seconds after the draft was started, and the same ID often works a moment later, so the drafts have not expired.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "State in the tool descriptions that Claude must pass the draft ID exactly as the first tool returned it.",
+      "why_wrong": "Traces show that the failed calls already carry the correct ID.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Changelog",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from failures that began with several instances, and from the same ID that fails in one call and works in the next.",
+    "Wrong option (session routing): ruled out by the protocol, which has no session, and in any version by the autoscaler, which removes instances together with their drafts. Right if the protocol still had sessions and the set of instances were fixed.",
+    "Wrong option (longer lifetime): ruled out by calls that fail within seconds and by the same ID that works a moment later. Right if drafts failed only after long pauses.",
+    "Wrong option (tool descriptions): ruled out by the correct ID in the traces. Right if the failed calls carried changed or invented IDs.",
+    "The note of the session option must say that earlier revisions had a session ID and that the current one does not. Do not give revision dates or header names in the options.",
+    "Not offered: retrying the failed calls. A retry can reach the right instance by chance, but it never helps once that instance is gone.",
+    "Not offered: going back to one instance. It gives up the capacity that the autoscaler was added for.",
+    "Not offered, as good: passing the whole draft in every call, so that the server keeps no state.",
+    "Do not say in the stem where the drafts are kept. The team's finding is only the pattern of the errors.",
+    "Checking the caller's authorization against the ID on every call belongs in the explanation, not in the options: it would mark the correct one.",
+    "The shopping cart is the example in the specification. Do not use it."
+  ]
+}
