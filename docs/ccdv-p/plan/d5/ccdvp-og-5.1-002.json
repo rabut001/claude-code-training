@@ -10,10 +10,10 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An agent edits network configurations through tools. A regression suite gates every change to its model or prompt. Each task has three graders, and it passes only when all three do: an outcome grader on the final configuration, an assertion that the mandatory `validate_config` call came before `apply_config`, and an exact match of the tool calls against a reference trajectory. With a newer model, the suite's pass rate collapses. The outcome grader and the assertion pass as often as before, and only the trajectory match fails.",
+  "situation": "An agent edits network configurations through tools. A regression suite gates every change to its model or prompt. Each task has three graders, and it passes only when all three do: an outcome grader on the final configuration, an assertion that the mandatory `validate_config` call came before `apply_config`, and an exact match of the tool-call order against a reference trajectory. With a newer model, the suite's pass rate collapses. The outcome grader and the assertion pass as often as before, and only the trajectory match fails.",
   "keep": [
     "The suite gates every change to the model or the prompt, not only this one.",
-    "Three graders per task, and all three must pass: outcome, assertion on the mandatory validation call, exact trajectory match.",
+    "Three graders per task, and all three must pass: outcome, assertion on the mandatory validation call, exact match of the tool-call order against a reference trajectory.",
     "The outcome grader and the assertion pass as often as before; only the trajectory match fails."
   ],
   "withhold": [
@@ -44,7 +44,7 @@
     },
     {
       "point": "Give the three graders equal weights, and pass a task when its score reaches the level of any two of them.",
-      "why_wrong": "The pass rate would recover, but a run that skips the mandatory validation can now pass on the other two graders.",
+      "why_wrong": "The pass rate would recover, but a run that follows the reference order and leaves a wrong final configuration can now pass on the order match and the assertion.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -74,13 +74,14 @@
   ],
   "avoid": [
     "Wrong option (new reference trajectories), the most tempting one: right for software whose steps are deterministic, where a snapshot is updated after an intended change. The evidence against it: the path changed while the outcome and the mandatory step did not, and the suite must also gate later changes.",
-    "Wrong option (equal weights): right if the three graders were parts of one result that deserve partial credit, and none of them were mandatory. Keep 'equal' and 'any two': with other weights, a threshold could still demand both the outcome and the assertion, and the option would become correct.",
+    "Wrong option (equal weights): right if the three graders were parts of one result that deserve partial credit, and none of them were mandatory. The evidence against it: the order match says nothing about the result, so a wrong final configuration can pass on the other two graders. Do not use a skipped validation as the reason: it also breaks the order match, so that run still fails. Keep 'equal' and 'any two': with other weights, a threshold could still demand both the outcome and the assertion, and the option would become correct.",
     "Wrong option (outcome alone): right if no step were mandatory. The word 'mandatory' in the stem is the only support; do not add that the outcome cannot show the step.",
     "The terms binary scoring and weighted scoring are not needed to answer. Describe what passes, and use the names only in the explanation.",
     "Not offered, as good as the correct option: keep the trajectory match as a reported signal that does not count toward the score.",
     "Not offered, possibly good enough: a match on required tools in any order, or a judge that reads the transcript.",
     "Not offered, a change to the agent and not to the suite: make `apply_config` validate by itself. It would leave the trajectory match as brittle as before.",
     "Do not use identity checks, refunds, or flight bookings (examples in S205).",
+    "The trajectory match compares only the order of the tool calls. Do not write that it compares arguments: a wrong configuration would then fail it too.",
     "Do not write in the stem or the options that the trajectory match is brittle or that the paths are valid."
   ]
 }
