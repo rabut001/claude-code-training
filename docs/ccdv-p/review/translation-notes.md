@@ -23,3 +23,11 @@
 | ccdvp-og-2.2-002 | worker / calls in progress / sustain | 「ワーカー」／「同時に実行中の呼び出し」／レート制限の範囲で続けられる数 | Claude・2026-12-26 |
 | ccdvp-og-2.4-001 | passage / candidates / of its source document / passed on | 「一節」／「候補」／「元の文書の短い説明」（チャンクごとに違う説明と読ませない）／Claude に渡される | Claude・2026-12-26 |
 | ccdvp-og-2.4-002 | mentions / the others / unrelated to the delay / which mention matters varies by case / payout | 「（ID を）挙げている」／最初の記録のほかの全部（バッチの記録も含む）／「遅れと関係のない」／どの出来事が手がかりになるかは、案件によって違う／「入金」 | Claude・2026-12-26 |
+| ccdvp-og-1.1-003 | supervisor / approval passed on / makes that call | 「スーパーバイザー」（人の上司と読ませない。エージェントだと分かる形）／エージェントが伝えた「承認済み」という言葉／ツールを呼び出す。*A person* は「人」と訳し、エージェントと区別する | Claude・2026-12-26 |
+| ccdvp-og-1.1-004 | stage / one by one / build on one another | 「段階」／「1つずつ順に」（今は並行していない）／互いの結果を必要とする | Claude・2026-12-26 |
+| ccdvp-og-2.1-010 | categorize / typed questions / quality bar / trustworthy | チケットを「分類する」／「入力された質問」／「品質の基準」／（結果を）信頼できる | Claude・2026-12-26 |
+| ccdvp-og-5.1-004 | judge model / full suite / release / skip | 「採点役のモデル」／「スイート全体」／リリース／評価を「飛ばす」 | Claude・2026-12-26 |
+| ccdvp-og-5.1-007 | turn limit / single API request / grade / setup | 「ターン数の上限」／「1回の API リクエスト」／「採点する」／モデルを動かす構成（プロンプト、ツール、上限の組） | Claude・2026-12-26 |
+| ccdvp-og-7.1-001 | payout / draft records / pauses for approval / approver | 「支払い」（2.4-002 の「入金」とは向きが違う）／「下書きの記録」／承認のために「一時停止する」／「承認者」。`auto` が人の承認でないことは、訳で言わない | Claude・2026-12-26 |
+| ccdvp-og-7.1-002 | placeholder / trace store / masking / lookup | 「プレースホルダー」／「トレースの保存先」／「マスキング」／「顧客検索ツール」。フックが動く順番（ツール呼び出しの前・後）を取り違えない | Claude・2026-12-26 |
+| ccdvp-og-7.1-006 | screening service / verdict / proceed / reads | 「審査サービス」／「判定」／そのまま実行される／「読み取り」。*the overloaded service* は審査サービス | Claude・2026-12-26 |
