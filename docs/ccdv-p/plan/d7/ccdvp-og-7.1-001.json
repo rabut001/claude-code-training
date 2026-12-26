@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A nightly job starts a Managed Agents session that processes supplier invoices, with no user present. The agent updates draft records, which the team can restore, and sends payouts through a payment tool. A person must approve every payout before it is sent. Every tool is configured with `\"permission_policy\": {\"type\": \"auto\"}`. When a call pauses for approval, the job's client shows it to a finance approver and returns the decision. Last week, a payout was sent that the approver had never seen.",
+  "situation": "A nightly job starts a Managed Agents session that processes supplier invoices. The agent updates draft records, which the team can restore, and sends payouts through a payment tool. A person must approve every payout before it is sent. Every tool is configured with `\"permission_policy\": {\"type\": \"auto\"}`. When a call pauses for approval, the job's client sends it to a finance approver and waits for the decision. Last week, a payout was sent that the approver had never seen.",
   "keep": [
     "A person must approve every payout before it is sent.",
     "Every tool uses the `auto` policy.",
-    "The client already shows paused calls to a finance approver and returns the decision.",
+    "The client already sends paused calls to a finance approver and waits for the decision.",
     "Changes to draft records can be restored."
   ],
   "withhold": [
@@ -37,8 +37,8 @@
   ],
   "wrong": [
     {
-      "point": "State in the system prompt that every payout needs a person's approval, so that the automatic evaluation takes this rule into account.",
-      "why_wrong": "The evaluation still decides, so it can allow a payout without a pause. An instruction lowers the chance; it does not guarantee a person's decision.",
+      "point": "State in the system prompt that every payout needs a person's approval, so that payout calls under `auto` pause for the approver.",
+      "why_wrong": "Under `auto`, the server still decides, so it can allow a payout without a pause. An instruction lowers the chance; it does not guarantee a person's decision.",
       "kind": "judgment",
       "trap": "prompt-instead-of-enforcement",
       "basis": [
@@ -74,7 +74,7 @@
     }
   ],
   "avoid": [
-    "Wrong option (system prompt): ruled out because the evaluation can still allow the call. Right if a person's approval were a preference and a few misses were acceptable.",
+    "Wrong option (system prompt): ruled out because the server can still allow the call under `auto`. Right if a person's approval were a preference and a few misses were acceptable.",
     "Wrong option (invoice match): ruled out by the requirement that a person approves every payout. Right if the requirement were that each payout matches its invoice.",
     "Wrong option (alert and interrupt): ruled out because the approval must come before the payout. Right for calls whose effects can be reversed.",
     "Not offered, meets the requirement at a similar or higher cost: `always_ask` on all tools, or taking the payment tool away from the agent so that finance sends payouts.",
