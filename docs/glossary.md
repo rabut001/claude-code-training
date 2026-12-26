@@ -83,7 +83,7 @@
 | pin a version | バージョンを固定する | |
 | rollout / rollback | 展開 / ロールバック | |
 | staging | ステージング | |
-| graceful degradation | 適切な機能の縮退 | 動詞句は「適切に機能を縮退させる」 |
+| graceful degradation | グレースフルデグラデーション | codex-267 の指定。以前の訳は「適切な機能の縮退」、動詞句は「適切に機能を縮退させる」 |
 | parser / schema validator | パーサー / スキーマバリデーター | |
 | memory file | メモリーファイル | CLAUDE.md などを指す一般名詞 |
 | sampling | サンプリング | |
@@ -283,7 +283,7 @@
 | formatter | フォーマッター | |
 | request（API・サービスへの） | リクエスト | 「要求」にしない |
 | version（モデル・ライブラリーの） | バージョン | 「版」にしない。文書のeditionは「版」 |
-| suite（評価用のケースの集まり） | 評価セット | |
+| suite（評価用のケースの集まり） | 評価セット | CCDV-P 5.1-004 は問題別の申し送りに従い「評価スイート」、full suite は「スイート全体」 |
 | control（リスクへの） | 対策 | |
 | provider（モデルの） | モデル提供者 | 「提供会社」は、教育サービスなど別の会社だけに使う |
 | draft decision record | 決定記録の草案 | |
@@ -363,3 +363,11 @@
 | failover | フェイルオーバー | fallback（フォールバック）と区別する |
 | gateway | ゲートウェイ | |
 | autoscaler | オートスケーラー | |
+| supervisor (agent) | スーパーバイザー | 人の上司と読めるときは「スーパーバイザーエージェント」 |
+| evaluation gate | 評価ゲート | |
+| judge model | 採点役のモデル | |
+| masking | マスキング | |
+| trace store | トレースの保存先 | |
+| screening service / verdict | 審査サービス / 判定 | ツール呼び出しの審査の文脈 |
+| customer lookup tool | 顧客検索ツール | CCDV-P 7.1-002 の問題別の申し送り。注文・記録などの lookup＝照会と区別する |
+| primary model | プライマリーモデル | |
