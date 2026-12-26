@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-1.4-001",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "chat-assistant",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An internal support assistant lets each employee keep one conversation open all day, and the application sends the whole history to Claude with every request. Almost all of that history is dialogue, because the assistant rarely calls a tool. Traces show that its answers get clearly worse as the day goes on, although even the longest conversations stay far below the model's context limit. In the afternoon, users often refer back to what was decided in the morning, but never to its exact wording.",
+  "keep": [
+    "The application sends the whole history with every request.",
+    "The history is almost all dialogue; tools are rarely called.",
+    "Answers get worse as the conversation grows, far below the context limit.",
+    "Users refer back to earlier decisions, but not to exact wording."
+  ],
+  "withhold": [
+    "That answers get worse because the context has grown.",
+    "That compaction loses exact wording but keeps decisions.",
+    "That clearing affects only tool results."
+  ],
+  "question": "Which approach would best keep the answers good through the whole day?",
+  "tests": "Context compaction: when the dialogue itself is the bulk of the context, a summary of the older turns is what shrinks it while keeping the decisions. Rule-based clearing works on tool results, and a larger window leaves the same long context in place.",
+  "correct": [
+    {
+      "point": "Compact the older turns into a summary as the conversation grows, and keep the latest turns word for word.",
+      "basis": [
+        "S45",
+        "S46",
+        "S48",
+        "S202"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Turn on context editing, so that the oldest tool results are cleared by rule and the dialogue stays exactly as it was written.",
+      "why_wrong": "Tool results are only a small part of this history, so clearing them leaves the context almost as long as before.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S48",
+        "S54"
+      ]
+    },
+    {
+      "point": "Move the assistant to a model with a larger context window, so that a full day of conversation takes up a smaller share of it.",
+      "why_wrong": "The conversations never come near the limit. The same long history would still be sent, and recall falls as the context grows, whatever the size of the window.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S45",
+        "S202"
+      ]
+    },
+    {
+      "point": "Send only the most recent turns with each request, so that every answer is based on a short and current part of the conversation.",
+      "why_wrong": "It shortens the context, but the morning's decisions, which users refer back to, are no longer in it.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S202"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (clear old tool results): ruled out by the fact that the history is almost all dialogue. Right if old search results or file contents filled the context.",
+    "Wrong option (larger window): ruled out by the fact that the conversations stay far below the limit. Right if requests failed because the input was too long and all of it was needed.",
+    "Wrong option (only recent turns): ruled out by the fact that users refer back to the morning's decisions. Right if each question stood on its own.",
+    "Not offered, about as effective as the correct answer: writing decisions to a memory file and dropping old turns, or searching the old turns for each question.",
+    "Starting a new conversation for each topic is ruled out by the same fact (users refer back to earlier decisions), so it needs no extra fact.",
+    "Do not offer prompt caching; that trap belongs to 1.4-008.",
+    "Do not say in the stem that the length of the context causes the decline."
+  ]
+}

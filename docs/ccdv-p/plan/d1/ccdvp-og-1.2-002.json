@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-1.2-002",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "document-pipeline",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A document pipeline gives each contract folder to an Agent SDK agent with file checkpointing enabled. The agent revises the contracts with the Edit tool, and then runs a script through Bash that rewrites the appendix files in place. Nothing else changes the appendices. When a final check rejects a run, the pipeline rewinds to the run's first checkpoint. After a rewind, the contracts are restored, but the appendices keep the script's changes.",
+  "keep": [
+    "File checkpointing is enabled, and the pipeline rewinds to the first checkpoint of the run.",
+    "The contracts are changed with the Edit tool, and the appendices only by the script that runs through Bash.",
+    "After the rewind, the contracts are restored and the appendices are not."
+  ],
+  "withhold": [
+    "Which changes a file checkpoint covers.",
+    "That the use of Bash is the reason why the appendices stay changed."
+  ],
+  "question": "Which change best ensures that a rejected run leaves the whole folder as it was before?",
+  "tests": "Checkpointing: file checkpoints cover only changes made with Claude's file editing tools. Files that only a shell command changed need a snapshot of their own, such as version control.",
+  "correct": [
+    {
+      "point": "Commit the folder to version control before each run, and restore that commit when the final check rejects the run.",
+      "basis": [
+        "S114",
+        "S175"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the script step as a separate prompt, which gives it its own checkpoint, and rewind to that checkpoint first.",
+      "why_wrong": "A new prompt does create another checkpoint, but the script's changes are not recorded in any checkpoint.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S114"
+      ]
+    },
+    {
+      "point": "Run the script from a custom tool instead of Bash, so that its changes are tracked in the same way as the agent's edits.",
+      "why_wrong": "Checkpointing tracks the Write, Edit, and NotebookEdit tools. A custom tool's changes to the disk are not tracked either.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S114"
+      ]
+    },
+    {
+      "point": "Fork the session before each run, and go back to the original session when the final check rejects the run.",
+      "why_wrong": "A fork copies the conversation, not the files. Both sessions work on the same folder, so the script's changes remain.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S112"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Rewind file changes with checkpointing",
+      "url": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md"
+    },
+    {
+      "title": "Claude Code: Checkpointing",
+      "url": "https://code.claude.com/docs/en/checkpointing.md"
+    },
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (separate prompt): what a checkpoint records rules it out. Right if all changes were made with the Edit tool and only the last step had to be undone.",
+    "Wrong option (custom tool): the list of tracked tools rules it out. Right if the goal were to limit which commands the agent can run.",
+    "Wrong option (fork): a fork does not copy files. Right if the goal were to try another direction in the conversation and keep the original history.",
+    "Not offered, because it is equally good: run on a copy of the folder, and replace the original only after the check passes.",
+    "Not offered, because it is a workaround that also works: edit each appendix once with the Edit tool before the script runs, so that the file is tracked.",
+    "Do not say that the script's changes can be produced again from the contracts: running the script again must not look like a repair.",
+    "In the stem, say 'file checkpointing', because 'checkpoint' alone could mean saved progress.",
+    "Do not turn this into code development in a repository (8.1), and do not mention a session store, which cannot be combined with file checkpointing."
+  ]
+}

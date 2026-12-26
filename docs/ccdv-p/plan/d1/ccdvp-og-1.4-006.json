@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-1.4-006",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "background-jobs",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A background worker starts a Claude agent for each job in a queue. Each job describes a different check in plain language and lists hundreds of record IDs. The agent has a code execution sandbox and three tools, and one of the tools returns one full record by its ID. Every check compares a few fields within one record, and the agent's report covers only the records that fail. The agent fetches the records one by one and reads each result. Traces show that nearly all of the input is records that passed.",
+  "keep": [
+    "Each job describes a different check in plain language and lists hundreds of record IDs.",
+    "The agent has three tools; one returns one full record by its ID.",
+    "The agent has a code execution sandbox.",
+    "Every check compares a few fields within one record, and the report covers only the records that fail.",
+    "Nearly all of the input is records that passed."
+  ],
+  "withhold": [
+    "That tools can be called from code, and that their results then stay out of the context.",
+    "That the check can be done without Claude reading each record."
+  ],
+  "question": "Which approach best reduces the tokens that Claude processes while still checking every record?",
+  "tests": "Tool-use techniques: when results only need filtering, let Claude call the tool from code, so that raw results stay in the script and only what remains enters the context.",
+  "correct": [
+    {
+      "point": "Let Claude run a script that calls the record tool for each ID, applies the check, and returns only the failures.",
+      "basis": [
+        "S55",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Clear older record results from the context as the job proceeds, so that later requests no longer carry records already checked.",
+      "why_wrong": "Every raw record still passes through Claude once before it is cleared. Clearing only stops it from being sent again.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S48",
+        "S54"
+      ]
+    },
+    {
+      "point": "Give batches of records to subagents that return only the failures, so that the main agent's context holds no raw records.",
+      "why_wrong": "The subagents are also Claude, so every raw record is still processed; the tokens move to other contexts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S202"
+      ]
+    },
+    {
+      "point": "Put the tools behind tool search, so that Claude loads a tool's definition only when a step of the job needs that tool.",
+      "why_wrong": "Tool search reduces tool definitions. With three tools, they are a small part of the input; the records are the bulk.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S53",
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Programmatic tool calling",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md"
+    },
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by checks that compare fields within one record and a report that covers only failures, so the passing records never need to reach Claude.",
+    "Wrong option (clearing): the most tempting one. Ruled out by the question, which counts all the tokens that Claude processes. Right if Claude had to judge each record itself and old ones were not needed again.",
+    "Wrong option (subagents): ruled out by the same criterion. Right if each record needed Claude's own judgment and the main agent's context were the problem.",
+    "Wrong option (tool search): ruled out by three tools. Right if definitions of a large catalog filled the input.",
+    "Simpler step considered: a fixed program with no Claude call. It does not fit, because every job describes a different check in plain language.",
+    "Simpler step considered: ask the service for failing records only. The tool returns one full record by its ID. Do not offer a filter in the tool as an option.",
+    "Not offered: prompt caching and parallel tool calls. They change price or round trips, and are weaker forms of the same mistake.",
+    "Say 'records', and do not mention MCP: tools from the MCP connector cannot be called from code. Do not explain in the question that results can stay in the sandbox."
+  ]
+}

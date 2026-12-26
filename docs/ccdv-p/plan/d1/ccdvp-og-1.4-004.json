@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-1.4-004",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An operations agent looks after a company's services over many sessions. In each session, it writes notes about its plans, the working rules it has learned, and the current state of the services, such as which versions are running. At the start of the next session, the harness loads every note into the context. Traces show two problems. The input at the start of a session keeps growing, and the agent sometimes acts on a noted version that a deployment has since replaced, although one of its tools can read the version that is running now.",
+  "keep": [
+    "The notes hold plans, working rules, and the current state of the services.",
+    "The harness loads every note at the start of each session.",
+    "Two problems: the starting input keeps growing, and the agent acts on noted versions that a deployment has since replaced.",
+    "One of the agent's tools can read the version that is running now."
+  ],
+  "withhold": [
+    "That state which a tool can read live should not be kept in notes.",
+    "That a short index is enough at the start of a session."
+  ],
+  "question": "Which change to the agent's memory would best solve both problems?",
+  "tests": "Persistent memory: load only a small index at the start and open notes when they are needed. Keep what the environment does not show, such as plans and learned rules, and leave out state that a tool can read live.",
+  "correct": [
+    {
+      "point": "Keep service state out of the notes, load only a short index of the notes at the start, and let the agent open a note when needed.",
+      "basis": [
+        "S219",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude merge all the notes into one short summary at the end of each session, and load only that summary at the start of the next one.",
+      "why_wrong": "The starting input gets smaller, but the summary still carries versions that a later deployment replaces, and it brings them into every session.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S219"
+      ]
+    },
+    {
+      "point": "Put the notes in a search index instead of loading them, and have the agent retrieve only those that match the task it is working on.",
+      "why_wrong": "The starting input gets smaller, but a retrieved note about a version can be just as out of date, and the agent still trusts it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S219"
+      ]
+    },
+    {
+      "point": "Add the date to every note about a service, and instruct the agent to check the version with its tool before it acts on such a note.",
+      "why_wrong": "It deals with the outdated versions, but every note is still loaded at the start, so the input keeps growing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S219"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: The components of agent memory",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory"
+    },
+    {
+      "title": "Claude API: Memory tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one merged summary): ruled out by the fact that a deployment replaces versions after they are noted. Right if the notes held only plans and rules, and all of them were needed in every session.",
+    "Wrong option (search index): ruled out by the same fact; it changes how notes are found, not what they say. Right if the only problem were the growing input.",
+    "Wrong option (date and check): ruled out by the fact that every note is loaded at the start. Right if the only problem were the outdated versions.",
+    "The option for the search index must say only that notes are retrieved by task; it must not add that state is left out or checked.",
+    "Not offered, about as effective: a script that loads the live state at the start, together with a short index.",
+    "Loading only the newest notes is not offered; it would lose older rules, but the stem does not say so.",
+    "Hostile text in memory is skill 7.2, and marking steps as done is 1.2-005. Do not mention either.",
+    "Do not decide by a limit on the size of files or stores."
+  ]
+}

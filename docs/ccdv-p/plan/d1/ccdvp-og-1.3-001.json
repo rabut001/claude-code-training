@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-1.3-001",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "chat-assistant",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A support assistant answers each request with a fixed sequence in code: look up the account, fetch a help article, and have Claude write the reply. In a trial, half of the requests went instead to an agent that chooses its own tool calls. Overall, the agent resolved more requests than the sequence. The results were then split by request type. For account questions, both designs resolved the same share, but the agent used several times as many tokens. For troubleshooting, where each check depends on the last finding, the agent resolved far more. The first message shows which type a request is.",
+  "keep": [
+    "The two designs: a fixed sequence in code, and an agent that chooses its own tool calls, on the same live traffic.",
+    "The overall result favors the agent.",
+    "The split: account questions, same share resolved and several times the tokens; troubleshooting, far more resolved by the agent.",
+    "The type can be seen from the first message."
+  ],
+  "withhold": [
+    "That the overall result hides two kinds of request.",
+    "That the types should take different paths."
+  ],
+  "question": "Which design do these results best support?",
+  "tests": "Workflow versus agentic patterns: an overall average can hide two kinds of request. Read the data by kind, keep the fixed path where the steps are known, and use the agent only where the next step depends on what was found.",
+  "correct": [
+    {
+      "point": "Classify each request first, so that account questions go to the fixed sequence and troubleshooting goes to the agent.",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move every request to the agent, so that both types gain from the design that resolved more requests overall.",
+      "why_wrong": "The overall gain comes only from troubleshooting. Account questions would pay for choices that they do not need.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Keep the fixed sequence for every request, and add branches for troubleshooting, so that each known problem has its own steps in code.",
+      "why_wrong": "In troubleshooting the next check depends on the last finding, so the branches cannot be listed in advance.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Move every request to the agent, and tell it to follow the old sequence for account questions, so that those use fewer tokens.",
+      "why_wrong": "The agent would still decide and pay for each step turn by turn, to repeat a path that code already runs with the same result.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (all to the agent): ruled out by the split for account questions. Right if the agent had also resolved more account questions.",
+    "Wrong option (more branches): ruled out by 'each check depends on what the last one found'. Right if troubleshooting problems were few and each had known steps.",
+    "Wrong option (prompt with the old steps): right if account questions sometimes needed a step that the sequence lacks.",
+    "Not offered, a weaker form of the correct option: run the sequence first and hand over to the agent when it fails. Troubleshooting would pay for both.",
+    "Not offered: a lower effort level or a smaller model for account questions (6.1).",
+    "Give no figures and no calculation. Stay away from ccarp2612-og-1.5-002 (decided by a cost calculation) and 5.1-006 (whether to release).",
+    "Do not say that the average is misleading."
+  ]
+}

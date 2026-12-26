@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-1.2-004",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "background-jobs",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "Queued jobs run agents built on the Agent SDK, and a session store in a shared database keeps their transcripts. Before any tool call that changes a live system, the permission callback in the worker posts the call to a review page and waits for a reviewer's answer. Reviewers often answer the next day, and by then a deployment has usually replaced the worker. The approved call never runs, and the job stays unfinished.",
+  "keep": [
+    "The permission callback runs in the worker process and waits there for the answer.",
+    "A session store already keeps the transcripts outside the worker.",
+    "The answer often comes after a deployment has replaced the worker, and the approved call then never runs."
+  ],
+  "withhold": [
+    "That the wait exists only in the running process.",
+    "What a deferred tool call does."
+  ],
+  "question": "Which change best lets an approval take effect however long after the request it arrives?",
+  "tests": "Surviving interruption: a pending approval should be saved state, not a running process. Deferring the tool call ends the turn with the call pending in the transcript, so any worker can resume it when the answer arrives.",
+  "correct": [
+    {
+      "point": "Defer the tool call from a hook and let the turn end, so that the session can be resumed later with the reviewer's answer.",
+      "basis": [
+        "S121",
+        "S167"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Lengthen the shutdown grace period, so that a worker being replaced keeps its waiting callbacks alive until the answers arrive.",
+      "why_wrong": "The wait still depends on the worker. A longer grace period ends too, and answers often come the next day.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "Send reviewers' answers through a durable queue, so that no approval is lost while a deployment is replacing the worker.",
+      "why_wrong": "The queue keeps the answer, but the callback that was waiting for it ended with the old worker. No waiting call is left to receive it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S121"
+      ]
+    },
+    {
+      "point": "Have each new worker resume the interrupted sessions at startup, so that the agent requests the approval again and the call can run.",
+      "why_wrong": "The new request again waits inside a worker that the next deployment replaces, and the answer to the first request is not used.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S137"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (grace period): 'however long' and answers on the next day rule it out. Right if answers came within minutes.",
+    "Wrong option (durable queue): the ended callback rules it out. Right if the worker were still waiting and answers were lost on the way to it.",
+    "Wrong option (resume and ask again): the wait stays in a process. Right if workers were stopped in the middle of ordinary work, with no one to wait for.",
+    "Not offered, because it is a workable alternative: deny the call with a message, end the run, and prompt the saved session after approval.",
+    "Not offered: approving automatically after a time limit, or removing the approval. A person must still approve.",
+    "Do not make who approves, or which calls need approval, part of the answer (1.1, 7.1).",
+    "In the explanation, say that on resume the same call reaches the hook again, and the hook then allows or denies it.",
+    "Do not decide by SDK version numbers. The limit of one pending call per response [S167] belongs in the explanation only."
+  ]
+}

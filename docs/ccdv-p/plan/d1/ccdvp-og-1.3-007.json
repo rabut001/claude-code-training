@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-1.3-007",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "tool-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Several services each run an agent on a copy of the same loop. Each service has since changed how its copy manages context and when it stops, to suit its own task. All the copies share a fault: when a tool fails, the code that returns the result to Claude leaves out the error flag, so Claude treats the failure as data. The fix must now be made in every copy. In a trial, one common loop for all the services lowered most of their evaluation scores.",
+  "keep": [
+    "Every service runs a copy of the same loop, and has changed its context handling and stopping rule for its own task.",
+    "The shared fault is in the code that returns a tool's result to Claude: it leaves out the error flag.",
+    "The fix must be made in every copy.",
+    "One common loop lowered most evaluation scores."
+  ],
+  "withhold": [
+    "That the tool-handling code is the part that did not need to differ.",
+    "That a stable interface lets each loop change alone."
+  ],
+  "question": "What should the services share to make such a fix once and keep their scores?",
+  "tests": "Reusable-pattern standards: share the stable seam, as a versioned and tested component behind a fixed interface. Loops change with the task and the model, so each service keeps its own.",
+  "correct": [
+    {
+      "point": "A versioned, tested package that runs tools and returns their results, called by each service's own loop.",
+      "basis": [
+        "S218",
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "A versioned, tested package that contains the whole agent loop, used by every service in place of its copy.",
+      "why_wrong": "The fix is made once, but the trial shows that one common loop lowers the scores of most services.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S218"
+      ]
+    },
+    {
+      "point": "A test suite for tool failures, which every service runs against its own copy of the loop in each build.",
+      "why_wrong": "It finds the fault in each copy, but the fix is still made in every copy.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "An MCP server that hosts the tools, which every loop calls so that results arrive in the same format.",
+      "why_wrong": "The fault is in the services' own code, which drops the error flag after the tool has answered. Moving the tools leaves that code in every copy.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
+      "url": "https://www.anthropic.com/research/managed-agents"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (whole loop): the most tempting. Right if the loops differed by accident and one loop kept every score.",
+    "Wrong option (test suite): right if each service had its own kind of tool handling and only the behavior had to agree.",
+    "Wrong option (MCP server): right if the fault were in the tools and not in the loops.",
+    "Not offered: one common loop with a setting for each difference. It costs more, and each change of a loop then touches every service.",
+    "Not offered: a better template to copy from. It shares the start, not the fixes.",
+    "No teams, approvals, or ownership rules in the stem. Keep coding tools, plugins, and managed settings out (8.4).",
+    "Do not say in the stem that the tool-handling code is the same in every service."
+  ]
+}
