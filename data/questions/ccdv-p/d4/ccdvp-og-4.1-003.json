@@ -9,45 +9,49 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "An assistant answers employees' questions from equipment manuals. Claude calls a search tool, which returns the best matching sections in order. To save tokens, the assistant's code cuts every section to the same length before sending them to Claude. For some questions, the assistant says that the manuals do not cover the topic, although they do. The search log shows the right section in first place, but in the request to Claude, that section ends before the lines that hold the answer. Which change would most effectively fix these answers?",
+    "question": "A support agent calls the Messages API from the application's own agent loop, and looks up orders through an MCP server. Sometimes it tells customers that an order does not exist, although it does. In those runs, Claude's call had the right order number. The MCP server's log shows that the lookup timed out and that the server returned a result with `isError` set to `true`. In the trace, the user message that the application adds next contains only a `tool_result` block with empty content. Which change corrects the origin of these wrong answers?",
     "options": [
       {
         "id": "a",
-        "text": "Add a reranker after the search, so that the section most likely to hold the answer is placed first.",
-        "note": "The right section is already first, and it would still be cut before the answer."
+        "text": "Set `strict` to `true` on the tool, so that Claude's input always matches the schema.",
+        "note": "Claude's call was already correct, so a stricter schema changes nothing."
       },
       {
         "id": "b",
-        "text": "Instruct Claude to quote the lines that support its answer before it decides that a topic is missing.",
-        "note": "The lines are not in the request, so no instruction can make Claude find them."
+        "text": "Have the application's agent loop set `is_error` on the `tool_result` block and include the error message.",
+        "note": "A tool failure must reach Claude as a failure; the agent loop dropped it, so Claude read an empty result as a missing order."
       },
       {
         "id": "c",
-        "text": "Let Claude search again with different words when the sections it receives do not answer the question.",
-        "note": "The search already found the right section, and the code would cut it again."
+        "text": "Raise `max_retries` in the Anthropic SDK, so that a lookup that times out is sent again.",
+        "note": "`max_retries` covers requests to the Claude API, not the calls that the application makes to an MCP server."
       },
       {
         "id": "d",
-        "text": "Send Claude only the highest-ranked sections for each question, but send every one of them in full.",
-        "note": "Claude can use only what the request holds, so the right section must arrive whole; fewer sections still save tokens."
+        "text": "Tell Claude in the system prompt to check the order number again when a result is empty.",
+        "note": "The number was right, and Claude still cannot tell a failed lookup from an empty one."
       }
     ],
-    "explanation": "Finding a passage is not the same as delivering it: check the request that Claude received before changing the search or the prompt."
+    "explanation": "Claude knows only what the messages carry, so the code between a tool and Claude must pass on failures as well as results."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Writing effective tools for agents",
-      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
     },
     {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "source": {
