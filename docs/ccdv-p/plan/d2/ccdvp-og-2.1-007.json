@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An agent works on one task for many hours. On every call, it sends Claude the whole conversation so far, including the result of every tool call. When a response stops before it is finished, the agent's handler raises the output limit and sends the same conversation again. Early in a session, this works, and the second response is complete. Late in long sessions, the second response stops at about the same point as the first, and the task cannot go on. Each of these responses arrives without an error and carries a stop reason, and Claude declines none of the requests.",
+  "situation": "An agent works on one task for many hours. On every call, it sends Claude the whole conversation so far, including the result of every tool call. When a response stops before it is finished, the agent's handler raises the output limit and sends the same conversation again. Early in a session, this works, and the second response is complete. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit, and the task cannot go on. Each of these responses arrives without an error and carries a stop reason, and Claude declines none of the requests.",
   "keep": [
     "On every call, the agent sends the whole conversation, including the result of every tool call.",
     "When a response stops early, the handler raises the output limit and sends the same conversation again.",
-    "This works early in a session. Late in long sessions, the second response stops at about the same point as the first.",
+    "This works early in a session. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit.",
     "The responses arrive without an error and carry a stop reason, and no request is declined."
   ],
   "withhold": [
@@ -22,7 +22,7 @@
     "The name of the stop reason, `model_context_window_exceeded`.",
     "That the handler treats two different stops as one."
   ],
-  "question": "Which change best lets these long sessions continue?",
+  "question": "Which change best corrects these incomplete responses late in a session?",
   "tests": "Distinguishing context-window stops: input and output share the context window, so a full window needs less input. A higher output limit, a repeat, or a continuation does not make room.",
   "correct": [
     {
@@ -81,11 +81,11 @@
     }
   ],
   "avoid": [
-    "Correct option: follows from the whole conversation being sent each time, from the failure only late in long sessions, and from the higher output limit that changes nothing.",
+    "Correct option: follows from the whole conversation being sent each time, from the failure only late in long sessions, and from the second response, which stops far below the raised output limit. That fact rules out a stop at the output limit.",
     "Wrong option (continue the answer): ruled out by the full window. Right for a stop at the output limit early in a session, where room is left.",
     "Wrong option (prompt caching): ruled out by cached tokens still counting toward the window [S45]. Right if the aim were a lower cost or a faster start for the repeated conversation.",
     "Wrong option (streaming): ruled out by responses that arrive without an error and carry a stop reason. Right if long requests ended in timeouts or dropped connections.",
-    "Do not name the stop reason, the context window, or a token count in the stem. The solver must infer the full window.",
+    "Do not name the stop reason, the context window, or a token count in the stem. The solver must infer the full window. The question names only the symptom: asking how the sessions can continue would point to a shorter conversation.",
     "Not offered, the same idea as the correct option: starting a new session with a summary, or moving old results to files.",
     "Not offered, weaker: a model with a larger window (the conversation grows until that window is full too), or shorter answers.",
     "Do not say that a request was rejected as too long. Input that alone exceeds the window is a 400 error, which is a different case [S45].",
