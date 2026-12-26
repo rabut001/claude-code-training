@@ -146,9 +146,10 @@ D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・know
 | ccdvp-og-6.2-002 | evidence | symptom | single | 2 | parallel tool execution | 1回にまとめて頼まれても、並べて実行するのはアプリの側 | tool-agent | trace | Claude は1つの応答で独立した呼び出しをいくつも出しているのに、ツールのスパンは1つずつ順に並ぶ | 001 と逆の側。並べて頼ませるプロンプトの手が、いちばん選ばれそうな誤り |
 | ccdvp-og-6.2-003 | mechanism | symptom | single | 5 | streaming | ストリーミングは、読む人の待ちを縮めるだけ。全部そろってから使う処理は速くならない | document-pipeline | metrics | 長い JSON をストリーミングに替えたが、次の処理は全部を読み終えてから始まるので、速くならない | 速いモデル、fast mode、effort を下げる手を誤りに置かない |
 | ccdvp-og-6.2-004 | evidence | symptom | single | 8 | distinguishing time-to-first-token from total latency | キャッシュは最初の1語を早めるが、書く時間は縮めない | knowledge-assistant | metrics | 最初の1語は目標に入り、入力のほとんどをキャッシュから読むのに、長い答えだけ全体の目標を超える | 速いモデル、fast mode、effort を下げる手を誤りに置かない |
-| ccdvp-og-6.2-005 | evidence | symptom | single | 9 | cache checkpointing | キャッシュは使われない間に消える。間が空いたあとの最初の人だけが遅い | web-application | metrics | 目標を外すのは、静かな時間のあとの最初の利用者だけ。その要求だけ、キャッシュの書き込みがあって読み取りがない | ガイド外（前もって温める要求か、長い寿命）。2つの手のうち1つだけを選択肢に出す。費用を見せない |
+| ccdvp-og-6.2-005 | evidence | symptom | single | 9 | cache checkpointing | キャッシュは使われない間に消える。間が空いたあとの最初の人だけが遅い | web-application | metrics | 目標を外すのは、静かな時間のあとの最初の利用者だけ。その要求だけ、キャッシュの書き込みがあって読み取りがない | ガイド外（前もって温める要求か、長い寿命）。2つの手のうち1つだけを選択肢に出す。費用を見せない。**捨てた（b61 の5回目。6.2-008 で作り直す）** |
 | ccdvp-og-6.2-006 | mechanism | knowledge | single | 11 | effort-level tuning、cache checkpointing | 要求の上の段の effort を変えると、キャッシュした部分も作り直しになる | long-running-agent | trace | 易しい番だけ effort を下げたら、その番だけ始まりが遅くなり、キャッシュの読み取りもほとんどない | ガイド外。モデルがメッセージごとの指定に対応すると書く（版で変わる事実）。根拠に S360 を使う |
 | ccdvp-og-6.2-007 | mechanism | symptom | single | 12 | effort-level tuning | effort は手順の数と考える量を決める。出力の上限は、文を途中で切るだけ | coding-agents | trace | 決まりきった仕事なのに、長く考え、何度も確かめてから動く。質には余裕がある | 評価で確かめてから下げる。ccdvf2612-og-5.2-002・5.1-001 と、症状（手順の多さ）で分ける |
+| ccdvp-og-6.2-008 | evidence | symptom | single | 9 | cache checkpointing | キャッシュは使われない間に消える。書き込みがあって読み取りがない要求は、指示を処理し直している | web-application | metrics | 目標を外すのは、静かな時間のあとの最初の利用者だけ。その要求だけ、キャッシュの書き込みがあって読み取りがない | 005 の作り直し。`root-cause` を使い、直し方でなく原因を選ばせる（直し方を並べると、正解だけが「温め続ける手」になり、選択肢だけで分かった）。誤りも、同じ重さの原因の文にする（例：新しい接続を作る時間、静かな時間のあとに要求が一度に来る、指示の一部が要求ごとに違う）。どれも、使用量の書き込みと読み取り、指示が同じこと、で外れるようにする。ガイド外（消えるまでの時間）。費用を見せない |
 
 選ばなかった切り口：3（1とどちらか）、7（ccdvf2612-og-6.4-005 に近い）、10（ccdvf2612-og-5.3-004 と同じ）、4・6（予備）。
 
@@ -168,4 +169,4 @@ D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・know
 
 選ばなかった切り口：5（1.3-002 と重なる）、7・11（予備）、9（6.2-005 と同じ事実）。
 
-D6 の数の内訳（14問）：型は symptom 7・tradeoff 4・direct 2・knowledge 1、形式は single 13・multi 1。形は mechanism 6・evidence 5・fit 3。「ガイド外」は 6.1-002・006、6.2-005・006 の4問。「数値」は0。`parallel.md` の目安より tradeoff が1つ少なく、symptom が1つ多い。
+D6 の数の内訳（14問）：型は symptom 7・tradeoff 4・direct 2・knowledge 1、形式は single 13・multi 1。形は mechanism 6・evidence 5・fit 3。「ガイド外」は 6.1-002・006、6.2-006・008 の4問。「数値」は0。`parallel.md` の目安より tradeoff が1つ少なく、symptom が1つ多い。
