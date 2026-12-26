@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "most-effective",
-  "situation": "A document pipeline gives each folder of contracts to an Agent SDK agent that runs with file checkpointing enabled. The agent revises the contracts with the Edit tool. It then runs a script through Bash that rewrites the appendix files in place, and it changes those files in no other way. When a final check rejects a run, the pipeline rewinds to the checkpoint of the run's first prompt. Traces show that the rewind succeeds and the contracts return to their original text, but the appendices keep the script's changes.",
+  "situation": "A document pipeline gives each contract folder to an Agent SDK agent with file checkpointing enabled. The agent revises the contracts with the Edit tool, and then runs a script through Bash that rewrites the appendix files in place. Nothing else changes the appendices. When a final check rejects a run, the pipeline rewinds to the run's first checkpoint. Traces show that the rewind restores the contracts, but the appendices keep the script's changes.",
   "keep": [
     "File checkpointing is enabled, and the pipeline rewinds to the first checkpoint of the run.",
     "The contracts are changed with the Edit tool, and the appendices only by the script that runs through Bash.",
@@ -20,7 +20,7 @@
     "Which changes a file checkpoint covers.",
     "That the use of Bash is the reason why the appendices stay changed."
   ],
-  "question": "Which change best ensures that a rejected run leaves the whole folder as it was before the run?",
+  "question": "Which change best ensures that a rejected run leaves the whole folder as it was before?",
   "tests": "Checkpointing: file checkpoints cover only changes made with Claude's file editing tools. Files that only a shell command changed need a snapshot of their own, such as version control.",
   "correct": [
     {
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "Send the script step as a separate prompt, so that it gets its own checkpoint, and rewind to that checkpoint first.",
+      "point": "Send the script step as a separate prompt, which gives it its own checkpoint, and rewind to that checkpoint first.",
       "why_wrong": "A new prompt does create another checkpoint, but the script's changes are not recorded in any checkpoint.",
       "kind": "knowledge",
       "trap": "false-limitation",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "Fork the session before each run, and go back to the original session when the check fails, so that the fork's changes are dropped.",
+      "point": "Fork the session before each run, and go back to the original session when the final check rejects the run.",
       "why_wrong": "A fork copies the conversation, not the files. Both sessions work on the same folder, so the script's changes remain.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
