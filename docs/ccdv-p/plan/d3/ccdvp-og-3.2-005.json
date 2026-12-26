@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-3.2-005",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "tool-agent",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "An agent built on Claude edits configuration files from written requests. It decides for itself which tools each task needs, and one of them tests a finished edit. Since the agent moved to a new model, every task still ends without an error, but many more are reopened because the edit was wrong. When engineers run the same test tool by hand on the reopened tasks, it finds nearly every mistake. Yet in the agent's own runs, it reports far fewer mistakes than before the move.",
+  "keep": [
+    "The agent decides which tools each task needs; one tool tests a finished edit.",
+    "Every task ends without an error, but many more are reopened since the move to a new model.",
+    "Run by hand, the test tool finds the mistake; in the agent's own runs it reports far fewer than before the move."
+  ],
+  "withhold": [
+    "That the agent now rarely calls the test tool.",
+    "That a call that is never made gives no error and no result."
+  ],
+  "question": "Which metric, compared with the old model, would have revealed this change in behavior most directly?",
+  "tests": "Drift after model updates: a change in behavior raises no error, and a tool that is no longer called cannot fail, so watch what the agent does against the old model's baseline.",
+  "correct": [
+    {
+      "point": "The number of calls to each tool per task, so that a shift away from the old model's pattern of work raises an alert.",
+      "basis": [
+        "S205",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The error rate and response time of each tool, so that a tool that fails or slows down under the new model is found early.",
+      "why_wrong": "A call that is never made neither fails nor takes time, so both numbers stay normal.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "The share of tasks that the agent reports as complete, so that a fall below the old level is noticed early.",
+      "why_wrong": "The agent ends its tasks as before and does not know that the edits are wrong, so the share does not fall.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "The tokens and running time of each task, with an alert when a task needs clearly more of either than it did before the move.",
+      "why_wrong": "Leaving out a step makes a task shorter and cheaper, so an alert on a rise stays quiet.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (error rate and response time): fails because the test tool is not called. Right if the tool had started to fail or slow down. This is the most tempting option.",
+    "Wrong option (reported as complete): fails because every task still ends without an error. Right if the agent had begun to give up on tasks.",
+    "Wrong option (tokens and running time): fails because skipping a step uses less, not more. Right if the new model had begun to loop or to call too many tools.",
+    "The last two facts in the stem belong together: the tool can find the mistakes, but it reports fewer of them in the agent's runs. So the agent does not run it, rather than ignoring its result.",
+    "Not offered, about as good as the correct option: scoring a sample of finished edits, the share of tasks that include a test, or a fall in the mistakes that the test tool reports.",
+    "Not offered, it shows the harm and not the behavior: the share of reopened tasks by model.",
+    "Not offered, fixes and not monitoring: a prompt that asks for the test, or code that always runs the tool after an edit.",
+    "Do not say in the stem that the tool is called less often. Do not mention a default effort level (2.3)."
+  ]
+}
