@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-2.4-009",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "background-jobs",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Queued jobs answer written questions about a company's support policies. For each question, a search puts passages from the policies in the prompt, and Claude writes the answer. A review found that many answers add conditions, such as a deadline or an exception, that appear nowhere in the policies. Traces of these answers show that the passage with the complete rule was in the prompt every time, and that the rest of each answer matches it.",
+  "keep": [
+    "A search puts passages in the prompt, and Claude writes the answer from them.",
+    "The added conditions appear nowhere in the policies.",
+    "The passage with the complete rule was in the prompt every time."
+  ],
+  "withhold": [
+    "That retrieval works and the fault is in how the evidence is used."
+  ],
+  "question": "Which change would most effectively reduce these added conditions?",
+  "tests": "Grounding practices: when the evidence reached the model, the fix is in how it is used. Quote the evidence first, write from the quotes, and drop claims that none supports.",
+  "correct": [
+    {
+      "point": "Have Claude first copy the sentences that answer the question, write only from them, and remove any statement that none supports.",
+      "basis": [
+        "S01",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a reranker after the search, so that the passage with the rule comes first and less relevant passages are left out of the prompt.",
+      "why_wrong": "The right passage is already in the prompt, and the added conditions come from no passage at all.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Split the policies by section before indexing, so that each rule stays in one passage together with its own deadlines and exceptions.",
+      "why_wrong": "The passage already holds the complete rule, and the added conditions are not in the policies.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Attach a link to the source section to every answer, so that readers can compare the stated conditions with the original policy.",
+      "why_wrong": "The link lets a reader notice an added condition, but the answer still contains it.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (reranker): ruled out by 'was in the prompt every time' and 'appear nowhere in the policies'. Right if the passage were found but not passed on (that is 2.4-001).",
+    "Wrong option (split by section): ruled out by 'complete rule'. Right if rules were cut from their exceptions (close to 2.4-004).",
+    "Wrong option (link): ruled out because the question asks for fewer added conditions. Right if the aim were only to let readers check.",
+    "Not offered, a weaker part of the correct option: only telling Claude to use nothing but the passages.",
+    "Say 'reduce', not 'remove': quoting first lowers the number of invented claims but does not guarantee correct answers.",
+    "Keep apart from 4.1-003, where a passage was found but did not reach the model."
+  ]
+}
