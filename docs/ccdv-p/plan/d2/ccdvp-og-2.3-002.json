@@ -10,12 +10,12 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Several applications that call Claude use a remote MCP server for writing reports. The server and its clients use the current revision of the protocol. One tool starts a draft and returns a draft ID. Claude passes this ID in later calls, which add sections to the draft and submit it. For months, a single instance of the server ran without problems. Since last week, an autoscaler has been adding and removing instances behind a load balancer as traffic changes. Now many later calls fail with an unknown-draft error, some only seconds after the draft was started. Traces show that these calls carry the correct ID, and that another call with the same ID often succeeds a moment later.",
+  "situation": "Several applications that call Claude use a remote MCP server for writing reports. The server and its clients use the current revision of the protocol. One tool starts a draft and returns a draft ID. Claude passes this ID in later calls, which add sections to the draft. The server ran without problems as a single instance until last week, when an autoscaler began to add and remove instances behind a load balancer. Now many later calls fail with an unknown-draft error, some only seconds after the draft was started. Traces show that these calls carry the correct ID, and that another call with the same ID often succeeds.",
   "keep": [
     "One tool starts a draft and returns a draft ID, and later calls pass this ID.",
     "A single instance ran without problems, and the failures began when an autoscaler started to add and remove instances behind a load balancer.",
     "Failed calls carry the correct ID, and some fail only seconds after the draft was started.",
-    "Another call with the same ID often succeeds a moment later.",
+    "Another call with the same ID often succeeds.",
     "The server and its clients use the current revision of the protocol."
   ],
   "withhold": [
@@ -46,8 +46,8 @@
       ]
     },
     {
-      "point": "Keep each draft open for longer before it expires, so that Claude has enough time to add all the sections and submit it.",
-      "why_wrong": "Some calls fail only seconds after the draft was started, and the same ID often works a moment later, so the drafts have not expired.",
+      "point": "Keep each draft open for longer before it expires, so that Claude has enough time to add all the sections.",
+      "why_wrong": "Some calls fail only seconds after the draft was started, and other calls with the same ID succeed, so the drafts have not expired.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": []
@@ -73,7 +73,7 @@
   "avoid": [
     "Correct option: follows from failures that began with several instances, and from the same ID that fails in one call and works in the next.",
     "Wrong option (session routing): ruled out by the protocol, which has no session, and in any version by the autoscaler, which removes instances together with their drafts. Right if the protocol still had sessions and the set of instances were fixed.",
-    "Wrong option (longer lifetime): ruled out by calls that fail within seconds and by the same ID that works a moment later. Right if drafts failed only after long pauses.",
+    "Wrong option (longer lifetime): ruled out by calls that fail within seconds and by other calls with the same ID that succeed. Right if drafts failed only after long pauses.",
     "Wrong option (tool descriptions): ruled out by the correct ID in the traces. Right if the failed calls carried changed or invented IDs.",
     "The note of the session option must say that earlier revisions had a session ID and that the current one does not. Do not give revision dates or header names in the options.",
     "Not offered: retrying the failed calls. A retry can reach the right instance by chance, but it never helps once that instance is gone.",
