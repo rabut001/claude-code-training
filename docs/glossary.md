@@ -356,3 +356,9 @@
 | SRE | SRE | 初出は SRE（サイト信頼性エンジニアリング）と補足する |
 | Yes/No criteria | Yes/No で判定する基準 | Auto mode / Manual mode は既存の行に従い、英語のまま |
 | gap（割合の差） / workload | 差 / ワークロード | workload を「処理」にすると processing と衝突する |
+| backpressure | バックプレッシャー | |
+| hybrid search | ハイブリッド検索 | |
+| agentic search | エージェント型検索 | 公式の日本語版ガイドに合わせる |
+| failover | フェイルオーバー | fallback（フォールバック）と区別する |
+| gateway | ゲートウェイ | |
+| autoscaler | オートスケーラー | |
