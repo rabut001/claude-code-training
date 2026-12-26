@@ -2,91 +2,78 @@
   "id": "ccdvp-og-1.4-001",
   "domain": "d1",
   "ts": "1.4",
-  "setting": "chat-assistant",
+  "setting": "long-running-agent",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "An internal support assistant lets each employee keep one conversation open all day, and the application sends the whole history to Claude with every request. Almost all of that history is dialogue, because the assistant rarely calls a tool. Traces show that its answers get clearly worse as the day goes on, although even the longest conversations stay far below the model's context limit. In the afternoon, users often refer back to what was decided in the morning, but never to its exact wording.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A long-running purchasing agent on the Messages API uses threshold compaction. At first, the `compaction` blocks described the state of the work and the next steps, but some order numbers in them were wrong. The team then set `instructions` in the compaction edit to \"List every order number exactly as written.\" Since then, the blocks hold the correct order numbers and nothing else, and after each compaction the agent repeats work that it had finished. In `usage.iterations`, the `output_tokens` of the `compaction` entries are far below the request's `max_tokens`.",
   "keep": [
-    "The application sends the whole history with every request.",
-    "The history is almost all dialogue; tools are rarely called.",
-    "Answers get worse as the conversation grows, far below the context limit.",
-    "Users refer back to earlier decisions, but not to exact wording."
+    "Before the change: state and next steps in the blocks, some wrong order numbers.",
+    "The text of `instructions`: \"List every order number exactly as written.\"",
+    "After the change: only order numbers in the blocks, and the agent repeats finished work.",
+    "The `output_tokens` of the `compaction` entries are far below `max_tokens`."
   ],
   "withhold": [
-    "That answers get worse because the context has grown.",
-    "That compaction loses exact wording but keeps decisions.",
-    "That clearing affects only tool results."
+    "That `instructions` replaces the default prompt.",
+    "What the default prompt asks for.",
+    "That `max_tokens` also limits the summary."
   ],
-  "question": "Which approach would best keep the answers good through the whole day?",
-  "tests": "Context compaction: when the dialogue itself is the bulk of the context, a summary of the older turns is what shrinks it while keeping the decisions. Rule-based clearing works on tool results, and a larger window leaves the same long context in place.",
+  "question": "What is the most likely cause of the repeated work?",
+  "tests": "Context compaction: custom `instructions` replace the default summarization prompt completely. A prompt that names only one thing to keep drops the state and next steps that the default asked for.",
   "correct": [
     {
-      "point": "Compact the older turns into a summary as the conversation grows, and keep the latest turns word for word.",
+      "point": "The text in `instructions` is now the whole prompt for the summary.",
       "basis": [
-        "S45",
-        "S46",
-        "S48",
-        "S202"
+        "S47"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Turn on context editing, so that the oldest tool results are cleared by rule and the dialogue stays exactly as it was written.",
-      "why_wrong": "Tool results are only a small part of this history, so clearing them leaves the context almost as long as before.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The text in `instructions` comes after the default prompt, and Claude gives it more weight.",
+      "why_wrong": "Nothing is added to the default prompt; `instructions` takes its place. If the default were still there, its request for state and next steps would still shape the summary.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S48",
-        "S54"
+        "S47"
       ]
     },
     {
-      "point": "Move the assistant to a model with a larger context window, so that a full day of conversation takes up a smaller share of it.",
-      "why_wrong": "The conversations never come near the limit. The same long history would still be sent, and recall falls as the context grows, whatever the size of the window.",
-      "kind": "judgment",
-      "trap": "more-capacity",
+      "point": "The list of order numbers uses up the limit for the summary, so the rest is cut off.",
+      "why_wrong": "`max_tokens` does cap the summary, but these summaries end far below it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S45",
-        "S202"
+        "S47"
       ]
     },
     {
-      "point": "Send only the most recent turns with each request, so that every answer is based on a short and current part of the conversation.",
-      "why_wrong": "It shortens the context, but the morning's decisions, which users refer back to, are no longer in it.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "The agent continues before the application adds recent turns, because `pause_after_compaction` is not set.",
+      "why_wrong": "Without the pause, Claude continues from the summary, as it did before the change, when the summary still held the state and next steps.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S202"
+        "S47"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Compaction",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
-    },
-    {
-      "title": "Claude API: Context windows",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
-    },
-    {
-      "title": "Anthropic: Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "title": "Claude API: Threshold compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
     }
   ],
   "avoid": [
-    "Wrong option (clear old tool results): ruled out by the fact that the history is almost all dialogue. Right if old search results or file contents filled the context.",
-    "Wrong option (larger window): ruled out by the fact that the conversations stay far below the limit. Right if requests failed because the input was too long and all of it was needed.",
-    "Wrong option (only recent turns): ruled out by the fact that users refer back to the morning's decisions. Right if each question stood on its own.",
-    "Not offered, about as effective as the correct answer: writing decisions to a memory file and dropping old turns, or searching the old turns for each question.",
-    "Starting a new conversation for each topic is ruled out by the same fact (users refer back to earlier decisions), so it needs no extra fact.",
-    "Do not offer prompt caching; that trap belongs to 1.4-008.",
-    "Do not say in the stem that the length of the context causes the decline."
+    "Most tempting wrong option: the text is added to the default prompt. Ruled out by how `instructions` works, and by the evidence that state and next steps vanished completely. Do not hint at this in the question text.",
+    "Wrong option (limit): right if the `output_tokens` of the `compaction` entries reached `max_tokens`.",
+    "Wrong option (pause): right if exact recent turns, not the state of the work, were missing, and had been missing from the start.",
+    "Do not write that the team 'added' the text to the prompt; write that it set `instructions`.",
+    "Do not say that the next steps were only in thinking: on some models, custom `instructions` also keep earlier thinking out of the summary, which would make a second cause.",
+    "Not offered: writing the order numbers to memory (1.4-003).",
+    "Keep away from ccdvf2612-og-6.1-002, which asks to write such an instruction. Here the instruction works and has a side effect."
   ]
 }
