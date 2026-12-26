@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-2.4-003",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "select-n",
+  "situation": "A support assistant answers engineers' questions from product manuals. A search tool embeds each question and returns the closest passages. In an evaluation, how-to questions were answered well. Questions that quote an error code usually failed: the page for that code is in the index, but it was not among the passages returned. Questions that the manuals do not cover also failed: the assistant answered them anyway, and rated those answers as sure as its correct ones.",
+  "keep": [
+    "The search uses embeddings only.",
+    "The page for the quoted code is indexed, but was not among the passages returned.",
+    "Questions that the manuals do not cover were answered anyway, and self-rated as sure as correct answers."
+  ],
+  "withhold": [
+    "That embeddings can miss exact strings.",
+    "That nothing allows the assistant to say that the manuals have no answer."
+  ],
+  "question": "Which TWO changes best address these failures?",
+  "tests": "Hybrid search and uncertainty declaration: embeddings match meaning and can miss an exact code, so a lexical search has to be merged in; and an assistant needs explicit permission to say that its sources hold no answer.",
+  "correct": [
+    {
+      "point": "Run a keyword search beside the embedding search, and merge the two result lists, so that pages containing the quoted code are found.",
+      "basis": [
+        "S01",
+        "S204"
+      ]
+    },
+    {
+      "point": "Tell Claude to answer only from the returned passages, and to say that the manuals do not cover the question when none answers it.",
+      "basis": [
+        "S01",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a reranker that scores the returned passages against the question, so that the page for the quoted code moves up to the first position.",
+      "why_wrong": "A reranker only reorders what the search returned, and the page was not among those passages.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Hold back every answer that Claude rates below a set level of confidence, so that questions outside the manuals get no invented answer.",
+      "why_wrong": "It rated the invented answers as sure as the correct ones, so no level separates them.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Move the assistant to a larger Claude model, so that it recognizes the quoted codes and notices when the manuals hold no answer.",
+      "why_wrong": "The page for the code still does not reach the model, and nothing yet lets it say that the manuals have no answer.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    }
+  ],
+  "avoid": [
+    "Correct options: each one fixes one failure and works without the other. The keyword search does nothing for uncovered questions, and permission to abstain does not find the code's page.",
+    "Wrong option (reranker): ruled out by 'not among the passages returned'. Right if the page were returned but ranked low (that is 2.4-001). Write 'the returned passages', not a wider candidate list.",
+    "Wrong option (confidence level): ruled out by the self-ratings being equally high. Right if the ratings had been shown to match human labels.",
+    "Wrong option (larger model): ruled out because the evidence never reaches it. Right if the page were in the prompt and misread.",
+    "Not offered, the same idea as a correct option: code that detects an error code and looks up its page directly; a search tool that returns 'no results' below a relevance cutoff.",
+    "Do not explain why embeddings miss a code. Do not claim that permission to abstain removes all invented answers.",
+    "Use error codes, not clause numbers in contracts (ccarp2612-og-4.5-001)."
+  ]
+}
