@@ -64,6 +64,7 @@ ITEM_REQUIRED = ITEM_KEYS - {"avoid", "correct", "wrong", "choices", "rows"}  # 
 # plan_format 2（CCDV-P から）の計画で増える項目。show と gaps は、要る問題だけに書く
 ITEM_KEYS_2 = {"keep", "withhold", "question", "show", "gaps"}
 ITEM_REQUIRED_2 = {"keep", "withhold", "question", "avoid"}
+CARRIED = "carried_from"  # 部分更新で、旧版から形を変えずに写した計画の印（値は旧版の問題ID。tools/author_carry.py が書く）
 GAP_KEYS = {"id", "handling"}
 GAP_HANDLINGS = ("compatible", "guide")  # 両立した、試験ガイドに沿った
 TYPE_KEYS = {"single": {"correct", "wrong"}, "multi": {"correct", "wrong"}, "dropdown": {"choices", "rows"}}
@@ -227,9 +228,12 @@ def check_item(r: Report, where: str, it: dict, scenario: str | None, targets: d
         return
     typ = it.get("type")
     v2 = exam.plan_format == 2
-    for k in sorted((ITEM_REQUIRED | TYPE_KEYS.get(typ, set()) | (ITEM_REQUIRED_2 if v2 else set())) - it.keys()):
+    carried = v2 and CARRIED in it  # 旧版の形のままなので、2で増えた項目はなくてよい（書いてあれば、形は確かめる）
+    for k in sorted((ITEM_REQUIRED | TYPE_KEYS.get(typ, set()) | (ITEM_REQUIRED_2 if v2 and not carried else set())) - it.keys()):
         r.err(where, f"{k} がありません")
-    for k in sorted(it.keys() - ITEM_KEYS - (ITEM_KEYS_2 if v2 else set())):
+    if carried and not nonempty(it[CARRIED]):
+        r.err(where, f"{CARRIED} は旧版の問題ID にしてください")
+    for k in sorted(it.keys() - ITEM_KEYS - (ITEM_KEYS_2 | {CARRIED} if v2 else set())):
         r.err(where, f"知らない項目 {k} があります")
     for k in sorted((it.keys() & (ITEM_KEYS - ITEM_REQUIRED - {"avoid"})) - TYPE_KEYS.get(typ, set())):
         r.err(where, f"{k} は {typ} の問題には書きません")
@@ -653,7 +657,7 @@ def check_question(r: Report, path: Path, q: dict, sc: str, it: dict, targets: d
     if unknown:
         r.err(w, f"正解 {', '.join(map(str, unknown))} が選択肢にありません")
     check_question_common(r, w, q, it)
-    if exam.plan_format == 2:
+    if exam.plan_format == 2 and CARRIED not in it:
         warn_options_v2(r, w, opts, q.get("answer") or [])
 
     # 作問ガイドの目安（警告）
@@ -1034,7 +1038,9 @@ def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts
         def seen(i: str) -> dict | None:
             e = realism.get(i)
             return e if isinstance(e, dict) and e.get("sha256") == written.get(i) else None
-        todo = sorted(short(i, exam) for i, s in states.items() if s == "passed" and seen(i) is None)
+        # 旧版から写しただけの問題は、旧版の判定を引き継ぐので、現場の確認をやり直さない（docs/authoring/update.md の「5」）
+        todo = sorted(short(i, exam) for i, s in states.items()
+                      if s == "passed" and seen(i) is None and verdicts[i].get("batch") != "carried")
         sort = sorted(short(i, exam) for i, s in states.items() if s == "passed" and (seen(i) or {}).get("triage") == "pending")
         if exam.plan_format == 2:
             # 言い方だけの直しでは、現場の確認役をもう一度動かさない（docs/authoring/review.md の「6」）。まだ一度も見ていない問題と分ける
@@ -1136,7 +1142,8 @@ def run(root: Path, questions_root: Path, samples_path: Path | None, *, exam: st
     if ex.plan_format == 2:
         known = {f"公式サンプル {k}": v for k, v in samples.items()} | load_plan_examples(root)
         for iid, (_, it) in items.items():
-            warn_plan_v2(r, iid, it, ex, known)
+            if CARRIED not in it:
+                warn_plan_v2(r, iid, it, ex, known)
     if with_status:
         rpath = docs / "review" / "realism.json"
         realism = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None

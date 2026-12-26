@@ -14,14 +14,24 @@
 | 0-2 | 旧版の問題の仕分け | 未着手 | | | |
 | 1 | 資料 | 未着手 | | | |
 | 2 | まとめ資料 | 未着手 | | | |
-| 3 | 差の確認と、残す問題の確認 | 未着手 | | | |
-| 4 | 計画 | 未着手 | | | |
-| 6 | 作問とレビュー（関門③） | 未着手 | | | |
+| 3 | 差の確認と、残した問題の確認 | 未着手 | | | |
+| 4 | 計画と英文 | 未着手 | | | |
+| 6 | 量産（関門③） | 未着手 | | | |
 | 7 | 和訳（関門④） | 未着手 | | | |
 | 8 | 公開 | 未着手 | | | |
 | 9 | 振り返り | 未着手 | | | |
 
-番号は全更新とそろえている（手順書が工程の番号で書いてあるため）。5は全更新だけの工程なので、欠番。
+番号は全更新とそろえている（手順書が工程の番号で書いてあるため）。5（試作）は全更新だけの工程なので、欠番。
+
+### 1-1. いまの続き
+
+セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status <試験ID>` で見る）。
+
+- 次にすること：
+- 動いているもの：
+- 和訳に渡していて、直してはいけないファイル：
+- 控えてある直し：
+- ユーザーの答え待ち：
 
 ## 2. 決めたことと、関門の記録
 
@@ -34,91 +44,104 @@
 ## 3. 流れ
 
 ```
-工程0 取り決め ─(関門① 承認)→ 0-2 旧版の問題の仕分け（残す・直す・外す・足す）
-  → 1 資料 → 2 まとめ資料 → 3 差の確認と、残す問題の確認 → 4 計画   …変わったスキルと、足す・直す問題だけ
-  → 6 作問・レビュー・直し ─(関門③ 抜き取り。作業は止めない)          …足す・直す問題だけ
-  → 7 和訳 → Claude のクロスレビュー（checked） ─(関門④ 和訳)          …足す・直す問題だけ
+工程0 取り決め：性格が変わっていないかを確かめる → 旧版の決まりを移す ─(関門① 承認。main にマージ)
+  → 0-2 仕分け（残す・直す・外す・足す）→ 残す問題を写す
+  → 1 資料 → 2 まとめ資料 → 3 差の確認と、残した問題の確認                 …対象のスキルだけ
+  → 6 量産：バッチごとに回す ─(関門③ 最初のバッチのあとと、最後。作業は止めない)   …足す・直す問題だけ
+  → 7 和訳（合格したバッチから） → Claude のクロスレビュー（checked） ─(関門④ 和訳)
   → 8 公開（ユーザーが main にマージ）
   → 9 振り返り（共通の手順・checks.md・ひな形に上げるものを反映）
+
+バッチごとに回す：計画 → 現場の確認役（計画） → 英文 → レビュー → 直し
 ```
 
-- **工程1〜7の対象は、工程0-2で作る `triage.md` の一覧だけ。** 手順書は「対象のスキルと問題」への手順として読む。
-- 旧版から何をどう引き継ぐかは、`docs/authoring/update.md` に従う。
+- **工程1〜7の対象は、`triage.md` の一覧だけ。** 手順書は「対象のスキルと問題」への手順として読む。共用の手順と違う所は、`docs/authoring/update.md` の「7」「8」にまとめてある。
+- **計画と英文は、1バッチごとに回す。** バッチは、同じ分野の足す・直す問題を4〜7問ずつ。
+- まとめ資料と、計画・英文は、別のサブエージェントに頼む。計画を書いたサブエージェントが、続けて英文を書く。
+- 旧版の `exam.md`、台帳、まとめ資料、計画、問題を見るのは、**引き継ぐときだけ**（工程0〜3と、直す問題を写すとき）。計画・英文・レビューの役には、移したファイルだけを見せる。
+- ほかの試験の方針を参考にするのは、`docs/authoring/cases/` で「使える」の印が付いたものだけ。
 
 ## 4. 工程ごとの中身
 
 ### 工程0 取り決め
 
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程0-2に進まない）
-- 読むもの：`docs/authoring/setup.md`、`docs/authoring/character.md`（性格が旧版と変わっていないかを確かめる。変わったときだけ、見本を見せる）、公式の資格ページからたどった最新の試験ガイド、旧版の試験ガイド、`exam.md`、`targets.json`、`data/exams/<旧版の試験ID>.json`、`AGENTS.md` の試験の一覧
-- 書くもの：旧版のものをもとにした `exam.md`、`exam.json`、`terms.json`、`targets.json`、新しい試験の `data/exams/<試験ID>.json`、このファイルの「2」。`AGENTS.md` の試験の一覧に1行足す
-- 終わりの条件：ユーザーが承認し、「2」に記録した。`./dev check` が通る
+- ブランチ：`app/<試験ID>-setup`
+- 順番：ガイドを確かめる → **性格が旧版と変わっていないかを確かめる** → 旧版の決まりを移し、ガイドの変わった所だけ決め直す →（性格が変わっていれば、見本を作って公式サンプルと比べる）→ 承認を頼む
+- 読むもの：`docs/authoring/setup.md`、`docs/authoring/character.md`、`docs/authoring/update.md` の「1」「7」、旧版の引き継ぐ表（過去の3試験は `docs/authoring/setup.md` の「5」にある場所）
+- 書くもの：`exam.md`、`exam.json`、`terms.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（旧版の台帳を写し、ガイドを替える）、`data/exams/<試験ID>.json`、旧版の `data/exams/` の `until`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表、このファイルの「2」。性格が変わったときだけ `review/samples.md`
+- 終わりの条件：
+  - 性格を2人が読み取り、旧版と比べた結果が `approval.md` にある
+  - 引き継ぐ表の全部の行を判断し、「使う」とした行を、すべて移す先に書いた。用語の補足の全件を確かめた
+  - ユーザーが承認し、「2」に記録した。`./dev check` が通る
+  - ユーザーが `main` にマージし（公開まで待つと決めたときは、しない）、`app/<試験ID>-batches` を作った
 
 ### 工程0-2 旧版の問題の仕分け
 
 - 担当：Claude
-- 読むもの：`docs/authoring/update.md`、新旧の試験ガイドの比較、旧版の問題と計画
-- 書くもの：`triage.md`（旧版の全問の残す・直す・外すと、足す問題、対象のスキルの一覧）
-- 終わりの条件：旧版の全問を仕分け、対象のスキルと問題が決まった。足す・直す・外す問題の合計が旧版の問題数の約3割を超えたら、全更新に切り替えるかをユーザーに確かめた
+- ブランチ：ここから工程7まで `app/<試験ID>-batches`（公開まで `main` にマージしない）
+- 読むもの：`docs/authoring/update.md` の「2」〜「5」、`inherit.md`、新旧の試験ガイド、`docs/authoring/update.md` の「2-2」で選んだ旧版の問題と計画
+- 書くもの：`triage.md`（「4」の結果のほか全部）、`plan/targets.json` と `data/exams/<試験ID>.json` の数。`./dev author-carry <試験ID>` で写した問題・計画・判定
+- 終わりの条件：直す・外す・足す問題と、対象のスキルが決まった。足す・直す・外すの合計が約3割を超えたら、全更新に切り替えるかをユーザーが決めた。残す問題を写し、確認ツールにエラーがない
 
 ### 工程1 資料
 
-- 対象：`triage.md` の対象のスキル
 - 担当：Claude
-- 読むもの：`docs/authoring/sources.md`、`exam.md` の資料の範囲、旧版の台帳
-- 書くもの：`sources.md`（台帳）、`.cache/<試験ID>/sources/`（git の外）
-- 終わりの条件：対象のスキルの資料をすべて取得した
+- 読むもの：`docs/authoring/sources.md`、`docs/authoring/update.md` の「4」、`exam.md` の「1」
+- 書くもの：`sources.md`（足された項目の資料を足す）、`.cache/<試験ID>/sources/`（取得した資料、`chunks/`、`index/`。git の外）
+- 終わりの条件：台帳の資料をすべて取得し、旧版を作ったあとで変わった資料の番号を `log.md` に書いた。足された項目ごとに、資料があるか（なければ「ガイドだけ」）を台帳に書いた
 
 ### 工程2 まとめ資料
 
-- 対象：`triage.md` の対象のスキル
-- 担当：Claude（スキルごとにサブエージェント）
-- 読むもの：`docs/authoring/notes.md`、まとめ資料とサブエージェントへの指示のひな形、`exam.md`、旧版のまとめ資料、資料の索引と `chunks/`
-- 書くもの：`notes/00-exam.md`、`notes/ts/<スキル>.md`
-- 終わりの条件：対象のすべてのスキルのまとめ資料が、新しい試験ガイドに合っている
+- 対象：`triage.md` の「6」のスキル
+- 担当：Claude。`notes/00-exam.md` と、写すまとめ資料は指揮役、書き直すまとめ資料はサブエージェント `notes-writer`（1スキルに1つ）
+- 読むもの：指揮役は `docs/authoring/notes.md` と `docs/authoring/update.md` の「4」。サブエージェントの読むものは、その定義にある
+- 書くもの：`notes/00-exam.md`、`notes/ts/<スキル>.md`。シナリオのある試験では `notes/scenarios/`（工程0で写していなければ）
+- 終わりの条件：対象のすべてのスキルのまとめ資料があり、新しい試験ガイドに合っている
 
-### 工程3 差の確認と、残す問題の確認
+### 工程3 差の確認と、残した問題の確認
 
-- 担当：Claude。決まりで決まらない差が出たときだけ、ユーザーに相談する
-- 読むもの：`docs/authoring/authoring-guide.md` の差の扱い、`docs/authoring/notes.md` の差の節、`docs/authoring/update.md` の残した問題の確認
-- 書くもの：対象のスキルの差の節と Question angles の節。残す問題のうち、直すことになったものを `triage.md` に反映する
-- 終わりの条件：対象のスキルの CHANGED の行をすべて確かめた。残す問題が、新しい試験ガイドと食い違わない
+- 担当：Claude（指揮役）、Codex（資料との突き合わせ。答えを返すだけ）。**ユーザーの確認はない**（決まりで決まらない差が出たときだけ相談する）
+- 読むもの：`docs/authoring/notes.md` の「2」「6」、`docs/authoring/authoring-guide.md` の「3」、`docs/authoring/update.md` の「6」
+- 書くもの：対象のスキルの差の節（CHANGED の行だけ）と Question angles の節。`triage.md` の「4」の結果と、直すことになった問題の行。初出の書き方か出さない語が決まったら `exam.json`
+- 終わりの条件：対象のスキルの CHANGED の行をすべて確かめた。残した問題が、新しい試験ガイドとも、今の資料とも食い違わない（食い違う問題は「直す」にした）。相談の要る差がない（あれば相談して「2」に記録した）
 
-### 工程4 計画
+### 工程4 計画と英文
 
-- 対象：`triage.md` の足す問題と、計画から直す問題
-- 担当：Claude（サブエージェント）
-- 読むもの：`docs/authoring/plan.md`、`docs/authoring/checks.md`（計画の確認）、`exam.md`、`targets.json`、まとめ資料、同じスキルの残す問題（内容が重ならないように見る）
-- 書くもの：`plan/d<N>/<問題ID>.json`。差の区分が「ガイドに沿った」問題があれば、「注意」の英文
-- 終わりの条件：対象の計画がそろい、計画の確認のツールにエラーがない
+- 対象：`triage.md` の足す問題と、直す問題（英文だけ直す問題は、計画を書かない）
+- 担当：Claude。割り当てと確認役への受け渡しは指揮役、計画と英文はサブエージェント `question-writer`（1バッチに1つ）、計画の確認は現場の確認役（別の新しいサブエージェント）
+- 読むもの：指揮役は `docs/authoring/plan-loop.md`、`docs/authoring/update.md` の「8」、`exam.md`、`plan/targets.json`、対象のスキルのまとめ資料の Question angles。サブエージェントの読むものは、その定義にある
+- 書くもの：`plan/allocation.md`、`plan/d<N>/<問題ID>.json`、`data/questions/<試験ID>/`（`ja` 以外）、「注意」の英文（`data/doc-gaps/<試験ID>/`。差の区分が `guide` の問題があれば）、`log.md` の「計画の確認」
+- 終わりの条件（1バッチごと）：計画が、「この試験らしさ」（`exam.md` の「11」）と確認役を通り、英文がコミットされ、確認ツールにエラーがない。続けて、同じバッチのレビューに進む
 
-### 工程6 作問とレビュー
+### 工程6 量産
 
-- 対象：`triage.md` の足す・直す問題
-- 担当：Claude（英文、直し、レビューの判定と記録）、Codex（レビューの一部。答えを返すだけ）、ユーザーが抜き取りで作風を確かめる（関門③。作業は止めない）
-- 読むもの：`docs/authoring/` の `batches.md`、`review.md`、`checks.md`
-- 書くもの：問題（`data/questions/<試験ID>/`。`ja` 以外）、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/supplements.md`
-- 終わりの条件：対象のすべての問題が合格した。残す問題と合わせて、`targets.json` の問題数がそろった。関門③の指摘を反映した
+- 担当：Claude が指揮し、サブエージェントと Codex に頼む（役の表は `docs/authoring/review.md` の「1」）。ユーザーは作風を確かめる（**関門③。作業は止めない**）
+- 進め方：スキル `author-batches`（試験ID を渡す）。部分更新だけの違いは `docs/authoring/update.md` の「7」「8」。1つのセッションでバッチ3つまで
+- 順番：最初のバッチ（工程4 → レビューと直し）→ 公式サンプルと比べる（`docs/authoring/character.md` の「5」）→ 和訳して、関門③の1回目 → 残りのバッチ → 関門③の2回目
+- 書くもの：工程4の成果物、`review/<バッチ>.md`、`review/verdicts.json`、`review/realism.json`、`review/style-check.md`、`review/supplements.md`（一覧にない補足が要るときだけ）
+- 終わりの条件：足す・直す問題がすべて合格し、残した問題と合わせて `plan/targets.json` の問題数がそろった（`./dev author-status <試験ID>`）。関門③の指摘をすべて直した
 
 ### 工程7 和訳
 
-- 対象：`triage.md` の足す・直す問題
-- 担当：Codex が和訳と直し、Claude がクロスレビューして `checked` を付け、ユーザーが和訳を確かめる（関門④。確かめるまで公開しない）
-- 読むもの：`docs/authoring/translation.md`、`docs/translation-guide.md`、`docs/glossary.md`、`review/supplements.md`、`review/translation-notes.md`
-- 書くもの：和訳の指示書と直しの指示書、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation.md`
-- 始める時期：合格したバッチから、工程6と並行して始めてよい（関門③で見せる問題は先に訳す）
-- 終わりの条件：残す問題も含むすべての問題の `ja.status` が `checked` 以上で、ユーザーが対象の和訳を確かめた
+- 対象：足す・直す問題と「注意」。残した問題は、旧版の和訳のまま使う
+- 担当：Codex が和訳と直し、Claude が対象の全問を確かめて `checked` を付け、ユーザーが和訳を確かめる（**関門④。確かめるまで公開しない**）
+- 進め方：Claude はスキル `author-translation-check`、Codex はスキル `author-translate`
+- 始める時期：合格したバッチから、工程6と並行する（関門③で見せる問題は、見せる前に `checked` まで終える）
+- 書くもの：和訳の指示書と直しの指示書（`docs/tasks/`）、補足（`supplement`。Claude）、`ja`（Codex）、`ja.status` の `checked`（Claude）、`review/translation-notes.md`、`review/translation.md`
+- 終わりの条件：残した問題も含むすべての問題と「注意」の `ja.status` が `checked` 以上で、ユーザーが対象の和訳を確かめ、指摘を直した。渡している指示書が残っていない
 
 ### 工程8 公開
 
 - 担当：Claude がチェックリストを確かめて変える箇所を用意し、ユーザーが `main` にマージする
+- **始める条件**：`docs/authoring/release.md` の本文が書けている（「目次だけ」なら、先に書く）。「注意」のある試験では、アプリの画面に「注意」が出る
 - 読むもの：`docs/authoring/release.md`
-- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`。旧版の `edition.until` が工程0で入れたとおりかを確かめる
+- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`。旧版の `edition.until` が工程0で決めたとおりかを確かめる
 - 終わりの条件：ユーザーが `main` にマージし、GitHub Pages に出た。旧版の試験も、引き続き開ける
 
 ### 工程9 振り返り
 
 - 担当：Claude が案を作り、共通の取り決めを変えるときはユーザーが承認する
 - 読むもの：`docs/authoring/release.md` の振り返りの節、`log.md`、`exam.md`、`triage.md`、`review/`、このファイル
-- 書くもの：`docs/authoring/` の手順書、`checks.md`、`templates/` への反映。「約3割」の目安が合っていたかも見る
-- 終わりの条件：上げるものを反映した（または、ないと「2」に記録した）。「1」の工程をすべて「完了」にした
+- 書くもの：`inherit.md` の「1」の残りの列と「2」、`docs/authoring/` の手順書（`update.md` と、「約3割」の目安を含む）、`checks.md`、`forms.md`、`lessons.md`、`cases/`、`templates/`（このひな形を含む）への反映。旧版にもある誤りの一覧（`log.md`）を、ユーザーに見せる
+- 終わりの条件：`inherit.md` を埋めた。上げるものを反映した（または、ないと「2」に記録した）。「1」の工程をすべて「完了」にした
