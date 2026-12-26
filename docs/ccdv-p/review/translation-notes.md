@@ -40,10 +40,10 @@
 | ccdvp-og-4.2-005 | toolset / entry / as it is / at once | 「ツールセット」／「（個々のツールの）エントリー」／「そのまま」／追加されたツールを、エージェントが「すぐに」使える | Claude・2026-12-27 |
 | ccdvp-og-4.2-006 | build / custom Skill / leads to / still | 「ビルド」／「カスタム Skill」／ID が今も指している先／選択肢 a・b・d の *still* の「今も・まだ」を落とさない（c には *still* がない） | Claude・2026-12-27 |
 | ccdvp-og-5.1-006 | paired per-report differences / gain / excludes zero / chance | 「レポートごとに対応づけた差」／「改善」／信頼区間が「0を含まない」／「偶然」 | Claude・2026-12-27 |
-| ccdvp-og-5.3-002 | headline score / intent / stratified / quota / stayed level | 「全体スコア」（*overall quality* の「全体の品質」とそろえる）／「意図」／「層化（抽出）」／意図ごとの「割り当て数」（レート制限の割り当て量と混ぜない）／「横ばいだった」 | Claude・2026-12-27 |
+| ccdvp-og-5.3-002 | picks random chats / reply / standard error / cluster … by chat / interval / overlap check / steady quality | 会話を「無作為に選ぶ」（返信を選ぶのではない）／「返信」／「標準誤差」／標準誤差を「会話ごとにクラスター化する」。意味の説明を足さない／「区間」（信頼区間）／「重なりの確認」／「品質は安定している」。*over all reply scores* は「すべての返信のスコアから」（計算のもとが返信だと分かるように。正解を決める事実） | Claude・2026-12-27（作り直した版） |
 | ccdvp-og-6.1-003 | cascade / router / signal / labels / near zero | 「カスケード」「ルーター」（仕組みを補わない）／「信号」でなく「シグナル」／人が付けた「ラベル」／「ほぼ0」 | Claude・2026-12-27 |
 | ccdvp-og-6.2-001 | switch / concurrently / opens with / one user message per tool_result | （呼び出し方の）「変化」。設定を切り替えたと読ませない／「同時に」／セッションの始めは／`tool_result` ごとに user メッセージを1つずつ追加する、という事実を正確に | Claude・2026-12-27 |
 | ccdvp-og-6.2-002 | turn / tool spans / overlap / time to first token | 「ターン」／「ツールのスパン」／時間が「重なる」／「最初のトークンまでの時間」 | Claude・2026-12-27 |
 | ccdvp-og-7.1-006 | verdict / policy service / read freely / unlisted | 「判定」／「ポリシーサービス」／許可なしに読んでよい／`allowed_tools` に載せていないツール | Claude・2026-12-27 |
 | ccdvp-og-8.2-003 | noise / recall stayed level / known to have introduced bugs / goes quieter | 「ノイズ」（1件のプルリクエスト当たりのコメント数）／recall は「横ばいだった」／不具合を持ち込んだと分かっている／指摘が減る | Claude・2026-12-27 |
-| ccdvp-og-8.2-004 | healthy / block / override / overrides / live | 「問題のない」プルリクエスト／（マージを）「ブロック」する判定／技術者がブロックの判定を「覆す」。*root cause of the overrides* は、覆されることの原因／「本番の」 | Claude・2026-12-27 |
+| ccdvp-og-8.2-004 | managed Code Review / review rule / GitHub branch ruleset / trial / its engineers' reviews / flag / separately | 「マネージド版の Code Review」（製品名は英語のまま）／`REVIEW.md` の決まりは「レビュールール」、GitHub の保護は「GitHub のブランチルールセット」（混ぜない）／「試行用の」プルリクエスト・ブランチ／技術者が行うレビュー／「指摘する」／別のプルリクエストで先に。*removes the one requiring integration tests* の *one* はレビュールール。どのブランチの `REVIEW.md` が読まれるかを、問題文と選択肢の訳で補わない（問うている知識） | Claude・2026-12-27（作り直した版） |
