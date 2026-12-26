@@ -1,19 +1,25 @@
 # 割り当て表（計画の前に、指揮役が書く）
 
-書き方は `docs/authoring/plan-loop.md` の「1」。書くのは指揮役だけ。分野ごとに表を1つ足す。
+書き方は `docs/authoring/plan-loop.md` の「1」。ただし、「覆す」と「組み合わせる数字」は書かず、「問う用語」「問う理解」を書く（`exam.md` の「3」「11」）。書くのは指揮役だけ。分野ごとに表を1つ足す。
 
 ## D2 Production Integration, Reliability, and Knowledge Grounding
 
-試作の7問だけ（関門①で決めた数）。残りの29問は、関門②のあとに行を足す。2.3 は試作では作らない。
+試作の7問だけ（関門①で決めた数）。**2026-12-26 に、新しい方針で割り当て直した。** 残りの29問は、関門②のあとに行を足す。2.3 は試作では作らない。
 
-| 問題ID | 型 | 形式 | 切り口（Question angles の番号） | 現場 | 材料 | 題材（1行） | メモ |
-|---|---|---|---|---|---|---|---|
-| ccdvp-og-2.1-001 | tradeoff | single | 12 | banking | requirement | 銀行の融資書類の窓口で、契約書に載る金額の抜き出し、借り手への質問の返事、担当者向けの要約を1つの仕組みが受け持つ。長い障害の間、何をどう縮めるか | 覆す（待てる仕事も予備の小さいモデルで続ける手が、正確さと予備の容量で外れる）。組み合わせるもの：機能ごとの許される誤り、返事の期限、人手の件数。縮退の仕組みは問題文に書く（ガイドだけの言葉） |
-| ccdvp-og-2.1-002 | symptom | single | 2 | healthcare | error-log | 医療機関の、患者への返信の下書きを作る仕組み。提供側は正常なのに、呼び出しを止める回路が何度も開く | 覆す（しきい値を上げる手が外れる）。回路の数え方は、原因と分かる言い方で書かない。差 G-2.1-a の条件（2.1 の表の下）に従う。長さ切れは混ぜない（CCDV-P サンプル1） |
-| ccdvp-og-2.1-003 | direct | multi | 4 | ai-platform | metrics | 社内の共有の入口で、混雑のときに2つ目のモデルへ切り替えても楽にならない。2つは同じ上限を分け合っている | 正解2つは独立にする：容量が別の行き先と、急がない仕事の後回し。上限を分け合うことは、調べた事実として書く。再試行の層の話にしない（ccarp2612-og-3.8-001 に近い） |
-| ccdvp-og-2.2-001 | symptom | single | 1 | government | metrics | 給付の決定通知の長い下書きを作る行政機関。混む時間に断られるが、上限ごとの使い方はばらばら | 覆す（共通の前置きをキャッシュする手が外れる）。`binding-constraint` の問い方を使う。上限ごとの割合を全部書く。"rate limits" と "token throughput" を対立させない |
-| ccdvp-og-2.2-002 | tradeoff | single | 8 | saas-tenant | requirement | 現場作業の管理 SaaS が、1社に最低の処理量を約束した。ほかの顧客の上限を足すと、全体の上限を超える | 覆す（その顧客の上限を上げる手が外れる）。1段の計算で決まるようにする。上限は予約にならないことを、事実として書く。月末のレポートの話にしない（ccarp2612-og-5.3-002 に近い） |
-| ccdvp-og-2.4-001 | symptom | single | 4 | knowledge-service | eval-results | 工業規格の出版社の質問応答。reranker を足す提案があるが、正しい箇所が候補に入っていない質問がある | 覆す（reranker を足す手が外れる）。候補の中と、渡した分の中の、2つの測定を書く。3番（裏返し）は D2 の残りでも使わないか、現場と数字を大きく変える。契約書や条項の番号の検索にしない（ccarp2612-og-4.5-001 に近い） |
-| ccdvp-og-2.4-002 | tradeoff | single | 7 | payments | trace | 決済会社の加盟店の調査。1つの記録が次に見る記録を名指しするのに、検索は1回だけで、答えが途中で終わる | 覆す（渡す件数を増やす手が外れる）。記録どうしのつながりと、調査にかけてよい時間を書く。2つ目の記録が質問と似ていないことを事実で示す |
+- 「状況」は `plan/targets.json` の `settings`（システムの種類）。
+- もとにするもの：「見本N」とあるものは、`review/style-redesign.md` の「4」の見本（ユーザーが方向を了承した英文）を計画に起こす。「前の問題」とあるものは、今の問題の筋を残し、新しい長さと決まりに合わせて書き直す。
+- 切り口の番号は、作り直した Question angles の番号。
 
-数の内訳（7問）：型は tradeoff 3・symptom 3・direct 1、形式は single 6・multi 1。「覆す」は6問。現場は7つとも別、材料は requirement 2・metrics 2・error-log 1・eval-results 1・trace 1。原則がそのまま正解になりやすいのは 2.1（混雑には待つ、障害には切り替える）と 2.4（検索の定石）で、数字・期限・件数で決まるようにする。
+| 問題ID | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | もとにするもの、メモ |
+|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-2.1-001 | symptom | single | 6 | cross-platform fallbacks、per-platform feature parity | 同じモデルでも、プラットフォームごとに受け付ける要求が違う | document-pipeline | error-log | 別のプラットフォームに切り替えると、文書抽出の要求だけが invalid-request エラーになる | 見本2 |
+| ccdvp-og-2.1-002 | direct | single | 1 | circuit breakers | 失敗が続くときは待たずに失敗させ、試しの呼び出しで復旧を見る。再試行の待ちを延ばすのとは役目が違う | web-application | incident | 長い障害の間、同期の呼び出しがスレッドを使い切り、Claude を使わないページまで止まる | 見本1 |
+| ccdvp-og-2.1-003 | direct | multi | 4 | cross-model fallbacks | 切り替えで rate limit を避けられるのは、行き先が別の上限を持つときだけ | shared-gateway | error-log | 混雑のときに2つ目のモデルへ切り替えても楽にならない。2つは同じ上限を分け合う | 前の問題（ユーザーは「問題なし」）。割合の数値を言葉にする。上限を分け合うことは、版で変わる事実なので書いてよい。「到着順に並ばせる」誤りは、正解とも読めるので差し替える |
+| ccdvp-og-2.2-001 | symptom | single | 1 | token throughput（どの上限が拘束になるか） | キャッシュは入力の上限しか楽にしない。最大出力を下げても、使っていない分は空かない | document-pipeline | metrics | 長い下書きが混む時間に断られる。出力トークンだけが上限に近い | 前の問題（ユーザーは「問題なし」）。割合を言葉にし、「上限は書いた分だけを数える」の説明を消す。`binding-constraint` を使う |
+| ccdvp-og-2.2-002 | symptom | single | 5 | backpressure | 処理の上限が外にあるとき、働き手を増やしても進まない | background-jobs | metrics | キューが伸びるとワーカーが増えるが、完了は速くならず、rate limit エラーばかりになる | 見本3 |
+| ccdvp-og-2.4-001 | symptom | single | 3 | hybrid search、reranking | 最初の検索は候補を見つけ、reranker は並べ直す | knowledge-assistant | eval-results | 正しい文章は候補に入っているが、順位が低くて渡されない | 見本4。4番（裏返し）は D2 の残りで使わない |
+| ccdvp-og-2.4-002 | tradeoff | single | 7 | agentic search versus RAG | agentic search は、前の結果で次の検索を決められる | tool-agent | trace | 1つの記録が次に見る記録を名指しするのに、検索は1回だけで、答えが途中で終わる | 前の問題（ユーザーは「問題なし」）。件数・時間・順位の数値を言葉にし、業務（加盟店、期限）の話を減らす |
+
+数の内訳（7問）：型は symptom 4・direct 2・tradeoff 1、形式は single 6・multi 1。数値で決まる問題は0。状況は document-pipeline だけ2問で、ほかは1問ずつ。
+
+見本5（time to first token と parallel tool execution）は、6.2 の計画のときに使う。

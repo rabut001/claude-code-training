@@ -61,6 +61,8 @@ Our own words only; never copy the text. The angles to avoid are listed in `exam
 
 - **Stem**: one paragraph of 78–82 words. It opens with the system and what it does, then the observed facts, then one short question. No code, no table, no bullet list.
 - **Evidence**: described in prose ("Traces show …", "A red-team exercise shows …"). Few exact numbers; proportions are given in words.
+- **What is not in the stem**: no industry detail that the answer does not need, no explanation of the mechanism being tested, no arithmetic. Degrees are given in words ("only slightly more than half", "far more often").
+- **What the stem relies on**: the reader must already know what the terms mean (rate limit, length stop, declined request, order bias).
 - **Question**: carries the criterion in operational words: which change best improves reliability, which action to take first, which control most directly closes the path.
 - **Options**: four, 18–27 words each, one sentence, "action + aim or reason" (so that / since / because). All four carry a reason with similar weight.
 - **Wrong options**: plausible operational moves. They amplify the problem, act on another component, may help later but not first, trade one failure for another, or detect instead of prevent.
