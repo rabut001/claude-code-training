@@ -10,10 +10,10 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "binding-constraint",
-  "situation": "A service runs jobs from a queue, and each job calls Claude through the Messages API. Usage data shows that most of the spend comes from jobs that summarize the day's documents every night. Each summary covers a different document, and all the summaries are used together in a weekly report. The other jobs classify events for a monitoring system, which acts on each result within seconds. Requests and tokens per minute stay far below their limits all day, and no calls are rejected. Even so, the monthly budget runs out well before the end of the month, and then all jobs stop.",
+  "situation": "A service runs jobs from a queue, and each job calls Claude through the Messages API. Usage data shows that most of the spend comes from jobs that summarize the day's documents every night. Each summary covers a different document, and each weekly report needs the summaries of all the documents from the previous week. The other jobs classify events for a monitoring system, which acts on each result within seconds. Requests and tokens per minute stay far below their limits all day, and no calls are rejected. Even so, the monthly budget runs out well before the end of the month, and then all jobs stop.",
   "keep": [
     "Most of the spend comes from the nightly summaries, and each covers a different document.",
-    "All the summaries are used together in a weekly report.",
+    "Each weekly report needs the summaries of all the documents from the previous week.",
     "The other jobs classify events for a monitoring system that acts on each result within seconds.",
     "Requests and tokens per minute stay far below their limits, and no calls are rejected.",
     "The monthly budget runs out early, and then all jobs stop."
@@ -47,7 +47,7 @@
     },
     {
       "point": "Set a monthly spend limit for the summaries alone; accept that some documents are summarized only after the limit resets.",
-      "why_wrong": "The weekly report uses all the summaries. A spend limit stops some of them and does not make any of them cheaper.",
+      "why_wrong": "Each weekly report needs the summaries of all the previous week's documents. A spend limit makes none of them cheaper, and once it is reached, reports lack summaries until the next month.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -55,8 +55,8 @@
       ]
     },
     {
-      "point": "Submit the summary and classification jobs through the Message Batches API; accept that both kinds of result can take up to a day.",
-      "why_wrong": "The monitoring system acts on each classification within seconds, so these jobs cannot wait for a batch.",
+      "point": "Submit the classification jobs through the Message Batches API; accept that their results can take up to a day.",
+      "why_wrong": "The monitoring system acts on each classification within seconds, so these jobs cannot wait for a batch. They are also the smaller part of the spend.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -81,13 +81,13 @@
   "avoid": [
     "Correct option: follows from the spend on summaries, a weekly report that can wait for them, and rate limits with ample room.",
     "Wrong option (higher rate limit): ruled out by requests and tokens far below their limits. Right if calls were rejected and money were left.",
-    "Wrong option (spend limit for the summaries): ruled out by the weekly report, which uses all the summaries. Right if the summaries were optional and the other jobs had to be protected.",
-    "Wrong option (all jobs in batches): ruled out by the monitoring system, which acts within seconds. Right if nobody needed any of the results before the next day.",
+    "Wrong option (spend limit for the summaries): ruled out by the weekly reports, each of which needs the summaries of all the previous week's documents. Right if the summaries were optional and the other jobs had to be protected.",
+    "Wrong option (classification jobs in batches): ruled out by the monitoring system, which acts within seconds, and by the spend, which comes mostly from the summaries. Right if most of the spend came from the classifications and nobody needed them before the next day.",
     "Not offered, closed by a different document in each summary: caching the documents.",
     "Not offered: a smaller model. Its effect on the summaries is unknown, and the choice of models is 6.1.",
     "Do not write prices, amounts or the batch discount, in the stem or in the options.",
     "Do not write in the stem that nobody waits for the summaries, or that the budget is the binding constraint.",
-    "Two options use batches, so that the word 'batch' alone does not give the answer.",
-    "The deadline of a batch is not the point here: a weekly report leaves far more than a day."
+    "Two options use batches and have the same form, so that only the stem shows which jobs can wait and which cause most of the spend. Do not offer batches for both kinds of job: that option tells the reader that the summaries alone can wait.",
+    "The deadline of a batch is not the point here: a weekly report on the previous week leaves time for a batch. Say 'previous week', so that the report does not seem to need the last night's summaries at once."
   ]
 }
