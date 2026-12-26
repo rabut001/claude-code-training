@@ -6,48 +6,52 @@
   "subdomain": "2.3 Production MCP and Change Management",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A chat assistant uses the Messages API's MCP connector to call a reporting tool, which returns a chart image and a short text summary. It works well on one cloud platform. In tests on a second one, with the same model, code, and settings, answers from the summary are right, but Claude says it has no chart when a question depends on it. The MCP server's log shows the same chart returned to both platforms, and the second platform's raw API responses contained no errors. What is the most likely root cause?",
+    "question": "A chat assistant helps technicians judge equipment from inspection photos, which an MCP server returns. The application calls the Messages API with the MCP connector on two cloud platforms, using the same request body and beta headers. On the first platform, each `mcp_tool_result` contains the photo as an `image` block. On the second, the same tool call returns a `text` block that says only that an image was left out. The result's `is_error` is `false`, and Claude replies that it cannot see the photo. Which change would most effectively let Claude examine the photos on both platforms?",
     "options": [
       {
         "id": "a",
-        "text": "The model version on the second platform is weaker at reading images, so Claude receives the chart but cannot use it.",
-        "note": "Both platforms run the same model, and Claude says it has no chart, not that it cannot read one."
+        "text": "Have the MCP server return each photo as a base64 string in a `text` block, so that the connector delivers it to Claude.",
+        "note": "Claude would read the string as characters; it sees an image only when the data is in an `image` block."
       },
       {
         "id": "b",
-        "text": "The second platform replaces images in MCP tool results with text, so the chart itself never reaches Claude.",
-        "note": "The chart left the MCP server and the raw responses contained no errors, so the second platform must have changed the result before Claude saw it."
+        "text": "Have the MCP server return smaller photos in a standard format such as PNG, so that the API does not leave them out.",
+        "note": "The same photos arrive as `image` blocks on the first platform, so their size and format are not the cause."
       },
       {
         "id": "c",
-        "text": "The MCP server leaves the image out of its replies to the second platform, so Claude receives only the text summary.",
-        "note": "The server's log shows that it returned the same chart to both platforms."
+        "text": "Have the application call the MCP server through its own client, and return each photo to Claude as an `image` block in a `tool_result`.",
+        "note": "When a platform's connector does not deliver images, the application can run the tool itself and pass the image in a block that Claude sees."
       },
       {
         "id": "d",
-        "text": "The assistant's code hides an error that the second platform raises for images, so Claude is given only the summary.",
-        "note": "The second platform's raw responses contained no errors, so there was none for the code to hide."
+        "text": "Have the application fetch each photo and put it in place of the `text` block in `mcp_tool_result` before it sends the assistant message back.",
+        "note": "The connector runs the tool inside the response, so Claude has already answered before the application can change the result."
       }
     ],
-    "explanation": "The same configuration can behave differently on another platform, and an unsupported feature does not always raise an error, so check behavior on each platform."
+    "explanation": "On some platforms, the MCP connector replaces images with text and reports no error, but tools that the application runs can still return images."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Microsoft Foundry",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
-    },
-    {
       "title": "Claude API: MCP connector",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "Claude API: Microsoft Foundry",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
     }
   ],
   "source": {
