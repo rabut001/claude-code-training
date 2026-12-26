@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-3.2-006",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "document-pipeline",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A pipeline summarizes contracts with Claude and makes one call for each contract. An alert fires when the total input tokens per contract, cached or not, rise well above a baseline that was measured at launch. Since the pipeline moved to a newer Claude model, the alert has fired almost every day. The team compared requests from before and after the move. The prompt is word for word the same, and the contracts are of the same kind and length. The summaries are as good as before.",
+  "keep": [
+    "The alert compares the total input tokens per contract, cached or not, with a baseline measured at launch, on the old model.",
+    "One call for each contract.",
+    "The team compared requests: the same prompt, and contracts of the same kind and length."
+  ],
+  "withhold": [
+    "That the new model counts the same text as more tokens.",
+    "That a baseline belongs to one model."
+  ],
+  "question": "Which change would best let the alert detect real growth in the requests again?",
+  "tests": "Token telemetry and drift after model updates: models can count the same text differently, so a token baseline belongs to one model and must be measured again after a move.",
+  "correct": [
+    {
+      "point": "Count a sample of these requests with the new model, and set the baseline from the result, so that the alert reflects normal requests.",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set the baseline to the average of the weeks before and after the move, so that the counts of neither model dominate the alert.",
+      "why_wrong": "The average mixes two ways of counting and matches neither. The new model's normal requests still lie above it.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S56"
+      ]
+    },
+    {
+      "point": "Lower the effort level on the new model, so that it spends fewer tokens on each contract and the count returns to its old level.",
+      "why_wrong": "Effort controls how many tokens the model spends on its response. It does not change the count of the input text.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57"
+      ]
+    },
+    {
+      "point": "Compare the pipeline's input tokens per day with a daily limit, so that differences between single contracts no longer set off the alert.",
+      "why_wrong": "A daily total also follows the number of contracts, so it can hide growth in the requests or fire without it.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (average of both): fails because a baseline belongs to one model. Right if the same model's counts changed with the season.",
+    "Wrong option (lower effort): fails because the alert counts input tokens only. Right if the output tokens had risen. This is the most tempting option.",
+    "Wrong option (daily total): fails because it follows the number of contracts. Right if the team wanted to watch total spending with steady traffic.",
+    "Not offered, it could also quiet the alert: shortening the prompt, or going back to the old model.",
+    "Not offered: raising the threshold until the alert is quiet. It could end close to the right value by chance.",
+    "Do not say in the stem that the models count differently, and do not name the models or the size of the difference.",
+    "Stay away from CCDV-P sample 1 (a cost spike after a model update, caused by one retry path). Say one call for each contract, and do not mention retries."
+  ]
+}
