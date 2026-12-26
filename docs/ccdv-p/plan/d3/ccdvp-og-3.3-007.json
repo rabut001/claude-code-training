@@ -10,18 +10,18 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Every night, a pipeline sends one Message Batch, with one request for each document that has to be classified. The Claude API exports its spans to the team's tracing backend. A chart there divides the request spans with the status `ERROR` by all request spans of the batch, and the team reads the result as the share of documents that failed. On most nights this share is high. For the same batches, however, `request_counts` shows almost every request as `succeeded`. An engineer also finds that each batch has clearly more request spans than requests, and that no two of these spans belong to the same trace.",
+  "situation": "Every night, a pipeline sends one Message Batch, with one request for each document that Claude has to summarize. The `custom_id` of each request names the document and its type, such as a contract or an invoice. The Claude API exports its spans to the team's tracing backend. For each document type, a chart there divides the request spans with the status `ERROR` by all request spans, and the team reads the result as the share of documents of that type that failed. On most nights this share is high for every type. For the same batches, however, `request_counts` shows almost every request as `succeeded`. An engineer also finds that each batch has clearly more request spans than requests, and that no two of these spans belong to the same trace.",
   "keep": [
-    "One request for each document, all in one Message Batch.",
-    "The chart divides the request spans with the status `ERROR` by all request spans, and is read as the share of failed documents.",
-    "`request_counts` shows almost every request as `succeeded`.",
+    "One request for each document, all in one Message Batch; the `custom_id` names the document and its type.",
+    "For each document type, the chart divides the request spans with the status `ERROR` by all request spans, and is read as the share of failed documents of that type.",
+    "The share is high for every type, but `request_counts` shows almost every request as `succeeded`.",
     "There are more request spans than requests, and no two of them share a trace."
   ],
   "withhold": [
     "That the API can process one request several times, with one span for each attempt.",
     "That an `ERROR` span can belong to a request that succeeded."
   ],
-  "question": "Which change would make the chart show the share of documents that failed?",
+  "question": "Which change would make the chart show the share of documents that failed for each type?",
   "tests": "Aggregation and quantifying: count the unit that matters, and take its final outcome. A span in a batch records one attempt; a failed attempt can be followed by a successful one for the same request, and only the batch's results hold the outcome.",
   "correct": [
     {
@@ -81,7 +81,7 @@
     "Wrong option (count traces): right if all attempts of one request were in one trace.",
     "Wrong option (remove copies): right if the same span had arrived more than once; S80 gives this advice for that case.",
     "In the English, do not write 'attempt' or 'retry' in the stem, and do not say that one `custom_id` appears on several spans.",
-    "Not offered, a short form of the correct option: reading the share straight from `request_counts`. The stem already shows it as evidence.",
+    "Not offered: charting the share straight from `request_counts`. It holds totals for the whole batch, and the chart is by document type, so the outcome of each request is needed.",
     "Not offered, nearly right: treating a request as failed only if none of its spans is `OK`.",
     "Do not mention declined requests: the batch's results report them as `succeeded`, which would open a second question."
   ]
