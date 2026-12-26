@@ -6,36 +6,36 @@
   "subdomain": "6.2 Latency Engineering",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A support assistant has many read-only tools that look up a customer's records, such as orders, deliveries, and warranties. Claude chooses the few lookups that each question needs. The answers are streamed to the page, but users still wait a long time for the first word. Traces show that Claude requests one lookup, receives its result, and only then requests the next one. No lookup needs another's result, and each one returns almost instantly. Which change would most reduce the wait for the first word?",
+    "question": "An agent on the Messages API audits cloud resources in long sessions. The application's agent loop executes the `tool_use` blocks of a response concurrently, appends one user message per `tool_result`, and sends the next request when all results are in. Every session opens with several `tool_use` blocks per response. Within a few turns, each response holds only one, even for independent lookups, so every check takes longer. Sessions with short tool output show the same switch. On each request, `cache_read_input_tokens` covers the conversation up to the previous request. What most likely causes this switch?",
     "options": [
       {
         "id": "a",
-        "text": "Change the application's tool loop to run every tool call in a response at the same time, so that the lookups overlap instead of queueing.",
-        "note": "Each response holds only one tool call, so the loop has nothing to overlap."
+        "text": "The `tool_choice` object, in which `disable_parallel_tool_use` holds each response to a single tool call.",
+        "note": "Every session opens with several calls per response, and changing `tool_choice` later would invalidate the cached messages."
       },
       {
         "id": "b",
-        "text": "Prompt Claude to request all the lookups in one turn, so that fewer model round trips come before the answer.",
-        "note": "The first word waits for every round trip to Claude before it, and independent lookups can share one."
+        "text": "The older tool output in the context, which leaves Claude less attention for planning several calls together.",
+        "note": "The switch comes within a few turns, and also in sessions whose tool output is short."
       },
       {
         "id": "c",
-        "text": "Store recent lookup results in the application, so that repeated lookups about the same customer come back without calling the records system.",
-        "note": "The lookups already return almost instantly, so the wait is not spent there."
+        "text": "The loop's handling of `tool_result` blocks, which places the results of one response in separate user messages.",
+        "note": "Claude follows the pattern in its history: results returned in separate messages teach it to stop requesting calls together."
       },
       {
         "id": "d",
-        "text": "Ask Claude in the system prompt for shorter answers, so that each answer is finished sooner after it starts to appear on the page.",
-        "note": "This shortens the time after the first word, not the wait before it."
+        "text": "The effort level, which leads Claude to combine or skip tool calls so that it spends fewer tokens.",
+        "note": "A low effort level tends to limit calls from the first response on, but every session opens with several."
       }
     ],
-    "explanation": "When an agent calls tools before it answers, combine independent calls into one turn, because each extra round trip delays the first word."
+    "explanation": "The message history shapes how Claude calls tools, so all results of one response belong in a single user message to keep parallel calls going."
   },
   "ja": {
     "status": "todo"
@@ -46,8 +46,12 @@
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
     },
     {
-      "title": "Claude API: Reducing latency",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
     }
   ],
   "source": {

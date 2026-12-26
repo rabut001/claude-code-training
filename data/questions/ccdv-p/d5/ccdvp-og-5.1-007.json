@@ -9,69 +9,41 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "c"
+    "b"
   ],
   "en": {
-    "question": "An agent migrates code for hours at a time, in a loop with a system prompt, tools, and a turn limit. To compare models, the team sends each evaluation task as a single API request without tools, and grades the reply. A new model scored higher than the current one, so the team switched to it and changed nothing else. In production, the agent now completes fewer migrations than before. Which change to the evaluation would best predict how the next model performs in this agent?",
+    "question": "A support agent resolves customer requests without review, and customers expect it to work every time. The release gate runs every evaluation task ten times and reports pass@10 and pass^10. For a new system prompt, pass@10 is higher than for the current one, while pass^10 is clearly lower. The tasks and graders have not changed. Which reading should decide the release?",
     "options": [
       {
         "id": "a",
-        "text": "Build the evaluation tasks from recent production migrations, and send each one to the model as a single request.",
-        "note": "The tasks would be realistic, but the model would still answer once, without tools or a loop."
+        "text": "The new prompt is better, because the agent can now solve tasks that it could not solve before.",
+        "note": "Pass@10 counts a task that succeeds once in ten attempts, which is not what customers expect."
       },
       {
         "id": "b",
-        "text": "Add the production system prompt and the tool definitions to each request, and grade the first reply that the model gives.",
-        "note": "One reply does not show how the model uses tool results or keeps working over many turns."
+        "text": "The new prompt makes the agent less reliable, because fewer tasks succeed on every attempt.",
+        "note": "Pass^10 counts success on all ten attempts, and that consistency is what a customer-facing agent needs."
       },
       {
         "id": "c",
-        "text": "Run each model in the agent's own loop, with its prompt, tools, and turn limit, and grade the finished migrations.",
-        "note": "A result belongs to the model together with its prompt, tools, and limits, so test the setup that will be deployed."
+        "text": "The result is not usable yet, because both metrics should move together once there are enough trials.",
+        "note": "The two metrics move apart as the number of trials grows; they do not converge."
       },
       {
         "id": "d",
-        "text": "Send each request several times to both models, and compare the averages so that chance has less effect on the scores.",
-        "note": "The scores would be steadier, but they would still measure single replies and not the agent's work."
+        "text": "The suite is saturated, because the metrics disagree, so harder tasks are needed before a decision.",
+        "note": "Saturation means that nearly every task passes, and pass^10 has just fallen."
       }
     ],
-    "explanation": "Evaluate a new model inside the same setup that runs in production, because a score from bare API requests says little about long, tool-based work."
+    "explanation": "Pass@k measures whether at least one of k attempts succeeds, and pass^k whether all k do; release on the one that matches what users rely on."
   },
   "ja": {
-    "status": "checked",
-    "question": "あるエージェントは、システムプロンプト、ツール、ターン数の上限を使うループの中で、一度に何時間もかけてコードを移行します。モデルを比較するため、チームは各評価タスクをツールなしの1回の API リクエストとして送り、その応答を採点しています。新しいモデルの点数が現在のモデルを上回ったため、チームはほかを何も変えずに新しいモデルに切り替えました。本番環境では、エージェントが完了する移行の数が以前より減っています。次のモデルがこのエージェントでどのような性能を発揮するかを最も適切に予測するには、評価をどう変えるべきですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "最近の本番環境での移行から評価タスクを作り、各タスクを1回のリクエストとしてモデルに送る",
-        "note": "タスクは現実的になりますが、モデルは引き続き、ツールもループも使わずに1回答えることになります。"
-      },
-      {
-        "id": "b",
-        "text": "本番環境のシステムプロンプトとツールの定義を各リクエストに追加し、モデルが返す最初の応答を採点する",
-        "note": "1回の応答では、モデルがツールの結果をどう使い、多数のターンにわたってどう作業を続けるかは分かりません。"
-      },
-      {
-        "id": "c",
-        "text": "エージェント自体のループの中で、そのプロンプト、ツール、ターン数の上限を使って各モデルを動かし、完了した移行を採点する",
-        "note": "評価結果は、モデルにプロンプト、ツール、上限を組み合わせた構成から得られるため、デプロイする構成でテストします。"
-      },
-      {
-        "id": "d",
-        "text": "点数に対する偶然の影響が小さくなるように、両方のモデルに各リクエストを数回送り、平均を比較する",
-        "note": "点数はより安定しますが、引き続き測っているのは単発の応答であり、エージェントの作業ではありません。"
-      }
-    ],
-    "explanation": "ツールを使わない API リクエストの点数からは、ツールを使う長時間の作業についてほとんど分からないため、新しいモデルは本番環境と同じ構成の中で評価します。"
+    "status": "todo"
   },
   "references": [
     {
       "title": "Anthropic: Demystifying evals for AI agents",
       "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
-    },
-    {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "source": {

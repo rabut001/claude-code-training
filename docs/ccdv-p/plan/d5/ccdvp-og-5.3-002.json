@@ -2,63 +2,56 @@
   "id": "ccdvp-og-5.3-002",
   "domain": "d5",
   "ts": "5.3",
-  "setting": "long-running-agent",
-  "material": "trace",
+  "setting": "chat-assistant",
+  "material": "metrics",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "symptom",
+  "difficulty": 3,
+  "pattern": "tradeoff",
   "ask": "most-effective",
-  "situation": "An agent helps users migrate databases, in sessions that last for hours. To watch live quality, a job draws single replies at random, and a judge scores each one together with the user message that it answers. The scores are high, and engineers who read the same samples agree that each reply answers its message well. Yet many users abandon long sessions before the migration is finished. Traces of those sessions show the agent returning to options that the user turned down much earlier.",
+  "situation": "A support assistant built on Claude has a quality dashboard whose headline score is meant to track overall quality on live traffic. Every day an LLM judge scores a sample of live conversations, and the headline score is the mean over the judged conversations. An intent classifier tags every live conversation, so the dashboard also shows a mean and a confidence interval for each intent. With a uniform random sample, the intervals for rare intents were too wide to act on. The team therefore replaced it with a stratified sample of the same size that has an equal quota per intent. The headline score then dropped, while the mean for each intent stayed level.",
   "keep": [
-    "The job draws single replies, and the judge sees each one with only the user message that it answers.",
-    "Engineers agree that each sampled reply answers its message well.",
-    "In abandoned sessions, the agent returns to options that the user turned down much earlier."
+    "The headline score is meant to track overall quality on live traffic, and is the mean over the judged conversations.",
+    "The classifier tags every live conversation, not only the judged ones.",
+    "The reason for the new sample: the intervals for rare intents were too wide to act on.",
+    "The new sample is stratified, has an equal quota per intent, and is the same size as the uniform random sample.",
+    "The headline score dropped, while the mean for each intent stayed level."
   ],
   "withhold": [
-    "That the unit sampled hides the failure.",
-    "That no single reply shows the failure."
+    "That rare intents now count for more in the mean than they do in live traffic.",
+    "That quality did not change.",
+    "That rare intents score lower than common ones."
   ],
-  "question": "Which change best lets the online scores reveal this failure?",
-  "tests": "Live-traffic sampling: the unit that is sampled decides which failures can be seen. A failure that spans many turns shows only when the whole session is scored.",
+  "question": "Which change to the monitoring should the team make?",
+  "tests": "Live-traffic sampling: an equal-quota stratified sample measures each stratum well, but its plain mean does not estimate quality over all traffic; the strata must be weighted by their share of traffic.",
   "correct": [
     {
-      "point": "Sample whole sessions, and have the judge read every turn and check that later replies respect earlier choices.",
-      "basis": [
-        "S01",
-        "S224",
-        "S215"
-      ]
+      "point": "Keep the stratified sample, and weight each intent's mean by that intent's share of live conversations.",
+      "basis": ["S01", "S215", "S224"]
     }
   ],
   "wrong": [
     {
-      "point": "Draw more of the sample from the late turns of long sessions, so that replies before users leave are scored.",
-      "why_wrong": "Each of those replies is still scored with one message only, and seen that way it looks good.",
+      "point": "Return to a uniform random sample of the same size, and compute the mean for each intent from it.",
+      "why_wrong": "The headline score would be sound again, but a sample of that size holds few conversations of a rare intent, so those intervals would be too wide again.",
       "kind": "judgment",
-      "trap": "rarer-not-removed",
-      "basis": [
-        "S224"
-      ]
+      "trap": "ignores-constraint",
+      "basis": ["S206"]
     },
     {
-      "point": "Add a criterion to the judge's rubric that marks a reply down if it conflicts with the user's earlier choices.",
-      "why_wrong": "The judge sees only the reply and the message before it, so it cannot know the earlier choices.",
-      "kind": "judgment",
-      "trap": "control-for-other-property",
-      "basis": [
-        "S224"
-      ]
+      "point": "Keep the stratified sample, and weight each intent's mean by the number of its conversations that were judged.",
+      "why_wrong": "This is the plain mean over the judged conversations. With an equal quota, every intent gets the same weight, so the headline score does not move.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206"]
     },
     {
-      "point": "Group the reply scores by session, and report the lowest score in each session instead of the overall average.",
-      "why_wrong": "Every reply scores well when it is judged alone, so the lowest score in a failed session is high too.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
-      "basis": [
-        "S224"
-      ]
+      "point": "Keep the equal quota per intent, and raise it until the headline score has a narrow confidence interval.",
+      "why_wrong": "More conversations reduce random error only. The mix of intents in the sample stays the same, so the score settles more precisely on the wrong value.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206", "S224"]
     }
   ],
   "references": [
@@ -67,17 +60,24 @@
       "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     },
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
     }
   ],
   "avoid": [
-    "Wrong option (late turns): the most tempting one. Ruled out because the judge still sees one message and one reply. Right if single late replies were poor and too few of them were sampled.",
-    "Wrong option (rubric criterion): ruled out by what the judge receives. Right if the judge already read the whole session.",
-    "Wrong option (lowest score per session): ruled out because each reply answers its message well. Right if one clearly bad reply were hidden by an average.",
-    "Not offered, about as good as the correct option: giving the judge all earlier turns together with each reply.",
-    "Not offered, fixes and not measurement: changes to how the agent keeps earlier decisions in its context.",
-    "Not offered: the share of abandoned sessions. It is already known, and it does not show what went wrong.",
-    "State that people agree with the scores, so that the judge's quality (5.2) is not the issue."
+    "Wrong option (uniform random sample): ruled out by the reason for the change, the wide intervals for rare intents. Right if only the overall score mattered. Keep 'of the same size', because a much larger uniform sample could serve both purposes.",
+    "Wrong option (weight by judged conversations): ruled out by knowing what an equal quota does to these weights. Right if the sample were uniform, where the counts follow the traffic.",
+    "Wrong option (raise the quota): ruled out by knowing that sample size does not remove bias. Right if the drop were sampling noise.",
+    "Do not explain in the question what a stratified sample or an equal quota does to a mean, and do not call the sample biased or unrepresentative.",
+    "Do not write that the team still needs the narrow intervals as a separate condition; the reason for the change already says it.",
+    "Not offered, about as good as the correct option: a second, uniform random sample for the headline score beside the stratified one.",
+    "Not offered, also workable but slower to show a change: a uniform random sample whose scores for rare intents are pooled over many days.",
+    "Not offered: showing only the scores by intent, because the headline score has its own purpose.",
+    "No numbers and no calculation: the shares, quotas, and scores are described in words.",
+    "Do not make changed user questions the cause (3.2-003), and do not make an average that hides a weak type the point (1.3-001)."
   ]
 }

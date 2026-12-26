@@ -2,30 +2,31 @@
   "id": "ccdvp-og-6.2-001",
   "domain": "d6",
   "ts": "6.2",
-  "setting": "chat-assistant",
+  "setting": "long-running-agent",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "A support assistant answers customers' questions. It has many read-only tools that look up a customer's records, such as orders, deliveries, and warranties, and Claude chooses the few lookups that each question needs. The answers are streamed to the page, but users still wait a long time for the first word. Traces show that Claude requests one lookup, receives its result, and only then requests the next one. No lookup needs another's result, and each one returns almost instantly.",
+  "ask": "root-cause",
+  "situation": "An agent on the Messages API audits cloud resources in long sessions. The application's agent loop executes the `tool_use` blocks of a response concurrently, appends one user message per `tool_result`, and sends the next request when all results are in. Every session opens with several `tool_use` blocks per response. Within a few turns, each response holds only one, even for independent lookups, so every check takes longer. Sessions with short tool output show the same switch. On each request, `cache_read_input_tokens` covers the conversation up to the previous request.",
   "keep": [
-    "Claude chooses a few lookups from many tools for each question.",
-    "Claude requests the next lookup only after it has the result of the one before.",
-    "No lookup needs another's result, and each returns almost instantly.",
-    "Answers are already streamed, and the wait is for the first word."
+    "The loop executes the blocks of one response concurrently, appends one user message per `tool_result`, and sends the next request only when all results are in.",
+    "Every session opens with several `tool_use` blocks per response and switches to one within a few turns, although the lookups are independent.",
+    "Sessions with short tool output show the same switch.",
+    "`cache_read_input_tokens` covers the conversation up to the previous request."
   ],
   "withhold": [
-    "That the wait is made of model round trips.",
-    "That Claude can request several tools in one turn."
+    "That the separate user messages are the cause, or that the shape of the history influences how Claude calls tools.",
+    "That the request settings stay the same during a session, which the reader infers from the cache reads.",
+    "That the amount of context is not the cause."
   ],
-  "question": "Which change would most reduce the wait for the first word?",
-  "tests": "Time to first token and parallel tool execution: in an agent, the first word of the answer waits for every model round trip before it, and independent calls can be requested in one turn.",
+  "question": "What most likely causes this switch?",
+  "tests": "Parallel tool execution: Claude follows the pattern that the message history shows. When the results of one response come back in separate user messages, the history teaches Claude to stop requesting calls together, although nothing in the request settings has changed.",
   "correct": [
     {
-      "point": "Prompt Claude to request all the lookups in one turn, so that fewer model round trips come before the answer.",
+      "point": "The loop's handling of `tool_result` blocks, which places the results of one response in separate user messages.",
       "basis": [
         "S60"
       ]
@@ -33,28 +34,32 @@
   ],
   "wrong": [
     {
-      "point": "Change the application's tool loop to run every tool call in a response at the same time, so that the lookups overlap instead of queueing.",
-      "why_wrong": "Each response holds only one tool call, so there is nothing to overlap.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The `tool_choice` object, in which `disable_parallel_tool_use` holds each response to a single tool call.",
+      "why_wrong": "With that setting on, no response could hold more than one call, but every session opens with several. Turning it on during a session would change `tool_choice` and invalidate the cached messages, but the cache reads cover the whole conversation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S60"
+        "S60",
+        "S51"
       ]
     },
     {
-      "point": "Store recent lookup results in the application, so that repeated lookups about the same customer come back without calling the records system.",
-      "why_wrong": "The lookups already return almost instantly, so the time is not spent there.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "The effort level, which leads Claude to combine or skip tool calls so that it spends fewer tokens.",
+      "why_wrong": "A low effort level would act from the first response, which holds several calls. Changing the top-level level during a session would invalidate the cached messages, but the cache reads cover the whole conversation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57",
+        "S51"
+      ]
     },
     {
-      "point": "Ask Claude in the system prompt for shorter answers, so that each answer is finished sooner after it starts to appear on the page.",
-      "why_wrong": "This shortens the time after the first word, not the wait before it.",
+      "point": "The older tool output in the context, which leaves Claude less attention for planning several calls together.",
+      "why_wrong": "A growing context can weaken Claude's work late in a long session, but this switch comes within a few turns, and it comes in sessions with short tool output too.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
+      "trap": "blames-wrong-component",
       "basis": [
-        "S58"
+        "S45"
       ]
     }
   ],
@@ -64,17 +69,25 @@
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
     },
     {
-      "title": "Claude API: Reducing latency",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
     }
   ],
   "avoid": [
-    "Wrong option (tool loop runs calls at the same time): ruled out by 'requests one lookup, receives its result, and only then requests the next one'. Right if one response held several calls that ran in sequence (that is 6.2-002).",
-    "Wrong option (store lookup results): ruled out by 'each one returns almost instantly'. Right if the lookups were slow and often repeated.",
-    "Wrong option (shorter answers): ruled out by the question, which is about the first word. Right if the first word were on time and the end of the answer late.",
-    "Simpler move closed by the situation: code that fetches everything before calling Claude. Claude chooses the few lookups from many tools for each question, so code cannot know them.",
-    "Not offered, it would also shorten each round trip: prompt caching, a faster model, lower effort.",
-    "Not offered, about as good as the correct option: one script that makes all the lookups (programmatic tool calling).",
-    "Do not write that the round trips are the slow part."
+    "Correct option: names the place in the loop only. Do not add that the history teaches Claude; that belongs in the note and the explanation.",
+    "Wrong option (`tool_choice`): ruled out by the opening responses with several blocks. Right if every response, from the first one on, held a single block.",
+    "Wrong option (effort): ruled out by the opening responses and by the cache reads. Right if sessions had few tool calls from the start, or if the switch came with a drop in cache reads after a change of level. A per-message effort change keeps the cache [S57], so do not write that the cache reads rule out every change of effort.",
+    "Wrong option (older tool output): ruled out by the early switch and by the sessions with short output. Right if the switch came only late, in sessions with a lot of tool output.",
+    "Do not write in the question that the settings, the model, or the system prompt stay the same. The cache reads are the evidence for it.",
+    "Do not offer the way the loop executes the calls: it is the subject of ccdvp-og-6.2-002, and the stem already says that they run concurrently.",
+    "Do not offer a stronger prompt for parallel calls: the documentation recommends it too, so it is defensible as a repair.",
+    "Not offered, a repair and not a cause: the SDK's Tool Runner, which formats the results itself.",
+    "Do not say in the question or the options that all results should go back in one user message: that is the repair, and it gives the cause away.",
+    "Do not name a model: one model is documented to make fewer parallel calls in long agent loops.",
+    "Do not write durations or the number of turns as figures."
   ]
 }

@@ -7,72 +7,70 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A pipeline has Claude extract fields from supplier invoices into JSON for a payment system. A schema check runs on every result, and the dashboard shows the share of results that pass as the pipeline's extraction quality. Nearly every result passes. The purchase order number is an optional field, because some invoices do not have one. In the payment system, clerks keep adding this number by hand to records that arrived without it, and they copy it from the invoice itself.",
+  "situation": "A pipeline sends equipment manuals to Claude and uses structured outputs to extract a fixed set of fields from each manual. The schema allows `null` for one field, the recalibration interval, because most manuals do not state one. On a labeled sample of live manuals, accuracy across all fields is high, and the precision of the recalibration interval is close to perfect. After extraction, reviewers check every record against its manual and correct it. They change the recalibration interval far more often than any other field.",
   "keep": [
-    "The dashboard shows the schema pass rate as extraction quality, and nearly every result passes.",
-    "The field is optional because some invoices do not have the number.",
-    "Clerks copy the missing number from the invoice itself."
+    "Claude extracts the fields with structured outputs, and the schema allows `null` for this one field because most manuals do not state a value.",
+    "Accuracy across all fields is high, and the precision of this field is close to perfect, both on a labeled sample of live manuals.",
+    "Reviewers check every record against its manual, and they change this field far more often than any other."
   ],
   "withhold": [
-    "That a result with a missing optional value is valid.",
-    "That the failure is one of recall."
+    "That the reviewers mostly fill in a value where Claude returned `null`.",
+    "That Claude misses values that the manuals state.",
+    "What precision, recall, exact match, or groundedness measures."
   ],
-  "question": "Which measure would best show how often this failure happens?",
-  "tests": "Metric selection for extraction: a valid format does not show that the values are complete. Recall for each field shows how many of the values in the documents were extracted.",
+  "question": "Which measurement would show this failure most clearly?",
+  "tests": "Metric selection for extraction: when a field is rightly empty in most documents, accuracy and precision stay high while stated values are missed; recall for that field shows the misses.",
   "correct": [
     {
-      "point": "The recall of each field: of the values that appear in the invoices, the share that the pipeline extracted.",
-      "basis": [
-        "S01",
-        "S72"
-      ]
+      "point": "Recall for the recalibration interval, with the reviewed records as ground truth.",
+      "basis": ["S01", "S72"]
     }
   ],
   "wrong": [
     {
-      "point": "The precision of each field: of the values that the pipeline extracted, the share that match the invoices.",
-      "why_wrong": "A value that was never extracted is not in this count, so precision can stay high.",
+      "point": "Exact match for the recalibration interval, with the reviewed records as ground truth.",
+      "why_wrong": "A correct `null` counts as a match, and most manuals state no interval, so the many correct nulls keep the score high and hide the misses.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S72"
-      ]
+      "basis": ["S72"]
     },
     {
-      "point": "The fill rate of each field: of all the invoices processed, the share whose record has a value in that field.",
-      "why_wrong": "Some invoices have no number, so an empty field may be correct. This rate cannot separate those from missed values.",
+      "point": "Groundedness of the recalibration interval, with an LLM judge that compares each extracted value with the manual.",
+      "why_wrong": "Groundedness checks that what was stated is supported by the source. A `null` states nothing, so a missed value is never flagged.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S205"]
+    },
+    {
+      "point": "The `null` rate of the recalibration interval, tracked over all live manuals.",
+      "why_wrong": "The rate counts correct nulls and missed values together, and a high rate is expected for this field, so it does not show how many values were missed.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
-      "basis": [
-        "S72"
-      ]
-    },
-    {
-      "point": "The pass rate of each field under stricter format rules: of all the results checked, the share with no invalid value.",
-      "why_wrong": "The missing value is optional, so a result without it still passes, however strict the format rule is.",
-      "kind": "judgment",
-      "trap": "control-for-other-property",
-      "basis": [
-        "S72"
-      ]
+      "basis": ["S36"]
     }
   ],
   "references": [
     {
       "title": "Claude API: Define success criteria and build evaluations",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     }
   ],
   "avoid": [
-    "Wrong option (precision): ruled out because missed values are not counted. Right if clerks were correcting wrong numbers.",
-    "Wrong option (fill rate): the most tempting one. Ruled out by the invoices that have no number. Right if every invoice had one.",
-    "Wrong option (format rules): ruled out because the field is optional. Right if the numbers arrived in a malformed form.",
-    "Not offered, a fix and not a measure: making the field required, or changing the extraction prompt.",
-    "Not offered, a source of labels for the correct measure and not a rival to it: the clerks' own additions.",
-    "Do not say in the question text that the schema check cannot see a missing optional value.",
-    "The four options share one form (name, base, share), so that the form does not point to the correct one."
+    "Wrong option (exact match for the field): ruled out by 'most manuals do not state one', together with knowing that a correct `null` is a match. Right for a field that every document states.",
+    "Wrong option (groundedness): ruled out by the near-perfect precision, together with knowing that groundedness judges only what is stated. Right if Claude filled in values that the manuals do not support.",
+    "Wrong option (`null` rate): ruled out by knowing that the rate mixes correct and wrong nulls. Right as an alert for a sudden change, if every manual stated a value.",
+    "Do not say that the reviewers fill in an empty field. Write that they change or correct the field; the reader works out the direction from the precision.",
+    "Do not define a metric in the question or in an option.",
+    "Not offered, because it is also right or partly right: F1, coverage, Cohen's kappa, and a count of the reviewers' edits from `null` to a value.",
+    "Not offered, a fix and not a measurement: making the field required, or giving Claude examples of manuals that state an interval.",
+    "Do not make the way the sample is drawn part of the answer (5.3-001).",
+    "No numbers and no calculation."
   ]
 }

@@ -6,23 +6,56 @@
   "subdomain": "6.1 Cost Architecture at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
-  "answer": ["b"],
-  "en": {
-    "question": "An agent built on Claude completes jobs for users by calling tools in a loop. To forecast spend, the team multiplied the expected number of users by the model calls per user and the average cost of a call, both measured at launch. The numbers of users and jobs have matched the plan, but spend soon passed the forecast. The team has updated both measurements several times, but spend always passed the forecast again within weeks. Meanwhile, users have been giving the agent longer and longer jobs. Which change would most improve the forecast?",
-    "options": [
-      { "id": "a", "text": "Use the cost of a high-percentile call in place of the average, so that the forecast allows for the most expensive calls as well.", "note": "The forecast would still ignore the length of a job, so it would fall behind again as jobs get longer." },
-      { "id": "b", "text": "Estimate a whole job's cost from its number of model calls and the history sent with each, and project the trend in calls per job.", "note": "An agent's cost depends on calls per job and on the history sent again with each call, so forecast whole jobs." },
-      { "id": "c", "text": "Count the tokens of each job's opening prompt with the token counting API, and use that count in place of the average cost per call.", "note": "This count covers the input of one request, not the later calls, where a longer job adds its cost." },
-      { "id": "d", "text": "Update the expected number of users each week from recent sign-ups, so that the forecast follows growth in the user base more closely.", "note": "The number of users already matches the plan, so it does not explain the gap." }
-    ],
-    "explanation": "Forecast an agent's spend by the job: a longer job makes more calls, and each call sends a longer history than the last."
-  },
-  "ja": { "status": "todo" },
-  "references": [
-    { "title": "Claude API: Optimizing for cost and intelligence", "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md" },
-    { "title": "Claude API: Token counting", "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting.md" }
+  "answer": [
+    "a"
   ],
-  "source": { "kind": "original", "license": "MIT" }
+  "en": {
+    "question": "A support assistant holds long conversations with customers and uses prompt caching for the history. The team forecast its cost from a pilot, in which employees typed scripted conversations. In production, the same build serves far more conversations at once, and customers answer on their phones between other tasks. Turns per conversation and tokens per turn match the pilot, but each conversation costs far more than forecast. Per turn, `cache_creation_input_tokens` is much higher than in the pilot, and `cache_read_input_tokens` much lower. Which driver should the team add to the forecast model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The time that passes between consecutive turns of the same conversation.",
+        "note": "Each use refreshes a cache entry's lifetime; after a long enough gap the entry expires, and the history is written again."
+      },
+      {
+        "id": "b",
+        "text": "The share of requests that are below the minimum cacheable prompt length.",
+        "note": "A prompt below the minimum is not cached at all, so both cache fields would be 0."
+      },
+      {
+        "id": "c",
+        "text": "The number of conversations that are open at the same time.",
+        "note": "An entry's lifetime depends on its own use, and other open conversations have different histories."
+      },
+      {
+        "id": "d",
+        "text": "The input tokens that the token counting endpoint returns for requests with `cache_control` set.",
+        "note": "Token counting does not use caching logic, even with `cache_control` set, and tokens per turn already match."
+      }
+    ],
+    "explanation": "With caching, the same turns and tokens cost more when replies come slowly, so a cost forecast needs the time between turns as a driver."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

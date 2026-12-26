@@ -3,60 +3,62 @@
   "domain": "d5",
   "ts": "5.2",
   "setting": "eval-pipeline",
-  "material": "config",
+  "material": "eval-results",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "An eval pipeline compares two prompts for a Claude application. For each test question, a judge model sees both answers and picks the better one. The grading prompt names them \"current version\" and \"improved version\", and the judge mostly picks the improved version, whichever answer comes first. As a check, the team exchanged the two answer texts but left the names in place. The judge again mostly picked the answer named \"improved version\".",
+  "ask": "first-step",
+  "situation": "An evaluation pipeline compares two prompt versions for a help-center assistant, both running on the same Claude model. For each question, an LLM judge on that same model sees both answers, and its rubric asks which one is more helpful. When the team flips the order in which the answers are shown, the judge almost always picks the same answer as before. On many pairs, however, experts who compared the answers blind consistently prefer the other one.",
   "keep": [
-    "The grading prompt names the two answers \"current version\" and \"improved version\".",
-    "The judge picks \"improved version\" whichever answer comes first.",
-    "After the texts were exchanged under the same names, it still picked \"improved version\"."
+    "Both prompt versions and the judge run on the same model.",
+    "The judge sees both answers together, and its rubric asks which one is more helpful.",
+    "With the order flipped, the judge almost always picks the same answer.",
+    "On many pairs, blind experts consistently prefer the other answer."
   ],
   "withhold": [
-    "That the names influence the judge.",
-    "That a judge should not see how the comparison was set up."
+    "That position is not the cause.",
+    "That a preference for the judge's own outputs cannot separate two answers from the same model.",
+    "That the judge rewards something that travels with the answer, such as length or formatting."
   ],
-  "question": "Which change would make this comparison most reliable?",
-  "tests": "Judge bias: a judge can react to what it is told about the setup, not only to the answers. Remove the cue from its input; reordering or instructions leave the cue in place.",
+  "question": "What is the most effective next step toward a judge whose choices match the experts'?",
+  "tests": "Bias and position effects: a preference that survives an order flip travels with the answer. Look at the pairs on which the judge and people differ, find the trait that the judge favors there, and rule it out in the rubric. Controls for position or for a judge's own outputs do not touch it.",
   "correct": [
     {
-      "point": "Call the answers A and B in the grading prompt, and keep the record of which prompt wrote each one in the pipeline's code.",
+      "point": "Find what the judge rewards but the experts do not on the disputed pairs, such as length, and rule it out in the rubric.",
       "basis": [
-        "S01",
         "S224"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Show each pair to the judge in both orders, and count a win for a prompt only when the judge picks its answer both times.",
-      "why_wrong": "The names travel with the answers, so the judge would pick \"improved version\" in both orders.",
-      "kind": "judgment",
+      "point": "Judge every pair in both orders, and count a win only when the same answer is picked both times.",
+      "why_wrong": "The same answer is already picked in both orders, so nearly every verdict would still count. This control removes a preference for a position.",
+      "kind": "knowledge",
       "trap": "control-for-other-property",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Tell the judge in the grading prompt to disregard the version names, and to compare only how correct and clear the two answers are.",
-      "why_wrong": "The names stay in the input and can still sway the pick; nothing removes the cue.",
-      "kind": "judgment",
-      "trap": "prompt-instead-of-enforcement",
+      "point": "Move the judge to a model other than the one that writes the answers, and compare the disputed pairs again.",
+      "why_wrong": "This separates a judge from its own outputs, but both answers in each pair come from the same model, so such a preference favors neither of them.",
+      "kind": "knowledge",
+      "trap": "control-for-other-property",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Use a judge model other than the one that wrote the two answers, so that the judge does not favor text in its own style.",
-      "why_wrong": "The same application produced both answers, and the pick follows the name when the texts are exchanged, not the style of the text.",
-      "kind": "judgment",
-      "trap": "control-for-other-property",
+      "point": "Have the judge score each answer in a separate call, and pick the answer that receives the higher score.",
+      "why_wrong": "This removes effects of showing two answers side by side. Whatever the judge rewards in an answer goes with that answer into its own call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S224"
+        "S224",
+        "S205"
       ]
     }
   ],
@@ -64,14 +66,21 @@
     {
       "title": "Anthropic: Building strong safety evaluations",
       "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     }
   ],
   "avoid": [
-    "Wrong option (both orders): ruled out by 'whichever answer comes first'. Right if the pick changed with the order.",
-    "Wrong option (instruction to disregard the names): ruled out because the cue stays in the input. Right only for a cue that cannot be removed from the text.",
-    "Wrong option (another judge model): ruled out by the exchange of the texts. Right if one answer came from the judge's own model and the other from a different model.",
-    "Not offered, about as good as the correct option: score each answer in a separate call with no version name.",
-    "Stay away from CCDV-P sample 2: order is not the symptom, and the correct option neither randomizes the order nor measures agreement with people.",
-    "Do not say in the stem that the names cause the preference."
+    "Wrong option (both orders): ruled out by the stable choice after the flip. Right if the winner often changed with the order.",
+    "Wrong option (another judge model): ruled out because one model wrote both answers. Right if the pairs compared answers from two models, one of them the judge's own.",
+    "Wrong option (separate calls): ruled out because the choice does not depend on how the pair is shown. Right if the verdicts changed with the position or with the answer shown beside it.",
+    "Do not say in the stem that one version's answers are longer, or that they are formatted differently.",
+    "Do not explain in the stem what the flip shows, and do not name a bias.",
+    "Not offered: a majority of repeated verdicts. It is a wrong option in ccdvp-og-5.2-003.",
+    "Not offered, about as good as the correct option: replacing the overall question with several yes/no criteria.",
+    "CCDV-P sample 2: there the judge favors the first answer. Here the order is already checked and has no effect, and the correct option is not about order or about withholding a gate.",
+    "Correct option: length is only an example. Do not say that length is the cause."
   ]
 }

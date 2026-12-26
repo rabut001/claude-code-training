@@ -6,23 +6,56 @@
   "subdomain": "6.1 Cost Architecture at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "tags": [],
-  "answer": ["c"],
-  "en": {
-    "question": "A coding agent built on Claude fixes bugs reported in tickets, each with a test that reproduces the bug. Every ticket goes to a larger model, at the lowest effort level that fixes as many bugs as higher levels do. To cut costs further without fixing fewer bugs, the team tried a smaller model. It fixed most bugs, but the rest needed the larger model, and the tickets gave no sign of which. After each fix, the pipeline's test suite, which includes the ticket's test, reliably catches bad fixes. Some fixes may take longer. Which approach best meets these goals?",
-    "options": [
-      { "id": "a", "text": "Have a small, fast model rate how hard each ticket is, and send only the tickets that it rates as hard to the larger model.", "note": "The tickets give no sign of difficulty, so the rating would be a guess, and hard bugs would go unfixed." },
-      { "id": "b", "text": "Have the smaller model state its confidence in each fix, and pass the ticket to the larger model when that confidence is low.", "note": "A model's stated confidence is a weaker signal than the reliable test suite, so some bad fixes would stay." },
-      { "id": "c", "text": "Send every ticket to the smaller model first, and rerun on the larger model only the tickets whose fixes fail the test suite.", "note": "When failure is clear after the work but difficulty is not visible before it, start cheap and escalate only what fails." },
-      { "id": "d", "text": "Send every ticket to the smaller model, and when the test suite fails, rerun it there with the test output until the suite passes.", "note": "Some bugs need the larger model, so repeated attempts would add cost and still leave them unfixed." }
-    ],
-    "explanation": "A cascade needs a reliable check after the work, while a router needs difficulty that can be seen before the work starts."
-  },
-  "ja": { "status": "todo" },
-  "references": [
-    { "title": "Claude API: Optimizing for cost and intelligence", "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md" },
-    { "title": "Anthropic: Building effective agents", "url": "https://www.anthropic.com/research/building-effective-agents" }
+  "answer": [
+    "b"
   ],
-  "source": { "kind": "original", "license": "MIT" }
+  "en": {
+    "question": "A gateway serves a code-fixing application and a document-summary application. The team wants a small Claude model to do as much as quality allows. In a trial, people labeled its outputs as acceptable or not. For both applications, two signals agree with most labels: a classifier's prediction from the request alone, and an automated check of the output (tests for code, an LLM judge for summaries). Cohen's kappa is high for the tests and for the classifier on summaries, but near zero for the judge and for the classifier on code fixes. Which design best fits both applications?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a cascade for the code fixes and a cascade for the document summaries.",
+        "note": "A kappa near zero means chance-level agreement, so the judge cannot tell bad summaries from good ones."
+      },
+      {
+        "id": "b",
+        "text": "Use a cascade for the code fixes and a router for the document summaries.",
+        "note": "A cascade depends on checking the output, and a router on predicting from the request; here those signals have a high kappa."
+      },
+      {
+        "id": "c",
+        "text": "Use a router for the code fixes and a router for the document summaries.",
+        "note": "On code fixes, the classifier predicts little better than chance, so it cannot tell which requests need a larger model."
+      },
+      {
+        "id": "d",
+        "text": "Use a router for the code fixes and a cascade for the document summaries.",
+        "note": "This depends on the classifier for code and the judge for summaries, the two signals with a kappa near zero."
+      }
+    ],
+    "explanation": "Route when the request predicts which model is needed, cascade when the output can be verified, and judge both signals by agreement corrected for chance."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }

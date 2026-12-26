@@ -2,83 +2,90 @@
   "id": "ccdvp-og-5.2-005",
   "domain": "d5",
   "ts": "5.2",
-  "setting": "shared-gateway",
-  "material": "metrics",
+  "setting": "eval-pipeline",
+  "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Several applications call Claude through a shared gateway, which also runs one judge model that scores a daily sample of each application's answers. Every caller, including the judge, names its model by an alias, which the platform team moves to newer model versions over time. In one week, the scores of all the applications fell, although no application's prompts or underlying model had changed. People who check some of each application's answers every week saw no change in quality.",
+  "situation": "An evaluation pipeline has an LLM judge grade each stored answer and write `correct` or `incorrect` in `<result>` tags. The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text. After only the judge's Claude model was upgraded, many more of the same stored answers failed. In the traces, each reply behind a new fail holds a `thinking` block and no `text` block. These replies all show the same `usage.output_tokens`, while the value varies in the other replies.",
   "keep": [
-    "One judge model behind the gateway scores the answers of all the applications.",
-    "Every caller, including the judge, names its model by an alias that the platform team moves to newer versions.",
-    "The applications' prompts and models had not changed.",
-    "The weekly checks by people showed no change in quality."
+    "The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text.",
+    "Only the judge's model changed; the stored answers are the same.",
+    "Each reply behind the new fails holds a `thinking` block and no `text` block.",
+    "These replies all show the same `usage.output_tokens`, while the count varies among the other replies."
   ],
   "withhold": [
-    "That the judge's alias had moved to a newer version.",
-    "That the judge, and not the applications, had changed."
+    "That these replies were cut off at the judge's `max_tokens` before a verdict was written.",
+    "That thinking counts toward `max_tokens`.",
+    "That the new fails are grader faults and say nothing about the answers."
   ],
-  "question": "Which change best makes the scores reliable again?",
-  "tests": "Judge drift across model versions: when unrelated applications that share a judge move together and people see no change, suspect the judge. Test it on a fixed human-labeled set and pin its model.",
+  "question": "Which change would most effectively make the new judge's pass rate usable?",
+  "tests": "Judge drift across model versions: a jump in fails after a judge model change is not always a stricter judge. A reply that ends at the output cap, which thinking and text share, holds no verdict. It is a grader error, not a failed answer.",
   "correct": [
     {
-      "point": "Test the judge on a fixed set of human-labeled answers, and pin it to a model ID whose verdicts match those labels.",
+      "point": "Raise the judge's `max_tokens`, and have the code record a reply without a verdict as a grader error.",
       "basis": [
-        "S01",
-        "S224",
-        "S34",
-        "S166"
+        "S73",
+        "S224"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Compare each application's traces from before and after that week, and repair the step at which its answers began to get worse.",
-      "why_wrong": "The applications did not change and people saw steady quality, so there is no worse step to find.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Calibrate the judge's rubric for the new model on human-labeled answers, and then grade the stored answers again.",
+      "why_wrong": "This repairs a judge that has become stricter. The new fails hold no verdict at all, so a new rubric leaves the replies cut off.",
+      "kind": "knowledge",
+      "trap": "solves-different-problem",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Score a larger daily sample from each application, so that a few weak answers no longer pull a whole day's score down.",
-      "why_wrong": "A fall in every application at once is not sampling noise; a larger sample would show the same fall more precisely.",
-      "kind": "judgment",
-      "trap": "more-capacity",
+      "point": "Request the verdict through structured outputs, and have the code read a JSON field instead of the tag.",
+      "why_wrong": "A schema shapes the text that the judge writes. These replies ended during thinking, before any text, and structured outputs need the same room in `max_tokens`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S224"
+        "S36",
+        "S73"
       ]
     },
     {
-      "point": "Reset each application's baseline to the new score level, so that later changes are measured from where the scores now stand.",
-      "why_wrong": "Nobody has shown that the new scores match people's judgment, and the next change of the judge would shift them again.",
-      "kind": "judgment",
-      "trap": "suppresses-signal",
+      "point": "Raise the judge's `effort` level, and have the code record a reply without a verdict as a grader error.",
+      "why_wrong": "Higher effort lets the judge think at greater length, and thinking is what already fills the output cap. More replies would reach the same cap, so even more answers would get no verdict. Recording them as grader errors only counts them; it does not grade them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S224"
+        "S57",
+        "S73"
       ]
     }
   ],
   "references": [
     {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
       "title": "Anthropic: Building strong safety evaluations",
       "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     },
     {
-      "title": "Claude API: Model IDs and versioning",
-      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md"
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
     }
   ],
   "avoid": [
-    "Wrong option (traces of each application): ruled out by the unchanged applications and the steady human checks. Right if one application's scores had fallen and people had seen worse answers too.",
-    "Wrong option (larger daily sample): ruled out by all the scores falling together. Right if single applications' scores went up and down from day to day.",
-    "Wrong option (reset the baseline): ruled out by the human checks, which the new scores contradict. Right if the judge had been changed on purpose and its new verdicts had been checked against labels.",
-    "Not offered, a form of the correct option: move the judge's alias back to the earlier version.",
-    "Do not say in the stem that the judge's alias moved, that the judge changed, or that a new version grades more strictly.",
-    "Near our CCAR-P items on a new judge model and on comparing months scored by different judges: here the question is where a fall shared by all the applications comes from."
+    "Wrong option (calibrate the rubric): ruled out because the new fails hold no verdict. Right if the new judge wrote `incorrect` for answers that people pass.",
+    "Wrong option (structured outputs): ruled out because the replies end before any text. Right if the judge wrote its verdict in a form that the code did not match.",
+    "Wrong option (higher effort): ruled out because thinking already uses up the output, under an unchanged cap. Its second half is the same as in the correct option on purpose, so only the choice between `effort` and `max_tokens` separates the two. Right if the judge gave complete verdicts that were often careless.",
+    "Do not write `stop_reason` or `max_tokens` in the stem, and do not call the replies cut off or truncated: the equal token counts are the evidence. The explanation says that `stop_reason` would be `max_tokens`.",
+    "Do not explain in the stem that thinking counts as output.",
+    "Not offered, about as good as raising the cap: a lower effort level (S73), or thinking turned off for the judge.",
+    "Not offered: going back to the old judge model. The question asks for a usable pass rate from the new judge.",
+    "Do not name the judge's models, and give no token numbers."
   ]
 }
