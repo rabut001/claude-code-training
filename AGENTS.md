@@ -64,6 +64,7 @@ Claude Code と Codex は、**git worktree で分けたそれぞれのフォル�
 | CCAR-F（`ccar-f`） | v1.1 | 公開済み | 自作180問 | `docs/ccar-f/`、`docs/tasks/claude-001-ccar-f-roadmap.md` |
 | CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccdv-f-2612/`、`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
 | CCAR-P（`ccar-p-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccar-p-2612/`、`docs/tasks/claude-004-ccar-p-2612-roadmap.md` |
+| CCDV-P（`ccdv-p`） | v1.0（2026年11月） | 作成中 | 自作180問（予定） | `docs/ccdv-p/README.md` |
 | CCDV-F（`ccdv-f`） | 2026/12/06 以前 | 旧版 | 取り込み180問 | `docs/question-sources.md` |
 | CCAR-P（`ccar-p`） | 2026/12/06 以前 | 旧版 | 取り込み228問 | `docs/question-sources.md` |
 
