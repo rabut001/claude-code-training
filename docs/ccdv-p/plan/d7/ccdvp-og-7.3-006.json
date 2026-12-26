@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A team maintains an MCP client that calls a third-party project-tracking server on behalf of each signed-in user. At first sign-in, the client asks for every scope that the server's metadata lists. When the server rejects a request for lack of authorization, its response names the scopes that the request needs. One user's access token was exposed in a log, and someone used it directly against that server to delete projects. That user had only ever read reports through the client.",
+  "situation": "A team maintains an MCP client that calls a project-tracking server for each signed-in user. At first sign-in, the client asks for every scope that the server's metadata lists. When the server rejects a request for lack of authorization, it names the scopes that the request needs. One user's access token was exposed in a log, and someone used it directly against the server to delete projects, although that user had only ever read reports through the client.",
   "keep": [
     "The client calls the server on behalf of each signed-in user.",
     "At first sign-in the client asks for every scope in the server's metadata.",
@@ -25,7 +25,7 @@
   "tests": "Least-privilege permissioning: ask for the scopes that an operation needs, when it needs them, and keep the ones already granted, instead of asking for everything at sign-in.",
   "correct": [
     {
-      "point": "Request only the scopes that the server's rejection names, when an operation needs them, and keep those already granted.",
+      "point": "Ask for the scopes that a rejection names, together with those already granted, instead of every scope at sign-in.",
       "basis": [
         "S180",
         "S182"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Refresh access tokens more often and request shorter lifetimes, so that a token found in a log has probably expired.",
+      "point": "Request shorter lifetimes and refresh access tokens more often, so that a token found in a log has probably expired.",
       "why_wrong": "It shortens the time in which a token can be misused. Until it expires, the token still allows every operation.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "point": "Name this server as the token's intended resource in each authorization request, so that the token is refused by other servers.",
+      "point": "Name this server as the token's intended resource in each authorization request, so that other servers refuse the token.",
       "why_wrong": "The deletion happened on the server that the token was issued for, so this binding would not have stopped it.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "point": "Hide the server's write tools from users who only read, and ask the user to confirm before any tool that deletes data.",
+      "point": "Hide write tools from users who only read, and ask the user to confirm before the client calls any tool that deletes data.",
       "why_wrong": "These checks run inside the client. The exposed token was used on the server without the client.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
