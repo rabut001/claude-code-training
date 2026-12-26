@@ -6,22 +6,52 @@
   "subdomain": "6.1 Cost Architecture at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "tags": [],
-  "answer": ["a"],
-  "en": {
-    "question": "A pipeline uses Claude to extract fields from documents, which arrive in a separate queue for each type. A smaller model extracts the fields, and when an automated check rejects the result, a larger model repeats the extraction. Since this design replaced the larger model alone, total cost has fallen at the same accuracy, but one document type now costs more per document than before. The check rejects almost every result for that type, and a manual review confirmed that they were wrong. Which change would most effectively lower the pipeline's cost at the same accuracy?",
-    "options": [
-      { "id": "a", "text": "Send documents of this type straight to the larger model, and keep the smaller model and the check first for every other type.", "note": "A cascade saves money when most work stops at the first stage; this type almost always pays for both." },
-      { "id": "b", "text": "Loosen the check for this type, so that it accepts more results and fewer documents reach the larger model.", "note": "The rejected results really were wrong, so a looser check would let wrong fields through." },
-      { "id": "c", "text": "Return every document type to the larger model, as before the change, so that no document is extracted twice.", "note": "The two stages save money on the other document types, and this change would give that up." },
-      { "id": "d", "text": "Give the larger model the rejected result along with the document, so that it corrects the fields instead of starting again.", "note": "Almost every document of this type would still be processed by both models." }
-    ],
-    "explanation": "When nearly all work of one type escalates, send that type directly to the stronger model and keep the cascade where it saves money."
-  },
-  "ja": { "status": "todo" },
-  "references": [
-    { "title": "Claude API: Optimizing for cost and intelligence", "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md" }
+  "answer": [
+    "d"
   ],
-  "source": { "kind": "original", "license": "MIT" }
+  "en": {
+    "question": "A pipeline categorizes incoming letters. A large Claude model used to handle all of them. To save cost, a small model now assigns the category, a single LLM check accepts or rejects it, and rejected letters are escalated to the large model. Spend fell, but the final error rate rose. Labeled samples show that the escalation rate is low, that the check's rejections have high precision, and that escalated letters end up with an error rate no higher than the old pipeline had across all letters. Which change would lower the final error rate the most?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the effort level of the large model, so that it reasons longer about each escalated letter.",
+        "note": "Escalated letters already end up with few errors; the added errors never reach the large model."
+      },
+      {
+        "id": "b",
+        "text": "Run several checks with different prompts, and escalate a letter when most of them reject the category.",
+        "note": "A majority mainly prevents false rejections, which are already rare; an error that only one check notices would pass."
+      },
+      {
+        "id": "c",
+        "text": "Run each rejected letter again on the small model at a higher effort level before it is escalated.",
+        "note": "This acts only on letters that the check rejected, but the added errors are in letters that it accepted."
+      },
+      {
+        "id": "d",
+        "text": "Run several checks with different prompts, and escalate a letter when any one of them rejects the category.",
+        "note": "The added errors are ones that the check accepted; escalating on any rejection sends more of them to the large model."
+      }
+    ],
+    "explanation": "A cascade is only as good as its escalation check: high precision shows that rejections are right, not that most errors are found (recall)."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
