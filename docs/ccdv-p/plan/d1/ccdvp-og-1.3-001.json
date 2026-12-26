@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A support assistant for a software product answers each request with a fixed sequence in code: look up the account, fetch a help article, and have Claude write the reply. In a trial, half of the requests went instead to an agent that chooses its own tool calls. Overall, the agent resolved more requests than the sequence. The results were then split by request type. For account questions, both designs resolved the same share, but the agent used several times as many tokens. For troubleshooting, where each check depends on what the last one found, the agent resolved far more. The first message almost always shows which type a request is.",
+  "situation": "A support assistant answers each request with a fixed sequence in code: look up the account, fetch a help article, and have Claude write the reply. In a trial, half of the requests went instead to an agent that chooses its own tool calls. Overall, the agent resolved more requests than the sequence. The results were then split by request type. For account questions, both designs resolved the same share, but the agent used several times as many tokens. For troubleshooting, where each check depends on the last finding, the agent resolved far more. The first message shows which type a request is.",
   "keep": [
     "The two designs: a fixed sequence in code, and an agent that chooses its own tool calls, on the same live traffic.",
     "The overall result favors the agent.",
@@ -25,7 +25,7 @@
   "tests": "Workflow versus agentic patterns: an overall average can hide two kinds of request. Read the data by kind, keep the fixed path where the steps are known, and use the agent only where the next step depends on what was found.",
   "correct": [
     {
-      "point": "Classify each request first, then send account questions to the fixed sequence and troubleshooting to the agent.",
+      "point": "Classify each request first, so that account questions go to the fixed sequence and troubleshooting goes to the agent.",
       "basis": [
         "S200"
       ]
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "Move all requests to the agent, since it resolved more of them overall and one design can then serve both types of request.",
+      "point": "Move every request to the agent, so that both types gain from the design that resolved more requests overall.",
       "why_wrong": "The overall gain comes only from troubleshooting. Account questions would pay for choices that they do not need.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "point": "Keep the fixed sequence for all requests, and add a branch in code for each troubleshooting problem that it failed to resolve.",
+      "point": "Keep the fixed sequence for every request, and add branches for troubleshooting, so that each known problem has its own steps in code.",
       "why_wrong": "In troubleshooting the next check depends on the last finding, so the branches cannot be listed in advance.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "Move all requests to the agent, and tell it in the system prompt to follow the old sequence of steps for account questions.",
+      "point": "Move every request to the agent, and tell it to follow the old sequence for account questions, so that those use fewer tokens.",
       "why_wrong": "The agent would still decide and pay for each step turn by turn, to repeat a path that code already runs with the same result.",
       "kind": "judgment",
       "trap": "prompt-instead-of-enforcement",
