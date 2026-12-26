@@ -6,48 +6,48 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "Queued jobs answer written questions about a company's support policies. For each question, a search puts passages from the policies in the prompt, and Claude writes the answer. A review found that many answers add conditions, such as a deadline or an exception, that appear nowhere in the policies. Traces of these answers show that the passage with the complete rule was in the prompt every time, and that the rest of each answer matches it. Which change would most effectively reduce these added conditions?",
+    "question": "A nightly job sends Claude the rule document of each grant program and stores the eligibility conditions that Claude lists. The prompt asks for one condition per line, with a citation for each, and `citations.enabled` is `true` on every document. Reviewers find conditions in the stored lists that no document contains. They then go through the citations in the saved responses, and every one of them supports the line it is attached to. Which change would most effectively keep such conditions out of the stored lists?",
     "options": [
       {
         "id": "a",
-        "text": "Add a reranker after the search, so that the passage with the rule comes first and less relevant passages are left out of the prompt.",
-        "note": "The right passage was already in the prompt, and the added conditions come from no passage at all."
+        "text": "Add `output_config.format` with a schema in which every condition has a required field for its source quote.",
+        "note": "A required field makes Claude fill it, not find a source, and the API rejects citations combined with this format."
       },
       {
         "id": "b",
-        "text": "Have Claude first copy the sentences that answer the question, write only from them, and remove any statement they do not support.",
-        "note": "When the evidence is already in the prompt, change how it is used: quote it first, and drop claims that no quote supports."
+        "text": "Send each document as custom content with one clause per block, so that every citation names a single clause.",
+        "note": "Smaller blocks make citations more precise, but these are already right, and a line without one stays in the list."
       },
       {
         "id": "c",
-        "text": "Split the policies by section before indexing, so that each rule stays in one passage together with its own deadlines and exceptions.",
-        "note": "The passage already held the complete rule, and the added conditions appear nowhere in the policies."
+        "text": "In code, compare the `cited_text` of every citation with the document, and reject lines where the two differ.",
+        "note": "The API takes `cited_text` from the document itself, so the two always agree, and uncited lines are never compared."
       },
       {
         "id": "d",
-        "text": "Attach a link to the source section to every answer, so that readers can compare the stated conditions with the original policy.",
-        "note": "A link helps a reader notice an added condition, but the answer still contains it."
+        "text": "In code, look for at least one citation on every line of the response, and reject lines that have none.",
+        "note": "Every returned citation holds, so the invented conditions are lines without one; the feature does not guarantee a citation for every line."
       }
     ],
-    "explanation": "If the right passage reached the model, ground the answer in exact quotes from it instead of changing the search."
+    "explanation": "The citations feature makes returned citations point to real text, but Claude can still write uncited claims, so code must check that each claim has a citation."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
     },
     {
-      "title": "Anthropic: Contextual retrieval in AI systems",
-      "url": "https://www.anthropic.com/research/contextual-retrieval"
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
     }
   ],
   "source": {
