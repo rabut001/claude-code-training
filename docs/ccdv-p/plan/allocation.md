@@ -132,3 +132,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-7.3-006 | control | direct | single | 予備（段階的な権限の要求） | least-privilege tool permissioning、enterprise identity | 権限は、はじめに全部でなく、要る操作のときに、サーバーが示した分だけ求める | mcp-service | config | MCP クライアントが、はじめのサインインで、サーバーの全部の権限を求める。漏れたトークンで、使ったことのない書き込みができた | ガイド外（権限の段階的な要求）。すでに得た権限を落とさないことを、正解の一部にする。利用者ごとのトークンの話で、2.3-003（利用者のいない仕事）と分ける |
 
 数の内訳（6問）：形は control 4・mechanism 1・evidence 1、型は direct 3・symptom 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。D7 の20問では、形が control 12・mechanism 6・evidence 2、型が direct 8・symptom 7・tradeoff 3・knowledge 2、複数選ぶ問題が2。
+
+## D8 Agent Fleet Operations for Software Delivery（18問。2026-12-26 夜。`parallel.md` の「E」）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。避ける題材は `log-d8.md` の表。スキルごとに、まとめ資料ができた順に書く。
+
+### 8.1（5問。`b81`）
+
+切り口4・5・7・10・11・12は使わない（4・5は 1.1-005 と、7は 1.1-004・ccdvf2612-og-1.1-005 と近い。10は1と、11は7と、12は2と近い）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-8.1-001 | evidence | symptom | single | 1 | task decomposition、fleet-level failure modes | エージェントを増やして速くなるのは、それぞれに違う仕事があるときだけ | coding-agents | fleet-telemetry | プログラムの移植で、確かめ方が全体のビルド1つだけ。ほとんどのエージェントが、同じ最初のエラーを直しては上書きし合う | 確かめ方が全体に1つしかないと書く。仕事が分かれていないことは書かない |
+| ccdvp-og-8.1-002 | mechanism | knowledge | single | 3 | parallel agents on isolated worktrees | 新しい worktree は、手元のコミットでなく、リモートの既定のブランチから始まる | coding-agents | trace | まとめ役が共通の型を手元でコミットしてからサブエージェントを worktree で始めたのに、それぞれが自分の型を作る | ガイド外（worktree の始まり）。始まりの場所は問題文に書かない。設定の名前だけで決めず、効き目も書く |
+| ccdvp-og-8.1-003 | evidence | direct | multi | 2、9 | merge and conflict strategy | worktree が分けるのは編集だけ。同じ所の変更は合わせるときにぶつかり、ぶつからない変更どうしも、合わせると壊れることがある | coding-agents | fleet-telemetry | 多くのプルリクエストが同じ共有ファイルの衝突で捨てられ、衝突なしに入ったものも、本線のテストを壊す | 2つの症状に1つずつ手が対応する。どのエージェントも自分の worktree を持つこと、レビューは早く済むことを書く。入る速さはふつうの規模にする |
+| ccdvp-og-8.1-004 | fit | tradeoff | single | 6 | parallel fan-out patterns | 同じ手順を多くの物にくり返すときは、計画をモデルの文脈でなくスクリプトに持たせる | coding-agents | fleet-telemetry | 1つのセッションが何百ものファイルに同じ変更を頼み、途中から抜けと重複が出る | どのファイルも同じ手順で、互いに頼らないと書く。数の上限では決めない |
+| ccdvp-og-8.1-005 | mechanism | symptom | single | 8 | fleet telemetry、fleet-level failure modes | 失敗したエージェントは空の結果を残し、全体は終わる。「完了」は、1件ずつの完了ではない | coding-agents | fleet-telemetry | 多くのモジュールを調べる実行が「完了」で終わり、エラーもないのに、報告にないモジュールがある | スクリプトで動くと書くが、失敗が空の結果になることは書かない |
+
+数の内訳（5問）：形は evidence 2・mechanism 2・fit 1、型は symptom 2・direct 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。状況は、この分野では `coding-agents` がほとんどになる（ガイドの分野が、開発の仕事のエージェントに限られるため）。
