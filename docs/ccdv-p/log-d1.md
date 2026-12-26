@@ -7,9 +7,21 @@
 - **難しさの作り直し**（`parallel.md` の「9」）。`app/ccdv-p-batches` の取り込みは済み（2026-12-26 23:07。もう行わない）
 - 対象は11問。`h1a`＝1.1-001・003・004・007、`h1b`＝1.3-001・002・003・006・007、1.4-001・004。割り当て表の行は、新しい筋に書き替えた
 - **11問のうち9問が合格**（2026-12-27 03:48）。Codex のレビューは済み（解く役は11問とも正解）。深さは、1.1-004 が2、1.3-001・006 が3、ほかは4
-- **1.3-002 と 1.4-001 は `fix` のまま**：②の `shape` が、2回直しても残った。ほかの役は全部通り、深さは4。合格にするか、筋から作り直すかを指揮役に聞いている。決まりどおりなら合格にしない
+- **1.3-002 と 1.4-001 は `fix` のまま**：②の `shape` が、2回直しても残った。ほかの役は全部通り、深さは4。**扱いは、指揮役がユーザーに聞く**（下の「ユーザーに聞くこと」）。答えが出るまで、直しも作り直しも始めず、英文・計画・`.cache/ccdv-p/review/h1b/` の返事をそのまま残す
 - 2:40 を過ぎたら、新しい計画を始めない
 - コミットの題名に、筋や正解の中身を書かない（確認役に最近の題名が見え、答えの手がかりになる。指揮役から、2026-12-26 の夜）。書く役への依頼にも書く
+
+## ユーザーに聞くこと
+
+**1.3-002 と 1.4-001 をどうするか**（2026-12-27。答え待ち）。②（選択肢だけを読む役）の `shape` が、2回直しても残った。`review.md` の「5」では捨てる問題（4.1-008 も同じ理由で捨てた）。関門②の答えも「`shape` だけを直す」なので、指揮役の判断では例外にしない。
+
+| 問題ID | ②の答えと理由（確信度） | ほかの役 | 深さ |
+|---|---|---|---|
+| 1.3-002 | 3回とも当たり、`shape`。3回目 (3) "It provides a consistent accounting source for all four counts instead of proposing selective token adjustments."、5回目 (2) "D uses explicit per-iteration usage counts instead of estimating token sizes or shifting charges between categories."、6回目 (4) "It uses explicit per-iteration usage counts, while the other options assign compaction tokens to particular categories without justification." | 解く役 ○（5）、④ OK、設計 OK、突き合わせは `leak` 1つ（正解が欄の名前を言うだけなので none） | 4（はじめは1） |
+| 1.4-001 | 3回とも当たり、`shape`。3回目 (4) "Replacing the entire summary prompt directly explains why custom instructions could remove expected summary content."、5回目 (3) "A gives the most direct explanation of how the instructions field changes the summary prompt."、6回目 (4) "Replacing the default summary prompt provides the clearest explanation for custom instructions changing what the summary preserves." | 解く役 ○（5）、④ OK、設計 OK、突き合わせは `leak` 1つ（直した） | 4 |
+
+- ほかの役が見たのは5回目の用紙まで（1.4-001 の突き合わせは3回目）。そのあとの2回目の直しは選択肢の言い方だけなので、6回目は②と深さだけを見た
+- 正解の長さは、2問とも、いちばん長くはない
 
 ## 配分の確認（分野の最後）
 
