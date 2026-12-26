@@ -38,7 +38,31 @@
     "explanation": "In an MCP toolset, a tool without its own `configs` entry follows `default_config`, so the default decides what happens to tools that are added later."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "エージェントが、ツール検索ツールを使って多数のツールを探し、MCP コネクターを通じてベンダーの在庫サーバーにアクセスします。在庫を変更する処理のほかに、そのサーバーで必要なツールは、正常に動作している `find_item` だけです。昨日から共通の不具合が発生し、サーバーの在庫を変更するツールがすべて、誤った商品に書き込むようになりました。修復中もベンダーは予告なくツールを追加し、エージェントはそれらをすぐに使えます。このサーバーのツールセットには、個々のツールのエントリがありません。修復が終わるまで、在庫への書き込みをすべて止め、エージェントのほかの作業をすべて継続するには、どの変更を行いますか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ツールセットをそのままにして、エージェントのリクエストの `tool_choice` で `find_item` が指定されるように設定する",
+        "note": "この指定に対応するモデルでは、名前を指定した選択は毎回その呼び出しを強制し、ほかのツールや通常の回答を許しません。"
+      },
+      {
+        "id": "b",
+        "text": "現時点でサーバー上にある在庫を変更するツールそれぞれに、`enabled` を `false` に設定する `configs` エントリを追加する",
+        "note": "修復中にベンダーが追加したツールにはエントリがないため、エージェントがすぐに使うことができます。"
+      },
+      {
+        "id": "c",
+        "text": "`default_config` で `defer_loading` を `true` に設定し、`find_item` にはそれを `false` に設定する `configs` エントリを追加する",
+        "note": "遅延読み込みは、最初にツールをプロンプトから外しているだけです。Claude は引き続きツールを見つけて呼び出せます。"
+      },
+      {
+        "id": "d",
+        "text": "`find_item` に `enabled` を `true` に設定する `configs` エントリを設け、`default_config` では `enabled` を `false` に設定する",
+        "note": "有害なツールの集合が増え得る場合は、デフォルトですべてを無効にし、動作が分かっているツールだけを許可します。"
+      }
+    ],
+    "explanation": "MCP のツールセットでは、専用の `configs` エントリがないツールは `default_config` に従うため、あとから追加されるツールがどう扱われるかはデフォルトで決まります。"
   },
   "references": [
     {

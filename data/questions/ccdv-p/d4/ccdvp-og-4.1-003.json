@@ -38,7 +38,31 @@
     "explanation": "Claude knows only what the messages carry, so the code between a tool and Claude must pass on failures as well as results."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "サポートエージェントが、アプリケーション自身のエージェントループから Messages API を呼び出し、MCP サーバーを通じて注文を照会します。ときどき、実際には存在する注文を、存在しないと顧客に伝えます。それらの実行では、Claude の呼び出しに正しい注文番号が含まれていました。MCP サーバーのログでは、照会がタイムアウトし、サーバーが `isError` を `true` に設定した結果を返しています。トレースでは、アプリケーションが次に追加する user メッセージに、内容が空の `tool_result` ブロックだけが含まれています。これらの誤った回答の原因となっている箇所を直す変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude の入力が常にスキーマに一致するように、ツールの `strict` を `true` に設定する",
+        "note": "Claude の呼び出しはすでに正しかったため、スキーマをより厳格にしても何も変わりません。"
+      },
+      {
+        "id": "b",
+        "text": "アプリケーションのエージェントループで `tool_result` ブロックに `is_error` を設定し、エラーメッセージを含める",
+        "note": "ツールの失敗は、失敗として Claude に届かなければなりません。エージェントループが失敗の情報を落としたため、Claude は空の結果を注文が存在しないものと読みました。"
+      },
+      {
+        "id": "c",
+        "text": "タイムアウトした照会が再送されるように、Anthropic SDK の `max_retries` を上げる",
+        "note": "`max_retries` の対象は Claude API へのリクエストであり、アプリケーションが MCP サーバーに行う呼び出しではありません。"
+      },
+      {
+        "id": "d",
+        "text": "結果が空のときは注文番号を再確認するよう、システムプロンプトで Claude に指示する",
+        "note": "番号は正しく、Claude は依然として、照会が失敗したのか結果が空なのかを区別できません。"
+      }
+    ],
+    "explanation": "Claude が知っているのはメッセージに含まれる情報だけなので、ツールと Claude の間にあるコードは、結果に加えて失敗も伝えなければなりません。"
   },
   "references": [
     {
