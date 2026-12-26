@@ -1,0 +1,91 @@
+{
+  "id": "ccdvp-og-1.4-007",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "multi-tenant-service",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A service runs a support assistant for many tenants, and each tenant enables hundreds of tools from its business systems. Conversations last many turns, and users move between tasks that need different tools. Before each turn, a router picks the few tools that fit the new message, and the service sends only those definitions in the request's tool list. The context stays small, and Claude chooses the right tools. Prompt caching is on, with a breakpoint on the last message, and earlier messages are never edited. However, usage data shows almost no cache reads, even late in long conversations.",
+  "keep": [
+    "Each tenant enables hundreds of tools.",
+    "Users move between tasks that need different tools within one conversation.",
+    "Before each turn, a router picks a few tools, and only those definitions are sent in the tool list.",
+    "Caching is on with a breakpoint on the last message, and earlier messages are never edited, but there are almost no cache reads."
+  ],
+  "withhold": [
+    "That the tool list comes first in the cached prefix.",
+    "That the changing tool list is the cause."
+  ],
+  "question": "Which change best restores cache reads while keeping unneeded tool definitions out of the context?",
+  "tests": "Large tool catalogs and cache-safe changes: the tool list is at the front of the prefix, so changing it misses the cache for everything after it. Keep the list fixed and let tools be found later in the conversation.",
+  "correct": [
+    {
+      "point": "Send one fixed list with most tools deferred behind tool search, so that Claude loads what it needs during the conversation.",
+      "basis": [
+        "S53",
+        "S51",
+        "S225"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the definitions of all the tenant's tools on every turn in the same order, so that the cached prefix always matches.",
+      "why_wrong": "The list is now stable, but hundreds of definitions that the turn does not need are in the context.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S53",
+        "S54"
+      ]
+    },
+    {
+      "point": "Add a cache breakpoint at the end of the system prompt, so that the instructions are read from the cache whichever tools are picked.",
+      "why_wrong": "Tools come before the system prompt in the prefix, so a new list also breaks the match at that breakpoint.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Have the router return its tools in a fixed order, so that turns that need the same tools send an identical list of definitions.",
+      "why_wrong": "It helps only when two turns get the same set. Users move between tasks, so the list still changes and the cache is missed.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S51",
+        "S193"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Introducing advanced tool use for Claude",
+      "url": "https://www.anthropic.com/research/advanced-tool-use"
+    }
+  ],
+  "avoid": [
+    "Correct option: the deferred definitions are the same in every request and stay out of the prefix; found tools are added inside the conversation, so earlier content still matches.",
+    "Wrong option (all definitions): ruled out by the second half of the question. Right if the catalog were small or every tool were used on most turns.",
+    "Wrong option (breakpoint after the system prompt): the most tempting one. Ruled out by the order of the prefix. Right if the tools were fixed and only the messages changed.",
+    "Wrong option (fixed order): ruled out by users who move between tasks. Right if the same tools were picked every turn and only their order changed.",
+    "Simpler step considered: run the router once, at the start of the conversation. It does not fit, because one conversation has tasks that need different tools.",
+    "Not offered, about as good: leave the tool list alone and add the router's tools in system messages inside the conversation.",
+    "Do not write that the list is at the front of the request or that changing it is the cause. Say that earlier messages are never edited, so that the history is not suspected.",
+    "Keep away from ccdvp-og-1.4-003, where definitions fill the context; here the context is already small. Do not mention rejected requests or thinking blocks."
+  ]
+}
