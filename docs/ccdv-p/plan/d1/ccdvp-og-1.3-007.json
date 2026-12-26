@@ -10,9 +10,9 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "Several services each run an agent that calls tools. Every service began with a copy of the same agent loop, and then changed how its loop manages context and when it stops, to suit its own task. The copies share a fault: when a tool fails, the code that returns the result to Claude leaves out the error flag, so Claude treats the failure as data. The fix must now be made in every copy. A trial that put one common loop into all the services lowered most of their evaluation scores.",
+  "situation": "Several services each run an agent on a copy of the same loop. Each service has since changed how its copy manages context and when it stops, to suit its own task. All the copies share a fault: when a tool fails, the code that returns the result to Claude leaves out the error flag, so Claude treats the failure as data. The fix must now be made in every copy. In a trial, one common loop for all the services lowered most of their evaluation scores.",
   "keep": [
-    "Every service began with a copy of the same loop, then changed its context handling and stopping rule for its own task.",
+    "Every service runs a copy of the same loop, and has changed its context handling and stopping rule for its own task.",
     "The shared fault is in the code that returns a tool's result to Claude: it leaves out the error flag.",
     "The fix must be made in every copy.",
     "One common loop lowered most evaluation scores."
@@ -21,11 +21,11 @@
     "That the tool-handling code is the part that did not need to differ.",
     "That a stable interface lets each loop change alone."
   ],
-  "question": "What should the services share so that such a fix is made once and their scores hold?",
+  "question": "What should the services share to make such a fix once and keep their scores?",
   "tests": "Reusable-pattern standards: share the stable seam, as a versioned and tested component behind a fixed interface. Loops change with the task and the model, so each service keeps its own.",
   "correct": [
     {
-      "point": "A versioned, tested package that runs tools and returns their results, called from each service's own loop.",
+      "point": "A versioned, tested package that runs tools and returns their results, called by each service's own loop.",
       "basis": [
         "S218",
         "S200"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "A versioned, tested package that contains the whole agent loop, adopted by every service in place of its own copy.",
+      "point": "A versioned, tested package that contains the whole agent loop, used by every service in place of its copy.",
       "why_wrong": "The fix is made once, but the trial shows that one common loop lowers the scores of most services.",
       "kind": "judgment",
       "trap": "over-engineered",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "point": "A common test suite for tool failures that every service must pass, run against its own copy of the loop in each build.",
+      "point": "A test suite for tool failures, which every service runs against its own copy of the loop in each build.",
       "why_wrong": "It finds the fault in each copy, but the fix is still made in every copy.",
       "kind": "judgment",
       "trap": "after-the-fact",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "point": "A common MCP server that hosts the tools, so that every loop calls the same tools and gets results in the same format.",
+      "point": "An MCP server that hosts the tools, which every loop calls so that results arrive in the same format.",
       "why_wrong": "The fault is in the services' own code, which drops the error flag after the tool has answered. Moving the tools leaves that code in every copy.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
