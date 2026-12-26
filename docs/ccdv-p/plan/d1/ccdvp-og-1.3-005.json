@@ -10,12 +10,12 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A team is adding an assistant to a web application whose backend calls Claude while the user waits. The assistant has two tools, both of which call the company's own APIs, and it uses no files or shell. One answer can take several model calls: some choose the next lookup, and the last one writes the reply. The tools return large records, and each call needs different fields from them. For every call, the backend's code must therefore decide which fields from the earlier results to send, in place of the whole conversation, and which model to use.",
+  "situation": "A team is adding an assistant to a web application whose backend calls Claude while the user waits. The assistant has two tools, both of which call the company's own APIs, and it uses no files or shell. One answer can take several model calls: some choose the next lookup, and the last one writes the reply. The tools return large records. Because the calls have different purposes, the backend's code must decide for each one which fields of the earlier results to send, in place of the whole conversation, and which model to use.",
   "keep": [
     "The backend calls Claude while the user waits, and one answer can take several model calls: some choose the next lookup, and the last one writes the reply.",
     "Two tools that call the company's own APIs; no files or shell.",
-    "The tools return large records, and each call needs different fields from them.",
-    "For every call, the backend's code decides which fields to send, in place of the whole conversation, and which model to use."
+    "The tools return large records.",
+    "Because the calls have different purposes, the backend's code decides for each one which fields to send, in place of the whole conversation, and which model to use."
   ],
   "withhold": [
     "That the other harnesses run the loop themselves and carry the history from turn to turn."
@@ -24,7 +24,7 @@
   "tests": "Selecting the agent harness: choose by who must own the loop. When the application must decide what goes into every request, it needs its own loop on the Messages API. The Agent SDK and Managed Agents run the loop and keep the history themselves.",
   "correct": [
     {
-      "point": "A small loop in the backend that calls the Messages API and runs the two tools itself.",
+      "point": "A small loop in the backend that calls the Messages API directly and runs the two tools itself.",
       "basis": [
         "S90",
         "S110"
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "The Agent SDK inside the backend, with its built-in tools turned off and its own loop calling the two custom tools.",
+      "point": "The Agent SDK, the library that runs Claude Code's agent loop, with its built-in tools off and the two tools added as custom tools.",
       "why_wrong": "The SDK's loop keeps the whole conversation, tool results included, from turn to turn. Turning off tools does not hand the message list to the backend.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -84,7 +84,8 @@
     "Do not decide by beta status, price, data location, or retention. Stay away from CCAR-P 2612 sample 1.",
     "Say what each product is in a few words where it is named. The note explains that the Agent SDK keeps the history.",
     "Each request carries a new message list and not the earlier turns, so no thinking blocks are sent back and the prefix check [S79] does not apply. Do not write that the backend edits or deletes earlier messages in a list that it sends again.",
-    "Not offered: tools that return fewer fields. It does not settle the case, because each call needs different fields.",
-    "The reason for a new message list is that the calls have different purposes. Do not say that tool results go out of date."
+    "Not offered: tools that return fewer fields. It does not settle the case, because calls with different purposes need different fields.",
+    "The reason for a new message list is that the calls have different purposes. Do not say that tool results go out of date.",
+    "Say that the loop in the Agent SDK option is the SDK's own, not the backend's."
   ]
 }
