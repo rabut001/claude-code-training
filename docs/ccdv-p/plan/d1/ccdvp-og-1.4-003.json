@@ -1,0 +1,101 @@
+{
+  "id": "ccdvp-og-1.4-003",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "select-n",
+  "situation": "An agent tunes a company's databases through tools from many MCP servers. A task needs only a few of these tools, but which ones becomes clear only as the work proceeds. Traces show that the tool definitions fill most of the context window before the agent takes its first step, so there is little room for the work and the conversation is compacted several times during a task. After a compaction, the agent continues with the right plan, but it uses wrong values for limits that it measured earlier in the same task with long load tests.",
+  "keep": [
+    "The tools come from many MCP servers, and their definitions fill most of the window before the first step.",
+    "A task needs only a few tools, and which ones becomes clear only as the work proceeds.",
+    "After a compaction, the plan is right, but the measured values are wrong.",
+    "The limits were measured by the agent itself, earlier in the same task, with long load tests."
+  ],
+  "withhold": [
+    "That a compaction summary can lose exact values.",
+    "That deferred definitions stay out of the context until the agent needs them.",
+    "That cached tokens still take up context."
+  ],
+  "question": "Which TWO changes would best address these two problems?",
+  "tests": "Large tool catalogs and persistent memory: tool definitions take up context whether or not they are used, so load most of them only when the agent finds that it needs them. A compaction summary can lose exact values, so values needed later belong in notes outside the context, to be read back.",
+  "correct": [
+    {
+      "point": "Defer most of the tool definitions behind a tool search tool, and keep only the few most used ones loaded.",
+      "basis": [
+        "S53",
+        "S54",
+        "S225"
+      ]
+    },
+    {
+      "point": "Have the agent write each measured limit to a memory file at once, and read the file again before it uses a limit.",
+      "basis": [
+        "S49",
+        "S202",
+        "S48"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cache the tool definitions as a stable prefix, so that they are read from the cache in every request instead of being processed again.",
+      "why_wrong": "Caching lowers the price of the definitions, but they still fill the same part of the window.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S45",
+        "S54"
+      ]
+    },
+    {
+      "point": "Raise the token threshold for compaction, so that the measurements stay in the conversation word for word for a longer part of the task.",
+      "why_wrong": "The loss only comes later: the next compaction still replaces the measurements with a summary. It also frees no space from the definitions.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S47",
+        "S48"
+      ]
+    },
+    {
+      "point": "Clear the oldest tool results by rule before each compaction, so that there is more room and the dialogue stays exact.",
+      "why_wrong": "The definitions, not the results, fill the window. The load test results are themselves tool results, so clearing removes the measured values too.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S48",
+        "S54"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    },
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Memory tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (cache the definitions): ruled out by the fact that the problem is space in the window, not cost. Right if the definitions fitted easily and only their price were the problem.",
+    "Wrong option (higher threshold): ruled out by the mechanism of compaction, which still happens later in the task. Right if tasks ended soon after the present threshold.",
+    "Wrong option (clear old results): ruled out by the fact that the definitions are the bulk, and that the values come from tool results. Right if old results that are no longer needed filled the window.",
+    "Each correct option solves one problem and stands without the other. The stem must show both problems separately.",
+    "Choosing a fixed set of servers for each task is ruled out by one fact: which tools are needed becomes clear only as the work proceeds.",
+    "Measuring again after each compaction is made costly by the words 'long load tests'.",
+    "Not offered, defensible: a subagent for each server, and summary instructions that name the values. Do not mention them in the stem or the options.",
+    "Rebuilding the tool list in every turn belongs to 1.4-007. Do not mention cache use as a symptom."
+  ]
+}
