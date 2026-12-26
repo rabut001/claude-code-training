@@ -17,7 +17,7 @@ Anthropic の Claude 認定試験の練習問題を日本語に訳し、
 
 | 担当 | 主な作業 | 編集してよい場所 |
 |---|---|---|
-| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題の資料・まとめ資料・計画・**英文・直し**と、レビューの指揮・判定・記録（「3-1」）。和訳の確認 | `app/`、`schema/`、`tools/`（`import_*.py` を除く）、`tests/`、`.github/`、`.claude/`、`.agents/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/authoring/`、`docs/<試験ID>/`、`docs/dev-environment.md`、`docs/tasks/`、自作の問題の `ja` 以外（`data/questions/<試験ID>/`、`data/doc-gaps/`）、`ja.status`（`checked`・`reviewed` を付けるときだけ。`docs/data-format.md` の「2-2」） |
+| **Claude Code** | アプリ本体、データ仕様、検証・ビルドの仕組み、開発環境。自作の問題の資料・まとめ資料・計画・**英文・直し**と、レビューの指揮・判定・記録（「3-1」）。和訳の確認 | `app/`、`schema/`、`tools/`（`import_*.py` を除く）、`tests/`、`.github/`、`.claude/`、`.agents/`、`Dockerfile`、`compose.yaml`、`dev`、`requirements-dev.txt`、`docs/authoring/`、`docs/<試験ID>/`、`docs/dev-environment.md`、`docs/tasks/`、`NOTICE.md`、`README.md`、自作の問題の `ja` 以外（`data/questions/<試験ID>/`、`data/doc-gaps/`）、`ja.status`（`checked`・`reviewed` を付けるときと、和訳を取り込むときに `draft` へ戻すときだけ。`docs/data-format.md` の「2-2」） |
 | **Codex** | 問題の取り込みと**和訳**。自作の問題のレビューの一部（「3-1」。**答えを返すだけで、ファイルは書かない**） | `data/questions/` と `data/doc-gaps/` の `ja`、取り込んだ問題、`tools/import_*.py`、`docs/glossary.md`、`docs/tasks/` の自分の作業メモ |
 | **ユーザー** | 方針の決定、`main` へのマージ | すべて |
 
@@ -51,6 +51,7 @@ Claude Code と Codex は、**git worktree で分けたそれぞれのフォル�
 - 1つのブランチは、1つの worktree でしかチェックアウトできません。新しい作業を始めるときは、自分の worktree の中で新しいブランチを作ります（`git switch -c content/<内容> main`）。
 - 作業を始めるとき、また `main` が更新されたときは、自分のブランチに `main` を取り込みます（`git merge main`）。
 - 作業が一段落したら `docs/tasks/` の指示書に状況を書き、ユーザーにマージを依頼します。マージは統合用のフォルダで行います。
+  例外は自作の問題で、進み具合は `docs/<試験ID>/README.md` に書き、公開まで `main` へのマージを依頼しません（「3-1」。取り決めの承認のあとと、共通の手順書の直しは別）。
 - `.cache/`（元リポジトリの clone、PDF など）と `app/data/` は worktree ごとに別々です。必要な worktree の中に置きます。
 - worktree の作り方と消し方、worktree ごとの Docker の設定（`.env`）、Codex の実行制限の設定は `docs/dev-environment.md` にあります。
 

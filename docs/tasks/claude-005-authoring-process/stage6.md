@@ -130,14 +130,14 @@
 
 ほかに、計画の確認の用紙に `show` を出すこと、`sheets` が「注意」のエラーでも止まること、`./dev new-exam` の「次にすること」の順番、手順書に残っていた作業用の「段階」の番号を直した。
 
-### 7-2. ユーザーの承認が要るもの（まだ直していない）
+### 7-2. 共通の取り決めの直し（2026-12-26 にユーザーが5件とも承認し、反映した）
 
 | # | ファイル | 案 | 直さないと |
 |---|---|---|---|
 | 1 | `AGENTS.md` の「2」 | Claude Code の編集してよい場所に、`NOTICE.md` と `README.md` を足す | 公開のときに直すファイルなのに、担当がだれでもない |
 | 2 | `AGENTS.md` の「2」 | 「作業が一段落したら…マージを依頼します」に「自作の試験は、公開までマージしない（「3-1」）。進み具合は `docs/<試験ID>/README.md` に書く」と足す | 「3-1」と逆に読める |
 | 3 | `AGENTS.md` の「2」、`docs/data-format.md` の「2-2」 | Claude Code が `ja.status` を書く場合に、「和訳を取り込むときに `draft` へ戻すとき」を足す | `translation.md` の「3」の戻し方が、分担の外になる |
-| 4 | `docs/translation-guide.md` の「4」 | 長音を付けない語に「アーキテクチャ」「コンテナ」を足す | 用語集と公開済みの和訳（「アーキテクチャ」36問、「コンテナ」18問）と合わない |
+| 4 | `docs/translation-guide.md` の「4」（`./dev translate check` も同じに直した） | 長音を付けない語に「アーキテクチャ」「コンテナ」を足す | 用語集と公開済みの和訳（「アーキテクチャ」36問、「コンテナ」18問）と合わない |
 | 5 | `schema/editions.schema.json` | 説明の「`docs/data-format.md`「4-1」」を「4-3」に直す | 違う節を見る |
 
 ### 7-3. 直さなかったもの
@@ -145,3 +145,17 @@
 - `./dev author-status` を過去の3試験で動かすと、消したブランチを見に行くので「未作問 180問」と出る（前から。`stage5-1.md` の「4」）。今の問題で見るときは `AUTHOR_REF=main` を付ける。
 - 差の ID のスキルの番号が2桁のとき、`schema/` とツールが違う。CCDV-P は1分野4つまでなので起きない（`roadmap.md` の「2」の段階5で決めたとおり）。
 - 用語の補足の文面の言葉（「セキュリティ」「要求」）は、承認済みなので変えない。7-1 の工程0の用語の確認で、必要なら聞く。
+
+### 7-4. 不要になった文書がないかの確認（2026-12-26、ユーザーの依頼）
+
+`docs/authoring/`、`docs/` 直下、スキル、定義には、不要な文書はなかった（どれも、入口か手順書から使われている）。過去の3試験の資料と、終わった指示書（`docs/tasks/codex-*`）は、記録として残すと決めてあるので対象にしない。
+見つかったのは、この作り直しの検討の記録（このフォルダ）の中だけ。**まだ消していない（ユーザーの承認待ち）。** 消しても、`main` の `e00fea46` から見られる。
+
+| 分け方 | 文書 | 理由 |
+|---|---|---|
+| **消してよい**（検討の記録） | `proposal.md`、`feedback-from-explain.md`、`codex-role.md`、`codex-story-eval-design.md`、`codex-story-eval.md`、`doc-gap-policy.md`、`doc-gap-changes.md`、`english-flow-rules.md`、`agents-slim.md`、`skills-plan.md` | 置き換えられた案か、手順書と共通の取り決めに反映済み。前の担当や「案」のままの文があり、検索で当たると間違える |
+| **消してよい**（試しの生データと、使わなくなった道具） | `situation-eval/`、`writer-eval/`、`plan-merge/`、`review-eval/`、`plan-check-eval/`（フォルダだけ。結果の `.md` は残す）、`scripts/plan_sheet.py` | 結果は `.md` にまとめてある。道具は `./dev review plan-sheets` に置き換わった |
+| 7-1 の関門②まで残す | `situation-eval.md`、`writer-eval.md`、`plan-merge.md`、`review-eval.md`、`plan-check-eval.md`、`context.md`、`scripts/`（利用量の集計） | 関門②で担当の変更を見直すときと、利用量を前の試験と比べるときに使う |
+| 7-3 まで残す | `roadmap.md`、`stage4-1.md`〜`stage6.md`、`approval-3-2.md`、`flow-redesign.md`、`handover-stage3-5.md`、`handbook-items.md`、`rules-inventory.md`、`translation-guide-candidates.md`、`update-flow-memo.md`、`inheritance/`、`inheritance-trial/` | 残りの段階（工程0、`update.md`、`release.md`、引き継ぎの評価）で読む |
+
+消すときに直すもの：`claude-005-authoring-process.md` の資料の表と、残す文書（`flow-redesign.md`、`handover-stage3-5.md`、`approval-3-2.md` など）から消した文書への案内。

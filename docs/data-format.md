@@ -122,7 +122,7 @@ data/doc-gaps/<exam>/<差のID>.json             「注意」の文。1件1フ�
 
   | 状態 | 付けるとき | 付ける人 |
   |---|---|---|
-  | `draft` | 訳し終えたとき | Codex |
+  | `draft` | 訳し終えたとき | Codex（戻った訳に `checked` などが付いていたら、取り込むときに Claude Code が `draft` に戻す） |
   | `checked` | Claude Code が和訳を英文と照らして確かめ、直すところがなくなったとき | Claude Code |
   | `reviewed` | ユーザーが訳を読んで確認したとき（問題ごと） | ユーザー（ユーザーの指示で Claude Code が付けてもよい） |
 

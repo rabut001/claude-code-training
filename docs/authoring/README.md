@@ -2,7 +2,7 @@
 
 - 状態：**全更新の工程0〜7は使える**（2026-12-26、Claude Code）。まだ書けていないのは、工程8・9の `release.md`（公開の前に書く）と、部分更新の `update.md`・`README-partial.md`（部分更新を始める前に書く）。書く順番は `docs/tasks/claude-005-authoring-process/roadmap.md`
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
-- 元にした検討：`docs/tasks/claude-005-authoring-process/flow-redesign.md` の「4」「5」、`doc-gap-changes.md`、`codex-role.md`。食い違うところは、このフォルダの文書を正とする
+- 検討の記録は `docs/tasks/claude-005-authoring-process/` にある。**作問では読まない**（前の案や前の担当で書いてあるものがある）。食い違うところは、このフォルダの文書を正とする
 
 「最新の〇〇の問題を作って」と頼まれたら、このファイルから始めます。
 ここには、**どの流れで進めるかの分岐**と、どの流れにも共通することだけを書きます。工程ごとの中身は、試験フォルダの `README.md` にあります。
