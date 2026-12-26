@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-3.3-006",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "chat-assistant",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A chat assistant built on Claude answers questions about a software product. In an anonymous survey, many users say that they gave up without the help they needed. The traces show nothing wrong: no errors, no declined requests, and no answers that were cut off. Engineers read a few dozen conversations picked at random, and each one looked acceptable by itself. There are far too many conversations to read them all. The team is allowed to process their text with Claude.",
+  "keep": [
+    "The survey is anonymous, so it does not show which conversations went badly.",
+    "The traces show no errors, no declined requests, and no cut-off answers.",
+    "The conversations that engineers read were picked at random, and each one looked acceptable by itself.",
+    "The team is allowed to process the text of the conversations with Claude."
+  ],
+  "withhold": [
+    "That a check finds only the problems that someone has listed.",
+    "That the pattern shows only when similar conversations are put together."
+  ],
+  "question": "Which approach would best show the team what is going wrong?",
+  "tests": "Surfacing systemic issues that are not visible in individual traces: rules and checks find only problems that are already known. Grouping conversations by what they contain shows problems that nobody has named.",
+  "correct": [
+    {
+      "point": "Have Claude note what each user wanted and how the conversation ended, cluster similar ones, and examine the clusters that often end badly.",
+      "basis": [
+        "S01",
+        "S226"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have Claude check every conversation against a list of the failure types seen in earlier incidents, and count how many conversations match each type.",
+      "why_wrong": "The list holds only known problems, so a problem that nobody has named matches nothing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S226"
+      ]
+    },
+    {
+      "point": "Have Claude score every conversation for helpfulness with one rubric, and follow the average score from week to week on the team's dashboard.",
+      "why_wrong": "An average shows how bad things are, not what goes wrong or for which kind of question.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S226"
+      ]
+    },
+    {
+      "point": "Group the conversations by the response time, stop reason, and token counts in their traces, and examine the groups with unusual values.",
+      "why_wrong": "The conversations end normally, so what goes wrong is in what was said, which these fields do not hold.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Clio: Privacy-preserving insights into AI use",
+      "url": "https://www.anthropic.com/research/clio"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (list of failure types): right if the team wanted to size problems that it already knows.",
+    "Wrong option (average score): right if the team wanted to know whether quality is falling. Scoring live answers belongs to 5.3.",
+    "Wrong option (trace fields): ruled out by 'nothing wrong' in the traces. Right if the conversations ended in errors or were slow.",
+    "Not offered: a rating button and reading the badly rated conversations. Ruled out by 'each one looked acceptable by itself'.",
+    "Do not name the analysis tool of S226. Do not write 'known problems' or 'bottom-up' in the stem.",
+    "Write 'declined requests', not 'refusals'."
+  ]
+}

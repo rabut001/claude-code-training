@@ -1,0 +1,76 @@
+{
+  "id": "ccdvp-og-3.3-005",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "background-jobs",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "Queued jobs use Claude and several tools to process records in many steps. When a step goes wrong, the worker logs the step and its error, and carries on with whatever it has. A job without a usable result at the end logs one closing message, that the task could not be completed. Thousands of jobs a night end this way. An engineer traced one of them to its cause and fixed it, but the number of failed jobs hardly changed.",
+  "keep": [
+    "The worker logs each step that goes wrong, with its error, and carries on with whatever it has.",
+    "All failed jobs log the same closing message.",
+    "Fixing the cause found in one job hardly changed the number of failed jobs."
+  ],
+  "withhold": [
+    "That many different causes end in the same message.",
+    "That one early error causes errors in later steps."
+  ],
+  "question": "Which way of organizing the failed jobs would best show what to fix next?",
+  "tests": "Failure-cohort analysis: group failures by the first step that went wrong and its error, not by how they ended, because different causes end alike.",
+  "correct": [
+    {
+      "point": "Group the jobs by the first step that went wrong and the type of its error, and count the jobs in each group.",
+      "basis": [
+        "S01",
+        "S340"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Take the last step that went wrong before the closing message, with the type of its error, and count the jobs that share it.",
+      "why_wrong": "The last error is often only a result of an earlier one, so different causes fall into the same group.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S340"
+      ]
+    },
+    {
+      "point": "Sort the jobs by how many errors each one logged, and start with those that logged the most, since they are the most seriously broken.",
+      "why_wrong": "One early fault can cause many later errors, so the count shows how far it spread and not what it was.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S340"
+      ]
+    },
+    {
+      "point": "Split the jobs by type of record and by worker, and compare the share that failed in each part, to see where failures are concentrated.",
+      "why_wrong": "This shows where failed jobs are found, not what went wrong; jobs with different causes share a worker and a type of record.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (last step): ruled out by 'carries on with whatever it has'. Right if a job stopped at its first error.",
+    "Wrong option (number of errors): ruled out by the same fact. Right if errors in one job were independent of each other.",
+    "Wrong option (record type and worker): right if the failures were concentrated on one worker or one type of record.",
+    "Not offered, a change to the worker and not a grouping: stopping each job at its first error, or a more detailed closing message.",
+    "Ask how to group many failures. Do not ask for the cause of one job (4.1), and do not say what the engineer's fix was.",
+    "Close to CCDV-P sample 1: do not mention rate limits, length stops, refusals, or retries.",
+    "The options with the first and the last step are close in meaning. Keep different openings for all four options, so that these two do not stand out as a pair."
+  ]
+}

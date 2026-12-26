@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-3.3-004",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "tool-agent",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "An agent built on Claude completes office requests with a set of tools, and the traces of all its runs are stored. When a run ends, application code checks the result and marks the run only as passed or failed. Too many runs fail, although no tool call in them returns an error. An engineer grouped several hundred failed runs by the tools they had called, and nearly all had called the document search tool. The team therefore plans to rewrite this tool.",
+  "keep": [
+    "The traces of all runs are stored, and each run is marked only as passed or failed, with no reason.",
+    "No tool call in the failed runs returns an error.",
+    "The analysis covered the failed runs: nearly all had called the document search tool.",
+    "The team plans to rewrite the tool."
+  ],
+  "withhold": [
+    "That passed runs may call the tool just as often.",
+    "That nobody compared the failed runs with the passed ones."
+  ],
+  "question": "What should the team do first?",
+  "tests": "Failure-cohort analysis: an attribute that is common among failures is a clue only if it is clearly less common among successes.",
+  "correct": [
+    {
+      "point": "Check how often passed runs call the same tool, and look for traits that are much more common in failed runs.",
+      "basis": [
+        "S01",
+        "S226"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pull the traces of several thousand more failed runs, and confirm that the share that called the document search tool stays as high.",
+      "why_wrong": "More failures can only repeat the same share; they cannot show whether it is unusual.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S226"
+      ]
+    },
+    {
+      "point": "Group the failed runs by the arguments they passed to the document search tool, and begin the rewrite with the most common group.",
+      "why_wrong": "This still looks only at failures and takes the tool's guilt as given; passed runs may use the same arguments.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    },
+    {
+      "point": "Rewrite the document search tool so that its results are shorter and clearer, then see whether the share of failed runs goes down.",
+      "why_wrong": "Nothing yet shows that the tool separates failed runs from passed ones, so the work may change nothing.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Clio: Privacy-preserving insights into AI use",
+      "url": "https://www.anthropic.com/research/clio"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by one fact, that only failed runs were grouped.",
+    "Wrong option (more failed runs): right if the sample of failures were too small to trust its share.",
+    "Wrong option (group by arguments): right if the tool were already known to be far more common in failed runs.",
+    "Wrong option (rewrite): right if the comparison had singled out the tool.",
+    "Not offered, about as good but larger: trying a changed tool on a random share of runs and comparing the failure rates.",
+    "Not offered: reading what the tool returned in single failed runs. It returns no error, and finding the origin of one failure is 4.1.",
+    "In the stem, say that failed runs were pulled and grouped. Do not add that passed runs were left out, and do not write 'base rate'."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "ccdvp-og-3.2-002",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "shared-gateway",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Several applications call Claude through a shared gateway, which retries failed calls. Its monthly SLO covers the share of requests that succeed in the end, after any retries. The gateway pages the on-call engineer when the rate of failed calls to Claude, including those it then retries, goes above a fixed threshold. Most pages come from short bursts of overload errors that the retries absorb. Meanwhile, for weeks, a small, steady share of requests from one application failed even after the retries. The SLO was missed that month, and no alert had ever fired for those failures.",
+  "keep": [
+    "The SLO counts how requests end, after any retries; the page counts every failed call, including those that the gateway then retries.",
+    "The bursts are absorbed by the retries.",
+    "The steady failures are a small share, lasted for weeks, and never fired an alert, and the SLO was missed."
+  ],
+  "withhold": [
+    "The term error budget, and that a slow leak can use it up.",
+    "That the page watches something other than what the SLO promises."
+  ],
+  "question": "Which change to the alerting best addresses both problems?",
+  "tests": "SLOs and alerting: alert on how fast the error budget is being used up, not on single failures or a fixed error rate; fast use pages someone, slow use opens a ticket.",
+  "correct": [
+    {
+      "point": "Alert on how fast final failures use up the error budget, with a page for fast use and a ticket for slow use, to match the harm.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Page only when the rate of failed calls stays above the threshold for several minutes, so that short bursts end before anyone is called.",
+      "why_wrong": "It quiets the bursts, but the steady failures never reach the threshold, however long they last.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Apply the same threshold to requests that still fail after the last retry, so that errors which the retries absorb no longer lead to a page.",
+      "why_wrong": "It quiets the bursts and counts the right failures, but a small, steady share still stays below the threshold.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Give each application its own threshold for failed calls, so that trouble in one of them is not hidden in the total of the others.",
+      "why_wrong": "It may bring the steady failures into view, but it still counts calls that a retry repairs, so the bursts keep paging.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    }
+  ],
+  "avoid": [
+    "Wrong option (several minutes): fails because a small, steady share never reaches the threshold. Right if short bursts were the only problem.",
+    "Wrong option (same threshold after retries): fails for the steady failures, because it is the same threshold. Right if the only problem were pages for absorbed errors. This is the most tempting option.",
+    "Wrong option (threshold per application): fails for the bursts, because it still counts failed calls before the retries. Right if a larger application hid a sharp failure of a smaller one.",
+    "Not offered, about as good as the correct option: a low threshold on final failures over a long window next to a high one over a short window; an alert on the share of successful requests in the month so far.",
+    "Not offered, a fix and not alerting: finding out why that application's requests fail.",
+    "Guide only: no source describes error budgets. Do not decide by a burn rate or a window length, and give no numbers.",
+    "Do not write error budget in the stem.",
+    "Write 'failed calls' for attempts and 'requests that fail after the retries' for final failures, in the stem and in the options."
+  ]
+}

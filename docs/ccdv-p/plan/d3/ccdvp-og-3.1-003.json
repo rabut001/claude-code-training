@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "Several applications call Claude through a shared gateway built on the Anthropic SDK. The gateway exports SDK traces, and the Claude API exports its own traces, to one observability platform. The platform discards any span that it receives a second time. A dashboard there sums the output tokens recorded on the spans, to show how much each application uses. Last month's figures were checked long after the month ended. For every application, the dashboard's total was far above the output tokens in Anthropic's usage report.",
+  "situation": "Several applications call Claude through a shared gateway built on the Anthropic SDK. The gateway exports SDK traces, and the Claude API exports its own traces, to one observability platform. The platform discards any span that it receives a second time. A dashboard there sums the output tokens recorded on the spans, to show how much each application uses. Last month's figures were checked long after the month ended. For every application, the dashboard's total was far above the output tokens that Anthropic's usage report showed for that application.",
   "keep": [
     "The SDK and the API both export traces to the same platform.",
     "The platform discards a span that it receives a second time.",
@@ -21,12 +21,13 @@
     "That the same tokens are recorded on several spans of one request."
   ],
   "question": "What is the most likely root cause of the gap?",
-  "tests": "Token metrics: a request's tokens are recorded at several levels of its trace, so a sum over all spans counts them more than once. Count them at one level only.",
+  "tests": "Token metrics: a request's tokens are recorded at several levels of its trace, so a sum over all spans counts them more than once. The SDK's span, the API's span, and the model request span can each hold the same output tokens. Count them at one level only.",
   "correct": [
     {
-      "point": "One request's output tokens are recorded on several spans of its trace, and the dashboard adds up all of these spans.",
+      "point": "One request's output tokens are recorded on several different spans of its trace, and all of these spans are added up.",
       "basis": [
-        "S80"
+        "S80",
+        "S340"
       ]
     }
   ],

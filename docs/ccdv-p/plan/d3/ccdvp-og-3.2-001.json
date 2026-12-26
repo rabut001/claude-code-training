@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-3.2-001",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "web-application",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A web application streams Claude's answers to users while they wait. The team's availability indicator is the share of requests to Claude that get an HTTP 200 status, and it has stayed above its target for months. Yet users keep reporting answers that stop in the middle of a sentence. The copies that the application stores of these answers stop at the same place. The logs show a 200 for each of those requests, and each answer started to appear promptly.",
+  "keep": [
+    "The indicator is the share of requests that get an HTTP 200 status.",
+    "The stored copies stop at the same place, so the browser did not lose the text.",
+    "The reported requests all have a 200, and their answers started promptly."
+  ],
+  "withhold": [
+    "That the status is sent before the answer is complete, so an error can still follow in the stream.",
+    "That an answer cut off by a length limit is a successful response.",
+    "How the reported streams ended (an error event, a stop reason)."
+  ],
+  "question": "Which change would make the indicator best reflect how often users get a usable answer?",
+  "tests": "Service level indicators (SLIs): a good event is a complete, usable answer, not a successful status, because a stream can fail or be cut off after the 200.",
+  "correct": [
+    {
+      "point": "Count a request as good if its stream ends without an error and the stop reason shows a finished answer, since users need all of it.",
+      "basis": [
+        "S10",
+        "S14",
+        "S24",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Break the indicator down by route and by minute, so that short dips in one part of the application are no longer averaged away.",
+      "why_wrong": "There is no dip to find. Every cut-off answer has a 200, so it counts as good in every slice.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Count a request as good only if the first words of its answer reach the user within a set time, since waiting is what users notice.",
+      "why_wrong": "The reported answers started promptly, so they would still count as good. They fail after the first words.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10",
+        "S24"
+      ]
+    },
+    {
+      "point": "Report rate-limit, overload, and server-error statuses as separate shares, so that each kind of failed request stands out on the dashboard.",
+      "why_wrong": "The reported requests have none of these statuses. An error inside a stream comes after the 200.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S10",
+        "S24"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    },
+    {
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (slices): fails because the cut-off answers have a 200 in every slice. Right if one route were returning error statuses and the total hid it.",
+    "Wrong option (time to first words): fails because the reported answers started promptly. Right if users complained about a slow start.",
+    "Wrong option (separate error statuses): fails because each reported request has a 200. Right if requests failed with error statuses and the team had to tell the kinds apart.",
+    "Correct option: a dropped connection is covered too, because such a stream has no stop reason that shows a finished answer.",
+    "Not offered, fixes and not indicators: a higher output limit, a retry after an error in the stream.",
+    "Not offered, about as good as the correct option: the user's browser reports whether the answer arrived in full.",
+    "Do not show how the streams ended. Do not say that the status is sent first.",
+    "Stay away from CCDV-F 2612 sample 1 (the end of a block mistaken for the end of the response) and from 2.1-006 (a refusal in mid-response). Do not mention refusals or block events."
+  ]
+}
