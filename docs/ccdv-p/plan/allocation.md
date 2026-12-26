@@ -81,3 +81,26 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-2.4-009 | evidence | symptom | single | 12 | grounding practices | 根拠が渡っているなら、直すのは使い方 | background-jobs | trace | 正しい一節は渡っているのに、どこにもない条件が答えに足される | 検索を直す手は誤りになる。引用を付ければ必ず正しい、と書かない |
 
 数の内訳（29問）：型は symptom 12・direct 9・tradeoff 6・knowledge 2、形式は single 27・multi 2。「数値」で決まる問題は0。「ガイド外」は10問（ほかに 2.1-007 は、停止の理由の名前を出すかで決まる）。D2 の36問では、型が direct 11・symptom 16・tradeoff 7・knowledge 2、複数選ぶ問題が3問。形は mechanism 21・evidence 9・fit 6・control 0（捨てた 2.1-008 を除く）。
+
+## D3 Observability and Production Monitoring
+
+22問（3.1 が8問、3.2 が7問、3.3 が7問。2026-12-26 夜、並行の「C」）。列の意味は D2 と同じ。切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。
+
+- ほかの自作の3試験の正解の文を語で検索した。CCAR-P 2612 の 3.4（5問）は「何を測って知らせるか」の話なので、同じ筋を使わない：黙って落ちた代わりの経路の割合（001）、ツールごとの失敗率（002）、サブエージェントごとのトークン（003）、テナントごとの合格率（004）、毎日の抜き取り採点を社内だけで行う（005）。
+- キャッシュの欄を費用の計算に入れ忘れる話（ccdvf2612-og-5.3-007）も使わない。3.1 の切り口6は、これと重なるので外した。
+- 選択肢の長さ、語数、結び方は `parallel.md` の「5」。
+
+### 3.1（8問。`b31`）
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.1-001 | mechanism | direct | multi | 1、11 | distributed traces for tool calls、content-capture configuration | スパンは、その処理を動かした所だけが記録する。本文を記録しない設定でも、自分で付けた ID の文字はそのまま出る | tool-agent | trace | API 側のトレースだけを出していて、モデルの呼び出しの間が空白になる。会話の ID の欄に、客のメールアドレスが見える | ガイド外（SDK 側のトレース）。2つの症状に1つずつ手が対応する。片方の手がもう片方の前提にならないこと |
+| ccdvp-og-3.1-002 | mechanism | direct | single | 2 | distributed traces | 呼び出しと一緒にトレースの文脈を渡したときだけ、1つのトレースにつながる | web-application | trace | 自作の HTTP クライアントで API を呼び、アプリのスパンと Claude のスパンが、別々のトレースとして届く | ガイド外（`traceparent`）。選択肢には名前と効き目の両方を書く |
+| ccdvp-og-3.1-003 | evidence | symptom | single | 4 | token and cost metrics | 同じトークンが、トレースの複数の段に出る | shared-gateway | cost-usage | スパンから作ったトークンの集計が、使用量のレポートよりずっと多い。同じスパンは2度届いていない | 数はスパンのものだと書く。差は言葉で書き、読み手に足し算をさせない。`root-cause` でもよい |
+| ccdvp-og-3.1-004 | mechanism | knowledge | single | 7a | cache-performance diagnostics | 診断は2つの要求を比べるもので、前の要求でも頼んでいないと比べられない | chat-assistant | config | 公開のあとキャッシュの読み取りがなくなった。ミスのあとに1回だけ診断を頼んだが、答えが返らない | ガイド外（診断の仕組み）。名前とふるまいを組にする。欄の名前だけで決めない |
+| ccdvp-og-3.1-005 | mechanism | direct | single | 8 | grounding traceability | 引用の位置は、その要求の中でしか意味を持たない | knowledge-assistant | architecture | 数週間後に「どの文章が根拠か」を調べる。残っているのは答えと、引用の文書の番号だけで、文書は改訂された | 正解は「何を記録するか」。ccdvf2612-og-6.4-004（出典が1つにまとまる）と分ける。検索の誤りは 2.4 |
+| ccdvp-og-3.1-006 | mechanism | symptom | single | 9 | reasoning traceability | 思考の文は、要約を頼まないかぎり空で返る | background-jobs | trace | 応答を全部記録しているのに、思考のブロックが空で、誤った判断をたどれない | ガイド外（表示の設定）。表示の設定をしていない、と書くのはよいが、原因と読める書き方にしない。要約で推論の全部が見えるとは書かない |
+| ccdvp-og-3.1-007 | control | direct | single | 10 | content-capture configuration under privacy constraints such as zero-data-retention | ZDR が守るのは Anthropic の側の保存で、自分たちの監視の基盤への写しは守らない | multi-tenant-service | requirement | ZDR で動くサービスが、遅い要求を調べるために、本文ごと外の監視の基盤へ送ろうとしている | 遅さを調べるだけなら、本文のない記録で足りる。規制の名前、契約の話を書かない。「ZDR なら本文の記録はできない」と書かない |
+| ccdvp-og-3.1-008 | mechanism | direct | single | 12 | structured log events | 1件ごとの詳しい記録はログのイベントに置き、メトリクスのラベルは種類の少ないものだけにする | document-pipeline | config | 失敗したツール呼び出しを探すために、要求の ID をメトリクスのラベルに足したら、基盤が遅くなり、1件ずつは追えないまま | 4つの選択肢に「ログ」を出し、正解だけの印にしない |
+
+数の内訳（3.1）：型は direct 5・symptom 2・knowledge 1、形は mechanism 6・evidence 1・control 1、複数選ぶ1、「数値」0、「ガイド外」4。

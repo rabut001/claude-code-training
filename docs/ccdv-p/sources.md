@@ -268,6 +268,8 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S228 | Anthropic: Next-generation Constitutional Classifiers | https://www.anthropic.com/research/next-generation-constitutional-classifiers | 記事 | 7.1 |
 | S229 | Anthropic: Containing AI agents with honeytokens | https://www.anthropic.com/research/honeytokens | 記事 | 7.2 |
 | S230 | Anthropic: Redesigning source control at Anthropic | https://www.anthropic.com/research/redesigning-source-control | 記事 | 8.1 |
+| S340 | Claude API: OpenTelemetry span reference | https://platform.claude.com/docs/en/api/opentelemetry/spans.md | Claude API | 3.1, 3.3 |
+| S341 | Claude API: Configure thinking | https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md | Claude API | 3.1 |
 
 ## スキルごとの資料
 
