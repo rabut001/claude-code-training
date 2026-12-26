@@ -342,6 +342,7 @@
 | redline | 赤入れ | 「修正履歴」は、履歴の機能と読める |
 | lookup（注文・記録など） | 照会 | 「検索」だと、探す処理に読める |
 | title / passage / retrieve | 題名 / 一節 / 取得 | search（検索）と一緒に出るとき |
+| retrieval（search と区別するとき） | 取得 | 根拠を取得する過程全体。search は、その中で一節を見つける「検索」の段階 |
 | check / confirm | 検査 / 確認 | 自動の検査を「確認」にしない |
 | hold / pause（支払い） | 保留 | |
 | throttling | 処理速度を落とす制御 | |
