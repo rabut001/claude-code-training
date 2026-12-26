@@ -10,26 +10,26 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs only the answer's text and the `document_index` value in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, as the policy read on that day. By then, some policies have been revised and the search collection has been rebuilt, and nobody can tell what the logged values refer to.",
+  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs only the answer's text and the `document_index` value in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, in the policy's wording at that time. By then, some policies have been revised and the search collection has been rebuilt, and nobody can tell what the logged values refer to.",
   "keep": [
     "Each request sends the retrieved passages as documents, with citations on.",
     "The log holds the answer's text and the `document_index` value in each citation, and nothing else about the sources.",
-    "Weeks later, reviewers need the passage and its policy, as the policy read on the day of the answer.",
+    "Weeks later, reviewers need the passage and its policy, in the policy's wording at the time of the answer.",
     "Policies are revised and the search collection is rebuilt in the meantime."
   ],
   "withhold": [
     "That a `document_index` value is only a position in the list that one request sent.",
-    "That the log lacks the order in which the request sent its documents.",
+    "That a `document_index` value must be looked up while the service still has the request's list of documents.",
     "That a document's context field does not come back in a citation."
   ],
   "question": "Which change best lets reviewers find this out?",
   "show": [
     "document_index"
   ],
-  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. At answer time, record which policy and version stood at each position, with the quoted text.",
+  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. Resolve it at answer time to a lasting policy ID and version, and log those with the quoted text.",
   "correct": [
     {
-      "point": "Also log the policy ID and version of every document that the request sent, in order, and the quoted text from every citation.",
+      "point": "With each citation, also log the quoted text and the ID and version of the policy that its index points to.",
       "basis": [
         "S68"
       ]
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "With every answer, also log the search query and settings, so that reviewers can repeat the search and see the passages that Claude received.",
+      "point": "Also log the search query and settings for every answer, so that reviewers can repeat the search and see the passages that Claude received.",
       "why_wrong": "The collection has been rebuilt from revised policies, so the same search can return other text.",
       "kind": "judgment",
       "trap": "after-the-fact",
@@ -73,10 +73,10 @@
     "Wrong option (quoted text and positions): ruled out by 'which passage of which policy'. Right if there were only one policy and it never changed.",
     "Wrong option (repeat the search): ruled out by 'the search collection has been rebuilt'. Right if the collection never changed.",
     "Not offered, as good as the correct option but more to store: logging the full text of all the passages that the request sent, with their policy IDs and versions.",
-    "Not offered, as good as the correct option: looking up each `document_index` value at answer time, and logging that policy's ID and version with the citation. It is the same record, already resolved.",
+    "Not offered, as good as the correct option but it also keeps documents that no citation used: logging the policy ID and version of every document that the request sent, in order, with the quoted text from every citation.",
     "Not offered, as good as the correct option but it also changes the request: putting the policy ID and version in each document's title, and logging the title and quoted text from every citation.",
     "Not offered: logging the policy IDs without their versions. It is too close to the correct option.",
-    "The source shows that a citation returns the quoted text, and that a document index counts the documents of one request. No source recommends keeping the ordered list of policy IDs and versions: that follows from what the index counts.",
-    "Do not say in the stem what `document_index` counts or which other fields a citation has. Call the policies' store the 'search collection', so that 'index' has one meaning. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
+    "The source shows that a citation returns the quoted text, and that a document index counts the documents of one request. No source recommends logging the policy ID and version with each citation: that follows from what the index counts.",
+    "Do not say in the stem or the options what `document_index` counts or which other fields a citation has. Call the policies' store the 'search collection', so that 'index' has one meaning. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
   ]
 }
