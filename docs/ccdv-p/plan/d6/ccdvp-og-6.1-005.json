@@ -2,59 +2,72 @@
   "id": "ccdvp-og-6.1-005",
   "domain": "d6",
   "ts": "6.1",
-  "setting": "tool-agent",
+  "setting": "chat-assistant",
   "material": "cost-usage",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "direct",
+  "difficulty": 3,
+  "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An agent built on Claude completes jobs for users by calling tools in a loop. To forecast spend, the team multiplies the average cost of one model call by a number of calls for each expected user. Both values were first measured at launch. The number of users and the number of jobs that each user starts have matched the plan, but spend soon passed the forecast. The team has since updated both values from recent usage several times, and each time, spend passed the forecast again within weeks. Over the same months, users have been giving the agent longer and longer jobs.",
+  "situation": "A support assistant holds long conversations with customers and uses prompt caching for the conversation history. The team forecast its cost from a pilot, in which employees typed prepared conversations from a script. In production, the same build serves far more conversations at once, and customers answer on their phones between other tasks. The number of turns per conversation and the tokens per turn match the pilot. However, the cost per conversation is well above the forecast: per turn, `cache_creation_input_tokens` is much higher than in the pilot, and `cache_read_input_tokens` is much lower.",
   "keep": [
-    "The agent works in a loop of model calls and tools.",
-    "The forecast is the average cost of one call, multiplied by a number of calls per expected user.",
-    "The number of users and the number of jobs match the plan.",
-    "The team has updated both values from recent usage several times, and spend passed the forecast again each time.",
-    "Jobs keep getting longer."
+    "The conversations are long, and the history is cached.",
+    "In the pilot, employees typed prepared conversations from a script; in production, customers answer on their phones between other tasks.",
+    "Production serves far more conversations at once, with the same build.",
+    "Turns per conversation and tokens per turn match the pilot.",
+    "`cache_creation_input_tokens` is much higher and `cache_read_input_tokens` much lower than in the pilot."
   ],
   "withhold": [
-    "That the forecast has no value for the length of a job.",
-    "That a longer job makes more calls.",
-    "That each later call sends a longer history, so it costs more."
+    "That a cache entry has a lifetime, that each use refreshes it, and that it expires when nobody uses it.",
+    "That customers leave long gaps between turns, as a finding or as the cause.",
+    "That the number of open conversations does not remove entries from the cache."
   ],
-  "question": "Which change would most improve the forecast?",
-  "tests": "Cost modeling: an agent's cost depends on how many model calls a job takes and on the history that is sent again with each call. The unit to forecast is a whole job, by length, not a call or a user.",
+  "question": "Which driver should the team add to the forecast model?",
+  "tests": "Cost modeling and forecasting with prompt caching: a cache entry lives for a set time that each use refreshes. With the same turns and tokens, the time between turns decides whether the history is read from the cache or written again, so a forecast needs that time as a driver.",
   "correct": [
     {
-      "point": "Estimate a whole job's cost from its number of model calls and the history sent with each, and project the trend in calls per job.",
-      "basis": ["S32"]
+      "point": "The time that passes between consecutive turns of the same conversation.",
+      "basis": [
+        "S51",
+        "S32"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Count the tokens of each job's opening prompt with the token counting API, and use that count in place of the average cost per call.",
-      "why_wrong": "The count covers the input of one request. It says nothing about the later calls, where a longer job adds its cost.",
+      "point": "The number of conversations that are open at the same time.",
+      "why_wrong": "A Claude cache entry ends when it goes unused for its lifetime. Other open conversations do not push it out, and they do not refresh it either, because their histories are different prefixes.",
       "kind": "knowledge",
-      "trap": "wrong-scope",
-      "basis": ["S56"]
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
     },
     {
-      "point": "Use the cost of a high-percentile call in place of the average, so that the forecast allows for the most expensive calls as well.",
-      "why_wrong": "The forecast would still have no place for the length of a job, so it would fall behind again as jobs get longer.",
-      "kind": "judgment",
-      "trap": "rarer-not-removed",
-      "basis": ["S32"]
+      "point": "The share of requests that are below the minimum cacheable prompt length.",
+      "why_wrong": "A prompt below the minimum is processed without caching, so both cache fields are 0. Here `cache_creation_input_tokens` rose, so the history is being written to the cache.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
     },
     {
-      "point": "Update the expected number of users each week from recent sign-ups, so that the forecast follows growth in the user base more closely.",
-      "why_wrong": "The number of users already matches the plan, so it does not explain the gap.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "The input tokens that the token counting endpoint returns for requests with `cache_control` set.",
+      "why_wrong": "Token counting gives an estimate without using caching logic, even when `cache_control` is present. It cannot show whether tokens will be written or read, and tokens per turn already match.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S56"
+      ]
     }
   ],
   "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
     {
       "title": "Claude API: Optimizing for cost and intelligence",
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
@@ -65,12 +78,14 @@
     }
   ],
   "avoid": [
-    "Wrong option (count the opening prompt): ruled out by the loop of many calls. Right if each job were a single request with a long input.",
-    "Wrong option (high-percentile call): ruled out by the jobs that keep getting longer, which a cost per call does not show. Right if the number of calls were stable and only their size varied.",
-    "Wrong option (update the number of users): ruled out by the number of users matching the plan. Right if sign-ups had passed the plan.",
-    "Do not write in the stem that longer jobs make more calls or that the history is sent again.",
-    "Give no amounts, prices, or number of calls. Nothing is calculated.",
-    "Not offered: updating the average cost and the number of calls from recent usage. The stem says that the team did this several times and spend passed the forecast again.",
-    "ccdvp-og-1.3-002 compares designs by cost per finished job, and ccdvp-og-2.2-009 estimates a limit. This item is about what drives a spend forecast."
+    "Wrong option (open conversations): the one most likely to be chosen, because many caches drop entries when they are full, and production does have more conversations at once. Right for a forecast of throughput or rate limits.",
+    "Wrong option (minimum length): right if many production requests were short and both cache fields were 0.",
+    "Wrong option (token counting): right if the prompts themselves had grown, or the model had changed.",
+    "Do not write lifetime, expire, idle, pause, gap, or 5 minutes in the question. The scripted pilot and the customers on their phones are given as background, next to the higher number of conversations.",
+    "Keep 'the same build': it shows that the prompts did not change, so a broken prefix is not the cause.",
+    "Not offered: the cache-read share measured in production. It would correct the total, but it is a result and not a driver.",
+    "Not offered: the 1-hour cache duration or keep-alive requests. They lower the cost; the question is about the forecast.",
+    "No prices, multipliers, shares, or calculations.",
+    "Near ccdvp-og-6.2-008 (cause of a slow first request after a quiet period): here the question is which driver the cost forecast lacks."
   ]
 }
