@@ -10,9 +10,10 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "select-n",
-  "situation": "An internal Agent SDK service runs shell commands at the request of many employees. One deployment serves them all and calls Claude with a single API key. The service exports its telemetry events to a log store, where the team builds an audit report from the tool result events, with command details turned on. Every command that ran is in the report, but all entries carry the same identity. A policy hook is also known to refuse some commands each day, and none of those appear.",
+  "situation": "An internal Agent SDK service runs shell commands at the request of signed-in employees. One deployment serves them all and calls Claude with a single API key. The team builds an audit report from the tool result events in the service's telemetry, with command details turned on. Every command that ran is in the report, but all entries carry the same identity. A policy hook is also known to refuse some commands each day, and none of those appear.",
   "keep": [
-    "One deployment and one API key serve many employees.",
+    "Employees sign in to the service, so it knows who makes each request.",
+    "One deployment and one API key serve them all.",
     "The audit report is built from the tool result events.",
     "Every command that ran is in the report, and all entries carry the same identity.",
     "The hook refuses some commands each day, and none of them appear in the report."
@@ -26,13 +27,13 @@
   "tests": "Audit logging and agent identity: events carry the identity of the calling credential, not of the end user, and a refused call appears in a permission decision, not in a tool result.",
   "correct": [
     {
-      "point": "Attach the requesting employee's identity to the telemetry of each agent run when the service starts it.",
+      "point": "Attach the requesting employee's identity to the telemetry of each agent run, so that every event carries it.",
       "basis": [
         "S117"
       ]
     },
     {
-      "point": "Add the permission decision events to the report, alongside the tool result events that it already uses.",
+      "point": "Add permission decision events to the report, so that it no longer depends on tool result events alone.",
       "basis": [
         "S117",
         "S160"
@@ -50,7 +51,7 @@
       ]
     },
     {
-      "point": "Replace the API key with workload identity federation, so that events carry a named service account.",
+      "point": "Replace the API key with workload identity federation, so that each event names a service account instead of a key.",
       "why_wrong": "The service account is still the service's own identity, shared by all employees.",
       "kind": "judgment",
       "trap": "control-for-other-property",
