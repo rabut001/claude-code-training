@@ -6,52 +6,23 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
-  "answer": [
-    "d"
-  ],
+  "answer": ["c"],
   "en": {
-    "question": "A nightly job sends Claude the rule document of each grant program and stores the eligibility conditions that Claude lists. The prompt asks for one condition per line, with a citation for each, and `citations.enabled` is `true` on every document. Reviewers find conditions in the stored lists that no document contains. They then go through the citations in the saved responses, and every one of them supports the line it is attached to. Which change would most effectively keep such conditions out of the stored lists?",
+    "question": "An agent on the Messages API answers support staff's questions. The first user message holds the support handbook as a `document` block. For release notes, Claude calls a custom tool, which returns the title and matching passage of a wiki page as `text` blocks in the `tool_result`. The user interface shows the `citations` in Claude's answer as source notes. Sentences drawn from the handbook carry `citations`. Sentences drawn from the release notes agree with the returned passages but carry none. Which change would most effectively give these sentences source notes as well?",
     "options": [
-      {
-        "id": "a",
-        "text": "Add `output_config.format` with a schema in which every condition has a required field for its source quote.",
-        "note": "A required field makes Claude fill it, not find a source, and the API rejects citations combined with this format."
-      },
-      {
-        "id": "b",
-        "text": "Send each document as custom content with one clause per block, so that every citation names a single clause.",
-        "note": "Smaller blocks make citations more precise, but these are already right, and a line without one stays in the list."
-      },
-      {
-        "id": "c",
-        "text": "In code, compare the `cited_text` of every citation with the document, and reject lines where the two differ.",
-        "note": "The API takes `cited_text` from the document itself, so the two always agree, and uncited lines are never compared."
-      },
-      {
-        "id": "d",
-        "text": "In code, look for at least one citation on every line of the response, and reject lines that have none.",
-        "note": "Every returned citation holds, so the invented conditions are lines without one; the feature does not guarantee a citation for every line."
-      }
+      { "id": "a", "text": "Have the tool add the page's URL to each `text` block, and tell Claude in the system prompt to cite that URL after each sentence.", "note": "Claude would write the URL as ordinary answer text, so the `citations` that the interface reads would still be missing." },
+      { "id": "b", "text": "Have the application place each passage as a `text` block in the user message that holds the handbook, next to the `document` block.", "note": "Position is not the cause: Claude cannot cite a plain `text` block in a user message either." },
+      { "id": "c", "text": "Return each passage from the tool as a `search_result` block with citations enabled, and give the wiki page as its source.", "note": "A `search_result` block carries text with its source and title, so Claude can cite it even when a custom tool returns it." },
+      { "id": "d", "text": "Set `output_config.format` to a JSON schema in which every sentence of the answer has a required field for its source page.", "note": "The API rejects a request that combines `output_config.format` with citations, which the handbook already uses." }
     ],
-    "explanation": "The citations feature makes returned citations point to real text, but Claude can still write uncited claims, so code must check that each claim has a citation."
+    "explanation": "Claude attaches citations only to content sent in a citable form, such as a `document` or `search_result` block, so retrieved passages need that form too."
   },
-  "ja": {
-    "status": "todo"
-  },
+  "ja": { "status": "todo" },
   "references": [
-    {
-      "title": "Claude API: Citations",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
-    },
-    {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
-    }
+    { "title": "Claude API: Search results", "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md" },
+    { "title": "Claude API: Citations", "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md" }
   ],
-  "source": {
-    "kind": "original",
-    "license": "MIT"
-  }
+  "source": { "kind": "original", "license": "MIT" }
 }
