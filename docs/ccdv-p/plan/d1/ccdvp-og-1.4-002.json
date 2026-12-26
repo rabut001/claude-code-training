@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-1.4-002",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "web-application",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A web application holds long conversations with Claude and uses prompt caching. When a user switches the working mode during a conversation, the application fetches that mode's current rules, which administrators edit during the day, and rewrites the system prompt with them. Usage data show that the first request after a switch writes the entire conversation to the cache again, whereas other requests read it. A switch should cost about as much as any other turn, and the rules must hold even when a user asks for something else. The model and platform support all current API features for instructions and caching.",
+  "keep": [
+    "The application rewrites the system prompt at each mode switch.",
+    "The rules are fetched at the switch, because administrators edit them during the day.",
+    "The first request after a switch writes the entire conversation to the cache again; other requests read it.",
+    "Two requirements: a switch costs about as much as any other turn, and the rules hold even when a user asks for something else.",
+    "The model and platform support all current API features for instructions and caching."
+  ],
+  "withhold": [
+    "That the system prompt comes before the messages in the cached prefix.",
+    "That a system message can be added in the middle of the messages.",
+    "That a user message has only the end user's priority."
+  ],
+  "question": "Which design for the mode switch best meets both requirements?",
+  "tests": "Cache-safe instruction changes: the system prompt comes before the whole history in the cached prefix, so any change to it misses the cache for every message after it. A system message appended to the end of the history leaves the prefix unchanged and keeps operator priority.",
+  "correct": [
+    {
+      "point": "Leave the system prompt unchanged, and append the new mode's rules to the end of the history as a system message.",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Leave the system prompt unchanged, and put the new mode's rules at the start of the user's next message, after the history that is already cached.",
+      "why_wrong": "The cache still matches, but Claude treats a user message as coming from the end user, so the rules do not reliably win when the user asks for something else.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S50"
+      ]
+    },
+    {
+      "point": "Keep all the existing text of the system prompt, and add the new mode's rules after it, so that nothing already cached is rewritten.",
+      "why_wrong": "Even an added sentence changes the system prompt, and every message comes after it in the prefix, so the whole conversation still misses the cache.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    },
+    {
+      "point": "Continue to rewrite the system prompt, and choose a longer cache lifetime, so that the conversation is still cached when a user changes mode.",
+      "why_wrong": "The entry has not expired. The request no longer matches it, because the system prompt in front of the conversation has changed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mid-conversation messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (user message): ruled out by the requirement that the rules hold even when a user asks for something else. Right if the text were only information for the next answer.",
+    "Wrong option (add to the system prompt): ruled out by how the prefix is matched; no extra fact is needed. It would be fine for a new conversation with no history.",
+    "Wrong option (longer lifetime): ruled out by the fact that the writes come with each switch, not after a pause. Right if users came back after a long break and found the cache expired.",
+    "Putting the rules of every mode in the system prompt from the start is ruled out by one fact: administrators edit the rules during the day.",
+    "Do not offer any option about where to place cache breakpoints (close to CCDV-F 2612 sample 2; also skill 6.1).",
+    "Do not mention rejected requests or thinking blocks; the symptom is cache use only.",
+    "Do not name a model. In the stem, do not say that system messages can appear inside the conversation."
+  ]
+}
