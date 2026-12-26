@@ -6,68 +6,48 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "A documentation assistant uses hybrid search: it merges keyword and embedding results into one long list of candidates and, to keep prompts short, passes only the first few to Claude, which answers from them. The team tests the assistant on questions whose correct passage is known. That passage is almost always among the candidates, but it is often too far down the list to be passed on. When it does reach Claude, the answer is almost always correct. Which change would most improve the answers?",
+    "question": "A documentation assistant merges BM25 and embedding results into 150 candidate chunks and, to keep prompts short, passes the top five to Claude. On questions with labeled source chunks, recall@150 is close to perfect, but recall@5 is poor. The groundedness score of the answers is high, yet users often say that an answer misses the point. The team can accept slightly slower responses. Which change should the team try first?",
     "options": [
       {
         "id": "a",
-        "text": "Retrieve a longer list of candidates, so that the correct passage is found for more of the questions.",
-        "note": "The correct passage is already among the candidates almost every time; a longer list leaves it just as far down."
+        "text": "Raise the number of candidates that each retriever returns before the merge.",
+        "note": "Recall@150 is already close to perfect, so the source chunks are among the candidates; adding more changes almost nothing."
       },
       {
         "id": "b",
-        "text": "Add a short description of its source document to each chunk before indexing, so that searches can find chunks that lack context.",
-        "note": "This helps searches find passages they miss, but they already find the correct one almost every time."
+        "text": "Rerank the merged candidates before the list is cut to five.",
+        "note": "The source chunks are found but ranked below the cut; a reranker scores each candidate against the question and moves them up."
       },
       {
         "id": "c",
-        "text": "Have Claude quote a supporting passage before it answers, so that each statement is based on the passages it received.",
-        "note": "Claude already answers correctly when it receives the passage, and it cannot quote one that was not passed on."
+        "text": "Have Claude check each claim in its answer against the chunks it received.",
+        "note": "Groundedness is already high: the answers follow the chunks they receive, but those are the wrong chunks."
       },
       {
         "id": "d",
-        "text": "Add a reranker that scores all the candidates against the question, so that the few passed to Claude are the most relevant ones.",
-        "note": "When the evidence is found but ranked too low, fix the order: a reranker moves the best candidates to the top."
+        "text": "Rewrite each question in several ways and pool the results of all versions.",
+        "note": "This widens the candidate set, which already holds nearly every source chunk; the cut to five stays the same."
       }
     ],
-    "explanation": "Repair the retrieval stage that loses the evidence: search decides which passages are found, and reranking decides which of them reach the model."
+    "explanation": "Recall@k is the share of source chunks found in the top k: when it is high at 150 but poor at five, repair the ranking."
   },
   "ja": {
-    "status": "checked",
-    "question": "ある文書アシスタントはハイブリッド検索を使い、キーワード検索と埋め込み検索の結果を1つの長い候補リストに統合しています。プロンプトを短く保つため、先頭の数件だけを Claude に渡し、Claude はそれらをもとに回答します。チームは、正しい一節が分かっている質問でアシスタントをテストしています。その一節はほぼ毎回候補に含まれていますが、順位が低すぎて Claude に渡されないことがよくあります。その一節が Claude に届くと、回答はほぼ毎回正解です。回答の改善に最も効果的な変更はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "より多くの質問で正しい一節が見つかるように、取得する候補リストを長くする",
-        "note": "正しい一節はすでにほぼ毎回候補に含まれています。リストを長くしても、その順位は同じく低いままです。"
-      },
-      {
-        "id": "b",
-        "text": "文脈が不足しているチャンクを検索で見つけられるように、インデックスの作成前に、各チャンクに元の文書の短い説明を加える",
-        "note": "これは検索で見落とす一節を見つける助けになりますが、すでにほぼ毎回、正しい一節は見つかっています。"
-      },
-      {
-        "id": "c",
-        "text": "回答の各記述が Claude の受け取った一節に基づくように、回答の前に根拠となる一節を引用させる",
-        "note": "Claude はすでに、その一節を受け取れば正しく回答しており、渡されていない一節を引用することはできません。"
-      },
-      {
-        "id": "d",
-        "text": "Claude に渡す数件が最も関連性の高いものになるように、質問に照らしてすべての候補を採点するリランカーを追加する",
-        "note": "根拠が見つかっているのに順位が低すぎるときは、並び順を直します。リランカーは最適な候補を先頭に移します。"
-      }
-    ],
-    "explanation": "取得の過程のうち、根拠が失われている段階を修正します。検索はどの一節が見つかるかを決め、リランキングはそのうちどれがモデルに届くかを決めます。"
+    "status": "todo"
   },
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
       "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     }
   ],
   "source": {
