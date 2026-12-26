@@ -10,16 +10,16 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. During each run, the console shows Claude's text messages, permission prompts, and a stop button. In telemetry, the team compares two groups of engineers who do similar tasks. For newer engineers, most edits and commands run after a permission prompt. For experienced engineers, most of them match an allow rule. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. The team wants to support the way the experienced engineers supervise the agent.",
+  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. During each run, the console shows Claude's text messages, permission prompts, and a stop button. In telemetry, the team compares two groups of engineers who do similar tasks. For most accepted edits and commands, the `tool_decision` event has the source `user_temporary` for newer engineers and `config` for experienced ones. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. The team wants to support the way the experienced engineers supervise the agent.",
   "keep": [
     "What the console shows during a run: text messages, permission prompts, a stop button.",
-    "The two groups do similar tasks; most edits and commands run after a permission prompt for newer engineers, and match an allow rule for experienced ones.",
+    "The two groups do similar tasks; the `tool_decision` source of most accepted edits and commands is `user_temporary` for newer engineers and `config` for experienced ones.",
     "Experienced engineers interrupt more turns, usually to correct Claude's approach.",
     "The question asks what supports the way the experienced engineers supervise, not what makes oversight strongest."
   ],
   "withhold": [
     "What the experienced engineers' way of supervising is: watching and stepping in, not approving each call.",
-    "That a call matching an allow rule raises no prompt, so it does not appear in the console during the run.",
+    "What the two source values mean, and that a call allowed by configuration raises no prompt, so it does not appear in the console during the run.",
     "What the auto mode classifier judges, and what happens at the `max_turns` limit."
   ],
   "question": "Which change would best support the way experienced engineers supervise the agent?",
@@ -27,43 +27,64 @@
   "correct": [
     {
       "point": "Stream each tool call and diff to the engineer while Claude is still working.",
-      "basis": ["S215", "S121", "S111"]
+      "basis": [
+        "S215",
+        "S160",
+        "S111"
+      ]
     }
   ],
   "wrong": [
     {
       "point": "Ask the engineer to approve each edit and command at a prompt before it runs.",
-      "why_wrong": "It puts these engineers back to approving each action, which is how the newer ones supervise. Their allow rules and frequent interruptions show another way: they let calls run and step in when something needs correcting. Approving every action adds friction without necessarily adding safety.",
+      "why_wrong": "It puts these engineers back to approving each action, which is how the newer ones supervise. Their calls allowed by configuration and their frequent interruptions show another way: they let calls run and step in when something needs correcting. Approving every action adds friction without necessarily adding safety.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": ["S215"]
+      "basis": [
+        "S215"
+      ]
     },
     {
       "point": "Run the sessions in `auto` permission mode, with its classifier reviewing calls before they run.",
       "why_wrong": "The classifier takes the place of a human approver and blocks risky or unrequested actions. It does not judge whether the approach to the code is right, which is what the engineers correct, and it shows them nothing more.",
       "kind": "knowledge",
       "trap": "control-for-other-property",
-      "basis": ["S170", "S211"]
+      "basis": [
+        "S170",
+        "S211"
+      ]
     },
     {
       "point": "Set a lower `max_turns` for each run, with the engineer checking the work at every stop.",
       "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before, so it does not help them notice when to step in.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S111", "S215"]
+      "basis": [
+        "S111",
+        "S215"
+      ]
     }
   ],
   "references": [
-    { "title": "Anthropic: Measuring AI agent autonomy in practice", "url": "https://www.anthropic.com/research/measuring-agent-autonomy" },
-    { "title": "Agent SDK: Handle approvals and user input", "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md" },
-    { "title": "Claude Code: Choose a permission mode", "url": "https://code.claude.com/docs/en/permission-modes.md" }
+    {
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Claude Code: Choose a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
+    }
   ],
   "avoid": [
-    "Do not cite `tool_decision` source values. In Agent SDK apps, calls that match an earlier one-time or session approval also report `user_temporary`, so the value does not show approval call by call.",
-    "Do not say in the stem that calls matching an allow rule run without a prompt or stay out of the console. The note on the correct option says it.",
+    "The `tool_decision` source values are shown without their meaning; the explanation gives it. Do not write that `user_temporary` shows approval call by call: in Agent SDK apps, calls that match an earlier session approval also report it (S160). It only traces back to a person's choice at a prompt.",
+    "Do not say in the stem that calls allowed by configuration run without a prompt or stay out of the console. The note on the correct option says it.",
     "Options name the change and where it applies, with no 'so that' clause. The correct option makes one change, as the others do: visibility. Do not add a way to send messages; the console already has a stop button.",
     "Do not describe the experienced engineers' way of supervising in the stem, or write that oversight has moved, weakened, or stayed the same. Do not ask what makes oversight strongest: approving every call could then be defended.",
-    "Wrong option (approve each call): ruled out by the allow rules and the interruptions, which show another way of supervising. Right if the calls could not be undone, or if these engineers hardly ever interrupted and needed closer control.",
+    "Wrong option (approve each call): ruled out by the source `config` and the interruptions, which show another way of supervising. Right if the calls could not be undone, or if these engineers hardly ever interrupted and needed closer control.",
     "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and because it shows them nothing more. Right if the problem were risky or unrequested commands that run without review.",
     "Wrong option (`max_turns`): ruled out by how the limit works. Right if sessions ran on without an end.",
     "Not offered, also sound: plan mode, where a person approves the approach before any edit.",
