@@ -10,12 +10,13 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "evaluate-proposal",
-  "situation": "An assistant answers employees' questions from a collection of long manuals and streams each answer to the page. The team has one target for the first word and another for the complete answer. With prompt caching on, nearly all of the input is read from the cache, and first words arrive well within their target. Answers that walk through a procedure still finish later than their target. These answers often repeat whole passages that the page already shows beside them. An engineer proposes adding more cache breakpoints, so that the rest of the input is cached too.",
+  "situation": "An assistant answers technicians' questions. Every request to Claude includes the same manuals in full, followed by the conversation, and each answer is streamed to a web page. The team has one target for the first word and another for the complete answer. The manuals are cached, so nearly all of the input is read from the cache, and first words arrive well within their target. Answers that walk through a procedure still finish later than theirs, and they often repeat whole passages that the page already shows. An engineer proposes one more cache breakpoint, so that the conversation is cached too.",
   "keep": [
+    "Every request includes the same manuals in full, which are cached, followed by the conversation.",
     "There are two targets: the first word, and the complete answer.",
     "Nearly all input is read from the cache, and first words arrive well within their target.",
     "The late answers repeat passages that the page already shows.",
-    "The proposal: more cache breakpoints, so that the rest of the input is cached too."
+    "The proposal: one more cache breakpoint, so that the conversation is cached too."
   ],
   "withhold": [
     "That the time over the target is spent generating output.",
@@ -34,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Accept it, because the input that is still uncached has to be processed again for each part of a long answer.",
+      "point": "Accept it, because the conversation that is still uncached has to be processed again for each part of a long answer.",
       "why_wrong": "Input is processed before the first word, not again during the answer, and first words are on time.",
       "kind": "knowledge",
       "trap": "false-limitation",
@@ -52,8 +53,8 @@
       ]
     },
     {
-      "point": "Reject it and retrieve fewer passages for these questions, because reading the extra passages is what makes the answers late.",
-      "why_wrong": "Reading the passages comes before the first word, which arrives well within its target.",
+      "point": "Reject it and send only the chapters that fit each question, because reading the full manuals is what makes the answers late.",
+      "why_wrong": "Claude reads the manuals before the first word, and first words arrive well within their target.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": [
@@ -72,11 +73,12 @@
     }
   ],
   "avoid": [
-    "Wrong option (accept): ruled out by first words that are on time. Right if first words were late and much of the input were uncached.",
+    "Wrong option (accept): ruled out by first words that are on time. Right if first words were late and a long conversation were uncached.",
     "Wrong option (longer lifetime): ruled out by when the cache is read. Right if requests came after quiet periods and their first words were late (that is 6.2-005).",
-    "Wrong option (fewer passages): ruled out by first words that are on time. Right if first words were late for the questions with many passages.",
+    "Wrong option (only the chapters that fit): ruled out by first words that are on time. Right if the manuals were not cached and first words were late.",
     "Not offered, it would also help: a faster model, fast mode, lower effort.",
     "Do not offer a lower max_tokens; it is a wrong option in 6.2-003 and 6.2-007.",
-    "Do not write that the answers are long because of the repeated passages, or that writing takes the time."
+    "Do not write that the answers are long because of the repeated passages, or that writing takes the time.",
+    "There is no retrieval step: the same manuals go into every request, which is why nearly all input is read from the cache."
   ]
 }
