@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-1.4-008",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "long-running-agent",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent audits a large code repository in one session that lasts for hours, calling tools to read files and search the code. To cut cost, the team turned on prompt caching for the tool definitions, the system prompt, and the conversation history. Metrics show that the cost per run fell sharply and that most input is now read from the cache. However, the longest runs still stop before the audit is done, as often as before, because the context window is full. Most of the window is results of earlier tool calls.",
+  "keep": [
+    "One session lasts for hours, and the agent calls tools to read files and search the code.",
+    "Caching covers the tool definitions, the system prompt, and the conversation history.",
+    "Cost per run fell sharply, and most input is read from the cache.",
+    "The longest runs still stop because the context window is full, as often as before.",
+    "Most of the window is results of earlier tool calls."
+  ],
+  "withhold": [
+    "That cached tokens still take space in the context window.",
+    "That caching changes only the price."
+  ],
+  "question": "Which change would most effectively let the longest runs finish?",
+  "tests": "Approaching context limits or cost ceilings: caching lowers what repeated tokens cost, but they still take space in the window. Only removing content, or never loading it, makes room.",
+  "correct": [
+    {
+      "point": "Clear older tool results as the context grows and keep the most recent ones, so that later steps have room.",
+      "basis": [
+        "S45",
+        "S48",
+        "S54"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Extend the cache lifetime and add more breakpoints, so that long runs read even more of their history from the cache.",
+      "why_wrong": "Cached tokens still count toward the window, so the runs stop at the same point.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S45",
+        "S54"
+      ]
+    },
+    {
+      "point": "Raise the maximum output tokens for each request, so that the agent has enough room to complete its final steps.",
+      "why_wrong": "That setting limits one response. Output also counts toward the window, which is already full.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S45"
+      ]
+    },
+    {
+      "point": "When a run stops, send its full saved conversation again with a request to continue, so that the agent picks up where it stopped.",
+      "why_wrong": "The same content fills the window again, so the new request has no more room than the one that stopped.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S45"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    },
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md"
+    },
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by a full window that is mostly results of earlier tool calls. The agent can read a file again if it needs one.",
+    "Wrong option (stronger caching): the most tempting one, because caching has just worked. Ruled out by what caching does. Right if the remaining problem were the cost of repeated input.",
+    "Wrong option (maximum output): Right if responses stopped at the output limit.",
+    "Wrong option (send the conversation again): Right if runs were stopped by a temporary service error.",
+    "Not offered, about as good: compaction, a new session that starts from saved notes, subagents that read the files, and a model with a larger window.",
+    "Do not write that cached content takes space, and do not hint that caching was the wrong tool. Do not give figures for the window or for cost.",
+    "The answer is clearing rather than compaction, so that it differs from ccdvp-og-1.4-001. What decides is that caching frees no space, not a choice between clearing and compaction."
+  ]
+}
