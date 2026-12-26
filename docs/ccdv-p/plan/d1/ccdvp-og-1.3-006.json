@@ -10,10 +10,10 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "A document pipeline uses a framework to call Claude. Each request holds a long reference guide, the same for every document, and one document. Once an hour, workers process a batch of documents in parallel. To save cost, the team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every response from the API, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends the same guide and a document straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high.",
+  "situation": "A document pipeline uses a framework to call Claude. Each request holds a long reference guide, the same for every document, and one document. Once an hour, workers process the new documents in parallel. To save cost, the team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every response from the API, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends the same guide and a document straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high.",
   "keep": [
     "The framework makes the calls; `cache_control` for the guide is turned on in its settings.",
-    "Requests run in parallel, in a batch once an hour.",
+    "Once an hour, workers send the requests for the new documents in parallel.",
     "Through the framework, both cache fields are 0 in every response.",
     "The same guide sent directly with `cache_control` gives a high `cache_creation_input_tokens`."
   ],
@@ -44,8 +44,8 @@
       ]
     },
     {
-      "point": "The cache entry for the guide expires in the hour between two batches.",
-      "why_wrong": "Each batch would then write the entry again. No write ever appears.",
+      "point": "The cache entry for the guide expires in the hour between two runs.",
+      "why_wrong": "Each run would then write the entry again. No write ever appears.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -74,8 +74,8 @@
   ],
   "avoid": [
     "Most tempting wrong option: text ahead of the guide that changes. It also blames the framework, and it is the usual reason for a cache that never hits. Right if writes were high and reads were 0.",
-    "Wrong option (expiry): right if the first requests of every batch showed a write.",
-    "Wrong option (parallel): right if most requests of a batch showed a write.",
+    "Wrong option (expiry): right if the first requests of every run showed a write.",
+    "Wrong option (parallel): right if most requests of a run showed a write.",
     "The direct call shows that the guide is long enough to cache. Do not offer a prompt below the minimum length, and do not explain why the call is there.",
     "Do not say in the question text that nothing is written.",
     "Not offered: cache diagnostics (3.1-004), or logging the request, which is a step and not a cause.",
