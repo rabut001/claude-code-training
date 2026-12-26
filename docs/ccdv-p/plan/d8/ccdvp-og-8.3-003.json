@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-8.3-003",
+  "domain": "d8",
+  "ts": "8.3",
+  "setting": "long-running-agent",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A team runs long engineering tasks as Managed Agents sessions. When a session goes idle, because it has finished or needs an answer, an engineer has to look at it. The team's paging service is therefore registered as a webhook endpoint for session-idle events, and it pages an engineer for each event it receives. One night, the paging service was down for about an hour. It has worked normally since then, and sessions that went idle later have paged someone. The sessions that went idle during the outage never did, and an engineer found them by chance days later.",
+  "keep": [
+    "The path: a session goes idle, a webhook event goes to the paging service, and the service pages an engineer. The paging service is itself the endpoint.",
+    "An idle session always needs an engineer.",
+    "The paging service is healthy again and later sessions paged normally. Only the sessions from the outage never did."
+  ],
+  "withhold": [
+    "That an event is dropped after a few failed attempts.",
+    "That dropped events are not replayed, and that nothing signals the loss."
+  ],
+  "question": "Which change best ensures that no idle session goes unnoticed, even when a webhook delivery fails?",
+  "tests": "Notification: webhook delivery is tried only a few times, and then the event is dropped without a signal and never replayed. Webhooks are not a durable log, so lost events are found only by listing or fetching the resource itself.",
+  "correct": [
+    {
+      "point": "Run a scheduled job that lists the sessions through the API and pages an engineer for any idle one that has had no page.",
+      "basis": [
+        "S101"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Return a success status only after the page has been sent, so that unacknowledged events stay queued until the service recovers.",
+      "why_wrong": "An unacknowledged event is retried only a few times and then dropped. It is not queued until the endpoint recovers.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S101"
+      ]
+    },
+    {
+      "point": "Register the endpoint again after each outage for the same event type, so that the events it missed are delivered to it then.",
+      "why_wrong": "A new subscription receives only events emitted from then on. Nothing is backfilled.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S101"
+      ]
+    },
+    {
+      "point": "Fetch the session whenever an event arrives, and page from its current state, so that the page never relies on the event alone.",
+      "why_wrong": "This is good practice for late or reordered events, but the fetch starts only when an event arrives, and here none did.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S101"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Subscribe to webhooks",
+      "url": "https://platform.claude.com/docs/en/managed-agents/webhooks.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: it reads the state of the sessions, so it does not depend on any delivery. The webhook can stay for speed.",
+    "Wrong option (acknowledge after paging): fails because events are not queued. Right if the service sometimes acknowledged an event and then crashed before paging, and recovered within moments.",
+    "Wrong option (register again): fails because nothing is backfilled. Right if the endpoint's address had changed.",
+    "Wrong option (fetch on each event): fails because no event arrived. Right if pages were sent for sessions that had already moved on.",
+    "Not offered, only makes loss rarer: a small receiver with its own queue in front of the paging service, or a second endpoint. A delivery to it can also fail, which the question names.",
+    "Not offered, a form of the correct answer: list the sessions once when the paging service starts.",
+    "Do not state the number of delivery attempts, the time between them, or the rule that disables an endpoint.",
+    "The webhook event name is session.status_idled. In the question, call it a session-idle event: the name does not decide the answer.",
+    "Do not write that the endpoint was disabled. Later events arrive normally."
+  ]
+}
