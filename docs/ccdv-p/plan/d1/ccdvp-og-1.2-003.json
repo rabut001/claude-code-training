@@ -10,10 +10,10 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An Agent SDK agent takes a list of equipment faults, each with an ID, and opens service requests in a vendor's system through a custom tool. That system stores a caller's reference with each request and can search by it. After a worker crashed, a new one resumed from the saved transcript, which ended with the tool call and no result. The vendor then had two requests for one fault, from just before and after the crash.",
+  "situation": "An Agent SDK agent takes a list of equipment faults, each with an ID, and opens service requests in a vendor's system through a custom tool. Each request there can carry a reference that the caller supplies, and a search by reference finds new requests at once. After a worker crashed, a new one resumed from the saved transcript, which ended with the tool call and no result. The vendor then had two requests for one fault, from just before and after the crash.",
   "keep": [
     "Each fault in the list has an ID, and the agent opens the requests through a custom tool.",
-    "The vendor's system stores a reference from the caller with each request and can search by it.",
+    "Each request in the vendor's system can carry a reference that the caller supplies, and a search by reference finds new requests at once.",
     "A new worker resumes from the saved transcript after a crash.",
     "The saved transcript ends with the tool call and no result, but the vendor has a request from just before the crash."
   ],
@@ -21,7 +21,7 @@
     "That the action and its record are two separate writes, and that the crash fell between them.",
     "That a missing result does not show whether the request was opened."
   ],
-  "question": "Which change best ensures exactly one request per fault, wherever a crash happens?",
+  "question": "Which change best prevents both duplicate and missing requests after a crash?",
   "tests": "Resumability: an external action and the record of it are two writes, and a crash can fall between them. A missing result says nothing about whether the action happened, so the resumed run must check the target system.",
   "correct": [
     {
@@ -69,7 +69,7 @@
   ],
   "avoid": [
     "Wrong option (write the result first): it tempts most. The transcript that ends with a call and no result shows where the crash fell. Right if results were returned but lost before the transcript was saved.",
-    "Wrong option (record as completed): 'exactly one request per fault, wherever a crash happens' rules it out. Right if a duplicate were harmful and a missing request harmless.",
+    "Wrong option (record as completed): 'both duplicate and missing requests' in the question rules it out. Right if a duplicate were harmful and a missing request harmless.",
     "Wrong option (lock): the order of events rules it out. Right if a slow worker were still running when another one took over its run.",
     "Not offered, because it is the same idea: search the vendor's system by equipment or fault details before opening a request.",
     "Not offered, because it repeats CCAR-P 2612 sample 2: have the vendor's system reject a repeated key. Do not mention payments, timeouts, retries of a call, or idempotency keys.",
