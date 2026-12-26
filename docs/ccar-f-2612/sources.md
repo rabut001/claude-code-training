@@ -3,7 +3,7 @@
 - 作り方、取得、読み方は `docs/authoring/sources.md`
 - まとめ資料と計画では、資料をここの番号で指す。番号は、一度決めたら変えない
 - 正解の根拠は試験ガイド（S01）が最優先
-- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。そのあと（工程1、2026-12-26）、v1.2 で足された項目の資料（S26〜S29、S41、S73、S74、S100、S101）と、S57 から分かれたページ（S75）を足した
+- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。そのあと（工程1、2026-12-26）、v1.2 で足された項目の資料（S26〜S29、S41、S73、S74、S100〜S102）と、S57 から分かれたページ（S75）を足した
 
 ## 資料
 
@@ -41,6 +41,7 @@
 | S29 | Claude Code: Review locally with /code-review | https://code.claude.com/docs/en/code-review-local.md | Claude Code | 3.6 |
 | S100 | Claude Code: Settings files and precedence | https://code.claude.com/docs/en/settings.md | Claude Code | 3.1 |
 | S101 | Claude Code: Extend Claude Code | https://code.claude.com/docs/en/features-overview.md | Claude Code | 3.1 |
+| S102 | Claude Code: Code Review | https://code.claude.com/docs/en/code-review.md | Claude Code | 3.6 |
 
 ### Agent SDK
 
@@ -128,7 +129,7 @@
 | 3.3 Path-specific rules | S10, S11, S13, S15, S20, S21, S24, S25, S38 |
 | 3.4 Plan mode vs direct execution | S11, S12, S13, S14, S15, S16, S20, S21, S22, S24, S25, S31, S35, S40 |
 | 3.5 Iterative refinement | S10, S12, S14, S15, S16, S17, S20, S21, S22, S33, S35, S40, S61, S63, S84 |
-| 3.6 CI/CD | S10, S12, S14, S15, S16, S17, S18, S22, S23, S28, S29, S39 |
+| 3.6 CI/CD | S10, S12, S13, S14, S15, S16, S17, S18, S22, S23, S28, S29, S31, S39, S102 |
 | 4.1 Explicit criteria | S10, S12, S15, S16, S17, S60, S61, S62, S64, S66, S68, S69, S72, S83 |
 | 4.2 Few-shot prompting | S16, S17, S39, S51, S53, S55, S57, S60, S61, S62, S63, S66, S68, S69, S72, S80, S83 |
 | 4.3 Structured output with tool use and JSON schemas | S16, S17, S39, S50, S51, S53, S54, S55, S57, S61, S62, S63, S66, S75 |
@@ -153,7 +154,7 @@
 | 3.1 | CLAUDE.md・権限ルール・フックの使い分け | S15、S101、S26、S10 |
 | 3.6 | `--max-turns`、`--max-budget-usd` | S16、S15、S17、S18 |
 | 3.6 | `--system-prompt`、`--append-system-prompt` | S16（"System prompt flags" の節に、選び方がある）、S17 |
-| 3.6 | `REVIEW.md` | S28、S29 |
+| 3.6 | `REVIEW.md` | S28、S29、S102 |
 | 5.1 | 会話の履歴と検索結果のスライディングウィンドウ | **言葉はガイドだけ**（下の表） |
 | 5.1 | ツールの定義が使うコンテキスト | S56、S65、S31、S41 |
 
