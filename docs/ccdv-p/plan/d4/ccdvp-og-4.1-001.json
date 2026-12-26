@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-4.1-001",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "An agent answers buyers' questions about the warranty periods of appliances. It calls a lookup tool, which reads the team's own product store. The store is written only by a scheduled job, which copies the values from the manufacturer's catalog, the system of record. For some appliances the agent always gives a wrong period. In the traces of the wrong answers, the call names the right appliance, and the answer repeats the period in the tool result. The store holds that same period for the appliance. The catalog shows a different one, and its entries for these appliances have not changed since before the store was built.",
+  "keep": [
+    "The path of a value: catalog (the system of record), scheduled job (the only writer), product store, lookup tool, agent.",
+    "Tool result, answer, and store all hold the same period; only the catalog differs.",
+    "The catalog entries for these appliances have not changed since before the store was built."
+  ],
+  "withhold": [
+    "That the job is the origin.",
+    "That Claude, the agent's code, and the lookup tool are working correctly."
+  ],
+  "question": "Which check should the team make next to find where the wrong periods come from?",
+  "tests": "Origin (data): when the call is right, the tool returns what the store holds, and the answer repeats the result, the fault lies before the tool, in the data that the tool reads.",
+  "correct": [
+    {
+      "point": "Follow one affected appliance through the job, comparing the period it read from the catalog with the period it wrote.",
+      "basis": [
+        "S01",
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the stored requests to Claude again several times, to see whether the wrong period appears in every answer or only in some.",
+      "why_wrong": "The answer repeats the period in the tool result, so Claude did what it should with a wrong input. Repeating the request repeats that input.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Compare the lookup tool's raw output with the next request to Claude, to see whether the agent's code changed the period on the way.",
+      "why_wrong": "The period in the store and the period in the answer are the same, so nothing between them changed it.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Run the lookup tool's query outside the agent for the affected appliances, to see whether it picks up the row of another appliance.",
+      "why_wrong": "The store holds the same wrong period for the right appliance, so the query read the right row.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Correct option: ck1. The job is the only writer of the store, so a wrong value in the store points to the job.",
+    "Wrong option (send the requests again): ruled out by 'the answer repeats the period in the tool result'. Right if the same input sometimes gave a right answer (4.1-002).",
+    "Wrong option (raw output against next request): ruled out by store and answer holding the same period. Right if the tool returned the right value and the request held another (4.1-003).",
+    "Wrong option (run the query outside the agent): ruled out by what the store holds for the right appliance. Right if the store were correct and the tool result were not.",
+    "Not offered, a fix and not a check: letting the tool read the catalog directly, or correcting the rows by hand.",
+    "Do not make this a question of freshness (2.4-007): the catalog entries have not changed.",
+    "Do not use measurements, prices, or amounts as the wrong value; a unit would come to mind (4.1-004)."
+  ]
+}
