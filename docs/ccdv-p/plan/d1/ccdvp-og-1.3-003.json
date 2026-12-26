@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-1.3-003",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "In a document pipeline, one Claude call summarizes the terms of a contract, and a second call, the evaluator, checks every summary against the source files and corrects it. The team ran a labeled test set with and without the evaluator. For contracts in a single file, both versions were equally accurate. For contracts that later files amend, the evaluator corrected many real errors. The number of files is known when a contract arrives. Because the evaluator changes nothing in most documents, an engineer proposes to remove it and shorten the pipeline.",
+  "keep": [
+    "The first call writes the summary; the evaluator is a separate call that checks every summary against the source files.",
+    "With and without the evaluator: single-file contracts equally accurate; amended contracts, many real errors corrected.",
+    "The number of files is known when a contract arrives.",
+    "The proposal: remove the evaluator, because it changes nothing in most documents."
+  ],
+  "withhold": [
+    "That the evaluator pays only where the first call is not reliable alone.",
+    "That the two kinds of contract should be treated differently."
+  ],
+  "question": "Given the test results, what is the best response to this proposal?",
+  "tests": "Agent harness and quality data: a separate evaluator is not a fixed yes or no. It is worth its cost where the task is beyond what the model does reliably alone, and it is overhead elsewhere.",
+  "correct": [
+    {
+      "point": "Accept it for single-file contracts only, and keep the evaluator for contracts that later files amend.",
+      "basis": [
+        "S217"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it, and have the first call check its own summary against the source files before returning it.",
+      "why_wrong": "Agents tend to approve their own work, and the test shows that the first call misses these errors in amended contracts.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": [
+        "S217"
+      ]
+    },
+    {
+      "point": "Accept it in part, and call the evaluator only when the first call reports low confidence in its summary.",
+      "why_wrong": "The errors are in summaries that the first call returned as finished. Its own confidence is not evidence of where it fails, but the kind of contract is.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S217"
+      ]
+    },
+    {
+      "point": "Reject it, and give the evaluator stricter instructions so that it also finds errors in single-file contracts.",
+      "why_wrong": "The labeled set shows no accuracy to gain on single-file contracts, so the check stays overhead there.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S217"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Harness design for long-running apps",
+      "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
+    }
+  ],
+  "avoid": [
+    "Wrong option (self-check): the most tempting. Right if the first call and the evaluator found the same errors.",
+    "Wrong option (low confidence): right if the reported confidence had been shown to match the real errors, and the hard kind could not be told in advance.",
+    "Wrong option (stricter evaluator): right if labeled errors remained in single-file contracts.",
+    "Do not make the item about agreement between the evaluator and people (5.2). The labels only measure accuracy.",
+    "Do not say 'overhead' in the stem.",
+    "Not offered: a larger model or a higher effort level for the first call (6.1).",
+    "Unlike 1.3-004, a part is kept for one kind of work. Unlike 1.3-001, the choice is about one harness part, not about the workflow or the agent."
+  ]
+}
