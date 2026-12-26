@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-2.3-005",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "tool-agent",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An agent calls Claude with tools that look up and update records, and works on each task until it is complete. The last release changed two things at once: it moved the agent to a newer model, and it added a rule to the system prompt about the layout of the agent's final report. The rule has nothing to do with the new model and would work the same way with the current one. The two changes were evaluated only together. After the release, the agent completed clearly fewer tasks, and the traces did not show why. The team rolled back the whole release, and the completion rate returned to its earlier level. Both changes are still needed.",
+  "keep": [
+    "The last release moved the agent to a newer model and added a prompt rule about the layout of the final report.",
+    "The rule has nothing to do with the new model.",
+    "The two changes were evaluated only together.",
+    "After the release, the agent completed clearly fewer tasks, and the traces did not show why.",
+    "The rollback restored the completion rate, and both changes are still needed."
+  ],
+  "withhold": [
+    "That nobody can tell which change caused the drop.",
+    "That changes shipped together share one evaluation result and one rollback."
+  ],
+  "question": "Which plan best brings both changes into production without another such drop?",
+  "tests": "Model version migrations and prompt updates: the effects of changes that ship together cannot be told apart, and one rollback undoes them all. Independent changes are tested and released one at a time.",
+  "correct": [
+    {
+      "point": "Evaluate each change on its own against the current version, then release one, and add the other once the completion rate has stayed stable.",
+      "basis": [
+        "S01",
+        "S209"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Release both changes together to a small share of the tasks first, and widen the release only while the completion rate holds.",
+      "why_wrong": "Fewer tasks would be affected, but a drop would again have two possible causes, and the team would be where it is now.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Add many more tasks to the evaluation, and release both changes together again once the combined version passes it.",
+      "why_wrong": "A larger evaluation could show the drop before the release, but not which of the two changes causes it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Reword the layout rule until the new model completes as many tasks as before, then release both changes together again.",
+      "why_wrong": "Nothing shows that the rule caused the drop. If the model did, no wording of the rule solves it.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from two independent changes, evaluated only together, and a drop with no known cause.",
+    "Wrong option (small share): ruled out by the two changes that are still released as one. Right if a single change were being released and the aim were to limit the harm from an unknown defect.",
+    "Wrong option (larger evaluation): ruled out by the combined version, which gives one result for two changes. Right if a single change had passed an evaluation that was too small.",
+    "Wrong option (reword the rule): ruled out by the unknown cause. Right if a test of the rule alone had shown the drop.",
+    "Not offered, as good: evaluating the four combinations of old and new model with and without the rule.",
+    "Not offered: releasing the new model and giving up the rule. Both changes are still needed.",
+    "Say that the rule has nothing to do with the new model. Prompt changes that a new model needs do ship with it.",
+    "Do not say in the stem that the cause is unknown because the changes were released together.",
+    "Do not use a rule about the length of answers: the postmortem in the references describes such a rule.",
+    "The team has already rolled back. What to do for affected users belongs to 4.2, and the contents of the evaluation to 5.1.",
+    "Do not mention cost, refusals or length stops (CCDV-P sample 1)."
+  ]
+}
