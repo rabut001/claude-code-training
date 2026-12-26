@@ -100,3 +100,18 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-1.1-006 | control | direct | single | 8 | supervisor/worker hierarchies | 作業役を増やすかどうかの指示は、促すだけ。深さと同時の数は、実行側の設定で止める | chat-assistant | config | 簡単な質問でも、作業役がさらに作業役を起動することがある。プロンプトには、もう決まりがある | 決まりが守られていないことを書く。プロンプトに規模の目安を足す話（ccarf-og-1.2-007）は誤りの側 |
 | ccdvp-og-1.1-007 | fit | tradeoff | single | 9 | orchestration patterns、inter-agent communication | 作業役はまとめ役に報告するだけ。互いの説を崩させるには、直接やり取りする形が要る | multi-agent | trace | 障害の原因の説をそれぞれ調べるが、どの説も反論を受けず、いちばん自信のある報告が選ばれる | 決め手は、互いの発見に答える必要があること。費用や好みにしない |
 | ccdvp-og-1.1-008 | mechanism | direct | single | 12 | human-in-the-loop | サブエージェントは利用者に質問できない。質問を返させ、答えを同じ作業役に続けて渡す | tool-agent | architecture | 作業役が、要件のはっきりしない所を推測で埋める。利用者はすぐに答えられた | ガイド外（質問のツールが使えないこと、続きから動かすこと）。環境の名前（Agent SDK）を書く |
+
+### 1.2（8問。`b13`＝001〜004、`b14`＝005〜008）
+
+ほかの自作の試験と筋が重なる切り口は外した：1だけの問題（ccarp2612-og-1.6-003）、4（途中の結果を保存して再開。ccarf-og-5.4-004）、7のもとの形（進み具合を外に残す。ccdvf2612-og-1.3-005、6.1-007）。10は 2.3-009 と近いので使わない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-1.2-001 | mechanism | direct | multi | 1、2 | session persistence | 会話の記録と作業のファイルは、別々に残す。どちらも、入れ物と一緒に消える | long-running-agent | incident | 新しいホストで再開すると、前のやり取りがなく、下書きのファイルも読めない | 2つの症状に1つずつ手が対応する。どこに何があるかは書かず、再開のあとに何がないかだけを見せる。環境は Agent SDK |
+| ccdvp-og-1.2-002 | mechanism | knowledge | single | 3 | checkpointing | ファイルのチェックポイントが戻すのは、Claude のファイル編集ツールの変更だけ | document-pipeline | trace | 巻き戻すと、編集したファイルは戻るが、エージェントが動かしたスクリプトの変更は残る | ガイド外（チェックポイントの範囲）。リポジトリの開発の話にしない |
+| ccdvp-og-1.2-003 | mechanism | symptom | single | 5 | resumability | 外への操作とその記録は、2回の書き込み。その間で落ちると、再開のあとに同じ操作をくり返す | tool-agent | error-log | 落ちたあとに再開したエージェントが、同じ依頼票をもう一度作る。記録には呼び出しがあり、結果がない | 支払い、時間切れの再試行、冪等キーの話にしない（CCAR-P 2612 サンプル2）。相手のシステムは、参照の番号で検索できる |
+| ccdvp-og-1.2-004 | mechanism | direct | single | 6 | survive interruption | 待っている承認は、動いているプロセスでなく、保存した状態として持つ | background-jobs | architecture | 承認が届くころには、待っていたプロセスがデプロイで入れ替わっている | ガイド外（ツール呼び出しの先送り）。環境は Agent SDK。だれが承認するかは問わない（1.1） |
+| ccdvp-og-1.2-005 | mechanism | symptom | single | 7（変えた形） | memory architecture patterns | 次のセッションは、書かれた状態を信じるしかない。「済み」は、確かめたあとにだけ書く | long-running-agent | trace | 進み具合の記録はあるのに、「済み」の項目が実は動かず、後のセッションがその上に作業を重ねる | 記録を外に残す手そのものは、すでにある。正解は、確かめてから印を付け、始めに今の状態を軽く確かめる。リポジトリの話にしない |
+| ccdvp-og-1.2-006 | mechanism | direct | single | 9 | survive … model version change | ホストされたセッションは、作った時のモデルのまま動く。エージェントの更新は、新しいセッションにだけ効く | chat-assistant | incident | モデルが引退したあと、新しいセッションは動くのに、前から開いているものだけが毎回失敗する | ガイド外（更新の効く範囲）。Managed Agents と書く。作業の状態は、セッションの外にも保存してある |
+| ccdvp-og-1.2-007 | fit | tradeoff | single | 11 | long-running agents that must survive restart | 動いている途中の実行は、始めた版で終わらせる | background-jobs | rollout-plan | リリースのたびに全ワーカーを入れ替えると、前の版で始めた実行が、状態を読めずに失敗する | 2.3-009（会話ごとに版を割り当てる）と分ける。決め手は、いつも途中の実行があること |
+| ccdvp-og-1.2-008 | mechanism | direct | single | 12 | session persistence、restart | 記録を実行の環境の外に置けば、ループも環境も取り替えられる | multi-tenant-service | architecture | ループ、出来事の記録、コードを動かす環境が1つのコンテナにあり、生成したコードが落とすとセッションごと失う | 001 と、誤りと症状を分ける。こちらは分け方の設計（環境の死をツールのエラーとして扱う） |
