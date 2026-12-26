@@ -6,72 +6,52 @@
   "subdomain": "2.1 Reliability Engineering for Claude Services",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "c"
+    "b"
   ],
   "en": {
-    "question": "A project-tracking web application uses Claude to categorize new tickets and to turn typed questions into database queries, whose results it shows to users. Both features fail when the primary model is unavailable, so the team is adding a smaller fallback model with its own rate limits. In evaluations, that model's ticket categories are slightly less accurate but meet the quality bar. Its queries miss the bar even after prompt tuning: they run without errors and the results look normal, but totals are often wrong. Which fallback policy best keeps the application available and trustworthy during an outage?",
+    "question": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. To degrade gracefully, its handler calls `messages.create` once and shows a labeled stored answer at the first `APIError` that it catches. During a recent overload, the stored answer appeared much later than the team intended. For each question, the trace shows several HTTP requests in sequence, each answered with a 529, with growing gaps between them. The handler then caught a single `OverloadedError` and immediately showed the stored answer. Which change would most effectively make the stored answer appear sooner?",
     "options": [
       {
         "id": "a",
-        "text": "Send both features to the smaller model and mark every result as coming from a backup model, so that users know to treat it with care.",
-        "note": "The wrong totals look normal, so a general notice does not tell users which results to distrust."
+        "text": "Add `fallbacks` set to `\"default\"` to the help page's request, together with the beta header that it needs.",
+        "note": "`fallbacks` tries another model only when Claude declines a request; an overload is returned to the caller as usual."
       },
       {
         "id": "b",
-        "text": "Turn both features off with a visible notice until the primary model returns, so that users do not receive output from a less accurate model.",
-        "note": "Ticket categories meet the quality bar on the smaller model, so this gives up a feature that could keep running."
+        "text": "Set a lower `max_retries` value on the Anthropic client that the help page uses for its calls.",
+        "note": "The SDK sent the repeated requests itself and raises its exception only after the last retry, so `max_retries` limits the wait."
       },
       {
         "id": "c",
-        "text": "Categorize tickets with the smaller model and turn typed questions off with a visible notice, so that each feature runs only where it does well.",
-        "note": "Graceful degradation is decided for each feature: keep what is still good enough, stop what is not, and show users the difference."
+        "text": "Catch `OverloadedError` in a branch of its own, and put that branch ahead of the one for `APIError`.",
+        "note": "The exception reaches the handler after the same wait, whichever branch catches it."
       },
       {
         "id": "d",
-        "text": "Let the smaller model serve both features, but show only the query results that it rates with high confidence, so that doubtful totals stay hidden.",
-        "note": "Nothing shows that the model's own confidence separates right totals from wrong ones, so wrong totals can still appear."
+        "text": "Check `anthropic-ratelimit-requests-remaining` on each response, and show the stored answer for new questions while the value is low.",
+        "note": "This header tracks the organization's own rate limit, while a 529 means that the API itself is overloaded."
       }
     ],
-    "explanation": "Before an outage, use evaluation results on the fallback model to decide which features may run at reduced quality and which must stop."
+    "explanation": "A degraded path starts only when the layer below it gives up, so retries inside a client library add to the user's wait."
   },
   "ja": {
-    "status": "draft",
-    "question": "プロジェクトの進捗を管理するWebアプリケーションでは、Claude を使って新しいチケットを分類し、入力された質問をデータベースのクエリーに変換して、その結果をユーザーに表示します。プライマリーモデルが利用できなくなると両方の機能が動かなくなるため、チームは、独自のレート制限を持つ、より小型のフォールバックモデルを追加しようとしています。評価では、このモデルによるチケットの分類は精度が少し低いものの、品質の基準を満たしています。一方、クエリーはプロンプトを調整しても基準を満たしません。エラーなく実行され、結果も正常に見えますが、合計値が誤っていることが多くあります。障害中もアプリケーションを利用でき、その結果を信頼できる状態を保つために、最も適切なフォールバックの方針はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "ユーザーが注意して扱うべきだと分かるように、両方の機能を小型モデルに振り分け、すべての結果にバックアップモデルからの出力だと表示する",
-        "note": "誤った合計値も正常に見えるため、一般的な通知では、どの結果を疑うべきかユーザーに伝わりません。"
-      },
-      {
-        "id": "b",
-        "text": "ユーザーが精度の低いモデルの出力を受け取らないように、プライマリーモデルが復旧するまで、両方の機能を停止して通知を表示する",
-        "note": "小型モデルでもチケットの分類は品質の基準を満たすため、動かし続けられる機能を手放すことになります。"
-      },
-      {
-        "id": "c",
-        "text": "各機能が十分な品質を出せる場合にだけ動くように、チケットは小型モデルで分類し、入力された質問を扱う機能は停止して通知を表示する",
-        "note": "グレースフルデグラデーションは機能ごとに決めます。引き続き十分な品質を出せるものは維持し、そうでないものは停止して、その違いをユーザーに示します。"
-      },
-      {
-        "id": "d",
-        "text": "疑わしい合計値が表示されないように、小型モデルで両方の機能を提供するが、クエリーの結果はモデル自身が高い確信度を付けたものだけを表示する",
-        "note": "モデル自身の確信度が正しい合計値と誤った合計値を区別できる根拠はないため、誤った合計値が表示されることは依然としてあります。"
-      }
-    ],
-    "explanation": "障害が起きる前に、フォールバックモデルの評価結果を使い、品質を下げて動かしてよい機能と停止しなければならない機能を決めます。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     },
     {
-      "title": "Claude API: Refusals and fallback",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
+    },
+    {
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
     }
   ],
   "source": {

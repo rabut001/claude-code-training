@@ -3,79 +3,92 @@
   "domain": "d2",
   "ts": "2.1",
   "setting": "web-application",
-  "material": "architecture",
+  "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A project-tracking web application calls Claude for two features while users wait. The first sorts each new ticket into a category. The second turns a typed question into a database query, and the application runs the query and shows the result on the page. Both features return errors whenever the primary model is unavailable, so the team is adding a fallback to a smaller model that has its own rate limits. The team evaluated the smaller model on both features. Its ticket categories are slightly less accurate than the primary model's, but they meet the team's quality bar. Its queries miss the bar, even after prompt tuning: they run without errors and the results look normal, but the totals are often wrong.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. If Claude is unavailable, the page is meant to degrade gracefully: the handler calls `messages.create` once, and at the first `APIError` that it catches, it shows a stored answer that is labeled as such. During a recent overload, the stored answer appeared much later than the team intended. For each question, the trace shows several HTTP requests to the API, one after another, each answered with a 529 and with a longer gap before each new one. The handler caught a single `OverloadedError` after the last of them, and the stored answer appeared at once.",
   "keep": [
-    "The two features and what each one shows to users: a ticket category, and the result of a query that Claude wrote",
-    "Today both features fail while the primary model is unavailable, and the team is adding a fallback to a smaller model with its own rate limits",
-    "On the smaller model, ticket categories are slightly less accurate but meet the quality bar",
-    "On the smaller model, queries miss the bar even after prompt tuning: they run without errors and look normal, but the totals are often wrong"
+    "The page calls Claude through the Anthropic SDK while the user waits.",
+    "The handler calls `messages.create` once and shows the stored answer at the first `APIError` that it catches.",
+    "During the overload, the stored answer appeared much later than the team intended.",
+    "For each question, the trace shows several HTTP requests, each answered with a 529, with growing gaps between them.",
+    "The handler caught a single `OverloadedError` after the last 529, and the stored answer appeared at once."
   ],
   "withhold": [
-    "That the policy should differ between the two features",
-    "That a feature that misses the bar should be turned off instead of served by the smaller model",
-    "That a notice or a self-rated confidence does not make a wrong total safe to show"
+    "Which part sends the repeated requests, and why the exception comes only after the last one.",
+    "Which failures `fallbacks` covers.",
+    "That the rate-limit headers describe the organization's own limits, not the load on the API."
   ],
-  "question": "Which fallback policy best keeps the application both available and trustworthy during an outage?",
-  "tests": "Graceful degradation: decide for each feature, from its evaluation on the fallback model, whether it may run at reduced quality or must stop, and make the reduction visible to users.",
+  "question": "Which change would most effectively make the stored answer appear sooner?",
+  "tests": "Graceful degradation: the switch to a reduced service can start only when the SDK gives up. The SDK retries overloads by itself and raises the exception after its last retry, so the client's retry setting decides how long the user waits.",
   "correct": [
     {
-      "point": "Sort tickets with the smaller model and turn typed questions off with a visible notice, so that each runs only where it holds up",
-      "basis": ["S01"]
+      "point": "Set a lower `max_retries` value on the Anthropic client that the help page uses.",
+      "basis": [
+        "S10",
+        "S11"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Send both features to the smaller model and mark every result as coming from a backup model, so that users know to treat it with care",
-      "why_wrong": "The notice is honest about the source, but the totals are often wrong and look normal, so users cannot tell which ones to distrust. A notice suits output that is weaker but acceptable, not output that misses the bar.",
-      "kind": "judgment",
-      "trap": "shifts-burden",
-      "basis": ["S01", "S15"]
+      "point": "Add `fallbacks` set to `\"default\"` to the help page's request, with the beta header that it needs.",
+      "why_wrong": "Server-side fallback runs only when the model declines a request. An overload comes back as usual, with no fallback.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S16"
+      ]
     },
     {
-      "point": "Turn both features off with a visible notice until the primary model returns, so that users never receive output from a less accurate model",
-      "why_wrong": "Ticket sorting meets the quality bar on the smaller model, so this policy gives up a feature that could keep running. Slightly lower accuracy is an acceptable reduction here.",
-      "kind": "judgment",
-      "trap": "overreacts-to-failure",
-      "basis": ["S01"]
+      "point": "Catch `OverloadedError` in a branch of its own, ahead of the branch for `APIError`.",
+      "why_wrong": "Either branch runs only when the SDK raises the exception, which is after its own retries have failed. The narrower branch gets the error at the same moment.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S11"
+      ]
     },
     {
-      "point": "Send both features to the smaller model and show only the query results that it rates with high confidence, so that doubtful totals stay hidden",
-      "why_wrong": "The model that writes the wrong queries also judges them. Nothing shows that its confidence separates right totals from wrong ones, so wrong totals can still reach users.",
-      "kind": "judgment",
+      "point": "Check `anthropic-ratelimit-requests-remaining` on each response, and show the stored answer for new questions while the value is low.",
+      "why_wrong": "The header shows what is left of the organization's own rate limit. An overload can come from high traffic across all users, so the value can be high while calls fail.",
+      "kind": "knowledge",
       "trap": "unreliable-proxy",
-      "basis": ["S01"]
+      "basis": [
+        "S10",
+        "S12"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     },
     {
-      "title": "Claude API: Refusals and fallback",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
+    },
+    {
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
     }
   ],
   "avoid": [
-    "Deciding facts: on the smaller model, ticket categories meet the quality bar and queries miss it. Do not add further facts to rule out single options.",
-    "Wrong option 'both on the smaller model, with a notice': ruled out by the totals that are often wrong but look normal. It would be right if the queries also met the bar and were only slightly less accurate.",
-    "Wrong option 'both off': ruled out by the ticket categories that meet the bar. It would be right if both features missed the bar on the smaller model.",
-    "Wrong option 'show only high-confidence results': ruled out because the model's own confidence is unproven. It would be right if the team had measured that high-confidence results are reliably correct.",
-    "Do not offer deferring the typed questions until the primary model returns, or pointing users to ordinary filters: both are compatible with turning the feature off, so they would be as good as the correct option.",
-    "Do not offer the same model on another platform or in another region. That lowers how often the fallback is needed, but the application still needs a policy for the smaller model. Angles 5 and 6 (2.1-005, 2.1-001) cover those.",
-    "Do not offer better prompts for the smaller model. The stem says that prompt tuning did not bring the queries up to the bar.",
-    "Do not offer retries, longer waits or a circuit breaker. 2.1-002 and 2.1-004 cover them, and this item is about what users get while the primary model is unavailable.",
-    "Do not say that all traffic moves to the smaller model at once, and do not mention rejections by it. That is 2.1-009.",
-    "Do not use a page of charts with a written summary, or stored answers. That is the dropped 2.1-008.",
-    "Do not write 'per feature', 'degrade' or 'graceful degradation' in the stem. The options show the policies.",
-    "Do not state accuracy figures. 'Slightly less accurate' and 'often wrong' are enough.",
-    "Keep the correct option shorter than the longest wrong option, and give all four a reason of similar weight."
+    "Do not write in the stem that the SDK retries, or use the words 'retry' and 'backoff' for what the trace shows.",
+    "Do not write the SDK's default number of retries or its backoff times, in the stem or in the options.",
+    "Correct option: do not explain there that the SDK retries before it raises the exception. That belongs in the note.",
+    "Wrong option (`fallbacks`): ruled out because it reacts to refusals only. Right if Claude had declined the requests.",
+    "Wrong option (`OverloadedError` branch): ruled out by the trace, because the error itself arrives late and the handler reacts at once. Right if overloads needed a different response from other errors.",
+    "Wrong option (rate-limit header): ruled out because an overload is not the organization's own limit. Right if the calls had failed with `RateLimitError`.",
+    "Not offered, about as good as the correct option: an overall deadline in the handler, after which it shows the stored answer.",
+    "Not offered: a shorter client timeout. The 529 responses do arrive, and the wait is in the gaps between requests, which a timeout does not limit.",
+    "Not offered, the answer of 2.1-002: a circuit breaker around the calls.",
+    "Not offered: streaming. Whether the overload then arrives as an event, which the SDK does not retry, cannot be told from the stem.",
+    "Describe the delay as later than the team intended. Do not call it a long wait and do not give a time or a number of requests, because the SDK's usual waits are short."
   ]
 }

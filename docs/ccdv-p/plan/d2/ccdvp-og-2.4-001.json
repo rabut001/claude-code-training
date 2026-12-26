@@ -7,75 +7,75 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "A documentation assistant uses hybrid search: it merges keyword and embedding results into one long list of candidates and, to keep prompts short, passes only the first few to Claude, which answers from them. The team runs the assistant on a test set of questions for which the correct passage is known. The correct passage is almost always among the candidates, but it is often too far down the list to be passed on. When the correct passage does reach Claude, the answer is almost always correct.",
+  "ask": "first-step",
+  "situation": "A documentation assistant merges BM25 and embedding results into 150 candidate chunks and, to keep prompts short, passes the top five to Claude. On questions with labeled source chunks, recall@150 is close to perfect, but recall@5 is poor. The groundedness score of the answers is high, yet users often say that an answer misses the point. The team can accept slightly slower responses.",
   "keep": [
-    "Hybrid search merges keyword and embedding results into one long list of candidates.",
-    "Only the first few candidates are passed to Claude, to keep prompts short.",
-    "The correct passage is almost always among the candidates, but often too far down the list to be passed on.",
-    "When the correct passage reaches Claude, the answer is almost always correct."
+    "Search merges BM25 and embedding results into 150 candidates; to keep prompts short, only the top five go to Claude.",
+    "Recall@150 is close to perfect, and recall@5 is poor.",
+    "Groundedness is high, although users say that answers miss the point.",
+    "Slightly slower responses are acceptable."
   ],
   "withhold": [
-    "That the answers are lost at the ranking stage, and not in the first search or in generation.",
-    "What a reranker can and cannot do."
+    "What recall@k and groundedness measure.",
+    "That the source chunks are found but ranked below the cut.",
+    "What a reranker does."
   ],
-  "question": "Which change would most improve the answers?",
-  "tests": "Hybrid search and reranking: the first search finds the candidates, and a reranker reorders the ones it is given. When the correct passage is among the candidates but ranks too low to be passed on, fix the order, not the search or the answering step.",
+  "question": "Which change should the team try first?",
+  "tests": "Reranking: recall@k at two depths and groundedness together show which stage loses the evidence. When the source chunks are among the candidates but not among the few passed on, the ranking stage needs the repair.",
   "correct": [
     {
-      "point": "Add a reranker that scores all the candidates against the question, so that the few passed to Claude are the most relevant ones.",
+      "point": "Rerank the merged candidates before the list is cut to five.",
       "basis": [
-        "S01",
         "S204"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Retrieve a longer list of candidates, so that the correct passage is found for more of the questions.",
-      "why_wrong": "The correct passage is already among the candidates for almost every question. A longer list leaves it just as far down.",
-      "kind": "judgment",
-      "trap": "more-capacity",
+      "point": "Raise the number of candidates that each retriever returns before the merge.",
+      "why_wrong": "Recall@150 is close to perfect, so the source chunks are already among the candidates, and more candidates add almost nothing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S204"
       ]
     },
     {
-      "point": "Add a short description of its source document to each chunk before indexing, so that searches can find chunks that lack context.",
-      "why_wrong": "This helps searches find passages that they miss, but they already find the correct one almost every time. The loss comes later, in the order of the candidates.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Have Claude check each claim in its answer against the chunks it received.",
+      "why_wrong": "Groundedness is already high: the answers follow the chunks, but the chunks are the wrong ones.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S204"
-      ]
-    },
-    {
-      "point": "Have Claude quote a supporting passage before it answers, so that each statement is based on the passages it received.",
-      "why_wrong": "When Claude receives the correct passage, it already answers correctly. It cannot quote a passage that was not passed on.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": [
+        "S205",
         "S69"
       ]
+    },
+    {
+      "point": "Rewrite each question in several ways and pool the results of all versions.",
+      "why_wrong": "This widens the candidate set, which already holds nearly every source chunk; the cut to five stays as it is.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
     }
   ],
   "references": [
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
       "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     }
   ],
   "avoid": [
-    "Wrong option (longer list): ruled out by 'almost always among the candidates'. Right if the correct passage were often just outside the list.",
-    "Wrong option (source description on each chunk): ruled out by the same fact. Right if the searches missed passages because chunks had lost the name or subject of their document.",
-    "Wrong option (source description on each chunk): keep it a description of the source document, the same for every chunk of that document. Context written for each single chunk also raises its rank (S204), so it would come close to the correct option.",
-    "Wrong option (quote first): ruled out by 'when the correct passage does reach Claude, the answer is almost always correct'. Right if answers went beyond passages that Claude had received.",
-    "Not offered, closed by 'to keep prompts short': passing many more of the candidates to Claude. Do not drop that phrase.",
-    "Not offered, a weaker form of the correct option: changing the weights with which the keyword and embedding results are merged. It moves every question's results at once and does not judge a candidate against the question.",
-    "Do not explain in the question text what a reranker does, and do not name the ranking stage as the problem.",
-    "Do not add figures for the candidates, the passages passed on, or the scores.",
-    "Do not add a proposal to use a reranker: the reversed case, in which the passage is not among the candidates, is not used in this domain."
+    "Follow the approved English text in docs/ccdv-p/review/harder-samples.md (2.4-001) word for word in the stem and the options, except for 'to keep prompts short' in the first sentence. In the question, 'it' may become 'the team'.",
+    "Wrong option (more candidates per retriever): ruled out by recall@150. Right if recall@150 were poor.",
+    "Wrong option (claim check): ruled out by the high groundedness. Right if answers went beyond the chunks they received.",
+    "Wrong option (several rewordings): ruled out by recall@150. Right if vague questions left the source chunks out of the candidates.",
+    "Not offered: passing more than five chunks to Claude. The team keeps the prompts short on purpose; do not drop those words.",
+    "Do not explain recall@k or groundedness in the stem; explain them in the note or the explanation."
   ]
 }

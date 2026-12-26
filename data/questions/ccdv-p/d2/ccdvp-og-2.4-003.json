@@ -6,42 +6,42 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "multi",
   "select": 2,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "b",
     "d"
   ],
   "en": {
-    "question": "A support assistant answers engineers' questions from product manuals, and rates its confidence in each answer. A search tool embeds each question and returns the closest passages. In an evaluation, how-to questions were answered well. Questions that quote an error code usually failed: the page for that code is in the index, but was not among the passages returned. Questions that the manuals do not cover also failed: the assistant answered them anyway, with ratings as high as for its correct answers. Which TWO changes best address these failures?",
+    "question": "A support assistant answers technicians' questions from equipment manuals. A search step embeds each question and passes the 20 chunks with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for those that contain a part number. For questions that no manual answers, all 20 scores are low, but Claude still writes a plausible answer, although its prompt tells it to say when the manuals have no answer. Which TWO changes would most effectively address these two failures?",
     "options": [
       {
         "id": "a",
-        "text": "Add a reranker that scores the returned passages against the question, so that the page for the quoted code moves up to the first position.",
-        "note": "A reranker only reorders the passages it is given, and the page for the code was not among them."
+        "text": "Add a reranker that scores the 20 chunks against the question and orders them before they reach Claude.",
+        "note": "A reranker only reorders the 20 chunks; poor recall@20 means that the right chunk is not among them."
       },
       {
         "id": "b",
-        "text": "Run a keyword search beside the embedding search, and merge the two result lists, so that pages containing the quoted code are found.",
-        "note": "Embeddings match meaning and can miss an exact string, so codes need a lexical search whose results are merged in."
+        "text": "Add a BM25 index over the same chunks, and merge its results with the embedding results by rank fusion.",
+        "note": "Embeddings match meaning and can miss an exact string; BM25 matches the words themselves, so it finds the part number."
       },
       {
         "id": "c",
-        "text": "Hold back every answer that Claude rates below a set level of confidence, so that questions outside the manuals get no invented answer.",
-        "note": "The invented answers were rated as high as the correct ones, so no level can separate them."
+        "text": "Have Claude rate its confidence in each answer, and hold back the answers that it rates low.",
+        "note": "Claude's rating of its own answer is unproven, and a plausible wrong answer can be rated high."
       },
       {
         "id": "d",
-        "text": "Tell Claude to answer only from the returned passages, and to say that the manuals do not cover the question when none answers it.",
-        "note": "An assistant needs explicit permission to say that its sources hold no answer; without it, a gap tends to become an invented answer."
+        "text": "When no chunk is relevant enough, return a text result that says nothing was found instead of the chunks.",
+        "note": "The low scores are evidence that nothing relevant was found; a result that says so lets Claude report the gap."
       },
       {
         "id": "e",
-        "text": "Move the assistant to a larger Claude model, so that it recognizes the quoted codes and notices when the manuals hold no answer.",
-        "note": "The code's page still does not reach the model, and nothing lets it say that the manuals lack an answer."
+        "text": "Prepend a summary of the whole manual to each of its chunks before the chunks are embedded.",
+        "note": "The same summary on every chunk of a manual does not tell its chunks apart or match a part number."
       }
     ],
-    "explanation": "Match each failure to its own fix: add lexical search where exact strings matter, and let the assistant say when its sources have no answer."
+    "explanation": "Recall@20 is the share of source chunks found in the top 20: add exact matching where it is poor, and report an empty search as empty."
   },
   "ja": {
     "status": "todo"
@@ -50,6 +50,10 @@
     {
       "title": "Anthropic: Contextual retrieval in AI systems",
       "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
     },
     {
       "title": "Claude API: Reduce hallucinations",

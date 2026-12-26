@@ -3,78 +3,94 @@
   "domain": "d2",
   "ts": "2.3",
   "setting": "chat-assistant",
-  "material": "architecture",
+  "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "root-cause",
-  "situation": "A chat assistant uses the Messages API's MCP connector to call a reporting tool, which returns a chart image and a short text summary. It runs on one cloud platform, and the team is testing it on a second one with the same model, code, and settings. On the second platform, answers that need only the summary are right, but when a question depends on the chart, Claude replies that it has no chart. The MCP server's log shows that it returned the same chart to both platforms, and the second platform's raw API responses contained no errors.",
+  "ask": "most-effective",
+  "situation": "A chat assistant helps technicians judge the condition of equipment from inspection photos, which it gets from an MCP server. The application calls the Messages API with the MCP connector on two cloud platforms, and it sends the same request body and the same beta headers to both. In the traces from the first platform, each `mcp_tool_result` block contains the photo as an `image` block. On the second platform, every such result holds a `text` block instead, which says only that an image was left out and gives no reason. The result's `is_error` is `false`, and Claude tells the technician that it cannot see the photo.",
   "keep": [
-    "The tool returns a chart image and a text summary through the MCP connector.",
-    "The model, code, and settings are the same on both platforms.",
-    "The MCP server returned the same chart to both platforms.",
-    "The second platform's raw API responses contained no errors."
+    "The assistant judges equipment from inspection photos, which an MCP server returns.",
+    "The application uses the MCP connector on both platforms, with the same request body and beta headers.",
+    "Every result holds an `image` block on the first platform and a `text` block on the second, with `is_error` set to `false`.",
+    "The `text` block says only that an image was left out.",
+    "On the second platform, Claude says that it cannot see the photo."
   ],
   "withhold": [
-    "That the second platform handles images from MCP tools differently.",
-    "That a platform difference can appear without an error."
+    "That the second platform's connector leaves out every image, and that the photos themselves are not the cause.",
+    "That Claude sees an image only when it arrives in an `image` block.",
+    "That the connector runs the tool inside the response, before the application sees the result."
   ],
-  "question": "What is the most likely root cause?",
-  "tests": "Platform-specific configuration parity: the same configuration can behave differently on another platform, and the difference does not always raise an error.",
+  "question": "Which change would most effectively let Claude examine the photos on both platforms?",
+  "tests": "Platform-specific configuration parity: the same request can lose something on another platform without an error. Claude sees an image only in an `image` block. When a platform's MCP connector does not deliver one, the application runs the tool through its own MCP client and returns the image in a `tool_result` block.",
   "correct": [
     {
-      "point": "The second platform replaces images in MCP tool results with text, so the chart itself never reaches Claude.",
+      "point": "Have the application call the tool through an MCP client of its own, and return each photo as an `image` block.",
       "basis": [
-        "S40",
-        "S64"
+        "S63",
+        "S64",
+        "S40"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "The assistant's code hides an error that the second platform raises for images, so Claude is given only the summary.",
-      "why_wrong": "The second platform's raw API responses contained no errors, so there was none for the code to hide. Not every unsupported feature is reported as an error.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Have the MCP server return each photo as a base64 string in a `text` block, so that the connector delivers it to Claude.",
+      "why_wrong": "The string would arrive, but as text. Claude sees an image only when the data is the source of an `image` block.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S40"
+        "S63",
+        "S64"
       ]
     },
     {
-      "point": "The model version on the second platform is weaker at reading images, so Claude receives the chart but cannot use it.",
-      "why_wrong": "Both platforms run the same model, and Claude says that it has no chart, not that the chart is hard to read.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "Have the application fetch each photo and put it as an `image` block in the `mcp_tool_result` before it sends the assistant message back.",
+      "why_wrong": "The connector runs the tool inside the response, so Claude has already answered without the photo. The assistant message must also go back unchanged.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S64",
+        "S63"
+      ]
     },
     {
-      "point": "The MCP server leaves the image out of its replies to the second platform, so Claude receives only the text summary.",
-      "why_wrong": "The server's log shows that it returned the same chart to both platforms.",
+      "point": "Have the MCP server return smaller photos in a standard format such as PNG, so that the API does not leave them out.",
+      "why_wrong": "The API can leave out images for their size or format, but the same photos arrive as `image` blocks on the first platform, so the photos are not the cause.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": []
+      "basis": [
+        "S64"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Microsoft Foundry",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
-    },
-    {
       "title": "Claude API: MCP connector",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "Claude API: Microsoft Foundry",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
     }
   ],
   "avoid": [
-    "Wrong option (hidden error): the most tempting one. Ruled out because the second platform's raw API responses contained no errors. Right if the responses contained one that the code did not report.",
-    "Wrong option (weaker image understanding): ruled out by the same model and by Claude's reply that it has no chart. Right if Claude described the chart but misread it, on a different model.",
-    "Wrong option (MCP server): ruled out by the server's log. Right if the log showed the chart missing for one platform.",
-    "Do not name either platform: which platform does this changes over time.",
-    "Keep the four options in one form and at one level of detail (what happens where, and what Claude gets as a result). Do not add 'without an error' to the correct option.",
-    "Not offered, too close to the correct option: the chart is too large for the second platform, so it is left out.",
-    "Not offered, fixes and not causes: sending the image from the application's own code, or running the same checks on each platform before release. The second is also close to 2.3-004.",
-    "Keep apart from 2.1-001, where a failover leads to invalid-request errors. Here the release is planned and nothing fails with an error."
+    "Do not name either platform or a beta header string. The answer must not depend on remembering which platform supports what.",
+    "Do not say that the second platform does not deliver images. Say only that the `text` block reports that an image was left out, without a reason. Do not quote its text, because the wording can change.",
+    "Correct answer: needs only tool use and image input, which the second platform supports. The image source would be base64, because the Files API is not available there. Do not put this in the question.",
+    "Wrong option (base64 string in a `text` block): fails because Claude reads it as characters. Right if the tool result were data that is meant to be read as text.",
+    "Wrong option (replace the block in the history): fails because the answer already exists when the application gets the result. Right for a client tool, whose result the application itself sends to Claude.",
+    "Wrong option (smaller PNG): fails because the same photos arrive on the first platform. Right if the image were left out on both platforms because of its size or format.",
+    "Not offered, already in place: the beta header that returns images. The first platform returns them with the same headers.",
+    "Not offered, would also work: fetch the photo in the application and add it as an `image` block to a `user` message. The subject is inspection photos, because data returned as text cannot replace a photo as it can a chart.",
+    "Not offered, same reason as the base64 string: a link to the photo in the text.",
+    "Not offered: moving all traffic to the first platform. It removes the second platform instead of making it work.",
+    "Do not make data residency or data retention a condition (CCAR-P 2612 sample 1)."
   ]
 }

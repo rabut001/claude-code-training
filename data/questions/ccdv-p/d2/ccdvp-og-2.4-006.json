@@ -6,48 +6,52 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A web application answers short questions from product documentation while users wait. For each question, one search of a prepared index supplies passages, and Claude answers in a single call. Traffic is heavy, and replies must stay fast. Most questions are answered correctly from one passage. A few fail, because what to look up next becomes clear only from the first passage. An engineer proposes replacing the index with search tools that Claude uses step by step for every question. How should you evaluate this proposal?",
+    "question": "A web application answers employees' questions from the company handbook while they wait. The handbook, which is revised about twice a year, would fill only a small part of the model's context window. The backend keeps its chunks in an embedding index and sends the ten that are nearest to each question to Claude in a single request. On labeled questions, recall@10 is high when the source chunks are in one chapter, but poor when they are spread over several. A developer proposes to replace the index with agentic search. How should you evaluate this proposal?",
     "options": [
       {
         "id": "a",
-        "text": "Adopt it for every question, because a search that Claude can adjust after each result finds better evidence than one fixed lookup in an index.",
-        "note": "Most questions are already answered from one passage, and each would now wait for several rounds of search."
+        "text": "Accept it, since each search can build on the last result and so reach the other chapters.",
+        "note": "Every answer would take several search turns while the employee waits, for a text that fits in one request."
       },
       {
         "id": "b",
-        "text": "Reject it as a replacement: keep the index lookup, because one passage usually suffices, and let Claude search further only when it does not.",
-        "note": "A prepared index does its work in advance, so answers are fast; step-by-step search earns its delay only when one lookup falls short."
+        "text": "Reject it, keep the index, and prepend chunk-specific context to each chunk before it is embedded.",
+        "note": "Better chunks improve each match, but ten chunks must still cover every chapter; the method suits much larger sources."
       },
       {
         "id": "c",
-        "text": "Adopt it together with a smaller, faster model, because the quicker turns make up for the extra searches that each question will need.",
-        "note": "Even with a faster model, each question takes several rounds instead of one call, and most gain nothing."
+        "text": "Reject it, and send the whole handbook as a cached prefix instead of searching an index.",
+        "note": "Retrieval chooses what enters the context; a small, stable source needs no choice, so no passage is missed, and caching limits the cost."
       },
       {
         "id": "d",
-        "text": "Reject it and pass many more passages for every question, because a wider single search also brings in the pages needed for a second step.",
-        "note": "The next lookup is known only after reading the first passage, so a wider first search cannot aim at it."
+        "text": "Accept it only for questions that span chapters, and let the index serve the rest in a single request.",
+        "note": "Both paths can still miss passages, and the routing adds work, although nothing has to be left out."
       }
     ],
-    "explanation": "Use the prepared index where one lookup answers the question and users wait, and add agentic search only where each result decides the next lookup."
+    "explanation": "Agentic search and RAG both select passages from a source; when the whole source fits easily and rarely changes, sending all of it removes the selection error."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
       "title": "Anthropic: Effective context engineering for AI agents",
       "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     },
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "source": {

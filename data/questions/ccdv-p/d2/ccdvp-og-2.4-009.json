@@ -8,50 +8,21 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": [
-    "b"
-  ],
+  "answer": ["c"],
   "en": {
-    "question": "Queued jobs answer written questions about a company's support policies. For each question, a search puts passages from the policies in the prompt, and Claude writes the answer. A review found that many answers add conditions, such as a deadline or an exception, that appear nowhere in the policies. Traces of these answers show that the passage with the complete rule was in the prompt every time, and that the rest of each answer matches it. Which change would most effectively reduce these added conditions?",
+    "question": "An agent on the Messages API answers support staff's questions. The first user message holds the support handbook as a `document` block. For release notes, Claude calls a custom tool, which returns the title and matching passage of a wiki page as `text` blocks in the `tool_result`. The user interface shows the `citations` in Claude's answer as source notes. Sentences drawn from the handbook carry `citations`. Sentences drawn from the release notes agree with the returned passages but carry none. Which change would most effectively give these sentences source notes as well?",
     "options": [
-      {
-        "id": "a",
-        "text": "Add a reranker after the search, so that the passage with the rule comes first and less relevant passages are left out of the prompt.",
-        "note": "The right passage was already in the prompt, and the added conditions come from no passage at all."
-      },
-      {
-        "id": "b",
-        "text": "Have Claude first copy the sentences that answer the question, write only from them, and remove any statement they do not support.",
-        "note": "When the evidence is already in the prompt, change how it is used: quote it first, and drop claims that no quote supports."
-      },
-      {
-        "id": "c",
-        "text": "Split the policies by section before indexing, so that each rule stays in one passage together with its own deadlines and exceptions.",
-        "note": "The passage already held the complete rule, and the added conditions appear nowhere in the policies."
-      },
-      {
-        "id": "d",
-        "text": "Attach a link to the source section to every answer, so that readers can compare the stated conditions with the original policy.",
-        "note": "A link helps a reader notice an added condition, but the answer still contains it."
-      }
+      { "id": "a", "text": "Have the tool add the page's URL to each `text` block, and tell Claude in the system prompt to cite that URL after each sentence.", "note": "Claude would write the URL as ordinary answer text, so the `citations` that the interface reads would still be missing." },
+      { "id": "b", "text": "Have the application place each passage as a `text` block in the user message that holds the handbook, next to the `document` block.", "note": "Position is not the cause: Claude cannot cite a plain `text` block in a user message either." },
+      { "id": "c", "text": "Have the tool return each passage as a `search_result` block with citations enabled, in place of the `text` blocks.", "note": "A `search_result` block carries text with its source and title, so Claude can cite it even when a custom tool returns it." },
+      { "id": "d", "text": "Set `output_config.format` to a JSON schema in which every sentence of the answer has a required field for its source page.", "note": "The API rejects a request that combines `output_config.format` with citations, which the handbook already uses." }
     ],
-    "explanation": "If the right passage reached the model, ground the answer in exact quotes from it instead of changing the search."
+    "explanation": "Claude attaches citations only to content sent in a citable form, such as a `document` or `search_result` block, so retrieved passages need that form too."
   },
-  "ja": {
-    "status": "todo"
-  },
+  "ja": { "status": "todo" },
   "references": [
-    {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
-    },
-    {
-      "title": "Anthropic: Contextual retrieval in AI systems",
-      "url": "https://www.anthropic.com/research/contextual-retrieval"
-    }
+    { "title": "Claude API: Search results", "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md" },
+    { "title": "Claude API: Citations", "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md" }
   ],
-  "source": {
-    "kind": "original",
-    "license": "MIT"
-  }
+  "source": { "kind": "original", "license": "MIT" }
 }
