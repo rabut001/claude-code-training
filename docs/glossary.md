@@ -122,6 +122,7 @@
 | sectioning | 分割 | 並列化の方式 |
 | evaluator-optimiser / evaluator-optimizer | 評価者・最適化者 | ワークフローパターン |
 | hook | フック | |
+| generator | 生成ツール | スキーマから型などを生成するツール |
 | side effect | 副作用 | |
 | control flow | 制御フロー | |
 | trace | トレース | |
