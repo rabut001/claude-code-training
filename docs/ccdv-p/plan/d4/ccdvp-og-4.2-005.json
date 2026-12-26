@@ -10,19 +10,20 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "most-effective",
-  "situation": "An agent with many tools uses the tool search tool. It also reaches a vendor's inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. Since yesterday, every tool on this server that changes stock has been writing to the wrong items, because of a fault that these tools share. The vendor is working on a repair. The vendor also adds tools to the server from time to time, without notice, and the agent has always been able to use them at once. The toolset for this server in the agent's requests has no settings for individual tools.",
+  "situation": "An agent with many tools uses the tool search tool. It also reaches a vendor's inventory server through the MCP connector of the Messages API. Apart from stock changes, the only tool it needs on this server is `find_item`, which works correctly. Since yesterday, every tool on this server that changes stock has been writing to the wrong items, because of a fault that these tools share. The vendor is working on a repair. The vendor also adds tools to the server from time to time, without notice, and the agent has always been able to use them at once. The toolset for this server in the agent's requests has no settings for individual tools.",
   "keep": [
-    "`find_item` is used all day and works.",
+    "Apart from stock changes, `find_item` is the only tool that the agent needs on this server, and it works.",
     "Every tool on the server that changes stock writes to the wrong items, because of a shared fault.",
     "The vendor adds tools without notice, and the agent can use them at once.",
-    "The agent uses the tool search tool."
+    "The agent has many tools and uses the tool search tool."
   ],
   "withhold": [
     "That a tool without an entry is enabled by default.",
     "That a tool with deferred loading can still be found and called.",
-    "That a list of blocked names misses a tool that is added later."
+    "That a list of blocked names misses a tool that is added later.",
+    "That a named `tool_choice` allows no other tool and no plain answer."
   ],
-  "question": "Until the fault is repaired, which change stops every stock write and keeps the lookups working?",
+  "question": "Until the repair is done, which change stops every stock write and keeps all the agent's other work going?",
   "tests": "Mitigation: switch off the harmful part outside the model and keep the rest. When the set of harmful tools changes, allow the known good tool instead of blocking names.",
   "correct": [
     {
@@ -54,7 +55,7 @@
     },
     {
       "point": "Leave the toolset as it is, and set `tool_choice` in the agent's requests so that it names `find_item`.",
-      "why_wrong": "A forced choice makes Claude call the lookup in every response, even when none is needed. It decides which call Claude must make, not which tools are enabled, so the tools that change stock stay available.",
+      "why_wrong": "A named choice stops the stock writes, but it forces a `find_item` call into every response. It allows no other tool and no plain answer, so the agent's other work stops.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -76,9 +77,10 @@
   "avoid": [
     "Wrong option (block each tool of today): the strongest wrong option, and right if the set of tools on the server were fixed. It is ruled out by the vendor's new tools.",
     "Wrong option (deferred loading): right if the aim were a smaller prompt. Keep the tool search tool in the stem: without it, a deferred tool would never reach Claude, and this option could work.",
-    "Wrong option (`tool_choice`): right if one lookup had to run in every response. Some models reject a forced choice with an error; do not rely on that.",
+    "Wrong option (`tool_choice`): right if one lookup had to run in every response. It also stops the stock writes and keeps the lookups, so the question must ask to keep all the agent's other work, not only the lookups. Some models reject a forced choice with an error; do not rely on that.",
     "Do not say that new tools are enabled by default. The stem shows it: the agent has always been able to use them at once.",
     "Do not quote a toolset, and do not mention a stopgap.",
+    "The correct option also turns off the server's other tools. Keep the fact that `find_item` is the only one needed apart from stock changes.",
     "Not offered: dropping the whole server (lookups stop), a prompt rule, a pinned copy of the tool list with only `find_item` (about as good as the correct option).",
     "Not offered as a fix: repairing the tools, which is the vendor's work.",
     "Keep apart from 7.1-006 (`allowed_tools` and `canUseTool` in the Agent SDK): no permission modes and no approval callback here."
