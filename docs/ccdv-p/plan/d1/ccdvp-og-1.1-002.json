@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-1.1-002",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A pipeline uses Claude to extract terms from contracts, and several copies of one checking agent then vote on whether each record passes. Every copy receives the same prompt, the contract text, and the extracted record. When the team compared passed records with human labels, nearly every wrong record had been passed unanimously. The team then added an instruction to the prompt for the most common kind of error. That kind is now caught, but other kinds still pass unanimously.",
+  "keep": [
+    "Every copy receives the same prompt and the same material.",
+    "Wrong records were passed unanimously, not by a narrow majority.",
+    "An instruction for one kind of error fixed only that kind."
+  ],
+  "withhold": [
+    "That the copies miss the same things because they are the same.",
+    "That a unanimous vote is not independent evidence."
+  ],
+  "question": "Which change would most effectively help the checking agents catch the errors that it still passes?",
+  "tests": "Inter-agent failures: agents with the same model, prompt, and context tend to make the same mistake, so their agreement is not independent evidence. Different lenses and evidence make a second check worth having.",
+  "correct": [
+    {
+      "point": "Give each checker its own focus and its own evidence to check against, and hold a record when any one of them finds a problem.",
+      "basis": [
+        "S131",
+        "S227",
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the copies as they are, but hold a record unless every copy votes to pass it, so that a single objection is enough.",
+      "why_wrong": "The wrong records already had every vote, so the stricter rule would pass them too.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S227"
+      ]
+    },
+    {
+      "point": "Add a second round in which the copies read one another's reasons and vote again, so that weak arguments are challenged.",
+      "why_wrong": "No copy saw the error, so there is no objection to discuss. The copies would confirm one another.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S227"
+      ]
+    },
+    {
+      "point": "Add a supervising agent that weighs the reasons given by all the copies and decides on each record in place of the majority vote.",
+      "why_wrong": "It reads only reasons to pass the record, because every copy missed the error.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S227"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Patterns and problems in multiagent systems",
+      "url": "https://www.anthropic.com/research/multiagent-systems"
+    },
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one objection is enough): fails because the votes were unanimous. Right if some copies had objected and been outvoted.",
+    "Wrong option (second round): fails because no copy raised the error. Right if the copies had disagreed, or had held different evidence.",
+    "Wrong option (supervising agent): fails for the same reason. Right if the copies often split and the majority was wrong.",
+    "Not offered, simpler but already tried: another instruction in the shared prompt. The added instruction fixed only the kind of error that it named.",
+    "Not offered, because it may also help: a more capable model, a different model for each copy, or asking the copies for a confidence score.",
+    "Do not hint in the stem at what the contract text lacks (tables, scans, page images). The answer must rest on the copies being the same.",
+    "Not about measuring a judge against people (5.2) or reviewing code (8.2). The human labels only show which records were wrong."
+  ]
+}
