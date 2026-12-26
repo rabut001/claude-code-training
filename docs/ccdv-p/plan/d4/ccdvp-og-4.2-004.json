@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-4.2-004",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "multi-tenant-service",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A service answers questions for many tenants by calling Claude with one system prompt that all tenants share. On Monday, the team released a new version of this prompt, and the quality scores of one group of tenants fell the same day. The scores of a second group, the only tenants that upload their own documents, stayed normal until Thursday and then fell. On Friday, the team put the previous prompt back, and traces confirm that all tenants' requests now use it. The first group's scores returned to normal, but the second group's scores are still low.",
+  "keep": [
+    "All tenants share one system prompt.",
+    "The first group's scores fell on Monday; the second group's stayed normal until Thursday.",
+    "Only the second group uploads its own documents.",
+    "All requests now use the previous prompt, and only the first group recovered."
+  ],
+  "withhold": [
+    "That there are two separate faults.",
+    "That something changed on Thursday."
+  ],
+  "question": "Which next step is most likely to show why?",
+  "tests": "Triage, quality regression: a different start and a different slice mean a separate fault with its own cause and mitigation.",
+  "correct": [
+    {
+      "point": "Review what changed around Thursday in the handling of uploaded documents, to find the change that lowered the scores.",
+      "basis": [
+        "S01",
+        "S208",
+        "S209"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Test the edits in Monday's prompt one at a time on questions about uploaded documents, to find the edit that lowered the scores.",
+      "why_wrong": "The second group did well on that prompt until Thursday, and its requests no longer use it.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S209"
+      ]
+    },
+    {
+      "point": "Run questions about uploaded documents on prompts older than the restored one, to find the last version that scored well.",
+      "why_wrong": "The restored prompt served this group well before Monday, so going further back cannot explain a drop that began on Thursday.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Score a larger sample of all tenants' answers from before and after Thursday, to see whether the overall average really fell.",
+      "why_wrong": "The drop is limited to one group, and an average over all tenants hides it without showing a cause.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S208",
+        "S209"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    }
+  ],
+  "avoid": [
+    "Wrong option (Monday's edits): ruled out by the Thursday start and by the prompt no longer being in use. Right if the second group had also fallen on Monday and the prompt were still live.",
+    "Wrong option (older versions): ruled out by normal scores before Monday on the restored prompt. Right if the scores had been falling since an earlier release.",
+    "Wrong option (overall average): ruled out by the drop being in one group. Right if it were unclear whether the service as a whole had declined.",
+    "Checking that the rollback reached the second group is a simpler step, so the stem says that traces confirm it.",
+    "Do not write 'two incidents' or 'a separate cause' in the stem.",
+    "Do not copy S208 or S209: no context window routing, no sticky servers, no effort default, no cleared thinking.",
+    "The day and the uploaded documents appear in wrong options too, so that the correct option is not the only one with details from the stem."
+  ]
+}

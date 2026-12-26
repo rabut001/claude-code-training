@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-4.2-006",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "document-pipeline",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A company keeps its internal policies in a document library. When a policy is added, a pipeline calls Claude once to write a summary and saves it, with the date, beside the policy. Employees read the summary when they open the policy. After a new prompt was released, many summaries left out the exceptions to a rule. Some time later, the team noticed this and put the earlier prompt back. Every summary written since the prompt was put back includes the exceptions. Even so, employees keep reporting summaries that leave them out.",
+  "keep": [
+    "The pipeline calls Claude once, when a policy is added, and saves the summary with its date beside the policy.",
+    "Employees read the saved summary when they open the policy.",
+    "Every summary written since the earlier prompt was put back is correct, but reports continue."
+  ],
+  "withhold": [
+    "That the reported summaries were written while the faulty prompt was in use.",
+    "That a rollback does not change what is already saved.",
+    "What the prompt cache stores."
+  ],
+  "question": "Which action best resolves the continuing reports?",
+  "tests": "Rollback, mitigation: going back to a good version changes only the output that is generated from then on. What the faulty version generated and saved stays wrong until it is generated again.",
+  "correct": [
+    {
+      "point": "Generate the summaries dated within the faulty release again, using the earlier prompt, so that they replace the saved ones.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Clear the prompt cache for the pipeline's calls, so that Claude no longer reuses summaries that were produced under the faulty prompt.",
+      "why_wrong": "A prompt cache holds the processed start of a prompt, never a response, and it does not affect the output. Opening a policy makes no call to Claude at all.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Restart every pipeline worker, so that none of them can go on writing summaries with a copy of the faulty prompt held in memory.",
+      "why_wrong": "Every summary written since the change back is correct, so no worker still uses the faulty prompt.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Add a second Claude call that checks each new summary against its policy before saving, so that a missing exception is caught.",
+      "why_wrong": "It acts only on summaries that are still to be written, and those are already correct. The saved ones stay as they are.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    }
+  ],
+  "avoid": [
+    "Deciding fact: summaries are saved once and read from storage, and those written since the change back are correct. This one fact rules out all three wrong options.",
+    "Wrong option (prompt cache): the most tempting one, for readers who think that it stores answers. No question makes it right as worded; clearing a cache of stored answers would be another system.",
+    "Wrong option (restart workers): right if some of the newly written summaries still left out exceptions.",
+    "Wrong option (check before saving): right if the question asked how to keep a future faulty prompt from saving bad summaries.",
+    "Not offered, also works but costs more: generating every summary in the library again.",
+    "Not offered, about as good as the correct option: hiding or deleting the affected summaries until they are written again.",
+    "Not offered: restoring a backup. A policy added during the faulty release never had an earlier summary.",
+    "Do not write in the stem which policies the reports are about, or that the reported summaries are old. In the options, do not call the saved summaries wrong.",
+    "Do not turn this into agent memory or a running session that keeps its configuration (planned under 7.2 and 1.2)."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-4.2-008",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An online shop has a chat assistant that helps customers choose products. After a new prompt version was released, customers complained that it recommended products that ignored a size or budget they had given earlier. Their complaints came with the conversations, most of which were long. The team traced the fault to one instruction in the new prompt and corrected it. It then wrote new cases for the regression suite that gates every release. Each case is a single customer message about a product from the complaints. The team ran the cases on both versions. The faulty version passed them all, with answers as good as those of the corrected one.",
+  "keep": [
+    "The complaints came with the conversations, most of them long, and the ignored size or budget had been given earlier.",
+    "The cause is known and corrected.",
+    "Each new case is a single customer message.",
+    "The faulty version passed every new case, with answers as good as those of the corrected version."
+  ],
+  "withhold": [
+    "That the cases never create the condition for the fault.",
+    "That a useful case must fail on the faulty version."
+  ],
+  "question": "Which change to the new cases would best help the suite catch this fault if it returned?",
+  "tests": "Regression evaluations: a case made from an incident protects against it only if it reproduces the fault, so it must fail on the version that caused the incident and pass on the corrected one.",
+  "correct": [
+    {
+      "point": "Rebuild them from the conversations in the complaints, and keep those that the faulty version fails and the corrected version passes.",
+      "basis": [
+        "S205",
+        "S221"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Write many more of them across the products in the complaints, and run each one several times, so that an occasional failure can show up.",
+      "why_wrong": "However many there are, a single message has no earlier size or budget to ignore, so the faulty version passes these as well.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Grade them against a stricter rubric that spells out what a good recommendation contains, so that weak answers no longer pass.",
+      "why_wrong": "On these cases, the faulty version's answers are as good as the corrected version's. No rubric can separate them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Make every one of them a required pass, rather than counting them in the suite's average, so that a single failure blocks a release.",
+      "why_wrong": "The faulty version passes every one of them, so a required pass would let it through again.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Migrating our Messages API to Rust",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust"
+    }
+  ],
+  "avoid": [
+    "Deciding facts: the faulty version passes every new case with equally good answers, and the fault concerned something said earlier in a conversation. They rule out all three wrong options.",
+    "Wrong option (more cases, repeated runs): the most tempting one. Right if the faulty version failed these cases now and then.",
+    "Wrong option (stricter rubric): right if the faulty version had given worse answers that still passed. Do not write that the grader disagrees with people (CCDV-P sample 2).",
+    "Wrong option (required pass): right if the faulty version failed a few of the cases and still got through on the average.",
+    "Not offered, about as good: writing new conversations by hand that give a size or budget early. It rests on the same idea as the correct option.",
+    "Not offered: a unit test. The fault came from an instruction in the prompt, not from code.",
+    "Do not write in the stem that the cases are too short, or that they do not reproduce the fault. Do not quote the instruction.",
+    "Do not use a story about idle sessions, dropped reasoning, or word limits [S209]."
+  ]
+}

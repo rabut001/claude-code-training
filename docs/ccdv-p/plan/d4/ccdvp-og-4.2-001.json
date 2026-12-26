@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-4.2-001",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "chat-assistant",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "first-step",
+  "situation": "A chat assistant answers customers' questions by calling Claude with a system prompt that the team releases in numbered versions. Yesterday's version reworded many sections at once. Within an hour, users began to report answers that leave out important steps, although every call still succeeds. The evaluation suite passes on both the new and the previous version, so the team cannot yet say which edit is at fault. The previous version can be put back at any time, and the stored conversations and the tools work with either version.",
+  "keep": [
+    "The complaints began within an hour of the prompt release.",
+    "The suite passes on both versions, so the faulty edit is unknown.",
+    "The previous version can be put back, and conversations and tools work with either version."
+  ],
+  "withhold": [
+    "That a rollback does not need a proven cause.",
+    "That the evaluation suite misses the fault."
+  ],
+  "question": "What should the team do first to limit the harm to users?",
+  "tests": "Mitigation, rollback: a rollback needs a known-good version, not a proven cause. Restore it first and diagnose afterward.",
+  "correct": [
+    {
+      "point": "Put the previous prompt version back for all users now, and search the saved conversations for the faulty edit later.",
+      "basis": [
+        "S01",
+        "S65",
+        "S208"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Reproduce the missing steps in the evaluation suite first, so that only the edit proven to cause them has to be removed.",
+      "why_wrong": "Users keep getting the bad answers for as long as the search takes, and going back does not depend on its result.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S208"
+      ]
+    },
+    {
+      "point": "Release another version today with an added instruction to include every step, so that the other edits can stay in use.",
+      "why_wrong": "The cause is unknown, so the new line is an untested guess on top of the faulty prompt, while a version that worked is at hand.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Send half of the conversations to the previous version, so that a comparison shows whether the release is the cause.",
+      "why_wrong": "Half of the users keep the bad answers to prove something that the rollback does not need.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "avoid": [
+    "Wrong option (reproduce first): ruled out by 'limit the harm' and by the previous version being available. Right if no good version existed to return to.",
+    "Wrong option (added instruction): ruled out by the unknown cause and the available good version. Right if the cause were known and the old version could not run.",
+    "Wrong option (half of the conversations): ruled out because half of the users stay exposed. Right for deciding between two versions when neither is hurting users.",
+    "Do not pin versions per conversation (2.3-009); say only that conversations and tools work with either version.",
+    "Do not say in the stem that the suite is too weak or that a rollback needs no cause.",
+    "Do not use the reasoning effort, word limit, or idle session stories of S209."
+  ]
+}

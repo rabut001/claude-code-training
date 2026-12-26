@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-4.1-006",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "web-application",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A travel web application calls Claude while the user waits. Claude has a tool that takes one flight number and returns only a departure time. When a response contains several calls, the application's code runs them at the same time and sends the results back together. Answers about one flight are always correct. When a user asks about two flights, Claude calls the tool twice in one response, and now and then the answer gives each flight the other's time. Even in those runs, the tool's log shows that each call received the right flight number and returned the right time. The swaps occur only when the second lookup finished before the first.",
+  "keep": [
+    "The application's own code runs the calls of one response at the same time and sends all the results back together.",
+    "The tool returns only a departure time, so a result does not say which flight it is about.",
+    "The tool's log shows that each call received the right flight number and returned the right time, even in the runs with a swap.",
+    "The swaps occur only when the second lookup finished before the first."
+  ],
+  "withhold": [
+    "That the code labels the results by finishing order.",
+    "That each result is tied to its call by `tool_use_id`, not by its position."
+  ],
+  "question": "What is the most likely root cause?",
+  "tests": "Non-deterministic failures in the agent harness: tool calls made in one response can finish in any order, and each result is tied to its call by the call's ID, not by its position. A swap that follows the finishing order points to the code that assigns the IDs.",
+  "correct": [
+    {
+      "point": "The application puts the call IDs on the results in the order the lookups finish, so each result is labelled as the answer to the other call.",
+      "basis": [
+        "S60",
+        "S63"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Claude matches results to its calls by their position in the message, so results listed in the order they finish are read against the wrong flights.",
+      "why_wrong": "Each result names the call that it answers by ID, so results with the right IDs are read correctly in any order.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S60",
+        "S63"
+      ]
+    },
+    {
+      "point": "The two lookups share a variable inside the tool, so when they overlap, the later one overwrites the value that the earlier one is about to return.",
+      "why_wrong": "The log shows that each call returned the right time, even in the runs with a swap.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Claude's output varies between runs, so when two similar times arrive together, it sometimes writes them against the wrong flights in its answer.",
+      "why_wrong": "Variation in the output would not follow the order in which the lookups finished. The swaps occur only when the second one finished first.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Parallel tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (position): the most tempting one. Ruled out by knowing that `tool_use_id` ties a result to its call. Right only if results carried no ID.",
+    "Wrong option (shared variable): ruled out by the tool's log. Right if the log showed a wrong returned time in the runs with a swap.",
+    "Wrong option (output variation): ruled out by the match with the finishing order. Right if resending the same stored request sometimes gave a swap.",
+    "Repairs, not causes, so not offered: turning off parallel tool use, running the calls one after the other, adding the flight number to the tool's result, using the SDK's Tool Runner.",
+    "Do not write in the question that IDs exist or how the code assigns them. The log is described in prose, with no quoted log line.",
+    "Do not use order numbers or customer names (CCDV-F 2612 sample 3), or weather (the example in the documentation)."
+  ]
+}

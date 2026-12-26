@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-4.1-009",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "tool-agent",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent answers requests by calling several tools, one after another. The team's own code runs every tool. After each call, the code sends Claude a user message that contains the tool result, followed by a short text that repeats the team's formatting rules. Many requests end too early: after a tool result, Claude returns an empty response, and the user gets no answer. This is most common in requests that need many calls. The stop reason of these empty responses is `end_turn`. The logs show no errors, and the tool results are complete and correct.",
+  "keep": [
+    "The team's own code runs every tool.",
+    "Each user message holds the tool result first, and then a short text that repeats the formatting rules.",
+    "The empty responses come after a tool result, with the stop reason `end_turn`.",
+    "No errors, and the tool results are complete and correct."
+  ],
+  "withhold": [
+    "That the text after the tool results causes the empty responses.",
+    "That Claude learns from the history to end its turn there."
+  ],
+  "show": [
+    "end_turn"
+  ],
+  "question": "Which change would most effectively stop the empty responses?",
+  "tests": "Agent harness, multi-turn: text placed right after every tool result teaches Claude to expect user input there, so it ends its turn. Send the tool results alone, and keep lasting rules in the system prompt.",
+  "correct": [
+    {
+      "point": "Send each tool result with no text after it, and keep the formatting rules in the system prompt, which every request includes.",
+      "basis": [
+        "S14",
+        "S111"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put the formatting rules before the tool result in the same user message, so that the result is the last thing that Claude reads.",
+      "why_wrong": "Tool results must come first in the message. Text before them makes the request fail with an error.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Add the empty response to the messages and send them again, so that Claude can pick up the unfinished turn where it stopped.",
+      "why_wrong": "Claude has already decided that its turn is over, so sending its own response back does not make it continue.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S14"
+      ]
+    },
+    {
+      "point": "Raise the output token limit, so that Claude still has enough room to write its full answer after a long run of tool calls.",
+      "why_wrong": "`end_turn` is a normal end. A response that ran out of room would have a different stop reason.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S14"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (rules before the result): the most tempting one, because it also takes away the text after the result. Ruled out by the rule that tool results come first. Right if the rules went into an earlier message of their own.",
+    "Wrong option (send the empty response back): ruled out by `end_turn`. Right if the stop reason were `pause_turn`, for a tool that Anthropic runs.",
+    "Wrong option (output limit): ruled out by `end_turn`. Right if the stop reason were `max_tokens`.",
+    "Not offered, because the documentation gives it as a second remedy when empty responses remain: a new user message that asks Claude to continue.",
+    "Not offered: rewording the text after the result, or repeating it only sometimes. It might help in part.",
+    "Do not write that the rules must be repeated after every call. Do not say when the text was added, which would point to the cause.",
+    "Say that the team's code runs every tool: with a waiting server tool, the text would have a different effect."
+  ]
+}

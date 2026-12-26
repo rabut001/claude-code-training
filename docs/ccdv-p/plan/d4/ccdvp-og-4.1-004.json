@@ -1,0 +1,76 @@
+{
+  "id": "ccdvp-og-4.1-004",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "An agent answers customers' questions about their invoices. It calls a billing tool, which reads the invoice records, and the agent's code sends the result to Claude unchanged. The result has three fields: the invoice number, the due date, and the amount, which is a whole number. Customers report that the amounts in the answers are far too large, always by the same factor, although the invoice numbers and due dates are right. In the traces, each call asks for the right invoice, and the answer has the same digits as the amount in the tool result. The website's invoice page, which reads the same records, shows the right amounts.",
+  "keep": [
+    "The three fields of the tool result, with the amount as a whole number.",
+    "The answers are too large by the same factor every time, with the same digits as the tool result.",
+    "The invoice page reads the same records and shows the right amounts."
+  ],
+  "withhold": [
+    "That the result does not say which unit the amount is in.",
+    "That the records store amounts in the smallest currency unit."
+  ],
+  "question": "What is the most likely root cause?",
+  "tests": "Origin (tools): a tool result carries only the text that the tool sends. If it gives a number without its unit, Claude has to guess, and cannot see from the result that it is reading the number wrongly.",
+  "correct": [
+    {
+      "point": "The tool returns the amount without its unit, so Claude presents the number in the wrong one.",
+      "basis": [
+        "S203"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Claude changes digits when it writes long numbers as currency, so the answer and the tool result disagree.",
+      "why_wrong": "The answer has the same digits as the tool result, so Claude copied the number correctly.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The invoice records were saved with the wrong amounts, so every program that reads them shows the error.",
+      "why_wrong": "The invoice page reads the same records and shows the right amounts, so the records are correct.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The tool adds up all of a customer's open invoices, so the amount covers more than the one requested.",
+      "why_wrong": "A sum of different invoices would not be too large by the same factor every time.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: ck1. The stem lists every field of the result, so the reader can see that no field names a unit. The text itself does not point this out.",
+    "Do not state the factor, an amount, or a currency unit such as cents in the stem or the options; no calculation. The explanation may name cents as an example.",
+    "Wrong option (copying mistakes): ruled out by 'the same digits'. Right if the digits differed.",
+    "Wrong option (records): ruled out by the invoice page. Right if every reader of the records showed the same wrong amount (4.1-001).",
+    "Wrong option (adds up invoices): ruled out by 'always by the same factor'. Right if the error differed from customer to customer.",
+    "Do not offer 'Claude misreads the number' as a wrong option; it is the effect of the correct cause.",
+    "Not offered, fixes and not causes: returning the amount with its currency, converting it in the tool, or giving the unit in the tool description.",
+    "Do not offer a vague tool description as a cause; it can be read as the missing unit, and it is close to CCDV-F 2612 sample 3."
+  ]
+}

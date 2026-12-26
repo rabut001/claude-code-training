@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-4.2-002",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "long-running-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A long-running agent works on research tasks that last for days. After each step, it saves a task record so that any worker can resume the task. This week's release changed the format of the record, and the previous release cannot read the new format. The release also added a step in which Claude condenses the findings before the report step, which is unchanged, uses them. Since then, reports have been missing findings, and traces show that the condensing step drops them. Many tasks are open, with their records already in the new format.",
+  "keep": [
+    "Workers resume tasks from the saved records.",
+    "The previous release cannot read the new format, and the open tasks are already saved in it.",
+    "Only the new condensing step drops findings; the report step after it is unchanged, so it can still take the findings in full."
+  ],
+  "withhold": [
+    "That a rollback would break the open tasks.",
+    "That the new step can be left out alone."
+  ],
+  "question": "Which response would most reliably stop this loss in both open and new tasks?",
+  "tests": "Rollback: code can go back only if it can read the state written since the release. Otherwise, switch off the faulty part in the current release.",
+  "correct": [
+    {
+      "point": "Keep the current release but skip the condensing step, so that the findings go straight into the report again.",
+      "basis": [
+        "S01",
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Redeploy the previous release for all tasks, so that every worker runs the last version that produced complete reports.",
+      "why_wrong": "The previous release cannot read the records of the open tasks, so those tasks cannot resume.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Start new tasks on the previous release, and let the open tasks finish on the release that can read their records.",
+      "why_wrong": "The open tasks still go through the condensing step and lose findings.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Tell Claude in the condensing step to keep every finding, so that the reports are complete and still short.",
+      "why_wrong": "An instruction may make the loss rarer, but the step that drops findings still runs.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Wrong option (previous release for all): ruled out by the unreadable new format. Right if the format had not changed.",
+    "Wrong option (split by task): ruled out by 'both open and new tasks'. Right if the new release worked and only new tasks needed the old one.",
+    "Wrong option (instruction): ruled out by 'most reliably'. Right as a later repair of the step, tested before release.",
+    "Not offered, slower and more work than the correct option: a converter from the new record format to the old one, followed by a rollback.",
+    "Do not ask about reports that are already written (4.2-006 covers stored results).",
+    "Do not mention a configuration file that lists the steps: 4.2-005 uses a configured list of tools."
+  ]
+}
