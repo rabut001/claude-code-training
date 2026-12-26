@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-3.1-007",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "multi-tenant-service",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A service calls Claude for many tenants. It runs under a zero-data-retention arrangement with Anthropic, because no copy of a tenant's text may remain after a request ends. Some requests are slow, and engineers need to see which step of a slow request takes the time. One engineer proposes OpenTelemetry tracing with full prompts and responses in the spans. The spans would go to a hosted observability platform, which keeps them for months.",
+  "keep": [
+    "No copy of a tenant's text may remain after a request ends.",
+    "Engineers need to see which step of a slow request takes the time.",
+    "The proposed spans carry full prompts and responses to a hosted platform, which keeps them for months."
+  ],
+  "withhold": [
+    "That zero data retention does not cover the copy in the platform.",
+    "That metadata is enough to find the slow step."
+  ],
+  "question": "Which approach best shows the slow step and still meets this requirement?",
+  "tests": "Content capture under zero data retention: the arrangement covers what Anthropic stores, not a copy exported to another platform. Timing problems can be debugged from metadata alone.",
+  "correct": [
+    {
+      "point": "Export the spans with metadata only, since the timing and status of each step are recorded without any prompt or response text.",
+      "basis": [
+        "S80",
+        "S87"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Export the full content as proposed, since the zero-data-retention arrangement also covers prompts and responses inside the exported spans.",
+      "why_wrong": "The arrangement covers what Anthropic stores. The platform keeps its copy for months under its own retention settings.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S87",
+        "S80"
+      ]
+    },
+    {
+      "point": "Export full content only for the slow requests, so that the text of most tenants never reaches the platform.",
+      "why_wrong": "The text of the slow requests would still remain in the platform for months.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Leave tracing off, and look for the slow requests in Anthropic's usage report, which contains no prompt or response text.",
+      "why_wrong": "The usage report adds up tokens and cost. It does not show the steps of one request or how long each took.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S42"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Claude API: API and data retention",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (full content as proposed): ruled out by the platform keeping the spans for months, outside the arrangement. Right if text could remain in an approved platform.",
+    "Wrong option (only the slow requests): ruled out by 'no copy of a tenant's text'. Right if the aim were only a smaller amount of stored text.",
+    "Wrong option (usage report): ruled out by 'which step of a slow request'. Right if the question were which workspace or model uses the most tokens.",
+    "Never say or suggest that zero data retention forbids full content: the feature allows it (S80).",
+    "Do not name a regulation or describe a contract with tenants.",
+    "Not offered, about as good but more work: a collector that removes all prompt and response text before export, or the service's own timing spans.",
+    "Avoid the CCAR-P 2612 topic of daily samples scored inside the company."
+  ]
+}
