@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-3.1-008",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "document-pipeline",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A pipeline uses Claude to extract fields from documents, and Claude calls tools to check the values. The workers send metrics, such as a counter of tool calls, to a time-series metrics store. Some tool calls fail, and engineers want to know what went wrong in each one. The team therefore added the request ID and the tool call ID as labels on the counter. Since then, queries on the metrics store have become very slow, and engineers still can't see why a given call failed.",
+  "keep": [
+    "The workers send a counter of tool calls to a time-series metrics store.",
+    "The request ID and the tool call ID were added as labels on the counter.",
+    "Since then, queries are very slow, and the reason for a single failure still can't be seen."
+  ],
+  "withhold": [
+    "That each new ID creates a new series.",
+    "That details of one call belong on a log event."
+  ],
+  "question": "Which change best lets engineers investigate single failures and keeps the metrics store fast?",
+  "tests": "Structured log events: details of one call go on an event with fields that can be filtered. Metric labels hold only values from a small, fixed set, because every new value creates a new series.",
+  "correct": [
+    {
+      "point": "Log a structured event for each tool call, with its IDs and error, and label the counter only by tool name and status.",
+      "basis": [
+        "S160",
+        "S117"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the ID labels to a separate counter for failed calls only, and log the totals of both counters every hour.",
+      "why_wrong": "Every failed call still creates new series, so the store slows down again. Neither the counter nor the totals say why a call failed.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Replace the ID labels with a small, fixed number of hash groups, and log how many calls in each group failed.",
+      "why_wrong": "The number of series is now limited, but a group of many calls does not identify one failed call or its error.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Send the metrics at longer intervals, so that the store receives fewer data points, and log a summary of the failures in each interval.",
+      "why_wrong": "The IDs still create as many series, and a summary does not show what went wrong in one call.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (separate counter for failures): ruled out by the IDs still being labels. Right if the added label had only a few possible values.",
+    "Wrong option (hash groups): ruled out by 'investigate single failures'. Right if the team only needed to spread the load of a metric.",
+    "Wrong option (longer intervals): ruled out by the number of series and by 'single failures'. Right if the store were slow because it received data points too often.",
+    "All four options contain logging, so the word 'log' does not mark the correct one. Do not say 'series' or 'cardinality' in the stem.",
+    "Not offered, about as good as the correct option: the IDs and the error on a trace span for each tool call.",
+    "Do not ask what to alert on: an alert on each tool's failure rate is 3.2, and CCAR-P 2612 has it."
+  ]
+}
