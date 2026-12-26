@@ -2,83 +2,80 @@
   "id": "ccdvp-og-1.4-004",
   "domain": "d1",
   "ts": "1.4",
-  "setting": "long-running-agent",
+  "setting": "chat-assistant",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "An operations agent looks after a company's services over many sessions. In each session, it writes notes about its plans, the working rules it has learned, and the current state of the services, such as which versions are running. At the start of the next session, the harness loads every note into the context. Traces show two problems. The input at the start of a session keeps growing, and the agent sometimes acts on a noted version that a deployment has since replaced, although one of its tools can read the version that is running now.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A support assistant on the Messages API has the memory tool in the `tools` of every request, so that Claude can remember each customer's preferences. The traces show that Claude calls `create` to save them and receives a success message, and that a later `view` in the same conversation returns the file. When the same customer starts a new conversation, Claude's first `view` of `/memories` returns an empty directory. The traces show no `delete` call.",
   "keep": [
-    "The notes hold plans, working rules, and the current state of the services.",
-    "The harness loads every note at the start of each session.",
-    "Two problems: the starting input keeps growing, and the agent acts on noted versions that a deployment has since replaced.",
-    "One of the agent's tools can read the version that is running now."
+    "The memory tool is in the `tools` of every request to the Messages API.",
+    "`create` succeeds, and `view` returns the file in the same conversation.",
+    "In the customer's next conversation, the first `view` of `/memories` shows an empty directory.",
+    "No `delete` call appears."
   ],
   "withhold": [
-    "That state which a tool can read live should not be kept in notes.",
-    "That a short index is enough at the start of a session."
+    "That the application runs the memory operations.",
+    "Where the files are kept now."
   ],
-  "question": "Which change to the agent's memory would best solve both problems?",
-  "tests": "Persistent memory: load only a small index at the start and open notes when they are needed. Keep what the environment does not show, such as plans and learned rules, and leave out state that a tool can read live.",
+  "question": "Which change lets Claude find the saved preferences in a new conversation?",
+  "tests": "Persistent memory: the memory tool is client-side. Claude only requests operations, and the application's handler decides where `/memories` is kept and which conversations see the same store.",
   "correct": [
     {
-      "point": "Keep service state out of the notes, and load only a short index of them at the start, so that the agent opens a note only when needed.",
+      "point": "Have the code that answers the memory calls keep `/memories` in durable storage, separately for each customer.",
       "basis": [
-        "S219",
         "S49"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Have Claude merge all the notes into one short summary after each session, and load only that, so that every session starts from a small, fresh picture.",
-      "why_wrong": "The starting input gets smaller, but the summary still carries versions that a later deployment replaces, and it brings them into every session.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Create a memory store for each customer, and list it in the `resources` of the request.",
+      "why_wrong": "Memory stores and `resources` belong to Managed Agents sessions. The memory tool on the Messages API uses whatever store the application provides.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S219"
+        "S96",
+        "S49"
       ]
     },
     {
-      "point": "Put the notes in a search index and have the agent retrieve only those that match its task, so that only the notes that matter now reach the context.",
-      "why_wrong": "The starting input gets smaller, but a retrieved note about a version can be just as out of date, and the agent still trusts it.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Save the `container` ID of the customer's last conversation, and send it with the next one.",
+      "why_wrong": "A container keeps files for code execution. The memory tool does not run there, so `/memories` is not in it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S219"
+        "S55",
+        "S49"
       ]
     },
     {
-      "point": "Date every note about a service, and have the agent check the running version before it acts on such a note, so that the loaded notes cannot mislead it.",
-      "why_wrong": "It deals with the outdated versions, but every note is still loaded at the start, so the input keeps growing.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Add `memory` to `exclude_tools`, so that context editing keeps the results of its calls.",
+      "why_wrong": "That keeps old results in the window of one conversation. The new conversation's `view` reads the store itself, which is empty.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S219"
+        "S48",
+        "S49"
       ]
     }
   ],
   "references": [
-    {
-      "title": "Anthropic: The components of agent memory",
-      "url": "https://www.anthropic.com/research/components-of-agent-memory"
-    },
     {
       "title": "Claude API: Memory tool",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md"
     }
   ],
   "avoid": [
-    "Wrong option (one merged summary): ruled out by the fact that a deployment replaces versions after they are noted. Right if the notes held only plans and rules, and all of them were needed in every session.",
-    "Wrong option (search index): ruled out by the same fact; it changes how notes are found, not what they say. Right if the only problem were the growing input.",
-    "Wrong option (date and check): ruled out by the fact that every note is loaded at the start. Right if the only problem were the outdated versions.",
-    "Each wrong option states a purpose that sounds as if it covers both problems. The option for the search index must not say that old notes or state are left out or checked; otherwise it could be read as solving both.",
-    "Not offered, about as effective: a script that loads the live state at the start, together with a short index.",
-    "Loading only the newest notes is not offered; it would lose older rules, but the stem does not say so.",
-    "Hostile text in memory is skill 7.2, and marking steps as done is 1.2-005. Do not mention either.",
-    "Do not decide by a limit on the size of files or stores."
+    "Most tempting wrong option: a memory store in `resources`. Right for an agent on Managed Agents, where the platform keeps the memory.",
+    "Wrong option (`container`): right if files made by code execution were missing.",
+    "Wrong option (`exclude_tools`): right if Claude lost sight of a memory result within one long conversation.",
+    "Do not write that the application runs or handles the tool calls; that gives the answer away. Do not mention servers, processes, or restarts.",
+    "Correct option: write 'the code that answers the memory calls'. Do not add that the tool is client-side.",
+    "Not offered: putting the preferences in the system prompt from the application's own database. It would replace the memory tool; the question asks how Claude finds what it saved.",
+    "Unlike 1.2-001 (a transcript and working files lost with a host), the decision here is who keeps the memory."
   ]
 }

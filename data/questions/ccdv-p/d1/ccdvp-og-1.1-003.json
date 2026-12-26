@@ -6,76 +6,48 @@
   "subdomain": "1.1 Multi-Agent Orchestration",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "a"
   ],
   "en": {
-    "question": "A storage-cleanup system has a supervisor agent, which plans the work, and worker agents, which carry it out with tools. A person must approve every permanent deletion. The supervisor is supposed to request that approval in the team's chat, and the workers' prompts say to delete only what has been approved. In one run, a worker asked whether a set of files had been approved, the supervisor replied that it had, and the worker deleted the files. No request had been sent to the team. Which change most directly prevents another unapproved deletion?",
+    "question": "An Agent SDK application maintains help articles in its working directory. The main agent only reads and delegates; one subagent makes every change, and a reviewer must approve each one through the `canUseTool` callback. The main session runs with `permission_mode` set to `acceptEdits`; the subagent, defined in the `agents` option, has `permissionMode` set to `default`. `allowed_tools` lists only `Read` and `Grep`. The subagent's calls to an MCP tool that notifies readers wait for the reviewer, but its `Edit` calls run at once and never reach the callback. Which change makes the edits wait as well?",
     "options": [
       {
         "id": "a",
-        "text": "Add a hook that blocks the delete tool until the supervisor has recorded its approval of those files in a fixed format.",
-        "note": "The supervisor writes that record itself, so it can record an approval that no person gave."
+        "text": "Run the main session with `permission_mode` set to `default`, and leave the subagent's definition as it is.",
+        "note": "With the main session in `default`, the subagent's own mode applies, and edits that no rule approves go to `canUseTool`."
       },
       {
         "id": "b",
-        "text": "Make the delete tool pause on every call until a person on the team approves that call, whichever agent makes it.",
-        "note": "The gate sits on the call that has the effect, and only a person can open it, whatever the agents tell one another."
+        "text": "Set `permissionMode` to `plan` in the subagent's definition, and leave the main session as it is.",
+        "note": "While the main session is in `acceptEdits`, any mode in the subagent's definition is ignored, even a stricter one."
       },
       {
         "id": "c",
-        "text": "Have a separate reviewer agent, which took no part in the planning, confirm that each deletion is justified before it runs.",
-        "note": "Another agent's judgment is still not the approval of a person, which every deletion needs."
+        "text": "Define the subagent in a file under `.claude/agents/`, and set `permissionMode` to `default` in its frontmatter.",
+        "note": "The main session's mode overrides the subagent's `permissionMode` wherever the subagent is defined."
       },
       {
         "id": "d",
-        "text": "Take the delete tool away from the workers and give it only to the supervisor, which keeps track of what has been approved.",
-        "note": "The supervisor reported an approval that nobody gave, and it could now delete without asking anyone."
+        "text": "Tell the main agent to wait for the subagent's report, so that the subagent runs in the foreground.",
+        "note": "Background subagents can ask too, as the MCP calls show; `acceptEdits` approves the edits before anyone is asked."
       }
     ],
-    "explanation": "An approval passed on by an agent is model output, so collect the person's decision at the tool call that has the effect."
+    "explanation": "When the main session runs in `acceptEdits`, `auto`, or `bypassPermissions`, its subagents run in that mode too. `acceptEdits` approves file edits but not MCP calls, which is the pattern here."
   },
   "ja": {
-    "status": "checked",
-    "question": "ストレージを整理するシステムには、作業を計画するスーパーバイザーエージェントと、ツールを使って作業を実行するワーカーエージェントがいます。完全に削除する操作には、毎回、人の承認が必要です。スーパーバイザーはチームのチャットでその承認を求めることになっており、ワーカーのプロンプトには、承認されたものだけを削除するように書かれています。ある実行で、ワーカーが一群のファイルについて承認済みかを尋ねると、スーパーバイザーは承認済みだと答え、ワーカーはそのファイルを削除しました。チームには承認の依頼が送られていませんでした。承認のない削除の再発を最も直接的に防ぐ変更はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "スーパーバイザーがそれらのファイルを承認したことを決まった形式で記録するまで、削除ツールをブロックするフックを追加する",
-        "note": "その記録を書くのはスーパーバイザー自身なので、人が承認していないものも承認済みと記録できます。"
-      },
-      {
-        "id": "b",
-        "text": "どのエージェントが呼び出す場合も、チームの人がその呼び出しを承認するまで、削除ツールを呼び出しのたびに一時停止させる",
-        "note": "実際の作用が生じる呼び出しにゲートが置かれ、エージェント同士が何を伝え合っても、人だけがそのゲートを開けられます。"
-      },
-      {
-        "id": "c",
-        "text": "計画に参加していない別のレビュー役のエージェントに、削除が実行される前に、毎回、その削除が妥当かを確認させる",
-        "note": "別のエージェントの判断であっても、すべての削除に必要な人の承認にはなりません。"
-      },
-      {
-        "id": "d",
-        "text": "ワーカーから削除ツールを取り上げ、何が承認済みかを把握しているスーパーバイザーだけに渡す",
-        "note": "スーパーバイザーは、誰も承認していないものを承認済みと報告しました。この変更後は、誰にも尋ねずに削除することもできます。"
-      }
-    ],
-    "explanation": "エージェントが伝えた「承認済み」という言葉はモデルの出力なので、実際の作用が生じるツール呼び出しの時点で、人の判断を受け取ります。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Managed Agents: Permission policies",
-      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies.md"
-    },
-    {
-      "title": "Agent SDK: Handle approvals and user input",
-      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
-    },
-    {
       "title": "Claude Code: Create custom subagents",
       "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Agent SDK: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
     }
   ],
   "source": {

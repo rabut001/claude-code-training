@@ -6,48 +6,52 @@
   "subdomain": "1.1 Multi-Agent Orchestration",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "c"
   ],
   "en": {
-    "question": "A web application's backend answers research questions with a lead agent and several workers. In each round, it starts the workers and passes all their reports to the lead together. The lead then assigns follow-up work, most of which builds on just one report. Traces show that most workers finish early, but the lead stays idle until the last one reports. That worker is waiting for one slow search, on a different source each time, and its report often has facts that the final answer needs. Which change would most effectively shorten these runs?",
+    "question": "A web application helps users compare insurance offers in a chat. Its backend runs a main agent with the Agent SDK, which starts one subagent per offer in parallel. While they work, the user keeps chatting with the main agent. The backend copies each `Agent` tool result into a panel for that offer, but the panels never show a report. In the message stream, each `Agent` result comes back within moments, with `status` set to `async_launched`. Several turns later, the main agent quotes detailed findings from every subagent. Which change puts each subagent's report in its panel?",
     "options": [
       {
         "id": "a",
-        "text": "Divide each round's work among more workers, so that each of them has less to search and the whole round finishes sooner.",
-        "note": "The round would still last as long as its one slow search, which more workers cannot divide."
+        "text": "Fill each panel from a `PostToolUse` hook on the `Agent` tool, instead of from the message stream.",
+        "note": "`PostToolUse` runs when the tool returns. For a background subagent that is at launch, so `tool_response` holds no report."
       },
       {
         "id": "b",
-        "text": "Run the lead and the workers on a faster model, so that every agent spends less time generating its tool calls and reports.",
-        "note": "The delay comes from waiting for a search, not from generating text."
+        "text": "Set `background` to `true` in each subagent's definition, and keep reading the `Agent` tool result.",
+        "note": "This setting keeps a subagent in the background, and `async_launched` shows that these already run there."
       },
       {
         "id": "c",
-        "text": "Pass each report to the lead as soon as it arrives, so that it can assign follow-up work while other workers are still searching.",
-        "note": "Most follow-up work needs only one report, so the lead can move on while the slow search is still running."
+        "text": "Fill each panel from a `SubagentStop` hook, instead of from the message stream.",
+        "note": "`SubagentStop` runs when a subagent finishes, and `last_assistant_message` is its final response, so collect parallel results there."
       },
       {
         "id": "d",
-        "text": "Set a time limit for each round, so that the lead continues with the reports it has and the backend cancels any unfinished search.",
-        "note": "The late report often has facts that the final answer needs, so cancelling it loses them."
+        "text": "Tell each subagent to put its full report in its final message, and keep reading the `Agent` tool result.",
+        "note": "The main agent already gets detailed reports; they are just not in the result that returns at launch."
       }
     ],
-    "explanation": "A lead that waits for a whole set of workers moves at the pace of the slowest, so let it act on each result as it arrives."
+    "explanation": "The Agent SDK runs subagents in the background by default: the `Agent` result with `async_launched` only confirms the launch, and the report exists once the subagent finishes."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
-    },
-    {
       "title": "Agent SDK: Subagents in the SDK",
       "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    },
+    {
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
     }
   ],
   "source": {

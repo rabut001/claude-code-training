@@ -6,45 +6,41 @@
   "subdomain": "1.4 Context and Memory Architecture",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "An operations agent looks after a company's services over many sessions. It writes notes about its plans, the working rules it has learned, and the current state of the services, such as which versions are running. At the start of each session, the harness loads every note into the context. Traces show two problems. This starting input keeps growing, and the agent sometimes acts on a noted version that a deployment has since replaced, although one of its tools can read the running version. Which change to the agent's memory would best solve both problems?",
+    "question": "A support assistant on the Messages API has the memory tool in the `tools` of every request, so that Claude can remember each customer's preferences. The traces show that Claude calls `create` to save them and receives a success message, and that a later `view` in the same conversation returns the file. When the same customer starts a new conversation, however, Claude's first `view` of `/memories` returns an empty directory. The traces show no `delete` call. Which change lets Claude find the saved preferences in a new conversation?",
     "options": [
       {
         "id": "a",
-        "text": "Have Claude merge all the notes into one short summary after each session, and load only that, so that every session starts from a small, fresh picture.",
-        "note": "The input gets smaller, but the summary still carries noted versions that a later deployment can replace."
+        "text": "Create a memory store for each customer, and list it in the `resources` of each request.",
+        "note": "Memory stores are attached through `resources` to Managed Agents sessions, not to Messages API requests."
       },
       {
         "id": "b",
-        "text": "Put the notes in a search index and have the agent retrieve only those that match its task, so that only the notes that matter now reach the context.",
-        "note": "The input gets smaller, but the search matches the task, so a retrieved version note can still be outdated."
+        "text": "Save the `container` ID of the customer's last conversation, and send it with the next one.",
+        "note": "`container` reuses a code execution environment; the memory tool does not keep its files there."
       },
       {
         "id": "c",
-        "text": "Date every note about a service, and have the agent check the running version before it acts on such a note, so that the loaded notes cannot mislead it.",
-        "note": "This deals with outdated versions, but the harness still loads every note, so the input keeps growing."
+        "text": "Have the code that answers the memory calls keep `/memories` in durable storage, separately for each customer.",
+        "note": "The memory tool is client-side: Claude only requests operations, and the application decides where `/memories` is kept and for how long."
       },
       {
         "id": "d",
-        "text": "Keep service state out of the notes, and load only a short index of them at the start, so that the agent opens a note only when needed.",
-        "note": "Notes should hold what the environment does not show, and only a small index needs to be loaded in every session."
+        "text": "Add `memory` to `exclude_tools`, so that context editing keeps the results of its calls.",
+        "note": "`exclude_tools` keeps old tool results in the current context; it does not fill an empty directory."
       }
     ],
-    "explanation": "Save plans and learned rules, read changing state live through tools, and load a short index so that the agent opens notes only when needed."
+    "explanation": "With the client-side memory tool, a new conversation finds earlier notes only if the application serves the same stored files to it."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
-    {
-      "title": "Anthropic: The components of agent memory",
-      "url": "https://www.anthropic.com/research/components-of-agent-memory"
-    },
     {
       "title": "Claude API: Memory tool",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md"

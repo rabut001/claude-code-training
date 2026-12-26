@@ -2,78 +2,84 @@
   "id": "ccdvp-og-1.3-003",
   "domain": "d1",
   "ts": "1.3",
-  "setting": "document-pipeline",
-  "material": "eval-results",
+  "setting": "tool-agent",
+  "material": "architecture",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "evaluate-proposal",
-  "situation": "In a document pipeline, each contract arrives with all its files: the contract itself and, for some contracts, separate amendments that change its terms. One Claude call reads them all and summarizes the terms, and a second call, the evaluator, checks every summary against them and corrects it. The team ran a labeled test set with and without the evaluator. For contracts without amendments, both versions were equally accurate. For contracts with amendments, the evaluator corrected many real errors. Because the evaluator changes nothing in most summaries, an engineer proposes to remove it and shorten the pipeline.",
+  "situation": "A team's agent runs on the Agent SDK and relies on the SDK's file tools, permissions, and sessions. One tool on a vendor's MCP server returns very large results, although Claude needs only a few fields, and the tool has no option for a smaller result. The team wrote a `PostToolUse` hook that returns a short version as `additionalContext`, but Claude's context still holds the full result. An engineer now proposes to replace the SDK with the team's own loop on the Messages API, so that code can shorten each result before Claude reads it.",
   "keep": [
-    "Each contract arrives with all its files; some come with separate amendments that change the terms.",
-    "The first call writes the summary; the evaluator is a separate call that checks every summary against the files.",
-    "With and without the evaluator: contracts without amendments equally accurate; contracts with amendments, many real errors corrected.",
-    "The proposal: remove the evaluator, because it changes nothing in most summaries."
+    "The agent relies on the SDK's file tools, permissions, and sessions.",
+    "The vendor's tool has no option for a smaller result.",
+    "The `PostToolUse` hook returns a short version as `additionalContext`, and the full result still reaches Claude.",
+    "The proposal: the team's own loop on the Messages API, to shorten results before Claude reads them."
   ],
   "withhold": [
-    "That the evaluator pays only where the first call is not reliable alone.",
-    "That the two kinds of contract should be treated differently."
+    "That a `PostToolUse` hook can replace a result.",
+    "That `additionalContext` is added beside the result.",
+    "That `PreToolUse` sees only the call."
   ],
-  "question": "Given the test results, what is the best response to this proposal?",
-  "tests": "Agent harness and quality data: a separate evaluator is not a fixed yes or no. It is worth its cost where the task is beyond what the model does reliably alone, and it is overhead elsewhere.",
+  "question": "How should the team evaluate this proposal?",
+  "tests": "Selecting the agent harness: before leaving a harness, check what its extension points can do. A `PostToolUse` hook can replace a tool's result before Claude receives it; `additionalContext` and `decision: \"block\"` leave the original in place, and `PreToolUse` acts before a result exists.",
   "correct": [
     {
-      "point": "Accept it for contracts without amendments, and keep the evaluator for contracts that have them.",
+      "point": "Stay on the SDK, and return the short version from the same hook as `updatedToolOutput`.",
       "basis": [
-        "S217"
+        "S120",
+        "S167"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Accept it, and have the first call check its own summary against the files before it returns the summary.",
-      "why_wrong": "Agents tend to approve their own work, and the test shows that the first call misses these errors in contracts with amendments.",
-      "kind": "judgment",
-      "trap": "self-review",
+      "point": "Accept it, since an SDK hook can add to a tool's result but cannot change what Claude reads.",
+      "why_wrong": "A `PostToolUse` hook can replace the output, for built-in and MCP tools, before it is sent to Claude.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S217"
+        "S120",
+        "S167"
       ]
     },
     {
-      "point": "Accept it in part, and call the evaluator only when the first call reports low confidence in its summary.",
-      "why_wrong": "The model's own confidence is not evidence of where it fails. The test shows that the presence of amendments is.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Keep the SDK, but let the hook return `decision: \"block\"` with the short version as `reason`.",
+      "why_wrong": "`block` puts the reason next to the tool result. Claude still sees the original output.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S217"
+        "S167"
       ]
     },
     {
-      "point": "Reject it, and give the evaluator stricter instructions so that it also finds errors in contracts without amendments.",
-      "why_wrong": "The labeled set shows no accuracy to gain on contracts without amendments, so the check stays overhead there.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Reject it, and move the shortening to a `PreToolUse` hook that returns `updatedInput`.",
+      "why_wrong": "`updatedInput` changes the arguments of the call. The tool has no option for a smaller result, so its output stays the same.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S217"
+        "S120",
+        "S167"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Harness design for long-running apps",
-      "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
     }
   ],
   "avoid": [
-    "Wrong option (self-check): the most tempting. Right if the first call and the evaluator found the same errors.",
-    "Wrong option (low confidence): right if the reported confidence had been shown to match the real errors, and the hard kind could not be told in advance.",
-    "Wrong option (stricter evaluator): right if labeled errors remained in contracts without amendments.",
-    "Do not make the item about agreement between the evaluator and people (5.2). The labels only measure accuracy.",
-    "Do not say 'overhead' in the stem.",
-    "Not offered: a larger model or a higher effort level for the first call (6.1).",
-    "Unlike 1.3-004, a part is kept for one kind of work. Unlike 1.3-001, the choice is about one harness part, not about the workflow or the agent.",
-    "The files of a contract all arrive together, so the pipeline can see at once whether there are amendments. Do not write 'later files' or 'amended later'."
+    "Most tempting wrong option: accept the proposal. The failed hook seems to prove that hooks cannot do this. Right if the SDK had no way to replace a result.",
+    "Wrong option (`decision: \"block\"`): sounds as if it holds the result back. Right if the aim were to give Claude feedback on a result that it may also read.",
+    "Wrong option (`PreToolUse`): right if the tool had a parameter that limits the fields returned.",
+    "Not offered, about as good: a small MCP server of the team's own in front of the vendor's tool.",
+    "The mirror of 1.3-005, where a small loop is right because the application decides everything in each request. Here only one result has to change.",
+    "Do not present this as hiding sensitive data; that is 7.1-002."
   ]
 }

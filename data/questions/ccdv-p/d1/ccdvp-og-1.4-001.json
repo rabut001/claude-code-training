@@ -6,52 +6,44 @@
   "subdomain": "1.4 Context and Memory Architecture",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "An internal support assistant lets each employee keep one conversation open all day, and the application sends the whole history to Claude with every request. Almost all of it is dialogue, because the assistant rarely calls a tool. Traces show that its answers get clearly worse as the day goes on, although even the longest conversations stay far below the model's context limit. In the afternoon, users often refer back to the morning's decisions, but never to their exact wording. Which approach would best keep the answers good all day?",
+    "question": "A long-running purchasing agent on the Messages API uses threshold compaction. At first, the `compaction` blocks described the state of the work and the next steps, but some order numbers were wrong. The team then set `instructions` in the compaction edit to \"List every order number exactly as written.\" Since then, the blocks hold correct order numbers and nothing else, and after each compaction the agent repeats finished work. In `usage.iterations`, the `output_tokens` of the `compaction` entries are far below the request's `max_tokens`. What is the most likely cause of the repeated work?",
     "options": [
       {
         "id": "a",
-        "text": "Turn on context editing, so that the oldest tool results are cleared by rule and the context stays focused on the dialogue.",
-        "note": "Tool results are only a small part of this history, so clearing them leaves the context almost as long."
+        "text": "The text in `instructions` now comes at the end of the default prompt, and Claude gives the last request more weight.",
+        "note": "`instructions` is not added to the default prompt; if it were, the state would not vanish completely."
       },
       {
         "id": "b",
-        "text": "Compact the older turns into a summary and keep the latest ones word for word, so that the context stays short.",
-        "note": "When the dialogue itself fills the context, a summary makes it much smaller and still carries the earlier decisions."
+        "text": "The list of order numbers uses up the limit for the summary, so the rest is cut off.",
+        "note": "`max_tokens` does limit the summary, but these summaries end far below it."
       },
       {
         "id": "c",
-        "text": "Move the assistant to a model with a larger context window, so that a full day of conversation fits with plenty of room.",
-        "note": "The conversations already fit. The same long history would still be sent, and recall falls as context grows."
+        "text": "The agent continues before recent turns are added back, because `pause_after_compaction` is not set.",
+        "note": "The agent also continued without a pause before the change, when the summary still held the state."
       },
       {
         "id": "d",
-        "text": "Send only the most recent turns with each request, so that every answer is based on a short and current context.",
-        "note": "This drops the morning's decisions, which users refer back to in the afternoon."
+        "text": "The text in `instructions` now takes the place of the default prompt when Claude writes the summary.",
+        "note": "`instructions` replaces the default summarization prompt completely, and the default is what asked for the state and the next steps."
       }
     ],
-    "explanation": "Choose the method that acts on what fills the context: compaction shortens a long dialogue and keeps its decisions, although exact wording can be lost."
+    "explanation": "Custom compaction `instructions` replace the default prompt, so they must name everything that the agent needs to continue, not only the detail that was missing."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Compaction",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
-    },
-    {
-      "title": "Claude API: Context windows",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
-    },
-    {
-      "title": "Anthropic: Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "title": "Claude API: Threshold compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
     }
   ],
   "source": {

@@ -7,74 +7,89 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A web application's backend answers research questions with a lead agent and several workers. In each round, it starts the workers, collects their reports, and passes them to the lead together. The lead then assigns follow-up work, most of which builds on just one report. Traces show that most workers finish early, but the lead stays idle until the last one reports. That worker is waiting for one slow search, on a different source each time, and its report often contains facts that the final answer needs.",
+  "situation": "A web application helps users compare insurance offers in a chat. Its backend runs a main agent with the Agent SDK, and the main agent starts one subagent per offer, all in parallel. While they work, the user keeps chatting with the main agent. For each offer, the backend copies the content of the `Agent` tool result into a panel on the page. The panels never show a report. In the message stream, each `Agent` result comes back within moments, with `status` set to `async_launched`. Several turns later, the main agent quotes detailed findings from every subagent.",
   "keep": [
-    "The backend passes the reports of a round to the lead together.",
-    "Most follow-up work builds on just one report.",
-    "The lead is idle while the last worker waits for one slow search.",
-    "The last report often contains facts that the final answer needs."
+    "While the subagents work, the user keeps chatting with the main agent.",
+    "The backend fills each panel from the content of the `Agent` tool result.",
+    "Each `Agent` result has `status` set to `async_launched` and comes back within moments.",
+    "Several turns later, the main agent quotes detailed findings from every subagent."
   ],
   "withhold": [
-    "That collecting the whole set causes the idle time.",
-    "That the lead could start follow-up work from some of the reports."
+    "That subagents run in the background by default.",
+    "What `async_launched` means, and that the result is only a launch notice.",
+    "When each hook fires, and what it receives.",
+    "That a subagent in the foreground would make the main agent wait, and so stop the chat."
   ],
-  "question": "Which change would most effectively shorten these runs?",
-  "tests": "Parallel subagent dispatch: a lead that waits for the whole set of workers moves only as fast as the slowest one. Letting it act on each result as it arrives removes that wait.",
+  "question": "Which change puts each subagent's report in its panel?",
+  "tests": "Parallel subagent dispatch: the Agent SDK starts subagents in the background by default. The `Agent` tool result then only reports the launch, and the report exists when the subagent finishes, so it must be collected at that point.",
   "correct": [
     {
-      "point": "Pass each report to the lead as soon as it arrives, so that it can assign follow-up work while other workers are still searching.",
+      "point": "Fill each panel from a `SubagentStop` hook, using the `last_assistant_message` that it receives.",
       "basis": [
-        "S201",
+        "S120",
+        "S167",
         "S115"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Divide each round's work among more workers, so that each of them has less to search and the whole round finishes sooner.",
-      "why_wrong": "The round still ends with its slowest search. The last worker is waiting for one search, which cannot be divided.",
-      "kind": "judgment",
-      "trap": "more-capacity",
+      "point": "Fill each panel from a `PostToolUse` hook on the `Agent` tool, using the `tool_response` that it receives.",
+      "why_wrong": "For a background subagent, the tool returns at launch, so `tool_response` holds the same `async_launched` status and no report.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S201",
+        "S167",
         "S115"
       ]
     },
     {
-      "point": "Set a time limit for each round, so that the lead continues with the reports it has and the backend cancels any unfinished search.",
-      "why_wrong": "The slow worker's report often contains facts that the final answer needs, so the run gets shorter by losing them.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": []
+      "point": "Set `background` to `true` in the definition of each subagent, and keep reading the `Agent` tool result.",
+      "why_wrong": "This keeps a subagent in the background, where these already run, so the tool result still holds only the launch.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S115",
+        "S147"
+      ]
     },
     {
-      "point": "Run the lead and the workers on a faster model, so that every agent spends less time generating its tool calls and reports.",
-      "why_wrong": "The time goes to waiting for a search, not to generating text.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "Tell each subagent to put its complete report in its final message, and keep reading the `Agent` tool result.",
+      "why_wrong": "The reports already reach the main agent in full; they are just not in the tool result that comes back at launch.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S115",
+        "S147"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
-    },
-    {
       "title": "Agent SDK: Subagents in the SDK",
       "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    },
+    {
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
     }
   ],
   "avoid": [
-    "Wrong option (more workers): fails because one slow search holds up the round. Right if each worker had a long list of quick searches to do.",
-    "Wrong option (time limit): fails because the late report often has needed facts. Right if late reports rarely added anything.",
-    "Wrong option (faster model): fails because the wait is on a search. Right if the traces showed most of the time in model output.",
-    "Describe the waiting as what the team's own backend does, not as what a product does by default: subagents in the Agent SDK now run in the background by default [S115].",
-    "Not offered, speeding up or caching the slow search: the slow source differs each time.",
-    "Not offered, about as good as the correct option: letting each worker do its own follow-up work.",
-    "The correct option does not claim that the final answer can skip the slow report. The final answer still waits for it; only the follow-up work overlaps with it."
+    "Evidence and inference: the result comes back within moments as `async_launched`, but the findings show up turns later. So the result marks the launch, and a hook on the end of the subagent is the place where the report exists.",
+    "Wrong option (PostToolUse on Agent), the most tempting: fails because the tool has already returned at launch. Right if the results had `status` `completed`.",
+    "Wrong option (background true): fails because `async_launched` shows that they already run in the background. Right if the main agent kept waiting for subagents and the team did not want that.",
+    "Wrong option (complete final message): fails because the main agent already quotes detailed findings. Right if the reports that reached the main agent were thin.",
+    "Not offered, ruled out by the stem: running the subagents in the foreground (asking Claude to wait for them), so that the `Agent` result holds the report. The main agent would be blocked until they finish, but the user keeps chatting with it while they work.",
+    "Not offered, would also work: reading the completion notification in the later turn, or the subagent's output file or transcript.",
+    "Not offered: raising `maxTurns`. The findings are complete, so it adds nothing.",
+    "Do not write in the stem that the subagents run in the background or asynchronously. Do not mention auto mode, where a subagent can report through `SubagentHandback` instead.",
+    "Explain in a note what `SubagentStop` and `last_assistant_message` are; neither is in the guide."
   ]
 }

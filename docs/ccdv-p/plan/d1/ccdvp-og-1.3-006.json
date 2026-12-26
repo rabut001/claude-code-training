@@ -3,77 +3,83 @@
   "domain": "d1",
   "ts": "1.3",
   "setting": "document-pipeline",
-  "material": "architecture",
+  "material": "cost-usage",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
-  "pattern": "direct",
-  "ask": "most-effective",
-  "situation": "A document pipeline runs three Claude calls in a fixed order: classify, extract, and summarize. The calls go through an open-source framework, which adds instructions of its own to the team's prompts; no setting changes them. After an update of the framework, the summaries began to leave out details, although the team had changed nothing in its prompts or model. The framework's logs show the team's prompts and Claude's answers, but not the full requests that were sent. The team wants to see and correct everything that goes to Claude.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A document pipeline uses a framework to call Claude. Each request holds a long reference guide, the same for every document, and one document. Once an hour, workers process the new documents in parallel. To save cost, the team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every response from the API, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends the same guide and a document straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high.",
   "keep": [
-    "Three Claude calls in a fixed order.",
-    "The framework adds instructions of its own to the team's prompts, and no setting changes them.",
-    "The summaries changed after an update of the framework, with the same prompts and model.",
-    "The logs show the team's prompts and the answers, but not the full requests.",
-    "The team wants both to see and to correct everything that goes to Claude."
+    "The framework makes the calls; `cache_control` for the guide is turned on in its settings.",
+    "Once an hour, workers send the requests for the new documents in parallel.",
+    "Through the framework, both cache fields are 0 in every response.",
+    "The same guide sent directly with `cache_control` gives a high `cache_creation_input_tokens`."
   ],
   "withhold": [
-    "That the framework is a layer that hides the request.",
-    "That a chain this short does not need the framework."
+    "That the framework's requests do not carry the marker.",
+    "What it means when both fields are 0.",
+    "That a prefix that does not match, or an entry that has expired, still shows a write."
   ],
-  "question": "Which change best achieves this?",
-  "tests": "Framework: a layer that builds the requests hides the real prompts and makes faults hard to trace. A short, fixed chain takes only a few lines on the API itself, and then the team owns every request.",
+  "question": "What is the most likely cause?",
+  "tests": "Framework: a layer can hide what is really sent. If neither a cache write nor a read appears for content long enough to cache, no breakpoint reached the API. A changed prefix, an expired entry, or parallel requests would still show writes.",
   "correct": [
     {
-      "point": "Replace the framework with three direct API calls, so that the pipeline's code holds and logs each full prompt.",
+      "point": "The framework leaves the cache breakpoint out of the requests that it sends.",
       "basis": [
+        "S51",
         "S200"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Return to the earlier framework version, and update it only after a regression test, so that the summaries keep their details.",
-      "why_wrong": "The old summaries return, but the framework still adds instructions that the team can neither see nor edit.",
-      "kind": "judgment",
-      "trap": "rarer-not-removed",
+      "point": "The framework puts text that changes with each document ahead of the guide.",
+      "why_wrong": "The prefix would then never match, but each request would still write an entry, so `cache_creation_input_tokens` would not be 0.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S200"
+        "S51"
       ]
     },
     {
-      "point": "Route the framework's traffic through a logging proxy, so that the full requests can be compared before and after each update.",
-      "why_wrong": "The team can now see the requests, but the framework still writes a part of them that the team cannot correct.",
-      "kind": "judgment",
-      "trap": "after-the-fact",
+      "point": "The cache entry for the guide expires in the hour between two runs.",
+      "why_wrong": "Each run would then write the entry again. No write ever appears.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S200"
+        "S51"
       ]
     },
     {
-      "point": "Rewrite the summary prompt with exact rules and examples, so that the result depends less on the text around it.",
-      "why_wrong": "The team edits only its own part of the request. The text that the framework adds stays hidden and can change again.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "The parallel requests start before the first response has made the entry available.",
+      "why_wrong": "Such requests miss the entry and each write their own. They would show writes without reads.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S200"
+        "S51"
       ]
     }
   ],
   "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
     {
       "title": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents"
     }
   ],
   "avoid": [
-    "Wrong option (earlier version): right if the team only needed the old summaries back at once.",
-    "Wrong option (logging proxy): the most tempting. Right if the team only needed to find out what had changed.",
-    "Wrong option (exact rules): right if the full request were known and the team's own prompt were vague.",
-    "Not offered: another framework, or a fork of this one. A fork gives control too, but the team then maintains the whole layer.",
-    "An override of the framework's instructions is closed by 'no setting changes them'.",
-    "Do not name a framework, and do not say that frameworks are wrong in general.",
-    "Do not write that the added instructions caused the change. The stem says only when it began."
+    "Most tempting wrong option: text ahead of the guide that changes. It also blames the framework, and it is the usual reason for a cache that never hits. Right if writes were high and reads were 0.",
+    "Wrong option (expiry): right if the first requests of every run showed a write.",
+    "Wrong option (parallel): right if most requests of a run showed a write.",
+    "The direct call shows that the guide is long enough to cache. Do not offer a prompt below the minimum length, and do not explain why the call is there.",
+    "Do not say in the question text that nothing is written.",
+    "Not offered: cache diagnostics (3.1-004), or logging the request, which is a step and not a cause.",
+    "Keep away from CCDV-F 2612 sample 2, where the only breakpoint follows a question that changes every time.",
+    "Correct option: do not repeat the field name `cache_control`; no other option names a field."
   ]
 }

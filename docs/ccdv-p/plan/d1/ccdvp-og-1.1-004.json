@@ -3,88 +3,84 @@
   "domain": "d1",
   "ts": "1.1",
   "setting": "background-jobs",
-  "material": "architecture",
+  "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "evaluate-proposal",
-  "situation": "A queued job uses one agent to translate a product manual in four stages. It builds a glossary from the manual, translates the chapters one by one with that glossary, revises the full translation for consistency, and summarizes the revisions for the release notes. Translating takes most of the run, and the chapters can be translated in any order. To make the job finish sooner, a developer proposes replacing the agent with four workers, one for each stage, all started at the same time.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A nightly job on Claude Managed Agents audits a product catalog in one session. The session's agent works on a few categories at a time. It starts a new subagent for each category and sends it follow-up questions after its report. It then calls `close_category`, a custom tool of the application, which records the category as finished. Early in the night, every new subagent starts without trouble. Later, attempts to start another one are refused. At that moment, the session's thread list shows a few child threads as `running` and many as `idle`. Every idle thread belongs to a closed category.",
   "keep": [
-    "Each stage uses what the stage before it produced.",
-    "Translating takes most of the run, and the chapters can be translated in any order.",
-    "The proposal starts one worker for each stage, all at the same time."
+    "The agent starts a new subagent for each category, sends it follow-up questions after its report, and then calls the application's `close_category` tool.",
+    "Early in the night new subagents start; later, attempts to start another one are refused.",
+    "At that moment, a few child threads are `running` and many are `idle`; the idle ones belong to closed categories."
   ],
   "withhold": [
-    "That the later workers would start without their input.",
-    "Which part of the job is suited to parallel workers."
+    "That there is a limit on child threads, or its number.",
+    "That idle threads count toward the limit.",
+    "That a finished subagent's thread stays until it is archived."
   ],
-  "question": "What is the best evaluation of this proposal?",
-  "tests": "Parallel subagent dispatch: only work that does not need another worker's result gets faster in parallel. Keep dependent stages in sequence and run the independent parts together.",
+  "question": "Which change lets the agent keep starting subagents until every category is audited?",
+  "tests": "Supervisor/worker hierarchies: in Managed Agents, a subagent's thread stays after its report, ready for a follow-up. An idle child thread still counts toward the number that a session can have at a time, until it is archived.",
   "correct": [
     {
-      "point": "Keep the stages in order, but translate the chapters with parallel workers, so that the longest stage finishes sooner.",
+      "point": "Archive a subagent's thread from the application when the agent calls `close_category` for its category.",
       "basis": [
-        "S200",
-        "S201",
-        "S115"
+        "S95",
+        "S101"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Adopt it, but give every worker the whole manual and the job's full instructions, so that none of them starts without context.",
-      "why_wrong": "The later stages need the glossary, the translation, and the revisions, which do not exist yet when all the workers start.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Have the agent wait until a `running` thread goes `idle` before it starts a subagent for the next category.",
+      "why_wrong": "Idle threads count toward the limit as running ones do, so waiting for one to go idle frees nothing.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S200",
-        "S201"
+        "S95"
       ]
     },
     {
-      "point": "Go ahead with the four workers, and add a merging agent that reconciles their outputs, so that mismatches are corrected in one place.",
-      "why_wrong": "Three of the workers would have worked without their input, so the merging agent would have to redo the stages in order.",
-      "kind": "judgment",
-      "trap": "after-the-fact",
+      "point": "When the agent calls `close_category`, have the application send a `user.interrupt` to that category's subagent thread.",
+      "why_wrong": "An interrupt stops a turn that is running. The thread of a finished subagent is already idle, and it stays until it is archived.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S200",
-        "S201"
+        "S95",
+        "S93"
       ]
     },
     {
-      "point": "Reject it and keep the single agent, because stages that build on one another gain nothing from parallel workers.",
-      "why_wrong": "The chapters do not depend on one another, and translating them takes most of the run.",
-      "kind": "judgment",
-      "trap": "overreacts-to-failure",
+      "point": "List more agents in `predefined_agents`, and have the session's agent divide the categories among them.",
+      "why_wrong": "The limit is on the session's child threads, whichever listed agent each thread runs.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S200",
-        "S115"
+        "S95"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/research/building-effective-agents"
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     },
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
-    },
-    {
-      "title": "Agent SDK: Subagents in the SDK",
-      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+      "title": "Managed Agents: Subscribe to webhooks",
+      "url": "https://platform.claude.com/docs/en/managed-agents/webhooks.md"
     }
   ],
   "avoid": [
-    "Wrong option (whole manual and instructions): the most tempting, because workers do need context. It fails because the missing input is a result that does not exist yet. Right if the workers lacked only facts that were known at the start.",
-    "Wrong option (merging agent): fails because the outputs were made without their input. Right if the four workers had independent parts.",
-    "Wrong option (reject): fails because the chapters are independent. Right if each chapter needed the translation of the one before it.",
-    "Keep the dependency between the stages visible in the stem, but do not say that they cannot run at the same time.",
-    "Not offered, about as good as the correct option: one agent that sends the chapters as parallel requests.",
-    "Not offered: letting the four workers message one another. They would mostly wait for each other, but it could be read as running the stages in order.",
-    "Not about repositories or refactoring. Not decided by cost."
+    "Evidence and inference: starts worked early and are refused later, although only a few threads run. What has grown is the group of idle threads, so they must be what takes the places, and they have to be removed.",
+    "Wrong option (wait for idle), the most tempting: fails because only a few threads are running when the start is refused. Right if only running threads counted.",
+    "Wrong option (user.interrupt): fails because the threads are idle already. Right for a subagent that is working on something no longer needed.",
+    "Wrong option (more predefined agents): fails because the threads belong to one session. Right if the categories needed different system prompts or tools.",
+    "Not offered, would also work: giving a new category to an idle subagent as a follow-up message, or dividing the catalog among several sessions.",
+    "Not offered: a dynamic workflow, whose threads do not count and are archived by the server. The agent cannot send follow-up messages to a run's threads, which is why the stem mentions the follow-up questions.",
+    "Not offered: subagents that delegate further. Delegation is one level deep.",
+    "Do not write the number of the limit, and do not say that there is one. Basis: S95 states the limit (idle ones included) and that a thread stays until it is archived; that archiving frees a place follows from the two, and S101 says that an archived thread is `terminated`.",
+    "`close_category` is the application's own tool. It tells the application when a thread is no longer needed; it does nothing to the thread."
   ]
 }

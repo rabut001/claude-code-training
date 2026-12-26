@@ -2,76 +2,86 @@
   "id": "ccdvp-og-1.3-002",
   "domain": "d1",
   "ts": "1.3",
-  "setting": "background-jobs",
+  "setting": "long-running-agent",
   "material": "cost-usage",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A nightly job uses Claude to turn suppliers' data sheets into catalog records. A check in code tests each record, and a task that fails the check runs again until it passes. The team tried two designs on the same tasks with the same model: a fixed sequence in code, and an agent that chooses its own tool calls. The usage report shows that a run of the fixed sequence costs less than a run of the agent. However, many tasks needed several runs of the sequence, while the agent almost always passed on the first. The team wants to keep the design that costs less.",
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team compares two designs for the same production task, a fixed workflow and a long-running agent, on cost per completed task. Both call the Messages API, but only the agent uses threshold compaction. The team's cost report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow. For the agent, the bill matches the report on days when no response contains a `compaction` block. On all other days, the bill is clearly higher than the report.",
   "keep": [
-    "A task that fails the check in code is run again until it passes.",
-    "Both designs had the same tasks and the same model.",
-    "The sequence costs less per run, but many of its tasks needed several runs; the agent almost always passed on the first."
+    "The agent uses threshold compaction; the workflow does not.",
+    "The report prices all four kinds of tokens from the top level of each response's `usage`.",
+    "For the agent, the bill is higher than the report only on days when a response contains a `compaction` block."
   ],
   "withhold": [
-    "That the repeated runs belong to the cost of a design.",
-    "Which design turns out to cost less."
+    "That compaction is an extra, billed sampling step.",
+    "That the top-level counts leave this step out.",
+    "`usage.iterations` and what its entries hold."
   ],
-  "question": "Which measure best shows which design costs less for this job?",
-  "tests": "Production cost data: compare designs on cost per completed task, because failed attempts are paid for too. A cost per run hides how many runs a finished task needs.",
+  "question": "Which change to the agent's part of the report makes the comparison of the two designs sound?",
+  "tests": "Production cost data: server-side compaction is an extra, billed sampling step. Its tokens appear as a `compaction` entry in `usage.iterations` and not in the top-level counts, so cost is the sum over the iterations.",
   "correct": [
     {
-      "point": "Total cost of all runs divided by the number of finished tasks, so that every finished record includes its repeats.",
+      "point": "Add the counts of each `compaction` entry in `usage.iterations` to the top-level counts.",
       "basis": [
+        "S47",
         "S32"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Average cost of a run, with failed runs counted as well as passed ones, so that each design pays for its failures.",
-      "why_wrong": "It includes the failed runs in the total but also in the divisor, so it does not show how many runs a finished task needs.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Add the tokens of each `compaction` block to the `output_tokens` of the same response.",
+      "why_wrong": "The block is only the summary that the compaction step wrote. The step also read the conversation as billed input, and that would still be missing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S32"
+        "S47"
       ]
     },
     {
-      "point": "Average cost of only the runs that passed the check, so that failures do not distort the price of a good record.",
-      "why_wrong": "It leaves out the failed runs, which are also paid for.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Add the size of each `compaction` block to the `cache_creation_input_tokens` of the next response.",
+      "why_wrong": "When the summary is written to the cache, the response to that request already counts it in `cache_creation_input_tokens`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S32"
+        "S47",
+        "S51"
       ]
     },
     {
-      "point": "Share of tasks that passed on the first run, so that the design with fewer repeats shows up as the cheaper one.",
-      "why_wrong": "It says which design repeats less, but not what its runs cost. The design that repeats less costs more for each run.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Add the thinking tokens of the responses with a `compaction` block to their `output_tokens`.",
+      "why_wrong": "Thinking is billed as output and is already part of `output_tokens`. The compaction step would still be missing.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
+        "S45",
         "S32"
       ]
     }
   ],
   "references": [
     {
+      "title": "Claude API: Threshold compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
+    },
+    {
       "title": "Claude API: Optimizing for cost and intelligence",
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
     }
   ],
   "avoid": [
-    "Wrong option (average over all runs): the most tempting. Right if every task took exactly one run.",
-    "Wrong option (only passing runs): right if failed runs cost nothing.",
-    "Wrong option (first-run pass rate): right if a run of each design cost the same.",
-    "Equal to the correct option, so not offered: the total spend of each design on the same tasks.",
-    "Do not say which design wins, and give no figures. Nothing is to be calculated.",
-    "Not offered: a cheaper model, a lower effort level, or running failures again at a higher effort (6.1).",
-    "Not offered, a fix and not a measure: finding out why the sequence fails."
+    "Most tempting wrong option: adding the size of the compaction block as output. It sees the right step but only half of it. Right if the step produced text without reading anything.",
+    "Wrong option (cache write): right if `cache_creation_input_tokens` left out the summary when it is written to the cache.",
+    "Wrong option (thinking): right if `output_tokens` counted visible text only.",
+    "Do not mention `usage.iterations` in the question text, and do not say that the report misses a step. Show only on which days the bill and the report differ.",
+    "Not offered, equally right: taking all four counts from all entries of `usage.iterations` instead of the top level. The total is the same.",
+    "Not offered, a different source: comparing billed amounts instead of repairing the report. The question asks about the report.",
+    "Scope: with compaction enabled, every response has `usage.iterations`, also when nothing was compacted (S47). The workflow does not use compaction, so the question asks only about the agent's part of the report.",
+    "No arithmetic and no token figures.",
+    "Keep away from 3.1-003, where the same tokens appear at several levels of a trace. Here a step is missing from the sum."
   ]
 }

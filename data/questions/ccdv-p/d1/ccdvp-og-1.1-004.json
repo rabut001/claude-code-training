@@ -6,76 +6,48 @@
   "subdomain": "1.1 Multi-Agent Orchestration",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "d"
   ],
   "en": {
-    "question": "A queued job uses one agent to translate a product manual in four stages. It builds a glossary from the manual, translates the chapters one by one with that glossary, revises the full translation for consistency, and summarizes the revisions for the release notes. Translating takes most of the run, and the chapters can be translated in any order. To make the job finish sooner, a developer proposes replacing the agent with four workers, one for each stage, all started together. What is the best evaluation of this proposal?",
+    "question": "A nightly job on Claude Managed Agents audits a product catalog in one session, a few categories at a time. The session's agent starts a new subagent for each category, sends it follow-up questions after its report, and then calls the application's `close_category` tool. At first, every new subagent starts without trouble, but later in the night, attempts to start another are refused. The thread list then shows a few child threads as `running` and many, all for closed categories, as `idle`. Which change lets the agent keep starting subagents until every category is audited?",
     "options": [
       {
         "id": "a",
-        "text": "Go ahead, and add a merging agent that reconciles the glossary, the chapters, and the revisions, so that mismatches are fixed in one place.",
-        "note": "Three workers would have worked without their input, and merging cannot supply it afterward."
+        "text": "Have the agent wait until a `running` thread goes `idle` before it starts a subagent for the next category.",
+        "note": "Idle threads count toward the session's limit just as running ones do, so this frees no place."
       },
       {
         "id": "b",
-        "text": "Adopt it, but give every worker the whole manual and all the instructions, so that the revision and summary workers can start with full context.",
-        "note": "The later workers would lack the glossary, the translation, or the revisions, which do not exist yet at the start."
+        "text": "When the agent calls `close_category`, have the application send a `user.interrupt` to that category's subagent thread.",
+        "note": "`user.interrupt` stops work in progress; a finished subagent's thread is already idle, and it stays until it is archived."
       },
       {
         "id": "c",
-        "text": "Reject it and keep one agent for all four stages, because the chapters need the glossary and the revision needs the finished chapters.",
-        "note": "The chapters do not build on one another, and translating them takes most of the run."
+        "text": "List more agents in `predefined_agents`, and have the session's agent divide the categories among them.",
+        "note": "`predefined_agents` lists who can be delegated to; the limit is on the session's child threads, whichever agent they run."
       },
       {
         "id": "d",
-        "text": "Keep the stages in order, but translate the chapters with parallel workers, so that the longest stage finishes sooner.",
-        "note": "The chapters do not need one another's results, but every stage needs the output of the stage before it."
+        "text": "Archive a subagent's thread from the application when the agent calls `close_category` for its category.",
+        "note": "Archiving ends a thread that is no longer needed, so it stops counting toward the session's limit on child threads."
       }
     ],
-    "explanation": "Parallel workers save time only on work that does not need another worker's result, so keep dependent stages in sequence."
+    "explanation": "In Managed Agents, a subagent's thread stays open after its report, ready for follow-ups. Idle threads count toward the limit on child threads until they are archived."
   },
   "ja": {
-    "status": "draft",
-    "question": "キューに入れられたジョブでは、1つのエージェントが製品マニュアルを4つの段階で翻訳します。マニュアルから用語集を作り、その用語集を使って章を1つずつ順に翻訳し、訳文全体を修正して一貫性をそろえ、リリースノートに載せる修正内容を要約します。実行時間の大半は翻訳にかかっており、章はどの順番でも翻訳できます。ジョブを早く終えるため、開発者は、このエージェントを段階ごとに1つずつ計4つのワーカーに置き換え、すべて同時に開始することを提案しています。この提案に対する最も適切な評価はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "提案を進め、不一致が1か所で修正されるように、用語集と各章と修正内容を突き合わせて整合させる統合役のエージェントを追加する",
-        "note": "3つのワーカーは必要な入力がないまま作業したことになり、後から統合してもその入力は補えません。"
-      },
-      {
-        "id": "b",
-        "text": "提案を採用するが、修正と要約を担当するワーカーが完全なコンテキストで作業を開始できるように、すべてのワーカーにマニュアル全体とすべての指示を渡す",
-        "note": "後の段階を担当するワーカーには、用語集や訳文や修正内容が欠けています。それらは開始時点ではまだ存在しません。"
-      },
-      {
-        "id": "c",
-        "text": "各章の翻訳には用語集が必要で、修正には翻訳済みの各章が必要なので、提案を採用せず、4つの段階をすべて1つのエージェントに任せる",
-        "note": "各章の翻訳は互いの結果を必要とせず、実行時間の大半を占めています。"
-      },
-      {
-        "id": "d",
-        "text": "段階の順序は保つが、最も時間のかかる段階が早く終わるように、並列に動くワーカーで各章を翻訳する",
-        "note": "各章の翻訳は互いの結果を必要としませんが、どの段階も前の段階の出力を必要とします。"
-      }
-    ],
-    "explanation": "並列に動くワーカーで時間を短縮できるのは、別のワーカーの結果を必要としない作業だけなので、依存関係のある段階は順番に実行します。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/research/building-effective-agents"
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     },
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
-    },
-    {
-      "title": "Agent SDK: Subagents in the SDK",
-      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+      "title": "Managed Agents: Subscribe to webhooks",
+      "url": "https://platform.claude.com/docs/en/managed-agents/webhooks.md"
     }
   ],
   "source": {
