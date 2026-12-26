@@ -156,6 +156,10 @@ def make_plan_sheets(root: Path, ex: Exam, name: str, rnd: int, ids: list[str]) 
         if not path.is_file():
             fail(f"計画がありません: {path.relative_to(root)}")
         plans.append(read_json(path))
+    old = [p["id"] for p in plans if cc.CARRIED in p]
+    if old:
+        fail(f"旧版の形のままの計画です: {', '.join(old)}\n計画から直す問題は、今の形（docs/authoring/plan.md の「5」）に書き直し、"
+             f"{cc.CARRIED} を消してから用紙を作ってください")
     bad = errors_about(root, ex, ids, plan_only=True)
     if bad:
         fail("\n".join(["計画にエラーがあります。直してから用紙を作ってください:"] + [f"- {e}" for e in bad]))

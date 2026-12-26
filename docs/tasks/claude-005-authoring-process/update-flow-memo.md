@@ -33,7 +33,7 @@ CCAR-F の試験ガイド v1.2（2026-12-10 に掲載、「Effective December 20
 - 線引き、行う工程、前の版の参照のしかたは決まった（2026-12-22。`docs/authoring/README.md` の「1」と、部分更新の流れ `docs/authoring/templates/exam/README-partial.md`）。残りは `docs/authoring/update.md` の本文で決める。
 - 版が変わらないときの誤りの修正の流れ（「1」）。`update.md` に章を足すか、別の文書にするか。
 
-CCAR-F v1.2（詳細は上の `claude-006` の「5」）：
+CCAR-F v1.2（詳細は上の `claude-006` の「5」。**ID と日付、180問の持ち方、複数選択の15問は、2026-12-26 に決まった**）：
 
 - 新しい試験のIDと、旧版の `until`・新しい版の `from` に入れる日（公式資料には「2026年12月」としかない）。
 - v1.1 の180問を、複製するか共有するか。

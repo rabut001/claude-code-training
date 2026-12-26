@@ -16,11 +16,18 @@ omitClaudeMd: true
 1. `docs/<試験ID>/exam.md`（この試験だけの決まり。**「0」がいちばん大事**）
 2. 作問ガイド（ドロップダウンと複数選ぶ問題があれば `6` も）：`./dev sections docs/authoring/authoring-guide.md 1 2 3 4 5-1 5-3 5-4 7`
 3. 計画の書き方：`./dev sections docs/authoring/plan.md 1 2 3 4 5`。形の作り方：`./dev sections docs/authoring/forms.md 1 <自分の形の節>`。例：自分の形のものだけ（`./dev sections docs/authoring/plan-examples.md <番号>`。`evidence` は `2`、`mechanism` は `3`。ほかの形にはまだない）
-4. `./dev sections docs/<試験ID>/notes/00-exam.md 3 5`（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
+4. `./dev sections docs/<試験ID>/notes/00-exam.md 3 5`（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`。シナリオのある試験（計画に `scenario` を書く試験）では、割り当てられたシナリオの `docs/<試験ID>/notes/scenarios/<シナリオ>.md` も
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
-6. 場面と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
+6. 場面と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t.get('settings'), t.get('materials'))"`。`None` と出た軸は、この試験では使わない）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
 7. 計画の形：`docs/authoring/templates/plan.json`（`domain` と分野のフォルダ名は、`d2` のように小文字）
 8. 確認項目：`./dev sections docs/authoring/checks.md 1 2 3 6`（書いたあとに、1項目ずつ当てはめる）
+
+依頼に「旧版から直す」の問題があれば、その問題だけは、今ある計画（前の形）と問題の英文を読み、`plan.md` の「5」と `docs/authoring/templates/plan.json` の形に書き直す。
+
+- 題材、場面、数字は、直す理由に関わらない限り変えない。前の `basis` と `references` は、直したあとも合うものだけを残す。
+- 複数選ぶ問題を1つ選ぶ形に直すときは、`./dev sections docs/authoring/update.md 8` を読む。
+- 書き直したら `carried_from` を消す（消し忘れると、確認の用紙を作れない）。まとめ資料が前の形なら、差の節と、直すのに要る所だけを読む。
+- 英文がまだ前の計画のままなので、確認ツールに、英文と計画の違いのエラーが残る。残ったまま、計画だけをコミットしてよい。
 
 `plan.md` の「1」の手順で書き、報告して止まる。**英文は、頼まれるまで書かない。**
 
