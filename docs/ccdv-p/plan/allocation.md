@@ -172,8 +172,8 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 |---|---|---|---|---|---|---|---|---|---|---|
 | ccdvp-og-8.3-001 | mechanism | direct | single | 1 | agents running toward goals | 目標を判定する役は、会話に出たものしか見ない | coding-agents | incident | 夜通しの実行が「達成」と判定されたが、記録には「テストは通った」という Claude の言葉だけで、CI は落ちる | ガイド外（目標の判定のしかた）。観察された事実として書く。フックでテストを動かす手も正しいので、選択肢に出さない |
 | ccdvp-og-8.3-002 | control | tradeoff | single | 10 | event-driven responders such as CI/CD incident first response、escalation design | 初動の役は調べて案を出すまで。本番を変えるのは人が決める | tool-agent | process | デプロイの警報に答えるエージェントが、自分で切り戻しもできる。誤った切り戻しで障害が長引いた | 本番の変更には人の承認が要ると書く。確信度・2つ目のモデル・プロンプトの規則を正解にしない。全部の段階の承認を増減する話にしない（CCAR-P 2612 サンプル3）。7.1-001 と分けるため、エージェントが何を渡して呼ぶか（証拠と直しの案）を正解に入れる |
-| ccdvp-og-8.3-003 | mechanism | knowledge | single | 7 | notification | 知らせの配達は、何度か失敗すると捨てられる。抜けは、状態を見に行かないと分からない | long-running-agent | incident | 呼び出しのサービスが止まっていた間に人の入力を待ち始めたセッションだけ、だれにも知らせが届かないまま | ガイド外（webhook の配達）。呼び出しのサービスは直っていると書く。配達の回数は書かない |
-| ccdvp-og-8.3-004 | mechanism | direct | single | 8 | agents on schedules、checkpointing | 決まった時間の幅だけを見る仕事は、飛ばされた回の分を失う | background-jobs | incident | 前の1日分の課題を読む夜の仕事が何晩か飛ばされ、その間の課題には印が付かないまま | 飛ばされた（途中で落ちたのではない）と書く。広い幅で重複を除く手は、選択肢に出さない。同じ操作のくり返し（1.2-003）にしない |
+| ccdvp-og-8.3-003 | mechanism | knowledge | single | 7 | notification | 知らせの配達は、何度か失敗すると捨てられる。抜けは、状態を見に行かないと分からない | long-running-agent | incident | 呼び出しのサービスが止まっていた間に、終わったか答えが要るので止まった（idle の）セッションだけ、だれにも知らせが届かないまま | ガイド外（webhook の配達）。呼び出しのサービスは直っていると書く。配達の回数は書かない |
+| ccdvp-og-8.3-004 | mechanism | direct | single | 8 | agents on schedules、checkpointing | 決まった時間の幅だけを見る仕事は、飛ばされた回の分を失う | background-jobs | incident | 前の24時間にマージされた変更を読んで、ドキュメントの更新を出す夜の仕事が何晩か飛ばされ、その間の変更は反映されないまま | 飛ばされた（途中で落ちたのではない）と書く。広い幅で重複を除く手は、選択肢に出さない。はじめの題材（課題に印を付ける）は、「印のない課題を読む」で済むので替えた。同じ操作のくり返し（1.2-003）にしない |
 
 数の内訳（4問）：形は mechanism 3・control 1、型は direct 2・tradeoff 1・knowledge 1、複数選ぶ問題は0。
 
