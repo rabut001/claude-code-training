@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-3.3-003",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "coding-agents",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "Coding agents take a task, change the code with their tools, and open a pull request. Over the last several releases of the agent, the cost of a typical task has crept up a little in almost every repository. The model, its price, and the kind of tasks have stayed the same. Engineers read a number of full traces from the latest release. Each run finished without errors, and no step looked out of place.",
+  "keep": [
+    "The cost of a typical task rose a little in almost every repository, over several releases of the agent.",
+    "The model, its price, and the kind of tasks have stayed the same.",
+    "In the traces that were read, no step looked out of place."
+  ],
+  "withhold": [
+    "That a small extra amount of work in every run is the cause.",
+    "That it can be seen only by comparing many runs."
+  ],
+  "question": "Which analysis would best show where the added cost comes from?",
+  "tests": "Aggregation: a small waste in every run looks normal in each trace. It shows only when many runs are added up by step and compared with an earlier release.",
+  "correct": [
+    {
+      "point": "Count calls and tokens per task for each tool and step over many runs, and compare the latest release with an earlier one.",
+      "basis": [
+        "S01",
+        "S160",
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pick the most expensive tasks of the latest release, read their traces from start to end, and list the steps that used the most tokens.",
+      "why_wrong": "The typical task became dearer, so the extreme ones are not the rise, and they show nothing to compare with.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Have Claude review every trace of the latest release on its own, and flag each run that contains a step that looks unnecessary.",
+      "why_wrong": "Judged alone, the steps look reasonable; what changed is how often they occur compared with before.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S226"
+      ]
+    },
+    {
+      "point": "Break the total cost down by repository and by team, and look closely at the groups that account for the largest part of the spend.",
+      "why_wrong": "The rise is in almost every repository, so this shows who uses the agents most, not what was added.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Wrong option (most expensive tasks): ruled out by 'a typical task'. Right if a few runs had caused the rise.",
+    "Wrong option (review every trace alone): ruled out by 'no step looked out of place'. Right if some runs contained a clear mistake.",
+    "Wrong option (by repository and team): ruled out by 'almost every repository'. Right if the rise were in a few repositories.",
+    "Not offered, a fix and not an analysis: capping repeated calls (6.1), going back to an earlier release.",
+    "Not offered: an alert on the cost per task (3.2). It would report the rise again, not its source.",
+    "Do not name the step that is repeated, and do not hint at repeated calls. No figures."
+  ]
+}
