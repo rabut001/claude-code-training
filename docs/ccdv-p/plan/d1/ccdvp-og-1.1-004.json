@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "evaluate-proposal",
-  "situation": "A queued job uses one agent to translate a product manual in four stages. The agent builds a glossary from the manual, translates the chapters one by one with that glossary, revises the full translation for consistency, and summarizes the revisions for the release notes. Translating takes most of the run, and the chapters can be translated in any order. To make the job finish sooner, a developer proposes replacing the agent with four workers, one for each stage, all started at the same time.",
+  "situation": "A queued job uses one agent to translate a product manual in four stages. It builds a glossary from the manual, translates the chapters one by one with that glossary, revises the full translation for consistency, and summarizes the revisions for the release notes. Translating takes most of the run, and the chapters can be translated in any order. To make the job finish sooner, a developer proposes replacing the agent with four workers, one for each stage, all started at the same time.",
   "keep": [
     "Each stage uses what the stage before it produced.",
     "Translating takes most of the run, and the chapters can be translated in any order.",
@@ -24,7 +24,7 @@
   "tests": "Parallel subagent dispatch: only work that does not need another worker's result gets faster in parallel. Keep dependent stages in sequence and run the independent parts together.",
   "correct": [
     {
-      "point": "Change it: keep the stages in order, and start parallel workers only for the chapters, after the glossary is ready.",
+      "point": "Keep the stages in order, but translate the chapters with parallel workers, so that the longest stage finishes sooner.",
       "basis": [
         "S200",
         "S201",
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "point": "Adopt it, but add a merging agent that reconciles the four outputs, so that any mismatches are corrected in one place.",
+      "point": "Go ahead with the four workers, and add a merging agent that reconciles their outputs, so that mismatches are corrected in one place.",
       "why_wrong": "Three of the workers would have worked without their input, so the merging agent would have to redo the stages in order.",
       "kind": "judgment",
       "trap": "after-the-fact",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "point": "Reject it: keep the single agent for the whole job, because stages that build on one another gain nothing from parallel work.",
+      "point": "Reject it and keep the single agent, because stages that build on one another gain nothing from parallel workers.",
       "why_wrong": "The chapters do not depend on one another, and translating them takes most of the run.",
       "kind": "judgment",
       "trap": "overreacts-to-failure",
