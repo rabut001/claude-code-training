@@ -10,10 +10,10 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A team runs two nightly jobs on Claude, both with realtime calls. The first job tags support messages: it makes one call per message, with a short prompt. The second job is an agent loop that writes a report. The loop runs tools in the team's own code, often takes hundreds of steps for one report, and already caches its history. No user waits for either job, and the results of both are due within two days. To lower cost, an engineer proposes moving both jobs to the Message Batches API.",
+  "situation": "A team runs two nightly jobs on Claude, both with realtime calls. The first job tags support messages: it makes one call per message, with a short prompt. The second job writes a set of reports, each in its own agent loop. A loop runs tools in the team's own code, often takes hundreds of steps, and already caches its history. No user waits for either job, and the results of both are due within two days. To lower cost, an engineer proposes moving both jobs to the Message Batches API.",
   "keep": [
     "The tagging job makes one call per message, with a short prompt.",
-    "The report job is a loop of many steps that runs tools in the team's own code, and it already caches its history.",
+    "The report job writes a set of reports, each in its own loop of many steps. A loop runs tools in the team's own code and already caches its history.",
     "No user waits for either job, and both have the same deadline of two days."
   ],
   "withhold": [
@@ -25,7 +25,7 @@
   "tests": "Batch-versus-realtime economics: a batch suits requests that do not depend on one another. In a tool loop, each step needs the last result, so each step would wait for its own batch, even though no user is waiting.",
   "correct": [
     {
-      "point": "Send the tagging calls as a batch, and keep the report loop on realtime calls, with each step sent as soon as the last ends.",
+      "point": "Send the tagging calls as a batch, and keep the report loops on realtime calls, with each step sent as soon as the last ends.",
       "basis": ["S21", "S32"]
     }
   ],
