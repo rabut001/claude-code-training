@@ -10,21 +10,21 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "An agent works for days at a time and calls the Messages API in its own loop. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls, but the alert fired only many hours later. Until then, every query had succeeded and returned normal use. The next day, the same query showed use far above the alert level from the first hour.",
+  "situation": "An agent works for days at a time, and its code calls the Messages API directly. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls. For many hours, every query succeeded but returned use below the alert level, so no alert fired. The next day, the same query showed use far above that level from the first hour.",
   "keep": [
-    "The agent calls the Messages API in its own loop.",
+    "The agent's own code calls the Messages API directly.",
     "The monitor queries the organization's Usage and Cost Analytics API every minute and alerts on the tokens of the agent's API key in any one hour.",
-    "Until the alert, every query succeeded and returned normal use; the next day, the same query showed use far above the alert level from the first hour."
+    "For many hours, every query succeeded but returned use below the alert level, so no alert fired; the next day, the same query showed use far above that level from the first hour."
   ],
   "withhold": [
     "That the usage data of this API arrives late.",
     "That asking more often, or for finer detail, does not make the data newer."
   ],
-  "question": "Which change would best let the alert fire within minutes after such a loop starts?",
+  "question": "Which change would best let the alert fire within minutes when this happens again?",
   "tests": "Anomalous usage and alerting: an alert is only as fast as the data that it reads, so drive it from the usage reported with each response, not from an organization-wide report that is filled later.",
   "correct": [
     {
-      "point": "Add up the usage field of each API response in the agent's code, and alert on their recent rate, so that the check follows each call.",
+      "point": "Add up the usage field of each API response in the agent's code, and alert on the recent rate, so that the check follows each call.",
       "basis": [
         "S42",
         "S43",
@@ -44,7 +44,7 @@
     },
     {
       "point": "Compare the key's tokens with its usual level for that time of day, so that an unusual rise is recognized at a lower level of use.",
-      "why_wrong": "Until the alert, the queries returned normal use, so a finer comparison would have found nothing unusual either.",
+      "why_wrong": "The real use was far above the current level from the first hour, so the level was not the problem. A finer comparison waits for the same data.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
