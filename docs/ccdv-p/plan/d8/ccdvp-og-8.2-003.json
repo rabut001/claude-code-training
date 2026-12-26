@@ -2,84 +2,80 @@
   "id": "ccdvp-og-8.2-003",
   "domain": "d8",
   "ts": "8.2",
-  "setting": "coding-agents",
-  "material": "process",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "pattern": "direct",
-  "ask": "most-effective",
-  "situation": "Coding agents create pull requests in a repository under a service account. Several review agents, each with a service account of its own, read every pull request and approve it when they find no problem. A branch rule lets a pull request merge once its tests pass and it has one approval from an account other than its author's. The team's policy is that a person checks every change before it merges. An audit of merged pull requests finds that each one has the approval that the rule asks for, but that most have no review or comment from anyone on the team.",
+  "ask": "evaluate-proposal",
+  "situation": "A team runs an AI code reviewer on every pull request, and so far its findings are only comments. To test changes to its review rules, the team has an evaluation with two sets of past pull requests. Recall is measured on pull requests that are known to have introduced a bug. Noise, the number of comments per pull request, is measured on pull requests that were merged and have had no bug reported since. After the team added rules about what not to report, noise fell sharply and recall did not change. A repeated run gave the same picture. The team now proposes to let the reviewer block merges.",
   "keep": [
-    "The coding agents and the review agents each act through service accounts.",
-    "There are several review agents, each with its own account.",
-    "The branch rule asks for one approval from an account other than the author's.",
-    "The policy: a person checks every change before it merges.",
-    "The audit: every merged pull request has its approval, but most have no review or comment from anyone on the team."
+    "The reviewer's findings are only comments today, and the proposal is to let it block merges.",
+    "Recall is measured on pull requests known to have introduced a bug.",
+    "Noise is measured on pull requests with no bug reported since the merge.",
+    "After the new rules, noise fell sharply and recall did not change."
   ],
   "withhold": [
-    "That the rule counts an approval from a service account.",
-    "That the review agents' approvals are what let these changes merge."
+    "That some of the comments that disappeared may have described real bugs.",
+    "That recall cannot show this."
   ],
-  "question": "Which change would most effectively close this gap?",
-  "tests": "Human oversight design: an approval is human oversight only if it comes from a person. A rule that counts approvals must also restrict who can give them, or automated accounts can satisfy it.",
+  "question": "How should the team evaluate this proposal?",
+  "tests": "Calibration before merge gating: recall covers only bugs that somebody has already found. When noise drops, the comments that disappeared must be read, because a pull request counted as healthy can still hold an unreported bug.",
   "correct": [
     {
-      "point": "Count only approvals from a listed group of people toward the branch rule, and treat the review agents' approvals as advice only.",
+      "point": "Hold the gate, and have engineers check whether any of the comments that the new rules removed described a real bug.",
       "basis": [
-        "S145",
-        "S143"
+        "S142"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Raise the branch rule to two approvals from different accounts, so that no single reviewer's decision is enough to merge a change.",
-      "why_wrong": "Two review agents, each with its own account, could give both approvals, so a change could still merge unseen.",
+      "point": "Accept it, because the reviewer still finds the known bugs and now rarely comments on changes that have no bug.",
+      "why_wrong": "The second set has no reported bug, which is not the same as no bug. Some of the lost comments may have been correct, and neither score shows that.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Hold the gate until recall has also stayed level on a larger set of pull requests that introduced known bugs.",
+      "why_wrong": "A larger set makes recall steadier, but it still holds only bugs that somebody has found. It says nothing about the comments that disappeared.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
-        "S145"
+        "S142"
       ]
     },
     {
-      "point": "Run the review agents on a different model from the coding agents, so that an approval does not repeat the author's own blind spots.",
-      "why_wrong": "The review might find more, but the approval would still not come from a person.",
+      "point": "Hold the gate until authors act on most of the comments that the reviewer still makes on their pull requests.",
+      "why_wrong": "This judges the comments that are left. Real bugs that the new rules silenced leave no comment to act on.",
       "kind": "judgment",
-      "trap": "control-for-other-property",
+      "trap": "unreliable-proxy",
       "basis": [
-        "S145"
-      ]
-    },
-    {
-      "point": "Instruct the review agents to approve a change only after someone on the team has commented on it, so that a person is always involved.",
-      "why_wrong": "An instruction does not enforce the policy: the agents' accounts could still satisfy the rule when no person has looked.",
-      "kind": "judgment",
-      "trap": "prompt-instead-of-enforcement",
-      "basis": [
-        "S145"
+        "S142"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude Code: Claude Approvals and your GitHub rules",
-      "url": "https://code.claude.com/docs/en/approvals-github-rules.md"
-    },
-    {
-      "title": "Claude Code: Claude Approvals",
-      "url": "https://code.claude.com/docs/en/approvals.md"
+      "title": "Claude Code: Test and tune code review with /eval-builder",
+      "url": "https://code.claude.com/docs/en/eval-builder.md"
     }
   ],
   "avoid": [
-    "Wrong option (two approvals), the most tempting: ruled out by 'several review agents, each with a service account of its own'. Right if the approvers were people and one reviewer were too few.",
-    "Wrong option (different model): right if the aim were a better automated review.",
-    "Wrong option (instruction): right for a preference, not for a policy that must hold.",
-    "Not offered: taking the right to approve away from the review agents. It would also close the gap, and it is not needed once only people's approvals count.",
-    "Do not offer 'the author may not approve': the rule already does this.",
-    "Do not write in the stem that the approvals are automated approvals and therefore do not count.",
-    "8.2-004 asks who decides whether a person is needed; this item asks whose approval counts. Do not mention a classifier here.",
-    "Do not decide by key names in the Claude Approvals policy file."
+    "Decider: noise is counted on pull requests without a reported bug, so a drop in noise can hide lost true findings, and recall on known bugs does not show them.",
+    "Wrong option (accept): ruled out because neither score looks at what the lost comments said. Right after somebody has read them and found no real bug.",
+    "Wrong option (larger set of known bugs): ruled out because it repeats a measurement that already held. Right if the set were so small that recall changed from run to run.",
+    "Wrong option (authors act on the remaining comments): ruled out because it cannot see comments that are no longer made. Right for judging whether the remaining comments are useful.",
+    "Do not write that a pull request without a reported bug may still have one, and do not write what recall or noise leaves out. The stem gives only what each one is measured on.",
+    "The repeated run stands in the stem, so a further run is not offered.",
+    "Not offered, also right: let the reviewer run on live pull requests without blocking and compare its verdicts with people's. It is the answer of ccdvp-og-8.2-001.",
+    "Not offered: past bugs that are kept aside when rules are written. It is the answer of ccdvp-og-8.2-002.",
+    "No scores or set sizes. Do not name a product or a command.",
+    "Planned topics nearby: ccdvp-og-5.2-002 (agreement in a sample that is mostly good), ccdvp-og-5.3-006 (a score that rises because the assistant stops answering)."
   ]
 }
