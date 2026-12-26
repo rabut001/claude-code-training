@@ -12,26 +12,26 @@
     "c"
   ],
   "en": {
-    "question": "A web application streams Claude's answers to users through the Anthropic SDK. On a day when the platform was overloaded, many users reported answers that stopped in the middle of a sentence. For each of these answers, the application's log of its Claude calls shows one request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` raised while the stream was being read. The draft postmortem proposes two actions: raise `max_retries`, and add an alert on Claude's rate of 5xx responses. How should the team evaluate these actions against this incident?",
+    "question": "A web application streams Claude's answers to users through the Anthropic SDK. Some users have reported answers that stopped in the middle of a sentence. For each of these answers, the application's log of its Claude calls shows one request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` raised while the stream was being read. The draft postmortem on these answers proposes two actions: raise `max_retries`, and add an alert on Claude's rate of 5xx responses. How should the team evaluate these two actions for answers like these?",
     "options": [
       {
         "id": "a",
-        "text": "Both actions would have helped here: an overload is a server error that the SDK retries and the alert counts.",
+        "text": "Both actions reach these answers: an overload is a server error that the SDK retries and the alert counts.",
         "note": "That is true of a request refused before the stream starts; here the status was 200."
       },
       {
         "id": "b",
-        "text": "Only the alert would have helped here: keep it, and recover in the code that reads the stream.",
-        "note": "The status of these responses was 200, so the alert would have stayed silent."
+        "text": "Only the alert reaches these answers: keep it, and recover in the code that reads the stream.",
+        "note": "The status of these responses was 200, so the alert would stay silent."
       },
       {
         "id": "c",
-        "text": "Neither action would have helped here: recover in the code that reads the stream, and alert on errors raised there.",
+        "text": "Neither action reaches these answers: recover in the code that reads the stream, and alert on errors raised there.",
         "note": "An error that arrives after a stream has started is outside the SDK's retries and outside status-code monitoring."
       },
       {
         "id": "d",
-        "text": "Only the retry change would have helped here: keep it, and alert on errors raised while streams are read.",
+        "text": "Only the retry change reaches these answers: keep it, and alert on errors raised while streams are read.",
         "note": "Retries were on and no second request was sent, because the SDK does not retry once a stream has started."
       }
     ],
