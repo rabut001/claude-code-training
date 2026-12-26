@@ -6,44 +6,48 @@
   "subdomain": "4.2 Incident Response and Learning Loops",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "b"
   ],
   "en": {
-    "question": "An agent helps warehouse staff by calling one tool to look up stock and another to correct stock counts, both through the same inventory service. The team runs the agent in its own loop, and a configuration file lists the tools that the loop offers to Claude and runs. Since a change in the service, some corrections have been written to the wrong item, although Claude's calls always name the right one. The lookup tool still works normally, and staff need it all day. Which response best stops these errors and keeps the lookups running for now?",
+    "question": "An agent uses an inventory server through the MCP connector. All day it calls the server's `find_item` tool, which works, but `adjust_stock`, which corrects stock counts, now writes to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. The server's owners are repairing this tool and keep publishing trial versions of it under new names. Which change to the toolset stops every stock correction until the repair is confirmed, and keeps the lookups working?",
     "options": [
       {
         "id": "a",
-        "text": "State in the system prompt that corrections are suspended, so Claude asks staff to wait and does not call the tool.",
-        "note": "The tool is still offered and still runs, so nothing stops a call made in spite of the instruction."
+        "text": "Set `enabled` to `false` in the `configs` entry for `adjust_stock`, and leave the server's other tools as they are.",
+        "note": "The trial versions have no entry, and a tool without an entry is enabled by default, as `find_item` shows."
       },
       {
         "id": "b",
-        "text": "Take the correction tool out of the configuration, so that the loop neither offers it to Claude nor runs a call to it.",
-        "note": "Removing only the harmful tool, in code outside the model, stops every such call and leaves the healthy tool running."
+        "text": "Give `find_item` a `configs` entry that sets `enabled` to `true`, and set `enabled` to `false` in `default_config`.",
+        "note": "When the set of harmful tools keeps changing, turn everything off by default and allow only the tool that is known to work."
       },
       {
         "id": "c",
-        "text": "Withdraw the agent's credentials for the inventory service, so that no request from the agent can change a count.",
-        "note": "The lookups use the same service, so they would stop as well, although nothing is wrong with them."
+        "text": "Set `defer_loading` to `true` in `default_config`, and add a `configs` entry for `find_item` that sets it to `false`.",
+        "note": "Deferred loading only delays a tool's description; the stopgap shows that Claude can still find and call such a tool."
       },
       {
         "id": "d",
-        "text": "Have the loop hold each correction until a person approves it, so that calls with the wrong item are turned down.",
-        "note": "The calls already name the right item; the error happens in the service, after the approval."
+        "text": "Delete the `configs` entry for `adjust_stock`, and set `enabled` to `false` in `default_config`.",
+        "note": "`find_item` has no entry of its own, so it would take the new default and stop working too."
       }
     ],
-    "explanation": "During an incident, use the narrowest switch that surely stops the harm, and enforce it in code or configuration, not in the prompt."
+    "explanation": "A tool-specific entry in `configs` overrides `default_config`, so a toolset can block every tool except the ones that it names, including tools added later."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Agent SDK: Configure permissions",
-      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      "title": "Claude API: MCP connector",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
     }
   ],
   "source": {

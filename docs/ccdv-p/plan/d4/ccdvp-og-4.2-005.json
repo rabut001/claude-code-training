@@ -10,25 +10,25 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "most-effective",
-  "situation": "An agent reaches an inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. The server's `adjust_stock` tool has begun to write to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. The server's owners are working on a repair. Until it is done, they keep publishing trial versions of the correction tool on the same server, under new names. No stock may be changed until the repair is confirmed.",
+  "situation": "An agent reaches an inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. The server's `adjust_stock` tool, which corrects stock counts, has begun to write to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. While the server's owners repair `adjust_stock`, they keep publishing trial versions of it on the same server, under new names. No stock may be changed until the repair is confirmed.",
   "keep": [
     "`find_item` is used all day and works; it has no entry in the toolset that is shown.",
     "With `defer_loading` set for `adjust_stock`, Claude still finds and calls it.",
-    "The owners keep publishing trial versions of the correction tool under new names on the same server."
+    "The owners keep publishing trial versions of `adjust_stock` under new names on the same server."
   ],
   "withhold": [
     "That a tool without an entry is enabled by default.",
     "That deferred loading only delays the description and does not block a call.",
     "That a list of blocked names misses the trial versions."
   ],
-  "question": "Which change to the toolset stops all corrections and keeps the lookups working?",
+  "question": "Which change to the toolset stops every stock correction until the repair is confirmed, and keeps the lookups working?",
   "show": [
     "{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}"
   ],
   "tests": "Mitigation: switch off the harmful part outside the model and keep the rest. When the set of harmful tools changes, allow the known good tool instead of blocking names.",
   "correct": [
     {
-      "point": "Set `enabled` to `false` in `default_config`, and add a `configs` entry for `find_item` that sets `enabled` to `true`.",
+      "point": "Give `find_item` a `configs` entry that sets `enabled` to `true`, and set `enabled` to `false` in `default_config`.",
       "basis": [
         "S64"
       ]
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Set `enabled` to `false` in `default_config`, and delete the `configs` entry for `adjust_stock`.",
+      "point": "Delete the `configs` entry for `adjust_stock`, and set `enabled` to `false` in `default_config`.",
       "why_wrong": "`find_item` has no entry of its own, so it would take the new default and stop working together with the corrections.",
       "kind": "knowledge",
       "trap": "wrong-scope",
