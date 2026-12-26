@@ -1,0 +1,77 @@
+{
+  "id": "ccdvp-og-5.2-004",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "eval-pipeline",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An eval pipeline compares two prompts for a Claude application. For each test question, a judge model sees both answers and picks the better one. The grading prompt names them \"current version\" and \"improved version\", and the judge mostly picks the improved version, whichever answer comes first. As a check, the team exchanged the two answer texts but left the names in place. The judge again mostly picked the answer named \"improved version\".",
+  "keep": [
+    "The grading prompt names the two answers \"current version\" and \"improved version\".",
+    "The judge picks \"improved version\" whichever answer comes first.",
+    "After the texts were exchanged under the same names, it still picked \"improved version\"."
+  ],
+  "withhold": [
+    "That the names influence the judge.",
+    "That a judge should not see how the comparison was set up."
+  ],
+  "question": "Which change best makes the judge's picks reflect the answers themselves?",
+  "tests": "Judge bias: a judge can react to what it is told about the setup, not only to the answers. Remove the cue from its input; reordering or instructions leave the cue in place.",
+  "correct": [
+    {
+      "point": "Give the answers neutral names such as A and B in the grading prompt, and map the names back to the prompts in code.",
+      "basis": [
+        "S01",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Show each pair to the judge in both orders, and count a win only when it picks the same answer both times.",
+      "why_wrong": "The names travel with the answers, so the judge would pick \"improved version\" in both orders.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Tell the judge in the grading prompt to disregard the version names and to compare only how correct and clear the answers are.",
+      "why_wrong": "The names stay in the input and can still sway the pick; nothing removes the cue.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Use a judge model other than the one that wrote the answers, so that the judge does not favor text in its own style.",
+      "why_wrong": "The same application produced both answers, and the pick follows the name when the texts are exchanged, not the style of the text.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Wrong option (both orders): ruled out by 'whichever answer comes first'. Right if the pick changed with the order.",
+    "Wrong option (instruction to disregard the names): ruled out because the cue stays in the input. Right only for a cue that cannot be removed from the text.",
+    "Wrong option (another judge model): ruled out by the exchange of the texts. Right if one answer came from the judge's own model and the other from a different model.",
+    "Not offered, about as good as the correct option: score each answer in a separate call with no version name.",
+    "Stay away from CCDV-P sample 2: order is not the symptom, and the correct option neither randomizes the order nor measures agreement with people.",
+    "Do not say in the stem that the names cause the preference."
+  ]
+}
