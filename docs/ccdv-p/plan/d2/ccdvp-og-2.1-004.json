@@ -25,7 +25,7 @@
   "tests": "Retry and backoff design: the server states how long to wait, in the retry-after header, so the client follows it instead of a fixed guess. Without the header, exponential backoff with a retry limit applies, and a random delay keeps callers from returning together.",
   "correct": [
     {
-      "point": "Wait as long as the response's `retry-after` header says, plus a short random delay, and without that header use exponential backoff with a retry limit.",
+      "point": "Wait for the time that the rate-limit response states, plus a short random delay, and when it states none, use exponential backoff with a retry limit.",
       "basis": [
         "S01",
         "S10",
@@ -71,13 +71,13 @@
     }
   ],
   "avoid": [
-    "Correct option: the key is following the stated wait time [S10][S12]. The random delay is an addition; the docs do not mention jitter for API calls, so no wrong option may differ from the correct one only by jitter.",
+    "Correct option: the key is following the stated wait time [S10][S12]. The random delay matters too, because the workers return together: the `note` or the explanation must say that it spreads them out. The docs do not mention jitter for API calls, so no wrong option may differ from the correct one only by jitter.",
     "Wrong option (circuit breaker): ruled out by the calls that succeed between the bursts. Right if the API were down for a long time and callers were blocked (ccdvp-og-2.1-002).",
     "Wrong option (resend each minute): ruled out by continuous refill [S12]. Right for a limit that really is reset at a fixed time.",
     "Wrong option (longer fixed wait): ruled out by the equal waits. Right if a single worker were retrying slightly too early and no wait time were stated.",
     "Not available, simpler: using an Anthropic SDK, which already follows the header. The missing SDK for the workers' language rules it out; do not name the language.",
     "Not offered, about as good: a cap on the number of calls in progress. That is backpressure (ccdvp-og-2.2-002).",
-    "Do not mention the header or any wait time from the server in the stem, and do not say that the client ignores something.",
+    "Do not mention the `retry-after` header or any wait time from the server in the stem, and do not say that the client ignores something. The correct option does not name the header, because only that option would then carry an identifier; the `note` names it.",
     "Do not say that the errors begin when many jobs start or when traffic jumps. That would point to the limit on growth (ccdvp-og-2.1-009).",
     "Do not bring in retries that multiply across layers (ccarp2612-og-3.8-001), or refusals and length stops (CCDV-P sample 1)."
   ]

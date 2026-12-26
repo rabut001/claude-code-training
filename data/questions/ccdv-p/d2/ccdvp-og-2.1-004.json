@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-004",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Many background workers call the Claude API and share one rate limit. They use the team's own HTTP client, because no Anthropic SDK exists for their language. When a call is rejected with a rate-limit error, the worker waits a fixed number of seconds, the same for every worker, and sends the call again. During busy hours, the error log shows groups of workers rejected at the same moment, and then rejected together again at each retry. Between these bursts, calls from other workers succeed. Which change to the retry design would most effectively reduce these repeated rejections?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Put a circuit breaker around the calls, so that repeated rejections stop every worker at once and a test call decides when all of them resume.",
+        "note": "Calls succeed between the bursts, so the API is healthy, and a breaker would also stop calls that would succeed."
+      },
+      {
+        "id": "b",
+        "text": "Wait for the time that the rate-limit response states, plus a short random delay, and when it states none, use exponential backoff with a retry limit.",
+        "note": "The `retry-after` header says when a retry can succeed, and the random delay keeps workers that were rejected together from returning together."
+      },
+      {
+        "id": "c",
+        "text": "Move rejected calls to a retry queue, and resend them all at the start of each minute, when the per-minute rate limit is reset.",
+        "note": "The API refills capacity continuously, not at fixed intervals, and resending every call together makes another burst."
+      },
+      {
+        "id": "d",
+        "text": "Double the fixed wait for every worker, so that the shared rate limit has more time to recover before the rejected calls are sent again.",
+        "note": "The wait is still the same for every worker, so each rejected group returns together, only later."
+      }
+    ],
+    "explanation": "Let the server's stated wait time pace the retries, and add a random delay so that callers do not return together."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
