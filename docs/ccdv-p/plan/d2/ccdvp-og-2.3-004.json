@@ -1,0 +1,95 @@
+{
+  "id": "ccdvp-og-2.3-004",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A document pipeline calls Claude with several types of requests, which use different parameters and features of the API. The team is moving the pipeline to a newer model. Its migration test sent a random sample of recent requests to the new model, and the model passed because every response arrived without an error. The team then moved production traffic, and two problems appeared. One rarely used type of request was rejected with an invalid-request error every time. The document analyses, which are among the most common requests, still arrived complete and in the right format, but they were clearly less thorough than those from the old model. The team moved back to the old model and wants to improve the test before it tries again.",
+  "keep": [
+    "The pipeline sends several types of requests, which use different parameters and features.",
+    "The migration test sent a random sample of recent requests to the new model and checked only that no response was an error.",
+    "In production, one rarely used type was rejected with an invalid-request error every time.",
+    "The analyses, a common type, arrived complete and in the right format, but were less thorough than those from the old model.",
+    "The team is back on the old model and is improving the test."
+  ],
+  "withhold": [
+    "That the rare type was missing from the sample.",
+    "That a check for errors cannot show a change in quality.",
+    "Which parameter was rejected, and which default changed."
+  ],
+  "question": "Which TWO changes to the migration test would each have revealed one of these problems?",
+  "tests": "Migration testing against breaking behavior changes: there are two kinds of break. Rejected requests are found by testing every request shape in use, and silent changes in behavior are found by comparing results with the current model on the team's own tasks.",
+  "correct": [
+    {
+      "point": "List every combination of parameters and features that the pipeline sends, and test at least one request of each on the new model.",
+      "basis": [
+        "S01",
+        "S36"
+      ]
+    },
+    {
+      "point": "Run the same documents through both models, and score the two sets of results against the same quality criteria.",
+      "basis": [
+        "S01",
+        "S32",
+        "S107"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the sample at the request rate of the busiest hour, to check that the new model can handle production traffic.",
+      "why_wrong": "Too much traffic causes rate-limit errors, not invalid-request errors, and it does not make analyses less thorough.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Send each request in the sample several times, to catch errors that occur in only some of the attempts.",
+      "why_wrong": "The rejected type failed every time, so the error is not occasional. Repeats of the same sample add no new type of request.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Validate the format of every response, and check from its stop reason that the output was not cut off.",
+      "why_wrong": "The analyses arrived complete and in the right format, and the rejected requests returned no output to validate.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Claude Opus 5.6 migration guide（移行の作業の例）",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Managed Agents: Migration（モデルと版の移し方）",
+      "url": "https://platform.claude.com/docs/en/managed-agents/migration.md"
+    }
+  ],
+  "avoid": [
+    "Correct option (every combination): finds the rejected type by itself, because that type fails on every call. It says nothing about the quality of the analyses.",
+    "Correct option (both models): finds the less thorough analyses by itself, because they are a common type and the old model gives the level to compare with.",
+    "Wrong option (peak rate): ruled out by the class of the error. Right if the new model had returned rate-limit errors in production.",
+    "Wrong option (repeats): ruled out by a type that failed every time. Right if some requests had failed only now and then.",
+    "Wrong option (format and stop reason): ruled out by analyses that were complete and in the right format. Right if responses had been cut off or could not be parsed.",
+    "Not offered: a larger random sample. It could include the rare type by chance, so it can be read as correct.",
+    "Not offered, as good: checking the code against the migration guide of the new model, or running the new model on a copy of all production traffic.",
+    "Not offered, fixes and not tests: replacing the rejected parameter, or setting the effort level explicitly.",
+    "Do not say in the stem that the sample lacked the rare type, or that the default effort is lower on the new model. The second varies by model and is not needed.",
+    "What the evaluation contains and when it passes belong to 5.1. Do not ask about the criteria or a threshold.",
+    "Do not mention cost or stop conditions as symptoms (CCDV-P sample 1)."
+  ]
+}
