@@ -1,6 +1,6 @@
 # claude-008：作問の流れ全体の見直し（引き継ぎ資料）
 
-- 状態：作業中（2026-12-26）。「11」の1は決定、2の仕分けの表は `claude-008-rule-sorting.md` に書いた（**ユーザーの確認待ち**）。「10」は直した。次は「11」の3
+- 状態：作業中（2026-12-26）。「11」の1は決定、2の仕分けの表は `claude-008-rule-sorting.md` に書いた（**ユーザーの確認待ち**。品質が安定するかの検討を頼まれ、試しの結果と補い方の案を `claude-008-stability.md` に書いた）。「10」は直した。次は「11」の3
 - 担当：Claude Code
 - ブランチ：`app/authoring-flow-review`（`~/repos/claude-code-training.claude-docs`）
 - 並行する作業：CCDV-P の量産（`app/ccdv-p-batches`、`~/repos/claude-code-training.claude`）。分け方は「8」
