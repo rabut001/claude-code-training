@@ -10,23 +10,23 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "At a payments company, support analysts use an assistant to find out why a merchant's payout was late. The assistant searches the company's records once, takes the ten closest in meaning to the analyst's question, and writes its answer from them. Each record is a one-page note on an event, such as a payout or a bank notice, and mentions about 20 others by number, most only as background. Traces show that a full explanation usually takes four records. The search finds the first, the payout record, which mentions the payout's batch. The batch record mentions the event that held it up, and so on to the cause; the kinds of event vary by case. The later records do not name the merchant or the payout, and rank below 2,000th for the analyst's question. The assistant's answers therefore stop at the batch number. Analysts then look for the later records by hand, although merchants are promised an explanation within 15 minutes. The assistant could be allowed to look up records by number, taking about 20 seconds for each.",
+  "situation": "An assistant answers questions about why a given payout was late. It runs one embedding search over a company's event records and passes the closest few to Claude, which writes the answer from them. Traces show that the search finds the payout's own record, which mentions a batch by ID. The batch record mentions another event by ID, and so on through several records to the cause. The later records never mention the payout and rank very far down the search results, so answers stop at the batch. Each record also mentions many other records as background, and which mention matters differs from case to case. Users prefer a complete answer to a quick one.",
   "keep": [
-    "The assistant searches once and answers from the ten closest records.",
-    "The chain: the payout record mentions the batch, the batch record mentions the event that held it up, and so on, usually four records in all.",
-    "Each record mentions about 20 others by number, most only as background, and the kinds of event vary by case.",
-    "The later records do not name the merchant or the payout, and rank below 2,000th for the analyst's question.",
-    "The times: 15 minutes promised, about 20 seconds for the assistant to look up and read one record. It cannot look records up by number today, but could be allowed to."
+    "The assistant runs one embedding search and passes the closest few records to Claude, which answers from them.",
+    "The chain: the payout record mentions a batch by ID, the batch record mentions another event by ID, and so on through several records to the cause.",
+    "The later records never mention the payout and rank very far down the search results.",
+    "Each record also mentions many other records as background, and which mention matters differs from case to case.",
+    "Users prefer a complete answer to a quick one."
   ],
   "withhold": [
     "That each lookup depends on what the record before it says.",
-    "How long the chain would take the assistant, and how many records it would mean to fetch every mention."
+    "That no single search from the question can collect the chain."
   ],
-  "question": "Which change best gets merchants a full explanation within the promised time?",
-  "tests": "When each piece of evidence is named only by the one before it, a single retrieval cannot collect it, however much it returns. Let the agent choose each next lookup from what it has just read, if the time allows.",
+  "question": "Which change best lets the assistant explain the full cause?",
+  "tests": "Agentic search versus RAG: retrieval that runs once from the question finds only what matches the question. When each record is named only by the one before it, let the agent choose each next lookup from what it has just read, and accept a slower answer.",
   "correct": [
     {
-      "point": "Let the assistant choose, after reading each record, which of the mentioned records to look up next, until it reaches the cause; accept a longer wait for each answer.",
+      "point": "Use agentic search: give Claude a tool that looks up records, so that it can choose each next lookup from what it has read; accept more model calls per question.",
       "basis": [
         "S01",
         "S201",
@@ -36,8 +36,8 @@
   ],
   "wrong": [
     {
-      "point": "Pass the 50 closest records to the assistant instead of ten, so that it sees more of the records behind the delay; accept a longer prompt for each question.",
-      "why_wrong": "The later records rank below 2,000th for the question, so they are not among the 50 either.",
+      "point": "Pass more of the search results to Claude, so that the records behind the delay arrive together with the payout record; accept a longer prompt for each question.",
+      "why_wrong": "The later records rank very far down the results, so a longer selection from the same search still leaves them out.",
       "kind": "judgment",
       "trap": "more-capacity",
       "basis": [
@@ -46,21 +46,21 @@
       ]
     },
     {
-      "point": "Have the assistant write several different searches from the analyst's question and run them at the same time; accept a higher cost for each question.",
-      "why_wrong": "The question gives nothing to search for beyond the merchant and the payout, and the later records name neither. Only the record before each one points to it.",
+      "point": "Use hybrid search: add a keyword index, so that records are also found by the exact IDs in the question; accept a second index to maintain.",
+      "why_wrong": "The question identifies only the payout, and the later records never mention it. An exact match on its ID cannot reach them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude rewrite the question in several ways and run all the searches in parallel, so that they cover more records; accept more searches per question.",
+      "why_wrong": "Every rewording still asks about the payout, which the later records never mention. The IDs that lead to them appear only in records not yet read.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
         "S201"
-      ]
-    },
-    {
-      "point": "Have a program fetch every record that the payout record mentions, then every record that those mention, down to the fourth level; accept a longer prompt for each question.",
-      "why_wrong": "With about 20 mentions in each record, this fetches about 8,400 one-page records for one case, most of them only background.",
-      "kind": "judgment",
-      "trap": "over-engineered",
-      "basis": [
-        "S202"
       ]
     }
   ],
@@ -72,19 +72,24 @@
     {
       "title": "Anthropic: Effective context engineering for AI agents",
       "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
     }
   ],
   "avoid": [
-    "Correct option, arithmetic: three more records x 20 seconds = 1 minute, far below the promised 15. A few wrong turns still fit.",
-    "Wrong option (50 records): ruled out by the rank below 2,000th. Right if the later records ranked just outside the ten.",
-    "Wrong option (several searches at once): ruled out because the later records do not name the merchant or the payout. Right if the question itself had several separate parts.",
-    "Wrong option (program fetches every mention), arithmetic: 20 + 400 + 8,000 = 8,420 records. Right if each record mentioned only one or two others. It also closes the simpler hand of following the numbers in code.",
-    "Not offered, closed by the kinds of event varying by case: a program that follows a fixed path of record types.",
-    "Not offered, closed by the rank below 2,000th: a reranker.",
-    "Not offered, because it needs the same chain to be read first: writing the cause into every payout record of a batch in advance.",
-    "Not offered, because it is what happens today: leaving the rest of the chain to the analyst.",
-    "Do not say in an option how many records it fetches, or that it misses the later records.",
-    "Do not write in the question text that the next record can be known only after reading the one before.",
+    "Correct option: the slower answer is allowed by 'Users prefer a complete answer to a quick one'. Do not drop that sentence: it settles the tradeoff between agentic search and RAG.",
+    "Correct option: name the price as more model calls, not as a slower answer, so that it does not repeat the last sentence of the question text.",
+    "Wrong option (more results): ruled out by 'rank very far down the search results'. Right if the later records ranked just below the ones passed on.",
+    "Wrong option (hybrid search): ruled out by 'never mention the payout'. Right if the later records carried the payout's ID and the embedding search missed that exact string.",
+    "Wrong option (parallel searches): ruled out by the same fact. Keep it clear that the searches are all written from the question and run at once. Right if the question had several separate parts.",
+    "Not offered, closed by the many background mentions: a program that fetches every record that is mentioned, level by level.",
+    "Not offered, closed by 'which mention matters differs from case to case': a program that follows a fixed path of IDs.",
+    "Not offered, closed by the later records ranking very far down: a reranker over the search results. It is also the correct answer of ccdvp-og-2.4-001.",
+    "Not offered, because the same chain has to be read first: writing the cause into each payout record in advance.",
+    "Do not say in an option that it misses the later records, and do not write in the question text that the next record can be known only after reading the one before.",
+    "Do not add figures for records, ranks, or times, and do not add a promise to customers or work done by staff.",
     "Do not make it a case about disputed or duplicate payments (CCAR-P 2612 sample 2). The assistant only reads records."
   ]
 }
