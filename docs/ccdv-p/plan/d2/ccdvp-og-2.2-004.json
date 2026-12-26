@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-2.2-004",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "web-application",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A web application answers users' questions with Claude. Each question goes into a queue, which has no limit on its length. Workers take the questions in order of arrival and send them to the Messages API as fast as the rate limit allows. Each prompt is short, and the answer appears on the page where the user is waiting. Since the application became popular, questions have arrived faster than the workers can send them for most of every day. The wait grows from hour to hour, and most answers now appear after the user has left the page.",
+  "keep": [
+    "Questions wait in one queue with no limit on its length, and workers take them in order of arrival.",
+    "The workers already send questions as fast as the rate limit allows.",
+    "Users wait on the page for the answer.",
+    "Questions arrive faster than they can be sent for most of every day, and most answers appear after the user has left."
+  ],
+  "withhold": [
+    "That the queue only adds delay when the overload lasts.",
+    "That the capacity goes to answers that nobody reads."
+  ],
+  "question": "Which change best handles this load?",
+  "tests": "Queueing: a queue absorbs a peak that ends. When arrivals stay above the service rate, it only adds delay, so bound the wait and refuse new work early.",
+  "correct": [
+    {
+      "point": "Limit the expected wait, and refuse new questions at once while the queue exceeds it, so that accepted questions are answered in time.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the queue to durable storage that can hold a much longer backlog, so that no question is lost while the load is high.",
+      "why_wrong": "No question is lost today. A longer backlog makes every new question wait even longer, and the workers finish no more of them.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Keep each page connected to the server for longer, so that slow answers still reach the users who asked for them.",
+      "why_wrong": "Users leave before the answer comes, and the wait keeps growing, so a longer connection does not bring them an answer in time.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Send all the questions through the Message Batches API, so that they no longer count toward the rate limit of the Messages API.",
+      "why_wrong": "Batches do have limits of their own, but their results can take up to a day. Users are waiting on the page.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from arrivals above the sending rate for most of every day, and from users who leave before the answer appears.",
+    "Wrong option (longer backlog): ruled out by the wait that already grows and by users who leave. Right if questions were lost during short peaks and nobody waited for the answers.",
+    "Wrong option (longer connection): ruled out by users who leave the page. Right if users stayed, and the connection closed shortly before the answers arrived.",
+    "Wrong option (batches): ruled out by users who wait on the page. Right for work that nobody waits for. Keep 'all the questions': sending only the overflow could pass as a partial solution.",
+    "Not offered: more workers. They already send as fast as the rate limit allows, and ccdvp-og-2.2-002 tests this.",
+    "Not offered, closed by the short prompts: caching or trimming the prompt.",
+    "Not offered: a higher rate limit. It is a request to the provider, not a change in code or configuration.",
+    "Not offered: a smaller model with limits of its own. Its effect on the answers is unknown.",
+    "Not offered, as good: dropping questions that have waited too long, or serving the newest question first.",
+    "Do not say in the stem that a queue cannot absorb a lasting overload, or that refusing early helps.",
+    "Do not write that calls return errors. The workers keep to the rate limit, and this separates the item from ccdvp-og-2.2-002.",
+    "Queueing and backpressure are in the exam guide only; no official document describes them."
+  ]
+}
