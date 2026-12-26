@@ -151,3 +151,21 @@ D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・know
 | ccdvp-og-6.2-007 | mechanism | symptom | single | 12 | effort-level tuning | effort は手順の数と考える量を決める。出力の上限は、文を途中で切るだけ | coding-agents | trace | 決まりきった仕事なのに、長く考え、何度も確かめてから動く。質には余裕がある | 評価で確かめてから下げる。ccdvf2612-og-5.2-002・5.1-001 と、症状（手順の多さ）で分ける |
 
 選ばなかった切り口：3（1とどちらか）、7（ccdvf2612-og-6.4-005 に近い）、10（ccdvf2612-og-5.3-004 と同じ）、4・6（予備）。
+
+### 6.1（7問。`b62`）
+
+価格、倍率、金額を書かない。キャッシュの区切りを足す・動かす手を正解にしない（公式サンプル）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-6.1-001 | fit | tradeoff | single | 1 | batch-versus-realtime economics | バッチに向くのは、互いに独立した要求。前の結果が次に要る手順には向かない | background-jobs | requirement | 夜の仕事が2つ。1つは1件ずつの分類、もう1つは自前のツールを何度も呼ぶ長いループ。どちらも人は待たないので、両方をバッチにする案がある | 2.2-008（夜の要約をバッチへ）と分ける。決め手は、ループの各段が前の結果を待つこと。人が待つかどうかで決めない |
+| ccdvp-og-6.1-002 | mechanism | tradeoff | single | 2 | model routing、caching strategy | キャッシュはモデルごとに分かれる。会話の途中でモデルを替えると、履歴を読み直す | chat-assistant | cost-usage | 長い会話で、番ごとに易しさでモデルを振り分けたら、安いモデルが増えたのに費用が上がり、キャッシュの読み取りが減った | ガイド外（キャッシュの範囲）。会話が長いことを書く。キャッシュが分かれることは書かない |
+| ccdvp-og-6.1-003 | fit | tradeoff | single | 3 | cascades across the Claude model family | 段を重ねるやり方は、終わったあとで失敗がはっきり分かる仕事に合う | coding-agents | requirement | 修正の成否は信頼できるテストで分かるが、依頼を読んでも難しさは分からない | 先に難しさを分類する手が、いちばん選ばれそうな誤り。失敗した分が遅れてよいと書く。effort を変える手は出さない |
+| ccdvp-og-6.1-004 | evidence | symptom | single | 4 | cascades | ほとんどが次の段へ進む種類では、両方の段の分を払う | document-pipeline | metrics | 段を重ねて費用は下がったが、1つの種類だけ前より高い。その種類は、ほとんどが最初の段の確認に落ちる | 003 は選ぶ話、こちらは動いているものの直し。確認の厳しさは正しいと分かる事実を1つ書く |
+| ccdvp-og-6.1-005 | mechanism | direct | single | 6 | cost modeling and forecasting | エージェントの費用は、利用者の数だけでなく、1回の仕事の番の数で決まる。番が進むほど、送り直す履歴が長くなる | tool-agent | cost-usage | 1回の呼び出しの平均と利用者の数で立てた予測が、仕事が長くなるにつれて外れる | 計算させない。何を単位に見積もるかで決める。1.3-002（終わった仕事1つあたりで比べる）と 2.2-009（上限の見積もり）に寄せない |
+| ccdvp-og-6.1-006 | evidence | direct | multi | 8、12 | cache diagnostics、fleet-level optimization using usage and cost data | 効く手は、増えているトークンの種類で決まる。診断の種類は、最初に食い違った所を指す | web-application | cost-usage | 毎回キャッシュを書き直していて、診断は `tools_changed` を返す（登録したツールは同じ）。答えは利用者が読むよりずっと長い | ガイド外（診断の種類の名前）。2つの事実に1つずつ手が対応する。3.1-004（診断の頼み方）と分ける。寿命を延ばす手と、出力の上限を下げる手を誤りに置く |
+| ccdvp-og-6.1-007 | fit | tradeoff | single | 10（向きを替えた） | per-tenant budget enforcement | 上限は、それを分け合う全員を止める。テナントごとに止めるには、テナントが分かる所で、呼ぶ前に数える | multi-tenant-service | architecture | 1つのテナントが使い切ると、組織の支出の上限に当たり、全テナントが止まった。小さいテナントが多数ある | 使用量のレポートが遅れることは決め手にしない（3.2-007 と重なる）。順番の公平さ（2.2-005）の話にもしない。ワークスペースを分ける手は誤りに置くなら、退ける理由を1つ書く |
+
+選ばなかった切り口：5（1.3-002 と重なる）、7・11（予備）、9（6.2-005 と同じ事実）。
+
+D6 の数の内訳（14問）：型は symptom 7・tradeoff 4・direct 2・knowledge 1、形式は single 13・multi 1。形は mechanism 6・evidence 5・fit 3。「ガイド外」は 6.1-002・006、6.2-005・006 の4問。「数値」は0。`parallel.md` の目安より tradeoff が1つ少なく、symptom が1つ多い。
