@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.4-005",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.4 Context and Memory Architecture",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "In an agent loop, Claude calls one tool at a time, and each call returns within seconds. After each tool result, the application appends the same short reminder of the output rules and deletes the previous one, so that copies do not pile up. Each request has cache breakpoints at the end of the system prompt and on the last block. From the second request on, the tools and the system prompt are read from the cache, but the entire conversation is written again. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The cache lifetime is too short for the loop, so the stored conversation has expired by the time the tool result is sent back.",
+        "note": "Each call returns within seconds, so the last stored entry is still alive when the next request arrives."
+      },
+      {
+        "id": "b",
+        "text": "Each new tool result makes the conversation longer, so it no longer equals the version that the last request stored in the cache.",
+        "note": "The cache matches a prefix, so content added after the stored part does not cause a miss."
+      },
+      {
+        "id": "c",
+        "text": "Deleting the earlier reminder changes the history that the last request cached, so the stored prefix no longer matches.",
+        "note": "Removing a message that was already sent edits the history, so the prefix stored with that reminder can no longer be matched."
+      },
+      {
+        "id": "d",
+        "text": "Each round adds more blocks than a cache lookup searches back through, so the next request never reaches the last stored entry.",
+        "note": "With one tool call at a time, a round adds only a few blocks, well within the lookup range."
+      }
+    ],
+    "explanation": "To keep cache reads in a growing conversation, only append to it; deleting an earlier message breaks the match just as rewriting it would."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Mid-conversation messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
