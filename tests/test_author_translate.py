@@ -333,8 +333,8 @@ class Page(Base):
 class Terms(Base):
     def setUp(self):
         super().setUp()
-        self.terms = [{"term": "clerks", "ja": "事務員は、事務をする人です。", "en": "Clerks do office work.", "exams": [EXAM]},
-                      {"term": "agent", "ja": "エージェントは、道具を使うモデルです。", "en": "An agent is a model with tools.", "exams": [EXAM]}]
+        self.terms = [{"term": "clerks", "ja": "事務員は、事務をする人です。", "en": "Clerks do office work."},
+                      {"term": "agent", "ja": "エージェントは、道具を使うモデルです。", "en": "An agent is a model with tools."}]
         dump(self.root / "docs/authoring/terms.json", {"terms": self.terms})
 
     def test_apply_then_check(self):
@@ -374,6 +374,29 @@ class Terms(Base):
 
     def test_unknown_term(self):
         self.assertStops("terms.json にない用語", author_terms.apply, self.root, EXAM, ["x"], None, write=True)
+
+    def choose(self, *names, **over):
+        dump(self.root / "docs" / EXAM / "terms.json", {"schema": 1, "exam": EXAM, "terms": list(names), **over})
+
+    def test_terms_chosen_for_the_exam(self):
+        """選んだ用語は docs/<試験ID>/terms.json から読む。選んでいない用語の補足は、違いとして知らせる。"""
+        self.choose("clerks")
+        self.assertIn("写しました（clerks）", author_terms.apply(self.root, EXAM, None, {"1.1-001"}, write=True)[0])
+        self.assertEqual(author_terms.check(self.root, None)[1], 0)
+        self.choose("agent")
+        lines, n = author_terms.check(self.root, None)
+        self.assertEqual(n, 1)
+        self.assertIn("「clerks」は、この試験で選んでいない用語です", "\n".join(lines))
+        self.assertStops("--terms は付けないで", author_terms.apply, self.root, EXAM, ["clerks"], None, write=False)
+
+    def test_bad_exam_file_is_refused(self):
+        for want, names, over in (("にない用語", ["x"], {}), ("2つあります", ["agent", "agent"], {}), ("ではありません", ["agent"], {"exam": "other"}),
+                                  ("配列にして", [], {"terms": "agent"})):
+            self.choose(*names, **over)
+            self.assertStops(want, author_terms.apply, self.root, EXAM, None, None, write=False)
+
+    def test_past_exam_needs_terms(self):
+        self.assertStops("--terms <用語,…> を付けて", author_terms.apply, self.root, EXAM, None, None, write=False)
 
 
 if __name__ == "__main__":

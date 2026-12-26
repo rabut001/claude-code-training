@@ -66,7 +66,7 @@
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程1に進まない）
 - ブランチ：`app/<試験ID>-setup`
 - 読むもの：`docs/authoring/setup.md`（最新の試験ガイドのたどり方も、ここにある）
-- 書くもの：`exam.md`、`exam.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/<試験ID>.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
+- 書くもの：`exam.md`、`exam.json`、`terms.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/<試験ID>.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
 - 終わりの条件：
   - 引き継ぐ表の「使う」とした行を、すべて移す先に書いた。用語の補足の全件を確かめた
   - ユーザーが承認し、「2」に記録した。`./dev check` が通る
@@ -76,7 +76,7 @@
 
 - 担当：Claude
 - ブランチ：ここから工程7まで `app/<試験ID>-batches`（公開まで `main` にマージしない）
-- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」と「11」
+- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」と「10」
 - 書くもの：`sources.md`（台帳）、`.cache/<試験ID>/sources/`（取得した資料、`chunks/`、`index/`。git の外）
 - 終わりの条件：台帳の資料をすべて取得し、スキルごとに資料があるか（ないスキルは「ガイドだけ」）を台帳に書いた
 
