@@ -10,15 +10,14 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An orchestrator splits each task among several workers. The workers call Claude, and they also call a separate tool service. The trace store cannot hold everything, so all three have the same sampler setting: each records a random share of the requests it handles and drops the spans of the rest. In the stored traces, the spans are linked correctly, but few traces are whole. Most lack the spans of some workers or of the tool service, and the missing part differs each time.",
+  "situation": "An orchestrator splits each task among several workers. The workers call Claude, and they also call a separate tool service. The trace store cannot hold everything, so all three have the same sampler setting: for each request it handles, a service makes its own random choice to record its spans or drop them. In the stored traces, the spans are linked correctly, but few traces are whole. Most lack the spans of some workers or of the tool service.",
   "keep": [
     "The orchestrator, the workers, and the tool service are separate services, each with its own sampler at the same setting.",
-    "Each service drops the spans of the requests it does not pick.",
-    "Spans that are present are linked correctly.",
-    "The part that is missing differs from trace to trace."
+    "For each request it handles, a service makes its own random choice to record its spans or drop them.",
+    "Spans that are present are linked correctly."
   ],
   "withhold": [
-    "That each service makes its own choice for the same task.",
+    "That the separate random choices are why parts are missing.",
     "That the services should follow one decision."
   ],
   "question": "Which change would best give the team whole traces at about the same storage volume?",
@@ -63,10 +62,10 @@
   ],
   "avoid": [
     "Wrong option (higher share): ruled out by the separate choices and by the same volume. Right if traces were whole but too few.",
-    "Wrong option (task ID on spans): ruled out by 'linked correctly' and 'drops the spans of the rest'. Right if the spans were all stored but arrived as separate traces (near 3.1-002).",
-    "Wrong option (wait longer): ruled out by 'drops the spans of the rest'. Right if every span were recorded and slow services reported after the trace was written.",
+    "Wrong option (task ID on spans): ruled out by 'linked correctly' and 'record its spans or drop them'. Right if the spans were all stored but arrived as separate traces (near 3.1-002).",
+    "Wrong option (wait longer): ruled out by 'record its spans or drop them'. Right if every span were recorded and slow services reported after the trace was written.",
     "Not offered, about as good as the correct option: every service derives the choice from the trace ID in the same way; or all services record everything and the collector chooses whole traces.",
-    "Say 'the same sampler setting', so that nobody proposes to make the settings equal. Do not say that the services choose separately for the same task.",
+    "Say 'the same sampler setting', so that nobody proposes to make the settings equal. Say that each service makes its own random choice, so that nobody reads the setting as a share taken from the trace ID, which gives the same answer everywhere. Do not say that this is the problem.",
     "Do not write 'parent-based' or 'sampled flag' in the stem."
   ]
 }
