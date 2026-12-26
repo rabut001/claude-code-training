@@ -129,3 +129,20 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-1.3-005 | fit | tradeoff | single | 10 | selecting the agent harness | 毎回の要求を自分で組み立てたいときは、小さな自前のループが合う | web-application | requirement | 自社のツールが2つだけ。呼ぶたびに、送る文脈を組み直し、モデルを選ぶ。ファイルもシェルも使わない | ガイド外（Agent SDK のループが履歴を持ち続けること）。製品名には役目を添える |
 | ccdvp-og-1.3-006 | fit | direct | single | 11 | framework | 要求を隠す層は、原因を見えなくする。短い決まった連なりなら、直接呼ぶ | document-pipeline | architecture | フレームワークを上げたら出力が変わったが、実際に送ったプロンプトが見えない | 連なりが短く決まっていることを書く。フレームワークの名前は出さない |
 | ccdvp-og-1.3-007 | fit | tradeoff | single | 12 | reusable-pattern standards | そろえるのは、変わりにくいつなぎ目と、版のある共通部品。ループそのものは、仕事ごとに違ってよい | tool-agent | architecture | 各サービスが同じループを写して直した。ツールの扱いの不具合を、全部で直さなければならない。全部を同じループにする案がある | チームの体制や承認の手続きを決め手にしない。コーディングの設定（8.4）にしない |
+
+### 1.4（8問。`b16`＝001〜004、`b17`＝005〜008）
+
+ほかの自作の試験と筋が重なる切り口は外した：2（古いツールの結果だけを消す。ccdvf2612-og-1.3-009、ccarp2612-og-2.6-002）、3（消すたびにキャッシュが切れる。ccdvf2612-og-6.1-005）、5（始めの文の決まりが圧縮で消える。ccdvf2612-og-2.2-009）、4だけの問題（圧縮で値が変わる。ccdvf2612-og-6.1-003）。履歴の欠け（4.1-008）と、キャッシュの診断の機能（3.1-004）を決め手にしない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-1.4-001 | fit | tradeoff | single | 1 | context compaction | 会話そのものが中身のほとんどなら、小さくできるのは要約だけ | chat-assistant | trace | 一日続く会話で、ツールはほとんど使わない。上限よりずっと手前で、答えが悪くなっていく | 一字一句の記憶は要らないと書く。ツールの結果を消す手が、いちばん選ばれやすい誤り |
+| ccdvp-og-1.4-002 | mechanism | direct | single | 7 | cache-safe instruction changes mid-conversation | システムプロンプトは、履歴の全部より前にある。書き換えると、会話の全部がキャッシュから外れる | web-application | cost-usage | 利用者がモードを変えるたびに、アプリがシステムプロンプトを書き換え、次の要求で会話の全部がキャッシュに書き直される | ガイド外（会話の途中の system メッセージ）。CCDV-F 2612 サンプル2（区切りの置き場所）を避ける。モデルとプラットフォームは対応していると書く |
+| ccdvp-og-1.4-003 | mechanism | symptom | multi | 9、4 | large tool catalogs、persistent memory | ツールの定義は、使わなくても場所を取る。圧縮の要約は値を落とすので、要る値は外に書いて読み戻す | tool-agent | trace | 仕事の前から定義が文脈のほとんどを占める。圧縮のあと、自分で測った値を取り違える | 2つの症状に1つずつ手が対応する。サーバーごとにサブエージェントを置く手と、要約の指示を変える手は選択肢に出さない |
+| ccdvp-og-1.4-004 | fit | tradeoff | single | 6 | persistent memory | 始めに読むのは短い索引だけ。中身は要るときに開き、ツールで今の値が読めるものは残さない | long-running-agent | trace | 前のセッションの覚え書きを、毎回すべて読み込む。始めの入力が増え続け、古い覚え書きが今のシステムと食い違う | 敵意のある文の話（7.2）にしない。1.2-005（「済み」の印の付け方）と分ける |
+| ccdvp-og-1.4-005 | mechanism | symptom | single | 8 | cache-safe instruction changes | 前の注意書きを消すのも、履歴の書き換え。消した所から後ろは、キャッシュに合わない | tool-agent | cost-usage | ツールの結果のたびに注意書きを足し、前の写しを消している。キャッシュの読み取りが、いつもその手前で止まる | `root-cause` で原因を問う（002 と 007 は手を問う）。消すことが履歴の編集になるとは書かない |
+| ccdvp-og-1.4-006 | fit | tradeoff | single | 11 | tool-use techniques | ふるい分けだけが要る結果は、コードの中にとどめ、残りだけを文脈に入れる | background-jobs | architecture | 少ないツールで何百もの記録を1件ずつ確かめ、全部の生の記録が文脈に入る。要るのは例外だけ | ガイド外（ツールをコードから呼ぶこと）。確認は互いに独立で、コードを動かす環境がある。ツールの検索は誤りに置ける |
+| ccdvp-og-1.4-007 | mechanism | tradeoff | single | 10 | large tool catalogs、cache-safe | ツールの一覧は、要求のいちばん前にある。一覧を変えると、後ろが全部キャッシュから外れる | multi-tenant-service | cost-usage | 番ごとに要るツールだけを選んで一覧を作り直す。文脈は小さいが、キャッシュがほとんど読まれない | 003（定義が場所を取る）と、症状と正解の役目を分ける。変えない一覧と、後から見つけるツール |
+| ccdvp-og-1.4-008 | mechanism | symptom | single | 12 | approaching context limits or cost ceilings | キャッシュが下げるのは値段だけ。文脈の中の場所は空かない | long-running-agent | metrics | 前の部分をキャッシュにして費用は下がったのに、長い実行は今も文脈の上限で止まる | キャッシュを強める手が、いちばん選ばれやすい誤り。キャッシュした分も場所を取るとは書かない |
+
+数の内訳（D1 の31問）：型は direct 9・symptom 9・tradeoff 12・knowledge 1、形式は single 29・multi 2。形は mechanism 17・evidence 2・control 2・fit 10。「数値」で決まる問題は0。
