@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-1.1-004",
+  "exam": "ccar-f-2612",
+  "domain": "d1",
+  "scenario": "s3",
+  "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "The web search subagent calls the Claude API directly, using client tools `search` and `fetch_page` that your code executes. In tests on 50 topics, 41 runs reached the 20-iteration safety limit and returned no findings to the coordinator. Logs show the same query repeating from the second request onward; `fetch_page` never ran. Every `search` call succeeded with 8 to 10 results. The conversation was under 4,000 tokens when repetition began. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a system prompt instruction that prohibits repeating queries already searched, requiring the subagent to choose a different query before making another call to `search`.",
+        "note": "An instruction cannot identify completed searches for Claude when the conversation does not contain those calls and their results."
+      },
+      {
+        "id": "b",
+        "text": "Before each request, retain earlier messages, append Claude's unchanged response as an `assistant` message, and append a `user` message containing a `tool_result` for each call.",
+        "note": "The API is stateless, so each request must include tool interactions in the conversation for subsequent decisions to use their results."
+      },
+      {
+        "id": "c",
+        "text": "Cache successful `search` responses by query, returning the cached results for repeated searches so that the subagent does not repeatedly contact the same search backend.",
+        "note": "Caching makes repeated searches cheaper, but the model still cannot use results that never reach its conversation history."
+      },
+      {
+        "id": "d",
+        "text": "Switch the web search subagent to a model with a larger context window so that earlier search results remain available throughout all 20 permitted iterations.",
+        "note": "Repetition begins with fewer than 4,000 tokens on the second request, providing no evidence that context capacity is exhausted."
+      }
+    ],
+    "explanation": "Preserve the conversation and append tool interactions between requests so that each new action can reflect the evidence gathered in earlier iterations."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ウェブ検索サブエージェントはClaude APIを直接呼び出し、コードが実行するクライアント側ツール `search` と `fetch_page` を使っています。50のトピックでテストしたところ、41回の実行が安全のための反復回数上限である20回に達し、調整役に調査結果を返しませんでした。ログでは2回目のリクエストから同じクエリーが繰り返され、`fetch_page` は一度も実行されていません。`search` の呼び出しは毎回成功し、8〜10件の結果を返していました。繰り返しが始まった時点で会話は4,000トークン未満でした。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "検索済みのクエリーを繰り返すことを禁じ、次に `search` を呼び出す前に別のクエリーを選ぶよう求める指示を、システムプロンプトに追加する",
+        "note": "会話に呼び出しとその結果が含まれていなければ、指示だけではどの検索が完了したかをClaudeに把握させられません。"
+      },
+      {
+        "id": "b",
+        "text": "各リクエストの前に以前のメッセージを保持し、Claudeの応答を変更せず `assistant` メッセージとして追加して、各呼び出しの `tool_result` を含む `user` メッセージを追加する",
+        "note": "APIはステートレスなので、その後の判断で結果を使えるように、各リクエストの会話にツールとのやり取りを含める必要があります。"
+      },
+      {
+        "id": "c",
+        "text": "成功した `search` の応答をクエリー別にキャッシュし、同じ検索にはキャッシュした結果を返して、サブエージェントが同じ検索バックエンドへ繰り返しアクセスしないようにする",
+        "note": "キャッシュで繰り返す検索の費用は減りますが、会話履歴に届かない結果をモデルが使えないことは変わりません。"
+      },
+      {
+        "id": "d",
+        "text": "ウェブ検索サブエージェントをコンテキストウィンドウの大きいモデルに切り替え、許可された20回の反復を通じて以前の検索結果を使えるようにする",
+        "note": "繰り返しは2回目のリクエストで、4,000トークン未満の時点から始まっているため、コンテキストの容量を使い切ったことを示す根拠はありません。"
+      }
+    ],
+    "explanation": "リクエスト間で会話を保持し、ツールとのやり取りを追加することで、前の反復で集めた根拠を次の行動に反映できるようにします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Claude API: Working with messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

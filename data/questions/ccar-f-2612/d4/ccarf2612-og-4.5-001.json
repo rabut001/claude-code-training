@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-4.5-001",
+  "exam": "ccar-f-2612",
+  "domain": "d4",
+  "scenario": "s5",
+  "subdomain": "4.5 Design efficient batch processing strategies",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The CI script submits about 300 module audit requests to the Message Batches API after the nightly build ends around 01:00. It posts results for the 09:00 stand-up. For six weeks, every batch ended within an hour. This month, three batches ended after 13:00, leaving the stand-up without results. On those days, the request count was unchanged, every request returned `succeeded`, and the script posted as soon as the batch ended. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The schedule relies on typical completion times, but batch processing can take up to 24 hours with no latency guarantee, exceeding the eight hours available.",
+        "note": "Fixed deadlines require planning for the full processing window; past completion times do not establish a latency bound."
+      },
+      {
+        "id": "b",
+        "text": "The batches exceeded a Message Batches API size limit on those days, so processing was split into separate groups that took longer to complete.",
+        "note": "The request count was unchanged, and 300 requests is far below the API's request limit."
+      },
+      {
+        "id": "c",
+        "text": "The results arrived in a different order from the requests, so the script waited for matching results before it could post the module audit reports.",
+        "note": "The script posted as soon as the batch ended; result ordering does not explain the late batch completion."
+      },
+      {
+        "id": "d",
+        "text": "Some requests returned failure results and needed retries within the batch, so the batch stayed open until all of those retries had finished processing.",
+        "note": "Every request returned `succeeded` on the late days, so the proposed failure results are absent."
+      }
+    ],
+    "explanation": "Schedule batch work around the full processing window and deadline requirements, rather than treating historically fast runs as a promised completion time."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "CIスクリプトは、毎晩のビルドが01:00頃に終わると、モジュール監査の約300リクエストをMessage Batches APIに送信し、09:00の朝会向けに結果を投稿します。6週間はすべて1時間以内に終了していましたが、今月は3バッチが13:00過ぎに終わり、朝会に結果が間に合いませんでした。その日も件数は変わらず、全リクエストが `succeeded` を返し、スクリプトはバッチ終了後すぐ投稿しました。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "予定が典型的な完了時間を前提にしているが、バッチ処理はレイテンシの保証がなく最大24時間かかることがあり、利用できる8時間を超えてしまう",
+        "note": "固定の期限には処理時間枠全体での計画が必要です。過去の完了時間ではレイテンシの上限を確立できません。"
+      },
+      {
+        "id": "b",
+        "text": "その日はバッチがMessage Batches APIのサイズ上限を超えたため、処理が別々のグループに分割され、完了までの時間が長くなった",
+        "note": "リクエスト数は変わらず、300件はAPIの件数上限を大幅に下回っています。"
+      },
+      {
+        "id": "c",
+        "text": "結果がリクエストとは異なる順番で届いたため、スクリプトがモジュールの監査レポートを投稿する前に、対応する結果を待っていた",
+        "note": "スクリプトはバッチ終了直後に投稿しており、結果の順序ではバッチ自体の完了の遅れを説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "一部のリクエストが失敗結果を返してバッチ内での再試行が必要になり、それらの再試行の処理がすべて終わるまでバッチが開いたままだった",
+        "note": "遅れた日は全リクエストが `succeeded` を返しており、想定された失敗結果はありません。"
+      }
+    ],
+    "explanation": "過去の速い実行を約束された完了時刻とみなさず、処理時間枠全体と期限要件に合わせてバッチ作業を予定します。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

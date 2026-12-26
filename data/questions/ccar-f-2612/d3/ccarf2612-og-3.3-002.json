@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-3.3-002",
+  "exam": "ccar-f-2612",
+  "domain": "d3",
+  "scenario": "s2",
+  "subdomain": "3.3 Apply path-specific rules for conditional convention loading",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "Two committed files in `.claude/rules/` have frontmatter starting with these lines: `api.md`: `paths: [\"src/api/**/*\"]`; `stories.md`: `globs: [\"**/*.stories.tsx\"]`. Developers start Claude Code from the repository root. Backend work changes Python files under `services/`, where no file ends in `.stories.tsx`. In 20 sampled backend sessions, Claude applied Storybook conventions to Python changes in all 20. API conventions appeared only in the 6 sessions where Claude also worked in `src/api/`. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every rule in `.claude/rules/` loads at launch regardless of its frontmatter, so the `paths` list and the `globs` list both leave the rules in every session.",
+        "note": "The API conventions appeared only when Claude worked in `src/api/`, contradicting the claim that both rules load at launch."
+      },
+      {
+        "id": "b",
+        "text": "Claude Code could not parse the inline list in `stories.md` as YAML, so it discarded that frontmatter and loaded the Storybook rule without any path scoping.",
+        "note": "The API rule uses the same inline list style and behaves conditionally, so list syntax does not explain the difference."
+      },
+      {
+        "id": "c",
+        "text": "The `**/*.stories.tsx` pattern is broad enough to match the Python files under `services/`, so ordinary backend work activates the Storybook rule through its file pattern.",
+        "note": "No file under `services/` ends in `.stories.tsx`, so this pattern cannot match the Python files in those sessions."
+      },
+      {
+        "id": "d",
+        "text": "Claude Code ignores the `globs` field in the rule's frontmatter, so `stories.md` has no recognized path scoping and loads at launch in every session.",
+        "note": "Only `paths` is read for rule scoping; an unrecognized frontmatter field leaves the rule loading at launch like an unscoped rule."
+      }
+    ],
+    "explanation": "Conditional loading requires `paths` frontmatter; a pattern written under another field does not restrict which sessions receive the rule."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "`.claude/rules/` のコミット済みファイル2つのフロントマターは、`api.md` が `paths: [\"src/api/**/*\"]`、`stories.md` が `globs: [\"**/*.stories.tsx\"]` の行で始まります。開発者はリポジトリのルートからClaude Codeを開始します。バックエンドの作業は `services/` 配下のPythonファイルを変更し、そこに `.stories.tsx` で終わるファイルはありません。抽出したバックエンドの20セッションすべてで、ClaudeはPythonの変更にStorybookの規約を適用していました。APIの規約は、Claudeが `src/api/` も扱った6セッションにだけ現れました。最も可能性の高い根本原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`.claude/rules/` のすべてのルールはフロントマターにかかわらず開始時に読み込まれるため、`paths` と `globs` のどちらの一覧でもルールはすべてのセッションに残る",
+        "note": "APIの規約はClaudeが `src/api/` を扱うときだけ現れており、両方が開始時に読み込まれるという主張と矛盾します。"
+      },
+      {
+        "id": "b",
+        "text": "Claude Codeが `stories.md` のインラインの一覧をYAMLとして解析できず、フロントマターを捨てて、パスによる適用範囲なしにStorybookのルールを読み込んだ",
+        "note": "APIのルールも同じインラインの一覧形式で、条件付きで動作しているため、一覧の構文では違いを説明できません。"
+      },
+      {
+        "id": "c",
+        "text": "`**/*.stories.tsx` のパターンは `services/` のPythonファイルにも一致するほど広いため、通常のバックエンド作業でStorybookのルールが有効になる",
+        "note": "`services/` のどのファイルも `.stories.tsx` で終わらないため、このパターンはそれらのセッションのPythonファイルには一致しません。"
+      },
+      {
+        "id": "d",
+        "text": "Claude Codeがルールのフロントマターの `globs` を無視するため、`stories.md` に認識されるパスの適用範囲がなく、毎回開始時に読み込まれる",
+        "note": "ルールの適用範囲として読み取るのは `paths` だけです。認識しないフロントマターフィールドでは、適用範囲のないルールと同様に開始時に読み込まれます。"
+      }
+    ],
+    "explanation": "条件付きの読み込みにはフロントマターの `paths` が必要です。別フィールドに書いたパターンでは、どのセッションがルールを受け取るかを制限できません。"
+  },
+  "references": [
+    {
+      "title": "Claude Code: Manage Claude's memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

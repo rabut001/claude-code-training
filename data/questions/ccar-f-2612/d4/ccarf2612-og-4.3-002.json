@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-4.3-002",
+  "exam": "ccar-f-2612",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.3 Enforce structured output using tool use and JSON schemas",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The mixed intake receives documents of unknown type. Each Claude API request offers `extract_invoice`, `extract_contract`, and `extract_paper`, with `tool_choice` set to `{\"type\": \"auto\"}`. In 3% of responses, only a summary or question about fields appears, with no tool call or record. Whenever a tool is called, the choice is correct. Invoices account for 70% of documents. The model and settings the pipeline uses support forced tool choice. Which change to the extraction request would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `tool_choice` to `{\"type\": \"any\"}` so each response calls one of the three extraction tools, while the model chooses which schema to use.",
+        "note": "The any setting requires a tool call while preserving the model's choice among extraction schemas for documents arriving with unknown types."
+      },
+      {
+        "id": "b",
+        "text": "Set `tool_choice` to `{\"type\": \"tool\", \"name\": \"extract_invoice\"}` so each response produces a record using the schema appropriate for the majority of incoming documents.",
+        "note": "Types arrive unknown: forcing invoices misuses their schema for contracts and papers, despite correct selection whenever a tool is called."
+      },
+      {
+        "id": "c",
+        "text": "Set `tool_choice` to `{\"type\": \"auto\", \"disable_parallel_tool_use\": true}` so each response makes exactly one extraction call rather than returning a summary or question.",
+        "note": "Disabling parallel use permits at most one call; under auto, the observed text-only responses remain possible."
+      },
+      {
+        "id": "d",
+        "text": "Add an initial request asking Claude to identify the document type, then send an extraction request offering only the tool corresponding to that type.",
+        "note": "Selection already works whenever tools are called; a separate classification request adds calls without requiring an extraction call."
+      }
+    ],
+    "explanation": "Require a call without fixing its identity when the request offers multiple extraction schemas and the document type is unknown."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "混在する受け付けには、種類が不明な文書が届きます。各Claude APIリクエストは `extract_invoice`、`extract_contract`、`extract_paper` を提供し、`tool_choice` を `{\"type\": \"auto\"}` に設定しています。応答の3%は要約やフィールドへの質問だけで、ツール呼び出しも記録もありません。ツールを呼ぶ場合、選択は常に正しいものです。文書の70%は請求書です。使用するモデルと設定はツール選択の強制に対応しています。抽出リクエストへの最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`tool_choice` を `{\"type\": \"any\"}` に設定し、どのスキーマを使うかはモデルに選ばせつつ、各応答で3つの抽出ツールのいずれかを呼び出すようにする",
+        "note": "anyの設定はツール呼び出しを必須としつつ、種類不明の文書について抽出スキーマをモデルが選べるようにします。"
+      },
+      {
+        "id": "b",
+        "text": "`tool_choice` を `{\"type\": \"tool\", \"name\": \"extract_invoice\"}` に設定し、届く文書の大半に適したスキーマを使って、各応答で記録を生成するようにする",
+        "note": "届く種類は不明です。呼び出した場合の選択は正しいのに、請求書を強制すると契約や論文にそのスキーマを誤用します。"
+      },
+      {
+        "id": "c",
+        "text": "`tool_choice` を `{\"type\": \"auto\", \"disable_parallel_tool_use\": true}` に設定し、要約や質問を返す代わりに、各応答でちょうど1つの抽出呼び出しを行うようにする",
+        "note": "並列使用の無効化で呼び出しは最大1つになりますが、autoでは観測された文章だけの応答も可能なままです。"
+      },
+      {
+        "id": "d",
+        "text": "最初にClaudeへ文書の種類を特定するリクエストを加え、その後、その種類に対応するツールだけを提供する抽出リクエストを送る",
+        "note": "ツールを呼ぶ場合の選択はすでに機能しています。分類リクエストを別にしても、抽出の呼び出しを必須にせず、呼び出しが増えるだけです。"
+      }
+    ],
+    "explanation": "複数の抽出スキーマを提供し、文書の種類が不明な場合は、ツールを固定せずに呼び出しを必須にします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

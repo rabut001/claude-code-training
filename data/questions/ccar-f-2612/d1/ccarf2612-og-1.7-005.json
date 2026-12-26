@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-1.7-005",
+  "exam": "ccar-f-2612",
+  "domain": "d1",
+  "scenario": "s4",
+  "subdomain": "1.7 Manage session state, resumption, and forking",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Your Python Agent SDK tool explores codebases using single-shot `query()` with `max_turns=30`. About 7% end with `error_max_turns`, typically after 25 minutes reading files. The wrapper displays answers only for `success`; an exception handler around the message loop logs 'run failed' and drops the run. A teammate proposes rerunning the same prompt in a new session with `max_turns=60` after these failures. The team wants reruns to finish without repeating those file reads. How should you evaluate this proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accept the proposal: a run ending with `error_max_turns` cannot supply a resumable session ID, so restarting with a larger limit is needed to finish the exploration.",
+        "note": "Error results also carry `session_id`, so reaching the turn limit does not prevent returning to the existing investigation."
+      },
+      {
+        "id": "b",
+        "text": "Revise it: capture `session_id` from `ResultMessage` in the loop; after catching the exception, call `query()` with `resume` set to that ID and `max_turns=60`.",
+        "note": "Capture the ID before the single-shot call raises, then resume with a higher limit to retain the accumulated investigation."
+      },
+      {
+        "id": "c",
+        "text": "Revise it: extract the partial analysis from the `result` field of the `error_max_turns` result and include that text in the new session's prompt when rerunning the exploration.",
+        "note": "The `result` field contains answer text only for `success`; the error result does not provide that partial analysis."
+      },
+      {
+        "id": "d",
+        "text": "Reject the proposal: notify the engineer that the exploration reached its limit and ask them to start another investigation with a narrower prompt about the same codebase.",
+        "note": "This transfers recovery work to the engineer and still discards file reads that the stopped session already retains."
+      }
+    ],
+    "explanation": "A limit ends the run without erasing its session history; save the error result's session ID and resume after handling the exception."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "PythonのAgent SDKを使ったツールは、`max_turns=30` の単発の `query()` でコードベースを調査します。約7%が `error_max_turns` で終わり、通常は25分間ファイルを読んだ後です。ラッパーは `success` のときだけ回答を表示し、メッセージループを囲む例外ハンドラーが「実行失敗」を記録して実行を破棄します。同僚は、この失敗の後に新しいセッションで `max_turns=60` として同じプロンプトを再実行することを提案しています。チームは、ファイルの読み取りを繰り返さずに再実行を完了させたいと考えています。この提案をどう評価すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "採用する。`error_max_turns` で終わった実行は再開可能なセッションIDを提供できず、調査を完了するには上限を増やしてやり直す必要があるため",
+        "note": "エラー結果も `session_id` を持つため、ターン上限に達しても既存の調査に戻れます。"
+      },
+      {
+        "id": "b",
+        "text": "修正する。ループ内の `ResultMessage` から `session_id` を取得し、例外を捕捉した後、`resume` をそのIDに設定し `max_turns=60` で `query()` を呼び出す",
+        "note": "単発の呼び出しが例外を発生させる前にIDを取得してから、上限を増やして再開し、蓄積した調査を保持します。"
+      },
+      {
+        "id": "c",
+        "text": "修正する。`error_max_turns` の結果の `result` フィールドから途中の分析を取り出し、調査の再実行時に新しいセッションのプロンプトに含める",
+        "note": "`result` に回答の文章が含まれるのは `success` のときだけで、エラー結果はその途中の分析を提供しません。"
+      },
+      {
+        "id": "d",
+        "text": "却下する。調査が上限に達したとエンジニアに通知し、同じコードベースに対する、範囲を狭めたプロンプトで別の調査を始めるよう求める",
+        "note": "復旧作業をエンジニアに移し、停止したセッションがすでに保持しているファイルの読み取りも捨ててしまいます。"
+      }
+    ],
+    "explanation": "上限で実行は終わってもセッション履歴は消えません。エラー結果のセッションIDを保存し、例外を処理してから再開します。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
