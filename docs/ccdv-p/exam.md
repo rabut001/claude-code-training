@@ -1,6 +1,6 @@
 # Claude Certified Developer – Professional（`ccdv-p`）：この試験だけの決まり
 
-- 状態：**工程0の案**（2026-12-26、Claude Code。関門①の承認待ち）
+- 状態：**承認済み**（2026-12-26、ユーザー。関門①）。型の配分、語数、形式、問い方は、関門②で見直す
 - 読む人：まとめ資料を書くサブエージェント、計画と英文を書くサブエージェント（毎回読む）、レビューする Claude、計画や資料との突き合わせをする Codex
 - 共通の決まりは `docs/authoring/authoring-guide.md` にある。ここには、この試験で変わることだけを書く。やり方は写さない
 
@@ -86,38 +86,6 @@
 
 - **人の承認が要件の問題**（1.1、7.1、8.2、8.3）では、自動の判定・確信度・プロンプトの指示を正解にしない。承認は、判断できる人に移す。
 
-## 10. 補足を付ける用語
+## 10. スキルの一覧
 
-p95、p99、CI、OCR、SLI、SLO、SLA、エラーバジェット、SRE、OpenTelemetry、BM25、OAuth、SSE、Headless mode（文面は `docs/authoring/terms.json`）
-
-## 11. スキルの一覧
-
-番号は、ガイドに載っている順に付けた。変えない。
-
-| 番号 | 題名（ガイドの表記） | 主な型 | 見せる材料の目安 | 問題数 |
-|---|---|---|---|---|
-| 1.1 | Multi-Agent Orchestration | tradeoff | trace、architecture | 8 |
-| 1.2 | Durable Execution and State Management | direct | architecture、incident | 8 |
-| 1.3 | Architecture Selection at Scale | tradeoff | metrics、cost-usage | 7 |
-| 1.4 | Context and Memory Architecture | tradeoff | trace、cost-usage | 8 |
-| 2.1 | Reliability Engineering for Claude Services | tradeoff | error-log、metrics | 9 |
-| 2.2 | Scale and Throughput Management | symptom | metrics、requirement | 9 |
-| 2.3 | Production MCP and Change Management | direct | rollout-plan、config | 9 |
-| 2.4 | Retrieval and Knowledge Grounding at Scale | tradeoff、symptom | eval-results、trace | 9 |
-| 3.1 | Telemetry and Instrumentation | direct | trace、config | 8 |
-| 3.2 | Production Monitoring and Alerting | symptom | metrics | 7 |
-| 3.3 | Trace Analysis at Scale | symptom | fleet-telemetry | 7 |
-| 4.1 | Complex Failure Diagnosis | symptom | trace、error-log | 9 |
-| 4.2 | Incident Response and Learning Loops | tradeoff | incident、process | 9 |
-| 5.1 | Evaluation System Design | tradeoff | eval-results、process | 7 |
-| 5.2 | LLM-as-Judge Engineering | symptom | eval-results | 7 |
-| 5.3 | Online Quality Measurement | symptom | metrics、eval-results | 7 |
-| 6.1 | Cost Architecture at Scale | tradeoff | cost-usage | 7 |
-| 6.2 | Latency Engineering | symptom | trace、metrics | 7 |
-| 7.1 | Runtime Guardrail Systems | tradeoff | architecture、config | 7 |
-| 7.2 | Threat Defense and Adversarial Testing for Agentic Systems | symptom | red-team、architecture | 7 |
-| 7.3 | Identity, Secrets, and Audit at Scale | direct | config | 6 |
-| 8.1 | Parallel Agent Orchestration for Engineering Work | tradeoff | fleet-telemetry | 5 |
-| 8.2 | Verification and AI Code Review Operations | symptom | process、eval-results | 4 |
-| 8.3 | Unattended and Event-Driven Agent Operations | direct | incident、process | 4 |
-| 8.4 | Organization-Wide Coding Agent Configuration | direct | config、process | 5 |
+`plan/targets.json` の `task_statements` にある（番号、題名、問題数、おもな型と材料）。番号は、ガイドに載っている順に付けた。変えない。

@@ -1,6 +1,6 @@
 # Claude Certified Developer – Professional（`ccdv-p`）：作問の流れと進み具合【全更新】
 
-- 状態：作業中（工程0の承認待ち）
+- 状態：作業中
 - 進め方：**全更新**（新しい試験、または改訂で問題をすべて作り直す）
 - 作業中はこのファイルを見る。ここには、工程ごとの担当・読むもの・書くもの・終わりの条件だけを書く。やり方は `docs/authoring/` の手順書にある
 - `docs/authoring/` で始まらないパスは、ことわりがなければこのフォルダ（`docs/ccdv-p/`）からの相対
@@ -11,7 +11,7 @@
 
 | # | 工程 | 状態 | ブランチ | 終わった日 | メモ |
 |---|---|---|---|---|---|
-| 0 | 取り決め（関門①） | 承認待ち | `app/ccdv-p-setup` | | `approval.md` |
+| 0 | 取り決め（関門①） | 承認済み（`main` へのマージ待ち） | `app/ccdv-p-setup` | 2026-12-26 | `approval.md` |
 | 1 | 資料 | 未着手 | | | |
 | 2 | まとめ資料 | 未着手 | | | |
 | 3 | 差の確認 | 未着手 | | | |
@@ -26,11 +26,11 @@
 
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccdv-p` で見る）。
 
-- 次にすること：関門①の答えを `approval.md` と「2」に書き、反映する（`docs/authoring/setup.md` の「8」の4から）。そのあと `main` へのマージを頼み、`app/ccdv-p-batches` を作って工程1へ
+- 次にすること：ユーザーが `app/ccdv-p-setup` を `main` にマージしたら、`main` から `app/ccdv-p-batches` を作り、工程1（`docs/authoring/sources.md`）を始める
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
-- 控えてある直し：用語の補足6件の文面（`approval.md` の「4」）。承認のあとに `docs/authoring/terms.json` を直す
-- ユーザーの答え待ち：`approval.md` の「1」と、HHS の3ページ（用語 HIPAA・ePHI・BAA の確認）
+- 控えてある直し：なし
+- ユーザーの答え待ち：`main` へのマージ。HHS の3ページ（用語 HIPAA・ePHI・BAA の確認。この試験では使わないので、工程1は待たない）
 
 ## 2. 決めたことと、関門の記録
 
@@ -39,6 +39,8 @@
 | 2026-12-26 | 工程0 | 試験ガイドは Version 1.0（2026年11月）を正にする（ユーザーが資格ページから PDF と URL を渡した） |
 | 2026-12-26 | 工程0 | ガイドにない形式（ドロップダウンなど）が本番に出るかは、まだ分からない（ユーザー） |
 | 2026-12-20 | この試験だけの確かめ方 | 試作と量産の結果を CCAR-P 2612 の数字と比べる。解く役は、試作だけ Claude と Codex の両方で行う。Claude の利用量を、本体の会話とサブエージェントに分けて測る。数字と読み方は `docs/tasks/claude-005-authoring-process/flow-redesign.md` の「9」、測るものの一覧は `docs/tasks/claude-005-authoring-process/roadmap.md` の「2」の「7-1」 |
+| 2026-12-26 | 関門① | 取り決めを承認（8つとも推奨どおり。`approval.md`）。知識の細かさは名前や値で決めない、複数選ぶ問題は15問、試作は D2 から7問（2.1 を3問、2.2 と 2.4 を2問ずつ。1問は複数選ぶ問題）、補足は14語（`terms.json`）、OWASP と NIST は資料に足さない、ドロップダウンは入れずに関門②で見直す |
+| 2026-12-26 | 工程0 | 用語の選択を試験ごとの `terms.json` に分け、スキルの一覧を `exam.md` から `plan/targets.json` に移した（共通の手順も直した） |
 
 作業中に気づいたことは `log.md` に書く。
 
@@ -68,7 +70,7 @@
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程1に進まない）
 - ブランチ：`app/ccdv-p-setup`
 - 読むもの：`docs/authoring/setup.md`（最新の試験ガイドのたどり方も、ここにある）
-- 書くもの：`exam.md`、`exam.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/ccdv-p.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
+- 書くもの：`exam.md`、`exam.json`、`terms.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/ccdv-p.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
 - 終わりの条件：
   - 引き継ぐ表の「使う」とした行を、すべて移す先に書いた。用語の補足の全件を確かめた
   - ユーザーが承認し、「2」に記録した。`./dev check` が通る
@@ -78,7 +80,7 @@
 
 - 担当：Claude
 - ブランチ：ここから工程7まで `app/ccdv-p-batches`（公開まで `main` にマージしない）
-- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」と「11」
+- 読むもの：`docs/authoring/sources.md`、`exam.md` の「1」、`plan/targets.json` の `task_statements`
 - 書くもの：`sources.md`（台帳）、`.cache/ccdv-p/sources/`（取得した資料、`chunks/`、`index/`。git の外）
 - 終わりの条件：台帳の資料をすべて取得し、スキルごとに資料があるか（ないスキルは「ガイドだけ」）を台帳に書いた
 
