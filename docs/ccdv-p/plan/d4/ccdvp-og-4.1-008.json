@@ -10,18 +10,18 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "An agent upgrades old services in sessions that last for days. The team's own code runs the agent loop on a group of workers and calls the Claude API. When a worker shuts down, another worker takes over its sessions and rebuilds the messages for the next request. Engineers report that the agent has become less capable: in sessions that have moved, it repeats steps that it had already finished and goes against its own earlier decisions. Equally long sessions that stay on one worker show neither problem. In each moved session, the first request after the move is far shorter than the last one before it, although no compaction has run.",
+  "situation": "An agent upgrades old services in sessions that last for days. The team's own code runs the agent loop on a group of workers and calls the Claude API. When a worker shuts down, another worker takes over its sessions and rebuilds the messages for the next request. Engineers report that the agent has become less capable: in sessions that have moved, it repeats steps that it had already finished and goes against its own earlier decisions. Equally long sessions that stay on one worker show neither problem. In each moved session, the first request after the move is shorter than the last one before it, although no compaction has run.",
   "keep": [
     "The team's own code runs the agent loop, and the worker that takes over rebuilds the messages.",
     "Only sessions that moved to another worker are affected; equally long sessions that stayed are not.",
-    "The first request after a move is far shorter than the last one before it, and no compaction has run."
+    "The first request after a move is shorter than the last one before it, and no compaction has run."
   ],
   "withhold": [
     "That part of the history is missing from the rebuilt messages.",
     "That Claude knows only what each request carries.",
     "That prompt caching does not change what Claude sees."
   ],
-  "question": "What is the most likely root cause of this behavior?",
+  "question": "What is the most likely root cause?",
   "tests": "Multi-turn failure in the agent harness: an agent knows only what each request carries. When the harness drops part of the history, a sound model looks forgetful and less capable.",
   "correct": [
     {
@@ -78,7 +78,7 @@
     "Wrong option (variation): ruled out by the same fact. Right if the problem appeared in a few sessions with no link to a move.",
     "Repairs, not causes, so not offered: progress notes in a file, keeping a session on one worker, resuming through the Agent SDK's session store.",
     "Do not copy the incident in S209: no idle sessions, no clearing of old thinking, no mention of a coding product.",
-    "Say that the request was far shorter, not that messages were missing. Do not mention `input_tokens`, which leaves out cached tokens.",
+    "Say only that the request is shorter, not that messages are missing or that it is much shorter. Do not mention `input_tokens`, which leaves out cached tokens.",
     "Do not write that the API never keeps a conversation: some newer features do."
   ]
 }
