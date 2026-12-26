@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-1.2-006",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "chat-assistant",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A support assistant runs on Claude Managed Agents. The application opens one session for each customer conversation, and a conversation can stay open for weeks. After every turn, the application also saves the state of the case in its own database: what the customer asked for, what has been done, and what comes next. Before the agent's model was retired, the team updated the agent to a newer model. Since the retirement, new conversations work normally. In conversations that were opened before the update, every turn fails with a session error that says the model request failed.",
+  "keep": [
+    "One Managed Agents session for each customer conversation.",
+    "The application saves the state of each case in its own database after every turn.",
+    "The agent was updated to a newer model before the old model was retired.",
+    "New conversations work; every turn fails in conversations opened before the update."
+  ],
+  "withhold": [
+    "That an existing session keeps the model it was created with.",
+    "That an agent update reaches only new sessions."
+  ],
+  "question": "Which action would most effectively let the affected customers continue their cases?",
+  "tests": "Surviving a model version change: a hosted session keeps the model it was created with, and an agent update reaches only new sessions, so the work moves to a new session that starts from saved state.",
+  "correct": [
+    {
+      "point": "Create a new session with the updated agent for each affected conversation, and give it the saved state of the case as its starting point.",
+      "basis": [
+        "S107",
+        "S93",
+        "S103"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Interrupt each affected session, wait until it is idle, and then update the session's agent configuration to the newer model, so that its history stays in place.",
+      "why_wrong": "Only the tools and MCP servers of an existing session can be updated this way. Its model is fixed when the session is created.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S93",
+        "S107"
+      ]
+    },
+    {
+      "point": "Retry the failed turns from the application with increasing delays, so that they succeed once the agent's update has reached the older sessions.",
+      "why_wrong": "An agent update reaches only new sessions. The older sessions keep the retired model, so every retry fails in the same way.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S103",
+        "S107"
+      ]
+    },
+    {
+      "point": "Attach a memory store that holds the saved case state to each affected session, so that its next turn no longer depends on the old history.",
+      "why_wrong": "A memory store can be attached only when a session is created, and the session would still call the retired model.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S96",
+        "S107"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Migration（モデルと版の移し方）",
+      "url": "https://platform.claude.com/docs/en/managed-agents/migration.md"
+    },
+    {
+      "title": "Managed Agents: Session operations",
+      "url": "https://platform.claude.com/docs/en/managed-agents/session-operations.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (update the session's configuration): fails because the model of an existing session cannot change. Right if the change were to the session's tools or MCP servers. This is the most tempting option.",
+    "Wrong option (retry with delays): fails because the update never reaches an existing session. Right if the model were only overloaded for a while.",
+    "Wrong option (memory store): fails because the model stays the same. Right, at session creation, if new sessions needed knowledge from earlier ones.",
+    "Do not say that the session's history was deleted or cannot be read. It is kept; only new turns fail.",
+    "Not offered, same idea as the correct option: a new session with a model override, or a new session that starts from the exported event history.",
+    "Not offered: going back to the agent's previous version. It names the retired model, so new conversations would fail as well.",
+    "Not offered: calling the Messages API directly with the full history. It would also work, but it replaces the hosted agent.",
+    "Say `Managed Agents` in the stem. In the Messages API the application chooses the model in every request, and the answer would differ.",
+    "Give no model names, dates, or error type strings. The answer must not depend on them.",
+    "Ask what restores the open conversations, not how to manage the incident (4.2-006 is close)."
+  ]
+}
