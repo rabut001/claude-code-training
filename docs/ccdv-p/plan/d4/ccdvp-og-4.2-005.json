@@ -10,21 +10,19 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "most-effective",
-  "situation": "An agent reaches an inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. The server's `adjust_stock` tool, which corrects stock counts, has begun to write to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. While the server's owners repair `adjust_stock`, they keep publishing trial versions of it on the same server, under new names. No stock may be changed until the repair is confirmed.",
+  "situation": "An agent with many tools uses the tool search tool. It also reaches a vendor's inventory server through the MCP connector of the Messages API. All day it uses the server's `find_item` tool, which works correctly. Since yesterday, every tool on this server that changes stock has been writing to the wrong items, because of a fault that these tools share. The vendor is working on a repair. The vendor also adds tools to the server from time to time, without notice, and the agent has always been able to use them at once. The toolset for this server in the agent's requests has no settings for individual tools.",
   "keep": [
-    "`find_item` is used all day and works; it has no entry in the toolset that is shown.",
-    "With `defer_loading` set for `adjust_stock`, Claude still finds and calls it.",
-    "The owners keep publishing trial versions of `adjust_stock` under new names on the same server."
+    "`find_item` is used all day and works.",
+    "Every tool on the server that changes stock writes to the wrong items, because of a shared fault.",
+    "The vendor adds tools without notice, and the agent can use them at once.",
+    "The agent uses the tool search tool."
   ],
   "withhold": [
     "That a tool without an entry is enabled by default.",
-    "That deferred loading only delays the description and does not block a call.",
-    "That a list of blocked names misses the trial versions."
+    "That a tool with deferred loading can still be found and called.",
+    "That a list of blocked names misses a tool that is added later."
   ],
-  "question": "Which change to the toolset stops every stock correction until the repair is confirmed, and keeps the lookups working?",
-  "show": [
-    "{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}"
-  ],
+  "question": "Until the fault is repaired, which change stops every stock write and keeps the lookups working?",
   "tests": "Mitigation: switch off the harmful part outside the model and keep the rest. When the set of harmful tools changes, allow the known good tool instead of blocking names.",
   "correct": [
     {
@@ -36,8 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "Set `enabled` to `false` in the `configs` entry for `adjust_stock`, and leave the server's other tools as they are.",
-      "why_wrong": "It blocks one name. The trial versions have new names and no entry, and `find_item` shows that a tool without an entry can be called.",
+      "point": "Add a `configs` entry that sets `enabled` to `false` for each tool on the server that changes stock today.",
+      "why_wrong": "It blocks the names that are known today. A tool that the vendor adds during the repair has no entry, and the agent can use it at once.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -46,7 +44,7 @@
     },
     {
       "point": "Set `defer_loading` to `true` in `default_config`, and add a `configs` entry for `find_item` that sets it to `false`.",
-      "why_wrong": "The stopgap already shows that Claude finds and calls a deferred tool, so the trial versions would stay callable too.",
+      "why_wrong": "Deferred loading only leaves the tools out of the prompt at first. Claude can still find them with the tool search tool and call them.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -55,12 +53,13 @@
       ]
     },
     {
-      "point": "Delete the `configs` entry for `adjust_stock`, and set `enabled` to `false` in `default_config`.",
-      "why_wrong": "`find_item` has no entry of its own, so it would take the new default and stop working together with the corrections.",
+      "point": "Leave the toolset as it is, and set `tool_choice` in the agent's requests so that it names `find_item`.",
+      "why_wrong": "A forced choice makes Claude call the lookup in every response, so the agent could neither use its other tools nor finish with an answer.",
       "kind": "knowledge",
-      "trap": "wrong-scope",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S64"
+        "S60",
+        "S67"
       ]
     }
   ],
@@ -75,13 +74,13 @@
     }
   ],
   "avoid": [
-    "Wrong option (block `adjust_stock`): the strongest wrong option, and right if the set of tools on the server were fixed. It is ruled out by the trial versions under new names.",
-    "Wrong option (defer everything but `find_item`): ruled out by the stopgap that did not work. Right if the aim were a smaller prompt.",
-    "Wrong option (default off, no entry for `find_item`): ruled out by the toolset shown, which has no entry for `find_item`. Right if the lookups could stop as well.",
-    "The solver can infer the default from the evidence: `find_item` works although the toolset does not name it. Do not explain it.",
-    "Quote the toolset exactly as in `show`. Do not add `default_config` to it.",
-    "Not offered: dropping the whole server (lookups stop), `tool_choice`, a prompt rule, a pinned copy of the tool list with only `find_item` (about as good as the correct option).",
-    "Not offered as a fix: repairing the tool, which is the owners' work.",
+    "Wrong option (block each tool of today): the strongest wrong option, and right if the set of tools on the server were fixed. It is ruled out by the vendor's new tools.",
+    "Wrong option (deferred loading): right if the aim were a smaller prompt. Keep the tool search tool in the stem: without it, a deferred tool would never reach Claude, and this option could work.",
+    "Wrong option (`tool_choice`): right if one lookup had to run in every response. Some models reject a forced choice with an error; do not rely on that.",
+    "Do not say that new tools are enabled by default. The stem shows it: the agent has always been able to use them at once.",
+    "Do not quote a toolset, and do not mention a stopgap.",
+    "Not offered: dropping the whole server (lookups stop), a prompt rule, a pinned copy of the tool list with only `find_item` (about as good as the correct option).",
+    "Not offered as a fix: repairing the tools, which is the vendor's work.",
     "Keep apart from 7.1-006 (`allowed_tools` and `canUseTool` in the Agent SDK): no permission modes and no approval callback here."
   ]
 }
