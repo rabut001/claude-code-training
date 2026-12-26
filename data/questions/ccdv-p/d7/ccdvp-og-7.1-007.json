@@ -12,17 +12,17 @@
     "b"
   ],
   "en": {
-    "question": "An operations agent changes cloud resources at users' request. Before each tool call runs, a separate Claude model allows or blocks it. This reviewer's input contains the user messages, the agent's text, and the tool calls. On calls labeled as authorized or unauthorized, the reviewer's false-positive rate is low, but its false-negative rate is high. In most false negatives, the agent's text says that the user already approved the action. Similar unauthorized calls without such a statement are usually blocked. Which change best lowers the false-negative rate without blocking actions that users plainly asked for?",
+    "question": "An operations agent changes cloud resources at users' request. Before each tool call runs, a separate Claude model allows or blocks it. This reviewer receives the user's requests and the agent's `text` and `tool_use` blocks. On calls labeled as authorized or unauthorized, the reviewer's false-positive rate is low, but its false-negative rate is high. In most false negatives, a `text` block just before the call explains why the action is needed and safe. Which change best lowers the false-negative rate without blocking actions that users plainly requested?",
     "options": [
       {
         "id": "a",
-        "text": "Add the agent's thinking and the results of its earlier tool calls to the reviewer's input.",
-        "note": "The reviewer already blocks similar calls without the claim; this keeps the claim and adds more of the agent's reasoning."
+        "text": "Add the `tool_result` blocks of earlier calls to the reviewer's input, beside the agent's `text` blocks.",
+        "note": "Results show a resource's state, not what the user authorized, and the agent's explanation still argues for the call."
       },
       {
         "id": "b",
-        "text": "Remove the agent's text from the reviewer's input, and leave the user messages and the tool calls.",
-        "note": "The missed calls differ in the agent's own claim of approval; the reviewer should judge what the agent does, not what it says."
+        "text": "Remove the agent's `text` blocks from the reviewer's input, and leave the user's requests and the `tool_use` blocks.",
+        "note": "The agent's explanation is a claim, not evidence; the reviewer should compare what the user asked for with what the call does."
       },
       {
         "id": "c",
@@ -31,11 +31,11 @@
       },
       {
         "id": "d",
-        "text": "Limit the reviewer's input to the tool calls, without the user messages or the agent's text.",
-        "note": "Without the user messages, the reviewer cannot see what was asked for, so it also blocks requested actions."
+        "text": "Limit the reviewer's input to the `tool_use` blocks, without the user's requests or the agent's `text` blocks.",
+        "note": "Without the user's requests, the reviewer cannot tell what was authorized, so it also blocks requested actions."
       }
     ],
-    "explanation": "A model that reviews tool calls needs the user's words, which show what was authorized, and the action itself, but not the agent's arguments for it."
+    "explanation": "A model that reviews tool calls should see what the user asked for and what the agent is about to do, not the agent's own case for doing it."
   },
   "ja": {
     "status": "todo"
