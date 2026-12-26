@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-4.1-008",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "long-running-agent",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "An agent upgrades old services in sessions that last for days. The team's own code runs the agent loop on a group of workers and calls the Claude API. When a worker shuts down, another worker takes over its sessions and rebuilds the messages for the next request. Engineers report that the agent has become less capable: in sessions that have moved, it repeats steps that it had already finished and goes against its own earlier decisions. Equally long sessions that stay on one worker show neither problem. In each moved session, the first request after the move is far shorter than the last one before it, although no compaction has run.",
+  "keep": [
+    "The team's own code runs the agent loop, and the worker that takes over rebuilds the messages.",
+    "Only sessions that moved to another worker are affected; equally long sessions that stayed are not.",
+    "The first request after a move is far shorter than the last one before it, and no compaction has run."
+  ],
+  "withhold": [
+    "That part of the history is missing from the rebuilt messages.",
+    "That Claude knows only what each request carries.",
+    "That prompt caching does not change what Claude sees."
+  ],
+  "question": "What is the most likely root cause of this behavior?",
+  "tests": "Multi-turn failure in the agent harness: an agent knows only what each request carries. When the harness drops part of the history, a sound model looks forgetful and less capable.",
+  "correct": [
+    {
+      "point": "The messages that the new worker rebuilds leave out part of the history, so Claude no longer sees some of its earlier steps and decisions.",
+      "basis": [
+        "S209",
+        "S63",
+        "S111"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The new worker's first request misses the prompt cache, so Claude loses the earlier steps and decisions that the cache was holding for the session.",
+      "why_wrong": "A cache miss changes cost and speed. Claude still reads everything that the request contains.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The sessions have come close to the context limit, so Claude gives less weight to the early messages, where the finished steps were recorded.",
+      "why_wrong": "Equally long sessions that did not move work well, and the requests became shorter after the move, not longer.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S111"
+      ]
+    },
+    {
+      "point": "Claude's choices vary from one run to the next, so over a session of several days small differences build up until it departs from its plan.",
+      "why_wrong": "Variation of this kind would also appear in equally long sessions that did not move.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (prompt cache): the most tempting one, because the first request after a pause or a change often does miss the cache. Ruled out by knowing that a cache does not change what Claude reads. Right if the question were about higher cost or slower first responses after a move.",
+    "Wrong option (context limit): ruled out by the equally long sessions that stayed. Right if every long session became worse as its requests grew.",
+    "Wrong option (variation): ruled out by the same fact. Right if the problem appeared in a few sessions with no link to a move.",
+    "Repairs, not causes, so not offered: progress notes in a file, keeping a session on one worker, resuming through the Agent SDK's session store.",
+    "Do not copy the incident in S209: no idle sessions, no clearing of old thinking, no mention of a coding product.",
+    "Say that the request was far shorter, not that messages were missing. Do not mention `input_tokens`, which leaves out cached tokens.",
+    "Do not write that the API never keeps a conversation: some newer features do."
+  ]
+}
