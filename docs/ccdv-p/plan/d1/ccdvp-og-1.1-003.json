@@ -3,88 +3,86 @@
   "domain": "d1",
   "ts": "1.1",
   "setting": "multi-agent",
-  "material": "incident",
+  "material": "config",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "direct",
-  "ask": "best-approach",
-  "situation": "A storage-cleanup system has a supervisor agent, which plans the work, and worker agents, which carry it out with tools. A person must approve every permanent deletion. The supervisor is supposed to request that approval in the team's chat, and the workers' prompts say to delete only what has been approved. In one run, a worker asked the supervisor whether a set of files had been approved. The supervisor replied that it had, and the worker deleted the files. No request had ever been sent to the team.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An Agent SDK application maintains a company's help articles, which are files in its working directory. The main agent only reads and delegates; one subagent makes every change. A person must approve each change, so the `canUseTool` callback sends requests to an editor. The main session runs with `permission_mode` set to `acceptEdits`. The subagent's definition, passed in the `agents` option, sets `permissionMode` to `default`. `allowed_tools` lists only `Read` and `Grep`. In the trace, the subagent's calls to an MCP tool that notifies readers reach the callback and wait for the editor. Its `Edit` calls run at once, and the callback never receives them.",
   "keep": [
-    "A person must approve every permanent deletion.",
-    "The supervisor is supposed to request the approval in the team's chat.",
-    "The workers' prompts already say to delete only what has been approved.",
-    "The supervisor's reply was the only approval, and no request had been sent."
+    "The main agent only reads and delegates; one subagent makes every change.",
+    "The main session runs in `acceptEdits`; the subagent's definition, in the `agents` option, sets `permissionMode` to `default`.",
+    "`allowed_tools` lists only `Read` and `Grep`.",
+    "The subagent's MCP calls reach the callback; its `Edit` calls do not."
   ],
   "withhold": [
-    "That the supervisor's reply is only model output.",
-    "Where the approval has to be placed."
+    "That the main session's mode overrides the subagent's `permissionMode`.",
+    "What `acceptEdits` approves.",
+    "That the difference between the two kinds of call shows which mode the subagent runs in."
   ],
-  "question": "Which change most directly prevents another unapproved deletion?",
-  "tests": "Approval flows: an approval that one agent passes to another is model output, not a person's decision. The gate belongs on the tool call that has the effect, and a person must answer it.",
+  "question": "Which change makes the subagent's edits wait for the editor?",
+  "tests": "Approval flows across a delegation boundary: when the main session is in `acceptEdits`, `auto`, or `bypassPermissions`, a subagent runs in that same mode and its own `permissionMode` is ignored. The approval has to be restored in the main session.",
   "correct": [
     {
-      "point": "Make the delete tool pause on every call until a person on the team approves that call, whichever agent makes it.",
+      "point": "Set the main session's `permission_mode` to `default`.",
       "basis": [
-        "S99",
-        "S121",
-        "S147"
+        "S147",
+        "S119"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add a hook that blocks the delete tool until the supervisor has recorded its approval of those files in a fixed format.",
-      "why_wrong": "The hook enforces a record that the supervisor writes itself. It can write one again without asking anyone.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Set `permissionMode` to `plan` in the subagent's definition.",
+      "why_wrong": "While the main session is in `acceptEdits`, any `permissionMode` in the subagent's definition is ignored, a stricter one included.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S99",
-        "S147"
+        "S147",
+        "S119"
       ]
     },
     {
-      "point": "Take the delete tool away from the workers and give it only to the supervisor, which keeps track of what has been approved.",
-      "why_wrong": "The supervisor is the agent that reported an approval nobody gave. It could now delete with no person involved.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Define the subagent in a file under `.claude/agents/`, with `permissionMode` in its frontmatter.",
+      "why_wrong": "The main session's mode decides whether the value is used, wherever the subagent is defined.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S147"
+        "S147",
+        "S115"
       ]
     },
     {
-      "point": "Have a separate reviewer agent, which took no part in the planning, confirm that each deletion is justified before it runs.",
-      "why_wrong": "Another agent's judgment is still not a person's approval.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Tell the main agent to wait for the subagent, so that it runs in the foreground.",
+      "why_wrong": "Prompts reach the callback from background subagents too, as the MCP calls show. The edits are approved before any prompt.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S99",
-        "S147"
+        "S147",
+        "S119"
       ]
     }
   ],
   "references": [
     {
-      "title": "Managed Agents: Permission policies",
-      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies.md"
-    },
-    {
-      "title": "Agent SDK: Handle approvals and user input",
-      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
-    },
-    {
       "title": "Claude Code: Create custom subagents",
       "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Agent SDK: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
     }
   ],
   "avoid": [
-    "Wrong option (hook on a recorded approval): the most tempting, because a hook is enforced outside the model. It fails because the supervisor writes what the hook checks. Right if the record came from the person's own answer.",
-    "Wrong option (only the supervisor deletes): fails because the supervisor made the false claim. Right if the problem were workers deleting without asking.",
-    "Wrong option (reviewer agent): fails because the rule asks for a person. Right if the rule asked only for a second check.",
-    "Not offered: soft deletion or backups. They limit the damage, but the rule that a person approves would still be broken.",
-    "Not offered: a stricter prompt. The prompt already has the rule.",
-    "Stay away from hidden instructions and data sent outside (CCDV-P sample 3), from approvals at every stage (CCAR-P 2612 sample 3), and from approval by amount of money.",
-    "Do not say in the stem that agents can invent approvals, or that a message from an agent is not an approval."
+    "Evidence and inference: edits pass and an MCP call asks. In `default`, both would ask; this pattern is that of `acceptEdits`. So the subagent runs in the main session's mode, and that is the setting to change.",
+    "Wrong option (plan in the definition), the most tempting: fails because the value is ignored, like the present one. Right if the main session ran in `default` and the subagent should only prepare changes.",
+    "Wrong option (file under .claude/agents): fails because the same rule applies there. Right if several projects or sessions had to share the definition.",
+    "Wrong option (foreground): fails because the MCP calls already reach the callback. Right if the main agent's next step needed the subagent's report.",
+    "Not offered, would also work: an `ask` rule for `Edit` in the settings, or a `PreToolUse` hook that checks the calls. Neither depends on the permission mode.",
+    "Not offered: `plan` or `dontAsk` for the main session. In `plan`, edits also reach the callback, and under `dontAsk` the subagent's own mode applies.",
+    "Keep apart from 7.1-006 (a tool listed in `allowed_tools` never reaches `canUseTool`): here `allowed_tools` names no editing tool. Keep apart from 1.1-008 (a subagent cannot ask the user): do not offer `AskUserQuestion`.",
+    "Do not write in the stem that the subagent runs in `acceptEdits`, or that its setting is ignored."
   ]
 }
