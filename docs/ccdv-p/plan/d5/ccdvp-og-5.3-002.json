@@ -4,51 +4,52 @@
   "ts": "5.3",
   "setting": "chat-assistant",
   "material": "metrics",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 3,
-  "pattern": "tradeoff",
+  "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A support assistant built on Claude has a quality dashboard whose headline score is meant to track overall quality on live traffic. Every day an LLM judge scores a sample of live conversations, and the headline score is the mean over the judged conversations. An intent classifier tags every live conversation, so the dashboard also shows a mean and a confidence interval for each intent. With a uniform random sample, the intervals for rare intents were too wide to act on. The team therefore replaced it with a stratified sample of the same size that has an equal quota per intent. The headline score then dropped, while the mean for each intent stayed level.",
+  "situation": "A support assistant calls Claude to answer customers in chats that usually run to many replies. To watch quality in production, a daily job picks some of that day's chats at random, and a judge model, which agrees well with human reviewers, scores every reply in them. A dashboard shows the day's mean reply score, with a confidence interval computed from the standard error over all the reply scores. It raises an alert when that interval does not overlap the previous day's. The intervals are narrow, and the alert fires several times a week. Yet the model, the prompts, the judge, and the mix of requests have not changed, and reviewers who read chats from alert days find the same quality as on other days.",
   "keep": [
-    "The headline score is meant to track overall quality on live traffic, and is the mean over the judged conversations.",
-    "The classifier tags every live conversation, not only the judged ones.",
-    "The reason for the new sample: the intervals for rare intents were too wide to act on.",
-    "The new sample is stratified, has an equal quota per intent, and is the same size as the uniform random sample.",
-    "The headline score dropped, while the mean for each intent stayed level."
+    "Each day the job picks that day's chats at random, and the judge scores every reply in them.",
+    "Chats usually run to many replies.",
+    "The confidence interval comes from the standard error over all the reply scores.",
+    "The alert fires when the day's interval does not overlap the previous day's.",
+    "The intervals are narrow, and alerts are frequent although nothing changed and reviewers see the same quality.",
+    "The judge agrees well with human reviewers."
   ],
   "withhold": [
-    "That rare intents now count for more in the mean than they do in live traffic.",
-    "That quality did not change.",
-    "That rare intents score lower than common ones."
+    "That replies from one chat are not independent, or tend to score alike.",
+    "That the standard error is too small.",
+    "That the unit picked at random (the chat) differs from the unit counted (the reply)."
   ],
-  "question": "Which change to the monitoring should the team make?",
-  "tests": "Live-traffic sampling: an equal-quota stratified sample measures each stratum well, but its plain mean does not estimate quality over all traffic; the strata must be weighted by their share of traffic.",
+  "question": "Which change would most effectively make the alerts reflect real changes in quality?",
+  "tests": "Live-traffic sampling: when whole chats are picked at random, the replies in one chat are related, so counting each reply as a separate observation makes the standard error too small and shows differences where none exist. Cluster the standard error on the unit that was randomized, the chat.",
   "correct": [
     {
-      "point": "Keep the stratified sample, and weight each intent's mean by that intent's share of live conversations.",
-      "basis": ["S01", "S215", "S224"]
+      "point": "Keep scoring every reply in the sampled chats, but cluster the standard error by chat when computing each day's interval.",
+      "basis": ["S206"]
     }
   ],
   "wrong": [
     {
-      "point": "Return to a uniform random sample of the same size, and compute the mean for each intent from it.",
-      "why_wrong": "The headline score would be sound again, but a sample of that size holds few conversations of a rare intent, so those intervals would be too wide again.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": ["S206"]
-    },
-    {
-      "point": "Keep the stratified sample, and weight each intent's mean by the number of its conversations that were judged.",
-      "why_wrong": "This is the plain mean over the judged conversations. With an equal quota, every intent gets the same weight, so the headline score does not move.",
+      "point": "Pick a larger number of random chats each day, and compute the interval over all of their reply scores as now.",
+      "why_wrong": "More chats steady the daily mean, but the same calculation also narrows the interval by as much. The interval stays too narrow for the real spread, so false alerts continue at about the same rate.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S206"]
     },
     {
-      "point": "Keep the equal quota per intent, and raise it until the headline score has a narrow confidence interval.",
-      "why_wrong": "More conversations reduce random error only. The mix of intents in the sample stays the same, so the score settles more precisely on the wrong value.",
+      "point": "Have the judge score each reply several times, and compute the interval from the average score of each reply.",
+      "why_wrong": "Averaging repeated scores removes only the randomness in scoring one reply. Every reply is still counted as a separate observation, so the interval is no wider than before.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206", "S224"]
+    },
+    {
+      "point": "Replace the overlap check with a paired comparison of the two days' reply scores, and alert when the interval on the differences excludes zero.",
+      "why_wrong": "A paired comparison needs the same items scored on both sides. Each day has different chats, so no reply has a counterpart on the other day.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S206", "S224"]
@@ -56,28 +57,26 @@
   ],
   "references": [
     {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
-    },
-    {
       "title": "Anthropic: A statistical approach to model evaluations",
       "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
     },
     {
-      "title": "Anthropic: Measuring AI agent autonomy in practice",
-      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "avoid": [
-    "Wrong option (uniform random sample): ruled out by the reason for the change, the wide intervals for rare intents. Right if only the overall score mattered. Keep 'of the same size', because a much larger uniform sample could serve both purposes.",
-    "Wrong option (weight by judged conversations): ruled out by knowing what an equal quota does to these weights. Right if the sample were uniform, where the counts follow the traffic.",
-    "Wrong option (raise the quota): ruled out by knowing that sample size does not remove bias. Right if the drop were sampling noise.",
-    "Do not explain in the question what a stratified sample or an equal quota does to a mean, and do not call the sample biased or unrepresentative.",
-    "Do not write that the team still needs the narrow intervals as a separate condition; the reason for the change already says it.",
-    "Not offered, about as good as the correct option: a second, uniform random sample for the headline score beside the stratified one.",
-    "Not offered, also workable but slower to show a change: a uniform random sample whose scores for rare intents are pooled over many days.",
-    "Not offered: showing only the scores by intent, because the headline score has its own purpose.",
-    "No numbers and no calculation: the shares, quotas, and scores are described in words.",
-    "Do not make changed user questions the cause (3.2-003), and do not make an average that hides a weak type the point (1.3-001)."
+    "Correct option: decided by two facts, that chats are picked at random and that the standard error is taken over replies. Do not explain in the stem why this matters.",
+    "Wrong option (more chats): the most tempting one. Fails because the calculation stays the same. Right if the intervals were sound but too wide to show a small drop.",
+    "Wrong option (repeated scoring): fails because the calculation still counts every reply. Right if the judge gave the same reply different scores from run to run and that noise made sound intervals too wide.",
+    "Wrong option (paired comparison): fails because the two days share no chats. Right if two versions had answered the same inputs, which is the key of ccdvp-og-5.1-006.",
+    "Not offered, because it is equivalent to the correct option: average the scores within each chat, and compute the interval over the chat averages. The same holds for a bootstrap that resamples whole chats.",
+    "Not offered, because it could also be correct: set the alert limits from the day-to-day spread of past daily means.",
+    "Not offered, because it could also be correct: score one random reply from each chat, or pick single replies at random from all traffic.",
+    "Not offered: widen the threshold, or require two alert days in a row. This makes alerts rarer without correcting the interval, and it delays real ones; the question asks for alerts that reflect real changes.",
+    "Do not offer scoring more replies from the same chats: every reply in them is already scored.",
+    "Do not write an A/B test, versions, or arms (ccdvp-og-5.3-003 and ccdvp-og-5.3-004).",
+    "Random sampling is background here, not the answer; it is the key of ccdvp-og-5.3-001.",
+    "Do not use figures for the score, the interval, or the number of chats. No calculation is needed."
   ]
 }
