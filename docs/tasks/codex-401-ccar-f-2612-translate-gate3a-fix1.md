@@ -1,6 +1,6 @@
 # codex-401：Claude Certified Architect – Foundations（v1.2）の和訳を直す（関門③の1回目の2問、1回目）
 
-- 状態：作業中
+- 状態：完了
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」の「直しの指示書のとき」）
 - 試験ID：`ccar-f-2612`
@@ -50,6 +50,7 @@ data/questions/ccar-f-2612/d3/ccarf2612-og-3.3-004.json
 - `./dev check`：326テスト成功、検証・ビルド成功。作成途中の問題数による警告2件（`ccar-f-2612` は171/187問、`ccdv-p` は0/180問）。
 - `./dev py tools/check_ccar_f.py --exam ccar-f-2612 -q`：終了コード0、エラー0件・警告15件。
 - 変更した全欄を英文と再照合し、差分が指定された2問の `ja` とこの指示書の「状態」「作業メモ」に収まることを確認した。新しい訳語や、判断を保留した箇所はなし。
+- 和訳の修正コミット：`ce176005`。7項目とも対応済み。
 
 英文についての申し送り（英文は直さない）：
 
