@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-6.2-008",
+  "exam": "ccdv-p",
+  "domain": "d6",
+  "subdomain": "6.2 Latency Engineering",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "A web application's backend calls Claude and streams the answers to users. Every request carries the same long instructions, marked for prompt caching, followed by the user's question. The target for time to first token is measured from when the backend sends the request. Only the first request after each quiet period exceeds it, and its usage data shows the instructions as cache writes, with no cache reads. The requests that follow, from other users, read them from the cache and meet the target. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The backend had scaled down during the quiet period and was still starting a new instance.",
+        "note": "The measure starts when the backend sends the request, and a new instance would not turn cache reads into writes."
+      },
+      {
+        "id": "b",
+        "text": "Traffic returned as a burst of requests, before any of them had written the instructions to the cache.",
+        "note": "Requests sent together would all write the cache and start late, but only the first one does."
+      },
+      {
+        "id": "c",
+        "text": "The cache entry for the instructions had passed its lifetime before the first request arrived.",
+        "note": "A cache entry expires when nothing uses it for its lifetime, so the next request writes it again and starts late."
+      },
+      {
+        "id": "d",
+        "text": "The cache holds a separate entry for each user, and the first user did not have one yet.",
+        "note": "Cache entries are not separated by end user; other users' requests read the copy that the first one wrote."
+      }
+    ],
+    "explanation": "When only the first request after a gap is slow, a cache write without a read shows that the prefix expired and was processed again."
+  },
+  "ja": { "status": "todo" },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md"
+    }
+  ],
+  "source": { "kind": "original", "license": "MIT" }
+}
