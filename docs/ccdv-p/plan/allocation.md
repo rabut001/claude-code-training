@@ -126,11 +126,11 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-5.3-004 | fit | tradeoff | single | 7 | A/B testing | 通信が少ないときは、分けて比べるより、同じ入力を両方に通して1件ずつ比べる | background-jobs | requirement | 利用の少ない社内の道具で、2つのプロンプトの試験が何週間も決着しない | 1回で終わる出力に限る。使える過去の入力があることを書く。数を書かない |
 | ccdvp-og-5.3-005 | evidence | symptom | single | 8 | metric selection matched to task type（extraction） | 形が正しいことと、値が正しくそろっていることは別 | document-pipeline | metrics | ほぼ全部が形の確認に通るのに、後ろの工程で、文書に書いてある任意の欄を人が埋め続けている | 文書に値があることと、欄が任意であることを書く |
 | ccdvp-og-5.3-006 | evidence | symptom | single | 11 | metric selection matched to task type（retrieval-grounded） | groundedness は、答えなくなっても上がる | knowledge-assistant | eval-results | プロンプトの変更で groundedness は上がったが、聞き直しが増えた。答えのある一節が渡っているのに「見つからない」と返す | 5.1-005（一節が誤り）と分ける。検索は正しく働いていると書く |
-| ccdvp-og-5.3-007 | mechanism | symptom | single | 12 | feedback loops | 利用者の反応は、何がその答えを作ったかと結び付いて初めて使える | multi-tenant-service | architecture | いくつかの変更が重なって出たあと、低い評価が増えた。記録には時刻と評価しかない | 3.1（計測の仕込み）に寄せない。反応を版と会話に結ぶことで決める |
+| ccdvp-og-5.3-007 | evidence | symptom | single | 予備（低い評価の数） | feedback loops | 低い評価の数は、質だけでなく、評価の付けやすさでも動く。出し方の変わらない信号で確かめる | multi-tenant-service | architecture | 新しいプロンプトと同じ頃に画面が変わり、評価のボタンがメニューの中へ移った。低い評価が大きく減り、チームはプロンプトの手柄と見ている | 指揮役の依頼で、12（版の記録。3.2-004 と重なる）から替えた。正解は、前も後も同じように取れる利用者の行動（聞き直し、同じ依頼のくり返し）で見ること。「無作為に標本を取る」は 001 だけなので、正解にしない。版の記録も正解にしない |
 
-選ばなかった切り口：3・4・9・10（10 は 5.1-002 に近い）、6（2.3-009 に近い。予備）。
+選ばなかった切り口：3・4・9・10（10 は 5.1-002 に近い）、6（2.3-009 に近い。予備）、12（3.2-004 と重なる）。
 
-D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・knowledge 1、形式は single 19・multi 2。形は evidence 10・mechanism 7・fit 4・control 0。「数値」は0、「ガイド外」は0。
+D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・knowledge 1、形式は single 19・multi 2。形は evidence 11・mechanism 6・fit 4・control 0。「数値」は0、「ガイド外」は0。
 
 - 5.3-005 の状況は document-pipeline。5.1-006、5.2-001 と合わせて、分野で3問まで。
 
