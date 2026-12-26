@@ -272,6 +272,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S341 | Claude API: Configure thinking | https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md | Claude API | 3.1 |
 | S342 | Claude API: Use Agent Skills with the API | https://platform.claude.com/docs/en/build-with-claude/skills-guide.md | Claude API | 4.2 |
 | S343 | Claude API: Thinking context and caching | https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching.md | Claude API | 4.2 |
+| S344 | Claude API: Define tools | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md | Claude API | 4.2 |
 
 ## スキルごとの資料
 
