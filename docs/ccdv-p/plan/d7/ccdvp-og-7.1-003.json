@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "best-approach",
-  "situation": "Claude Code runs in CI jobs where shell commands are pre-approved. A hook runs a script before each shell command and denies deployment commands unless the job is on the release branch. After an update to the CI image, a job on a feature branch ran a deployment command. The transcript shows `PreToolUse:Bash hook failed` for every shell command in that job, and the script's error says that a module cannot be found. The module has since been restored.",
+  "situation": "Claude Code runs in CI jobs where shell commands are pre-approved. Before each shell command, a hook runs a script that denies deployment commands during a release freeze. After an update to the CI image, a job ran a deployment command during a freeze. The transcript shows `PreToolUse:Bash hook failed` for every shell command in that job, and the script's error says that a module cannot be found. The module has since been restored.",
   "keep": [
-    "The hook's script decides by command and branch, before each shell command.",
+    "Before each shell command, the hook's script denies deployment commands during a release freeze.",
     "Shell commands are pre-approved in these jobs.",
-    "The hook failed for every shell command, and a deployment command ran on a feature branch.",
+    "The hook failed for every shell command, and a deployment command ran during a freeze.",
     "The missing module has already been restored."
   ],
   "withhold": [
@@ -75,8 +75,8 @@
     "Wrong option (catch and return no decision): ruled out because no decision is not a denial. Right for a hook that only records commands.",
     "Wrong option (release test): ruled out by \"whenever the hook fails\" in the question. Right as a way to make such failures rarer.",
     "Wrong option (alert): ruled out because the command runs before anyone acts. Right as monitoring next to a hook that blocks on failure.",
-    "A plain deny rule on deployment commands is closed by the fact that the decision depends on the branch. Keep that fact.",
-    "Not offered: an error handler that denies the call, or deployment credentials given only to release jobs.",
+    "A plain deny rule on deployment commands is closed by the fact that deployments are denied only during a release freeze; the same jobs deploy at other times. Keep that fact.",
+    "Not offered: an error handler that denies the call, or deployment credentials that are withdrawn from the CI jobs for each freeze.",
     "Do not decide by exit codes, default values, or timeouts. The option names the effect; the explanation can name `onFailure`.",
     "Restoring the module is done, so do not offer it."
   ]
