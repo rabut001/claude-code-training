@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-1.1-007",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "multi-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to investigate. The workers run at the same time, revise their theories as they dig, and each send the lead one final report. The lead then names the cause from the reports. It has often named the wrong one. The traces show why: the finding that would have ruled out the chosen theory was already in another worker's history. That worker had left it out of its report, because it did not matter for the worker's own theory.",
+  "keep": [
+    "The lead gives each worker one possible cause, and each worker sends back only one final report.",
+    "The workers revise their theories as they dig.",
+    "The finding that would have ruled out the chosen theory was in another worker's history, but not in its report."
+  ],
+  "withhold": [
+    "That the workers need to talk to each other.",
+    "That reporting only to the lead is the weakness."
+  ],
+  "question": "Which change to the orchestration best keeps such findings from being missed?",
+  "tests": "Orchestration patterns and inter-agent communication: workers that only report upward never test each other's theories; when agents must challenge and answer each other's findings, they need direct communication.",
+  "correct": [
+    {
+      "point": "Let the workers message each other while they investigate, with each one trying to disprove the others' theories.",
+      "basis": [
+        "S131"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have each worker report the evidence for and against its own theory in a fixed format, so that the lead compares like with like.",
+      "why_wrong": "The worker that held the decisive finding saw no link to its own theory, so its report would still leave the finding out.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S131"
+      ]
+    },
+    {
+      "point": "Add a reviewer agent that reads all the reports before the lead does, and marks the theories that have weak support.",
+      "why_wrong": "The reviewer sees only the reports, and the decisive finding is not in them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S131"
+      ]
+    },
+    {
+      "point": "Assign several workers to each theory, so that the lead can prefer a theory on which separate investigations agree.",
+      "why_wrong": "Workers on one theory still never learn what the workers on other theories found, so their agreement does not test it.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S131",
+        "S227"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    },
+    {
+      "title": "Anthropic: Patterns and problems in multiagent systems",
+      "url": "https://www.anthropic.com/research/multiagent-systems"
+    }
+  ],
+  "avoid": [
+    "Wrong option (fixed report format): ruled out because the finding seemed irrelevant to the worker that had it. Right if the reports held the evidence but were hard to compare. It is the most tempting one.",
+    "Wrong option (reviewer agent): ruled out because the finding is not in the reports. Right if the lead misjudged evidence that the reports contained.",
+    "Wrong option (several workers per theory): ruled out because no finding crosses from one theory to another. Right if single investigations gave unstable results.",
+    "Not offered, similar in effect and effort: the lead sends every report back to all the workers for a round of objections.",
+    "A list of all the theories in the first instructions does not close the gap, because the theories change during the work. Keep that fact in the stem.",
+    "Not offered: workers send their full histories to the lead, or one agent investigates everything.",
+    "Do not decide by cost or by preference. Do not name agent teams, which are experimental in Claude Code.",
+    "Voting by identical reviewers is the subject of ccdvp-og-1.1-002. Here it is only the idea behind one wrong option."
+  ]
+}
