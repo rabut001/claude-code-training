@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "evaluate-proposal",
-  "situation": "A web application streams Claude's answers to users through the Anthropic SDK. On a day when the platform was overloaded, many users reported answers that stopped in the middle of a sentence. The application logs each call to Claude. For each of these answers, the log shows a single request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` that was raised while the application was reading the stream. The draft of the postmortem proposes two actions: raise `max_retries`, and add an alert on the rate of 5xx responses from Claude.",
+  "situation": "A web application streams Claude's answers to users through the Anthropic SDK. Some users have reported answers that stopped in the middle of a sentence. The application logs each call to Claude. For each of these answers, the log shows a single request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` that was raised while the application was reading the stream. The draft of the postmortem proposes two actions to deal with such answers: raise `max_retries`, and add an alert on the rate of 5xx responses from Claude.",
   "keep": [
     "The answers stopped in the middle of a sentence; the application's log of its Claude calls shows a response status of 200 for them.",
     "A single request per answer, although the SDK's retries were on.",
@@ -22,11 +22,11 @@
     "That these failures never count as 5xx.",
     "That both actions miss the failure."
   ],
-  "question": "How should the team evaluate these two actions against this incident?",
+  "question": "How should the team evaluate these two actions for answers like these?",
   "tests": "Monitoring coverage and postmortem findings: each action has to act on the failure that happened. An error that arrives after a stream has started is outside the SDK's retries and outside status-code monitoring.",
   "correct": [
     {
-      "point": "Neither action would have helped here: recover in the code that reads the stream, and alert on errors raised there.",
+      "point": "Neither action reaches these answers: recover in the code that reads the stream, and alert on errors raised there.",
       "basis": [
         "S10",
         "S11",
@@ -36,7 +36,7 @@
   ],
   "wrong": [
     {
-      "point": "Only the retry change would have helped here: keep it, and alert on errors raised while streams are read.",
+      "point": "Only the retry change reaches these answers: keep it, and alert on errors raised while streams are read.",
       "why_wrong": "The retries were on and no second request was sent, so a higher limit changes nothing for a stream that has started.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "point": "Only the alert would have helped here: keep it, and recover in the code that reads the stream.",
+      "point": "Only the alert reaches these answers: keep it, and recover in the code that reads the stream.",
       "why_wrong": "The status of these responses was 200, so the alert would have stayed silent through this incident.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "point": "Both actions would have helped here: an overload is a server error that the SDK retries and the alert counts.",
+      "point": "Both actions reach these answers: an overload is a server error that the SDK retries and the alert counts.",
       "why_wrong": "That holds for a request that is refused before the stream starts. Here the response had started with 200, and nothing was sent again.",
       "kind": "knowledge",
       "trap": "false-limitation",
@@ -86,9 +86,10 @@
     "Wrong option (keep the alert): right if the failures had come back as 529.",
     "Wrong option (adopt both): right for calls that do not stream.",
     "The code that reads the stream can continue the answer or send the request again; do not say in detail how, and do not make the choice between them matter.",
-    "Every option judges whether the actions would have helped in this incident. Do not say that raising `max_retries` or the 5xx alert is useless in general: both suit calls that are refused before the stream starts.",
+    "Every option judges whether the actions reach the answers that stopped. Calls that were refused before the stream started are outside the question: both actions suit those, so do not say that either action is useless in general.",
     "Do not use the end of a block, `message_stop`, or `stop_reason` (CCDV-F 2612 sample 1).",
     "Do not mix in length stops or declined requests (CCDV-P sample 1).",
-    "Not offered: a fallback model, which would also need the code that reads the stream."
+    "Not offered: a fallback model, which would also need the code that reads the stream.",
+    "Do not write that it was a busy or overloaded day, and do not write 'the platform': readers then think of calls refused with 529, for which the 5xx alert would sound."
   ]
 }
