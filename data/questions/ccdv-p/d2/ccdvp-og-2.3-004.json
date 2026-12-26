@@ -6,42 +6,42 @@
   "subdomain": "2.3 Production MCP and Change Management",
   "type": "multi",
   "select": 2,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "b",
     "d"
   ],
   "en": {
-    "question": "A document pipeline sends Claude several types of requests, which use different API parameters and features. To test a newer model, the team sent it a random sample of recent requests, and it passed because no response was an error. In production, however, the new model rejected one rarely used request type with an invalid-request error every time. The document analyses, a common type, arrived complete and in the right format, but were less thorough than the old model's. Which TWO changes to the migration test would each have revealed one of these problems?",
+    "question": "A document pipeline uses the Messages API to extract fields from contracts and to analyze their risks. Before moving to a newer model, the team runs its evaluation set with only the model ID changed. Every extraction request ends `messages` with an `assistant` turn that contains only `{`, and now returns a 400 `invalid_request_error`. The analysis requests set only `model`, `max_tokens`, `system`, and `messages`. They finish with the `stop_reason` `end_turn`, but graders score the analyses as clearly shallower than before. Which TWO changes should the team make before it moves traffic?",
     "options": [
       {
         "id": "a",
-        "text": "Send the sample at the request rate of the busiest hour, to check that the new model can handle production traffic.",
-        "note": "Too much traffic causes rate-limit errors, not invalid-request errors, and does not make analyses less thorough."
+        "text": "Raise `max_tokens` on the analysis requests, so that Claude has more room to think before it writes each analysis.",
+        "note": "`end_turn` means that Claude finished on its own, so the limit did not cut the analyses short."
       },
       {
         "id": "b",
-        "text": "List every type of request that the pipeline sends, with its parameters and features, and test at least one of each on the new model.",
-        "note": "A new model can reject a request that the old one accepted, so every type of request in use needs a test."
+        "text": "Replace the final `assistant` turn of the extraction requests with a JSON schema in `output_config.format`, so that the schema sets the output format.",
+        "note": "That final turn is a prefill, text for Claude to continue; newer models reject it, and structured outputs set the format instead."
       },
       {
         "id": "c",
-        "text": "Validate the format of every response, and check from its stop reason that the output was not cut off.",
-        "note": "The less thorough analyses were complete and in the right format, so they would pass both checks."
+        "text": "Set `anthropic-version` to an earlier API version for the extraction requests, so that the API accepts their current shape.",
+        "note": "The model itself rejects this shape, and the trial changed only the model ID, not the API version."
       },
       {
         "id": "d",
-        "text": "Run the same documents through both models, and score the two sets of results against the same quality criteria.",
-        "note": "A change in behavior raises no error, so compare the results with those of the current model to find it."
+        "text": "Set `output_config.effort` on the analysis requests, and choose the level by comparing scores on the evaluation set.",
+        "note": "Without `effort`, a model runs at its own default, which can be lower on a newer model, so set it and test levels."
       },
       {
         "id": "e",
-        "text": "Send each request in the sample several times, to catch errors that occur in only some of the attempts.",
-        "note": "The rejected type failed every time, and repeating the same sample adds no new type of request."
+        "text": "Add a `user` message after the final `assistant` turn of the extraction requests, so that Claude still continues from the opening brace.",
+        "note": "Claude continues an `assistant` turn only when it is last; after a `user` message, it starts a new turn."
       }
     ],
-    "explanation": "A new model can break an application in two ways, so test every type of request for errors and compare the quality of results with the current model."
+    "explanation": "A new model can reject a request shape or change its behavior without an error, so trace each finding to the request field behind it."
   },
   "ja": {
     "status": "todo"
@@ -52,12 +52,12 @@
       "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide.md"
     },
     {
-      "title": "Claude API: Optimizing for cost and intelligence",
-      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
     },
     {
-      "title": "Managed Agents: Migration（モデルと版の移し方）",
-      "url": "https://platform.claude.com/docs/en/managed-agents/migration.md"
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
     }
   ],
   "source": {

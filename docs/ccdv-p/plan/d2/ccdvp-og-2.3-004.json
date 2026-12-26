@@ -22,11 +22,11 @@
     "That the analysis requests run at the model's default effort, and that the default differs between the models.",
     "That `end_turn` means that the analyses were not cut off."
   ],
-  "question": "Which TWO changes should the team make before it moves traffic to the new model?",
+  "question": "Which TWO changes should the team make before it moves traffic?",
   "tests": "Migration testing against breaking behavior changes: a new model can break an application in two ways, by rejecting a request shape and by behaving differently without an error. Read from the request which field each break comes from. A prefilled `assistant` turn is replaced by structured outputs; an unset effort level is set explicitly and chosen by evaluation.",
   "correct": [
     {
-      "point": "In the extraction requests, replace the final `assistant` turn with a JSON schema in `output_config.format`, so that the schema sets the output format.",
+      "point": "Replace the final `assistant` turn of the extraction requests with a JSON schema in `output_config.format`, so that the schema sets the output format.",
       "basis": [
         "S36",
         "S73",
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "point": "In the analysis requests, set `output_config.effort` explicitly, and choose the level by comparing scores on the evaluation set.",
+      "point": "Set `output_config.effort` on the analysis requests, and choose the level by comparing scores on the evaluation set.",
       "basis": [
         "S36",
         "S57",
@@ -44,7 +44,7 @@
   ],
   "wrong": [
     {
-      "point": "In the extraction requests, add a `user` message after the final `assistant` turn, so that Claude still continues from the opening brace.",
+      "point": "Add a `user` message after the final `assistant` turn of the extraction requests, so that Claude still continues from the opening brace.",
       "why_wrong": "Claude continues a partial `assistant` message only when it is the last one. With a `user` message after it, the 400 goes away, but Claude starts a new turn and nothing sets the output format any more.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "point": "In the extraction requests, set the `anthropic-version` header to an earlier API version, so that the API accepts their current shape.",
+      "point": "Set `anthropic-version` to an earlier API version for the extraction requests, so that the API accepts their current shape.",
       "why_wrong": "The new model rejects this request shape, whatever the API version. Only the model ID changed in the trial, so the header is not what broke the requests.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "point": "In the analysis requests, raise `max_tokens`, so that Claude has more room to think before it writes each analysis.",
+      "point": "Raise `max_tokens` on the analysis requests, so that Claude has more room to think before it writes each analysis.",
       "why_wrong": "`end_turn` shows that Claude finished by itself, below the limit. `max_tokens` is a hard limit on output and does not make Claude think more; effort does.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -98,7 +98,7 @@
     "Wrong option (`max_tokens`): fails because the responses end with `end_turn`. Right if they stopped at `max_tokens`.",
     "Not offered, also documented as a replacement for a prefill: format instructions in the system prompt, or a tool with an enum field.",
     "Not offered, model-dependent: a forced tool call through `tool_choice`, a thinking budget, `temperature`. Some models accept them and others return a 400.",
-    "Not offered, could help a little: a prompt that asks for deeper analysis.",
+    "Not offered, although a reader may think of them: turning thinking on explicitly in the analysis requests, or a prompt that asks for deeper analysis.",
     "Not offered: staying on the current model, or sending only the analyses to the new one.",
     "Stay away from ccdvf2612-og-5.2-006 (old forceful instructions relaxed after an upgrade): do not mention instructions written for the older model.",
     "Stay away from CCDV-P sample 1: this is not about sorting several stop conditions of one retry path."
