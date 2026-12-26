@@ -2,91 +2,77 @@
   "id": "ccdvp-og-3.2-001",
   "domain": "d3",
   "ts": "3.2",
-  "setting": "web-application",
-  "material": "error-log",
+  "setting": "background-jobs",
+  "material": "metrics",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "A web application streams Claude's answers to users while they wait. The team's availability indicator is the share of requests to Claude that get an HTTP 200 status, and it has stayed above its target for months. Yet users keep reporting answers that stop in the middle of a sentence. The copies that the application stores of these answers stop at the same place. The logs show a 200 for each of those requests, and each answer started to appear promptly.",
+  "ask": "root-cause",
+  "situation": "Scheduled jobs use the Agent SDK to write reports. When a run ends, a worker saves the `result` text of the run's `ResultMessage` as the report. The team's service level indicator is the share of runs whose `ResultMessage` has the `subtype` `success`, and it counts almost every run as good. Even so, some of the saved reports contain nothing but a rate limit message from the Claude API. In the logs of those runs, the `ResultMessage` has the `subtype` `success`, `is_error` is `true`, and `result` holds the rate limit message.",
   "keep": [
-    "The indicator is the share of requests that get an HTTP 200 status.",
-    "The stored copies stop at the same place, so the browser did not lose the text.",
-    "The reported requests all have a 200, and their answers started promptly."
+    "The worker saves the `result` text of the run's `ResultMessage` as the report.",
+    "The indicator is the share of runs whose `ResultMessage` has the `subtype` `success`.",
+    "For the bad runs, one `ResultMessage` shows `subtype` `success`, `is_error` `true`, and the rate limit message in `result`."
   ],
   "withhold": [
-    "That the status is sent before the answer is complete, so an error can still follow in the stream.",
-    "That an answer cut off by a length limit is a successful response.",
-    "How the reported streams ended (an error event, a stop reason)."
+    "What the `subtype` `success` covers, or what `is_error` says about a run.",
+    "That the last API request of these runs failed for good."
   ],
-  "question": "Which change would make the indicator best reflect how often users get a usable answer?",
-  "tests": "Service level indicators (SLIs): a good event is a complete, usable answer, not a successful status, because a stream can fail or be cut off after the 200.",
+  "question": "What is the most likely reason that the indicator counts these runs as good?",
+  "tests": "Service level indicators (SLIs): an indicator is only as good as the event that it counts. The `subtype` of a `ResultMessage` says how the agent loop ended, not that the task was done; a run whose last API request failed still ends as `success`, with `is_error` set to `true`.",
   "correct": [
     {
-      "point": "Count a request as good if its stream ends without an error and the stop reason shows a finished answer, since users need all of it.",
+      "point": "`success` says that the agent loop came to an end, and a loop also ends this way when its last API request fails.",
       "basis": [
-        "S10",
-        "S14",
-        "S24",
-        "S01"
+        "S111"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Break the indicator down by route and by minute, so that short dips in one part of the application are no longer averaged away.",
-      "why_wrong": "There is no dip to find. Every cut-off answer has a 200, so it counts as good in every slice.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "`is_error` reports a tool call that failed earlier in the run, and `success` says that Claude worked around it and finished.",
+      "why_wrong": "`is_error` on a `ResultMessage` is about the run, not about one tool result. If Claude had worked around the failure, `result` would hold a report, not the rate limit message.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S10"
+        "S111",
+        "S63"
       ]
     },
     {
-      "point": "Count a request as good only if the first words of its answer reach the user within a set time, since waiting is what users notice.",
-      "why_wrong": "The reported answers started promptly, so they would still count as good. They fail after the first words.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The `ResultMessage` is sent while the SDK is still retrying the request, so its `subtype` shows a state from before the final failure.",
+      "why_wrong": "The `ResultMessage` marks the end of the loop. It already carries the error text and `is_error`, so nothing is still open when `subtype` is read.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S10",
-        "S24"
+        "S111"
       ]
     },
     {
-      "point": "Report rate-limit, overload, and server-error statuses as separate shares, so that each kind of failed request stands out on the dashboard.",
-      "why_wrong": "The reported requests have none of these statuses. An error inside a stream comes after the 200.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "The runs reached their turn limit, which the SDK treats as a normal end, so `result` keeps the last error that it saw.",
+      "why_wrong": "A turn limit is reported as an error, not as `success`, and leaves no `result` text. The text here names a rate limit of the API.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S10",
-        "S24"
+        "S111"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Errors",
-      "url": "https://platform.claude.com/docs/en/api/errors.md"
-    },
-    {
-      "title": "Claude API: Handling stop reasons",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
-    },
-    {
-      "title": "Claude API: Streaming messages",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
     }
   ],
   "avoid": [
-    "Wrong option (slices): fails because the cut-off answers have a 200 in every slice. Right if one route were returning error statuses and the total hid it.",
-    "Wrong option (time to first words): fails because the reported answers started promptly. Right if users complained about a slow start.",
-    "Wrong option (separate error statuses): fails because each reported request has a 200. Right if requests failed with error statuses and the team had to tell the kinds apart.",
-    "Correct option: a dropped connection is covered too, because such a stream has no stop reason that shows a finished answer.",
-    "Not offered, fixes and not indicators: a higher output limit, a retry after an error in the stream.",
-    "Not offered, about as good as the correct option: the user's browser reports whether the answer arrived in full.",
-    "Do not show how the streams ended. Do not say that the status is sent first.",
-    "Stay away from CCDV-F 2612 sample 1 (the end of a block mistaken for the end of the response) and from 2.1-006 (a refusal in mid-response). Do not mention refusals or block events."
+    "Decided by the evidence, not by recalling one field: `success`, `is_error` `true`, and an API error in place of the report stand in one message, so `success` cannot mean that the report was written.",
+    "Wrong option (failed tool call): the most tempting, because `is_error` on a `tool_result` block does mean this. Ruled out by the content of `result`. Right if the flag were on a tool result and the saved text were a full report.",
+    "Wrong option (still retrying): right if the indicator read an intermediate message instead of the final one.",
+    "Wrong option (turn limit): right as a story if the saved text spoke of the turn limit; even then the `subtype` would differ.",
+    "In the English, do not say that `is_error` must be read as well, and do not write that the runs failed.",
+    "Not offered: the indicator that would be right (`success` with `is_error` `false`), because next to the values in the stem it can be chosen by reading alone.",
+    "Not offered, a repair of the runs and not of the indicator: more retries, or spreading the jobs over time."
   ]
 }
