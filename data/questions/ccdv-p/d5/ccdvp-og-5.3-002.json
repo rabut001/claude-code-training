@@ -8,78 +8,43 @@
   "select": 1,
   "difficulty": 3,
   "tags": [],
-  "answer": [
-    "c"
-  ],
+  "answer": ["c"],
   "en": {
-    "question": "A dashboard tracks the quality of a Claude support assistant on live traffic. Its headline score, for overall quality, is an LLM judge's mean score on a daily sample of conversations. A classifier tags every live conversation with an intent, and the dashboard also shows each intent's mean and confidence interval. The intervals for rare intents were too wide to act on, so the team replaced the uniform random sample with an equally large stratified one, with an equal quota per intent. The headline score then dropped, while each intent's mean stayed level. Which change should the team make?",
+    "question": "A support assistant calls Claude in chats that run to many replies. To track quality, a daily job picks random chats from that day, and a judge model that agrees with human reviewers scores all their replies. A dashboard shows the mean score with a confidence interval, computed from the standard error over all reply scores, and alerts when the interval does not overlap the previous day's. The intervals are narrow and alerts are frequent, although the system and request mix are unchanged and reviewers see steady quality. Which change would best make the alerts reflect real quality changes?",
     "options": [
       {
         "id": "a",
-        "text": "Go back to a uniform random sample of the same size, and compute each intent's mean from that sample.",
-        "note": "A sample of that size holds few conversations of a rare intent, so those intervals would be too wide again."
+        "text": "Pick a larger number of random chats each day, and compute the interval over all of their reply scores as now.",
+        "note": "More chats also narrow the interval under the same calculation, so it still understates the real spread."
       },
       {
         "id": "b",
-        "text": "Raise the equal quota per intent until the headline score has a narrow confidence interval.",
-        "note": "A larger sample reduces random error, but the mix of intents, which moved the headline score, stays the same."
+        "text": "Have the judge score each reply several times, and compute the interval from the average score of each reply.",
+        "note": "This removes only the randomness in scoring one reply; each reply still counts as a separate observation."
       },
       {
         "id": "c",
-        "text": "Keep the stratified sample, and weight each intent's mean by that intent's share of live conversations.",
-        "note": "Equal quotas measure each intent well; weighting by traffic share turns those means into an estimate of quality over all traffic."
+        "text": "Keep scoring every reply in the sampled chats, but cluster the standard error by chat when computing each day's interval.",
+        "note": "Replies in one chat are related, so the standard error must be clustered on the unit that was picked at random."
       },
       {
         "id": "d",
-        "text": "Weight each intent's mean by the number of its conversations that the judge scored, and keep the stratified sample.",
-        "note": "With equal quotas, these weights are all the same, so the result is the headline score as it is now."
+        "text": "Replace the overlap check with a paired comparison of the two days' reply scores, and alert when the interval on the differences excludes zero.",
+        "note": "A paired comparison needs the same items on both sides, but each day has different chats."
       }
     ],
-    "explanation": "A stratified sample with equal quotas supports a score for each stratum, but an overall score must weight the strata by their share of live traffic."
+    "explanation": "When whole chats are sampled at random, treating their replies as independent makes the standard error too small and shows differences that do not exist."
   },
-  "ja": {
-    "status": "checked",
-    "question": "ダッシュボードが、本番のトラフィックで Claude のサポートアシスタントの品質を追跡します。全体の品質を表す全体スコアは、毎日の会話サンプルに対して LLM の採点役が付けたスコアの平均です。分類器が本番のすべての会話に意図のラベルを付け、ダッシュボードには意図ごとの平均と信頼区間も表示されます。まれな意図の区間は広すぎて対応の判断に使えなかったため、チームは一様無作為サンプルを、同じ大きさで、意図ごとの割り当て数を等しくした層化サンプルに置き換えました。すると、各意図の平均は横ばいだったのに、全体スコアが下がりました。チームはどの変更を行うべきですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "同じ大きさの一様無作為サンプルに戻し、そのサンプルから意図ごとの平均を計算する",
-        "note": "その大きさのサンプルでは、まれな意図の会話は少なくなるため、それらの区間は再び広すぎる状態になります。"
-      },
-      {
-        "id": "b",
-        "text": "全体スコアの信頼区間が狭くなるまで、意図ごとに等しく設定した割り当て数を増やす",
-        "note": "サンプルを大きくすると偶然による誤差は減りますが、全体スコアを変動させた意図の構成比は変わりません。"
-      },
-      {
-        "id": "c",
-        "text": "層化サンプルを維持し、本番の会話における各意図の割合で、その意図の平均に重みを付ける",
-        "note": "割り当て数を等しくすれば各意図を十分に測定できます。トラフィックの割合で重みを付けると、それらの平均からトラフィック全体の品質を推定する値が得られます。"
-      },
-      {
-        "id": "d",
-        "text": "各意図の会話のうち採点役が採点した件数で、その意図の平均に重みを付け、層化サンプルを維持する",
-        "note": "割り当て数が等しいと、これらの重みはすべて同じになるため、結果は現在の全体スコアと同じです。"
-      }
-    ],
-    "explanation": "割り当て数が等しい層化サンプルは各層のスコアを求めるのに役立ちますが、全体スコアでは、本番のトラフィックにおける各層の割合で重みを付けなければなりません。"
-  },
+  "ja": { "status": "todo" },
   "references": [
-    {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
-    },
     {
       "title": "Anthropic: A statistical approach to model evaluations",
       "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
     },
     {
-      "title": "Anthropic: Measuring AI agent autonomy in practice",
-      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
-  "source": {
-    "kind": "original",
-    "license": "MIT"
-  }
+  "source": { "kind": "original", "license": "MIT" }
 }
