@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.2-008",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.2 Durable Execution and State Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "A multi-tenant service gives each customer session its own container. The container holds the agent loop that calls Claude, the log of everything that has happened in the session, and the sandbox where code written by Claude runs. Containers are lost for several reasons: the generated code uses up the memory, the loop itself crashes, or the host is replaced. In each case, the customer has to begin the session again from nothing. Which design change best lets a session continue after any of these failures?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Store the log outside both the loop and the sandbox, run these two apart, and report a lost sandbox to Claude as a tool error.",
+        "note": "With the log outside both parts, a new loop can resume from it, and a lost sandbox is only a failed call."
+      },
+      {
+        "id": "b",
+        "text": "Move the loop and the log together into a second container, so that generated code can no longer use up their memory or crash them.",
+        "note": "A loop crash or a replaced host would still take the log with it."
+      },
+      {
+        "id": "c",
+        "text": "Run the generated code in a separate process with strict memory and time limits that stop it before the container fails.",
+        "note": "This prevents only one cause; a loop crash or a replaced host still loses the log."
+      },
+      {
+        "id": "d",
+        "text": "Monitor every container with health checks, and start a replacement from the same image on another host as soon as one fails.",
+        "note": "The replacement starts empty, because the image does not contain what happened in the session."
+      }
+    ],
+    "explanation": "Keep a session's log outside the parts that can fail, so that the loop and the sandbox can each be replaced without losing the session."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
+      "url": "https://www.anthropic.com/research/managed-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

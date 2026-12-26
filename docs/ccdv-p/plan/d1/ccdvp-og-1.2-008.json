@@ -24,7 +24,7 @@
   "tests": "Session persistence: with the event log kept outside the loop and the sandbox, either can fail and be replaced, and a dead sandbox becomes a tool error that Claude can react to.",
   "correct": [
     {
-      "point": "Store the log outside the container so that a new loop can resume from it, and report a lost sandbox to Claude as a tool error.",
+      "point": "Store the log outside both the loop and the sandbox, run these two apart, and report a lost sandbox to Claude as a tool error.",
       "basis": [
         "S218"
       ]
@@ -32,7 +32,7 @@
   ],
   "wrong": [
     {
-      "point": "Move the loop and its log together into a second container, so that generated code can no longer use up their memory or crash them.",
+      "point": "Move the loop and the log together into a second container, so that generated code can no longer use up their memory or crash them.",
       "why_wrong": "This contains only the failures that the generated code causes. When the loop crashes or its host is replaced, the log is still lost with it.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "point": "Run the generated code in a separate process with strict memory and time limits, so that it is stopped before the container fails.",
+      "point": "Run the generated code in a separate process with strict memory and time limits that stop it before the container fails.",
       "why_wrong": "This prevents one of the causes. A loop crash or a replaced host still takes the only log with it.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -71,10 +71,11 @@
     "Wrong option (limits on the generated code): fails for the same reason. Right as an extra protection, or if generated code were the only cause.",
     "Wrong option (health checks and replacement): fails because the new container has no log. Right once the log is stored outside.",
     "One fact, the several reasons for losing a container, rules out the first two wrong options. Do not add a separate fact for each.",
-    "Not offered, same idea as the correct option: a persistent volume for the log, or one container that is kept but whose log is copied outside after every event.",
+    "Not offered, a smaller part of the correct option: only the log is stored outside, while the loop and the sandbox still share one container. The session could be resumed, but each sandbox failure would still stop the loop.",
     "Not offered: periodic snapshots of the whole container. They also store the log outside, but lose what happened after the last one.",
     "Near ccdvp-og-1.2-001 (what is missing after a resume on a new host: conversation and files). Here the question is how to separate the parts. Do not name the Agent SDK, a session store, or transcripts, and do not bring up working files.",
     "Do not write in the stem that the log is lost with the container. The stem shows only that the session starts again from nothing.",
-    "Credentials in the sandbox are a different reason for the same separation (7.2, 7.3). Do not mention them."
+    "Credentials in the sandbox are a different reason for the same separation (7.2, 7.3). Do not mention them.",
+    "The correct option must show that the loop does not disappear with the sandbox. Otherwise nothing is left to report the lost sandbox as a tool error."
   ]
 }
