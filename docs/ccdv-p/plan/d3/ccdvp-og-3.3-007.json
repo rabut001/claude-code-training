@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-3.3-007",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "knowledge-assistant",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "An assistant built on Claude answers employees' questions from a document collection, using several search and lookup tools. From its traces, the team built a report that counts failed tool calls by tool and type of error. Timeouts of the glossary lookup tool lead by far. Most of these timeouts come from a small number of sessions, in which Claude called the tool again and again. The team wants its next fix to help as many users as possible.",
+  "keep": [
+    "The report counts failed tool calls by tool and type of error.",
+    "Most of the leading timeouts come from a small number of sessions that called the tool again and again.",
+    "The next fix should help as many users as possible."
+  ],
+  "withhold": [
+    "That a call is the wrong unit to count.",
+    "That another failure may affect more people."
+  ],
+  "question": "Which change to the report would best show what to fix next?",
+  "tests": "Aggregation and quantifying: count the unit that people experience. Many failed calls from one session are one affected session, not many.",
+  "correct": [
+    {
+      "point": "Count the distinct sessions and users that met each failure, instead of the failed calls, and rank the failures again.",
+      "basis": [
+        "S01",
+        "S205",
+        "S206"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Divide the failed calls of each tool by all calls to that tool, and rank the failures by this rate instead of by the raw count.",
+      "why_wrong": "The repeated calls are in both numbers, so a few sessions still decide the rate.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S206"
+      ]
+    },
+    {
+      "point": "Add up the time that users spent waiting on the failed calls of each type, and rank the failures by the total time lost.",
+      "why_wrong": "The total still grows with every repeated call, so the same few sessions put the timeouts first.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S206"
+      ]
+    },
+    {
+      "point": "Build the report from several months of traces instead of the recent ones, so that the ranking rests on many more failed calls.",
+      "why_wrong": "More data does not change what is counted; any session that repeats a call still weighs as much as many others.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S206"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by one fact, that a small number of sessions made most of the failed calls.",
+    "Wrong option (rate per call): right if the tools differed mainly in how much they are used, with calls spread evenly over sessions.",
+    "Wrong option (time lost): right if the goal were to cut waiting time in total.",
+    "Wrong option (longer period): right if the report held too few failures to rank.",
+    "Not offered, close to the correct option: removing repeated calls with the same arguments before counting.",
+    "Not offered, a fix and not a change to the report: a longer timeout, or a limit on repeated calls.",
+    "Do not turn this into one user or tenant that uses too much (3.2). Give no figures."
+  ]
+}
