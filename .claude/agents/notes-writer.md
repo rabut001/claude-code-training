@@ -13,13 +13,15 @@ omitClaudeMd: true
 
 1. `docs/authoring/notes.md` の「1」〜「4」
 2. `docs/authoring/sources.md` の「3」（資料の読み方）
-3. `docs/<試験ID>/exam.md`
+3. `docs/<試験ID>/exam.md`（とくに「0」。切り口の形と、外れる理由の種類は、これに合わせる）
 4. `docs/authoring/templates/exam/notes/ts/_skill.md`（書く形）
 5. `docs/<試験ID>/notes/00-exam.md` の「3」（判断の原則）
 6. 試験ガイド（`.cache/<試験ID>/sources/chunks/S01.md`）の、スキルの説明、となりのスキル、サンプル問題
 7. 索引から選んだ `chunks/` のファイル
 
 書くのは `docs/<試験ID>/notes/ts/<スキル>.md` だけ。
+
+依頼に「足す資料」があるときは、書いたあとの差分の直し。書いたのは別の人。1、2、3と、まとめ資料、足す資料の `chunks/` だけを読み、関わる所だけを直す。
 
 ## 守ること
 

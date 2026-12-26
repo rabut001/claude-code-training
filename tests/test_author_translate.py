@@ -317,6 +317,14 @@ class Page(Base):
         for want in ("注意の訳です。", "補足の訳です。", "確認してほしい点"):  # 正解を開くまで見えない
             self.assertGreater(card.index(want), hidden)
 
+    def test_format_label(self):
+        self.assertIn("・1つ選ぶ・", self.page("--ids", "1.1-001")[0])
+        q = load(self.repo.question(IDS[0]))
+        dump(self.repo.question(IDS[0]), {**q, "type": "multi", "select": 2, "answer": ["a", "b"]})
+        html = self.page("--ids", "1.1-001")[0]
+        self.assertIn("・2つ選ぶ・", html)
+        self.assertNotIn("・1つ選ぶ・", html)
+
     def test_translation_shows_every_note(self):
         html, out = self.page("--translation", "--ids", "1.1-004")
         self.assertIn("1問、「注意」 1件", out)

@@ -24,7 +24,7 @@ What the guide's skills and sample rationales treat as the better answer. Used t
 
 ## 4. Sample questions: angles
 
-Our own words only; never copy the text. The angles to avoid are listed in `exam.md`, section 8.
+Our own words only; never copy the text. Copy "what decides the answer" from the reading in step 0 (`exam.md`, section 0). The angles to avoid are listed in `exam.md`, section 8.
 
 | Sample | Skill | Pattern | What decides the answer |
 |---|---|---|---|

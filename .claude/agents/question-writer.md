@@ -13,15 +13,16 @@ omitClaudeMd: true
 
 次の順に読む。ほかに読んでよいのは、`plan.md` が指すものだけ。**手順書は、書いてある節だけを読む**（ファイルの全部を `cat` しない。`./dev sections` が、その節だけを出す）。
 
-1. `docs/<試験ID>/exam.md`（この試験だけの決まり）
+1. `docs/<試験ID>/exam.md`（この試験だけの決まり。**「0」がいちばん大事**）
 2. 作問ガイド（ドロップダウンと複数選ぶ問題があれば `6` も）：`./dev sections docs/authoring/authoring-guide.md 1 2 3 4 5-1 5-3 5-4 7`
-3. 計画の書き方と例：`./dev sections docs/authoring/plan.md 1 2 3 4 5` と `docs/authoring/plan-examples.md`
+3. 計画の書き方：`./dev sections docs/authoring/plan.md 1 2 3 4 5`。形の作り方：`./dev sections docs/authoring/forms.md 1 <自分の形の節>`。例：自分の形のものだけ（`./dev sections docs/authoring/plan-examples.md <番号>`。`evidence` は `2`、`mechanism` は `3`。ほかの形にはまだない）
 4. `./dev sections docs/<試験ID>/notes/00-exam.md 3 5`（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
-6. 現場と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
+6. 場面と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
 7. 計画の形：`docs/authoring/templates/plan.json`（`domain` と分野のフォルダ名は、`d2` のように小文字）
+8. 確認項目：`./dev sections docs/authoring/checks.md 1 2 3 6`（書いたあとに、1項目ずつ当てはめる）
 
-`plan.md` の「1」の手順で書き、報告して止まる。`checks.md` は、1問目を書いたあとに読む（`./dev sections docs/authoring/checks.md 1 2 3 6`）。**英文は、頼まれるまで書かない。**
+`plan.md` の「1」の手順で書き、報告して止まる。**英文は、頼まれるまで書かない。**
 
 ## 英文を頼まれたとき
 
@@ -40,7 +41,7 @@ omitClaudeMd: true
 
 ## 守ること
 
-- 過去の試験の問題・計画と、ほかの試験の資料を開かない。Web を探さない。
+- 過去の試験の問題・計画と、ほかの試験の資料を開かない。**同じ試験のほかの計画・問題も開かない**（文の形や筋が似る。形はひな形で見る。重なりは割り当て表の「題材」で見る。直しを頼まれた問題は別）。Web を探さない。
 - 書くのは、自分の計画、問題、「注意」のファイルだけ。手順書、`exam.md`、割り当て表、まとめ資料、作業メモ（`log.md`）は直さない。作問ガイドに「まとめ資料を直す」「作業メモに書く」とあるときも、報告に書けばよい（指揮役が書く）。
 - ブランチを切り替えない。stash、reset、push をしない。コミットするのは自分のファイルだけ（名指しで `git add` する）。
 - コミットの前に `./dev check` と `./dev py tools/check_ccar_f.py --exam <試験ID>` を通す。コミットの文は日本語で、最後に依頼の署名を付ける。
@@ -50,6 +51,6 @@ omitClaudeMd: true
 
 日本語で、問題ごとに短く書く。
 
-- 計画：何が答えを決めるか（どの事実か）。問題文がなければ選ばれそうな誤りと、退ける事実。**見つけたもっと簡単な手と、どう片づけたか。** 割り当てと変えたところ。残った警告と理由
+- 計画：何が答えを決めるか（どの事実か）。いちばん選ばれそうな誤りと、外れる理由。**`exam.md` の「11」への答え（「いいえ」を直した所）。****見つけたもっと簡単な手と、どう片づけたか。** 割り当てと変えたところ。**正解の手そのものを裏付ける資料があるか**（番号。なければ、そう書く）。残った警告と理由
 - 英文と直し：語数。計画に足した事実。指摘をどう直したか（退けたなら理由）。依頼のほかに直した欄。残った警告と理由
 - 直していないこと（まとめ資料の誤り、決まりで決まらない差、自信のない筋）

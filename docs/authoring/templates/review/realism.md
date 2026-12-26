@@ -5,12 +5,13 @@
 - 問題の順番は混ぜ、番号は `Q1`、`Q2` … にする。問題ID は出さない（番号と、問題ID・sha256 の対応は、用紙の外の `key.json` に置く）。
 - 正解に ` (intended answer)` を付ける。ドロップダウンは、`Answers:` の行と、行ごとの ` — intended: <答え>` にする。
 - シナリオのある試験は、問題文の前に `Scenario: <説明>` を付ける。
+- `<reader>` には、`exam.json` の `reader`（読む役の立場）を、ツールが入れる。
 - 4つの確認の名前（`cause`・`obvious_check`・`better_fix`・`wording`）は、`review/realism.json` に記録する名前と同じ。変えない。
 
 ---8<---
 # Realism review
 
-These are draft questions for a professional certification exam about building with Claude, Anthropic's AI model. Each shows the question, the options, and the intended answer. Do not re-solve them. Read each as an experienced practitioner in that industry who also runs AI agents in production.
+These are draft questions for a professional certification exam about building with Claude, Anthropic's AI model. Each shows the question, the options, and the intended answer. Do not re-solve them. Read each as <reader>.
 
 For each question, work in this order.
 

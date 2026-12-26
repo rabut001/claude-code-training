@@ -25,8 +25,9 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import author_likeness as like  # noqa: E402
 import check_ccar_f as cc  # noqa: E402
-from exam_config import Exam, load_exam  # noqa: E402
+from exam_config import DEFAULT_READER, Exam, load_exam  # noqa: E402
 
 ROOT = cc.ROOT
 TEMPLATES = "docs/authoring/templates/review"
@@ -92,12 +93,12 @@ def template_blocks(root: Path, name: str) -> list[str]:
     return [x.strip("\n") for x in parts[1::2]]
 
 
-def sheet_head(root: Path, name: str, block: int = 0) -> str:
-    """用紙の、最初の問題（### Q1）より前の文。"""
+def sheet_head(root: Path, name: str, block: int = 0, reader: str = DEFAULT_READER) -> str:
+    """用紙の、最初の問題（### Q1）より前の文。<reader> には、読む役の立場（exam.json の reader）を入れる。"""
     blocks = template_blocks(root, name)
     if len(blocks) <= block or "### Q1" not in blocks[block]:
         fail(f"{TEMPLATES}/{name} に、---8<--- で挟んだ {block + 1} つ目の用紙（### Q1 のあるもの）がありません")
-    return blocks[block].split("### Q1")[0].rstrip("\n") + "\n"
+    return blocks[block].split("### Q1")[0].rstrip("\n").replace("<reader>", reader) + "\n"
 
 
 def new_folder(path: Path) -> None:
@@ -162,7 +163,7 @@ def make_plan_sheets(root: Path, ex: Exam, name: str, rnd: int, ids: list[str]) 
     new_folder(out)
     rng = random.Random(f"{ex.name}:{name}:{rnd}")
     rng.shuffle(plans)
-    sheets = [[sheet_head(root, "plan-check.md", i)] for i in range(3)]
+    sheets = [[sheet_head(root, "plan-check.md", i, ex.reader)] for i in range(3)]
     key = {}
     for n, p in enumerate(plans, 1):
         label = f"### Q{n}\n\n"
@@ -249,7 +250,7 @@ def make_sheets(root: Path, ex: Exam, batch: str, rnd: int, ids: list[str]) -> P
     if bad:
         fail("\n".join(["確認ツールのエラーがあります。用紙を作らずに「直す」にしてください:"] + [f"- {e}" for e in bad]))
     rows = shuffled(root, ex, ids, f"{ex.name}:{batch}:{rnd}")
-    heads = {"realism/design.md": sheet_head(root, "design.md"), "realism/realism.md": sheet_head(root, "realism.md")}
+    heads = {f"realism/{n}": sheet_head(root, n, reader=ex.reader) for n in ("design.md", "realism.md")}
     solve = [cc.SOLVER_FULL if any(sc for *_, sc in rows) else cc.SOLVER_FULL.replace(cc.SCENARIO_LINE, "")]
     solve[0] = solve[0].replace('"choice": ["B"]', '"choice": ["<letter>"]')  # 返事の例の B に引きずられないようにする
     only, current = [OPTIONS_ONLY], None
@@ -283,7 +284,7 @@ def make_again(root: Path, ex: Exam, batch: str, rnd: int, ids: list[str]) -> Pa
             fail(f"{q['id']} は、1回目の用紙のあとで変わっています。直した問題は、次の回（r{rnd + 1}）の用紙で見せてください")
     out = base / "realism-2"
     new_folder(out)
-    (out / "realism.md").write_text("\n".join([sheet_head(root, "realism.md"), *intended_blocks(rows)]), encoding="utf-8")
+    (out / "realism.md").write_text("\n".join([sheet_head(root, "realism.md", reader=ex.reader), *intended_blocks(rows)]), encoding="utf-8")
     write_json(out / "key.json", {label: key_entry(q, opts) for label, q, opts, _ in rows})
     return out
 
@@ -381,6 +382,8 @@ def shape_problems(answer_file: str, a: dict) -> list[str]:
         out.append("also_defensible がありません")
     if answer_file in ("options-only-answers.json", "answers.json") and a.get("why") not in WHYS:
         out.append(f"why が {'・'.join(WHYS)} のどれでもありません（{a.get('why')!r}）")
+    if answer_file == "likeness-answers.json":
+        out += like.shape_problems(a)
     if answer_file == "crosscheck-answers.json":
         out += [f"{k} が配列ではありません" for k in ("plan", "sources", "gaps") if not isinstance(a.get(k), list)]
         if isinstance(a.get("sources"), list) and not any(isinstance(s, dict) and s.get("why_checked") == "correct" for s in a["sources"]):
@@ -677,6 +680,15 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     p.add_argument("ids", help=IDS_HELP)
     p.add_argument("--user", choices=sorted(cc.USER_CHECKS), help="ユーザーの確認（関門②③）。省くと、前の印を残す")
     p.add_argument("--note", help="判定に残す短い理由（任意）")
+    p = sub.add_parser("likeness", help="見本か試作を、公式サンプルと比べる用紙を作る")
+    p.add_argument("exam", help="試験ID")
+    p.add_argument("name", type=name_arg, help="名前（samples、pilot など）")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--ids", help=IDS_HELP)
+    g.add_argument("--drafts", type=Path, help="見本のファイル（JSON。docs/authoring/character.md の「4」）")
+    p = sub.add_parser("likeness-show", help="公式サンプルに似ている問題の割合と、違う所を出す")
+    p.add_argument("exam", help="試験ID")
+    p.add_argument("name", type=name_arg, help="名前")
     p = sub.add_parser("save", help="返事を確かめて、用紙のとなりに保存する")
     p.add_argument("sheet", type=Path, help="用紙の .md（計画の確認だけは、用紙3枚のフォルダ）")
     p.add_argument("reply", help="サブエージェントのID か、返事のファイル")
@@ -689,6 +701,16 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print(f"保存しました: {out}")
         for p_ in problems:
             print(f"返事の形が違います  {p_}")
+        return 0
+    if args.cmd == "likeness-show":
+        print(like.show(root, args.exam, args.name, read_json=read_json, fail=fail))
+        return 0
+    if args.cmd == "likeness":  # 見本は exam.json を埋める前に比べるので、設定を読むのは --ids のときだけ
+        items = (like.draft_items(root / args.drafts, read_json, fail) if args.drafts else
+                 like.as_items(cc.load_questions(root / "data" / "questions", args.exam, full_ids(exam_v2(root, args.exam), args.ids)), fail))
+        out = like.make(root, args.exam, args.name, items, head=sheet_head(root, "likeness.md"),
+                        new_folder=new_folder, write_json=write_json, read_json=read_json, fail=fail)
+        print(f"{len(items)}問を比べる用紙を作りました: {(out / 'likeness.md').relative_to(root)}")
         return 0
     ex = exam_v2(root, args.exam)
     if args.cmd == "show":

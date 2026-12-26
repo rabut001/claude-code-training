@@ -1448,7 +1448,8 @@ def user_check_html(root: Path, questions_root: Path, exam: str, ja_path: Path |
         refs = "".join(f'<li><a href="{html.escape(r["url"])}" target="_blank">{_esc(r["title"])}</a></li>'
                        for r in q.get("references", []))
         rev = _review_section(docs, v.get("batch", ""), qid)
-        qtype = f"ドロップダウン（{len(en['options'])}行）" if is_dd else "1つ選ぶ"
+        qtype = (f"ドロップダウン（{len(en['options'])}行）" if is_dd
+                 else f"{q['select']}つ選ぶ" if q["type"] == "multi" else "1つ選ぶ")
         cards.append(f"""
   <section class="card" id="{qid}" data-id="{qid}">
     <header>

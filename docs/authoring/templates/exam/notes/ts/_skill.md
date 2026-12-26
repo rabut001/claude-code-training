@@ -26,9 +26,9 @@ Domain <N>: <title> (<weight>%). Guide's verb: **<verb>**. Main pattern: <patter
 
 ## Question angles
 
-| # | Symptom or situation | Material | Answer points to | Usual advice, and what makes it fail here |
-|---|---|---|---|---|
-| 1 | | | | |
+| # | Form and understanding tested (one sentence) | Symptom or situation | Material | Answer points to | Tempting other move, and why it fails here |
+|---|---|---|---|---|---|
+| 1 | | | | | |
 
 Conditions across items:
 
