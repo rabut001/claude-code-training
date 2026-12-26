@@ -1,0 +1,93 @@
+{
+  "id": "ccdvp-og-2.2-008",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "background-jobs",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "binding-constraint",
+  "situation": "A service runs jobs from a queue, and each job calls Claude through the Messages API. Usage data shows that most of the spend comes from jobs that summarize the day's documents every night. Each summary covers a different document, and all the summaries are used together in a weekly report. The other jobs classify events for a monitoring system, which acts on each result within seconds. Requests and tokens per minute stay far below their limits all day, and no calls are rejected. Even so, the monthly budget runs out well before the end of the month, and then all jobs stop.",
+  "keep": [
+    "Most of the spend comes from the nightly summaries, and each covers a different document.",
+    "All the summaries are used together in a weekly report.",
+    "The other jobs classify events for a monitoring system that acts on each result within seconds.",
+    "Requests and tokens per minute stay far below their limits, and no calls are rejected.",
+    "The monthly budget runs out early, and then all jobs stop."
+  ],
+  "withhold": [
+    "That cost is the constraint that binds, and not the rate limits.",
+    "That batch processing costs less.",
+    "That nobody waits for the nightly summaries."
+  ],
+  "question": "Which change relieves the constraint that is binding here, and what trade-off does it accept?",
+  "tests": "Batch economics as the binding constraint: when the budget runs out and the rate limits have room, more throughput does not help. Move the work that can wait to batch processing.",
+  "correct": [
+    {
+      "point": "Submit the nightly summaries through the Message Batches API; accept that their results can take up to a day.",
+      "basis": [
+        "S01",
+        "S21",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Get a higher rate limit and run more workers in parallel; accept a heavier load on the systems that supply the jobs.",
+      "why_wrong": "The rate limits already have ample room. Faster processing costs the same for each job, so the budget runs out just as early.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Set a monthly spend limit for the summaries alone; accept that some documents are summarized only after the limit resets.",
+      "why_wrong": "The weekly report uses all the summaries. A spend limit stops some of them and does not make any of them cheaper.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S83"
+      ]
+    },
+    {
+      "point": "Submit all jobs in the queue through the Message Batches API; accept that every result can take up to a day.",
+      "why_wrong": "The monitoring system acts on each classification within seconds, so these jobs cannot wait for a batch.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the spend on summaries, a weekly report that can wait for them, and rate limits with ample room.",
+    "Wrong option (higher rate limit): ruled out by requests and tokens far below their limits. Right if calls were rejected and money were left.",
+    "Wrong option (spend limit for the summaries): ruled out by the weekly report, which uses all the summaries. Right if the summaries were optional and the other jobs had to be protected.",
+    "Wrong option (all jobs in batches): ruled out by the monitoring system, which acts within seconds. Right if nobody needed any of the results before the next day.",
+    "Not offered, closed by a different document in each summary: caching the documents.",
+    "Not offered: a smaller model. Its effect on the summaries is unknown, and the choice of models is 6.1.",
+    "Do not write prices, amounts or the batch discount, in the stem or in the options.",
+    "Do not write in the stem that nobody waits for the summaries, or that the budget is the binding constraint.",
+    "Two options use batches, so that the word 'batch' alone does not give the answer.",
+    "The deadline of a batch is not the point here: a weekly report leaves far more than a day."
+  ]
+}
