@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-3.1-006",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "background-jobs",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Every night, a job has Claude compare supplier records and decide which ones are duplicates to merge. Each request turns on thinking and sets no other thinking option. The worker stores the complete response, with every content block, in the job's trace. After some wrong merges, engineers opened the traces to follow how Claude had reached its decisions. Each response has a complete answer and at least one thinking block, but the text in every thinking block is empty, even for short decisions.",
+  "keep": [
+    "Each request turns on thinking and sets no other thinking option.",
+    "The worker stores the complete response, with every content block, in the trace.",
+    "The answer is complete, and the text in every thinking block is empty, even for short decisions."
+  ],
+  "withhold": [
+    "That the API leaves out thinking text unless the request asks for a summary.",
+    "That the unset option is the cause."
+  ],
+  "question": "What change would most effectively give these traces readable thinking?",
+  "tests": "Reasoning traceability: current models return thinking blocks without text unless the request asks for a summary. What the API did not return cannot be captured later.",
+  "correct": [
+    {
+      "point": "Set the `display` option for thinking to `summarized`, so that each thinking block comes back with a readable summary.",
+      "basis": [
+        "S341",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the size limit for each stored response, so that long thinking text is no longer cut before it reaches the trace.",
+      "why_wrong": "The text is empty even for short decisions, and the answers are complete. The API returned the blocks without text, so there is nothing to cut.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S341"
+      ]
+    },
+    {
+      "point": "Raise the effort level, so that Claude thinks at greater length and has more thinking text to return.",
+      "why_wrong": "Effort changes how much Claude thinks. It does not change which text the thinking blocks hold.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S341"
+      ]
+    },
+    {
+      "point": "Stream each response and store the thinking deltas as they arrive, so that the text is saved before the final message leaves it out.",
+      "why_wrong": "With the same settings, the stream carries no thinking text either. The deltas are empty.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S24",
+        "S341"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Configure thinking",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md"
+    },
+    {
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (size limit): ruled out by 'even for short decisions' and the complete answers. Right if only the longest blocks were cut.",
+    "Wrong option (effort): ruled out by what effort controls. Right if the thinking were readable but too shallow.",
+    "Wrong option (thinking deltas): ruled out by knowledge that a stream carries no thinking text either. Right if the display were `summarized` and the worker lost responses that broke off.",
+    "Do not say that the summary shows all of the reasoning. In the note, say that it is a summary and not the original wording.",
+    "Do not say which model is used: an older model returns a summary by default, but then the blocks would not be empty.",
+    "Not offered, a different record: a field in the answer where Claude gives a short reason. The question asks for readable thinking.",
+    "Not offered: a prompt that asks Claude to write out its thinking, which can be declined (S36)."
+  ]
+}
