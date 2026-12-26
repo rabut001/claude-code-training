@@ -24,7 +24,7 @@
   "tests": "Surviving interruption: a pending approval should be saved state, not a running process. Deferring the tool call ends the turn with the call pending in the transcript, so any worker can resume it when the answer arrives.",
   "correct": [
     {
-      "point": "Defer the tool call from a hook, so that the turn ends with the call pending, and resume the session when the answer arrives.",
+      "point": "Defer the tool call from a hook and let the turn end, so that the session can be resumed later with the reviewer's answer.",
       "basis": [
         "S121",
         "S167"
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "Lengthen the shutdown grace period, so that a worker being replaced can finish the approval callbacks that are still waiting.",
+      "point": "Lengthen the shutdown grace period, so that a worker being replaced keeps its waiting callbacks alive until the answers arrive.",
       "why_wrong": "The wait still depends on the worker. A longer grace period ends too, and answers often come the next day.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "point": "Send reviewers' answers through a durable queue, so that an answer that comes during a deployment is redelivered until a worker accepts it.",
+      "point": "Send reviewers' answers through a durable queue, so that each approval is kept until a worker is ready to accept it and run the call.",
       "why_wrong": "The queue keeps the answer, but the callback that was waiting for it ended with the old worker. No waiting call is left to receive it.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "Have each new worker resume the interrupted sessions at startup and continue their turns, so that the agent requests the approval again.",
+      "point": "Have each new worker resume the interrupted sessions at startup, so that the agent requests the approval again and the call can run.",
       "why_wrong": "The new request again waits inside a worker that the next deployment replaces, and the answer to the first request is not used.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
