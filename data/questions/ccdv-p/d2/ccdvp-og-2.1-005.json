@@ -6,48 +6,52 @@
   "subdomain": "2.1 Reliability Engineering for Claude Services",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "A multi-tenant service calls Claude through a cloud platform, using the platform's regional endpoint for one EU region. When that region had an outage, every call failed for hours. For the same model, the platform also offers an EU multi-region endpoint and a global endpoint, and both kept working during the outage. All tenants' requests must be processed inside the EU, but no tenant requires a particular region. The team wants the service to keep running when a single region fails. Which approach best meets these requirements?",
+    "question": "A multi-tenant service on the Claude API prefers US inference. It first sends each request with `inference_geo` set to `\"us\"`, and if that fails with a 429, it immediately resends the request to the same model with `\"global\"`. Its workspace allows both values, and `default_inference_geo` is `\"us\"`. Through hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`. What is the most likely reason that the fallback rarely helps?",
     "options": [
       {
         "id": "a",
-        "text": "Move the calls from the regional EU endpoint to the global endpoint; accept that the platform chooses the region for each request.",
-        "note": "The global endpoint can send requests to any region with capacity, including regions outside the EU."
+        "text": "Each failover sends a sudden jump of traffic to `\"global\"`, which exceeds the ramp limit for that geography.",
+        "note": "A ramp limit restricts growth in usage, not hours of steady traffic, and it applies per model, not per geography."
       },
       {
         "id": "b",
-        "text": "Keep the regional endpoint in the EU and reserve provisioned throughput there; accept a fixed commitment for the reserved capacity.",
-        "note": "Reserved capacity helps when a healthy region is congested, but it is unavailable while the region itself is down."
+        "text": "The capacity behind `\"global\"` is overloaded during the same hours as the capacity that serves US inference.",
+        "note": "An overload returns a 529 `overloaded_error`; a `rate_limit_error` means that the organization reached its own limit."
       },
       {
         "id": "c",
-        "text": "Keep the regional endpoint in the EU and fail over to a second Claude model there; accept that the two models' answers can differ.",
-        "note": "The whole region failed, not one model, so a second model behind the same endpoint fails too."
+        "text": "The organization's rate limits for a model count the requests to all geographies together, whichever `inference_geo` value they carry.",
+        "note": "`inference_geo` changes where inference runs, not which limit counts the request, so both attempts draw on the same pool."
       },
       {
         "id": "d",
-        "text": "Move the calls from the regional endpoint to the EU multi-region endpoint; accept that the region can vary between requests.",
-        "note": "A multi-region endpoint can route around a failed region and still keeps every request inside its geography."
+        "text": "The workspace's `default_inference_geo` replaces the value in the fallback request, which therefore runs in the US again.",
+        "note": "The default applies only when a request omits `inference_geo`, and the successful fallback requests report `\"global\"`."
       }
     ],
-    "explanation": "Choose the fallback endpoint by where it can send requests: wide enough to survive the loss of one region, but no wider than the allowed geography."
+    "explanation": "A fallback relieves a rate limit only if its target has a separate limit; another geography helps when the first one lacks capacity."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Claude models on Google Cloud (Google managed)（地域の endpoint）",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md"
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
     },
     {
-      "title": "Claude API: Amazon Bedrock",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+      "title": "Claude API: Data residency",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "source": {

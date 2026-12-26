@@ -10,11 +10,10 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "A multi-tenant service on the Claude API prefers US inference, so it sends every request with `inference_geo` set to `\"us\"`. Its workspace allows both geographies, and `default_inference_geo` is set to `\"us\"`. When a request fails with a 429, the service immediately sends it again to the same model with `inference_geo` set to `\"global\"`, a value that it uses only for this fallback. Through several hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all of their fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`.",
+  "situation": "A multi-tenant service on the Claude API prefers US inference. It first sends each request with `inference_geo` set to `\"us\"`, and if that fails with a 429, it immediately resends the request to the same model with `\"global\"`. Its workspace allows both values, and `default_inference_geo` is `\"us\"`. Through hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`.",
   "keep": [
     "The first request uses `inference_geo: \"us\"`; the fallback goes to the same model with `inference_geo: \"global\"`.",
-    "The workspace allows both geographies, and its `default_inference_geo` is `\"us\"`.",
-    "The service uses `global` only for the fallback.",
+    "The workspace allows `\"us\"` and `\"global\"`, and its `default_inference_geo` is `\"us\"`.",
     "Both the first requests and the fallback requests fail with `rate_limit_error`, through several hours of steady peak traffic.",
     "The fallback requests that succeed report `\"global\"` in `usage.inference_geo`."
   ],
@@ -23,7 +22,7 @@
     "Which error an overload returns.",
     "What the steady hours say about a ramp limit, and what `usage.inference_geo` says about the workspace default."
   ],
-  "question": "What is the most likely reason that the fallback does not help?",
+  "question": "What is the most likely reason that the fallback rarely helps?",
   "tests": "Cross-region fallback: another geography helps with regional capacity, but not with a rate limit. A `rate_limit_error` is about the organization's own usage, which is counted for a model across every geography.",
   "correct": [
     {
@@ -36,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "The jump in `global` traffic, which the service rarely sends, exceeds the ramp limit for that geography.",
+      "point": "Each failover sends a sudden jump of traffic to `\"global\"`, which exceeds the ramp limit for that geography.",
       "why_wrong": "A ramp limit caps how fast the organization's usage of a model can grow, and it rises as successful usage grows. It would not explain hours of failures under steady traffic, and it is not kept per geography.",
       "kind": "knowledge",
       "trap": "wrong-scope",
@@ -45,7 +44,7 @@
       ]
     },
     {
-      "point": "The capacity that serves `global` requests is overloaded in the same minutes as the US capacity.",
+      "point": "The capacity behind `\"global\"` is overloaded during the same hours as the capacity that serves US inference.",
       "why_wrong": "An overload is the API's own shortage and returns a 529 `overloaded_error`. A `rate_limit_error` says that the organization has reached a limit of its own.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
