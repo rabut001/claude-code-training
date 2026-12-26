@@ -10,46 +10,44 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. While Claude works, the console shows Claude's text messages, any permission prompts, and a stop button. The team compares the telemetry of two groups that do similar tasks. For newer engineers, the `tool_decision` events of most accepted edits and commands have the source `user_temporary`. For experienced engineers, most have the source `config`. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. Merged changes from the two groups need rework about equally often. The team wants to strengthen human oversight of the experienced engineers' sessions.",
+  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. During each run, the console shows Claude's text messages, permission prompts, and a stop button. In telemetry, the team compares two groups of engineers who do similar tasks. For newer engineers, most edits and commands run after a permission prompt. For experienced engineers, most of them match an allow rule. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. The team wants to support the way the experienced engineers supervise the agent.",
   "keep": [
-    "What the console shows while Claude works: text messages, permission prompts, a stop button.",
-    "The two groups do similar tasks; for most accepted edits and commands, the `source` in the `tool_decision` event differs (`user_temporary` against `config`).",
+    "What the console shows during a run: text messages, permission prompts, a stop button.",
+    "The two groups do similar tasks; most edits and commands run after a permission prompt for newer engineers, and match an allow rule for experienced ones.",
     "Experienced engineers interrupt more turns, usually to correct Claude's approach.",
-    "Rework of merged changes is about the same in both groups.",
-    "The aim is human oversight of the experienced engineers' sessions."
+    "The question asks what supports the way the experienced engineers supervise, not what makes oversight strongest."
   ],
   "withhold": [
-    "What `config` and `user_temporary` mean: that most calls of the experienced engineers are approved without a prompt.",
-    "That these engineers oversee by watching and stepping in, not by approving each call.",
-    "That a call approved without a prompt does not appear in the console while Claude works.",
+    "What the experienced engineers' way of supervising is: watching and stepping in, not approving each call.",
+    "That a call matching an allow rule raises no prompt, so it does not appear in the console during the run.",
     "What the auto mode classifier judges, and what happens at the `max_turns` limit."
   ],
-  "question": "Which change would best strengthen human oversight of the experienced engineers' sessions?",
-  "tests": "Human oversight design: more automatic approvals together with more interruptions show a shift from approving each action to monitoring and stepping in, so oversight grows with live visibility and an easy way to redirect the agent, not with more approvals.",
+  "question": "Which change would best support the way experienced engineers supervise the agent?",
+  "tests": "Human oversight design: more calls allowed by rule together with more interruptions show a shift from approving each action to monitoring and stepping in, so the product should support that way of supervising with live visibility into the agent's actions, not with more approvals.",
   "correct": [
     {
-      "point": "Stream each tool call and diff to the engineer, and accept new messages while Claude is still working.",
+      "point": "Stream each tool call and diff to the engineer while Claude is still working.",
       "basis": ["S215", "S121", "S111"]
     }
   ],
   "wrong": [
     {
-      "point": "Prompt the engineer for every edit and command, and run each one only after it is approved.",
-      "why_wrong": "The newer engineers already confirm most calls (`user_temporary`), and their changes need just as much rework. The interruptions show that the experienced engineers have not given up oversight. Approving every action adds friction without necessarily adding safety.",
+      "point": "Ask the engineer to approve each edit and command at a prompt before it runs.",
+      "why_wrong": "It puts these engineers back to approving each action, which is how the newer ones supervise. Their allow rules and frequent interruptions show another way: they let calls run and step in when something needs correcting. Approving every action adds friction without necessarily adding safety.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": ["S215", "S160"]
+      "basis": ["S215"]
     },
     {
-      "point": "Run the sessions in `auto` permission mode, and let its classifier review calls before they run.",
+      "point": "Run the sessions in `auto` permission mode, with its classifier reviewing calls before they run.",
       "why_wrong": "The classifier takes the place of a human approver and blocks risky or unrequested actions. It does not judge whether the approach to the code is right, which is what the engineers correct, and it shows them nothing more.",
       "kind": "knowledge",
       "trap": "control-for-other-property",
       "basis": ["S170", "S211"]
     },
     {
-      "point": "Set a lower `max_turns` for each run, and have the engineer check the work at every stop.",
-      "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before and has no better way to step in when it matters.",
+      "point": "Set a lower `max_turns` for each run, with the engineer checking the work at every stop.",
+      "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before, so it does not help them notice when to step in.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S111", "S215"]
@@ -57,16 +55,16 @@
   ],
   "references": [
     { "title": "Anthropic: Measuring AI agent autonomy in practice", "url": "https://www.anthropic.com/research/measuring-agent-autonomy" },
-    { "title": "Claude Code: Monitoring", "url": "https://code.claude.com/docs/en/monitoring-usage.md" },
+    { "title": "Agent SDK: Handle approvals and user input", "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md" },
     { "title": "Claude Code: Choose a permission mode", "url": "https://code.claude.com/docs/en/permission-modes.md" }
   ],
   "avoid": [
-    "Do not explain the two `source` values in the stem. Explain them in the note or the explanation: `config` is a decision made automatically, without a prompt; `user_temporary` is a person's approval at a prompt.",
-    "Say 'accepted edits and commands', not all events: `config` is also the source of automatic denials and of calls that are safe by nature.",
-    "Options name the change and where it applies, with no 'so that' clause. Say 'new messages' in the correct option, not 'corrections', because the stem says 'correct'.",
-    "Do not write in the stem that oversight has moved, weakened, or stayed the same, or that the engineers cannot see the calls.",
-    "Wrong option (prompt for each call): ruled out by the equal rework and by the interruptions. Right if these engineers hardly ever interrupted and their changes needed more rework, or if the actions could not be undone.",
-    "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and by the aim, human oversight. Right if the problem were risky or unrequested commands that run without review.",
+    "Do not cite `tool_decision` source values. In Agent SDK apps, calls that match an earlier one-time or session approval also report `user_temporary`, so the value does not show approval call by call.",
+    "Do not say in the stem that calls matching an allow rule run without a prompt or stay out of the console. The note on the correct option says it.",
+    "Options name the change and where it applies, with no 'so that' clause. The correct option makes one change, as the others do: visibility. Do not add a way to send messages; the console already has a stop button.",
+    "Do not describe the experienced engineers' way of supervising in the stem, or write that oversight has moved, weakened, or stayed the same. Do not ask what makes oversight strongest: approving every call could then be defended.",
+    "Wrong option (approve each call): ruled out by the allow rules and the interruptions, which show another way of supervising. Right if the calls could not be undone, or if these engineers hardly ever interrupted and needed closer control.",
+    "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and because it shows them nothing more. Right if the problem were risky or unrequested commands that run without review.",
     "Wrong option (`max_turns`): ruled out by how the limit works. Right if sessions ran on without an end.",
     "Not offered, also sound: plan mode, where a person approves the approach before any edit.",
     "Not offered, also sound: having Claude ask when it is unsure. The source counts such stops as a form of oversight.",
