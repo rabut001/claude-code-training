@@ -10,23 +10,23 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "evaluate-proposal",
-  "situation": "In a web application, a router receives every request and chooses one of several routes to Claude, each with its own settings. An edit to the router, made between two releases, began to send some requests to a route whose settings were wrong for them. Every call succeeded, but the answers were poor, and the team learned of it only from user complaints. Before each release, the team runs an evaluation suite. It calls Claude directly with the correct settings, and it also passed before the releases made during the incident. The draft postmortem proposes one action: add the requests from the complaints to this suite as new cases.",
+  "situation": "A web application sends its requests to Claude through a router that another team runs. The router chooses one of several routes for each request, and each route has its own settings. One day, without notice, one route went back to outdated settings. Its calls kept succeeding, but the answers became poor, and the application team learned of it only from user complaints. Before each release, the application team runs an evaluation suite that calls Claude directly with the correct settings. It passed both before and after that day. The draft postmortem proposes one action: add the requests from the complaints to this suite as new cases.",
   "keep": [
-    "A router chooses a route, with its own settings, for every request.",
-    "The router was edited between two releases, and some requests went to a route with the wrong settings.",
-    "Every call succeeded, and only user complaints revealed the poor answers.",
-    "The suite runs before each release, calls Claude directly with the correct settings, and also passed before the releases made during the incident.",
+    "Another team runs the router, which chooses a route with its own settings for every request.",
+    "One route went back to outdated settings without notice.",
+    "The calls on that route kept succeeding, and only user complaints revealed the poor answers.",
+    "The suite runs before each release, calls Claude directly with the correct settings, and passed before and after that day.",
     "The draft's only action is to add the requests from the complaints to this suite."
   ],
   "withhold": [
-    "That the suite cannot see a fault in the router.",
+    "That the suite cannot see a fault on a route.",
     "That quality in production was not being measured."
   ],
   "question": "How should you evaluate this proposal?",
   "tests": "Monitoring coverage and postmortem findings: an evaluation before release cannot find a fault that exists only on the production path. That fault needs a quality check that runs on that path.",
   "correct": [
     {
-      "point": "It leaves the gap open, because the suite bypasses the router. Quality checks should also run continuously on live traffic, with results for each route.",
+      "point": "It leaves the gap open, because the suite bypasses the router. Quality checks should also run continuously on the answers that the live application gives.",
       "basis": [
         "S01",
         "S208"
@@ -35,8 +35,8 @@
   ],
   "wrong": [
     {
-      "point": "It closes the gap, because the best cases come from real failures. If requests are misrouted again, these cases will fail and stop the release.",
-      "why_wrong": "The suite calls Claude directly with the correct settings, so these cases pass whatever the router does.",
+      "point": "It closes the gap, because the best cases come from real failures. If a route goes wrong again, these cases will fail and stop the next release.",
+      "why_wrong": "The suite calls Claude directly with the correct settings, so these cases pass whatever settings a route has.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -45,14 +45,14 @@
     },
     {
       "point": "It is a good start, but the suite's pass mark is too low. Raising it as well would stop a release whose answers are only slightly worse than usual.",
-      "why_wrong": "The fault was not in a release, and the suite never saw a poor answer. A higher pass mark changes neither.",
+      "why_wrong": "The fault did not come from a release, and the suite never saw a poor answer. A higher pass mark changes neither.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": []
     },
     {
-      "point": "It acts too early, because routing faults appear only in production. An alert on each route's error rate should replace it, so that the team hears first.",
-      "why_wrong": "Every call on the wrong route succeeded, so the error rate would not have moved.",
+      "point": "It acts in the wrong place, because the fault appeared only in production. An alert on the error rate of live calls should replace it, to warn the team at once.",
+      "why_wrong": "The calls on the faulty route kept succeeding, so the error rate would not have moved.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
       "basis": [
@@ -71,14 +71,14 @@
     }
   ],
   "avoid": [
-    "Deciding facts: the suite calls Claude directly with the correct settings, and every call in the incident succeeded.",
+    "Deciding facts: the suite calls Claude directly with the correct settings, and the calls on the faulty route kept succeeding.",
     "Wrong option (closes the gap): the most tempting one, because turning real failures into cases is good advice [S205]. Right if the fault had been in the prompt that the suite tests.",
-    "Wrong option (pass mark): right if the faulty version had been scored by the suite and had passed narrowly.",
-    "Wrong option (error rate): right if the calls on the wrong route had failed.",
+    "Wrong option (pass mark): right if a release had caused the fault and had passed the suite narrowly.",
+    "Wrong option (error rate): right if the calls on the faulty route had failed.",
+    "Another team runs the router and gave no notice, so the application team has no edit of its own at which to test the routes. This fact only closes that simpler action; it does not decide between the options.",
     "Not offered, about as good: running the suite itself through the production router on a schedule. It is another form of the correct option.",
-    "Not offered: a check of the router's settings when they are edited. It is a repair for this one kind of edit, and the question is whether the draft's action would find the fault.",
-    "Do not name the wrong setting in the stem, and do not use a context window or a server type [S208].",
-    "Do not ask for a threshold or an indicator (planned under 3.2).",
-    "Do not write in the stem that the suite cannot see the router or that live quality is not measured."
+    "Do not say what the outdated settings were, and do not use a context window, a server type, or load balancing [S208].",
+    "Do not offer an agreement with the other team, and do not ask for a threshold or an indicator (planned under 3.2).",
+    "Do not write in the stem that the suite cannot see the routes or that live quality is not measured."
   ]
 }
