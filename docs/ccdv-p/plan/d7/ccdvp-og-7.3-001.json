@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-7.3-001",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "background-jobs",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "root-cause",
+  "situation": "Scheduled jobs call Claude through an Anthropic SDK client that is created with no arguments, so it takes its credentials from environment variables. The jobs used a static API key. To move them to workload identity federation, the team registered its identity provider, created a federation rule and a service account, and added the federation variables to the jobs' environment. Every run succeeded for a week, so the team deleted the old key in the Claude Console and made no other change. Since then, every call has failed with an authentication error.",
+  "keep": [
+    "The client is created with no arguments and takes its credentials from environment variables.",
+    "The jobs used a static API key before.",
+    "The only changes were the added federation variables and, a week later, the deletion of the key in the Console.",
+    "Every run succeeded until the deletion, and every call has failed since."
+  ],
+  "withhold": [
+    "That the old key variable is still set in the jobs' environment.",
+    "That the SDK uses an API key variable ahead of the federation variables.",
+    "That the week of success did not test federation."
+  ],
+  "question": "What is the most likely root cause?",
+  "tests": "Workload identity federation replacing static API keys: an API key left in the environment is used ahead of federation, so successful requests do not show that federation is in use.",
+  "correct": [
+    {
+      "point": "The old key is still set in the jobs' environment, where the SDK picks it ahead of the federation variables.",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The federation rule does not match the jobs' identity tokens, so the SDK had been falling back to the API key after each refused exchange.",
+      "why_wrong": "The SDK does not try federation first and fall back. The key comes first, so the rule was never consulted, before or after the deletion.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S86"
+      ]
+    },
+    {
+      "point": "The access tokens from federation were issued under the old API key, so deleting that key in the Console revoked them too.",
+      "why_wrong": "A federated token is bound to a service account and is issued in exchange for the identity provider's token. No API key takes part.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S86"
+      ]
+    },
+    {
+      "point": "The jobs present the same identity token at every exchange, and because each token can be exchanged only once, the later exchanges are refused.",
+      "why_wrong": "This would have broken runs during the week, at the second exchange, if federation had been in use. It does not explain failures that start with the deletion of the key.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Workload identity federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by the start of the failures at the deletion, with no other change. The jobs still depended on the key.",
+    "Wrong option (rule does not match, with fallback): the most tempting. It fails on the order in which the SDK picks credentials. Right if the team had also unset the key variable and the exchange were then refused.",
+    "Wrong option (tokens issued under the key): fails on what a federated token is bound to.",
+    "Wrong option (identity token presented twice): right if the first calls worked with no key set and each later refresh failed.",
+    "Do not say in the stem that the key variable is still set. Keep 'made no other change': without it, a mismatched rule could also explain the errors.",
+    "The remedy (unset the key everywhere the jobs run, and check which credential the SDK uses) goes in the explanation, not in an option.",
+    "Do not decide by variable names or by the number of steps in the order of precedence.",
+    "That calls keep sending the deleted key is our inference from the documented order of precedence."
+  ]
+}
