@@ -1,6 +1,6 @@
 # codex-400：Claude Certified Architect – Foundations（v1.2）の和訳（関門③の1回目の2問）
 
-- 状態：作業中
+- 状態：完了
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」）
 - 試験ID：`ccar-f-2612`
@@ -37,6 +37,7 @@ data/questions/ccar-f-2612/d3/ccarf2612-og-3.3-004.json
 - `./dev check`：326テスト成功、検証・ビルド成功。作成中の試験の問題数に関する既存の警告2件あり。
 - `./dev py tools/check_ccar_f.py --exam ccar-f-2612 -q`：エラー0件、警告15件（作成中の計画・配分に関するもの）。
 - `git diff --check`：問題なし。英文など `ja` 以外の問題データは変更していない。
+- b01の和訳コミット：`01837396`。pushおよびほかのブランチへのマージは行っていない。
 
 英文についての申し送り（英文は直さない）：
 
