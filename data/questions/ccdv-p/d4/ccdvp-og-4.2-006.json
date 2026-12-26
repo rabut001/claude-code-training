@@ -6,48 +6,52 @@
   "subdomain": "4.2 Incident Response and Learning Loops",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "c"
+    "d"
   ],
   "en": {
-    "question": "When a policy is added to a document library, a pipeline calls Claude once to write a summary and saves it, with the date, beside the policy. Employees read this summary when they open the policy. After a new prompt was released, many summaries left out the exceptions to a rule. Some time later, the team put the earlier prompt back. Every summary written since the prompt was put back includes the exceptions. Even so, employees keep reporting summaries that leave them out. Which action best resolves the continuing reports?",
+    "question": "A pipeline summarizes documents through the Messages API with the team's own custom Skill. A release changed the prompt and the instructions in the Skill's folder, and the summaries got worse. The team switched every server back to the previous build, which contains the earlier prompt and Skill folder. A day later, new summaries are just as poor. Apart from the document, each request is again identical to those sent before the release, when the summaries were good. It contains `\"container\": {\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCdEfGhIjKlMnOpQrStUv\"}]}`. What is the most likely reason that the summaries are still poor?",
     "options": [
       {
         "id": "a",
-        "text": "Clear the prompt cache for the pipeline's calls, so that Claude no longer reuses summaries that were produced under the faulty prompt.",
-        "note": "A prompt cache holds the processed start of a prompt, never a response, so it contains no summaries."
+        "text": "The prompt cache still holds the Skill's instructions from the release and applies them to new requests.",
+        "note": "A cache hit saves the processing of identical input; it does not change what Claude reads or answers."
       },
       {
         "id": "b",
-        "text": "Add a second Claude call that checks each summary against its policy before it is saved, so that a missing exception is caught.",
-        "note": "This affects only summaries still to be written, which are already correct; the saved ones stay as they are."
+        "text": "The code execution container still holds the copy of the Skill that was loaded during the release.",
+        "note": "The request names no existing container, so each one starts in a new container with fresh files."
       },
       {
         "id": "c",
-        "text": "Generate the summaries from the period of the faulty prompt again, using the earlier one, so that they replace the old ones.",
-        "note": "A rollback changes only what is generated afterward, so output that the faulty version saved must be generated again."
+        "text": "Claude loads only the Skill's name and description here, so the earlier instructions never reach it.",
+        "note": "Changing the instructions made the summaries worse, so Claude does load them."
       },
       {
         "id": "d",
-        "text": "Restart every pipeline worker, so that none of them can go on writing summaries with a copy of the faulty prompt held in memory.",
-        "note": "Every summary written since the change back is correct, so no worker still uses the faulty prompt."
+        "text": "The Skill's ID still leads to the files that were uploaded for the release.",
+        "note": "A rollback restores only what the build carries; an uploaded Skill has its own versions, and an entry without a `version` uses the newest."
       }
     ],
-    "explanation": "Going back to a good version repairs future output, not stored output, so find what the faulty version saved and generate it again."
+    "explanation": "When the same request gives a different result, look for something that it refers to by ID and that has versions of its own, and give the version in production."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Prompt caching",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+      "title": "Claude API: Use Agent Skills with the API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/skills-guide.md"
     },
     {
       "title": "Claude API: Skills for enterprise",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "source": {
