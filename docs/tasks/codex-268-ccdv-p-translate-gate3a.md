@@ -1,6 +1,6 @@
 # codex-268：Claude Certified Developer – Professional の和訳（gate3a。関門③で先に見せる20問）
 
-- 状態：作業中
+- 状態：完了
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」）
 - 試験ID：`ccdv-p`
@@ -74,3 +74,5 @@ data/questions/ccdv-p/d8/ccdvp-og-8.2-004.json
 - gate3a-2：`./dev translate check`（20問累計）、`./dev check`（315テスト・データ検証・ビルド）、`./dev py tools/check_ccar_f.py --exam ccdv-p -q` を実行。すべて終了コード0。計画の検証はエラー0件・警告131件。機械検査の指摘は前記の誤検知2件。
 - 変更範囲を取り込んだ `app/ccdv-p-batches` のコミット `1736e6ea` と比較し、一覧20問は `ja` のみ、ほかはこの指示書の「状態」「作業メモ」と `docs/glossary.md` のみであることを確認。全問 `draft`。英文・正解・補足の変更なし。
 - 訳せない問題、保留した訳、英文の誤り・紛らわしさの申し送りはなし。第1バッチの長さの比の超過は記録のとおり残すが、最終累計には目安の外れなし。
+
+- 和訳のコミット：gate3a-1 は `9900b156`、gate3a-2 は `66f9afd6`。push と main へのマージは行っていない。
