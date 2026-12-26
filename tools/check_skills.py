@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = "docs/authoring/skills"
 LINKS = (".claude/skills", ".agents/skills")
-MAX_BYTES = 2048  # 入口の大きさの目安（1つ2KBまで。skills-plan.md）
+MAX_BYTES = 2048  # 入口の大きさの目安（1つ2KBまで）
 DOC_RE = re.compile(r"`(docs/(?!tasks/)[^`<>*]+\.(?:md|json))`((?:\s*の\s*(?:「[0-9]+(?:-[0-9]+)?」〜?)+)?)")
 # 指示書（docs/tasks/）は例の名前なので、あるかを見ない
 SKILL_REF_RE = re.compile(r"スキル `([a-z-]+)`")

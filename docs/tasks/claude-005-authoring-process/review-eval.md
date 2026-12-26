@@ -2,7 +2,7 @@
 
 - 行った日：2026-12-23（Claude Code）。`writer-eval.md` の「6」の続きで、段階3-2の前に行った
 - 状態：**完了。現場の確認役は Claude のまま、Codex に設計の筋の確認を足す**（2026-12-23、ユーザー。「5」）
-- くわしいもの：`review-eval/`（当たりの基準 `truth.json`、全員の返事 `answers.json`）
+- くわしいもの（2026-12-26 に消した。見方は `../claude-005-authoring-process.md` の「消した記録」）：`review-eval/`（当たりの基準 `truth.json`、全員の返事 `answers.json`）
 
 ## 1. 結論
 

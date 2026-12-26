@@ -142,7 +142,7 @@ class CommandLine(unittest.TestCase):
 
 
 class PlanFormat2(unittest.TestCase):
-    """plan_format 2 の計画と問題。計画は、段階3-1の試しの計画（writer-eval/plan-new-922.json と同じ形）を CCAR-P 2612 の資料で確かめる。"""
+    """plan_format 2 の計画と問題。計画は、段階3-1の試しで使った形のものを CCAR-P 2612 の資料で確かめる。"""
 
     EXAM = "ccar-p-2612"
     ID = "ccarp2612-og-3.4-001"

@@ -1,7 +1,7 @@
 # 計画の確認の用紙と、誤りの作り方の試し（結果）
 
 - 行った日：2026-12-24（Claude Code）。段階4-1の中で行った
-- くわしいもの：`plan-check-eval/`（作り直した計画 `new-plans/`、一から書いた計画 `fresh-plans/`、確認役の返事 `answers.json`）。用紙の形は `docs/authoring/templates/review/plan-check.md`
+- くわしいもの（2026-12-26 に消した。見方は `../claude-005-authoring-process.md` の「消した記録」）：`plan-check-eval/`（作り直した計画 `new-plans/`、一から書いた計画 `fresh-plans/`、確認役の返事 `answers.json`）。用紙の形は `docs/authoring/templates/review/plan-check.md`
 - 計画はどれも CCAR-P 2612 のまとめ資料（スキル 3.4・4.1）で書いた試し用。問題にはしない
 
 ## 1. 結論

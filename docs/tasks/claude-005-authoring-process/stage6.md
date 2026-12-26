@@ -149,13 +149,11 @@
 ### 7-4. 不要になった文書がないかの確認（2026-12-26、ユーザーの依頼）
 
 `docs/authoring/`、`docs/` 直下、スキル、定義には、不要な文書はなかった（どれも、入口か手順書から使われている）。過去の3試験の資料と、終わった指示書（`docs/tasks/codex-*`）は、記録として残すと決めてあるので対象にしない。
-見つかったのは、この作り直しの検討の記録（このフォルダ）の中だけ。**まだ消していない（ユーザーの承認待ち）。** 消しても、`main` の `e00fea46` から見られる。
+見つかったのは、この作り直しの検討の記録（このフォルダ）の中だけ。**表の上の2行は、2026-12-26 にユーザーが承認し、消した**（51ファイル）。見方は `../claude-005-authoring-process.md` の「消した記録」。
 
 | 分け方 | 文書 | 理由 |
 |---|---|---|
-| **消してよい**（検討の記録） | `proposal.md`、`feedback-from-explain.md`、`codex-role.md`、`codex-story-eval-design.md`、`codex-story-eval.md`、`doc-gap-policy.md`、`doc-gap-changes.md`、`english-flow-rules.md`、`agents-slim.md`、`skills-plan.md` | 置き換えられた案か、手順書と共通の取り決めに反映済み。前の担当や「案」のままの文があり、検索で当たると間違える |
-| **消してよい**（試しの生データと、使わなくなった道具） | `situation-eval/`、`writer-eval/`、`plan-merge/`、`review-eval/`、`plan-check-eval/`（フォルダだけ。結果の `.md` は残す）、`scripts/plan_sheet.py` | 結果は `.md` にまとめてある。道具は `./dev review plan-sheets` に置き換わった |
+| **消した**（検討の記録） | `proposal.md`、`feedback-from-explain.md`、`codex-role.md`、`codex-story-eval-design.md`、`codex-story-eval.md`、`doc-gap-policy.md`、`doc-gap-changes.md`、`english-flow-rules.md`、`agents-slim.md`、`skills-plan.md` | 置き換えられた案か、手順書と共通の取り決めに反映済み。前の担当や「案」のままの文があり、検索で当たると間違える |
+| **消した**（試しの生データと、使わなくなった道具） | `situation-eval/`、`writer-eval/`、`plan-merge/`、`review-eval/`、`plan-check-eval/`（フォルダだけ。結果の `.md` は残す）、`scripts/plan_sheet.py` | 結果は `.md` にまとめてある。道具は `./dev review plan-sheets` に置き換わった |
 | 7-1 の関門②まで残す | `situation-eval.md`、`writer-eval.md`、`plan-merge.md`、`review-eval.md`、`plan-check-eval.md`、`context.md`、`scripts/`（利用量の集計） | 関門②で担当の変更を見直すときと、利用量を前の試験と比べるときに使う |
 | 7-3 まで残す | `roadmap.md`、`stage4-1.md`〜`stage6.md`、`approval-3-2.md`、`flow-redesign.md`、`handover-stage3-5.md`、`handbook-items.md`、`rules-inventory.md`、`translation-guide-candidates.md`、`update-flow-memo.md`、`inheritance/`、`inheritance-trial/` | 残りの段階（工程0、`update.md`、`release.md`、引き継ぎの評価）で読む |
-
-消すときに直すもの：`claude-005-authoring-process.md` の資料の表と、残す文書（`flow-redesign.md`、`handover-stage3-5.md`、`approval-3-2.md` など）から消した文書への案内。

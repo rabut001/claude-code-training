@@ -2,7 +2,7 @@
 
 - 行った日：2026-12-23（Claude Code）。段階3-2の前に行った
 - 状態：**完了。今の案 (a) のまま、詳しい計画を書いてから英文にする**（2026-12-23、ユーザー。「6」）
-- くわしいもの：`plan-merge/`（(c) の指示 `write-steps.md`、(a) の計画 `plan-a-*.json`、(c) の設計メモ `memo-c-*.json`、英文と和訳 `versions.md`）
+- くわしいもの（2026-12-26 に消した。見方は `../claude-005-authoring-process.md` の「消した記録」）：`plan-merge/`（(c) の指示 `write-steps.md`、(a) の計画 `plan-a-*.json`、(c) の設計メモ `memo-c-*.json`、英文と和訳 `versions.md`）
 
 ## 1. 結論
 

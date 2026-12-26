@@ -2,7 +2,7 @@
 
 - 行った日：2026-12-22（Claude Code）
 - 状態：**完了。新しい書き方を採用**（2026-12-22、ユーザー。「5」）
-- くわしいもの：`situation-eval/`（指示 `brief.md`、書き直した計画 `plan-c-*.json`、3版の英文と和訳 `versions.md`、Codex への指示書 `codex-instructions.md`・`codex-steps.md`、試験の決まり `exam-md-used.md`）
+- くわしいもの（2026-12-26 に消した。見方は `../claude-005-authoring-process.md` の「消した記録」）：`situation-eval/`（指示 `brief.md`、書き直した計画 `plan-c-*.json`、3版の英文と和訳 `versions.md`、Codex への指示書 `codex-instructions.md`・`codex-steps.md`、試験の決まり `exam-md-used.md`）
 
 ## 1. 結論
 

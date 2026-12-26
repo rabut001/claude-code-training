@@ -2,7 +2,7 @@
 
 - 行った日：2026-12-22（Claude Code）。段階3-1の続きで、段階3-2の前に行った
 - 状態：試しは完了。**英文は Claude が書き、レビューは Codex に回す**（2026-12-23、ユーザー。「6」）。現場の確認役は Claude のまま（`review-eval.md`）
-- くわしいもの：`writer-eval/`（計画を書く指示 `plan-steps.md`・`plan-situation.md`、作問の指示書 `writer-instructions.md`、新旧の計画 `plan-new-*.json`・`plan-old-*.json`、英文と和訳 `versions.md`）
+- くわしいもの（2026-12-26 に消した。見方は `../claude-005-authoring-process.md` の「消した記録」）：`writer-eval/`（計画を書く指示 `plan-steps.md`・`plan-situation.md`、作問の指示書 `writer-instructions.md`、新旧の計画 `plan-new-*.json`・`plan-old-*.json`、英文と和訳 `versions.md`）
 
 ## 1. 結論
 

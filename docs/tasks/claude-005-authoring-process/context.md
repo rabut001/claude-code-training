@@ -1,7 +1,7 @@
 # 作問の流れの見直し：検討の経緯と、調べた材料（引き継ぎ用）
 
 - 書いた日：2026-12-20（元のセッション：作問の流れの見直し）
-- 見直し案の本体：`~/repos/handoff-authoring-review/authoring-process-proposal.md`
+- 見直し案の本体：`~/repos/handoff-authoring-review/authoring-process-proposal.md`（取り下げた案を含む。今の決まりは `docs/authoring/`）
 - 集計に使ったスクリプト：`~/repos/handoff-authoring-review/scripts/`（Claude のセッション記録 `~/.claude/projects/-home-rabut-repos-claude-code-training/` を読む。`python3 -I <スクリプト>` で動く。`eff.py` が料金の重みでの換算、`np.py` がサブエージェントの種類ごとの集計、`reads.py` が読んだファイルの種類ごとの量）
 - リポジトリは、まだ何も変えていない（案の段階）
 
