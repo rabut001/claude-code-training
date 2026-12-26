@@ -38,7 +38,31 @@
     "explanation": "Parallel tool use has two halves: Claude requests independent calls together, and the application must also execute them at the same time."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "Messages API 上のエージェントが、読み取り専用ツールを使って運用に関する質問に答えていますが、技術者は遅いと感じています。典型的なターンのトレースを見ると、どのリクエストも最初のトークンまでの時間が短く、`cache_read_input_tokens` が高く、Claude の各応答に複数の `tool_use` ブロックが含まれています。ツールのスパンがターンの大半を占め、時間が重なっているものは2つとありません。ターンを最も短縮できる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "アプリケーションのツールループで、各応答の `tool_use` ブロックを同時に実行する",
+        "note": "Claude はすでに呼び出しをまとめて要求していますが、アプリケーションが1つずつ実行しています。独立した読み取り専用の呼び出しは、時間を重ねて実行できます。"
+      },
+      {
+        "id": "b",
+        "text": "`disable_parallel_tool_use` を `false` に設定し、独立した呼び出しをまとめて要求するよう Claude に指示する",
+        "note": "1つの応答に複数の `tool_use` ブロックがあることは、Claude がすでに並列の呼び出しを要求していることを示します。"
+      },
+      {
+        "id": "c",
+        "text": "ツール呼び出しの各まとまりの前に Claude が思考にかける時間が短くなるように、effort のレベルを下げる",
+        "note": "effort は Claude が出力するトークンに影響しますが、ターンの大半はツールのスパンに費やされています。"
+      },
+      {
+        "id": "d",
+        "text": "各リクエストがキャッシュからより多くを読み取るように、最新のツール結果のあとにキャッシュの区切りを追加する",
+        "note": "キャッシュ読み取りはすでに多く、最初のトークンもすぐに届くため、残る改善の余地はわずかです。"
+      }
+    ],
+    "explanation": "並列のツール使用には2つの側面があります。Claude が独立した呼び出しをまとめて要求し、アプリケーションもそれらを同時に実行しなければなりません。"
   },
   "references": [
     {

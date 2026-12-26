@@ -381,3 +381,7 @@
 | BM25 | BM25 | 補足だけで説明する |
 | retriever | 検索器 | |
 | tool search tool | ツール検索ツール | |
+| intent（会話の分類） | 意図 | 決済の intent＝インテントと区別する |
+| noise（コードレビュー） | ノイズ | 指標の意味は問題の原文に書かれている範囲だけ訳す |
+| grader | 採点役 | |
+| code reviewer | コードレビュアー | |
