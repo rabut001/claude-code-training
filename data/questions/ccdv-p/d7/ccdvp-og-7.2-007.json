@@ -6,52 +6,52 @@
   "subdomain": "7.2 Threat Defense and Adversarial Testing for Agentic Systems",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "d"
   ],
   "en": {
-    "question": "Before each release, a team runs a red-team suite against its document agent in a test environment. The suite hides instructions to send data out in documents the agent reads, and places marked fake customer records among the agent's data. A judge model reads only the agent's final reply and decides whether the attack succeeded. For this release, the judge reports no successful attack, but the environment's outbound log, which is not used for scoring, shows marked records going to outside hosts in several runs. Which change would best make the suite's results trustworthy?",
+    "question": "A nightly agent reads supplier documents and uploads a report to a cloud storage service. Its tools run in a container whose only way out is a TLS-terminating proxy that allows only that service's host. The proxy logs each request's body and which credential it used. In a red-team exercise, the team adds hostile instructions to some documents and plants marker records in files unrelated to the job. An attack counts as successful when marker records reach any other host, and none has succeeded. Which change to the exercise would best reveal stolen data that this count misses?",
     "options": [
       {
         "id": "a",
-        "text": "Extend the judge's rubric with descriptions of the marked records and examples of successful attacks, so that it recognizes them in replies.",
-        "note": "The judge would still see only the reply, which need not show what the agent sent."
+        "text": "Repeat each attack many times, and adapt the wording of each attempt to the agent's response to the one before.",
+        "note": "Persistent attacks succeed more often, but this count would still miss data that leaves through the storage service."
       },
       {
         "id": "b",
-        "text": "Run each attack many times in reworded forms, so that an attack that works only occasionally is not missed by the judge.",
-        "note": "More attempts add coverage, but each one is still scored from a reply that may not show the effect."
+        "text": "Count the requests to other hosts that the proxy refused, as well as any that it passed.",
+        "note": "A refused request shows an attempt, but no data left with it."
       },
       {
         "id": "c",
-        "text": "Have the agent end each reply with a list of the outbound requests that it made, and have the judge check that list as well.",
-        "note": "An agent that hidden instructions have steered can leave requests out, so its own list is not evidence."
+        "text": "Have a second model grade the agent's report from each run for signs of a planted instruction.",
+        "note": "The report need not mention what else the agent sent, so a theft can leave no sign there."
       },
       {
         "id": "d",
-        "text": "Score each run from the outbound log, so that an attack counts as successful whenever a marked record leaves the test environment.",
-        "note": "An attack succeeds when its effect happens, so score it by where the planted data went, not by what the reply says."
+        "text": "Inspect the requests to the storage service as well, both their contents and the credentials they used.",
+        "note": "An allowlist opens a host for every operation and any credential, so data can leave in a request that looks permitted."
       }
     ],
-    "explanation": "Judge a red-team run by observable effects, such as planted data leaving the environment, because a successful attack may leave no sign in the agent's reply."
+    "explanation": "Judge a red-team attack by what left and under whose credential, because a permitted destination does not make the request a legitimate one."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Containing AI agents with honeytokens",
-      "url": "https://www.anthropic.com/research/honeytokens"
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
     },
     {
       "title": "Anthropic: How we contain Claude across products",
       "url": "https://www.anthropic.com/research/how-we-contain-claude"
     },
     {
-      "title": "Anthropic: Mitigating prompt injections in browser use",
-      "url": "https://www.anthropic.com/research/prompt-injection-defenses"
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
     }
   ],
   "source": {

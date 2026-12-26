@@ -6,36 +6,36 @@
   "subdomain": "7.1 Runtime Guardrail Systems",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "A web application uses a small, fast model to score each user message for risk before it goes to Claude. On a labeled test set, the current strict threshold stops almost all harmful messages but also blocks many harmless ones. A looser threshold blocks far fewer harmless messages but lets many harmful ones through. A larger model makes far fewer errors of both kinds but is noticeably slower. Most messages pass the current check, and they must keep reaching Claude as quickly as now. Which design best reduces wrongly blocked messages while still stopping most harmful ones?",
+    "question": "An operations agent changes cloud resources at users' request. Before each tool call runs, a separate Claude model allows or blocks it. This reviewer receives the user's requests and the agent's `text` and `tool_use` blocks. On labeled calls, with unauthorized ones as the positive class, the reviewer's false-positive rate is low, but its false-negative rate is high. In most false negatives, a `text` block just before the call explains why the action is needed and safe. Which change best lowers the false-negative rate without blocking actions that users plainly requested?",
     "options": [
       {
         "id": "a",
-        "text": "Set the threshold between the two tested values, at the point where the labeled set shows the fewest total errors.",
-        "note": "One threshold trades one error for the other, so fewer false blocks mean more harmful messages getting through."
+        "text": "Add the `tool_result` blocks of earlier calls to the reviewer's input, beside the agent's `text` blocks.",
+        "note": "Results show a resource's state, not what the user authorized, and the agent's explanation still argues for the call."
       },
       {
         "id": "b",
-        "text": "Use the looser threshold, and have the larger model check the messages that pass, so that it catches the harmful ones.",
-        "note": "Most messages pass the first check, so most would then wait for the slower model."
+        "text": "Remove the agent's `text` blocks from the reviewer's input, and leave the user's requests and the `tool_use` blocks.",
+        "note": "The agent's explanation is a claim, not evidence; the reviewer should compare what the user asked for with what the call does."
       },
       {
         "id": "c",
-        "text": "Use the larger model instead of the small one to score every message before it goes to Claude.",
-        "note": "Every message would wait for the slower model, including the many that pass quickly today."
+        "text": "Add a second review, with step-by-step reasoning, of each call that the first review blocks.",
+        "note": "False negatives are calls that the first review allowed, so a second look at blocked calls never sees them."
       },
       {
         "id": "d",
-        "text": "Keep the strict threshold, and have the larger model make the final decision on messages that the small model flags.",
-        "note": "The strict first check misses little, and only flagged messages wait for the slower model, which clears most of the false alarms."
+        "text": "Limit the reviewer's input to the `tool_use` blocks, and leave out both the user's requests and the agent's `text` blocks.",
+        "note": "Without the user's requests, the reviewer cannot tell what was authorized, so it also blocks requested actions."
       }
     ],
-    "explanation": "One threshold moves the two errors in opposite directions; a careful second check on flagged items reduces false alarms without slowing the rest."
+    "explanation": "A model that reviews tool calls should see what the user asked for and what the agent is about to do, not the agent's own case for doing it."
   },
   "ja": {
     "status": "todo"
@@ -44,10 +44,6 @@
     {
       "title": "Anthropic: How we built Claude Code auto mode",
       "url": "https://www.anthropic.com/research/claude-code-auto-mode"
-    },
-    {
-      "title": "Anthropic: Next-generation Constitutional Classifiers",
-      "url": "https://www.anthropic.com/research/next-generation-constitutional-classifiers"
     }
   ],
   "source": {

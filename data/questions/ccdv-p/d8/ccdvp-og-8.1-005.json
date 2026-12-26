@@ -6,36 +6,36 @@
   "subdomain": "8.1 Parallel Agent Orchestration for Engineering Work",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "a"
+    "c"
   ],
   "en": {
-    "question": "Every night, a team runs a dynamic workflow in Claude Code to check a large repository for race conditions. Its script reads a list of modules, starts one agent per module in parallel, and writes the agents' results into one report. A module with no findings still gets an entry that says so. Last night's run ended as completed, and the report mentioned no errors, but several modules on the list had no entry at all. Which change best keeps a module from going unchecked without anyone noticing?",
+    "question": "A dynamic workflow in Claude Code looks for deprecated API calls in every module of a large repository. Its script starts one agent per module with `const results = await pipeline(modules, audit)` and returns `results.filter(Boolean)`. Claude writes the report from the returned list. Modules without deprecated calls also get a line. Every run ends as completed. The script's log shows that `results` has as many elements as the module list, yet the report has fewer lines, and different modules are missing each time. Which change best ensures that the report accounts for every module?",
     "options": [
       {
         "id": "a",
-        "text": "Have the script compare the results with the module list, rerun missing modules, and report those still missing.",
-        "note": "A completed run does not mean that every item was completed, so coverage must be checked against the original list."
+        "text": "Put the `pipeline()` call in a `try` block, and have the `catch` block return the modules whose agents failed.",
+        "note": "The call returned a full-length array, so no exception was thrown and there is nothing to catch."
       },
       {
         "id": "b",
-        "text": "Have each agent include any errors in its result, so that the report shows which modules were not checked.",
-        "note": "An agent that fails returns no result, so nothing carries its error into the report."
+        "text": "Set a longer `stallMs` on each `agent()` call, to give agents on large modules more time without output.",
+        "note": "Agents also fail for other reasons, such as API errors, and their modules would still vanish without a sign."
       },
       {
         "id": "c",
-        "text": "Alert the team whenever a run ends in any state other than completed, since the report alone can miss failures.",
-        "note": "This run did end as completed; that state describes the whole run, not each agent."
+        "text": "Before the filter, match the elements to the modules by position, and return each module without a result as not checked.",
+        "note": "An agent that fails in a fan-out leaves an empty element (`null`), so the script must report it before anything drops it."
       },
       {
         "id": "d",
-        "text": "Allow each agent a longer silence before the workflow treats it as stalled, giving slow agents time to finish.",
-        "note": "Fewer agents might fail this way, but any that still fail would go missing just as silently."
+        "text": "Add a `schema` with a required status field to each `agent()` call, to get a status for every module.",
+        "note": "A schema shapes the answer of an agent that finishes; a failed agent still leaves an empty element."
       }
     ],
-    "explanation": "When an agent fails inside a workflow's `parallel()` or `pipeline()` call, its result becomes `null` and the run continues, so the script must look for gaps itself."
+    "explanation": "A completed fan-out does not mean that every agent succeeded, so compare the results with the list of inputs and report the gaps."
   },
   "ja": {
     "status": "todo"

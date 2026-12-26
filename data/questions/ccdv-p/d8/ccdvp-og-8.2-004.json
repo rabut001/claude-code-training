@@ -6,48 +6,52 @@
   "subdomain": "8.2 Verification and AI Code Review Operations",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "Coding agents create more pull requests than a team's engineers can review. To cut the queue, a classifier that calls Claude reads each description and diff. A change rated routine merges once its tests pass; a risky one waits for an engineer's approval. Last week, an agent described a change in the payments folder, which holds all payment code, as a small cleanup. It was rated routine and merged, although it altered refund calculations. An engineer must approve every change to payment code, but routine changes elsewhere must still merge without waiting. Which change best meets both needs?",
+    "question": "Claude reviews every pull request in a delivery pipeline and returns a verdict, pass or block. In a trial on past pull requests, half with a known bug and half healthy, precision and recall were high, so the team required a pass for merging. Since then, engineers have overridden most blocks. To find out why, other engineers labeled a large random sample of live pull requests without seeing the verdicts. Against these labels, recall and the false-positive rate match the trial, but precision is far lower. What is the most likely root cause of the overrides?",
     "options": [
       {
         "id": "a",
-        "text": "Have the classifier report its confidence with each rating, and send every routine rating with low confidence to an engineer for approval.",
-        "note": "The classifier can be confident and wrong, so a payment change could still merge with no approval."
+        "text": "Claude is worse at telling buggy changes from healthy ones in live code than in the older code of the trial.",
+        "note": "Recall and the false-positive rate measure this ability, and both are the same as in the trial."
       },
       {
         "id": "b",
-        "text": "Require an engineer's approval for any change in the payments folder by a fixed path rule, and use the rating only for other files.",
-        "note": "A fixed rule on paths guarantees the approval that sensitive code needs, while the model's rating still sorts the remaining changes."
+        "text": "Engineers have grown used to overriding the check, and they no longer look at whether a block is right.",
+        "note": "Precision is also low against labels from engineers who never saw the verdicts, so most blocks really are wrong."
       },
       {
         "id": "c",
-        "text": "Require an engineer's approval for every pull request, and show the classifier's rating to the engineer to help decide what to read first.",
-        "note": "Payment changes would be covered, but routine changes would wait again in the queue."
+        "text": "The trial set held a much larger share of buggy pull requests than there is among the live ones.",
+        "note": "When few changes have bugs, even a low false-positive rate can yield mostly wrong blocks; calibrate on the live mix before gating."
       },
       {
         "id": "d",
-        "text": "Give the classifier only the diff and not the description, so that it rates what the code does and not what the agent says about it.",
-        "note": "One misleading input is gone, but the approval for payment code would still depend on the model's rating."
+        "text": "The trial set held too few pull requests, and the high scores that the team saw there were a result of chance.",
+        "note": "The large live sample gave the same recall and false-positive rate, so the trial had measured Claude correctly."
       }
     ],
-    "explanation": "A model's rating may sort ordinary changes, but it must not remove a required approval, so a fixed rule should set the minimum for sensitive code."
+    "explanation": "Precision is the share of blocks that are right, so it falls when bugs are rarer, even if recall and the false-positive rate stay the same."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Claude Approvals and your GitHub rules",
-      "url": "https://code.claude.com/docs/en/approvals-github-rules.md"
+      "title": "Claude Code: Test and tune code review with /eval-builder",
+      "url": "https://code.claude.com/docs/en/eval-builder.md"
     },
     {
-      "title": "Claude Code: Claude Approvals",
-      "url": "https://code.claude.com/docs/en/approvals.md"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: How we built Claude Code auto mode",
+      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
     }
   ],
   "source": {

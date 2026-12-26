@@ -7,25 +7,30 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Every night, a team runs a dynamic workflow in Claude Code to check a large repository for race conditions. The workflow's script reads a list of modules, starts one agent per module in parallel, and writes the agents' results into one report. A module with no findings still gets an entry that says so. Last night's run ended as completed, and the report mentioned no errors. A developer then noticed that several modules on the list had no entry in the report at all.",
+  "situation": "A team runs a dynamic workflow in Claude Code that looks for deprecated API calls in every module of a large repository. The workflow script starts one agent per module with `const results = await pipeline(modules, audit)`, and then returns `results.filter(Boolean)`. Claude writes the report from what the script returns. A module without deprecated calls still gets a line in the report. Every run ends as completed. The script's log shows that `results` always has as many elements as the module list, yet the report has fewer lines, and different modules are missing each time.",
   "keep": [
-    "The workflow's script starts one agent per module in parallel and writes their results into one report.",
-    "A module with no findings still gets an entry.",
-    "The run ended as completed and the report mentioned no errors, but several modules on the list have no entry."
+    "The script starts one agent per module through `pipeline()` and returns the filtered array, from which the report is written.",
+    "A module with no findings still gets a line.",
+    "`results` is as long as the module list, while the report has fewer lines.",
+    "The run ends as completed."
   ],
   "withhold": [
-    "That the agents for the missing modules failed.",
-    "That a failed agent leaves an empty result and the run continues.",
-    "That 'completed' describes the run and not each module."
+    "That the empty elements stand for agents that failed.",
+    "That the filter is what removes the missing modules.",
+    "That nothing is thrown when an agent fails inside `pipeline()`."
   ],
-  "question": "Which change best keeps a module from going unchecked without anyone noticing?",
-  "tests": "Fleet-level failure modes: in a parallel fan-out, an agent that fails leaves an empty result and the run still completes. Coverage has to be checked by comparing the results with the list of items.",
+  "show": [
+    "const results = await pipeline(modules, audit)",
+    "results.filter(Boolean)"
+  ],
+  "question": "Which change best ensures that the report accounts for every module?",
+  "tests": "Fleet-level failure modes: in a fan-out, an agent that fails leaves an empty element in the results, and the run goes on and completes. Filtering out empty elements removes the only sign of the failure.",
   "correct": [
     {
-      "point": "Have the script compare the results with the module list, rerun missing modules, and report those still missing.",
+      "point": "Before the filter, match the elements to the modules by position, and return each module without a result as not checked.",
       "basis": [
         "S132"
       ]
@@ -33,8 +38,8 @@
   ],
   "wrong": [
     {
-      "point": "Have each agent include any errors in its result, so that the report shows which modules were not checked.",
-      "why_wrong": "An agent that fails returns no result, so there is nothing to carry its error into the report.",
+      "point": "Put the `pipeline()` call inside `try` and `catch`, and have the script return the module of each agent that throws an error.",
+      "why_wrong": "`pipeline()` returned a full-length array, so no exception reached the script. A failed agent leaves an empty element, and there is nothing to catch.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -42,19 +47,19 @@
       ]
     },
     {
-      "point": "Alert the team whenever a run ends in any state other than completed, since the report alone can miss failures.",
-      "why_wrong": "This run did end as completed. The state covers the whole run, not each agent in it.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Pass a longer `stallMs` to each `agent()` call, so that agents on large modules are not ended before they produce output.",
+      "why_wrong": "This makes one cause rarer. An agent can also end on an API error or when it is stopped, and its module would still disappear without a sign.",
+      "kind": "knowledge",
+      "trap": "rarer-not-removed",
       "basis": [
         "S132"
       ]
     },
     {
-      "point": "Allow each agent a longer silence before the workflow treats it as stalled, giving slow agents time to finish.",
-      "why_wrong": "Fewer agents might fail this way, but any agent that still fails, for this or another reason, would go missing just as silently.",
-      "kind": "judgment",
-      "trap": "rarer-not-removed",
+      "point": "Pass a `schema` with a required status field to each `agent()` call, so that every module comes back with a status.",
+      "why_wrong": "A schema shapes the answer of an agent that finishes. An agent that fails gives no object at all, and the filter still removes its element.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S132"
       ]
@@ -67,15 +72,15 @@
     }
   ],
   "avoid": [
-    "Outside the guide's own text: what a failed agent leaves behind in a workflow. Say in the note or the explanation that `parallel()` and `pipeline()` put `null` in its place and the run goes on.",
-    "Correct option: S132 states the `null` result and that a script may drop it. The comparison with the list is our reading of those two facts; no source recommends it in words.",
-    "Wrong option (error in the result): ruled out by the missing entries: those agents returned nothing. Right if agents finished with partial results and kept quiet about it.",
-    "Wrong option (alert on the state): ruled out by 'ended as completed'. Right if whole runs stopped early.",
-    "Wrong option (longer silence): right if the progress view showed that agents were restarted during long, silent work. It does not make a gap visible.",
-    "Not offered, the same idea as the correct option: keeping the empty results in the report instead of dropping them.",
-    "Not offered: rerunning the whole workflow. The next gap would be just as silent.",
-    "Do not say in the stem that agents failed, or that the script drops empty results.",
-    "Do not describe the progress view as free of errors: it shows a failed agent. Only the report mentions none.",
-    "Different from 8.1-004: there, no script holds the list."
+    "Decider: the array is complete, and the report is not. So the missing modules have an empty element, which the filter drops. A clean module gets a line, so an empty element is an agent that gave no answer.",
+    "Wrong option (`try` and `catch`): ruled out by the full-length array: the call returned normally. Right if the script awaited each `agent()` call directly, where the run ends with the error.",
+    "Wrong option (longer `stallMs`): ruled out because other failures still leave an empty element, and the gap stays invisible. Right if the question were how to stop slow agents from being ended.",
+    "Wrong option (`schema`): ruled out because an agent that fails has no answer to shape. Right if agents answered in forms that the script could not read.",
+    "Do not write that a missing module means a failed agent, or that an empty element stands for a failure. Do not write the word `null` in the stem.",
+    "Not offered, partly right: relaunch the finished run, or run the missing modules again. That repairs one run after somebody has noticed the gap.",
+    "Not offered, about as good as the correct answer: give Claude the full module list and have it compare when it writes the report.",
+    "Not offered: an alert on runs that do not complete. The stem says that every run completes, so nobody would choose it.",
+    "Do not decide by the number of attempts or by agent limits. Do not use the documentation example (route handlers and missing authentication checks).",
+    "Planned topics nearby: ccdvp-og-8.1-004 (moving the plan into a script). Here the script already exists."
   ]
 }
