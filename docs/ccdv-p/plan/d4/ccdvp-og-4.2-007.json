@@ -3,77 +3,84 @@
   "domain": "d4",
   "ts": "4.2",
   "setting": "shared-gateway",
-  "material": "process",
+  "material": "error-log",
   "verified": "2026-12-26",
   "type": "multi",
   "select": 2,
-  "difficulty": 2,
-  "pattern": "direct",
+  "difficulty": 3,
+  "pattern": "symptom",
   "ask": "select-n",
-  "situation": "Several applications call Claude through a shared gateway. One of the gateway's functions lists the tasks that were agreed in a meeting: it splits the meeting's transcript into parts and calls Claude once for each part. When many calls to Claude are failing, the gateway puts this function into a reduced mode: to make fewer calls, it processes only the first part of each transcript, and it returns the tasks found there in the usual format. During the last incident, the applications saved these short lists as complete. Users relied on the lists and missed tasks. The gateway team had put a banner in each application, but it said only that the cause of a problem was being investigated.",
+  "situation": "Several applications use the Anthropic SDK and send their Claude calls through a shared gateway. During a short platform outage, Claude's failed responses had status 529 and 500. For every one of them, the gateway returned status 400 to the application, with a body that said only that Claude was unavailable. The applications' logs show exactly one attempt for each of these calls, although the SDK's retries were on, and users saw errors at once. The gateway team then gave Anthropic support the times of the failed calls and the text that the gateway had returned. Support could not find the calls.",
   "keep": [
-    "The gateway serves several applications, and only one function goes into the reduced mode.",
-    "The function normally calls Claude for each part of the transcript. The reduced mode covers only the first part, to make fewer calls, and returns its result in the usual format.",
-    "Applications saved the short lists as complete.",
-    "The gateway team writes the banner. It said only that the cause was being investigated, and users relied on the lists."
+    "The applications use the Anthropic SDK through the gateway, with retries on.",
+    "Claude answered 529 and 500; the gateway returned 400 and its own text for all of them.",
+    "The applications made exactly one attempt per call.",
+    "Support got the times and the gateway's text, and could not find the calls."
   ],
   "withhold": [
-    "That the applications could not tell a reduced result from a complete one.",
-    "What a useful notice contains."
+    "That the SDK decides from the status whether to retry.",
+    "That every Claude response carries a request ID.",
+    "Which change belongs to which symptom."
   ],
-  "question": "Which TWO changes would best help applications and users handle reduced results?",
-  "tests": "Communication during an incident: a calling system needs a signal in the response itself, and users need the affected function, the effect on them, and what to do. A cause, proven or not, gives neither of them that.",
+  "question": "Which TWO changes to the gateway or the applications would best improve the response to the next outage?",
+  "tests": "Communication during an outage: calling systems act on the status that they receive, and support finds a call by the ID that Claude's own response carried. A gateway that rewrites failures removes both.",
   "correct": [
     {
-      "point": "Add a field to every response that says whether the whole transcript was covered, so that an application can mark or redo a partial list.",
+      "point": "Return Claude's original status and error body from the gateway to the application, instead of the gateway's own.",
       "basis": [
-        "S01"
+        "S10"
       ]
     },
     {
-      "point": "Have the banner name the task list function, say that lists may be missing tasks, and tell users to check the transcript for now.",
+      "point": "Record the request ID from each failed Claude response in the gateway, and include it in support requests.",
       "basis": [
-        "S01"
+        "S10"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Have the banner give the suspected cause, marked as not yet confirmed, and update it whenever the investigation reaches a new finding.",
-      "why_wrong": "The cause does not tell users which function is affected or that a list may be incomplete, so they would still rely on it.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": []
+      "point": "Raise the SDK's retry limit in the applications, so that a call survives a longer outage.",
+      "why_wrong": "Retries were already on, and each call was still tried only once: the SDK does not repeat a call that comes back as 400, whatever the limit is.",
+      "kind": "knowledge",
+      "trap": "more-capacity",
+      "basis": [
+        "S10"
+      ]
     },
     {
-      "point": "Log every reduced response at the gateway, and alert the gateway team as soon as the reduced mode starts, so that it is never overlooked.",
-      "why_wrong": "The log and the alert reach only the gateway team. The applications and their users still cannot tell that a list is partial.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": []
+      "point": "Keep status 400, but name the original error type in the gateway's text, so that the SDK recognizes an outage.",
+      "why_wrong": "The SDK decides from the status and not from the text, so an outage would still look like a bad request.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
     },
     {
-      "point": "Describe the reduced mode in the gateway's developer guide, so that every application team knows that lists can be partial in an incident.",
-      "why_wrong": "The guide says that partial lists can occur, but not which response is one, so an application still cannot treat it differently.",
+      "point": "Create a trace ID in the gateway for each call, write it to the gateway's log, and quote it to support.",
+      "why_wrong": "The ID exists only in the gateway. Support never received it with the call, so it cannot be used to find one.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": []
+      "trap": "control-for-other-property",
+      "basis": [
+        "S10"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "avoid": [
-    "The two correct options are independent: the field lets the applications stop saving partial lists as complete, and the banner lets users act. Each answers one of the two symptoms.",
-    "Wrong option (suspected cause): the most tempting one, because it looks open and informative. Right if users needed the cause to choose what to do.",
-    "Wrong option (log and alert): right if the gateway team had not known that the reduced mode was on.",
-    "Wrong option (developer guide): right only as an addition, to explain what the response field means.",
-    "The question is about handling reduced results, so the reduced mode stays. Not offered: ending the mode, a smaller backup model, more retries, or which functions to degrade (planned under 2.1).",
-    "Not offered: returning an error in place of the partial list. It ends the reduced mode.",
-    "Not offered: a sentence added to the list by a prompt. It is a weaker form of the response field.",
-    "Do not offer meetings, contact persons, or escalation."
+    "Each correct option repairs one symptom on its own: the status repairs the missing retries, the request ID repairs the search by support.",
+    "Wrong option (retry limit): ruled out by one attempt per call although retries were on. Right if the applications had received 529 and used up their retries.",
+    "Wrong option (error type in the text): right if the callers were people who read the message.",
+    "Wrong option (trace ID): right for following a call through the team's own services.",
+    "Do not offer an `x-should-retry` header on the 400: the SDK follows it, so it would also work.",
+    "Not offered: retries in the gateway itself, which would also help.",
+    "Do not decide the item by the exact spelling of a header or field. The correct option may say `request-id`, but the wrong options do not differ from it by spelling only.",
+    "Keep apart from 2.3-007 (a gateway that drops new headers and fields) and 2.1-004 (how long to wait)."
   ]
 }

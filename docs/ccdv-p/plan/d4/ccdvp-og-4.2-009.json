@@ -10,75 +10,86 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "evaluate-proposal",
-  "situation": "A web application sends its requests to Claude through a router that another team runs. The router chooses one of several routes for each request, and each route has its own prompt and model settings. One day, without notice, one route went back to outdated settings. Its calls kept succeeding, but the answers became poor, and the application team learned of it only from user complaints. Before each release, the application team runs an evaluation suite that calls Claude directly with the correct settings. It passed both before and after that day. The draft postmortem proposes one action: add the requests from the complaints to this suite as new cases.",
+  "situation": "A web application streams Claude's answers to users through the Anthropic SDK. Some users have reported answers that stopped in the middle of a sentence. The application logs each call to Claude. For each of these answers, the log shows a single request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` that was raised while the application was reading the stream. The draft of the postmortem proposes two actions to deal with such answers: raise `max_retries`, and add an alert on the rate of 5xx responses from Claude.",
   "keep": [
-    "Another team runs the router, which chooses a route with its own prompt and model settings for every request.",
-    "One route went back to outdated settings without notice.",
-    "The calls on that route kept succeeding, and only user complaints revealed the poor answers.",
-    "The suite runs before each release, calls Claude directly with the correct settings, and passed before and after that day.",
-    "The draft's only action is to add the requests from the complaints to this suite."
+    "The answers stopped in the middle of a sentence; the application's log of its Claude calls shows a response status of 200 for them.",
+    "A single request per answer, although the SDK's retries were on.",
+    "`overloaded_error` was raised while the application was reading the stream.",
+    "The draft's two actions: raise `max_retries`, and alert on the rate of 5xx responses."
   ],
   "withhold": [
-    "That the suite cannot see a fault on a route.",
-    "That quality in production was not being measured."
+    "That the SDK does not retry after a stream has started.",
+    "That these failures never count as 5xx.",
+    "That both actions miss the failure."
   ],
-  "question": "How should you evaluate this proposal?",
-  "tests": "Monitoring coverage and postmortem findings: an evaluation before release cannot find a fault that exists only on the production path. That fault needs a quality check that runs on that path.",
+  "question": "How should the team evaluate these two actions for answers like these?",
+  "tests": "Monitoring coverage and postmortem findings: each action has to act on the failure that happened. An error that arrives after a stream has started is outside the SDK's retries and outside status-code monitoring.",
   "correct": [
     {
-      "point": "It leaves the gap open, because the suite calls Claude directly. Quality checks should also run continuously on the answers that the live application gives.",
+      "point": "Neither action reaches these answers: recover in the code that reads the stream, and alert on errors raised there.",
       "basis": [
-        "S01",
-        "S208"
+        "S10",
+        "S11",
+        "S24"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "It closes the gap, because the best cases come from real failures. If a route goes wrong again, these cases will fail and stop the next release.",
-      "why_wrong": "The suite calls Claude directly with the correct settings, so these cases pass whatever settings a route has.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Only the retry change reaches these answers: keep it, and alert on errors raised while streams are read.",
+      "why_wrong": "The retries were on and no second request was sent, so a higher limit changes nothing for a stream that has started.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S205"
+        "S10",
+        "S11"
       ]
     },
     {
-      "point": "It is a good start, but the suite's pass mark is too low. Raising it as well would show when the answers from one route are only slightly worse than usual.",
-      "why_wrong": "The fault did not come from a release, and the suite never saw a poor answer. A higher pass mark changes neither.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "Only the alert reaches these answers: keep it, and recover in the code that reads the stream.",
+      "why_wrong": "The status of these responses was 200, so the alert would have stayed silent through this incident.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10",
+        "S24"
+      ]
     },
     {
-      "point": "It acts in the wrong place, because the fault appeared only in production. An alert on the error rate of live calls should replace it, to warn the team at once.",
-      "why_wrong": "The calls on the faulty route kept succeeding, so the error rate would not have moved.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Both actions reach these answers: an overload is a server error that the SDK retries and the alert counts.",
+      "why_wrong": "That holds for a request that is refused before the stream starts. Here the response had started with 200, and nothing was sent again.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S208"
+        "S10",
+        "S24"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: A postmortem of three recent issues",
-      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     },
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
     }
   ],
   "avoid": [
-    "Deciding facts: the suite calls Claude directly with the correct settings, and the calls on the faulty route kept succeeding.",
-    "Wrong option (closes the gap): the most tempting one, because turning real failures into cases is good advice [S205]. Right if the fault had been in the prompt that the suite tests.",
-    "Wrong option (pass mark): right if a release had caused the fault and had passed the suite narrowly.",
-    "Wrong option (error rate): right if the calls on the faulty route had failed.",
-    "Another team runs the router and gave no notice, so the application team has no edit of its own at which to test the routes. This fact only closes that simpler action; it does not decide between the options.",
-    "Not offered, about as good: running the suite itself through the production router on a schedule. It is another form of the correct option.",
-    "Do not say what the outdated settings were, and do not use a context window, a server type, or load balancing [S208].",
-    "Do not offer an agreement with the other team, and do not ask for a threshold or an indicator (planned under 3.2).",
-    "Do not write in the stem that the suite cannot see the routes or that live quality is not measured."
+    "The two log facts decide it: one request per answer (retries) and status 200 (alert). Do not explain either of them.",
+    "Wrong option (keep the retries): right if the requests had failed with 529 before the stream started and the retries had run out.",
+    "Wrong option (keep the alert): right if the failures had come back as 529.",
+    "Wrong option (adopt both): right for calls that do not stream.",
+    "The code that reads the stream can continue the answer or send the request again; do not say in detail how, and do not make the choice between them matter.",
+    "Every option judges whether the actions reach the answers that stopped. Calls that were refused before the stream started are outside the question: both actions suit those, so do not say that either action is useless in general.",
+    "Do not use the end of a block, `message_stop`, or `stop_reason` (CCDV-F 2612 sample 1).",
+    "Do not mix in length stops or declined requests (CCDV-P sample 1).",
+    "Not offered: a fallback model, which would also need the code that reads the stream.",
+    "Do not write that it was a busy or overloaded day, and do not write 'the platform': readers then think of calls refused with 529, for which the 5xx alert would sound."
   ]
 }

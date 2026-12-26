@@ -9,45 +9,49 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "A web application sends requests to Claude through another team's router, which picks a route for each request. Each route has its own prompt and model settings. One day, without notice, one route went back to outdated settings. Its calls kept succeeding, but the answers became poor, and only user complaints revealed this. Before each release, an evaluation suite calls Claude directly with the correct settings. It passed before and after that day. The draft postmortem proposes one action: add the requests from the complaints to this suite. How should you evaluate this proposal?",
+    "question": "A web application streams Claude's answers to users through the Anthropic SDK. Some users have reported answers that stopped in the middle of a sentence. For each of these answers, the application's log of its Claude calls shows one request, although the SDK's retries were on, a response status of 200, and an `overloaded_error` raised while the stream was being read. The draft postmortem on these answers proposes two actions: raise `max_retries`, and add an alert on Claude's rate of 5xx responses. How should the team evaluate these two actions for answers like these?",
     "options": [
       {
         "id": "a",
-        "text": "It is a good start, but the suite's pass mark is too low. Raising it as well would show when the answers from one route are only slightly worse than usual.",
-        "note": "No release caused the fault, and the suite never saw a poor answer, so a higher mark changes nothing."
+        "text": "Both actions reach these answers: an overload is a server error that the SDK retries and the alert counts.",
+        "note": "That is true of a request refused before the stream starts; here the status was 200."
       },
       {
         "id": "b",
-        "text": "It acts in the wrong place, because the fault appeared only in production. An alert on the error rate of live calls should replace it, to warn the team at once.",
-        "note": "The calls on the faulty route kept succeeding, so the error rate would not have moved."
+        "text": "Only the alert reaches these answers: keep it, and recover in the code that reads the stream.",
+        "note": "The status of these responses was 200, so the alert would stay silent."
       },
       {
         "id": "c",
-        "text": "It closes the gap, because the best cases come from real failures. If a route goes wrong again, these cases will fail and stop the next release.",
-        "note": "The suite calls Claude directly with the correct settings, so these cases pass whatever settings a route has."
+        "text": "Neither action reaches these answers: recover in the code that reads the stream, and alert on errors raised there.",
+        "note": "An error that arrives after a stream has started is outside the SDK's retries and outside status-code monitoring."
       },
       {
         "id": "d",
-        "text": "It leaves the gap open, because the suite calls Claude directly. Quality checks should also run continuously on the answers that the live application gives.",
-        "note": "A fault that exists only on the production path can be found only by a check that runs on that path."
+        "text": "Only the retry change reaches these answers: keep it, and alert on errors raised while streams are read.",
+        "note": "Retries were on and no second request was sent, because the SDK does not retry once a stream has started."
       }
     ],
-    "explanation": "Match each postmortem action to the place where the fault occurred: a suite covers only what it runs, so a fault on the live path needs a live quality check."
+    "explanation": "Check each postmortem action against the failure as it was recorded: an action helps only if it acts at the point where the error appeared."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: A postmortem of three recent issues",
-      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     },
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
     }
   ],
   "source": {

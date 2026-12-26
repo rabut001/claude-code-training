@@ -2,82 +2,95 @@
   "id": "ccdvp-og-3.2-005",
   "domain": "d3",
   "ts": "3.2",
-  "setting": "tool-agent",
+  "setting": "chat-assistant",
   "material": "metrics",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 3,
   "pattern": "symptom",
-  "ask": "best-approach",
-  "situation": "An agent built on Claude edits configuration files from written requests. It decides which tools each task needs, and one of them tests a finished edit. Since the agent moved to a new model, its tasks still finish with no errors logged, but many more are reopened because the edit was wrong. When engineers run the same test tool on those tasks, it finds nearly every mistake. Yet in the agent's own runs, the tool reports far fewer results, good or bad, than before the move.",
+  "ask": "root-cause",
+  "situation": "A chat assistant calls the Messages API from its own workspace. A release moved every request to a new model, and added a `fallbacks` parameter that names the previous model. A dashboard counts the stop reasons and the errors in the responses that the assistant receives. Since the release, it shows `overloaded_error` about as often as before, and not a single `refusal`. Over the same weeks, the usage report for the workspace shows output tokens for the previous model every day.",
   "keep": [
-    "The agent decides which tools each task needs; one tool tests a finished edit.",
-    "Tasks still finish and no errors are logged, by the agent or its tools, but many more are reopened since the move to a new model.",
-    "Run by hand, the test tool finds the mistake; in the agent's own runs it reports far fewer results of any kind, good or bad, than before the move."
+    "Every request names the new model, and `fallbacks` names the previous model.",
+    "The dashboard counts the stop reasons and the errors in the responses that the assistant receives.",
+    "Since the release: `overloaded_error` about as often as before, and no `refusal`.",
+    "The usage report for the assistant's own workspace shows output tokens for the previous model every day."
   ],
   "withhold": [
-    "That the agent now rarely calls the test tool.",
-    "That a call that is never made gives no error and no result."
+    "What makes the API use a model named in `fallbacks`.",
+    "That the new model declines some requests.",
+    "That the response carries the stop reason of the model that answered."
   ],
-  "question": "Which metric, compared with the old model, would most directly have shown why more tasks are reopened?",
-  "tests": "Drift after model updates: a change in behavior raises no error, and a tool that is no longer called cannot fail, so watch what the agent does against the old model's baseline.",
+  "question": "Which reading best explains these records together?",
+  "tests": "Drift after model updates: an indicator that counts the stop reasons of final responses cannot see what the new model declined once a server-side fallback answers. The fallback runs after a decline, not after an overload, and the response carries the stop reason of the answer that came back.",
   "correct": [
     {
-      "point": "The number of calls to each tool per task, so that a shift away from the old model's pattern of work raises an alert.",
+      "point": "The new model declines some requests, the previous model answers them, and each response carries the stop reason of that answer.",
       "basis": [
-        "S205",
-        "S32"
+        "S16",
+        "S15"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "The error rate and response time of each tool, so that a tool that fails or slows down under the new model is found early.",
-      "why_wrong": "A call that is never made neither fails nor takes time, so both numbers stay normal.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "The new model is overloaded at times, and the API then moves those requests to the previous model, whose answers end normally.",
+      "why_wrong": "`fallbacks` acts when the requested model declines. An overload comes back to the application as usual, which is why `overloaded_error` appears as often as before.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S205"
+        "S16"
       ]
     },
     {
-      "point": "The share of tasks that the agent reports as complete, so that a fall below the old level is noticed early.",
-      "why_wrong": "The agent ends its tasks as before and does not know that the edits are wrong, so the share does not fall.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "The SDK sends a request that failed on the new model to the previous one, and the dashboard sees only the last response.",
+      "why_wrong": "An SDK retry sends the same request again, so it still names the new model. The SDK does not read `fallbacks` to choose another one.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S205"
+        "S10",
+        "S16"
       ]
     },
     {
-      "point": "The tokens and running time of each task, with an alert when a task needs clearly more of either than it did before the move.",
-      "why_wrong": "Leaving out a step makes a task shorter and cheaper, so an alert on a rise stays quiet.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "The previous model screens every request first, and the new model receives only the requests that passed, so it has nothing to decline.",
+      "why_wrong": "The order is the other way round: the model in `fallbacks` takes over only after the requested model has declined. It does not screen requests.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S205"
+        "S16"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
     },
     {
-      "title": "Claude API: Optimizing for cost and intelligence",
-      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
     }
   ],
   "avoid": [
-    "Wrong option (error rate and response time): fails because the test tool is rarely called, and no errors are logged. Right if the tool had started to fail or slow down. This is the most tempting option.",
-    "Wrong option (reported as complete): fails because the tasks still finish. Right if the agent had begun to give up on tasks.",
-    "Wrong option (tokens and running time): fails because skipping a step uses less, not more. Right if the new model had begun to loop or to call too many tools.",
-    "The last two facts in the stem belong together: the tool can find the mistakes, but it reports fewer results of any kind in the agent's runs. So the agent rarely runs it, rather than ignoring its results or testing an unfinished edit. With no errors logged, failed calls cannot explain the fall.",
-    "Not offered, about as good as the correct option: scoring a sample of finished edits, the share of tasks that include a test, or a fall in the results that the test tool reports.",
-    "Not offered, it shows the harm and not the behavior: the share of reopened tasks by model.",
-    "Not offered, fixes and not monitoring: a prompt that asks for the test, or code that always runs the tool after an edit.",
-    "Do not say in the stem that the tool is called less often. Do not mention a default effort level (2.3)."
+    "Decided by putting three records together: no request names the previous model as its main model, yet it writes output; overloads still reach the assistant; no response ends with `refusal`. Only a decline that the previous model then answered fits all three.",
+    "Wrong option (overload): the most tempting. Ruled out by what `fallbacks` reacts to, and the unchanged `overloaded_error` count points the same way. Right if the application itself changed models on overload.",
+    "Wrong option (SDK retries): right if the client chose the model for the second attempt.",
+    "Wrong option (screening first): right if the application sent each request to the previous model as a filter.",
+    "In the English, do not say when a fallback runs, and do not say that `refusal` appeared before the release.",
+    "Do not write that a model changed under the same ID (S34).",
+    "In the English, do not write what the team concluded from the dashboard: it would point at the correct option.",
+    "The usage report as evidence: each attempt is billed at its own model's prices (S16), and usage can be split by model and workspace (S42). This is an inference from the two.",
+    "In the notes, do not write that the requested model always gets each request first: after a decline, later requests in that conversation can go straight to the fallback model for a time (S16).",
+    "G-2.1-a: ask only how to read the records. Do not judge whether a declined request should go to a second model.",
+    "Near neighbours: 2.1-006, 4.1-007, and 7.1-005 ask how to handle a declined response. Here the question is what an indicator fails to show after a model update.",
+    "Not offered, the repair and not the reading: counting the answers of the fallback model, or splitting the dashboard by the model that answered."
+  ],
+  "gaps": [
+    {
+      "id": "G-2.1-a",
+      "handling": "compatible"
+    }
   ]
 }

@@ -6,44 +6,48 @@
   "subdomain": "4.2 Incident Response and Learning Loops",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "a"
   ],
   "en": {
-    "question": "A service answers questions for many tenants by calling Claude with one shared system prompt. On Monday, the team released a new version, and the quality scores of one group of tenants fell the same day. The scores of a second group, the only tenants that upload documents, stayed normal until Thursday and then fell. On Friday, the team restored the previous prompt, and traces confirm that all requests use it. The first group's scores recovered, but the second group's are still low. Which next step is most likely to show why?",
+    "question": "An agent on the Messages API works for hours on a single user request, with thinking on. Since a release, it repeats finished checks and reverses its own decisions. At every step, `cache_read_input_tokens` now covers only the tools and system prompt, and `cache_creation_input_tokens` covers the history. The team opened a quality ticket and a cost ticket. In the trace, each request contains every earlier message, tool call, and result, but lacks one `thinking` block that the previous request contained. The blocks' `thinking` field is empty. What is the most likely root cause?",
     "options": [
       {
         "id": "a",
-        "text": "Test the edits in Monday's prompt one at a time on questions about uploaded documents, to find the edit that lowered the scores.",
-        "note": "This group scored well on Monday's prompt until Thursday, and its requests no longer use that prompt."
+        "text": "The application prunes older thinking from the history before it sends each request.",
+        "note": "Claude loses the reasons for its earlier decisions, and the prefix changes at each step, so the history after that point is cached again."
       },
       {
         "id": "b",
-        "text": "Run questions about uploaded documents on prompts older than the restored one, to find the last version that scored well.",
-        "note": "The restored prompt served this group well before Monday, so older versions cannot explain a drop on Thursday."
+        "text": "The thinking comes back without its text, and neither Claude nor the cache can reuse it.",
+        "note": "The empty field only hides the text; a block sent back unchanged still gives Claude its full reasoning."
       },
       {
         "id": "c",
-        "text": "Score a larger sample of all tenants' answers from before and after Thursday, to see whether the overall average really fell.",
-        "note": "The drop is limited to one group, and an average over all tenants hides it without showing a cause."
+        "text": "The history has outgrown the context window, and the application cuts its oldest part at each step.",
+        "note": "Every earlier message, tool call, and tool result is still in each request."
       },
       {
         "id": "d",
-        "text": "Review the recent changes to the handling of uploaded documents, to find the one that lowered the scores.",
-        "note": "A different start and a different group of tenants point to a separate fault, so the search should match that time and that group."
+        "text": "The effort level is too low for this work, and the last cache breakpoint sits before the history.",
+        "note": "With the last breakpoint there, the history would not be written to the cache, yet it is at every step."
       }
     ],
-    "explanation": "Quality drops that start at different times and affect different users are probably separate faults, and each needs its own cause and fix."
+    "explanation": "In triage, first check whether one change explains every symptom: thinking blocks in the history carry both Claude's earlier reasoning and part of the cached prefix."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: A postmortem of three recent issues",
-      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+      "title": "Claude API: Thinking context and caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     },
     {
       "title": "Anthropic: An update on Claude Code quality reports",

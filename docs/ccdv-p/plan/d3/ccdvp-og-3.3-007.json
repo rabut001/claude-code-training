@@ -2,82 +2,87 @@
   "id": "ccdvp-og-3.3-007",
   "domain": "d3",
   "ts": "3.3",
-  "setting": "knowledge-assistant",
+  "setting": "document-pipeline",
   "material": "fleet-telemetry",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "best-approach",
-  "situation": "An assistant built on Claude answers employees' questions from a document collection, using several search and lookup tools. From its traces, the team built a report that counts failed tool calls by tool and type of error. Timeouts of the glossary lookup tool lead by far. Most of these timeouts come from a small number of sessions, in which Claude called the tool again and again. The team wants its next fix to help as many users as possible.",
+  "ask": "most-effective",
+  "situation": "Every night, a pipeline sends one Message Batch, with one request for each document that Claude has to summarize. The `custom_id` of each request names the document and its type. The Claude API exports its spans to the team's tracing backend. A chart there uses the `custom_id` on the request spans to group them by document type. For each type, it shows the share of request spans with the status `ERROR`, and the team reads this as the share of documents that failed. This share is high for every type. For the same batches, `request_counts` still shows almost every request as `succeeded`. Each batch also has more request spans than requests, and no two of these spans belong to the same trace.",
   "keep": [
-    "The report counts failed tool calls by tool and type of error.",
-    "Most of the leading timeouts come from a small number of sessions that called the tool again and again.",
-    "The next fix should help as many users as possible."
+    "One request for each document, all in one Message Batch; the `custom_id` names the document and its type.",
+    "A chart groups the request spans by document type, using their `custom_id`, and shows for each type the share of spans with the status `ERROR`; the team reads it as the share of failed documents.",
+    "The share is high for every type, but `request_counts` shows almost every request as `succeeded`.",
+    "There are more request spans than requests, and no two of them share a trace."
   ],
   "withhold": [
-    "That a call is the wrong unit to count.",
-    "That another failure may affect more people."
+    "That the API can process one request several times, with one span for each attempt.",
+    "That an `ERROR` span can belong to a request that succeeded."
   ],
-  "question": "Which change to the report would best show what to fix next?",
-  "tests": "Aggregation and quantifying: count the unit that people experience. Many failed calls from one session are one affected session, not many.",
+  "question": "Which change makes the chart correct for each type?",
+  "tests": "Aggregation and quantifying: count the unit that matters, and take its final outcome. A span in a batch records one attempt; a failed attempt can be followed by a successful one for the same request, and only the batch's results hold the outcome.",
   "correct": [
     {
-      "point": "Count the distinct sessions and users that met each failure, instead of the failed calls, and rank the failures again.",
+      "point": "Count each request once, by its `custom_id`, and take its outcome from the batch's results instead of from its spans.",
       "basis": [
-        "S01",
-        "S205",
-        "S206"
+        "S340",
+        "S21"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Divide the failed calls of each tool by all calls to that tool, and rank the failures by this rate, not by the count.",
-      "why_wrong": "The repeated calls are in both numbers, so a few sessions still decide the rate.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Count each request once, by its `custom_id`, and treat it as failed if any of its spans has the status `ERROR`.",
+      "why_wrong": "This finds the right unit but not the outcome. A request that failed once and then succeeded still counts as failed, which contradicts `request_counts`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S206"
+        "S340"
       ]
     },
     {
-      "point": "Add up the time that users spent waiting on the failed calls of each type, and rank the failures by total time lost.",
-      "why_wrong": "The total still grows with every repeated call, so the same few sessions put the timeouts first.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Count each trace once, and treat it as failed if the last request span in the trace has the status `ERROR`.",
+      "why_wrong": "No two of these spans share a trace, so counting traces gives the same number as counting spans.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S206"
+        "S340"
       ]
     },
     {
-      "point": "Build the report from several months of traces, not only recent ones, so that the ranking rests on more failed calls.",
-      "why_wrong": "More data does not change what is counted; any session that repeats a call still weighs as much as many others.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Remove spans that were delivered twice, by trace ID and span ID, and then divide the `ERROR` spans by the rest.",
+      "why_wrong": "A span that is delivered twice keeps its trace ID, and no two of these spans share a trace. So the extra spans are not copies.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S206"
+        "S80"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
     },
     {
-      "title": "Anthropic: A statistical approach to model evaluations",
-      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
     }
   ],
   "avoid": [
-    "Correct option: decided by one fact, that a small number of sessions made most of the failed calls.",
-    "Wrong option (rate per call): right if the tools differed mainly in how much they are used, with calls spread evenly over sessions.",
-    "Wrong option (time lost): right if the goal were to cut waiting time in total.",
-    "Wrong option (longer period): right if the report held too few failures to rank.",
-    "Not offered, close to the correct option: removing repeated calls with the same arguments before counting.",
-    "Not offered, a fix and not a change to the report: a longer timeout, or a limit on repeated calls.",
-    "Do not turn this into one user or tenant that uses too much (3.2). Give no figures."
+    "Decided by the evidence: more spans than requests, each in its own trace, and nearly every request succeeded. So several spans stand for one request, and an `ERROR` span is not a failed request.",
+    "Wrong option (any `ERROR` span): the most tempting, because it repairs the unit. Right if a request were never tried again after a failure.",
+    "Wrong option (count traces): right if all attempts of one request were in one trace.",
+    "Wrong option (remove copies): right if the same span had arrived more than once; S80 gives this advice for that case.",
+    "In the English, do not write 'attempt' or 'retry' in the stem, and do not say that one `custom_id` appears on several spans.",
+    "Not offered: charting the share straight from `request_counts`. It holds totals for the whole batch, and the chart is by document type, so the outcome of each request is needed.",
+    "Not offered, nearly right: treating a request as failed only if none of its spans is `OK`.",
+    "Do not mention declined requests: the batch's results report them as `succeeded`, which would open a second question."
   ]
 }

@@ -9,45 +9,45 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "c"
+    "d"
   ],
   "en": {
-    "question": "An agent answers questions about appliance warranties by calling a lookup tool, which reads the team's product store. Only a scheduled job writes to the store, copying warranty periods from the manufacturer's catalog. For some appliances, the agent always gives a wrong period. In the traces, the call names the right appliance, and the answer repeats the period in the tool result. The store holds the same wrong period, although the catalog has shown the correct one since before the store was built. Which check should the team make next to find the origin of the wrong periods?",
+    "question": "A support assistant answers product questions. A nightly job copies the public product pages into a document store. For each question, the application searches the store and sends Claude the matching pages as `document` blocks, with citations enabled and a cache breakpoint after them. For a few products, the assistant states an old warranty period, although the public page shows the new one. In the traces of these answers, `cited_text` contains the old period for the right product, and `cache_read_input_tokens` is high. What is the most likely origin of the wrong periods?",
     "options": [
       {
         "id": "a",
-        "text": "Send the request behind one wrong answer to Claude several times, and compare the periods in its replies.",
-        "note": "The answer already repeats the tool result, so sending the request again only repeats the same wrong input."
+        "text": "Claude recalls the old period from its training data, and then adds a citation to the page that fits the answer best.",
+        "note": "The API takes `cited_text` from the document in the request, so the old period was in that document."
       },
       {
         "id": "b",
-        "text": "Compare the lookup tool's raw output for one wrong answer with the tool result in the request to Claude.",
-        "note": "The store and the answer hold the same period, so nothing between them changed it."
+        "text": "The prompt cache still holds the pages from before the change, so Claude reads the old text instead of the pages in the request.",
+        "note": "The cache matches only identical content, so it cannot replace a new page with an old one."
       },
       {
         "id": "c",
-        "text": "For one affected appliance, compare the period that the scheduled job reads with the period that it writes.",
-        "note": "Every step after the store passes on the same value, so the error entered where the job fills the store."
+        "text": "The search ranks the pages of these products too low, so Claude answers without them and fills in a likely period.",
+        "note": "The citation shows a passage about the right product, so its page did reach Claude."
       },
       {
         "id": "d",
-        "text": "Run the lookup tool outside the agent for one affected appliance, and compare its output with the row in the store.",
-        "note": "The store holds the same period as the tool result, so the tool read the right row."
+        "text": "The copies of these pages in the document store were not updated, so the application sends Claude the old period.",
+        "note": "Cited text comes from the documents sent, so an old value there places the origin in the stored data."
       }
     ],
-    "explanation": "When the call, the tool result, and the answer all agree with the store, look for the fault in how the store's data was produced."
+    "explanation": "To find the origin, follow the wrong value back to the first place where it appears; here, it was already in the document that Claude received."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
     },
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "source": {
