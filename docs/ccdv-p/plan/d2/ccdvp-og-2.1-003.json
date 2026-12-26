@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-2.1-003",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "ai-platform",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A central platform team runs a shared gateway through which a company's internal applications call Claude. Some applications are interactive, such as an IT help assistant that employees wait on. Others are jobs that tag newly archived documents; they start when the documents arrive each morning, and their results are needed by the next day. When the main model starts turning calls away because of a rate limit, the gateway sends the calls to a second model instead. On weekday mornings demand stays above the limit for about two hours, and the metrics show that the switch brings no relief: about 20% of calls are still turned away, now by both models. The team has found that the two models, and a newer third one, all draw on a single shared rate limit. The tagging jobs make up 40% of the tokens requested in those two hours. The company also has an account on another cloud platform, with a rate limit of its own and room for the morning load. The applications have been tested there, but the gateway uses it only when the main platform is down.",
+  "keep": [
+    "The gateway serves two kinds of application: interactive ones that employees wait on, and tagging jobs whose results are needed by the next day.",
+    "The two current models and the newer third one draw on a single shared rate limit.",
+    "The tagging jobs are 40% of the tokens requested in the two busy hours.",
+    "The account on the other platform has its own limit, room for the load, and tested applications, and is used only when the main platform is down."
+  ],
+  "withhold": [],
+  "question": "Which TWO changes would each give the interactive applications relief during these two hours?",
+  "tests": "A fallback helps with a rate limit only if its target has separate capacity. Work that can wait should give way to work that people are waiting on.",
+  "correct": [
+    {
+      "point": "When the main model turns calls away because of the rate limit, send them to the account on the other platform instead of to the second model.",
+      "basis": [
+        "S12",
+        "S41"
+      ]
+    },
+    {
+      "point": "Hold the tagging jobs in a queue during the busy hours, and run them later in the day when the limit has room.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the newer third model to the gateway as another fallback for calls that the first two models turn away.",
+      "why_wrong": "The third model draws on the same shared limit, so the calls meet the limit that is already used up.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Switch to the second model earlier, when the main model nears its limit, so that calls move before any are turned away.",
+      "why_wrong": "Both models draw on one limit, so moving calls between them earlier frees no capacity.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Queue every call at the gateway during the busy hours, and release calls in order of arrival as the limit allows.",
+      "why_wrong": "Demand stays above the limit for two hours, so the queue keeps growing, and employees wait behind tagging calls that could run later.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Claude Platform on AWS",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md"
+    }
+  ],
+  "avoid": [
+    "Correct option (other platform): works on its own, because that account has its own limit and room for the load.",
+    "Correct option (hold the tagging jobs), arithmetic: with 20% turned away, demand is about 1 / 0.8 = 125% of the limit; without the 40%, it is 125 x 0.6 = 75% of the limit. It works on its own.",
+    "Wrong option (third model): ruled out by the shared limit. Right if the third model had a limit of its own.",
+    "Wrong option (switch earlier): ruled out by the shared limit. Right if the second model had its own limit and the problem were the calls lost before the switch.",
+    "Wrong option (one queue in order of arrival): ruled out by two hours of demand above the limit and by employees who wait. Right if the peaks lasted seconds and every call were equally urgent.",
+    "State the shared limit as something the team found. Do not name the models or test knowledge of which models share limits.",
+    "Not offered, as good: asking for a higher rate limit, or running the tagging jobs through batch processing with limits of its own. Capacity planning belongs to 2.2.",
+    "Do not make this about layers that retry (close to ccarp2612-og-3.8-001), and offer no option about retries or backoff.",
+    "Stay away from CCDV-P sample 1: only rate limits appear here, with no refusals or length stops."
+  ]
+}
