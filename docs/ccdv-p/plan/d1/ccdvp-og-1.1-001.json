@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-1.1-001",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "web-application",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A web application's backend answers research questions with a lead agent and several workers. In each round, it starts the workers, collects their reports, and passes them to the lead together. The lead then assigns follow-up work, most of which builds on just one report. Traces show that most workers finish early, but the lead stays idle until the last one reports. That worker is waiting for one slow search, on a different source each time, and its report often contains facts that the final answer needs.",
+  "keep": [
+    "The backend passes the reports of a round to the lead together.",
+    "Most follow-up work builds on just one report.",
+    "The lead is idle while the last worker waits for one slow search.",
+    "The last report often contains facts that the final answer needs."
+  ],
+  "withhold": [
+    "That collecting the whole set causes the idle time.",
+    "That the lead could start follow-up work from some of the reports."
+  ],
+  "question": "Which change would most effectively shorten these runs?",
+  "tests": "Parallel subagent dispatch: a lead that waits for the whole set of workers moves only as fast as the slowest one. Letting it act on each result as it arrives removes that wait.",
+  "correct": [
+    {
+      "point": "Pass each report to the lead as soon as it arrives, so that it can assign follow-up work while other workers are still searching.",
+      "basis": [
+        "S201",
+        "S115"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Divide each round's work among more workers, so that each of them has less to search and the whole round finishes sooner.",
+      "why_wrong": "The round still ends with its slowest search. The last worker is waiting for one search, which cannot be divided.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S201",
+        "S115"
+      ]
+    },
+    {
+      "point": "Set a time limit for each round, so that the lead continues with the reports it has and the backend cancels any unfinished search.",
+      "why_wrong": "The slow worker's report often contains facts that the final answer needs, so the run gets shorter by losing them.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "Run the lead and the workers on a faster model, so that every agent spends less time generating its tool calls and reports.",
+      "why_wrong": "The time goes to waiting for a search, not to generating text.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (more workers): fails because one slow search holds up the round. Right if each worker had a long list of quick searches to do.",
+    "Wrong option (time limit): fails because the late report often has needed facts. Right if late reports rarely added anything.",
+    "Wrong option (faster model): fails because the wait is on a search. Right if the traces showed most of the time in model output.",
+    "Describe the waiting as what the team's own backend does, not as what a product does by default: subagents in the Agent SDK now run in the background by default [S115].",
+    "Not offered, speeding up or caching the slow search: the slow source differs each time.",
+    "Not offered, about as good as the correct option: letting each worker do its own follow-up work.",
+    "The correct option does not claim that the final answer can skip the slow report. The final answer still waits for it; only the follow-up work overlaps with it."
+  ]
+}

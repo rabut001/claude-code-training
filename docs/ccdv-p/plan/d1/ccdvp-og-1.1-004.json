@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-1.1-004",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "background-jobs",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A queued job uses one agent to translate a product manual in four stages. It builds a glossary from the manual, translates the chapters one by one with that glossary, revises the full translation for consistency, and summarizes the revisions for the release notes. Translating takes most of the run, and the chapters can be translated in any order. To make the job finish sooner, a developer proposes replacing the agent with four workers, one for each stage, all started at the same time.",
+  "keep": [
+    "Each stage uses what the stage before it produced.",
+    "Translating takes most of the run, and the chapters can be translated in any order.",
+    "The proposal starts one worker for each stage, all at the same time."
+  ],
+  "withhold": [
+    "That the later workers would start without their input.",
+    "Which part of the job is suited to parallel workers."
+  ],
+  "question": "What is the best evaluation of this proposal?",
+  "tests": "Parallel subagent dispatch: only work that does not need another worker's result gets faster in parallel. Keep dependent stages in sequence and run the independent parts together.",
+  "correct": [
+    {
+      "point": "Keep the stages in order, but translate the chapters with parallel workers, so that the longest stage finishes sooner.",
+      "basis": [
+        "S200",
+        "S201",
+        "S115"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it, but give every worker the whole manual and the job's full instructions, so that none of them starts without context.",
+      "why_wrong": "The later stages need the glossary, the translation, and the revisions, which do not exist yet when all the workers start.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S200",
+        "S201"
+      ]
+    },
+    {
+      "point": "Go ahead with the four workers, and add a merging agent that reconciles their outputs, so that mismatches are corrected in one place.",
+      "why_wrong": "Three of the workers would have worked without their input, so the merging agent would have to redo the stages in order.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S200",
+        "S201"
+      ]
+    },
+    {
+      "point": "Reject it and keep the single agent, because stages that build on one another gain nothing from parallel workers.",
+      "why_wrong": "The chapters do not depend on one another, and translating them takes most of the run.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": [
+        "S200",
+        "S115"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (whole manual and instructions): the most tempting, because workers do need context. It fails because the missing input is a result that does not exist yet. Right if the workers lacked only facts that were known at the start.",
+    "Wrong option (merging agent): fails because the outputs were made without their input. Right if the four workers had independent parts.",
+    "Wrong option (reject): fails because the chapters are independent. Right if each chapter needed the translation of the one before it.",
+    "Keep the dependency between the stages visible in the stem, but do not say that they cannot run at the same time.",
+    "Not offered, about as good as the correct option: one agent that sends the chapters as parallel requests.",
+    "Not offered: letting the four workers message one another. They would mostly wait for each other, but it could be read as running the stages in order.",
+    "Not about repositories or refactoring. Not decided by cost."
+  ]
+}
