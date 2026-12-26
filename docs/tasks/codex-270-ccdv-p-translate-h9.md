@@ -7,7 +7,7 @@
 - ブランチ：`content/ccdv-p-translate`
 - 作業フォルダ：`~/repos/claude-code-training.codex`
 - 取り込むブランチ：`app/ccdv-p-batches`
-- 渡したときのコミット：`5f5fc7cbc223b45312b80b9483587d0174e998e6`
+- 渡したときのコミット：`4e852112c331345f3f6c6bda63f4763ea7e8914b`
 - 最初の1回だけ：なし
 
 ## 渡すファイル
