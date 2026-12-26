@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-5.3-003",
+  "domain": "d5",
+  "ts": "5.3",
+  "setting": "web-application",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A web application calls Claude while the user waits. The team tests each new prompt by assigning users at random to it or to the current prompt. A dashboard compares the task completion rates of the two groups every hour with a standard significance test. As soon as the new prompt's lead is significant, the team ends the test and releases that prompt to everyone. Several prompts won within days, but after each release the completion rate stayed where it had been before.",
+  "keep": [
+    "Users, and not single requests, are assigned at random to a prompt.",
+    "The result is tested every hour, and the test ends at the first significant lead.",
+    "No winner raised the completion rate after its release."
+  ],
+  "withhold": [
+    "That repeated looks with a stop at the first lead select chance differences.",
+    "Terms such as peeking, optional stopping and false positive."
+  ],
+  "question": "Which change would best make the winners of these tests hold up after release?",
+  "tests": "A/B testing: checking again and again, and stopping at the first good reading, selects lucky differences. The metric, the size and the end of a test are fixed before it starts.",
+  "correct": [
+    {
+      "point": "Fix the main metric and the number of users before each test, and judge the result only when that number is reached.",
+      "basis": [
+        "S01",
+        "S224",
+        "S206"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "End a test only after the lead has stayed significant for several hourly checks in a row, so that a brief spike is ignored.",
+      "why_wrong": "Checks an hour apart share almost all of their data, so a lucky lead often lasts for several of them. The test still ends at a favorable moment.",
+      "kind": "knowledge",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Assign each request at random instead of each user, so that every test collects many more independent data points.",
+      "why_wrong": "Requests from one user are related, so they are not independent data points, and the test still ends at the first lead.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S206"
+      ]
+    },
+    {
+      "point": "Compare the versions within each user segment, and release a new prompt only to the segments where its lead is significant.",
+      "why_wrong": "Many comparisons give chance more opportunities to produce a lead, unless the analysis corrects for them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    }
+  ],
+  "avoid": [
+    "Wrong option (several hourly checks in a row): the most tempting one. Ruled out because the test still stops when the reading is favorable. Right for a monitoring alert that must ignore short spikes.",
+    "Wrong option (assign each request): ruled out because one user's requests are related. Right if every request came from a different user.",
+    "Wrong option (segments): ruled out because more comparisons mean more chance leads. Right if the segments were chosen in advance and the analysis corrected for their number.",
+    "Not offered, about as good: a sequential test, whose threshold is designed for repeated looks, or a stricter threshold at every look.",
+    "Not offered: adding a significance test. The dashboard already applies one.",
+    "Do not use figures for the sample size, the lead or the threshold."
+  ]
+}

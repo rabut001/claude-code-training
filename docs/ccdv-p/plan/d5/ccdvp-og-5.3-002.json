@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-5.3-002",
+  "domain": "d5",
+  "ts": "5.3",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent helps users migrate databases, in sessions that last for hours. To watch live quality, a job draws single replies at random, and a judge scores each one together with the user message that it answers. The scores are high, and engineers who read the same samples agree that each reply answers its message well. Yet many users abandon long sessions before the migration is finished. Traces of those sessions show the agent returning to options that the user turned down much earlier.",
+  "keep": [
+    "The job draws single replies, and the judge sees each one with only the user message that it answers.",
+    "Engineers agree that each sampled reply answers its message well.",
+    "In abandoned sessions, the agent returns to options that the user turned down much earlier."
+  ],
+  "withhold": [
+    "That the unit sampled hides the failure.",
+    "That no single reply shows the failure."
+  ],
+  "question": "Which change best lets the online scores reveal this failure?",
+  "tests": "Live-traffic sampling: the unit that is sampled decides which failures can be seen. A failure that spans many turns shows only when the whole session is scored.",
+  "correct": [
+    {
+      "point": "Sample whole sessions, and have the judge read every turn and check that later replies respect earlier choices.",
+      "basis": [
+        "S01",
+        "S224",
+        "S215"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Draw more of the sample from the late turns of long sessions, so that the replies just before users leave are scored.",
+      "why_wrong": "Each of those replies is still scored with one message only, and seen that way it looks good.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Add a criterion to the judge's rubric that marks a reply down when it conflicts with the user's earlier choices.",
+      "why_wrong": "The judge sees only the reply and the message before it, so it cannot know the earlier choices.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Group the reply scores by session, and report the lowest score in each session instead of the overall average.",
+      "why_wrong": "Every reply scores well when it is judged alone, so the lowest score in a failed session is high too.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (late turns): the most tempting one. Ruled out because the judge still sees one message and one reply. Right if single late replies were poor and too few of them were sampled.",
+    "Wrong option (rubric criterion): ruled out by what the judge receives. Right if the judge already read the whole session.",
+    "Wrong option (lowest score per session): ruled out because each reply answers its message well. Right if one clearly bad reply were hidden by an average.",
+    "Not offered, about as good as the correct option: giving the judge all earlier turns together with each reply.",
+    "Not offered, fixes and not measurement: changes to how the agent keeps earlier decisions in its context.",
+    "Not offered: the share of abandoned sessions. It is already known, and it does not show what went wrong.",
+    "State that people agree with the scores, so that the judge's quality (5.2) is not the issue."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ccdvp-og-6.1-004",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "document-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A pipeline uses Claude to extract fields from documents, which arrive in a separate queue for each document type. A smaller model extracts the fields first, and an automated check examines the result. When the check rejects a result, a larger model extracts the fields from that document again. Before this design, the larger model did all the work. Since the change, the pipeline's total cost has fallen, and accuracy is the same. One document type, however, now costs more per document than before. The check rejects almost every result for that type, and a review by hand found that the rejected results really were wrong.",
+  "keep": [
+    "The smaller model runs first, then the check, then the larger model on what the check rejects.",
+    "Documents arrive in a separate queue for each type.",
+    "Total cost fell, but one type costs more per document than before.",
+    "The check rejects almost every result for that type, and rightly."
+  ],
+  "withhold": [
+    "That documents of this type are paid for at both stages."
+  ],
+  "question": "Which change would most effectively lower the pipeline's cost at the same accuracy?",
+  "tests": "Cascade: it saves money only while most work stops at the first stage. When nearly all of one type moves on, that type pays for both stages, so it should skip the first.",
+  "correct": [
+    {
+      "point": "Send documents of this type straight to the larger model, and keep the smaller model and the check first for every other type.",
+      "basis": ["S01", "S32"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Loosen the check for this type, so that more results from the smaller model are accepted and fewer documents reach the larger one.",
+      "why_wrong": "The rejected results really were wrong, so a looser check would let wrong fields through.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": ["S32"]
+    },
+    {
+      "point": "Give the larger model the rejected result along with the document, so that it corrects the fields instead of starting again.",
+      "why_wrong": "Almost every document of this type would still go through both models, and the larger one would have more to read.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S32"]
+    },
+    {
+      "point": "Return every document type to the larger model, as before the change, so that no document is extracted twice.",
+      "why_wrong": "The other types cost less with two stages, so this gives up the saving that the change brought.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": ["S32"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (loosen the check): ruled out by the review that found the rejected results wrong. Right if the check rejected good results.",
+    "Wrong option (pass on the rejected result): ruled out by almost every document still going through both models. Right if results had one small error that was cheap to correct.",
+    "Wrong option (larger model for every type): ruled out by the fall in total cost. Right if most types were rejected as often as this one.",
+    "Do not write in the stem that this type pays for both models.",
+    "Not offered, a separate saving that fits any of the options: batches, or prompt caching.",
+    "Not offered, can be defended: a better prompt or examples for the smaller model on this type.",
+    "ccdvp-og-6.1-003 chooses a cascade. This item reads the metrics of one that runs."
+  ]
+}

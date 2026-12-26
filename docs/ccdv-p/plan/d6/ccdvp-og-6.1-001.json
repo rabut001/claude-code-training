@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-6.1-001",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "background-jobs",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A team runs two nightly jobs on Claude, both with realtime calls. The first job tags support messages: it makes one call per message, with a short prompt. The second job writes a set of reports, each in its own agent loop. A loop runs tools in the team's own code, often takes hundreds of steps, and already caches its history. No user waits for either job, and the results of both are due within two days. To lower cost, an engineer proposes moving both jobs to the Message Batches API.",
+  "keep": [
+    "The tagging job makes one call per message, with a short prompt.",
+    "The report job writes a set of reports, each in its own loop of many steps. A loop runs tools in the team's own code and already caches its history.",
+    "No user waits for either job, and both have the same deadline of two days."
+  ],
+  "withhold": [
+    "That each step of the loop needs the result of the step before it.",
+    "That each step sent as a batch could wait for hours, up to a day.",
+    "That a batch request ends when Claude asks for a tool that the team's code must run."
+  ],
+  "question": "Which plan best lowers cost while meeting the deadline?",
+  "tests": "Batch-versus-realtime economics: a batch suits requests that do not depend on one another. In a tool loop, each step needs the last result, so each step would wait for its own batch, even though no user is waiting.",
+  "correct": [
+    {
+      "point": "Send the tagging calls as a batch, and keep the report loops on realtime calls, with each step sent as soon as the last ends.",
+      "basis": ["S21", "S32"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send both jobs as batches, submitting the next step of every report together as soon as the batch before it ends.",
+      "why_wrong": "The steps of one report still run one after another, and each waits for a batch that may take up to a day. With so many steps, the reports cannot be counted on within two days.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": ["S21"]
+    },
+    {
+      "point": "Send both jobs as batches, with each report as one request that defines the tools, so that the whole loop runs inside it.",
+      "why_wrong": "The tools run in the team's own code, so the request ends at the first tool call and returns it. Only server tools loop inside a batch request.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S21"]
+    },
+    {
+      "point": "Keep both jobs on realtime calls, and cache the tagging instructions, so that each message's call reads them at a lower price.",
+      "why_wrong": "The tagging prompt is short, so there is little to read from a cache. The independent calls also give up the batch discount for no reason.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S51", "S21"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (next step of every report as one batch): ruled out by the many steps of one report and the two-day deadline. Right if each report took only one or two steps.",
+    "Wrong option (whole loop in one batch request): ruled out by the tools running in the team's own code. Right if the loop used only server tools.",
+    "Wrong option (both realtime, with cached instructions): ruled out by the short tagging prompt. Right if a long shared prompt came before each message and tags were needed at once.",
+    "Both jobs have the same deadline and no waiting user, so neither of those facts separates them. Only the shape of the work does.",
+    "Do not write in the stem that each step uses the last result, or how long a batch may take.",
+    "The deadline is not arithmetic: a batch per step fails by a wide margin, even when most batches end within an hour.",
+    "Not offered, an extra saving that fits any of the plans: a smaller model or a lower effort level.",
+    "ccdvp-og-2.2-008 moves one kind of nightly work to batches. Here two jobs are told apart, and the point is the dependent loop."
+  ]
+}

@@ -25,7 +25,7 @@
   "tests": "Retrieval precision and groundedness are separate metrics: groundedness compares the answer with what was retrieved, right or wrong. Only a metric on the retrieved passages shows a search that returns the wrong ones.",
   "correct": [
     {
-      "point": "Label the current, relevant passages for each test question, and measure how many of the passages found are among them.",
+      "point": "Label the right passages for each test question, and measure how many of the passages found are among them.",
       "basis": [
         "S01",
         "S205",
@@ -35,12 +35,12 @@
   ],
   "wrong": [
     {
-      "point": "Check groundedness claim by claim, so that an answer fails if even one of its statements lacks support in the passages.",
-      "why_wrong": "Every reported answer matched its passages, so a stricter version of the same check would pass them too.",
+      "point": "Count the test questions for which the search finds no passages at all, and report that share next to the groundedness score.",
+      "why_wrong": "Every reported answer matched the passages that Claude had received, so the search did find passages. The count would stay low and say nothing about whether they were the right ones.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
+      "trap": "unreliable-proxy",
       "basis": [
-        "S205"
+        "S204"
       ]
     },
     {
@@ -74,9 +74,10 @@
   ],
   "avoid": [
     "Correct option: follows from answers that matched the passages while the passages were outdated or about another subject.",
-    "Wrong option (claim by claim): right if answers mixed supported statements with invented ones.",
+    "Wrong option (no passages found): it also measures the search, so the key is not the only retrieval metric. Ruled out by answers that matched the passages received. Right if employees reported that the assistant found nothing on subjects that the documents cover.",
     "Wrong option (citations): right if users could not trace a statement to its source, or if citations pointed to the wrong passage.",
     "Wrong option (reported questions), the most tempting: the cases are useful, but the metric cannot fail them. Right if the metric could see the failure and only the questions were missing.",
+    "Not offered: a claim-by-claim groundedness check. With it, all three wrong options would measure groundedness, and the key would stand out without the stem.",
     "Not offered, about as good: comparing each answer with an agreed reference answer. It shows that the answer is wrong, but not which step failed.",
     "Not offered, repairs and not measurement (2.4): filtering out old versions, reranking, or rebuilding the index.",
     "Precision for retrieval is named only in the guide; S205 supports a check of source quality, and S204 supports scoring retrieval against labeled passages.",
