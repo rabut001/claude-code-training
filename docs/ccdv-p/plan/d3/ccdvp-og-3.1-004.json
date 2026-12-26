@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-3.1-004",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "chat-assistant",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A chat assistant caches its system prompt, its tools, and the conversation so far. Since the latest release, no turn has read anything from the cache, and the team can't see what in the requests is different. An engineer ran a test conversation and turned on cache diagnostics for one turn in the middle, passing the ID of the response just before it. The result was `previous_message_not_found`. The two turns were seconds apart, in the same workspace.",
+  "keep": [
+    "Since the release, no turn reads from the cache.",
+    "Diagnostics were turned on for one turn only, in the middle of the conversation, with the ID of the response just before it.",
+    "The two turns were seconds apart, in the same workspace."
+  ],
+  "withhold": [
+    "That the earlier turn did not include the `diagnostics` object, so nothing was stored for it."
+  ],
+  "question": "What change would most effectively get a usable comparison from cache diagnostics?",
+  "show": [
+    "previous_message_not_found"
+  ],
+  "tests": "Cache-performance diagnostics: the API compares two requests, and it stores a fingerprint only for a request that asked for diagnostics. The earlier request must have opted in too.",
+  "correct": [
+    {
+      "point": "Include the `diagnostics` object in every turn, from the first one on, so that each turn can be compared with the one before.",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Extend the cache lifetime, so that the previous turn's cache entry still exists when the next turn asks for a comparison.",
+      "why_wrong": "The comparison does not use the cache entry. It uses a fingerprint that is stored only for requests that include the `diagnostics` object.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Pass the request ID from the previous response's headers instead of the message ID, so that the API can find that request.",
+      "why_wrong": "The lookup uses the ID of the previous response, which is what the engineer passed.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S52"
+      ]
+    },
+    {
+      "point": "Send the previous messages back exactly as they were received, so that the API can recognize the earlier turn in the new request.",
+      "why_wrong": "This result does not say that the messages changed. It says that nothing was stored for the previous response.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Cache diagnostics",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (cache lifetime): ruled out by what diagnostics compares. Right if diagnostics reported no difference and the pauses between turns were long.",
+    "Wrong option (request ID): ruled out by the lookup using the response's `id`. Right if the team were tracing one request with Anthropic support.",
+    "Wrong option (previous messages unchanged): ruled out by the meaning of the result. Right if the result were `messages_changed`.",
+    "Keep 'seconds apart, in the same workspace': the documentation gives time and workspace as the other usual causes of this result.",
+    "Do not say in the stem that the earlier turn had not asked for diagnostics; 'for one turn' is enough.",
+    "The question asks for a usable comparison, so comparing logged request bodies by hand or rolling the release back does not answer it. Neither is offered.",
+    "Explain in the note that the first turn sends the object with a null `previous_message_id`.",
+    "CCDV-F 2612 sample 2 is about where a cache breakpoint goes: do not mention breakpoints."
+  ]
+}
