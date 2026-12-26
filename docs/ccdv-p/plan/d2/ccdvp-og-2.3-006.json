@@ -25,7 +25,7 @@
   "tests": "Platform-specific configuration parity: the same configuration can behave differently on another platform, and the difference does not always raise an error.",
   "correct": [
     {
-      "point": "The second platform gives Claude text in place of an image that comes from an MCP tool, and it does so without an error.",
+      "point": "The second platform replaces images in MCP tool results with text, so the chart itself never reaches Claude.",
       "basis": [
         "S40",
         "S64"
@@ -34,8 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "The second platform rejects the chart as unsupported input, and the assistant's code catches the error and carries on with only the summary.",
-      "why_wrong": "The platform's own records show no rejected requests, so there was no error for the code to catch. Not every unsupported feature is reported as an error.",
+      "point": "The assistant's code hides an error that the second platform raises for images, so Claude is given only the summary.",
+      "why_wrong": "The platform's own records show no rejected requests, so there was no error for the code to hide. Not every unsupported feature is reported as an error.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": [
@@ -43,14 +43,14 @@
       ]
     },
     {
-      "point": "The second platform serves the model with weaker image understanding, so Claude receives the chart but cannot read its details.",
+      "point": "The model version on the second platform is weaker at reading images, so Claude receives the chart but cannot use it.",
       "why_wrong": "Both platforms run the same model, and Claude says that it has no chart, not that the chart is hard to read.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": []
     },
     {
-      "point": "The MCP server handles calls from the second platform differently, and sends back only the text summary for those calls.",
+      "point": "The MCP server leaves the image out of its replies to the second platform, so Claude receives only the text summary.",
       "why_wrong": "The server's log shows that it returned the same chart to both platforms.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -68,10 +68,11 @@
     }
   ],
   "avoid": [
-    "Wrong option (caught error): the most tempting one. Ruled out by the platform's own records. Right if those records showed rejected requests.",
+    "Wrong option (hidden error): the most tempting one. Ruled out by the platform's own records. Right if those records showed rejected requests.",
     "Wrong option (weaker image understanding): ruled out by the same model and by Claude's reply that it has no chart. Right if Claude described the chart but misread it, on a different model.",
     "Wrong option (MCP server): ruled out by the server's log. Right if the log showed the chart missing for one platform.",
     "Do not name either platform: which platform does this changes over time.",
+    "Keep the four options in one form and at one level of detail (what happens where, and what Claude gets as a result). Do not add 'without an error' to the correct option.",
     "Not offered, too close to the correct option: the chart is too large for the second platform, so it is left out.",
     "Not offered, fixes and not causes: sending the image from the application's own code, or running the same checks on each platform before release. The second is also close to 2.3-004.",
     "Keep apart from 2.1-001, where a failover leads to invalid-request errors. Here the release is planned and nothing fails with an error."
