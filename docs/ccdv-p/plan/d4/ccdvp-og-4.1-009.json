@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An agent answers requests by calling several tools, one after another. The team's own code runs every tool. After each call, the code sends Claude a user message that contains the tool result, followed by a short text that repeats the team's formatting rules. Many requests now end too early: after a tool result, Claude returns an empty response, and the user gets no answer. This is most common in requests that need many calls. The stop reason of these empty responses is `end_turn`. The logs show no errors, and the tool results are complete and correct.",
+  "situation": "An agent answers requests by calling several tools, one after another. The team's own code runs every tool. After each call, the code sends Claude a user message that contains the tool result, followed by a short text that repeats the team's formatting rules. Many requests end too early: after a tool result, Claude returns an empty response, and the user gets no answer. This is most common in requests that need many calls. The stop reason of these empty responses is `end_turn`. The logs show no errors, and the tool results are complete and correct.",
   "keep": [
     "The team's own code runs every tool.",
     "Each user message holds the tool result first, and then a short text that repeats the formatting rules.",
@@ -28,7 +28,7 @@
   "tests": "Agent harness, multi-turn: text placed right after every tool result teaches Claude to expect user input there, so it ends its turn. Send the tool results alone, and keep lasting rules in the system prompt.",
   "correct": [
     {
-      "point": "Send each tool result with no text after it, and keep the formatting rules in the system prompt, where every request carries them.",
+      "point": "Send each tool result with no text after it, and keep the formatting rules in the system prompt, which every request includes.",
       "basis": [
         "S14",
         "S111"
@@ -37,7 +37,7 @@
   ],
   "wrong": [
     {
-      "point": "Put the formatting rules before the tool result in the same message, so that the result is the last thing Claude reads.",
+      "point": "Put the formatting rules before the tool result in the same user message, so that the result is the last thing that Claude reads.",
       "why_wrong": "Tool results must come first in the message. Text before them makes the request fail with an error.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "point": "Add the empty response to the messages and send them again, so that Claude can resume the unfinished turn.",
+      "point": "Add the empty response to the messages and send them again, so that Claude can pick up the unfinished turn where it stopped.",
       "why_wrong": "Claude has already decided that its turn is over, so sending its own response back does not make it continue.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Raise the output token limit, so that Claude has enough room to write its answer after a long run of tool calls.",
+      "point": "Raise the output token limit, so that Claude still has enough room to write its full answer after a long run of tool calls.",
       "why_wrong": "`end_turn` is a normal end. A response that ran out of room would have a different stop reason.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
