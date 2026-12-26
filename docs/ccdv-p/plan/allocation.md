@@ -150,3 +150,16 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-8.1-005 | mechanism | symptom | single | 8 | fleet telemetry、fleet-level failure modes | 失敗したエージェントは空の結果を残し、全体は終わる。「完了」は、1件ずつの完了ではない | coding-agents | fleet-telemetry | 多くのモジュールを調べる実行が「完了」で終わり、エラーもないのに、報告にないモジュールがある | スクリプトで動くと書くが、失敗が空の結果になることは書かない |
 
 数の内訳（5問）：形は evidence 2・mechanism 2・fit 1、型は symptom 2・direct 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。状況は、この分野では `coding-agents` がほとんどになる（ガイドの分野が、開発の仕事のエージェントに限られるため）。
+
+### 8.2（4問。`b82`）
+
+切り口1・3・5・7・8・11・12は使わない（3は4と、12は1と近い。7は ccarf-og-4.6-001・006、5は ccarf-og-4.1-003 と重なる。1は ccarp2612-og-7.3-002 と重なる）。公式サンプル2（2つを比べる判定役）に近づけない。「一致を測るまで任せない」だけを正解にしない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-8.2-001 | mechanism | direct | single | 2 | AI code review introduced in shadow mode | 過去の不具合での試しでは、よい変更を止める誤りが見えない。効き目を持たせずに本番で動かして見る | coding-agents | rollout-plan | AI のレビュー役が過去の不具合のほとんどを見つけたので、すぐにマージを止める力を持たせる案が出ている | shadow mode の説明はしない。試しの集まりに何が入っているかは書く |
+| ccdvp-og-8.2-002 | evidence | symptom | single | 4 | calibration against human review before merge gating | 全体の一致率は、問題のない変更の多さで決まる。止めたい誤りは、分けて数える | eval-pipeline | eval-results | 人との一致はほとんど全部なのに、食い違いの多くは、人が見つけた重い不具合を見逃したもの | ほとんどのプルリクエストに問題がないことは書かない。一致率の目標値を出さない。5.2 の判定役の問題（人との一致、基準のずれ）と分けるため、見落としと止めすぎを分けて数える話にする |
+| ccdvp-og-8.2-003 | control | direct | single | 10 | human oversight design | 承認が人の監督になるのは、作者でない人が出したときだけ | coding-agents | process | エージェントは1つのサービスアカウントで変更を出し、別のサービスアカウントが承認するので、だれも見ないまま入る | 人が見ることが要件。確信度、2つ目のモデル、プロンプトの規則を正解にしない。1.1-003（伝言の承認）と分ける |
+| ccdvp-og-8.2-004 | control | tradeoff | single | 9 | human oversight design、generation outpaces review | モデルの判定で、人の確認の下限を下げてはいけない。守る所は、決まった規則で決める | coding-agents | process | 変更を分類して承認の数を決める仕組みで、「小さな片付け」と書かれた支払いの変更が、だれの承認もなく入った | 敵意のある文は使わない。うっかりした説明で足りる。003 と近い（どちらも人の確認）ので、003 はだれの承認か、004 は要否をだれが決めるかで分ける |
+
+数の内訳（4問）：形は mechanism 1・evidence 1・control 2、型は direct 2・symptom 1・tradeoff 1、複数選ぶ問題は0。
