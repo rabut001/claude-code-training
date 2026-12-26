@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.3-005",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "multi-tenant-service",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A multi-tenant service runs a Managed Agents session for each customer request. The sessions call a mapping service with one API key, which the team stores as a credential in a vault. A deployment script printed this key in plain text in a build log. When the team noticed, it archived the credential in the vault, and its sessions can no longer call the mapping service. The mapping service's usage page still shows new requests with that key, from addresses that the team does not recognize.",
+  "keep": [
+    "The sessions get the mapping service's key from a credential in a vault.",
+    "A deployment script printed the key in a build log.",
+    "The credential is archived, and the team's sessions can no longer call the mapping service.",
+    "New requests with the same key still arrive from addresses that the team does not recognize."
+  ],
+  "withhold": [
+    "That archiving a stored credential does not make the key invalid at the service that issued it.",
+    "Who is making the requests."
+  ],
+  "question": "Which action would most effectively stop these requests and restore the service's own access?",
+  "tests": "Credential and secrets management: removing a secret from its store does not revoke it. Only the service that issued the key can make it invalid.",
+  "correct": [
+    {
+      "point": "Revoke the key at the mapping service, and store a newly issued key as a credential in the vault.",
+      "basis": [
+        "S103",
+        "S100"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Store a second key from the mapping service in the vault, so that every session switches to it and the exposed key falls out of use.",
+      "why_wrong": "It restores the sessions' access, but the exposed key is still valid at the mapping service, so the other requests continue.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S100",
+        "S103"
+      ]
+    },
+    {
+      "point": "Store the key in the vault again as a credential limited to the mapping service's host, so that only the team's sessions can use it.",
+      "why_wrong": "The host limit decides where a session may send the key. It does not control who else can use a copy of the key.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S100",
+        "S103"
+      ]
+    },
+    {
+      "point": "Delete the key from the build log and narrow who can read it, then add the same key to the vault as a new credential.",
+      "why_wrong": "The key has already been copied and is still valid, so the requests continue.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S103"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Managed Agents: Authenticate with vaults",
+      "url": "https://platform.claude.com/docs/en/managed-agents/vaults.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (second key, old key left valid): the most tempting. Right for a routine change of a key that was never exposed. It must not say or imply that the old key is revoked.",
+    "Wrong option (limit the host): right for keeping a session from sending the key to another host.",
+    "Wrong option (clean the log): right as an extra step after the key is revoked.",
+    "Not offered, about as good: an address allow list at the mapping service.",
+    "Not offered: ending the running sessions. The stem already says that they can no longer call the service.",
+    "Do not say who makes the requests, and do not call it an attack.",
+    "Do not say in the stem that the key is still valid."
+  ]
+}
