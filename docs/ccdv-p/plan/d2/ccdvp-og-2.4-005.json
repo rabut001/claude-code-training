@@ -10,9 +10,9 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "The backend of a web application embeds each user's question, finds the closest passages in a library of guides, and sends them to Claude. The guides explain a specialized field in plain words. An evaluation asks each question twice: once in everyday words, and once in the field's specialist terms. The everyday version almost always brings back the right passage. The specialist version usually brings back passages that are only loosely related, and Claude's answer is then wrong.",
+  "situation": "A web application's backend embeds each user's question, finds the closest passages in a library of guides, and sends them to Claude. The guides explain a specialized field in plain words, without its specialist terms. An evaluation asks each question twice: once in everyday words, and once in those terms. The everyday version almost always brings back the right passage. The specialist version usually brings back passages that are only loosely related, and Claude's answer is then wrong.",
   "keep": [
-    "The guides are written in plain words.",
+    "The guides are written in plain words and do not contain the field's specialist terms.",
     "Each question is asked in two wordings, and the everyday wording finds the right passage.",
     "The specialist wording brings back passages that are only loosely related."
   ],
@@ -24,7 +24,7 @@
   "tests": "Embedding strategy: an embedding model has to fit the vocabulary of its domain. If it does not know the terms, it returns passages that are only near in a general way, however sound the index is.",
   "correct": [
     {
-      "point": "The embedding model fits the field's vocabulary poorly, so specialist questions are not matched to the right passages.",
+      "point": "The embedding model is a poor fit for the field, so a question in specialist terms is matched to the wrong passages.",
       "basis": [
         "S01",
         "S66"
@@ -33,8 +33,8 @@
   ],
   "wrong": [
     {
-      "point": "The search has no keyword matching, so it misses the passages that contain the exact specialist terms used in the question.",
-      "why_wrong": "The guides are written in plain words, so there are no exact specialist terms to match.",
+      "point": "The search has no keyword matching, so a question in specialist terms misses the passages that contain those same terms.",
+      "why_wrong": "The guides do not contain the specialist terms, so there is nothing for a keyword search to match.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "point": "The guides are split at poor points, so the passages have lost the surrounding text that shows which question they answer.",
+      "point": "The guides are split at poor points, so the passages that answer specialist questions lack the context to be found.",
       "why_wrong": "The everyday version of each question finds the right passage in the same index.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "The Claude model does not know the specialist terms, so it cannot tell which of the passages it receives answers the question.",
+      "point": "The Claude model does not know the field well, so it cannot tell which of the passages it receives answers a specialist question.",
       "why_wrong": "The passages it receives are already only loosely related; the loss happens before Claude reads anything.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -69,7 +69,7 @@
     }
   ],
   "avoid": [
-    "Wrong option (keyword matching): ruled out by 'in plain words'. Right if the guides used the same exact terms as the question.",
+    "Wrong option (keyword matching): ruled out by 'without its specialist terms'. Right if the guides used the same terms as the question.",
     "Wrong option (split points): ruled out by the everyday version finding the right passage. Right if both wordings missed it.",
     "Wrong option (Claude model): ruled out by what the search brings back. Right if the right passage were in the prompt.",
     "Not offered as causes: the guides lack the specialist terms (the other side of the same gap); the right passage ranks too low (cannot be told from the stem).",
