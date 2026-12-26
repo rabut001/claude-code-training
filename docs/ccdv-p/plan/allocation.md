@@ -94,7 +94,7 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ccdvp-og-3.1-001 | mechanism | direct | multi | 1、11 | distributed traces for tool calls、content-capture configuration | スパンは、その処理を動かした所だけが記録する。本文を記録しない設定でも、自分で付けた ID の文字はそのまま出る | tool-agent | trace | API 側のトレースだけを出していて、モデルの呼び出しの間が空白になる。会話の ID の欄に、客のメールアドレスが見える | ガイド外（SDK 側のトレース）。2つの症状に1つずつ手が対応する。片方の手がもう片方の前提にならないこと |
+| ccdvp-og-3.1-001 | mechanism | direct | multi | 1、11 | distributed traces for tool calls、content-capture configuration | スパンは、その処理を動かした所だけが記録する。本文を記録しない設定でも、自分で付けた ID の文字はそのまま出る | tool-agent | trace | SDK 側のトレースだけを出していて、API の中で動くツール（MCP connector）の時間が見えない。会話の ID の欄に、客のメールアドレスが見える | ガイド外（API 側のトレース）。会話の ID は SDK 側のスパンにだけ出るので、計画で向きを逆にした。2つの症状に1つずつ手が対応する。片方の手がもう片方の前提にならないこと |
 | ccdvp-og-3.1-002 | mechanism | direct | single | 2 | distributed traces | 呼び出しと一緒にトレースの文脈を渡したときだけ、1つのトレースにつながる | web-application | trace | 自作の HTTP クライアントで API を呼び、アプリのスパンと Claude のスパンが、別々のトレースとして届く | ガイド外（`traceparent`）。選択肢には名前と効き目の両方を書く |
 | ccdvp-og-3.1-003 | evidence | symptom | single | 4 | token and cost metrics | 同じトークンが、トレースの複数の段に出る | shared-gateway | cost-usage | スパンから作ったトークンの集計が、使用量のレポートよりずっと多い。同じスパンは2度届いていない | 数はスパンのものだと書く。差は言葉で書き、読み手に足し算をさせない。`root-cause` でもよい |
 | ccdvp-og-3.1-004 | mechanism | knowledge | single | 7a | cache-performance diagnostics | 診断は2つの要求を比べるもので、前の要求でも頼んでいないと比べられない | chat-assistant | config | 公開のあとキャッシュの読み取りがなくなった。ミスのあとに1回だけ診断を頼んだが、答えが返らない | ガイド外（診断の仕組み）。名前とふるまいを組にする。欄の名前だけで決めない |
@@ -120,3 +120,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-3.2-007 | mechanism | direct | single | 12 | anomalous usage、alerting | 知らせの速さは、もとのデータが届く速さを超えない | long-running-agent | config | 暴走したエージェントの使い過ぎを知らせる仕組みが、組織の使用量のレポートを毎分見ているのに、鳴るのは何時間もあと | ガイド外（使用量のレポートの新しさ）。時間の数字で決めない。レポートが遅れるとは書かない |
 
 数の内訳（3.2）：型は symptom 4・direct 2・tradeoff 1、形は evidence 3・mechanism 4、「数値」0、「ガイド外」2。
+
+### 3.3（7問。`b33`）
+
+切り口4は1と近く、9はほかの試験の抜き取りの話（ccarf-og-5.5-002 など）と、12は 3.2-003（来る質問が変わった）と近いので使わない。11は予備。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.3-001 | mechanism | direct | multi | 1、2 | sampling strategies | 始まりで決める抜き取りは、失敗を選べない。結果で選んだ集まりからは、失敗の率は出せない | web-application | config | 少しの割合だけを始まりで選んで残していて、まれな失敗のトレースがない。失敗の率も、残ったトレースから知りたい | ガイドだけが根拠。全部を残せないことは量で退ける。2つの正解は、それぞれ独立に正しいこと（失敗は終わってから残す／率は全部の要求の数か無作為の分から出す） |
+| ccdvp-og-3.3-002 | mechanism | symptom | single | 3 | sampling strategies | 残すかどうかは、トレースごとに1回だけ決めて、全員が従う | multi-agent | trace | 指揮役、働き手、ツールのサービスが別々に抜き取っていて、多くのトレースで一部のスパンが欠ける | ガイドだけが根拠。スパンは、あるときは正しくつながると書く（3.1-002 と分ける） |
+| ccdvp-og-3.3-003 | evidence | symptom | single | 5 | aggregation | 1回ごとの小さなむだは、多くの実行を並べて初めて見える | coding-agents | cost-usage | どのトレースも正しく終わり、おかしく見えない。それでも仕事1件あたりの費用がじわじわ増えた | 前の版と比べる。費用の知らせ（3.2）や、くり返しの上限（6.1）を正解にしない |
+| ccdvp-og-3.3-004 | evidence | symptom | single | 6 | failure-cohort analysis | 失敗に多いだけでは手がかりにならない。成功にも同じだけあるかを比べる | tool-agent | fleet-telemetry | 失敗した実行のほとんどが同じツールを呼んでいたので、そのツールを書き直そうとしている | `first-step`。成功した実行はまだ見ていない、と書く |
+| ccdvp-og-3.3-005 | evidence | symptom | single | 7 | failure-cohort analysis | 失敗は、最後の文面でなく、最初にうまくいかなかった段でまとめる | background-jobs | error-log | 何千もの失敗が同じ最後の文面で終わる。1件から見つけた原因を直しても、数がほとんど減らない | 問うのは分け方。1件の原因を探す話（4.1）にしない。CCDV-P サンプル1の3つの止まり方を使わない |
+| ccdvp-og-3.3-006 | mechanism | symptom | single | 8 | surface systemic issues not visible in individual traces | 決めた規則は、知っている問題しか見つけない。データからまとめると、名前のない問題が見える | chat-assistant | fleet-telemetry | 利用者が不満のまま去るのに、エラーも拒否も長さ切れも記録がない。会話は読み切れないほど多い | 点数を付けるだけの手は 5.3 なので正解にしない。会話を処理してよいことを1文で書く。道具の名前を出さない |
+| ccdvp-og-3.3-007 | evidence | symptom | single | 10 | aggregation、quantify | 数える単位は、呼び出しでなく、影響を受けたセッションか利用者にする | knowledge-assistant | fleet-telemetry | 失敗した呼び出しの数では、あるツールの時間切れが断然1位。ほとんどは、少しのセッションがくり返し呼んだもの | 数の大小は言葉で書く。テナントの使い過ぎ（3.2 の切り口11）にしない |
+
+数の内訳（3.3）：型は symptom 6・direct 1、形は evidence 4・mechanism 3、複数選ぶ1、「数値」0。
+
+D3 の22問：型は direct 8・symptom 12・tradeoff 1・knowledge 1、複数選ぶ2（どちらも目安どおり）。形は mechanism 13・evidence 8・control 1 で、目安（9・12・1）より `mechanism` が多い。まとめ資料の切り口で、しくみの理解で決まるものが多かったため。「数値」は0（目安は3まで）。
