@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-6.2-004",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "knowledge-assistant",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "evaluate-proposal",
+  "situation": "An assistant answers employees' questions from a collection of long manuals and streams each answer to the page. The team has one target for the first word and another for the complete answer. With prompt caching on, nearly all of the input is read from the cache, and first words arrive well within their target. Answers that walk through a procedure still finish later than their target. These answers often repeat whole passages that the page already shows beside them. An engineer proposes adding more cache breakpoints, so that the rest of the input is cached too.",
+  "keep": [
+    "There are two targets: the first word, and the complete answer.",
+    "Nearly all input is read from the cache, and first words arrive well within their target.",
+    "The late answers repeat passages that the page already shows.",
+    "The proposal: more cache breakpoints, so that the rest of the input is cached too."
+  ],
+  "withhold": [
+    "That the time over the target is spent generating output.",
+    "That caching does not shorten generation."
+  ],
+  "question": "How should the team evaluate this proposal?",
+  "tests": "Time to first token against total latency: caching shortens the wait before the first word, and does nothing for the time that Claude spends writing the answer.",
+  "correct": [
+    {
+      "point": "Reject it and ask for shorter answers in the prompt, because the time over the target is spent on writing the output.",
+      "basis": [
+        "S51",
+        "S58"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it, because the input that is still uncached has to be processed again for each part of a long answer.",
+      "why_wrong": "Input is processed before the first word, not again during the answer, and first words are on time.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Accept it with a longer cache lifetime, because an entry can expire during a long answer and slow down the rest of it.",
+      "why_wrong": "A request reads the cache before it writes; an entry that expires later does not slow the answer in progress.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Reject it and retrieve fewer passages for these questions, because reading the extra passages is what makes the answers late.",
+      "why_wrong": "Reading the passages comes before the first word, which arrives well within its target.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S58"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (accept): ruled out by first words that are on time. Right if first words were late and much of the input were uncached.",
+    "Wrong option (longer lifetime): ruled out by when the cache is read. Right if requests came after quiet periods and their first words were late (that is 6.2-005).",
+    "Wrong option (fewer passages): ruled out by first words that are on time. Right if first words were late for the questions with many passages.",
+    "Not offered, it would also help: a faster model, fast mode, lower effort.",
+    "Do not offer a lower max_tokens; it is a wrong option in 6.2-003 and 6.2-007.",
+    "Do not write that the answers are long because of the repeated passages, or that writing takes the time."
+  ]
+}
