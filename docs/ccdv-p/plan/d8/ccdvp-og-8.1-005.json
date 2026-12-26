@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-8.1-005",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Every night, a team runs a dynamic workflow in Claude Code to check a large repository for race conditions. The workflow's script reads a list of modules, starts one agent per module in parallel, and writes the agents' results into one report. A module with no findings still gets an entry that says so. Last night's run ended as completed, and the report mentioned no errors. A developer then noticed that several modules on the list had no entry in the report at all.",
+  "keep": [
+    "The workflow's script starts one agent per module in parallel and writes their results into one report.",
+    "A module with no findings still gets an entry.",
+    "The run ended as completed and the report mentioned no errors, but several modules on the list have no entry."
+  ],
+  "withhold": [
+    "That the agents for the missing modules failed.",
+    "That a failed agent leaves an empty result and the run continues.",
+    "That 'completed' describes the run and not each module."
+  ],
+  "question": "Which change best keeps a module from going unchecked without anyone noticing?",
+  "tests": "Fleet-level failure modes: in a parallel fan-out, an agent that fails leaves an empty result and the run still completes. Coverage has to be checked by comparing the results with the list of items.",
+  "correct": [
+    {
+      "point": "Have the script compare the results with the module list, rerun missing modules, and report those still missing.",
+      "basis": [
+        "S132"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have each agent include any error it meets in its result, so that the report shows which modules were not checked.",
+      "why_wrong": "An agent that fails returns no result, so there is nothing to carry its error into the report.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S132"
+      ]
+    },
+    {
+      "point": "Alert the team whenever a run ends in any state other than completed, since the report alone can miss failures.",
+      "why_wrong": "This run did end as completed. The state covers the whole run, not each agent in it.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S132"
+      ]
+    },
+    {
+      "point": "Allow each agent a longer silence before the workflow treats it as stalled, giving slow agents time to finish.",
+      "why_wrong": "Fewer agents might fail this way, but any agent that still fails, for this or another reason, would go missing just as silently.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S132"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Dynamic workflows",
+      "url": "https://code.claude.com/docs/en/workflows.md"
+    }
+  ],
+  "avoid": [
+    "Outside the guide's own text: what a failed agent leaves behind in a workflow. Say in the note or the explanation that `parallel()` and `pipeline()` put `null` in its place and the run goes on.",
+    "Correct option: S132 states the `null` result and that a script may drop it. The comparison with the list is our reading of those two facts; no source recommends it in words.",
+    "Wrong option (error in the result): ruled out by the missing entries: those agents returned nothing. Right if agents finished with partial results and kept quiet about it.",
+    "Wrong option (alert on the state): ruled out by 'ended as completed'. Right if whole runs stopped early.",
+    "Wrong option (longer silence): right if the progress view showed that agents were restarted during long, silent work. It does not make a gap visible.",
+    "Not offered, the same idea as the correct option: keeping the empty results in the report instead of dropping them.",
+    "Not offered: rerunning the whole workflow. The next gap would be just as silent.",
+    "Do not say in the stem that agents failed, or that the script drops empty results.",
+    "Do not describe the progress view as free of errors: it shows a failed agent. Only the report mentions none.",
+    "Different from 8.1-004: there, no script holds the list."
+  ]
+}
