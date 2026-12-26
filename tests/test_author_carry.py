@@ -99,6 +99,23 @@ class Carry(unittest.TestCase):
         dump(self.path("plan", NEW_IDS[0]), {k: v for k, v in p.items() if k != "carried_from"})
         self.assertTrue(any("keep がありません" in e for e in self.check()[0].errors))  # 印がなければ、今の形が要る
 
+    def test_reference_urls_become_readable_pages(self):
+        ledger = self.root / f"docs/{NEW}/sources.md"
+        ledger.write_text(ledger.read_text(encoding="utf-8") + "| S02 | Page | https://example.com/page.md | x |\n", encoding="utf-8")
+        refs = [{"title": "Page", "url": "https://example.com/page.md"}]
+        self.repo.edit(self.repo.plan(KEEP), references=refs)
+        self.repo.edit(self.repo.question(KEEP), references=refs)
+        verdicts = self.root / f"docs/{EXAM}/review/verdicts.json"
+        v = load(verdicts)
+        v[KEEP]["sha256"] = cc.review_sha256(load(self.repo.question(KEEP)))
+        dump(verdicts, v)
+        self.run_main()
+        for kind in ("plan", "question"):
+            self.assertEqual(load(self.path(kind, NEW_IDS[0]))["references"], [{"title": "Page", "url": "https://example.com/page"}])
+        r, text = self.check(with_status=True)
+        self.assertEqual(r.errors, [])
+        self.assertIn("再レビュー：なし", text)  # 判定の sha256 は、直したあとの問題で計算してある
+
     def test_carried_from_is_unknown_to_old_exams(self):
         self.repo.edit(self.repo.plan(KEEP), carried_from="x")
         r, _ = cc.run(self.root, self.root / "data/questions", None, exam=EXAM)
