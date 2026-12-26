@@ -28,27 +28,27 @@
   "tests": "Human oversight design: more automatic approvals together with more interruptions show a shift from approving each action to monitoring and stepping in, so oversight grows with live visibility and an easy way to redirect the agent, not with more approvals.",
   "correct": [
     {
-      "point": "Show each tool call and diff in the console as it happens, and let engineers send a correction while Claude is still working.",
+      "point": "Stream each tool call and diff to the engineer, and accept new messages while Claude is still working.",
       "basis": ["S215", "S121", "S111"]
     }
   ],
   "wrong": [
     {
-      "point": "Prompt these engineers for each edit and command, so that a person confirms every call before it runs.",
+      "point": "Prompt the engineer for every edit and command, and run each one only after it is approved.",
       "why_wrong": "The newer engineers already confirm most calls (`user_temporary`), and their changes need just as much rework. The interruptions show that the experienced engineers have not given up oversight. Approving every action adds friction without necessarily adding safety.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": ["S215", "S160"]
     },
     {
-      "point": "Run these sessions in `auto` permission mode, so that a classifier reviews the calls that no person confirms.",
+      "point": "Run the sessions in `auto` permission mode, and let its classifier review calls before they run.",
       "why_wrong": "The classifier takes the place of a human approver and blocks risky or unrequested actions. It does not judge whether the approach to the code is right, which is what the engineers correct, and it shows them nothing more.",
       "kind": "knowledge",
       "trap": "control-for-other-property",
       "basis": ["S170", "S211"]
     },
     {
-      "point": "Set a lower `max_turns`, so that Claude stops more often and the engineer checks the work so far.",
+      "point": "Set a lower `max_turns` for each run, and have the engineer check the work at every stop.",
       "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before and has no better way to step in when it matters.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -63,6 +63,7 @@
   "avoid": [
     "Do not explain the two `source` values in the stem. Explain them in the note or the explanation: `config` is a decision made automatically, without a prompt; `user_temporary` is a person's approval at a prompt.",
     "Say 'accepted edits and commands', not all events: `config` is also the source of automatic denials and of calls that are safe by nature.",
+    "Options name the change and where it applies, with no 'so that' clause. Say 'new messages' in the correct option, not 'corrections', because the stem says 'correct'.",
     "Do not write in the stem that oversight has moved, weakened, or stayed the same, or that the engineers cannot see the calls.",
     "Wrong option (prompt for each call): ruled out by the equal rework and by the interruptions. Right if these engineers hardly ever interrupted and their changes needed more rework, or if the actions could not be undone.",
     "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and by the aim, human oversight. Right if the problem were risky or unrequested commands that run without review.",

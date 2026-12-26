@@ -9,41 +9,49 @@
   "difficulty": 3,
   "tags": [],
   "answer": [
-    "a"
+    "b"
   ],
   "en": {
-    "question": "A coding agent writes each pull request from a specification, and a new Claude session reviews the diff. The agent fixes every finding, and another new session reviews again, until one reports nothing and an engineer takes over. Most pull requests take many rounds. Each round returns about as many findings as the last, and few repeat. For comparison, the team ran the same review on old pull requests that have long run in production without a bug. It returned about as many findings. Which change best gets pull requests to the engineers sooner while real bugs are still caught?",
+    "question": "Engineers use a coding agent built with the Agent SDK. While Claude works, a web console shows its text messages, permission prompts, and a stop button. Telemetry covers two groups with similar tasks. For most accepted edits and commands, the `tool_decision` event has the source `user_temporary` for newer engineers and `config` for experienced ones. Experienced engineers also interrupt far more turns, usually to correct Claude's approach. Merged changes from both groups need rework about equally often. Which change would best strengthen human oversight of the experienced engineers' sessions?",
     "options": [
       {
         "id": "a",
-        "text": "Limit the review to correctness and the specification's requirements, and pass the pull request on when no such finding is left.",
-        "note": "A reviewer that is asked for problems finds some in any code, so the review needs a standard for what counts."
+        "text": "Prompt the engineer for every edit and command, and run each one only after it is approved.",
+        "note": "Newer engineers already approve most calls, yet their changes need as much rework; more prompts mainly add friction."
       },
       {
         "id": "b",
-        "text": "Run the reviews on a more capable model, to find the problems of a pull request in the first round.",
-        "note": "The review reports as much on code without known bugs, so later findings are not problems that it missed earlier."
+        "text": "Stream each tool call and diff to the engineer, and accept new messages while Claude is still working.",
+        "note": "These engineers oversee by watching and stepping in, so they need to see automatically approved calls and redirect Claude in time."
       },
       {
         "id": "c",
-        "text": "Give each review session the findings of the earlier rounds, to keep it from raising the same points again.",
-        "note": "Few findings repeat, and each session would still look for something new to report."
+        "text": "Run the sessions in `auto` permission mode, and let its classifier review calls before they run.",
+        "note": "The classifier replaces a human approver and blocks risky or unrequested actions; it does not judge Claude's approach."
       },
       {
         "id": "d",
-        "text": "Have the agent split its work into smaller pull requests, to give each review less code to cover.",
-        "note": "Each smaller pull request would enter the same loop, because the review reports problems even in sound code."
+        "text": "Set a lower `max_turns` for each run, and have the engineer check the work at every stop.",
+        "note": "This limit ends a run at a fixed count, on course or not, and shows nothing more between stops."
       }
     ],
-    "explanation": "Asked to find problems, an AI reviewer always finds some, so a loop should end when no finding that matters is left, not when there are none."
+    "explanation": "`config` marks a decision made without a prompt; `user_temporary` marks a person's approval. Effective oversight means being able to monitor and intervene when it matters, not approving every action."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Best practices for Claude Code",
-      "url": "https://code.claude.com/docs/en/best-practices.md"
+      "title": "Anthropic: Measuring AI agent autonomy in practice",
+      "url": "https://www.anthropic.com/research/measuring-agent-autonomy"
+    },
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    },
+    {
+      "title": "Claude Code: Choose a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes.md"
     }
   ],
   "source": {
