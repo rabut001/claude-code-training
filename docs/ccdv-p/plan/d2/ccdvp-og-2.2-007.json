@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-2.2-007",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "document-pipeline",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A document pipeline classifies documents through the Message Batches API. It builds every request from the same template, so the requests differ only in the text of the document. After a developer changed the parameters in this template, the pipeline submitted a very large batch. The batch stayed in progress for hours. When it ended, every single request in the results had the status `errored`, with the same invalid-request error. The developer corrected the template and submitted everything again, but the classifications were ready much later than planned.",
+  "keep": [
+    "All requests come from the same template and differ only in the text of the document.",
+    "The developer changed the parameters in the template before the batch was submitted.",
+    "The batch stayed in progress for hours. When it ended, every request had failed with the same invalid-request error.",
+    "The cost of the mistake was the time lost."
+  ],
+  "withhold": [
+    "That the API validates the requests in a batch asynchronously.",
+    "That validation errors are returned only when the whole batch has ended."
+  ],
+  "question": "Which change to the pipeline would best catch such a mistake early next time?",
+  "tests": "Batch pipeline design: the requests in a batch are validated asynchronously, and errors appear only when the whole batch has ended. Test one request of the same shape on the Messages API first.",
+  "correct": [
+    {
+      "point": "Send one request built from the template to the Messages API first, and submit the batch only if that request succeeds.",
+      "basis": [
+        "S01",
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Check the response to the call that creates the batch, and stop the pipeline if it reports an invalid request.",
+      "why_wrong": "The API validates the parameters of each request asynchronously, after the batch has been created. The response to the creation call does not show these errors.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Poll the batch at short intervals while it is in progress, and cancel it as soon as the first invalid request is reported.",
+      "why_wrong": "Validation errors are returned only when the whole batch has ended. Frequent polling shows nothing that would lead to an earlier stop.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Collect the errored requests by their custom IDs when the batch ends, and submit them again in a new batch.",
+      "why_wrong": "This acts only after the batch has ended. The same invalid requests would also fail again.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S21"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: one request is enough, because all requests come from the same template.",
+    "Wrong option (creation response): ruled out by validation that happens after the batch is created. Right if the API checked every request when the batch is submitted.",
+    "Wrong option (polling): ruled out by errors that appear only when the whole batch has ended. Right if errors were reported while the batch was in progress.",
+    "Wrong option (submit errored requests again): ruled out by the same error in every request. Right if a few requests had failed because of server errors.",
+    "Not offered, partly right: a small trial batch, or many small batches one after another. Each can end early and show the error.",
+    "Not offered, weaker: checking the parameters against a schema in the pipeline's own code. It finds only what the schema covers.",
+    "Do not write in the stem that the batch was created without an error, or that errors appear only at the end of a batch. That is what the item tests.",
+    "Do not name the wrong parameter. The item must not turn on which parameters a batch supports.",
+    "The time of validation is not in the exam guide: the `note` or the explanation must say it.",
+    "Stay away from matching results by position and from resubmitting a whole batch after partial failure (ccarf-og-4.5-004, ccdvf2612-og-2.1-002). Here every request failed for one reason."
+  ]
+}
