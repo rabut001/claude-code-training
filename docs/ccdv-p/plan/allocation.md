@@ -92,9 +92,9 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ccdvp-og-7.1-001 | control | direct | single | 9 | approval gates、deterministic enforcement for irreversible actions | 呼び出しを審査するモデルは、承認する人ではない。通した呼び出しは、だれにも届かない | background-jobs | config | 送金は人が承認する決まりなのに、送金のツールが自動審査の設定で、1件がだれにも見られずに実行された | 承認が「多すぎる」話にしない（CCAR-P 2612 サンプル3）。元に戻せるツールの自動審査は残す。金額の境目で決めない（ccarf-og-1.5-001、ccdvf2612-og-1.1-007） |
+| ccdvp-og-7.1-001 | control | direct | single | 9 | approval gates、deterministic enforcement for irreversible actions | 呼び出しを審査するモデルは、承認する人ではない。通した呼び出しは、だれにも届かない | background-jobs | config | 送金は人が承認する決まりなのに、送金のツールが自動審査の設定で、1件がだれにも見られずに実行された | ガイド外（権限の方針の名前）。承認が「多すぎる」話にしない（CCAR-P 2612 サンプル3）。元に戻せるツールの自動審査は残す。金額の境目で決めない（ccarf-og-1.5-001、ccdvf2612-og-1.1-007） |
 | ccdvp-og-7.1-002 | control | symptom | single | 3 | PII redactors | 伏せ字の処理が守るのは、その後ろに流れるものだけ | tool-agent | architecture | ツールの結果の個人情報を、Claude が読む前にフックで伏せているのに、トレースの保管先には残っている | ツールの内容を記録する設定であることを書く。フックの名前では決めない。どちらの枠組みのフックかは、言葉で書く |
-| ccdvp-og-7.1-003 | mechanism | knowledge | single | 4 | hook-based policy enforcement | エラーで落ちたフックは、拒否したことにならない | coding-agents | error-log | リリースのあと、禁じたコマンドが実行される。方針を守らせるフックは、呼ばれるたびにエラーを出している | ガイド外（フックの失敗の扱い）。終了コードの番号と時間切れでは決めない |
+| ccdvp-og-7.1-003 | mechanism | knowledge | single | 4 | hook-based policy enforcement | エラーで落ちたフックは、拒否したことにならない | coding-agents | error-log | リリースのあと、禁じたコマンドが実行される。方針を守らせるフックは、呼ばれるたびにエラーを出している | ガイド外（フックの失敗の扱い）。禁じる条件は「リリースの凍結の間」。終了コードの番号と時間切れでは決めない |
 | ccdvp-og-7.1-004 | control | direct | single | 7 | sandboxing that grants tool and web access without exposing production systems | シェルだけの隔離は、同じホストで動くほかの部品（MCP サーバーなど）を囲わない。全体を囲う境界が要る | coding-agents | architecture | シェルのコマンドだけを隔離したエージェントが、ホストで動く MCP サーバーを通じて本番のデータベースに届いた | 「〜せずに」の条件を使う。Bash のサンドボックスだけを正解にしない。ccdvf2612-og-7.2-001・005 と分けるため、「すでにシェルの隔離がある」ところから始め、許可の確認を省く話にしない |
 | ccdvp-og-7.1-005 | mechanism | symptom | single | 10 | refusal handling | 断られた発言を履歴に残すと、次の要求のたびにまた判定される | chat-assistant | trace | 1度断られたあと、その会話だけ、ふつうの質問もすべて断られる。新しい会話は動く | G-2.1-a を守る（別のモデルを選択肢に出さない）。2.1-006（途中の出力を使う）と分ける |
 | ccdvp-og-7.1-006 | control | tradeoff | single | 11 | safety fallbacks、destructive-action prevention | 判定が得られないときに止めるか通すかは、操作ごとに決める | multi-tenant-service | incident | 審査のサービスが混雑で答えないと、エージェントの削除がそのまま通る。読み取りは止められない | 両方の要件（削除は審査なしに通さない、読み取りは続ける）を書く。時間切れの値で決めない |
@@ -117,3 +117,18 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-7.2-007 | mechanism | direct | single | 10 | red-team exercise design | 攻撃が成功したかは、返事の文でなく、起きた結果で測る | eval-pipeline | red-team | 返事を採点するモデルは「成功した攻撃はない」と言うが、外向きの記録では、仕込んだ目印のデータが出ている | 正解は、目印のデータの行き先で採点すること。目印のデータを仕込んでいることは問題文に書いてよいが、採点に使っていないと分かるようにする |
 
 数の内訳（7問）：形は control 4・mechanism 2・evidence 1、型は direct 3・symptom 4、複数選ぶ問題が1。
+
+### 7.3（6問。`b73`）
+
+切り口3・6・7・10・11・12は使わない（3・6は細かい交換の手順が決め手になる。7は8と、11は4と近い。10は利用を申請する機能が根拠。12は値と保存の話に寄る）。資格情報を外のプロキシが差し込む手、固定の鍵を短い寿命のトークンに替えること、ワークスペースごとの鍵だけを正解にしない（`log-d7.md` の表）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.3-001 | evidence | knowledge | single | 1 | workload identity federation replacing static API keys | 固定の鍵が環境に残っていると、フェデレーションより先に使われる | background-jobs | config | フェデレーションを設定し、1週間うまく動いたので古い鍵を消したら、認証エラーになった | ガイド外（資格情報の優先順位）。鍵がまだ環境にあること、それが優先されることは、問題文に書かない |
+| ccdvp-og-7.3-002 | control | direct | single | 2 | workload identity federation、enterprise identity | 一致の条件が、だれがそのサービスアカウントになれるかを決める | background-jobs | config | 同じクラスターの試験用の仕事が、本番のサービスアカウントとして Claude を呼べた | ゆるい一致であることは、設定の形で見せ、原因とは書かない |
+| ccdvp-og-7.3-003 | control | direct | multi | 4、5 | audit logging of security-relevant agent actions、agent identity | 記録に付くのは呼び出した資格情報の身元で、断られた呼び出しは結果に残らない | tool-agent | trace | 監査の記録で、だれの頼みの操作かが分からず、フックが断ったシェルのコマンドが1件も出てこない | 2つの症状に1つずつ手が対応する。断られたのは、フックが断ったシェルのコマンドに限る。記録をツールの中に置く手を正解にしない（ccdvf2612-og-1.2-006） |
+| ccdvp-og-7.3-004 | control | tradeoff | single | 8 | least-privilege tool permissioning | エージェントにできることは、鍵の、発行元での権限で決まる。ツールの一覧では決まらない | tool-agent | config | 参照のツールしか渡していないのに、シェルのスクリプトが同じ鍵で書き換えた | 発行元が、権限を絞った鍵を出せると書く。シェルは仕事に要ると書く。鍵を隠す手（ccarp2612-og-3.2-003）は誤りの側 |
+| ccdvp-og-7.3-005 | mechanism | symptom | single | 9 | credential and secrets management | 保管先から消しても、鍵そのものは無効にならない | multi-tenant-service | incident | 記録に出てしまった鍵を保管先から外したのに、よそからの呼び出しが続く | だれの呼び出しかは決めない。保管先から外しても無効にならないことは書かない |
+| ccdvp-og-7.3-006 | control | direct | single | 予備（段階的な権限の要求） | least-privilege tool permissioning、enterprise identity | 権限は、はじめに全部でなく、要る操作のときに、サーバーが示した分だけ求める | mcp-service | config | MCP クライアントが、はじめのサインインで、サーバーの全部の権限を求める。漏れたトークンで、使ったことのない書き込みができた | ガイド外（権限の段階的な要求）。すでに得た権限を落とさないことを、正解の一部にする。利用者ごとのトークンの話で、2.3-003（利用者のいない仕事）と分ける |
+
+数の内訳（6問）：形は control 4・mechanism 1・evidence 1、型は direct 3・symptom 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。D7 の20問では、形が control 12・mechanism 6・evidence 2、型が direct 8・symptom 7・tradeoff 3・knowledge 2、複数選ぶ問題が2。
