@@ -3,7 +3,7 @@
 - 作り方、取得、読み方は `docs/authoring/sources.md`
 - まとめ資料と計画では、資料をここの番号で指す。番号は、一度決めたら変えない
 - 正解の根拠は試験ガイド（S01）が最優先
-- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。そのあと（工程1、2026-12-26）、v1.2 で足された項目の資料（S26〜S29、S41、S73、S74、S100〜S102）と、S57 から分かれたページ（S75）を足した
+- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。そのあと（工程1、2026-12-26）、v1.2 で足された項目の資料（S26〜S29、S41、S73、S74、S76、S77、S100〜S102）と、S57 から分かれたページ（S75）を足した
 
 ## 資料
 
@@ -88,6 +88,8 @@
 | S73 | Claude API: Compaction that keeps recent turns | https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns.md | Claude API | 5.1 |
 | S74 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 5.1 |
 | S75 | Claude API: Structured outputs schema rules | https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md | Claude API | 4.3, 5.5 |
+| S76 | Claude API: Compaction overview | https://platform.claude.com/docs/en/build-with-claude/compaction.md | Claude API | 5.1 |
+| S77 | Claude API: Tool search tool | https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md | Claude API | 5.1 |
 
 ### MCP
 
@@ -136,7 +138,7 @@
 | 4.4 Validation, retry, feedback loops | S16, S17, S39, S40, S50, S51, S52, S53, S55, S57, S61, S62, S64, S69, S72, S80, S84 |
 | 4.5 Batch processing | S11, S12, S14, S16, S17, S40, S53, S59, S60, S64, S65, S72 |
 | 4.6 Multi-instance and multi-pass review | S12, S13, S15, S16, S17, S18, S61, S64, S65, S68, S69, S72, S80, S83, S84 |
-| 5.1 Conversation context | S12, S15, **S24**, **S31**, **S32**, S33, S34, S40, **S41**, **S56**, **S61**, **S65**, **S66**, **S73**, **S74**, **S81**, **S82**, **S83** |
+| 5.1 Conversation context | S12, S15, **S24**, **S31**, **S32**, S33, S34, S40, **S41**, **S56**, **S61**, **S65**, **S66**, **S73**, **S74**, S76, S77, **S81**, **S82**, **S83** |
 | 5.2 Escalation and ambiguity | S21, S31, S33, S34, S35, S36, S40, S61, S62, S63, S64, S68, S69, S72, S80, S83, S84 |
 | 5.3 Error propagation | S13, S31, S32, S34, S36, S40, S52, S62, S70, S80, S81, S82 |
 | 5.4 Large codebase exploration | S10, S12, S13, S14, S15, S16, S22, S24, S25, S31, S32, S33, S40, S81, S83 |
@@ -156,7 +158,7 @@
 | 3.6 | `--system-prompt`、`--append-system-prompt` | S16（"System prompt flags" の節に、選び方がある）、S17 |
 | 3.6 | `REVIEW.md` | S28、S29、S102 |
 | 5.1 | 会話の履歴と検索結果のスライディングウィンドウ | **言葉はガイドだけ**（下の表） |
-| 5.1 | ツールの定義が使うコンテキスト | S56、S65、S31、S41 |
+| 5.1 | ツールの定義が使うコンテキスト | S56、S65、S31、S41、S77 |
 
 ### ガイドだけの言葉
 
@@ -164,7 +166,7 @@
 
 | スキル | 言葉 | 近い資料（あれば） |
 |---|---|---|
-| 5.1 | sliding windows（v1.2 で足された。会話の履歴と検索結果） | 会話の履歴：S73（古いやりとりを要約し、直近のやりとりはそのまま残す）。検索結果：S74（古いツールの結果から順に消し、直近のいくつかを残す）。どちらも「直近だけを残す」点は同じだが、S73 は落とすのではなく要約する。公式の3つのサイトの全文を "sliding window" で検索し、0件（2026-12-26） |
+| 5.1 | sliding windows（v1.2 で足された。会話の履歴と検索結果） | 会話の履歴：S65 の脚注1（claude.ai などのチャット画面は、古いものから順に落とす "first in, first out" で管理することもある）、S73（古いやりとりを要約し、直近のやりとりはそのまま残す）。検索結果：S74（古いツールの結果から順に消し、直近のいくつかを残す）。どちらも「直近だけを残す」点は同じだが、S73 は落とすのではなく要約する。公式の3つのサイトの全文を "sliding window" で検索し、0件（2026-12-26） |
 
 ## 読み方の例外
 
