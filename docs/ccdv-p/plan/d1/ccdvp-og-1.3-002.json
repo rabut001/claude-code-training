@@ -1,0 +1,77 @@
+{
+  "id": "ccdvp-og-1.3-002",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "background-jobs",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A nightly job uses Claude to turn suppliers' data sheets into catalog records. A check in code tests each record, and a task that fails the check is put back in the queue and run again until it passes. The team tried two designs on the same tasks with the same model: a fixed sequence in code, and an agent that chooses its own tool calls. The usage report shows that a run of the fixed sequence costs less than a run of the agent. However, many of its tasks needed several runs, while the agent almost always passed on the first. The team wants to keep the design that costs less for the nightly work.",
+  "keep": [
+    "A task that fails the check in code is run again until it passes.",
+    "Both designs had the same tasks and the same model.",
+    "The sequence costs less per run, but many of its tasks needed several runs; the agent almost always passed on the first."
+  ],
+  "withhold": [
+    "That the repeated runs belong to the cost of a design.",
+    "Which design turns out to cost less."
+  ],
+  "question": "Which measure best shows which design that is?",
+  "tests": "Production cost data: compare designs on cost per completed task, because failed attempts are paid for too. A cost per run hides how many runs a finished task needs.",
+  "correct": [
+    {
+      "point": "The cost of all runs of a design, repeats included, divided by the number of tasks that it finished.",
+      "basis": [
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The average cost of a run across all runs of a design, with failed runs counted as well as those that passed.",
+      "why_wrong": "It includes the failed runs in the total but also in the divisor, so it does not show how many runs a finished task needs.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "The average cost of only the runs that passed the check, so that failures do not distort the price of a good result.",
+      "why_wrong": "It leaves out the failed runs, which are also paid for.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "The share of tasks that pass on the first run, since the design with fewer repeats is the one that spends less.",
+      "why_wrong": "It says which design repeats less, but not what its runs cost. The design that repeats less costs more for each run.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S32"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (average over all runs): the most tempting. Right if every task took exactly one run.",
+    "Wrong option (only passing runs): right if failed runs cost nothing.",
+    "Wrong option (first-run pass rate): right if a run of each design cost the same.",
+    "Equal to the correct option, so not offered: the total spend of each design on the same tasks.",
+    "Do not say which design wins, and give no figures. Nothing is to be calculated.",
+    "Not offered: a cheaper model, a lower effort level, or running failures again at a higher effort (6.1).",
+    "Not offered, a fix and not a measure: finding out why the sequence fails."
+  ]
+}
