@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-4.1-010",
+  "exam": "ccdv-p",
+  "domain": "d4",
+  "subdomain": "4.1 Complex Failure Diagnosis",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A chat assistant answers users' questions. For each message, its backend sends the conversation to the Claude API and shows the response text as the answer. The assistant's only tool is web search, a server tool of the API. When a question needs many searches, the answer often stops partway: it reports findings so far, then names what Claude will look up next. No request failed, and traces show the stop reason `pause_turn` on these responses. Which change would most effectively let Claude finish the research on these questions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the output token limit on these requests, so that Claude has enough room to run its remaining searches and write the whole answer.",
+        "note": "Running out of output tokens gives the stop reason `max_tokens`; that limit does not control the server-tool loop."
+      },
+      {
+        "id": "b",
+        "text": "Run the next search in the backend and send its output back as a tool result, so that Claude can use the findings in its following response.",
+        "note": "The client returns results for tools that it runs, after a `tool_use` stop; the API runs web search itself."
+      },
+      {
+        "id": "c",
+        "text": "Add the response's content unchanged as an assistant message and send the request again, so that Claude continues from the searches it has done.",
+        "note": "A `pause_turn` response is an unfinished turn; sending its content back unchanged continues it, and a long search may need this several times."
+      },
+      {
+        "id": "d",
+        "text": "Send the original request again after a short backoff, so that a new attempt can complete all of its searches in one response.",
+        "note": "Nothing failed, and a new attempt discards the finished searches and will probably reach the same limit."
+      }
+    ],
+    "explanation": "`pause_turn` means that the API's loop for server tools reached its iteration limit, so the backend must continue the turn instead of treating the response as final."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A chat assistant answers questions about public topics. For each user message, its backend sends the conversation to the Claude API and shows the text of the response as the answer. The only tool in the request is web search, which is a server tool of the API. Most questions are answered well. However, when a question needs many searches, the answer often stops partway: it reports what Claude has found so far, and then names something that Claude will look up next. No request failed. In the traces of these answers, the response contains many searches with their results, and its stop reason is `pause_turn`.",
+  "situation": "A chat assistant answers users' questions. For each user message, its backend sends the conversation to the Claude API and shows the text of the response as the answer. The assistant's only tool is web search, which is a server tool of the API. Most questions are answered well. However, when a question needs many searches, the answer often stops partway: it reports what Claude has found so far, and then names something that Claude will look up next. No request failed. In the traces of these answers, the response contains many searches with their results, and its stop reason is `pause_turn`.",
   "keep": [
     "The backend shows the text of each response as the answer.",
     "Web search is the only tool, and it is a server tool.",
@@ -22,7 +22,6 @@
     "That the backend ignores the stop reason.",
     "That a paused turn is continued by sending the content back."
   ],
-  "show": ["pause_turn"],
   "question": "Which change would most effectively let Claude finish the research on these questions?",
   "tests": "`pause_turn`: a server-tool loop reached its iteration limit, so the response is an unfinished turn, not a final answer. The harness continues it by sending the content back unchanged; it does not need more output tokens, a new attempt, or a tool result from the client.",
   "correct": [
@@ -33,14 +32,14 @@
   ],
   "wrong": [
     {
-      "point": "Raise the output token limit on these requests, so that Claude has room to run its remaining searches and write the whole answer.",
+      "point": "Raise the output token limit on these requests, so that Claude has enough room to run its remaining searches and write the whole answer.",
       "why_wrong": "A response that runs out of output tokens stops with `max_tokens`. `pause_turn` comes from the limit on server-tool iterations, which a higher output limit does not change.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S14"]
     },
     {
-      "point": "Run the next search in the backend and send its output as a tool result, so that Claude can use it in the following call.",
+      "point": "Run the next search in the backend and send its output back as a tool result, so that Claude can use the findings in its following response.",
       "why_wrong": "This is the handling for a tool that the client runs, where the stop reason is `tool_use`. The API runs web search itself, so a paused turn is waiting for its content to be sent back, not for a tool result from the backend.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
