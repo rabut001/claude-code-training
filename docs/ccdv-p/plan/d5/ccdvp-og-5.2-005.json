@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An evaluation pipeline has an LLM judge grade each stored answer and write `correct` or `incorrect` in `<result>` tags. The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text. After the judge moved to a newer Claude model, many more of the same stored answers failed. In the traces, each reply behind a new fail holds a `thinking` block and no `text` block. These replies all show the same `usage.output_tokens`, while the value varies in the other replies.",
+  "situation": "An evaluation pipeline has an LLM judge grade each stored answer and write `correct` or `incorrect` in `<result>` tags. The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text. After only the judge's model was changed to a newer Claude model, many more of the same stored answers failed. In the traces, each reply behind a new fail holds a `thinking` block and no `text` block. These replies all show the same `usage.output_tokens`, while the value varies in the other replies.",
   "keep": [
     "The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text.",
     "Only the judge's model changed; the stored answers are the same.",
@@ -54,8 +54,8 @@
       ]
     },
     {
-      "point": "Raise the judge's `effort` level, and have the code send the request again when a reply holds no verdict.",
-      "why_wrong": "Higher effort lets the judge think at greater length, and thinking is what already fills the output cap. A repeated request meets the same cap.",
+      "point": "Raise the judge's `effort` level, and have the code record a reply without a verdict as a grader error.",
+      "why_wrong": "Higher effort lets the judge think at greater length, and thinking is what already fills the output cap. More replies would reach the same cap, so even more answers would get no verdict. Recording them as grader errors only counts them; it does not grade them.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -81,7 +81,7 @@
   "avoid": [
     "Wrong option (calibrate the rubric): ruled out because the new fails hold no verdict. Right if the new judge wrote `incorrect` for answers that people pass.",
     "Wrong option (structured outputs): ruled out because the replies end before any text. Right if the judge wrote its verdict in a form that the code did not match.",
-    "Wrong option (higher effort and a retry): ruled out because thinking already uses up the output. Right if the judge gave complete verdicts that were often careless.",
+    "Wrong option (higher effort): ruled out because thinking already uses up the output, under an unchanged cap. Its second half is the same as in the correct option on purpose, so only the choice between `effort` and `max_tokens` separates the two. Right if the judge gave complete verdicts that were often careless.",
     "Do not write `stop_reason` or `max_tokens` in the stem, and do not call the replies cut off or truncated: the equal token counts are the evidence. The explanation says that `stop_reason` would be `max_tokens`.",
     "Do not explain in the stem that thinking counts as output.",
     "Not offered, about as good as raising the cap: a lower effort level (S73), or thinking turned off for the judge.",
