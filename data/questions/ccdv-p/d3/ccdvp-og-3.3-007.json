@@ -6,48 +6,52 @@
   "subdomain": "3.3 Trace Analysis at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "An assistant built on Claude answers employees' questions from a document collection, using several search and lookup tools. From its traces, the team built a report that counts failed tool calls by tool and type of error. Timeouts of the glossary lookup tool lead by far. Most of them come from a small number of sessions, in which Claude called the tool again and again. The team wants its next fix to help as many users as possible. Which change to the report would best show what to fix next?",
+    "question": "Every night, a pipeline sends one Message Batch, with one request for each document to summarize. The `custom_id` names the document and its type. The Claude API exports its spans to a tracing backend, where a chart uses their `custom_id` to group them by document type. For each type, the team reads the share of request spans with the status `ERROR` as the share of failed documents. This share is high, but `request_counts` shows almost every request as `succeeded`. Each batch has more request spans than requests, and no two of these spans share a trace. Which change would make the chart show the correct share for each type?",
     "options": [
       {
         "id": "a",
-        "text": "Divide the failed calls of each tool by all calls to that tool, and rank the failures by this rate, not by the count.",
-        "note": "The repeated calls are in both numbers, so a few sessions still shape the rate."
+        "text": "Count each trace once, and treat it as failed if the last request span in the trace has the status `ERROR`.",
+        "note": "No two of these spans share a trace, so counting traces gives the same number as counting spans."
       },
       {
         "id": "b",
-        "text": "Count the distinct sessions and users that met each failure, instead of the failed calls, and rank the failures again.",
-        "note": "Many failed calls in one session still reach only that session, so reach must be counted in sessions and users."
+        "text": "Count each request once, by its `custom_id`, and treat it as failed if any of its spans has the status `ERROR`.",
+        "note": "A request that failed once and then succeeded would still count as failed, which contradicts `request_counts`."
       },
       {
         "id": "c",
-        "text": "Add up the time that users spent waiting on the failed calls of each type, and rank the failures by total time lost.",
-        "note": "The total grows with every repeated call, so the same few sessions still lead."
+        "text": "Remove spans that were delivered twice, by trace ID and span ID, and then divide the `ERROR` spans by the rest.",
+        "note": "A span that is delivered twice keeps its trace ID, so these extra spans are not copies."
       },
       {
         "id": "d",
-        "text": "Build the report from several months of traces, not only recent ones, so that the ranking rests on more failed calls.",
-        "note": "More data does not change what is counted: one looping session still weighs as much as many others."
+        "text": "Count each request once, by its `custom_id`, and take its outcome from the batch's results instead of from its spans.",
+        "note": "Each span records one attempt, and a failed attempt can be repeated; only the batch's results hold the final outcome."
       }
     ],
-    "explanation": "Rank failures by the people they reach: a count of failed calls lets a few sessions that repeat a call hide wider problems."
+    "explanation": "To measure failures, count the unit that matters and take its final outcome, because one request can leave several spans, some of them failed."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
     },
     {
-      "title": "Anthropic: A statistical approach to model evaluations",
-      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
     }
   ],
   "source": {
