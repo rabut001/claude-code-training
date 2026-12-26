@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-6.1-006",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "web-application",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A web application answers users' questions with Claude. Users often ask several questions in a row, and each request sends the tool definitions, the system prompt, and the earlier questions and answers. The application registers the same tools for every request, and prompt caching is on. The team looks for ways to lower the bill. Usage data show that every request writes the whole prompt to the cache again, even a few seconds after the last one. Cache diagnostics report `tools_changed`. Output is the other large part of the bill: answers run to several paragraphs, although users need only the conclusion, which comes at the end.",
+  "keep": [
+    "Each request sends the tool definitions, the system prompt, and the earlier questions and answers, with prompt caching on.",
+    "The application registers the same tools for every request.",
+    "Every request writes the whole prompt to the cache again, even seconds after the last one, and diagnostics report `tools_changed`.",
+    "Output is the other large part of the bill, and users need only the conclusion at the end of a long answer."
+  ],
+  "withhold": [
+    "That the order of the tools or the way their schemas are written out differs between requests.",
+    "That Claude does not see the output limit."
+  ],
+  "show": [
+    "tools_changed"
+  ],
+  "question": "Which TWO changes would most effectively lower the bill while keeping the answers useful?",
+  "tests": "Cache diagnostics and fleet-level optimization: `tools_changed` means that the tool definitions sent were not identical, so make them identical. Output cost falls when Claude is asked for a shorter answer. Each lever acts on only one kind of token.",
+  "correct": [
+    {
+      "point": "Send the tool definitions in a fixed order, with their schemas written out the same way in every request.",
+      "basis": ["S52"]
+    },
+    {
+      "point": "Tell Claude in the system prompt to answer with only the short conclusion that users need.",
+      "basis": ["S32"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Extend the cache lifetime to one hour, so that entries last through the whole series of questions.",
+      "why_wrong": "The entries have not expired: the cache is written again seconds later. A longer lifetime does not help a prompt whose start keeps changing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S51", "S52"]
+    },
+    {
+      "point": "Lower `max_tokens` to the length of a typical conclusion, so that Claude keeps its answers short.",
+      "why_wrong": "Claude does not see this limit. It would write the same long answer and be cut off before the conclusion.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S32"]
+    },
+    {
+      "point": "Send only the tools that suit each question, so that every request carries fewer tool definitions.",
+      "why_wrong": "The tool list would then differ between requests, so the whole prompt would still be written to the cache again.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S52", "S51"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Cache diagnostics",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one-hour lifetime): ruled out by the rewrite a few seconds later and by `tools_changed`. Right if diagnostics found no change and users paused for longer than the default lifetime.",
+    "Wrong option (lower `max_tokens`): ruled out by the limit being invisible to Claude and by the conclusion coming last. Right only as a guard against a runaway response.",
+    "Wrong option (only the tools that suit each question): ruled out by the tool list changing between requests. Right if each request stood alone and shared nothing worth caching.",
+    "The two correct options are independent: one acts on cache writes, the other on output.",
+    "Do not write in the stem that the order or the schemas differ, or what `tools_changed` can mean.",
+    "Not offered, a real saving that needs quality evidence: a smaller model or a lower effort level.",
+    "Not offered, near official sample CCDV-F 2612 sample 2: any option that moves or adds a cache breakpoint.",
+    "ccdvp-og-3.1-004 asks how to request diagnostics. This item reads the result."
+  ]
+}
