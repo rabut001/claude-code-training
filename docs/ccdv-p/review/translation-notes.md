@@ -37,8 +37,8 @@
 | ccdvp-og-3.3-007 | request span / attempt / outcome / delivered twice | 「リクエストのスパン」／1回の「試行」／最終的な「結果」（*result* と区別が要る所は「最終的な成否」）／同じスパンが2回「届いた」 | Claude・2026-12-27 |
 | ccdvp-og-4.1-003 | agent loop / origin / lookup / pass on | 「エージェントループ」（アプリケーション自身のもの）／誤った答えの「原因となっている箇所」／「照会」／失敗も（Claude に）「伝える」 | Claude・2026-12-27 |
 | ccdvp-og-4.2-004 | thinking / prune / effort level / lacks one block | `thinking` は「思考」、コードの形は原文のまま／古い思考を「取り除く」／「effort のレベル」／直前のリクエストにあった `thinking` ブロックが1つない、という事実を弱めない | Claude・2026-12-27 |
-| ccdvp-og-4.2-005 | toolset / entry / as it is / at once | 「ツールセット」／「（個々のツールの）エントリ」／「そのまま」／追加されたツールを、エージェントが「すぐに」使える | Claude・2026-12-27 |
-| ccdvp-og-4.2-006 | build / custom Skill / leads to / still | 「ビルド」／「カスタム Skill」／ID が今も指している先／選択肢 a〜d の「今も・まだ」の意味を落とさない | Claude・2026-12-27 |
+| ccdvp-og-4.2-005 | toolset / entry / as it is / at once | 「ツールセット」／「（個々のツールの）エントリー」／「そのまま」／追加されたツールを、エージェントが「すぐに」使える | Claude・2026-12-27 |
+| ccdvp-og-4.2-006 | build / custom Skill / leads to / still | 「ビルド」／「カスタム Skill」／ID が今も指している先／選択肢 a・b・d の *still* の「今も・まだ」を落とさない（c には *still* がない） | Claude・2026-12-27 |
 | ccdvp-og-5.1-006 | paired per-report differences / gain / excludes zero / chance | 「レポートごとに対応づけた差」／「改善」／信頼区間が「0を含まない」／「偶然」 | Claude・2026-12-27 |
 | ccdvp-og-5.3-002 | headline score / intent / stratified / quota / stayed level | 「全体スコア」（*overall quality* の「全体の品質」とそろえる）／「意図」／「層化（抽出）」／意図ごとの「割り当て数」（レート制限の割り当て量と混ぜない）／「横ばいだった」 | Claude・2026-12-27 |
 | ccdvp-og-6.1-003 | cascade / router / signal / labels / near zero | 「カスケード」「ルーター」（仕組みを補わない）／「信号」でなく「シグナル」／人が付けた「ラベル」／「ほぼ0」 | Claude・2026-12-27 |
