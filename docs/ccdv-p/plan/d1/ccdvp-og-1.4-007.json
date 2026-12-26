@@ -10,22 +10,23 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A service runs a support assistant for many tenants, and each tenant enables hundreds of tools from its business systems. Conversations last many turns, and users move between tasks that need different tools. Before each turn, a router picks the few tools that fit the new message, and the service sends only those definitions in the request's tool list. The context stays small, and Claude chooses the right tools. Prompt caching is on, with a breakpoint on the last message, and earlier messages are never edited. However, usage data shows almost no cache reads, even late in long conversations.",
+  "situation": "A service runs a support assistant for many tenants, and each tenant enables hundreds of tools from its business systems. Conversations last many turns, and users move between tasks that need different tools. For each new user message, a router component picks the few tools that fit it, and the service sends only those definitions in the tool list until the next message. The context stays small, and Claude chooses the right tools. Prompt caching is on, with a breakpoint on the last message, and earlier messages are never edited. However, usage data shows that after nearly every new user message, the first request reads nothing from the cache and writes the whole conversation to it again.",
   "keep": [
     "Each tenant enables hundreds of tools.",
     "Users move between tasks that need different tools within one conversation.",
-    "Before each turn, a router picks a few tools, and only those definitions are sent in the tool list.",
-    "Caching is on with a breakpoint on the last message, and earlier messages are never edited, but there are almost no cache reads."
+    "For each new user message, a router picks a few tools, and only those definitions are sent in the tool list.",
+    "Caching is on with a breakpoint on the last message, and earlier messages are never edited.",
+    "After nearly every new user message, the first request reads nothing from the cache and writes the whole conversation again."
   ],
   "withhold": [
     "That the tool list comes first in the cached prefix.",
     "That the changing tool list is the cause."
   ],
-  "question": "Which change best restores cache reads while keeping unneeded tool definitions out of the context?",
+  "question": "Which change best restores these cache reads while keeping unneeded tool definitions out of the context?",
   "tests": "Large tool catalogs and cache-safe changes: the tool list is at the front of the prefix, so changing it misses the cache for everything after it. Keep the list fixed and let tools be found later in the conversation.",
   "correct": [
     {
-      "point": "Send one fixed list with most tools deferred behind tool search, so that Claude loads what it needs during the conversation.",
+      "point": "Give each tenant one fixed tool list with most tools deferred behind tool search, so that Claude loads them only when needed.",
       "basis": [
         "S53",
         "S51",
@@ -35,7 +36,7 @@
   ],
   "wrong": [
     {
-      "point": "Send the definitions of all the tenant's tools on every turn in the same order, so that the cached prefix always matches.",
+      "point": "Send the definitions of all the tenant's tools on every turn in the same order, so that the cached prefix keeps matching.",
       "why_wrong": "The list is now stable, but hundreds of definitions that the turn does not need are in the context.",
       "kind": "judgment",
       "trap": "ignores-constraint",
@@ -79,7 +80,8 @@
     }
   ],
   "avoid": [
-    "Correct option: the deferred definitions are the same in every request and stay out of the prefix; found tools are added inside the conversation, so earlier content still matches.",
+    "Requests inside one turn, such as those that return tool results, use the same tool list, so they can read the cache. Describe the miss only for the first request after a new user message.",
+    "Correct option: within one tenant, the deferred definitions are the same in every request and stay out of the prefix; found tools are added inside the conversation, so earlier content still matches.",
     "Wrong option (all definitions): ruled out by the second half of the question. Right if the catalog were small or every tool were used on most turns.",
     "Wrong option (breakpoint after the system prompt): the most tempting one. Ruled out by the order of the prefix. Right if the tools were fixed and only the messages changed.",
     "Wrong option (fixed order): ruled out by users who move between tasks. Right if the same tools were picked every turn and only their order changed.",

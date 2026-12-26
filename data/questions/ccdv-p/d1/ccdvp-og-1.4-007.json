@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.4-007",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.4 Context and Memory Architecture",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "Each tenant of a Claude support assistant has hundreds of tools. Within one conversation, users move between tasks that need different tools. To keep the context small, a router picks a few tools for each new user message, and the tool list contains only those. Prompt caching is on, with a breakpoint on the last message, and earlier messages are never edited. However, after nearly every new message, the first request reads nothing from the cache and writes the whole conversation again. Which change best restores these cache reads while keeping unneeded tool definitions out of the context?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send the definitions of all the tenant's tools on every turn in the same order, so that the cached prefix keeps matching.",
+        "note": "The list becomes stable, but hundreds of definitions that the task does not need fill the context."
+      },
+      {
+        "id": "b",
+        "text": "Add a cache breakpoint at the end of the system prompt, so that the instructions are read from the cache whichever tools are picked.",
+        "note": "Tools come before the system prompt in the prefix, so a changed list breaks the match there too."
+      },
+      {
+        "id": "c",
+        "text": "Have the router return its tools in a fixed order, so that turns that need the same tools send an identical list of definitions.",
+        "note": "Users move between tasks, so the set of tools still changes, and the cache is still missed."
+      },
+      {
+        "id": "d",
+        "text": "Give each tenant one fixed tool list with most tools deferred behind tool search, so that Claude loads them only when needed.",
+        "note": "Tool definitions come first in the cached prefix, so a fixed list keeps it matching, and tools found by search are added later."
+      }
+    ],
+    "explanation": "A change to the tool list invalidates the cache for everything after it, so keep the list fixed and let Claude discover deferred tools within the conversation."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Introducing advanced tool use for Claude",
+      "url": "https://www.anthropic.com/research/advanced-tool-use"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
