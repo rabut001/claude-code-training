@@ -10,24 +10,25 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "binding-constraint",
-  "situation": "A state benefits agency runs a drafting service for its caseworkers. When a caseworker decides an application, the service sends Claude the case file together with the agency's full set of rules and letter templates. The service was built to draft the whole decision letter in one call, and still does. The caseworker waits for the draft, checks it, and sends it to the applicant. Half of each letter explains the decision in that case. The other half, such as the section on appeal rights, is the same in every letter. On weekday mornings, about 15% of the drafts fail, because a rate limit still rejects the call after several retries. In the busiest minutes, the service uses 25% of its limit on requests, 40% on uncached input tokens, and 99% on output tokens. The output limit counts only the tokens that Claude actually writes. Each call allows up to 16,000 output tokens, although even the longest letters take about 3,000. No part of the prompt is cached today. The agency's contract fixes its limits until next year.",
+  "situation": "A document service calls Claude to write long reports while users wait for them. Every call sends the same long instructions and report templates, together with the data for one report. Nothing is cached. In that one call, Claude writes the whole report, including standard sections that have the same wording in every report and make up a large part of it. At peak times, many calls are rejected with rate-limit errors, even after several retries with exponential backoff. Metrics for these times show output tokens per minute close to their limit, while requests and input tokens per minute stay far below theirs. Each call allows much more output than even the longest report uses.",
   "keep": [
-    "Claude drafts the whole letter in one call, including the half that is the same in every letter, because the service was first built that way.",
-    "Every call sends the full set of rules and templates.",
-    "The caseworker waits for the draft.",
-    "All three limits with their peak use: requests 25%, uncached input 40%, output 99%.",
-    "The output limit counts only the tokens written; calls allow 16,000, and the longest letters take about 3,000."
+    "Every call sends the same long instructions and templates, and nothing is cached.",
+    "Claude writes the whole report in one call, including the standard sections, which are a large part of it.",
+    "Users wait for the reports.",
+    "All three limits at peak: output tokens close to the limit, requests and input tokens far below theirs.",
+    "Each call allows much more output than the longest report uses."
   ],
   "withhold": [
-    "Which limit causes the rejections.",
-    "That caching, or a lower maximum per call, would leave output use unchanged.",
-    "That Claude does not need to write the standard half."
+    "That output is the limit that causes the rejections.",
+    "That caching relieves only the input limit.",
+    "That the output limit counts only the tokens that Claude generates, not the maximum that a call allows.",
+    "That Claude does not need to write the standard sections."
   ],
-  "question": "Which option correctly identifies the limit to design around and the trade-off to accept?",
-  "tests": "Find the limit that is full, then choose a change that lowers use of that limit. Relief on a limit with room to spare changes nothing, and neither does a cap that the output never reaches.",
+  "question": "Which change relieves the limit that is binding here, and what trade-off does it accept?",
+  "tests": "Token throughput as the binding constraint: when output tokens per minute are the full limit, only generating fewer tokens frees capacity. Caching relieves the input limit only, and lowering a maximum that no response reaches frees nothing.",
   "correct": [
     {
-      "point": "Output tokens per minute: have Claude write only the sections about the case, and join them with stored standard sections; accept an extra step to assemble each letter.",
+      "point": "Have Claude write only the sections that differ between reports, and insert the standard sections from stored text; accept an extra step to assemble each report.",
       "basis": [
         "S01",
         "S12"
@@ -36,8 +37,8 @@
   ],
   "wrong": [
     {
-      "point": "Input tokens per minute: cache the rules and templates that every call repeats; accept a new cache write whenever either of them changes.",
-      "why_wrong": "Uncached input peaks at 40% of its limit, so it already has room. Caching does not reduce the output tokens that Claude writes.",
+      "point": "Cache the instructions and templates that every call repeats; accept a new cache write whenever their text changes.",
+      "why_wrong": "Cache reads relieve the input limit, which already has ample room. Caching has no effect on the output that Claude generates.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -46,8 +47,8 @@
       ]
     },
     {
-      "point": "Input tokens per minute: send only the rules and templates that apply to the type of case; accept an extra step to select them for each call.",
-      "why_wrong": "Uncached input peaks at 40% of its limit, so it already has room. A shorter prompt does not reduce the output tokens that Claude writes.",
+      "point": "Lower the maximum output of each call to just above the longest report; accept a second call for any report that runs longer.",
+      "why_wrong": "The output limit counts only generated tokens. No report comes near the current maximum, so the reports use the same output as before.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -55,8 +56,8 @@
       ]
     },
     {
-      "point": "Output tokens per minute: lower the maximum for each call from 16,000 to 4,000 tokens; accept a second call for any letter that runs longer.",
-      "why_wrong": "The limit counts only the tokens written. Letters take at most about 3,000, so a maximum of 4,000 changes nothing that counts.",
+      "point": "Generate each report in several shorter calls, one for each section; accept an extra step to join the sections.",
+      "why_wrong": "Claude still writes every section, so the output per report stays the same. Only the number of requests changes.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -75,18 +76,18 @@
     }
   ],
   "avoid": [
-    "Correct option, arithmetic: with 15% of drafts failing, demand is roughly 1 / 0.85 = 118% of the output limit; without the standard half, it is roughly 59%. This is an estimate, because the 15% covers whole mornings and the 99% covers the busiest minutes, but the margin is wide.",
-    "Wrong option (cache the rules and templates): ruled out by uncached input at 40%. Right if uncached input were at 99% and output had room.",
-    "Wrong option (send only the rules that apply): ruled out by uncached input at 40%. Right if uncached input were at 99% and most of the rules did not apply to a given case.",
-    "Two options name input and two name output, so that the options alone do not show which limit is full. Requests stay in the question text as a third limit with room.",
-    "Wrong option (lower maximum per call): ruled out by 'counts only the tokens that Claude actually writes' and by letters of about 3,000 tokens. Right if the limit reserved each call's maximum in advance.",
-    "Not offered, closed by 'after several retries': more retries or longer waits between them. They do not reduce the output that the letters need.",
-    "Not offered, closed by the contract: asking for a higher limit.",
-    "Not offered, closed by the caseworker who waits for the draft: sending the drafts through batch processing.",
-    "Not offered: another model with limits of its own, because nothing is known about the quality of its letters.",
-    "Do not present 'rate limits' and 'token throughput' as rival options. Name the exact limit in each option.",
-    "Do not say in the question text that Claude need not write the standard half, or that output is the problem.",
-    "Stay away from CCDV-F 2612 sample 2: no option or fact about where a cache breakpoint is placed.",
-    "Stay away from CCDV-P sample 1: only rate-limit rejections appear, and no letter is cut off today."
+    "Wrong option (cache): ruled out by input tokens far below their limit. Right if input tokens per minute were close to their limit and output had room.",
+    "Wrong option (lower maximum output): ruled out by the principle that only generated tokens count, with reports that never come near the maximum. Right if responses ran on far beyond what a report needs.",
+    "Wrong option (one call per section): ruled out by the principle that total generated tokens decide use of the output limit. Right if long reports were cut off at the maximum output of one call.",
+    "Do not name a limit in any option ('Output tokens per minute: ...'). With the metrics in the question text, a label alone would rule out an option without any understanding of caching.",
+    "Do not explain in the question text what the output limit counts, or what caching saves.",
+    "No figures in the question text or options: 'close to', 'far below' and 'a large part' are enough.",
+    "Not offered, closed by the users who wait: moving the reports to batch processing.",
+    "Not offered, closed by 'even after several retries': more retries or longer waits.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Not offered: shorter reports, a lower effort setting, or another model with limits of its own. Each could also relieve output, with an unknown effect on the reports.",
+    "Do not present 'rate limits' and 'token throughput' as rival constraints. The docs measure rate limits in tokens too.",
+    "Stay away from CCDV-F 2612 sample 2: nothing about where a cache breakpoint is placed.",
+    "Stay away from CCDV-P sample 1: only rate-limit errors appear. No report is cut off or declined."
   ]
 }
