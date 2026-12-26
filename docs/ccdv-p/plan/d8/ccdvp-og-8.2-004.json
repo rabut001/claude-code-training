@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A team runs Claude's managed Code Review on the pull requests in its GitHub repository. The reviews do not block merges yet, because the team is still comparing the findings with what its engineers flag and tuning the root `REVIEW.md` to match. Engineers often flag service calls with no timeout, but the reviews do not. To try a fix, a developer opens a trial pull request against the default branch, which a ruleset protects. Its single commit adds a timeout rule to `REVIEW.md`, removes the old rule that every new API route needs an integration test, since CI now enforces that, and adds a sample route that breaks both rules. The review of that commit flags the missing integration test but not the missing timeout.",
+  "situation": "A team runs Claude's managed Code Review on its GitHub pull requests. The reviews do not block merges yet, because the team is still tuning the review rules in the root `REVIEW.md` to match what its engineers flag. Engineers often flag service calls with no timeout, but the reviews do not. To try a fix, a developer opens a pull request from a trial branch to the default branch, which a GitHub branch ruleset protects. Its single commit adds a review rule that service calls need a timeout, removes the review rule that new API routes need integration tests, since CI now checks for them, and adds a sample route that breaks both. The review of that commit flags the missing integration test but not the missing timeout.",
   "keep": [
     "Claude's managed Code Review comments on pull requests and does not block merges; the team is tuning it against what engineers flag.",
-    "The trial pull request targets the default branch, which a ruleset protects.",
-    "One commit holds all three changes: the timeout rule added to the root REVIEW.md, the integration-test rule removed from it, and a sample route that breaks both rules.",
+    "The pull request goes from a trial branch to the default branch, which a GitHub branch ruleset protects.",
+    "One commit holds all three changes: the timeout review rule added to the root REVIEW.md, the integration-test review rule removed from it, and a sample route that breaks both review rules.",
     "The review of that commit flags the missing integration test but not the missing timeout."
   ],
   "withhold": [
@@ -22,11 +22,11 @@
     "That the review followed the old copy of the file.",
     "That a pull request cannot change the instructions for its own review."
   ],
-  "question": "Which change would most effectively get Code Review to apply the edited rules to the sample route?",
+  "question": "Which change would most effectively get Code Review to apply the edited review rules to the sample route?",
   "tests": "Calibration before merge gating: Code Review takes its instructions from REVIEW.md on the base or default branch, never from the pull request under review, so a rule change must be merged before any review can follow it.",
   "correct": [
     {
-      "point": "Merge the `REVIEW.md` edit into the default branch through its own pull request, so that the next review requested on the trial has the new rules in place.",
+      "point": "Merge the `REVIEW.md` edit into the default branch separately, so that the next review requested on the trial pull request has the edit in place.",
       "basis": ["S141", "S140", "S142"]
     }
   ],
@@ -39,14 +39,14 @@
       "basis": ["S140", "S141"]
     },
     {
-      "point": "Add a ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
+      "point": "Add a GitHub branch ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
       "why_wrong": "Protection matters for the default branch, or for the branch that a pull request targets. The trial branch is the source of the changes, and a review never takes REVIEW.md from there.",
       "kind": "knowledge",
       "trap": "wrong-scope",
       "basis": ["S141"]
     },
     {
-      "point": "Put the timeout rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes under that directory.",
+      "point": "Put the timeout review rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes there.",
       "why_wrong": "A subdirectory REVIEW.md does add checks for its directory, but it is read from the same branch as the root file. On the trial branch, it is still one of the pull request's own changes.",
       "kind": "knowledge",
       "trap": "wrong-scope",
@@ -75,6 +75,7 @@
     "Not offered, a different job: /eval-builder scores the local /code-review command. It can show whether a rule helps before the merge, but it does not make the managed service follow the rule.",
     "Not offered: the local /code-review command, or moving the rule to CLAUDE.md. The sources do not say which copy of CLAUDE.md the managed service reads.",
     "Not offered: a deeper review level. It changes how thorough a review is, not which rules it gets; it is weaker than the other wrong options here.",
-    "Do not use Claude Approvals. Stay away from 8.2-001 (a trial on live changes), 8.2-002 (rules judged on the bugs they were written for), and 8.2-003 (recall and noise)."
+    "Do not use Claude Approvals. Stay away from 8.2-001 (a trial on live changes), 8.2-002 (rules judged on the bugs they were written for), and 8.2-003 (recall and noise).",
+    "Keep two kinds of rule apart in the wording: \"review rule\" for a line in REVIEW.md, and \"GitHub branch ruleset\" for branch protection."
   ]
 }

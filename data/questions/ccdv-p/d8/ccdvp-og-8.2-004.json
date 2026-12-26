@@ -6,76 +6,48 @@
   "subdomain": "8.2 Verification and AI Code Review Operations",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
   "answer": [
     "c"
   ],
   "en": {
-    "question": "Claude reviews every pull request in a delivery pipeline and returns a verdict, pass or block. In a trial on past pull requests, half with a known bug and half healthy, precision and recall were high, so the team required a pass for merging. Since then, engineers have overridden most blocks. To find out why, other engineers labeled a large random sample of live pull requests without seeing the verdicts. Against these labels, recall and the false-positive rate match the trial, but precision is far lower. What is the most likely root cause of the overrides?",
+    "question": "Claude's managed Code Review comments on pull requests without blocking merges while a team tunes the review rules in the root `REVIEW.md` to match its engineers' findings. A trial branch's pull request targets the default branch, which a GitHub branch ruleset protects. Its single commit adds a review rule requiring timeouts on service calls, removes the one requiring integration tests, which CI now checks, and adds a sample route breaking both. The review of that commit flags the missing integration test but not the missing timeout. What would best get Code Review to apply the edited review rules?",
     "options": [
       {
         "id": "a",
-        "text": "Claude is worse at telling buggy changes from healthy ones in live code than in the older code of the trial.",
-        "note": "Recall and the false-positive rate measure this ability, and both are the same as in the trial."
+        "text": "Comment `@claude review` on the trial pull request, so that a fresh review runs now that the edited `REVIEW.md` is on the branch.",
+        "note": "A fresh review would still read `REVIEW.md` from the default branch, where the edit is not merged."
       },
       {
         "id": "b",
-        "text": "Engineers have grown used to overriding the check, and they no longer look at whether a block is right.",
-        "note": "Precision is also low against labels from engineers who never saw the verdicts, so most blocks really are wrong."
+        "text": "Add a GitHub branch ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
+        "note": "Protection matters on the default or target branch; reviews never read `REVIEW.md` from the pull request's own changes."
       },
       {
         "id": "c",
-        "text": "The trial set held a much larger share of buggy pull requests than there is among the live ones.",
-        "note": "When few changes have bugs, even a low false-positive rate can yield mostly wrong blocks; calibrate on the live mix before gating."
+        "text": "Merge the `REVIEW.md` edit into the default branch separately, so that the next review requested on the trial pull request has the edit in place.",
+        "note": "Code Review follows `REVIEW.md` from the base or default branch, so an edit applies only after it is merged."
       },
       {
         "id": "d",
-        "text": "The trial set held too few pull requests, and the high scores that the team saw there were a result of chance.",
-        "note": "The large live sample gave the same recall and false-positive rate, so the trial had measured Claude correctly."
+        "text": "Put the timeout review rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes there.",
+        "note": "On the trial branch, a subdirectory `REVIEW.md` is still one of the pull request's own changes."
       }
     ],
-    "explanation": "Precision is the share of blocks that are right, so it falls when bugs are rarer, even if recall and the false-positive rate stay the same."
+    "explanation": "A pull request cannot change its own review instructions; the review enforced the removed rule because it read the default branch's `REVIEW.md`."
   },
   "ja": {
-    "status": "checked",
-    "question": "Claude がデリバリーパイプラインですべてのプルリクエストをレビューし、合格またはブロックの判定を返します。既知の不具合があるものと問題のないものを半数ずつ含む過去のプルリクエストで試行したところ、適合率と再現率が高かったため、チームはマージに合格を必須としました。それ以降、技術者はブロックの判定の大半を覆しています。理由を調べるため、ほかの技術者が判定を見ずに、本番のプルリクエストから無作為に抽出した大きなサンプルにラベルを付けました。これらのラベルに照らすと、再現率と偽陽性率は試行時と一致しますが、適合率ははるかに低くなっています。ブロックの判定が覆されることの根本原因として、最も考えられるものはどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "Claude は、試行で使った古いコードよりも本番のコードのほうが、不具合のある変更と問題のない変更を見分けるのが下手である",
-        "note": "再現率と偽陽性率はこの能力を測定しており、両方とも試行時と同じです。"
-      },
-      {
-        "id": "b",
-        "text": "技術者が検査の判定を覆すことに慣れ、ブロックが正しいかどうかを見なくなっている",
-        "note": "判定を一度も見ていない技術者のラベルに照らしても適合率は低いため、ブロックの大半は実際に誤りです。"
-      },
-      {
-        "id": "c",
-        "text": "試行の集合では、本番に比べ、不具合のあるプルリクエストの割合がはるかに高かった",
-        "note": "不具合のある変更が少ない場合は、偽陽性率が低くてもブロックの大半が誤りになることがあります。マージの可否を判定させる前に、本番の構成比で調整します。"
-      },
-      {
-        "id": "d",
-        "text": "試行の集合はプルリクエストが少なすぎ、そこでチームが見た高いスコアは偶然の結果だった",
-        "note": "本番の大きなサンプルでも再現率と偽陽性率は同じだったため、試行では Claude を正しく測定できていました。"
-      }
-    ],
-    "explanation": "適合率は、ブロックのうち正しいものの割合です。そのため、不具合がまれになると、再現率と偽陽性率が変わらなくても適合率は下がります。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Test and tune code review with /eval-builder",
-      "url": "https://code.claude.com/docs/en/eval-builder.md"
+      "title": "Claude Code: Customize Code Review",
+      "url": "https://code.claude.com/docs/en/code-review-customize.md"
     },
     {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
-    },
-    {
-      "title": "Anthropic: How we built Claude Code auto mode",
-      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+      "title": "Claude Code: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review.md"
     }
   ],
   "source": {
