@@ -10,26 +10,26 @@
   "tags": [],
   "answer": ["c"],
   "en": {
-    "question": "A web application's backend calls Claude and streams the answers to users. Every request carries the same long instructions, marked for prompt caching, followed by the user's question. The target for time to first token is measured from when the backend sends the request. Only the first request after each quiet period misses it, and its usage data shows the instructions as cache writes, with no cache reads. The requests that follow, from other users, read them from the cache and meet the target. What is the most likely root cause?",
+    "question": "A web application's backend calls Claude and streams the answers to users. Every request carries the same long instructions, marked for prompt caching, followed by the user's question. The target for time to first token is measured from when the backend sends the request. Only the first request after each quiet period exceeds it, and its usage data shows the instructions as cache writes, with no cache reads. The requests that follow, from other users, read them from the cache and meet the target. What is the most likely root cause?",
     "options": [
       {
         "id": "a",
-        "text": "The backend had scaled down while it was idle, and the first request waited for a new instance to start before it could reach Claude.",
+        "text": "The backend had scaled down for lack of traffic, so the first request waited for a new instance to start.",
         "note": "The measure starts when the backend sends the request, and a new instance would not turn cache reads into writes."
       },
       {
         "id": "b",
-        "text": "Several requests arrived together as traffic returned, so each one processed the instructions itself before a cached copy was ready to use.",
+        "text": "Several requests arrived at once when traffic returned, so each of them processed the instructions itself.",
         "note": "Requests sent together would all write the cache and start late, but only the first one does."
       },
       {
         "id": "c",
-        "text": "The cached instructions had gone unused for longer than their lifetime, so Claude had to process all of them again before it could answer.",
+        "text": "The cached instructions had expired for lack of use, so the first request processed all of them again.",
         "note": "A cache entry expires when nothing uses it for its lifetime, so the next request writes it again and starts late."
       },
       {
         "id": "d",
-        "text": "The cache keeps a separate copy of the instructions for each user, and a user's first request has to process them before that copy exists.",
+        "text": "The cache keeps a separate copy for each user, so a user's first request processed all of the instructions.",
         "note": "Cache entries are not separated by end user; other users' requests read the copy that the first one wrote."
       }
     ],
