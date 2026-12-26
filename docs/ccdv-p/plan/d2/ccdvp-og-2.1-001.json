@@ -3,80 +3,90 @@
   "domain": "d2",
   "ts": "2.1",
   "setting": "document-pipeline",
-  "material": "requirement",
+  "material": "error-log",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A bank's mortgage desk runs a service, built on Claude, with three jobs. It reads the amounts in the documents that borrowers upload, such as income and property value, which are printed in the loan contract. It writes a summary of each file for a loan officer, who reviews the contract's terms from it without opening the documents. A contract goes out two business days after its file arrives. The service also answers borrowers' questions in the bank's portal, where a reply is promised within 15 minutes. The main model's longest outage lasted seven hours, and it can clear such a backlog overnight. The only standby that the bank has approved for outages is a smaller model. At the usual load, replies would take 70% of the standby's capacity, summaries 50% and amounts 10%. In a trial, it met the quality targets for replies and summaries, but got an amount wrong in 4% of files, and the bank allows 0.5%. About 60 files arrive each hour, and the desk's clerks, who file the documents, can together check the amounts in 12.",
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A document service calls Claude through one cloud platform, both to answer chat questions and to extract data from documents. When that platform is unavailable, the service fails over to the same model on a second platform. During the last failover, chat requests succeeded, but every document-extraction request returned an invalid-request error, even after several retries with exponential backoff. The same extraction requests succeed on the first platform.",
   "keep": [
-    "One service does three jobs: amounts for the contract, a summary of each file for the loan officer, replies to borrowers.",
-    "The loan officer reviews the contract's terms from the summary, without opening the documents.",
-    "The amounts that the service reads are printed in the loan contract.",
-    "The times: replies within 15 minutes, contracts two business days after the file, outages of up to seven hours, and a main model that catches up overnight.",
-    "The smaller model is the only approved standby, and the three jobs would take 70%, 50% and 10% of its capacity.",
-    "The trial results: targets met for replies and summaries, 4% of files with a wrong amount against 0.5% allowed.",
-    "The clerks can check 12 files an hour in total, not each."
+    "The service calls Claude through one platform and fails over to the same model on a second one.",
+    "During the failover, chat requests succeeded and every extraction request returned an invalid-request error.",
+    "The extraction requests had already been retried several times with exponential backoff.",
+    "The same extraction requests succeed on the first platform."
   ],
   "withhold": [
-    "That the amounts and the summaries are the jobs that can wait.",
-    "That replies and summaries together exceed the standby's capacity.",
-    "That the clerks cannot keep up with the files that arrive."
+    "That the extraction requests use a feature that the second platform does not support.",
+    "That an invalid request fails again however often it is sent."
   ],
-  "question": "Which plan for an outage best fits these requirements?",
-  "tests": "Degrade by function: decide for each job whether a weaker result, a delay or manual work is acceptable, from its error tolerance, its deadline, the staff available and the capacity of the fallback.",
+  "question": "Which change best makes the failover reliable?",
+  "tests": "Cross-platform fallbacks and per-platform feature parity: the same model does not accept every request on every platform, so each request type needs a form that the fallback platform supports. An invalid-request error does not pass with time.",
   "correct": [
     {
-      "point": "Answer borrowers from the standby, and queue both the amounts and the summaries until the main model returns.",
+      "point": "Compare the features each request type uses with those each platform supports, and give extraction requests a tested variant that the second platform accepts.",
       "basis": [
         "S01",
-        "S15"
+        "S38",
+        "S40"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Answer borrowers and write the summaries on the standby, and queue only the amounts until the main model returns.",
-      "why_wrong": "Replies and summaries together need 120% of the standby's capacity, so replies would fall behind, although the summaries could have waited.",
+      "point": "Raise the retry limit and lengthen the backoff for extraction requests, so that they have more time to succeed while the second platform takes over the load.",
+      "why_wrong": "An invalid-request error is about the request itself, so sending the same request again gives the same result. Several retries have already shown this.",
       "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": []
-    },
-    {
-      "point": "Answer borrowers and read the amounts on the standby, with the clerks checking each file, and queue the summaries.",
-      "why_wrong": "About 60 files arrive each hour and the clerks can check 12 in total, so the checks would not be finished when the contracts are due.",
-      "kind": "judgment",
-      "trap": "shifts-burden",
-      "basis": []
-    },
-    {
-      "point": "Answer borrowers and read the amounts on the standby, with a note to loan officers on each file, and queue the summaries.",
-      "why_wrong": "The standby gets an amount wrong in 4% of files against 0.5% allowed, and the officer, who does not open the documents, could not tell which amounts are wrong.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "trap": "more-capacity",
       "basis": [
-        "S15"
+        "S10"
+      ]
+    },
+    {
+      "point": "Fail over to a different Claude model on the second platform, since the current model there rejects requests that it accepts on the first platform.",
+      "why_wrong": "The same model accepts these requests on the first platform and answers chat on the second, so the difference lies in what the platform supports, not in the model.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S38",
+        "S40"
+      ]
+    },
+    {
+      "point": "Send a small share of the chat traffic to the second platform at all times, so that it has enough capacity ready when a failover begins.",
+      "why_wrong": "Chat requests succeeded during the failover, and a lack of capacity would appear as rate-limit or overload errors, not as invalid requests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Refusals and fallback",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+      "title": "Claude API: Amazon Bedrock",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+    },
+    {
+      "title": "Claude API: Microsoft Foundry",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "avoid": [
-    "Correct option, arithmetic: replies take 70% of the standby. Amounts and summaries can wait, because a 7-hour outage plus one night is inside the two business days before a contract goes out.",
-    "Wrong option (summaries on the standby too), arithmetic: 70 + 50 = 120% of the standby's capacity. Right if the standby had room for both, or if summaries were due within the hour and replies were not promised.",
-    "Wrong option (clerks check), arithmetic: a 7-hour outage brings 7 x 60 = 420 files; at 12 an hour that is 35 hours of checking, and two business days hold about 16. Capacity is not the reason: 70 + 10 = 80%. Right if about 10 files arrived each hour.",
-    "Wrong option (note to loan officers): ruled out by 4% wrong against 0.5% allowed, for amounts printed in a contract. The officer reviews from the summary, so the review does not catch wrong amounts. Right if the standby had met the limit for amounts.",
-    "All four options answer borrowers from the standby and differ only in what happens to the amounts and the summaries. Do not let one option look like the balanced one.",
-    "Not offered, closed by a fact: failing over to the same model on another platform (the smaller model is the only approved standby).",
-    "Not offered, as good only if the reader adds a priority rule: summaries on the standby whenever replies leave room.",
-    "Do not state in the stem which jobs may wait, the sum of the capacity shares, or that checking is too slow; the reader works them out.",
-    "The mechanism is guide-only (graceful degradation), so every deciding fact is in the stem. Do not turn on the name or price of a model.",
-    "Stay away from CCDV-P sample 1: no refusals, length stops or shared retry path here."
+    "Correct option: follows from the error class (invalid request), from chat succeeding on the second platform, and from the same requests succeeding on the first.",
+    "Wrong option (more retries): ruled out by the error class and by the retries already made. Right if the errors had been overload errors in the first minutes of the failover.",
+    "Wrong option (different model): ruled out by the same model accepting the requests on the first platform and answering chat on the second. Right if the model were not offered on the second platform.",
+    "Wrong option (standby traffic): ruled out by the chat requests that succeeded and by the error class. Right if all request types had met rate-limit errors right after the switch.",
+    "Do not name the platforms or the unsupported feature, and do not say in the stem that platforms differ in features. The item must not turn on remembering which platform supports what.",
+    "Not offered, as good: choosing another second platform that supports every feature in use. It comes from the same comparison.",
+    "Not offered, part of the correct option: limiting all requests to the features that both platforms support.",
+    "Not offered, simpler but weaker: queueing extraction requests until the first platform returns. Extraction would then have no failover.",
+    "Stay away from CCDV-P sample 1: one error class only, with no refusals, length stops or rate limits in the stem.",
+    "Parity of configuration in a planned rollout belongs to 2.3. Here the question is whether an unplanned failover works."
   ]
 }
