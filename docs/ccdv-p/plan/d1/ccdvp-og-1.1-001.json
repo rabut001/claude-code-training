@@ -10,8 +10,9 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A web application compares insurance offers for a waiting user. Its backend runs a main agent with the Agent SDK, and the main agent starts one subagent per offer, all in parallel. For each offer, the backend copies the content of the `Agent` tool result into a panel on the page. The panels never show a report. In the message stream, each `Agent` result comes back within moments, with `status` set to `async_launched`. Several turns later, the main agent quotes detailed findings from every subagent.",
+  "situation": "A web application helps users compare insurance offers in a chat. Its backend runs a main agent with the Agent SDK, and the main agent starts one subagent per offer, all in parallel. While they work, the user keeps chatting with the main agent. For each offer, the backend copies the content of the `Agent` tool result into a panel on the page. The panels never show a report. In the message stream, each `Agent` result comes back within moments, with `status` set to `async_launched`. Several turns later, the main agent quotes detailed findings from every subagent.",
   "keep": [
+    "While the subagents work, the user keeps chatting with the main agent.",
     "The backend fills each panel from the content of the `Agent` tool result.",
     "Each `Agent` result has `status` set to `async_launched` and comes back within moments.",
     "Several turns later, the main agent quotes detailed findings from every subagent."
@@ -19,7 +20,8 @@
   "withhold": [
     "That subagents run in the background by default.",
     "What `async_launched` means, and that the result is only a launch notice.",
-    "When each hook fires, and what it receives."
+    "When each hook fires, and what it receives.",
+    "That a subagent in the foreground would make the main agent wait, and so stop the chat."
   ],
   "question": "Which change puts each subagent's report in its panel?",
   "tests": "Parallel subagent dispatch: the Agent SDK starts subagents in the background by default. The `Agent` tool result then only reports the launch, and the report exists when the subagent finishes, so it must be collected at that point.",
@@ -84,7 +86,8 @@
     "Wrong option (PostToolUse on Agent), the most tempting: fails because the tool has already returned at launch. Right if the results had `status` `completed`.",
     "Wrong option (background true): fails because `async_launched` shows that they already run in the background. Right if the main agent kept waiting for subagents and the team did not want that.",
     "Wrong option (complete final message): fails because the main agent already quotes detailed findings. Right if the reports that reached the main agent were thin.",
-    "Not offered, would also work: asking Claude in the prompt to wait for each subagent, so that the result has `status` `completed`; reading the completion notification in the later turn; reading the subagent's output file or transcript.",
+    "Not offered, ruled out by the stem: running the subagents in the foreground (asking Claude to wait for them), so that the `Agent` result holds the report. The main agent would be blocked until they finish, but the user keeps chatting with it while they work.",
+    "Not offered, would also work: reading the completion notification in the later turn, or the subagent's output file or transcript.",
     "Not offered: raising `maxTurns`. The findings are complete, so it adds nothing.",
     "Do not write in the stem that the subagents run in the background or asynchronously. Do not mention auto mode, where a subagent can report through `SubagentHandback` instead.",
     "Explain in a note what `SubagentStop` and `last_assistant_message` are; neither is in the guide."
