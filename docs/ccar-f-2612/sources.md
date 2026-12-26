@@ -3,7 +3,7 @@
 - 作り方、取得、読み方は `docs/authoring/sources.md`
 - まとめ資料と計画では、資料をここの番号で指す。番号は、一度決めたら変えない
 - 正解の根拠は試験ガイド（S01）が最優先
-- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。**v1.2 で足された項目の資料は、工程1で足す**
+- 旧版（`docs/ccar-f/sources.md`）の全部の行を、番号を変えずに写した。替えたのは S01 だけで、S02 と S03 を足した。そのあと（工程1、2026-12-26）、v1.2 で足された項目の資料（S26〜S29、S41、S73、S74、S100、S101）と、S57 から分かれたページ（S75）を足した
 
 ## 資料
 
@@ -29,12 +29,18 @@
 | S17 | Claude Code: Run Claude Code programmatically (headless) | https://code.claude.com/docs/en/headless.md | Claude Code | 3.1, 3.2, 3.5, 3.6, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6 |
 | S18 | Claude Code: GitHub Actions | https://code.claude.com/docs/en/github-actions.md | Claude Code | 3.2, 3.6, 4.6 |
 | S19 | Claude Code: MCP | https://code.claude.com/docs/en/mcp.md | Claude Code | 2.4, 3.2 |
-| S20 | Claude Code: Hooks reference | https://code.claude.com/docs/en/hooks.md | Claude Code | 1.5, 3.3, 3.4, 3.5 |
+| S20 | Claude Code: Hooks reference | https://code.claude.com/docs/en/hooks.md | Claude Code | 1.5, 3.1, 3.3, 3.4, 3.5 |
 | S21 | Claude Code: Tools reference | https://code.claude.com/docs/en/tools-reference.md | Claude Code | 1.3, 2.3, 2.4, 2.5, 3.2, 3.3, 3.4, 3.5, 5.2 |
 | S22 | Claude Code: Permission modes | https://code.claude.com/docs/en/permission-modes.md | Claude Code | 3.4, 3.5, 3.6, 5.4 |
 | S23 | Claude Code: Sessions | https://code.claude.com/docs/en/sessions.md | Claude Code | 1.7, 3.6 |
 | S24 | Claude Code: Context window | https://code.claude.com/docs/en/context-window.md | Claude Code | 3.1, 3.2, 3.3, 3.4, 5.1, 5.4 |
 | S25 | Claude Code: Large codebases | https://code.claude.com/docs/en/large-codebases.md | Claude Code | 2.5, 3.1, 3.2, 3.3, 3.4, 5.4 |
+| S26 | Claude Code: Configure permissions | https://code.claude.com/docs/en/permissions.md | Claude Code | 3.1 |
+| S27 | Claude Code: Automate actions with hooks | https://code.claude.com/docs/en/hooks-guide.md | Claude Code | 3.1 |
+| S28 | Claude Code: Customize Code Review | https://code.claude.com/docs/en/code-review-customize.md | Claude Code | 3.6 |
+| S29 | Claude Code: Review locally with /code-review | https://code.claude.com/docs/en/code-review-local.md | Claude Code | 3.6 |
+| S100 | Claude Code: Settings files and precedence | https://code.claude.com/docs/en/settings.md | Claude Code | 3.1 |
+| S101 | Claude Code: Extend Claude Code | https://code.claude.com/docs/en/features-overview.md | Claude Code | 3.1 |
 
 ### Agent SDK
 
@@ -51,6 +57,7 @@
 | S38 | Agent SDK: Claude Code features in the SDK | https://code.claude.com/docs/en/agent-sdk/claude-code-features.md | Agent SDK | 2.4, 3.1, 3.2, 3.3 |
 | S39 | Agent SDK: Structured outputs | https://code.claude.com/docs/en/agent-sdk/structured-outputs.md | Agent SDK | 3.6, 4.2, 4.3, 4.4 |
 | S40 | Agent SDK: Python reference | https://code.claude.com/docs/en/agent-sdk/python.md | Agent SDK | 1.3, 1.5, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 3.4, 3.5, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.6 |
+| S41 | Agent SDK: Scale to many tools with tool search | https://code.claude.com/docs/en/agent-sdk/tool-search.md | Agent SDK | 5.1 |
 
 ### Claude API
 
@@ -77,6 +84,9 @@
 | S68 | Claude API: Prompting Claude Opus 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md | Claude API | 4.1, 4.2, 4.6, 5.2, 5.6 |
 | S69 | Claude API: Prompting Claude Sonnet 5.5 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md | Claude API | 4.1, 4.2, 4.4, 4.6, 5.2 |
 | S72 | Claude API: Prompting Claude Opus 4.8 | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md | Claude API | 4.1, 4.2, 4.4, 4.5, 4.6, 5.2, 5.5 |
+| S73 | Claude API: Compaction that keeps recent turns | https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns.md | Claude API | 5.1 |
+| S74 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 5.1 |
+| S75 | Claude API: Structured outputs schema rules | https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md | Claude API | 4.3, 5.5 |
 
 ### MCP
 
@@ -97,7 +107,7 @@
 
 ## スキルごとの資料
 
-試験ガイド（S01）は、すべてのスキルの根拠なので省く。公式資料に記述がないスキルは「ガイドだけ」と書く。
+試験ガイド（S01）は、すべてのスキルの根拠なので省く。公式資料に記述がないスキルは「ガイドだけ」と書く。まとめ資料を書き直すスキルで15件を超えたもの（5.1）は、先に読むものを太字にした。
 
 | スキル | 資料 |
 |---|---|
@@ -113,32 +123,47 @@
 | 2.3 Tool distribution and tool choice | S13, S21, S32, S35, S36, S40, S50, S51, S54, S81, S82 |
 | 2.4 MCP servers in Claude Code and agents | S19, S21, S36, S37, S38, S40, S70, S71, S82 |
 | 2.5 Built-in tools | S13, S15, S16, S21, S25, S31, S32, S35, S36, S40, S83 |
-| 3.1 CLAUDE.md hierarchy | S10, S11, S12, S13, S15, S16, S17, S24, S25, S38 |
+| 3.1 CLAUDE.md hierarchy | S10, S11, S12, S13, S15, S16, S17, S20, S24, S25, S26, S27, S38, S100, S101 |
 | 3.2 Slash commands and skills | S10, S11, S12, S13, S15, S16, S17, S18, S19, S21, S24, S25, S38 |
 | 3.3 Path-specific rules | S10, S11, S13, S15, S20, S21, S24, S25, S38 |
 | 3.4 Plan mode vs direct execution | S11, S12, S13, S14, S15, S16, S20, S21, S22, S24, S25, S31, S35, S40 |
 | 3.5 Iterative refinement | S10, S12, S14, S15, S16, S17, S20, S21, S22, S33, S35, S40, S61, S63, S84 |
-| 3.6 CI/CD | S10, S12, S14, S15, S16, S17, S18, S22, S23, S39 |
+| 3.6 CI/CD | S10, S12, S14, S15, S16, S17, S18, S22, S23, S28, S29, S39 |
 | 4.1 Explicit criteria | S10, S12, S15, S16, S17, S60, S61, S62, S64, S66, S68, S69, S72, S83 |
 | 4.2 Few-shot prompting | S16, S17, S39, S51, S53, S55, S57, S60, S61, S62, S63, S66, S68, S69, S72, S80, S83 |
-| 4.3 Structured output with tool use and JSON schemas | S16, S17, S39, S50, S51, S53, S54, S55, S57, S61, S62, S63, S66 |
+| 4.3 Structured output with tool use and JSON schemas | S16, S17, S39, S50, S51, S53, S54, S55, S57, S61, S62, S63, S66, S75 |
 | 4.4 Validation, retry, feedback loops | S16, S17, S39, S40, S50, S51, S52, S53, S55, S57, S61, S62, S64, S69, S72, S80, S84 |
 | 4.5 Batch processing | S11, S12, S14, S16, S17, S40, S53, S59, S60, S64, S65, S72 |
 | 4.6 Multi-instance and multi-pass review | S12, S13, S15, S16, S17, S18, S61, S64, S65, S68, S69, S72, S80, S83, S84 |
-| 5.1 Conversation context | S12, S15, S24, S31, S32, S33, S34, S40, S56, S61, S65, S66, S81, S82, S83 |
+| 5.1 Conversation context | S12, S15, **S24**, **S31**, **S32**, S33, S34, S40, **S41**, **S56**, **S61**, **S65**, **S66**, **S73**, **S74**, **S81**, **S82**, **S83** |
 | 5.2 Escalation and ambiguity | S21, S31, S33, S34, S35, S36, S40, S61, S62, S63, S64, S68, S69, S72, S80, S83, S84 |
 | 5.3 Error propagation | S13, S31, S32, S34, S36, S40, S52, S62, S70, S80, S81, S82 |
 | 5.4 Large codebase exploration | S10, S12, S13, S14, S15, S16, S22, S24, S25, S31, S32, S33, S40, S81, S83 |
-| 5.5 Human review and confidence calibration | S51, S57, S61, S62, S64, S72, S80, S81, S84 |
+| 5.5 Human review and confidence calibration | S51, S57, S61, S62, S64, S72, S75, S80, S81, S84 |
 | 5.6 Provenance and uncertainty | S32, S40, S52, S57, S61, S62, S67, S68, S81, S83 |
+
+### v1.2 で足された項目の資料
+
+2026-12-26 に、取得した資料で確かめた。「ガイドだけ」になったのは、スライディングウィンドウという言葉だけ。
+
+| スキル | 足された項目 | 資料 |
+|---|---|---|
+| 3.1 | 権限ルールは、守らせる設定 | S26（権限ルールを守らせるのはモデルではなく Claude Code。CLAUDE.md の指示では変わらない）、S15（モデルが読む指示と、必ず効く設定の違い）、S10、S100（設定ファイルの場所） |
+| 3.1 | フックは、毎回必ず動く設定 | S27（モデルの判断によらず、必ず動く）、S20、S101 |
+| 3.1 | CLAUDE.md・権限ルール・フックの使い分け | S15、S101、S26、S10 |
+| 3.6 | `--max-turns`、`--max-budget-usd` | S16、S15、S17、S18 |
+| 3.6 | `--system-prompt`、`--append-system-prompt` | S16（"System prompt flags" の節に、選び方がある）、S17 |
+| 3.6 | `REVIEW.md` | S28、S29 |
+| 5.1 | 会話の履歴と検索結果のスライディングウィンドウ | **言葉はガイドだけ**（下の表） |
+| 5.1 | ツールの定義が使うコンテキスト | S56、S65、S31、S41 |
 
 ### ガイドだけの言葉
 
-資料のあるスキルで、説明の中の言葉だけ、公式資料に記述がないもの。工程1で、足された項目を見て埋める。
+資料のあるスキルで、説明の中の言葉だけ、公式資料に記述がないもの。
 
 | スキル | 言葉 | 近い資料（あれば） |
 |---|---|---|
-| 5.1 | sliding windows（v1.2 で足された。会話の履歴と検索結果） | Claude API の「Compaction that keeps recent turns」（https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns。古いやりとりを要約し、新しいやりとりはそのまま残す）。台帳には工程1で足す |
+| 5.1 | sliding windows（v1.2 で足された。会話の履歴と検索結果） | 会話の履歴：S73（古いやりとりを要約し、直近のやりとりはそのまま残す）。検索結果：S74（古いツールの結果から順に消し、直近のいくつかを残す）。どちらも「直近だけを残す」点は同じだが、S73 は落とすのではなく要約する。公式の3つのサイトの全文を "sliding window" で検索し、0件（2026-12-26） |
 
 ## 読み方の例外
 
