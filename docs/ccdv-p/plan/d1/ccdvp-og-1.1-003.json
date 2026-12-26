@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An Agent SDK application maintains a company's help articles, which are files in its working directory. The main agent only reads and delegates; one subagent makes every change. A person must approve each change, so the `canUseTool` callback sends requests to an editor. The main session runs with `permission_mode` set to `acceptEdits`. The subagent's definition, passed in the `agents` option, sets `permissionMode` to `default`. `allowed_tools` lists only `Read` and `Grep`. In the trace, the subagent's calls to an MCP tool that notifies readers reach the callback and wait for the editor. Its `Edit` calls run at once, and the callback never receives them.",
+  "situation": "An Agent SDK application maintains help articles, which are files in its working directory. The main agent only reads and delegates; one subagent makes every change, and an editor must approve each change through the `canUseTool` callback. The main session runs with `permission_mode` set to `acceptEdits`. The subagent's definition, passed in the `agents` option, sets `permissionMode` to `default`. `allowed_tools` lists only `Read` and `Grep`. The subagent's calls to an MCP tool that notifies readers reach the callback and wait for the editor. Its `Edit` calls run at once, and the callback never receives them.",
   "keep": [
     "The main agent only reads and delegates; one subagent makes every change.",
     "The main session runs in `acceptEdits`; the subagent's definition, in the `agents` option, sets `permissionMode` to `default`.",
@@ -22,11 +22,11 @@
     "What `acceptEdits` approves.",
     "That the difference between the two kinds of call shows which mode the subagent runs in."
   ],
-  "question": "Which change makes the subagent's edits wait for the editor?",
+  "question": "Which change makes the edits wait as well?",
   "tests": "Approval flows across a delegation boundary: when the main session is in `acceptEdits`, `auto`, or `bypassPermissions`, a subagent runs in that same mode and its own `permissionMode` is ignored. The approval has to be restored in the main session.",
   "correct": [
     {
-      "point": "Set the main session's `permission_mode` to `default`.",
+      "point": "Run the main session with `permission_mode` set to `default`, and leave the subagent's definition as it is.",
       "basis": [
         "S147",
         "S119"
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Set `permissionMode` to `plan` in the subagent's definition.",
+      "point": "Set `permissionMode` to `plan` in the subagent's definition, and leave the main session as it is.",
       "why_wrong": "While the main session is in `acceptEdits`, any `permissionMode` in the subagent's definition is ignored, a stricter one included.",
       "kind": "knowledge",
       "trap": "wrong-scope",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "point": "Define the subagent in a file under `.claude/agents/`, with `permissionMode` in its frontmatter.",
+      "point": "Define the subagent in a file under `.claude/agents/`, and set `permissionMode` to `default` in its frontmatter.",
       "why_wrong": "The main session's mode decides whether the value is used, wherever the subagent is defined.",
       "kind": "knowledge",
       "trap": "wrong-scope",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Tell the main agent to wait for the subagent, so that it runs in the foreground.",
+      "point": "Tell the main agent to wait for the subagent's report, so that the subagent runs in the foreground.",
       "why_wrong": "Prompts reach the callback from background subagents too, as the MCP calls show. The edits are approved before any prompt.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
