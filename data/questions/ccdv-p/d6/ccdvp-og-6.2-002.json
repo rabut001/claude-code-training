@@ -9,33 +9,33 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "c"
+    "a"
   ],
   "en": {
-    "question": "An operations agent built on Claude investigates alerts. It uses read-only tools that query logs, metrics, and the deployment history, and reports the likely cause, but each investigation takes too long. In the traces, each of Claude's responses asks for several checks at once, and no check needs another's result. The spans for those checks run one after another, each starting when the one before it ends, and together they fill most of the investigation. The spans for Claude's own responses are short. Which change would most shorten an investigation?",
+    "question": "An agent on the Messages API answers operations questions with read-only tools, and engineers find it slow. The trace of a typical turn shows a short time to first token for every request, high `cache_read_input_tokens`, and several `tool_use` blocks in each of Claude's responses. The tool spans fill most of the turn, and no two of them overlap. Which change would shorten the turn the most?",
     "options": [
       {
         "id": "a",
-        "text": "Instruct Claude in the system prompt to request independent checks together rather than one at a time, so that each investigation needs fewer turns.",
-        "note": "Each of Claude's responses already asks for several checks at once."
+        "text": "Execute the `tool_use` blocks of each response concurrently in the application's tool loop.",
+        "note": "Claude already requests the calls together, but the application runs them one by one; independent, read-only calls can overlap."
       },
       {
         "id": "b",
-        "text": "Put a cache breakpoint after the system prompt and tool definitions, so that Claude has less new input to process in each request of an investigation.",
-        "note": "Claude's own spans are short; the time is in the tool spans, which caching does not change."
+        "text": "Set `disable_parallel_tool_use` to `false`, and tell Claude to request independent calls together.",
+        "note": "Several `tool_use` blocks in one response show that Claude already requests calls in parallel."
       },
       {
         "id": "c",
-        "text": "Have the application's tool loop run the calls in each response concurrently, so that a group of checks takes only as long as its slowest one.",
-        "note": "Claude can request several calls together, but the application decides whether they run together, and independent, read-only calls usually can."
+        "text": "Lower the effort level, so that Claude spends less time on thinking before each group of tool calls.",
+        "note": "Effort affects the tokens that Claude writes, but most of the turn is spent in the tool spans."
       },
       {
         "id": "d",
-        "text": "Stream Claude's report to the on-call engineer, so that the first findings can be read while the rest of the report is still being written.",
-        "note": "The report appears earlier, but the checks before it take as long as before."
+        "text": "Add a cache breakpoint after the latest tool results, so that each request reads more from the cache.",
+        "note": "Cache reads are already high and the first token comes quickly, so there is little left to gain."
       }
     ],
-    "explanation": "Parallel tool use has two halves: Claude requests the calls in one response, and the application's own code runs them at the same time."
+    "explanation": "Parallel tool use has two halves: Claude requests independent calls together, and the application must also execute them at the same time."
   },
   "ja": {
     "status": "todo"
@@ -44,6 +44,14 @@
     {
       "title": "Claude API: Parallel tool use",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "source": {
