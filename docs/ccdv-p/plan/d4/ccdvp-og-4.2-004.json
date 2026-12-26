@@ -2,69 +2,76 @@
   "id": "ccdvp-og-4.2-004",
   "domain": "d4",
   "ts": "4.2",
-  "setting": "multi-tenant-service",
-  "material": "incident",
+  "setting": "long-running-agent",
+  "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "first-step",
-  "situation": "A service answers questions for many tenants by calling Claude with one system prompt that all tenants share. On Monday, the team released a new version of this prompt, and the quality scores of one group of tenants fell the same day. The scores of a second group, the only tenants that upload their own documents, stayed normal until Thursday and then fell. On Friday, the team put the previous prompt back, and traces confirm that all tenants' requests now use it. The first group's scores returned to normal, but the second group's scores are still low.",
+  "ask": "root-cause",
+  "situation": "An agent on the Messages API works for hours on a single user request, with thinking on. Since a release, it repeats checks that it has already made and reverses its own decisions. At the same time its cost per run rose. At every step, `cache_read_input_tokens` now covers little more than the tools and the system prompt, and `cache_creation_input_tokens` covers the rest of the history. The team has opened two tickets for two different owners. The trace shows that each request contains every earlier message, tool call, and tool result. It also shows that each request lacks one `thinking` block that the request before it contained. The `thinking` field in these blocks is empty.",
   "keep": [
-    "All tenants share one system prompt.",
-    "The first group's scores fell on Monday; the second group's stayed normal until Thursday.",
-    "Only the second group uploads its own documents.",
-    "All requests now use the previous prompt, and only the first group recovered."
+    "One user request, with a tool loop that runs for hours, and thinking on.",
+    "At every step the cache read covers little more than tools and system prompt, and the cache write covers the rest of the history.",
+    "Every earlier message, tool call, and tool result is still in each request.",
+    "Each request lacks one `thinking` block that the previous request contained; the `thinking` field in the blocks is empty."
   ],
   "withhold": [
-    "That there are two separate faults.",
-    "That something changed on Thursday."
+    "That both tickets have one cause.",
+    "What earlier thinking blocks do for Claude.",
+    "That a removed block changes the cached prefix from that point on.",
+    "That an empty `thinking` field still stands for the full reasoning."
   ],
-  "question": "Which next step is most likely to show why?",
-  "tests": "Triage, quality regression: a different start and a different slice mean a separate fault with its own cause and mitigation.",
+  "question": "What is the most likely root cause of the two tickets?",
+  "tests": "Triage of a quality regression: two symptoms can come from one change. Removing earlier thinking takes away the reasons behind past decisions, and it changes the prefix, so the history after that point is written to the cache again.",
   "correct": [
     {
-      "point": "Review the recent changes to the handling of uploaded documents, to find the one that lowered the scores.",
+      "point": "One cause: the application prunes older thinking from the history before it sends each request.",
       "basis": [
-        "S01",
-        "S208",
-        "S209"
+        "S343",
+        "S209",
+        "S51"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Test the edits in Monday's prompt one at a time on questions about uploaded documents, to find the edit that lowered the scores.",
-      "why_wrong": "The second group did well on that prompt until Thursday, and its requests no longer use it.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "One cause: the thinking comes back without its text, so neither Claude nor the cache can reuse it.",
+      "why_wrong": "The empty field only hides the text from the application; Claude still gets the full reasoning when the block is sent back. A block that is sent back unchanged would also leave the prefix intact.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S209"
+        "S343"
       ]
     },
     {
-      "point": "Run questions about uploaded documents on prompts older than the restored one, to find the last version that scored well.",
-      "why_wrong": "The restored prompt served this group well before Monday, so going further back cannot explain a drop that began on Thursday.",
+      "point": "One cause: the history has outgrown the context window, so the application cuts its oldest part at each step.",
+      "why_wrong": "It would explain both symptoms, but the trace shows that every earlier message, tool call, and tool result is still there.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": []
+      "basis": [
+        "S343"
+      ]
     },
     {
-      "point": "Score a larger sample of all tenants' answers from before and after Thursday, to see whether the overall average really fell.",
-      "why_wrong": "The drop is limited to one group, and an average over all tenants hides it without showing a cause.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Two causes: the effort level is too low for this work, and the last cache breakpoint sits before the history.",
+      "why_wrong": "With the last breakpoint before the history, the history would not be written to the cache at all, yet it is written again at every step.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S208",
-        "S209"
+        "S51"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: A postmortem of three recent issues",
-      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+      "title": "Claude API: Thinking context and caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     },
     {
       "title": "Anthropic: An update on Claude Code quality reports",
@@ -72,12 +79,14 @@
     }
   ],
   "avoid": [
-    "Wrong option (Monday's edits): ruled out by the Thursday start and by the prompt no longer being in use. Right if the second group had also fallen on Monday and the prompt were still live.",
-    "Wrong option (older versions): ruled out by normal scores before Monday on the restored prompt. Right if the scores had been falling since an earlier release.",
-    "Wrong option (overall average): ruled out by the drop being in one group. Right if it were unclear whether the service as a whole had declined.",
-    "Checking that the rollback reached the second group is a simpler step, so the stem says that traces confirm it.",
-    "Do not write 'two incidents' or 'a separate cause' in the stem.",
-    "Do not copy S208 or S209: no context window routing, no sticky servers, no effort default, no cleared thinking.",
-    "The day and the uploaded documents appear in wrong options too, so that the correct option is not the only one with details from the stem."
+    "Wrong option (thinking without text): the stem shows the empty field on purpose. Right if an empty field meant that the reasoning is lost.",
+    "Wrong option (history cut): ruled out by 'every earlier message, tool call, and tool result'. It is the strongest wrong option, because it would explain both symptoms. Right if the oldest messages were missing from the requests.",
+    "Wrong option (two causes): ruled out by `cache_creation_input_tokens`. Right if only the tools and system prompt were ever written to the cache.",
+    "Show only what the requests contain. Do not say that the release prunes thinking, that thinking matters, or that the cache matches a prefix.",
+    "The single user request keeps the item independent of the model: every model keeps the thinking of the turn in progress [S343].",
+    "The block that disappears was in the request before. If the application had always left out all thinking, consecutive requests would share a prefix and the cache would still hit, so 'the request before it contained' must stay.",
+    "Do not mention a 400 error or versions routed per conversation (2.3-009), or a rewritten system prompt (1.4-002).",
+    "Do not copy the story of S209: no idle hour, no cache clearing bug, no Claude Code, no context-editing header.",
+    "Not offered, a fix and not a cause: a longer cache lifetime, a memory file for decisions."
   ]
 }
