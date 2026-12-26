@@ -12,12 +12,12 @@
     "a"
   ],
   "en": {
-    "question": "A multi-tenant service gives each customer session its own container. The container holds the agent loop that calls Claude, the log of everything that has happened in the session, and the sandbox where code written by Claude runs. Containers are lost for several reasons: the generated code uses up the memory, the loop itself crashes, or the host is replaced. In each case, the customer has to begin the session again from nothing. Which design change best lets a session continue after any of these failures?",
+    "question": "A multi-tenant service gives each customer session its own container. The container holds the agent loop that calls Claude, the log of everything that has happened in the session, and the sandbox where code written by Claude runs. Containers are lost for several reasons: the generated code uses up the memory, the loop itself crashes, or the host is replaced. In each case, the customer has to begin the session again from nothing. Which design change best lets a session continue after any of these failures and keeps the loop running when only the generated code fails?",
     "options": [
       {
         "id": "a",
-        "text": "Store the log in separate storage outside the container, so that a new container can load it and continue the session.",
-        "note": "State survives a failure only if it is stored outside the thing that fails; a new loop can then continue from the log."
+        "text": "Store the log outside both the loop and the sandbox, run these two apart, and report a lost sandbox to Claude as a tool error.",
+        "note": "State must be stored outside whatever can fail: a new loop resumes from the log, and a lost sandbox is only a failed call."
       },
       {
         "id": "b",
@@ -35,7 +35,7 @@
         "note": "The replacement starts empty, because the image does not contain what happened in the session."
       }
     ],
-    "explanation": "Keep a session's log outside whatever can fail; separating the loop from the sandbox is a further gain, because each can then be replaced alone."
+    "explanation": "Keep a session's log outside the parts that can fail, and keep those parts separate, so that each can be replaced without losing the session or stopping the other."
   },
   "ja": {
     "status": "todo"
