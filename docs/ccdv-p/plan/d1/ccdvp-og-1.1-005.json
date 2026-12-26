@@ -10,12 +10,12 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "A document pipeline runs on Claude Managed Agents. A lead agent splits a large set of documents into batches and gives each batch to a subagent, and the subagents work at the same time. Every subagent gets the same instructions with a different batch: extract the records, save them to records.json, and reply when done. The lead waits until all of them have replied, then opens records.json to build a summary. The file holds the records of only one batch. In the trace, each subagent's session thread shows a complete set of records for its own batch and a successful write.",
+  "situation": "A document pipeline runs on Claude Managed Agents. A lead agent splits a large set of documents into batches and gives each batch to a subagent, and the subagents work at the same time. Every subagent gets the same instructions with its own batch: extract the records, save them to records.json, and reply when done. The lead waits until all of them have replied, then opens records.json to build a summary. The file holds the records of only one batch. In the trace, each subagent's session thread shows a complete set of records for a different batch and a successful write.",
   "keep": [
     "The lead splits the documents and gives each subagent its own batch, and the subagents run at the same time.",
     "Every subagent gets the same instructions, including the file name records.json.",
     "The lead opens the file only after all the subagents have replied.",
-    "Each subagent's thread shows complete records for its batch and a successful write."
+    "Each subagent's thread shows complete records for a different batch and a successful write."
   ],
   "withhold": [
     "That the threads share one filesystem.",
@@ -43,15 +43,15 @@
       ]
     },
     {
-      "point": "The subagents finish at different times, so the lead opens the file when only the fastest of them has saved its records.",
+      "point": "The subagents finish at different times, so the lead opens the file when only the first of the saves to that path is complete.",
       "why_wrong": "The lead opened the file after every subagent had replied, and every write had already succeeded.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": []
     },
     {
-      "point": "The subagents' replies fill the lead's context window, so compaction removes the records of every batch except the latest one.",
-      "why_wrong": "The records are missing from the file, which the lead's context does not change. The replies only say that the work is done.",
+      "point": "The lead passed the same batch to every subagent, so each save to that path wrote the same set of records again.",
+      "why_wrong": "In the trace, each subagent's thread shows the complete records of a different batch, so the lead divided the documents correctly.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": []
@@ -70,7 +70,7 @@
   "avoid": [
     "Wrong option (private filesystem): ruled out by how Managed Agents works. Right on a platform that gives each worker its own sandbox. It is the most tempting one, because the threads are separate.",
     "Wrong option (read too early): ruled out by the lead waiting for every reply. Right if the lead opened the file after the first reply.",
-    "Wrong option (compaction): ruled out because the records are missing from the file itself. Right if the records came back in the replies and the summary dropped some.",
+    "Wrong option (same batch for all): ruled out by the trace, where each thread shows the records of a different batch. Right if the threads showed records from the same documents. Keep 'a different batch' in the stem: 'its batch' alone would not rule it out.",
     "Do not say in the stem that the agents share files or that a file was overwritten. The same file name in the same instructions is the only hint.",
     "The question asks for the cause, so do not offer fixes (one file per subagent, a merge step, records returned in the reply).",
     "Keep away from: removing write tools from a reviewing agent, code repositories, branches, and merges."
