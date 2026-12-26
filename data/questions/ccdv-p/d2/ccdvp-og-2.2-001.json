@@ -9,60 +9,36 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "c"
+    "b"
   ],
   "en": {
-    "question": "A state benefits agency's caseworkers use a drafting service. When one decides an application, the service sends Claude the case file with all agency rules and decision-letter templates. It still works as first built: Claude drafts the whole letter in one call while the caseworker waits. Half the letter explains that decision; the rest, such as appeal rights, is always the same. On weekday mornings, about 15% of drafts fail because a rate limit still rejects calls after several retries. Peak use is 25% of the request limit, 40% of the limit on uncached input tokens, and 99% of the limit on output tokens. That limit counts only tokens written. Calls allow up to 16,000, but the longest letters take about 3,000. Which option correctly identifies the limit to design around and the trade-off to accept?",
+    "question": "A service writes long reports through the Claude API while users wait. Each call sends one report's data with the same long, uncached instructions and report template. Claude writes the whole report, including the template's standard sections, which are identical in every report and make up much of it. At peak, many calls fail with rate-limit errors despite retries. Output tokens per minute are close to their limit, but requests and input tokens are far below theirs. The maximum output set per call far exceeds the longest report. Which change relieves the binding limit, and with what trade-off?",
     "options": [
       {
         "id": "a",
-        "text": "Input tokens per minute: cache the rules and templates that every call repeats; accept a new cache write whenever either of them changes.",
-        "note": "Uncached input peaks at 40% of its limit, and caching does not reduce the output Claude writes."
+        "text": "Cache the instructions and the template, including the text of the standard sections; accept a new cache write whenever any of this text changes.",
+        "note": "Caching relieves input, which already has ample room; Claude still writes out the standard sections in every report."
       },
       {
         "id": "b",
-        "text": "Output tokens per minute: lower the maximum for each call from 16,000 to 4,000 tokens; accept a second call for any letter that runs longer.",
-        "note": "The limit counts only written tokens, and letters already stay near 3,000, so this saves nothing."
+        "text": "Have Claude write only the sections that differ between reports, and insert the standard sections from stored text; accept an extra step to assemble each report.",
+        "note": "Only generating fewer tokens relieves a full output limit, and stored text replaces a large part of what Claude writes."
       },
       {
         "id": "c",
-        "text": "Output tokens per minute: have Claude write only the sections about the case, and join them with stored standard sections; accept an extra step to assemble each letter.",
-        "note": "Relieve the limit that is full: output is at 99%, and this halves what Claude writes for each letter."
+        "text": "Have Claude write the standard sections of each report in a separate call, and join the two parts; accept a second request for every report.",
+        "note": "Claude still writes the standard sections for every report, so the total output stays the same."
       },
       {
         "id": "d",
-        "text": "Input tokens per minute: send only the rules and templates that apply to the type of case; accept an extra step to select them for each call.",
-        "note": "Uncached input already has room, and a shorter prompt leaves the letters just as long."
+        "text": "Lower the maximum output set for each call to just above the length of the longest report; accept a second call for any report that runs longer.",
+        "note": "The output limit counts only tokens actually generated, and no report comes near the current maximum."
       }
     ],
-    "explanation": "Throughput rises only when a change lowers use of the limit that is full; savings on a limit with room to spare do not help."
+    "explanation": "Throughput rises only when a change reduces use of the limit that is full; savings on limits with room to spare, or on unused output allowance, free no capacity."
   },
   "ja": {
-    "status": "checked",
-    "question": "ある州の給付機関では、案件担当者が文書の下書き作成サービスを使っています。担当者が申請について決定を下すと、サービスは案件の資料と、機関のすべての規則および決定通知書のテンプレートを Claude に送ります。サービスは構築当初のままで、担当者が待つ間に、Claude が1回の呼び出しで通知書全体の下書きを作ります。通知書の半分はその決定の説明で、残りの不服申し立ての権利などの部分は毎回同じです。平日の朝には、数回再試行してもレート制限により呼び出しが受け付けられず、下書きの約15%が作成に失敗します。ピーク時の使用量は、リクエスト数の制限の25%、キャッシュされていない入力トークン数の制限の40%、出力トークン数の制限の99%です。この出力トークン数の制限で数えるのは、実際に書き出されたトークンだけです。各呼び出しでは最大16,000トークンを許可していますが、最も長い通知書でも約3,000トークンです。設計で対処すべき制限と、受け入れるトレードオフを正しく示している選択肢はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "1分あたりの入力トークン数：各呼び出しで繰り返し送る規則とテンプレートをキャッシュする。いずれかが変わるたびに新たなキャッシュの書き込みが必要になることを受け入れる",
-        "note": "キャッシュされていない入力の使用量は、ピークでも制限の40%です。また、キャッシュしても Claude が書き出す出力は減りません。"
-      },
-      {
-        "id": "b",
-        "text": "1分あたりの出力トークン数：各呼び出しの最大値を16,000トークンから4,000トークンに下げる。それを超える長さの通知書には2回目の呼び出しが必要になることを受け入れる",
-        "note": "この制限で数えるのは書き出されたトークンだけで、通知書はすでに3,000トークン程度に収まっているため、この変更ではトークンを削減できません。"
-      },
-      {
-        "id": "c",
-        "text": "1分あたりの出力トークン数：案件に関する部分だけを Claude に書かせ、保存してある定型の部分とつなぎ合わせる。各通知書を組み立てる工程が1つ増えることを受け入れる",
-        "note": "使い切っている制限の使用量を減らします。出力は制限の99%に達しており、この変更により、Claude が通知書1通につき書き出す量は半分になります。"
-      },
-      {
-        "id": "d",
-        "text": "1分あたりの入力トークン数：案件の種類に適用される規則とテンプレートだけを送る。各呼び出しでそれらを選ぶ工程が1つ増えることを受け入れる",
-        "note": "キャッシュされていない入力にはすでに余裕があり、プロンプトを短くしても通知書の長さは変わりません。"
-      }
-    ],
-    "explanation": "スループットが上がるのは、使い切っている制限の使用量を減らす変更を行った場合だけです。余裕のある制限の使用量を減らしても、改善にはつながりません。"
+    "status": "todo"
   },
   "references": [
     {
