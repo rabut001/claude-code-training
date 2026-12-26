@@ -1,0 +1,76 @@
+{
+  "id": "ccdvp-og-8.2-002",
+  "domain": "d8",
+  "ts": "8.2",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team has an AI reviewer, built on Claude, that comments on every pull request. Before its verdict may block merges, the team calibrates it on an evaluation set of past pull requests in which human reviewers had marked the real bugs. Whenever the AI reviewer misses a marked bug, the team adds a rule about that bug to the reviewer's instructions and runs the same set again. After several rounds, the reviewer catches nearly every marked bug. On live pull requests, however, human reviewers find as many bugs that it missed as they did before the first rule, and these are often of the same kinds as the bugs in the set.",
+  "keep": [
+    "The set: past pull requests with bugs marked by human reviewers.",
+    "The loop: a missed bug leads to a rule about that bug, then the same set runs again.",
+    "The live misses have not fallen, and are often of the same kinds as the marked bugs."
+  ],
+  "withhold": [
+    "That the rules fit only the bugs they were written for.",
+    "That the score is not a fair test of the rules."
+  ],
+  "question": "Which change would best make the evaluation score predict results on live pull requests?",
+  "tests": "Calibration against human review before merge gating: a review rule must be judged on bugs that it was not written for. A score on the bugs that produced the rules rises whether or not the rules work elsewhere.",
+  "correct": [
+    {
+      "point": "Set aside some of the marked bugs, never write rules from them, and keep a new rule only if more of those bugs are caught.",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add each bug missed on a live pull request to the set, and write a rule for it, so that the set keeps up with current code.",
+      "why_wrong": "Each added bug would again be scored with a rule written from it, so the score would rise in the same way.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Review each pull request in the set several times, and count a bug as caught only when most of the runs report it.",
+      "why_wrong": "This removes chance differences between runs, but the runs still use the bugs that the rules were written from.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Have a second person mark the bugs in each past pull request independently, so that the score rests on labels that two people agree on.",
+      "why_wrong": "Nothing suggests that the marked bugs are wrong; better labels would still be the ones that the rules were written from.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Test and tune code review with /eval-builder",
+      "url": "https://code.claude.com/docs/en/eval-builder.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (add live misses with a rule for each), the most tempting: must keep 'and write a rule for it'. Without that, new live bugs would be a fair test. Right if the live misses were of kinds that the set lacks and part of the set were kept aside.",
+    "Wrong option (several runs): right if the score moved up and down between identical runs.",
+    "Wrong option (second person marks): right if people disagreed on what counts as a bug.",
+    "Not offered, about as good as the correct option: scoring a rule only on bugs found after it was written.",
+    "Not offered, a fix to the reviewer and not to the score: rewriting the rules in more general terms.",
+    "Not offered: adding healthy pull requests; it measures needless comments, and 8.2-001 is about that error.",
+    "Do not write in the stem that the score is misleading or that the rules are too narrow.",
+    "Do not use agreement figures, labels made after seeing the AI's comments, or a drifting judge (5.2-002, 5.2-007)."
+  ]
+}
