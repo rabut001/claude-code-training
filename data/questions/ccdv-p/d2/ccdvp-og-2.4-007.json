@@ -6,48 +6,44 @@
   "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "tags": [],
   "answer": [
     "a"
   ],
   "en": {
-    "question": "An agent answers store employees' questions about products. Its only search tool reads an index that is rebuilt every night from two sources: the product manuals, and a database of stock levels and prices. The manuals rarely change, and answers based on them are correct. Stock levels and prices change all day, and answers about them are often wrong soon after a change. Which design best keeps both kinds of answer correct?",
+    "question": "A web application answers questions with hybrid search over a large document collection. One release applied Contextual Retrieval to both the embedding index and the BM25 index. It also added a reranker, which scores 150 candidates and passes the best 20 to Claude, as many as before. Since then, recall@20 is clearly better, but the time from question to first token exceeds the target. The time to first token of the Claude request itself has not changed. The team wants to keep most of the gain in recall. Which change would most effectively shorten the wait?",
     "options": [
       {
         "id": "a",
-        "text": "Give the agent a tool that reads stock levels and prices from the database at question time, and keep the index for the manuals.",
-        "note": "An index is only as fresh as its last build, so values that change all day need a live lookup; stable text does not."
+        "text": "Have the reranker score fewer candidates, and measure recall@20 again at each smaller number.",
+        "note": "The added wait is before the Claude request, where the reranker scores candidates for every question; fewer candidates mean less work."
       },
       {
         "id": "b",
-        "text": "Rebuild the index every hour instead of every night, so that the stock levels, prices, and manuals in it all stay close to their sources.",
-        "note": "A value that changes between two builds would still be answered wrongly until the next build."
+        "text": "Remove the added context from the chunks, and let the reranker alone provide the gain in recall.",
+        "note": "The context was added when the index was built, so removing it saves almost no waiting time and lowers recall."
       },
       {
         "id": "c",
-        "text": "Store the build time with each entry and have the agent state it, so that employees can see how old a stock or price answer is.",
-        "note": "This shows how old a wrong value is, but it does not supply the current one."
+        "text": "Cache each source document with `cache_control` in the requests that write the context for its chunks.",
+        "note": "These requests run when the index is built, so caching makes indexing cheaper but not the answers faster."
       },
       {
         "id": "d",
-        "text": "Add a reranker that prefers the most recently updated entries, so that the agent reads the latest stock level and price for each product.",
-        "note": "Even the newest entry in the index comes from the last build, so it can already be wrong."
+        "text": "Have the reranker pass fewer than 20 chunks to Claude, which leaves each request less to read.",
+        "note": "The Claude request starts its answer as quickly as before, and the reranker would still score all 150 candidates."
       }
     ],
-    "explanation": "Choose how to retrieve each kind of knowledge by how often it changes: look up changing values live, and index stable text."
+    "explanation": "Contextual Retrieval adds an explanation to each chunk once, at indexing time; a reranker runs on every question, so the number of candidates trades recall against waiting time."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Customer support agent（使い方の例）",
-      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat.md"
-    },
-    {
-      "title": "Anthropic: Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
     }
   ],
   "source": {
