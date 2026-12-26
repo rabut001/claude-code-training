@@ -10,10 +10,10 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Several applications that call Claude use a remote MCP server for writing reports. The server and its clients use the current revision of the protocol. One tool starts a draft and returns a draft ID. Claude passes this ID in later calls, which add sections to the draft. The server ran without problems as a single instance until last week, when an autoscaler began to add and remove instances behind a load balancer. Now many later calls fail with an unknown-draft error, some only seconds after the draft was started. Traces show that these calls carry the correct ID, and that another call with the same ID often succeeds.",
+  "situation": "Several applications that call Claude use a remote MCP server for writing reports. The server and its clients use the current revision of the protocol. One tool starts a draft and returns a draft ID. Claude passes this ID in later calls, which add sections to the draft. The server ran without problems as a single instance until last week, when traffic outgrew it and an autoscaler began to add and remove instances behind a load balancer. Now many later calls fail with an unknown-draft error, some only seconds after the draft was started. Traces show that these calls carry the correct ID, and that another call with the same ID often succeeds.",
   "keep": [
     "One tool starts a draft and returns a draft ID, and later calls pass this ID.",
-    "A single instance ran without problems, and the failures began when an autoscaler started to add and remove instances behind a load balancer.",
+    "A single instance ran without problems until traffic outgrew it. The failures began when an autoscaler started to add and remove instances behind a load balancer.",
     "Failed calls carry the correct ID, and some fail only seconds after the draft was started.",
     "Another call with the same ID often succeeds.",
     "The server and its clients use the current revision of the protocol."
@@ -77,7 +77,7 @@
     "Wrong option (tool descriptions): ruled out by the correct ID in the traces. Right if the failed calls carried changed or invented IDs.",
     "The note of the session option must say that earlier revisions had a session ID and that the current one does not. Do not give revision dates or header names in the options.",
     "Not offered: retrying the failed calls. A retry can reach the right instance by chance, but it never helps once that instance is gone.",
-    "Not offered: going back to one instance. It gives up the capacity that the autoscaler was added for.",
+    "Not offered, closed by traffic that outgrew the single instance: turning off the autoscaler and going back to one instance.",
     "Not offered, as good: passing the whole draft in every call, so that the server keeps no state.",
     "Do not say in the stem where the drafts are kept. The team's finding is only the pattern of the errors.",
     "Checking the caller's authorization against the ID on every call belongs in the explanation, not in the options: it would mark the correct one.",
