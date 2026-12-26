@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-2.2-005",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "multi-tenant-service",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A multi-tenant service calls Claude for two kinds of job: answers to users' chat messages, and summaries of documents that a tenant imports. All the jobs of all tenants go into one queue. Workers take them in order of arrival and send them as fast as the organization's rate limit allows. One morning, a single tenant imported a very large set of documents. For hours, users of every other tenant waited far longer than usual for the first words of an answer. Traces show that their chat calls took the usual time once they had started. The waits returned to normal soon after the import was finished.",
+  "keep": [
+    "Chat jobs and import jobs of all tenants share one queue, and workers take them in order of arrival.",
+    "Workers send jobs as fast as the organization's rate limit allows.",
+    "One tenant's import made the users of every other tenant wait.",
+    "The chat calls took the usual time once they had started."
+  ],
+  "withhold": [
+    "That the chat jobs were waiting behind the import jobs in the queue.",
+    "That order of arrival lets one tenant take all the capacity."
+  ],
+  "question": "Which change best protects the other tenants during the next large import?",
+  "tests": "Multi-tenant quota: in a shared queue served in order of arrival, one tenant's burst takes the capacity of all tenants. Fairness needs a queue or quota per tenant, served in turn.",
+  "correct": [
+    {
+      "point": "Give each tenant its own queue, and have the workers take jobs from these queues in turn, so that every tenant keeps moving.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Split each imported document into several smaller jobs, so that workers become free more often and can start chat jobs sooner.",
+      "why_wrong": "The whole import still stands ahead of later chat jobs in order of arrival, so a free worker takes another import job.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Limit the length of the shared queue, and refuse new jobs while it is full, so that accepted jobs start within a reasonable time.",
+      "why_wrong": "One import would fill the shared queue, and the chat messages of all the other tenants would then be refused.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Stream the answers to chat messages, so that users see the first words while Claude is still writing the rest.",
+      "why_wrong": "Streaming shortens the wait only after a call has started. The chat calls took their usual time, and the delay came before them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from one queue for all tenants, order of arrival, and a delay that comes before the chat calls start.",
+    "Wrong option (smaller jobs): ruled out by order of arrival. Right if a few very long jobs held every worker while the queue was short.",
+    "Wrong option (limit on the shared queue): ruled out by the import, which would fill it. Right if all tenants together sent more than the service could process, as in ccdvp-og-2.2-004.",
+    "Wrong option (streaming): ruled out by chat calls that took the usual time once they had started. Right if long answers were shown only when complete.",
+    "Not offered, as good: a separate queue for chat jobs that is served first, or a limit on the jobs that one tenant can have in progress.",
+    "Not offered, as good: sending import jobs through the Message Batches API, which has limits of its own.",
+    "Not offered: a workspace with a rate limit for each tenant. It could also contain the import, and ccarp2612-og-5.3-002 is close to it.",
+    "Not offered: more workers. The rate limit decides the pace, and ccdvp-og-2.2-002 tests this.",
+    "Do not say in the stem that chat jobs were behind the import jobs, or that the queue is unfair.",
+    "The importing tenant did nothing wrong. Do not suggest a block or a smaller import."
+  ]
+}
