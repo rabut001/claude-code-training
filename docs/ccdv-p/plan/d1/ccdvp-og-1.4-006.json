@@ -26,7 +26,7 @@
   "tests": "Tool-use techniques: when results only need filtering, let Claude call the tool from code, so that raw results stay in the script and only what remains enters the context.",
   "correct": [
     {
-      "point": "Let Claude run a script that calls the record tool for each ID, applies the check, and returns only the failures.",
+      "point": "Let Claude run a script that calls the record tool for each ID and applies the check, so that only the failures come back.",
       "basis": [
         "S55",
         "S54"
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Clear older record results from the context as the job proceeds, so that later requests no longer carry records already checked.",
+      "point": "Clear older record results from the context as the job proceeds, so that the input no longer fills up with records that passed.",
       "why_wrong": "Every raw record still passes through Claude once before it is cleared. Clearing only stops it from being sent again.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "point": "Give batches of records to subagents that return only the failures, so that the main agent's context holds no raw records.",
+      "point": "Give batches of records to subagents that check them and report the failures, so that records that passed never reach the main agent.",
       "why_wrong": "The subagents are also Claude, so every raw record is still processed; the tokens move to other contexts.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -54,13 +54,12 @@
       ]
     },
     {
-      "point": "Put the tools behind tool search, so that Claude loads a tool's definition only when a step of the job needs that tool.",
-      "why_wrong": "Tool search reduces tool definitions. With three tools, they are a small part of the input; the records are the bulk.",
+      "point": "Have Claude request many records in parallel in each turn, so that the whole job takes a few requests instead of hundreds.",
+      "why_wrong": "Fewer requests mean that earlier results are sent again less often, but every raw record still enters the context and is processed by Claude.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
+      "trap": "rarer-not-removed",
       "basis": [
-        "S53",
-        "S54"
+        "S60"
       ]
     }
   ],
@@ -78,10 +77,11 @@
     "Correct option: decided by checks that compare fields within one record and a report that covers only failures, so the passing records never need to reach Claude.",
     "Wrong option (clearing): the most tempting one. Ruled out by the question, which counts all the tokens that Claude processes. Right if Claude had to judge each record itself and old ones were not needed again.",
     "Wrong option (subagents): ruled out by the same criterion. Right if each record needed Claude's own judgment and the main agent's context were the problem.",
-    "Wrong option (tool search): ruled out by three tools. Right if definitions of a large catalog filled the input.",
+    "Wrong option (parallel calls): ruled out by the same criterion, because every full record is still returned to Claude. Right if the waiting time or the number of requests were the problem.",
     "Simpler step considered: a fixed program with no Claude call. It does not fit, because every job describes a different check in plain language.",
     "Simpler step considered: ask the service for failing records only. The tool returns one full record by its ID. Do not offer a filter in the tool as an option.",
-    "Not offered: prompt caching and parallel tool calls. They change price or round trips, and are weaker forms of the same mistake.",
+    "Not offered: prompt caching, which changes the price and not the tokens, and tool search, which three tools make too weak to tempt anyone.",
+    "All three wrong options lower the number of times that raw records are sent, or move them, but Claude still processes each one at least once. Only the script keeps the passing records away from Claude.",
     "Say 'records', and do not mention MCP: tools from the MCP connector cannot be called from code. Do not explain in the question that results can stay in the sandbox."
   ]
 }
