@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A nightly job uses Claude to turn suppliers' data sheets into catalog records. A check in code tests each record, and a task that fails the check is put back in the queue and run again until it passes. The team tried two designs on the same tasks with the same model: a fixed sequence in code, and an agent that chooses its own tool calls. The usage report shows that a run of the fixed sequence costs less than a run of the agent. However, many of its tasks needed several runs, while the agent almost always passed on the first. The team wants to keep the design that costs less for the nightly work.",
+  "situation": "A nightly job uses Claude to turn suppliers' data sheets into catalog records. A check in code tests each record, and a task that fails the check runs again until it passes. The team tried two designs on the same tasks with the same model: a fixed sequence in code, and an agent that chooses its own tool calls. The usage report shows that a run of the fixed sequence costs less than a run of the agent. However, many tasks needed several runs of the sequence, while the agent almost always passed on the first. The team wants to keep the design that costs less.",
   "keep": [
     "A task that fails the check in code is run again until it passes.",
     "Both designs had the same tasks and the same model.",
@@ -20,11 +20,11 @@
     "That the repeated runs belong to the cost of a design.",
     "Which design turns out to cost less."
   ],
-  "question": "Which measure best shows which design that is?",
+  "question": "Which measure best shows which design costs less for this job?",
   "tests": "Production cost data: compare designs on cost per completed task, because failed attempts are paid for too. A cost per run hides how many runs a finished task needs.",
   "correct": [
     {
-      "point": "The cost of all runs of a design, repeats included, divided by the number of tasks that it finished.",
+      "point": "Total cost of all runs divided by the number of finished tasks, so that every finished record includes its repeats.",
       "basis": [
         "S32"
       ]
@@ -32,7 +32,7 @@
   ],
   "wrong": [
     {
-      "point": "The average cost of a run across all runs of a design, with failed runs counted as well as those that passed.",
+      "point": "Average cost of a run, with the failed runs counted as well as the passed ones, so that each design pays for its failures.",
       "why_wrong": "It includes the failed runs in the total but also in the divisor, so it does not show how many runs a finished task needs.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "point": "The average cost of only the runs that passed the check, so that failures do not distort the price of a good result.",
+      "point": "Average cost of only the runs that passed the check, so that failures do not distort the price of a good record.",
       "why_wrong": "It leaves out the failed runs, which are also paid for.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "point": "The share of tasks that pass on the first run, since the design with fewer repeats is the one that spends less.",
+      "point": "Share of tasks that passed on the first run, so that the design with fewer repeats shows up as the cheaper one.",
       "why_wrong": "It says which design repeats less, but not what its runs cost. The design that repeats less costs more for each run.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
