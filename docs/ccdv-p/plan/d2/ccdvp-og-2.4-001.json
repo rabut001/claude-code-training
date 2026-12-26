@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A publisher of industrial standards runs an assistant that answers engineers' questions from its 9,000 standards. A first search compares the meaning of the question with every indexed passage and returns the 100 closest as candidates. The ten that rank highest go to a model, which writes the answer from them alone. The team tested the assistant on 500 questions for which the right passage is known. That passage was among the candidates for 365 questions, and among the ten passed on for 356. The assistant answered 340 questions correctly, all of them among those 356. In a trial in which the first search returned 300 candidates, the right passage was among them for 9 more questions. About 80% of the questions that the assistant got wrong used factory-floor words for things that the standards call by formal terms. The publisher has a glossary that pairs the two. A developer now proposes adding a reranker, a second model that reads the question together with each candidate and chooses the ten to pass on.",
+  "situation": "A publisher of industrial standards runs an assistant that answers engineers' questions from its 9,000 standards. A first search compares the meaning of the question with every passage and returns the 100 closest as candidates. The ten that rank highest go to a model, which writes the answer from them alone. The team tested the assistant on 500 questions for which the right passage is known. That passage was among the candidates for 365 questions, and among the ten passed on for 356. The assistant answered 340 questions correctly, all of them among those 356. In a trial in which the first search returned 300 candidates, the right passage was among them for 9 more questions. About 80% of the questions that the assistant got wrong used factory-floor words for things that the standards call by formal terms. The publisher has a glossary that pairs the two. A developer now proposes adding a reranker, a second model that reads the question together with each candidate and chooses the ten to pass on.",
   "keep": [
     "The three steps: a first search returns 100 candidates by meaning, the ten that rank highest are passed on, and a model answers from those ten alone.",
     "The counts for the same 500 questions: 365 among the candidates, 356 among the ten, 340 answered correctly, and 9 more found when the first search returned 300 candidates.",
@@ -22,10 +22,10 @@
     "The most that each option could gain."
   ],
   "question": "Which change would most effectively raise the number of correct answers?",
-  "tests": "Fix a retrieval failure where the right passage is lost. When the first search misses passages because of their wording, change the text that it searches. A reranker, a larger passed set or a better answering step cannot use a passage that the first search never returned.",
+  "tests": "Fix a retrieval failure where the right passage is lost. When the first search misses passages because questions use other words, bridge the two vocabularies in that search. A reranker, a larger passed set or a better answering step cannot use a passage that the first search never returned.",
   "correct": [
     {
-      "point": "Use the glossary to add the matching factory-floor words to each passage before it is indexed, so that questions asked in those words find it.",
+      "point": "Use the glossary in the first search to match factory-floor words in questions with the formal terms in passages, so that those passages are found.",
       "basis": [
         "S01",
         "S204"
@@ -74,10 +74,12 @@
     "Wrong option (300 candidates, pass 30), arithmetic: at most 365 + 9 = 374 questions could be answered correctly. Right if the trial had found most of the missing passages.",
     "Wrong option (glossary for the answering model), arithmetic: at most 356 questions could be answered correctly. Right if the model often failed on questions for which it had the right passage.",
     "The trial with 300 candidates also closes 'more candidates plus a reranker'. Do not drop it.",
-    "Correct option, source: S204 adds context specific to each passage before it is embedded and indexed, and suggests a glossary of key terms in the prompt that writes this context. The words added must match the terms in that passage; generic document summaries gained little there.",
-    "Not offered, about as good as the correct option: using the glossary to add the formal terms to each question before the first search. The sources do not describe it, so do not make it the answer, and do not offer it as a wrong option.",
-    "Not offered, about as good as the correct option: an embedding model fitted to engineering text.",
-    "Not offered, about as good but slower for each question: letting the assistant reword the question and search again.",
+    "Correct option, scope: it turns on the stage at which the glossary is used, not on how. Adding the formal terms to each question before the search, and adding the factory-floor words to each passage before it is indexed, are both ways to carry it out. Do not name either one in an option.",
+    "Correct option, source: S01 for the diagnosis by stage. S204 adds context specific to each passage to the text that the first search uses, and suggests a glossary of key terms in the prompt that writes this context. It does not describe adding terms to the question.",
+    "Not offered, not simpler: an embedding model fitted to engineering text. The whole collection would have to be embedded again, and nothing shows that the model would know these factory-floor words.",
+    "Not offered, not simpler: letting the assistant reword the question and search again. It adds a model call and a second search to each question, and with the glossary it is the correct option carried out later.",
+    "Not offered, closed by the wording: adding a keyword search. The question and the passage use different words for the same thing.",
+    "Not offered, weaker: giving engineers the glossary so that they ask in formal terms. It works only when each engineer looks the words up.",
     "Not offered, closed by the 9,000 standards: putting the whole collection in the prompt.",
     "Do not say in an option how many questions it could rescue, and do not name the step at which most passages are lost.",
     "Do not make it a search for clause numbers or in contracts (ccarp2612-og-4.5-001), or for codes and part numbers (another angle of this skill)."
