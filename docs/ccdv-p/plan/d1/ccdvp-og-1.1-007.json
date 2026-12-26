@@ -3,61 +3,62 @@
   "domain": "d1",
   "ts": "1.1",
   "setting": "multi-agent",
-  "material": "trace",
+  "material": "requirement",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to check in the logs. The workers run at the same time, and each one ends its work by sending the lead a single report. The reports often contain findings that speak against another worker's theory, but no worker ever responds to them. The lead names the cause from the report that sounds most confident, and it is often wrong. Engineers replayed past outages and objected to the wrong theories themselves. The worker usually had a plausible reply, which then had to be checked in the logs.",
+  "situation": "A backend service built on the Agent SDK investigates outages. When an alert arrives, a main agent starts several investigator subagents, each with its own suspected cause. While all of them are still working, an investigator that finds evidence against another's cause must put it to that investigator, which must answer from the work it has done so far. An engineer's prototype, run in an interactive terminal session, did this with an agent team. The service enables agent teams as well, but its traces show ordinary subagents that send their results only to the main agent. The definition of the investigators lists `Read`, `Grep`, and `Bash` as their `tools`.",
   "keep": [
-    "The lead gives each worker one possible cause, and each worker ends with a single report to the lead.",
-    "The reports contain findings against other workers' theories, but no worker responds to them.",
-    "The lead goes by the most confident report and is often wrong.",
-    "When engineers objected to a wrong theory in a replay, the worker usually had a plausible reply, which had to be checked in the logs."
+    "A backend service on the Agent SDK, started by an alert; the prototype ran in an interactive terminal session.",
+    "While all are still working, one investigator must challenge another, which must answer from its own work so far.",
+    "Agent teams are enabled in the service, but the traces show ordinary subagents that send results only to the main agent.",
+    "The definition lists `Read`, `Grep`, and `Bash` as `tools`."
   ],
   "withhold": [
-    "That the workers need to exchange objections and replies.",
-    "That ending after a single report is the weakness."
+    "That teammates are spawned only in an interactive session.",
+    "That ordinary subagents can message each other.",
+    "What a fork inherits, and how a workflow passes results on."
   ],
-  "question": "Which change best gets the theories tested before the lead names a cause?",
-  "tests": "Orchestration patterns and inter-agent communication: when each worker reports once and stops, the theories are never tested against each other. Testing them takes repeated exchange between the workers, sent directly or passed on by the lead.",
+  "question": "Which design gives the investigators this exchange in the service?",
+  "tests": "Inter-agent communication: choose the shape by who must answer whom, and when. Teammates need an interactive session. In an Agent SDK session, named subagents that have `SendMessage` can message each other while they work; forks and workflow agents only return a result.",
   "correct": [
     {
-      "point": "Add rounds in which the workers get each other's findings, challenge rival theories, and recheck the logs to reply.",
+      "point": "Have the main agent name each subagent, and give the subagents `SendMessage` and one another's names.",
       "basis": [
         "S131",
-        "S95"
+        "S147"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Instruct the lead to compare the evidence in all the reports, and to give no weight to how confident each report sounds.",
-      "why_wrong": "The lead would read the same finished reports more carefully, but an objection would still get no reply and no new check of the logs.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Keep the agent team, and set `teammateMode` to `in-process`, so that teammates need no terminal of their own.",
+      "why_wrong": "`teammateMode` only chooses how teammates are displayed. In Agent SDK sessions, Claude does not spawn teammates at all.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S131"
       ]
     },
     {
-      "point": "Require each worker to look for evidence against its own theory before it reports, and to list the evidence on both sides.",
-      "why_wrong": "The objections come from what other workers find, and the worker still never sees or answers them.",
-      "kind": "judgment",
-      "trap": "self-review",
+      "point": "Start each investigator as a fork, so that all of them work from the main agent's conversation.",
+      "why_wrong": "A fork copies the conversation as it is at the start. What the others find later does not reach it, and only its final result goes back.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S131"
+        "S147"
       ]
     },
     {
-      "point": "Run the workers in sequence instead of in parallel, so that each one reads all the earlier reports before it sends its own.",
-      "why_wrong": "Each worker still reports once and stops, so a worker that has reported never sees or answers a later objection. Later workers are also drawn toward the theory they read first.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Use a dynamic workflow whose second phase has agents review the findings of the first.",
+      "why_wrong": "The script passes on the results of agents that have finished, so nobody is challenged while still working on a cause.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S131"
+        "S132"
       ]
     }
   ],
@@ -67,17 +68,22 @@
       "url": "https://code.claude.com/docs/en/agent-teams.md"
     },
     {
-      "title": "Managed Agents: Multiagent orchestration",
-      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Claude Code: Dynamic workflows",
+      "url": "https://code.claude.com/docs/en/workflows.md"
     }
   ],
   "avoid": [
-    "Wrong option (lead compares the evidence): ruled out because an objection gets a plausible reply that must be checked in the logs, which finished reports cannot give. Right if the reports already settled the matter and the lead misread them. It is the most tempting one, and the simplest.",
-    "Wrong option (each worker doubts its own theory): ruled out because the objections come from other workers' findings and need a reply. Right if single reports were one-sided and the theories had nothing to do with each other.",
-    "Wrong option (in sequence): ruled out because each worker still reports once, so the earlier ones never answer. Keep \"instead of in parallel\" and \"before it sends its own\", so that it cannot be read as repeated rounds. Right if each step only built on the one before.",
-    "The correct option covers both ways to carry the exchange: the workers message each other directly, or the lead sends conflicting findings back to them and collects the replies. Do not say in the option which one is used.",
-    "The one deciding fact is that a worker usually had a plausible reply to an objection, and the reply had to be checked. State it as what the engineers saw, not as advice, and do not use the option's words (rounds, challenge, recheck) in the stem.",
-    "Do not say that a finding was missing from a report. The findings are in the reports.",
-    "Do not decide by cost or by preference. Do not name agent teams, which are experimental in Claude Code."
+    "Evidence and inference: teams are enabled, yet ordinary subagents start, so the difference from the prototype is the kind of session. The exchange must then run between ordinary subagents, and their `tools` lack the one for messages.",
+    "Wrong option (teammateMode), the most tempting: fails because no teammates exist in this session to display. Right to keep teammates in one terminal when an interactive session opens them in split panes.",
+    "Wrong option (forks): fails because the evidence turns up after the start. Right if each investigator needed the long discussion that the main agent had already had, and no contact with the others.",
+    "Wrong option (workflow): fails because of the timing: the challenge must come while both are working, and the same investigator must answer. Right if findings had to be cross-checked after each investigation ended.",
+    "Not offered: asking the main agent for teammates in the prompt. Claude might then name the subagents, and named subagents can message each other.",
+    "Not offered: having the main agent relay messages. It could be made to work and is a weaker form of the correct design.",
+    "The service must have agent teams enabled in the stem: Claude can name a subagent in a session that starts with agent teams enabled.",
+    "Opposite answer to 8.1-004 (the same steps on many files: a script holds the plan). Do not decide by token cost or by the number of agents. Explain `SendMessage` and `teammateMode` in the notes; neither is in the guide."
   ]
 }
