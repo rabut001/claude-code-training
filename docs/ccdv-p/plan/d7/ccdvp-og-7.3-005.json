@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A multi-tenant service runs a Managed Agents session for each customer request. The sessions call a mapping service with one API key, which the team stores as a credential in a vault. A deployment script printed this key in plain text in a build log. When the team noticed, it archived the credential in the vault, and its sessions can no longer call the mapping service. The mapping service's usage page still shows new requests with that key, from addresses that the team does not recognize.",
+  "situation": "A multi-tenant service runs a Managed Agents session for each customer request. The sessions call a mapping service with one API key, which the team stores as a credential in a vault. A deployment script printed this key in plain text in a build log. When the team noticed, it archived the credential in the vault, so its sessions can no longer call the mapping service. The mapping service's usage page still shows new requests with that key, from addresses that the team does not recognize.",
   "keep": [
     "The sessions get the mapping service's key from a credential in a vault.",
     "A deployment script printed the key in a build log.",
@@ -21,11 +21,11 @@
     "That archiving a stored credential does not make the key invalid at the service that issued it.",
     "Who is making the requests."
   ],
-  "question": "Which action would most effectively stop these requests and restore the service's own access?",
+  "question": "Which action would most effectively stop these requests and restore the sessions' access?",
   "tests": "Credential and secrets management: removing a secret from its store does not revoke it. Only the service that issued the key can make it invalid.",
   "correct": [
     {
-      "point": "Revoke the key at the mapping service, and store a newly issued key as a credential in the vault.",
+      "point": "Revoke the key at the mapping service, and store a newly issued one in the vault for the sessions to use.",
       "basis": [
         "S103",
         "S100"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Store a second key from the mapping service in the vault, so that every session switches to it and the exposed key falls out of use.",
+      "point": "Store a second key from the mapping service in the vault, so that every session switches to it and the old key falls out of use.",
       "why_wrong": "It restores the sessions' access, but the exposed key is still valid at the mapping service, so the other requests continue.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "point": "Delete the key from the build log and narrow who can read it, then add the same key to the vault as a new credential.",
+      "point": "Delete the key from the build log and narrow who can read it, then store it in the vault again for the sessions to use.",
       "why_wrong": "The key has already been copied and is still valid, so the requests continue.",
       "kind": "judgment",
       "trap": "after-the-fact",
