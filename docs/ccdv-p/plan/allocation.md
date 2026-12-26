@@ -203,7 +203,7 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-3.1-002 | mechanism | direct | single | 2 | distributed traces | 呼び出しと一緒にトレースの文脈を渡したときだけ、1つのトレースにつながる | web-application | trace | 自作の HTTP クライアントで API を呼び、アプリのスパンと Claude のスパンが、別々のトレースとして届く | ガイド外（`traceparent`）。選択肢には名前と効き目の両方を書く |
 | ccdvp-og-3.1-003 | evidence | symptom | single | 4 | token and cost metrics | 同じトークンが、トレースの複数の段に出る | shared-gateway | cost-usage | スパンから作ったトークンの集計が、使用量のレポートよりずっと多い。同じスパンは2度届いていない | 数はスパンのものだと書く。差は言葉で書き、読み手に足し算をさせない。`root-cause` でもよい |
 | ccdvp-og-3.1-004 | mechanism | knowledge | single | 7a | cache-performance diagnostics | 診断は2つの要求を比べるもので、前の要求でも頼んでいないと比べられない | chat-assistant | config | 公開のあとキャッシュの読み取りがなくなった。ミスのあとに1回だけ診断を頼んだが、答えが返らない | ガイド外（診断の仕組み）。名前とふるまいを組にする。欄の名前だけで決めない |
-| ccdvp-og-3.1-005 | mechanism | direct | single | 8 | grounding traceability | 引用の位置は、その要求の中でしか意味を持たない | knowledge-assistant | architecture | 数週間後に「どの文章が根拠か」を調べる。残っているのは答えと、引用の文書の番号だけで、文書は改訂された | 正解は「何を記録するか」。ccdvf2612-og-6.4-004（出典が1つにまとまる）と分ける。検索の誤りは 2.4 |
+| ccdvp-og-3.1-005 | mechanism | direct | single | 8 | grounding traceability | 引用の位置は、その要求の中でしか意味を持たない | knowledge-assistant | architecture | 数週間後に「どの文章が根拠か」を調べる。残っているのは答えと、引用の文書の番号だけで、文書は改訂された | 正解は「引用ごとに、引用文と、番号が指す規程の ID・版を記録する」。ccdvf2612-og-6.4-004（出典が1つにまとまる）と分ける。検索の誤りは 2.4 |
 | ccdvp-og-3.1-006 | mechanism | symptom | single | 9 | reasoning traceability | 思考の文は、要約を頼まないかぎり空で返る | background-jobs | trace | 応答を全部記録しているのに、思考のブロックが空で、誤った判断をたどれない | ガイド外（表示の設定）。表示の設定をしていない、と書くのはよいが、原因と読める書き方にしない。要約で推論の全部が見えるとは書かない |
 | ccdvp-og-3.1-007 | control | direct | single | 10 | content-capture configuration under privacy constraints such as zero-data-retention | ZDR が守るのは Anthropic の側の保存で、自分たちの監視の基盤への写しは守らない | multi-tenant-service | requirement | ZDR で動くサービスが、遅い要求を調べるために、本文ごと外の監視の基盤へ送ろうとしている | 遅さを調べるだけなら、本文のない記録で足りる。規制の名前、契約の話を書かない。「ZDR なら本文の記録はできない」と書かない |
 | ccdvp-og-3.1-008 | mechanism | direct | single | 12 | structured log events | 1件ごとの詳しい記録はログのイベントに置き、メトリクスのラベルは種類の少ないものだけにする | document-pipeline | config | 失敗したツール呼び出しを探すために、要求の ID をメトリクスのラベルに足したら、基盤が遅くなり、1件ずつは追えないまま | 4つの選択肢に「ログ」を出し、正解だけの印にしない |
@@ -228,7 +228,7 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 ### 3.3（7問。`b33`）
 
-切り口4は1と近く、9はほかの試験の抜き取りの話（ccarf-og-5.5-002 など）と、12は 3.2-003（来る質問が変わった）と近いので使わない。11は予備。
+切り口4は1と近く（001 の誤りの1つにだけ使った）、9はほかの試験の抜き取りの話（ccarf-og-5.5-002 など）と、12は 3.2-003（来る質問が変わった）と近いので使わない。11は予備。
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
