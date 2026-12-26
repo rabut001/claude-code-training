@@ -2,83 +2,82 @@
   "id": "ccdvp-og-1.3-007",
   "domain": "d1",
   "ts": "1.3",
-  "setting": "tool-agent",
-  "material": "architecture",
+  "setting": "multi-agent",
+  "material": "config",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 3,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "Several services each run an agent on a copy of the same loop. Each service has since changed how its copy manages context and when it stops, to suit its own task. All the copies share a fault: when a tool fails, the code that returns the result to Claude leaves out the error flag, so Claude treats the failure as data. The fix must now be made in every copy. In a trial, one common loop for all the services lowered most of their evaluation scores.",
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "On Managed Agents, the lead agents of several teams share one reviewer agent. Each lead agent lists the reviewer in `predefined_agents` by its `id`, with no `version`. Last week the reviewer's `system` was changed, and its `version` went up. Sessions started directly with the reviewer follow the new `system`. In new sessions of the lead agents, the reviewer that they delegate to still follows the old one. The lead agents themselves have not been updated since before the change.",
   "keep": [
-    "Every service runs a copy of the same loop, and has changed its context handling and stopping rule for its own task.",
-    "The shared fault is in the code that returns a tool's result to Claude: it leaves out the error flag.",
-    "The fix must be made in every copy.",
-    "One common loop lowered most evaluation scores."
+    "Each lead agent lists the reviewer in `predefined_agents` by `id`, with no `version`.",
+    "The reviewer's `system` changed and its `version` went up.",
+    "Direct sessions with the reviewer use the new `system`; the reviewer in new sessions of the lead agents uses the old one.",
+    "The lead agents have not been updated since before the change."
   ],
   "withhold": [
-    "That the code that builds tool results for Claude is the part that did not need to differ.",
-    "That a stable interface lets each loop change alone."
+    "That a reference without a version is fixed when the list is sent.",
+    "That the lead agents hold the old reviewer version."
   ],
-  "question": "What should the services share to make such a fix once and keep their scores?",
-  "tests": "Reusable-pattern standards: share the stable seam, as a versioned and tested component behind a fixed interface. Loops change with the task and the model, so each service keeps its own.",
+  "question": "Which change makes the lead agents use the new reviewer?",
+  "tests": "Reusable-pattern standards: a shared agent is a versioned definition. A reference without a `version` is resolved when the listing agent is created or its list is sent again, and it does not follow later versions.",
   "correct": [
     {
-      "point": "A versioned, tested package that builds the tool results and errors returned to Claude, called by each service's own loop.",
+      "point": "Update each lead agent, and send its `predefined_agents` list again.",
       "basis": [
-        "S218",
-        "S200"
+        "S95",
+        "S91"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "A versioned, tested package that holds the whole agent loop, used by every service in place of its copy.",
-      "why_wrong": "The fix is made once, but the trial shows that one common loop lowers the scores of most services.",
-      "kind": "judgment",
-      "trap": "over-engineered",
+      "point": "Create the lead agents' sessions with only the agent's `id`, so that they take the latest version.",
+      "why_wrong": "That gives the latest version of the lead agent, and this version still holds the old reviewer.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S218"
+        "S92",
+        "S95"
       ]
     },
     {
-      "point": "A test suite for tool failures, which every service runs against its own copy of the loop in each build.",
-      "why_wrong": "It finds the fault in each copy, but the fix is still made in every copy.",
-      "kind": "judgment",
-      "trap": "after-the-fact",
+      "point": "Update each lead agent's `description`, so that a new version of it is created.",
+      "why_wrong": "An update that does not send the list keeps the reviewer version that is already pinned.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S200"
+        "S95"
       ]
     },
     {
-      "point": "An MCP server that hosts the tools, which every loop calls so that results arrive in the same format.",
-      "why_wrong": "The fault is in the services' own code, which drops the error flag after the tool has answered. Moving the tools leaves that code in every copy.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Repeat the reviewer's update without the `version` field, so that it applies everywhere.",
+      "why_wrong": "In an update, `version` only guards against overwriting someone else's change. Updating the reviewer never changes the agents that list it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S63"
+        "S91"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
-      "url": "https://www.anthropic.com/research/managed-agents"
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     },
     {
-      "title": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/research/building-effective-agents"
+      "title": "Managed Agents: Start a session",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions.md"
     }
   ],
   "avoid": [
-    "Wrong option (whole loop): the most tempting. Right if the loops differed by accident and one loop kept every score.",
-    "Wrong option (test suite): right if each service had its own kind of tool handling and only the behavior had to agree.",
-    "Wrong option (MCP server): right if the fault were in the tools and not in the loops.",
-    "Not offered: one common loop with a setting for each difference. It costs more, and each change of a loop then touches every service.",
-    "Not offered: a better template to copy from. It shares the start, not the fixes.",
-    "No teams, approvals, or ownership rules in the stem. Keep coding tools, plugins, and managed settings out (8.4).",
-    "Do not say in the stem that the code that returns tool results is the same in every service.",
-    "Correct option: it shares only the code that has the fault. Do not add running the tools to it; nothing in the stem requires that part to be shared."
+    "Most tempting wrong option: new sessions with only the lead agent's `id`. It is how a session gets the latest version of an agent, but of the lead agent. Right if the lead agents had been updated and their sessions were tied to an older version.",
+    "Wrong option (`description`): creates a new version, but the list is not in the update. Right if the lead agent's own field were out of date.",
+    "Wrong option (repeat the update): right if the first update had failed with a 409. The reviewer's `version` did go up.",
+    "Not offered, equally right: listing the reviewer with its new `version`; it also needs an update of each lead agent.",
+    "Do not say 'pinned' or 'snapshot' in the question text or the options.",
+    "Unlike 1.2-006, the sessions here are new. Unlike 2.3-008, an edit fails to arrive instead of arriving too soon."
   ]
 }
