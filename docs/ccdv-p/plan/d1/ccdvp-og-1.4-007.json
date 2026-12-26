@@ -26,7 +26,7 @@
   "tests": "Large tool catalogs and cache-safe changes: the tool list is at the front of the prefix, so changing it misses the cache for everything after it. Keep the list fixed and let tools be found later in the conversation.",
   "correct": [
     {
-      "point": "Give each tenant one fixed tool list with most tools deferred behind tool search, so that Claude loads them only when needed.",
+      "point": "Keep one fixed tool list with most tools deferred, so that Claude finds tools through tool search when it needs them.",
       "basis": [
         "S53",
         "S51",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "point": "Add a cache breakpoint at the end of the system prompt, so that the instructions are read from the cache whichever tools are picked.",
+      "point": "Add a cache breakpoint at the end of the system prompt, so that the instructions stay cached while the router keeps the tool list short.",
       "why_wrong": "Tools come before the system prompt in the prefix, so a new list also breaks the match at that breakpoint.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Have the router return its tools in a fixed order, so that turns that need the same tools send an identical list of definitions.",
+      "point": "Have the router return its few tools in a fixed order, so that the tool list stays both short and stable for the cache.",
       "why_wrong": "It helps only when two turns get the same set. Users move between tasks, so the list still changes and the cache is missed.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -81,7 +81,7 @@
   ],
   "avoid": [
     "Requests inside one turn, such as those that return tool results, use the same tool list, so they can read the cache. Describe the miss only for the first request after a new user message.",
-    "Correct option: within one tenant, the deferred definitions are the same in every request and stay out of the prefix; found tools are added inside the conversation, so earlier content still matches.",
+    "Correct option: the fixed list is the tenant's own. Within one tenant, the deferred definitions are the same in every request and stay out of the prefix; found tools are added inside the conversation, so earlier content still matches.",
     "Wrong option (all definitions): ruled out by the second half of the question. Right if the catalog were small or every tool were used on most turns.",
     "Wrong option (breakpoint after the system prompt): the most tempting one. Ruled out by the order of the prefix. Right if the tools were fixed and only the messages changed.",
     "Wrong option (fixed order): ruled out by users who move between tasks. Right if the same tools were picked every turn and only their order changed.",
