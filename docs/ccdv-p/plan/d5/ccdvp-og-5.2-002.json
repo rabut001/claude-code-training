@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-5.2-002",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "chat-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A customer chat assistant calls Claude for each reply, and a judge model later passes or fails the logged replies. To calibrate the judge, people labeled a random sample of these replies without seeing its verdicts. The judge agreed with them on nearly every reply. Users keep reporting wrong replies, however, and the judge had passed most of these. In the sample, people had failed only a handful of replies.",
+  "keep": [
+    "People labeled a random sample from the logs without seeing the judge's verdicts.",
+    "The judge agreed with the people on nearly every reply.",
+    "The people had failed only a handful of the sampled replies.",
+    "The judge had passed most of the wrong replies that users reported."
+  ],
+  "withhold": [
+    "That a judge that passes everything would show almost the same agreement on this sample.",
+    "That the agreement figure says little about failed replies."
+  ],
+  "question": "Which change to the calibration best shows how far the judge's verdicts can be trusted?",
+  "tests": "Calibration against human-labeled data: when almost every sampled output is good, overall agreement flatters the judge. Measure it on outputs that people failed, separately from those they passed.",
+  "correct": [
+    {
+      "point": "Add many replies that people have failed to the labeled set, and report agreement on failed and passed replies separately.",
+      "basis": [
+        "S01",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Draw a much larger random sample of logged replies for people to label, so that the agreement figure rests on far more evidence.",
+      "why_wrong": "A random sample of the same logs is again almost all good replies, so one overall figure stays high and hides the misses.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Have a second group of people label the same sample independently, to confirm that the human labels are themselves consistent.",
+      "why_wrong": "The sample still holds only a handful of failed replies, so it cannot show whether the judge catches them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Run the judge several times over the same labeled sample, and report how often its verdict on a reply stays the same between runs.",
+      "why_wrong": "Steady verdicts can be steadily wrong, and the sample still has few failed replies to test the judge on.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (larger random sample): ruled out by 'failed only a handful': the mix stays the same. Right if the sample were balanced but too small.",
+    "Wrong option (second group of raters): ruled out by the same fact. Right if there were signs that the labels were inconsistent.",
+    "Wrong option (repeated runs): ruled out by the same fact, and stability is not correctness. Right if the same reply received different verdicts.",
+    "Not offered, about as good as the correct option: a chance-corrected statistic such as Cohen's kappa. Do not name it in the options, and do not explain it in the stem.",
+    "Not offered, a fix to the judge and not to the calibration: rewriting the rubric.",
+    "Give no agreement figure. Say 'nearly every' and 'only a handful'.",
+    "Do not say in the stem that a mostly good sample makes the agreement misleading."
+  ]
+}
