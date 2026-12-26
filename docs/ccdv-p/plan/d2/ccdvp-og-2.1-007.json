@@ -10,12 +10,13 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An agent works on one task for many hours. On every call, it sends Claude the whole conversation so far, including the result of every tool call. When a response stops before it is finished, the agent's handler raises the output limit and sends the same conversation again. Early in a session, this works, and the second response is complete. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit, and the task cannot go on. Each of these responses arrives without an error and carries a stop reason, and Claude declines none of the requests.",
+  "situation": "An agent works on one task for many hours. On every call, it sends Claude the whole conversation so far, including the result of every tool call. When a response stops before it is finished, the agent's handler raises the output limit and sends the same conversation again. Early in a session, this works, and the second response is complete. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit. Later responses stop even sooner. Each response arrives with a stop reason and no error, and Claude never declines a request.",
   "keep": [
     "On every call, the agent sends the whole conversation, including the result of every tool call.",
     "When a response stops early, the handler raises the output limit and sends the same conversation again.",
     "This works early in a session. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit.",
-    "The responses arrive without an error and carry a stop reason, and no request is declined."
+    "Later responses stop even sooner.",
+    "Each response arrives with a stop reason and no error, and Claude never declines a request."
   ],
   "withhold": [
     "That the conversation has filled the context window.",
@@ -81,7 +82,7 @@
     }
   ],
   "avoid": [
-    "Correct option: follows from the whole conversation being sent each time, from the failure only late in long sessions, and from the second response, which stops far below the raised output limit. That fact rules out a stop at the output limit.",
+    "Correct option: follows from the whole conversation being sent each time, from the failure only late in long sessions, and from the second response, which stops far below the raised output limit. That fact rules out a stop at the output limit. Responses that stop sooner as the session gets longer rule out a normal end and a stop sequence.",
     "Wrong option (continue the answer): ruled out by the full window. Right for a stop at the output limit early in a session, where room is left.",
     "Wrong option (prompt caching): ruled out by cached tokens still counting toward the window [S45]. Right if the aim were a lower cost or a faster start for the repeated conversation.",
     "Wrong option (streaming): ruled out by responses that arrive without an error and carry a stop reason. Right if long requests ended in timeouts or dropped connections.",
