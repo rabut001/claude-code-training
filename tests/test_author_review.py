@@ -2,6 +2,8 @@
 
     python3 -m unittest discover -s tests
 """
+import contextlib
+import io
 import json
 import sys
 import unittest
@@ -405,6 +407,63 @@ class Warnings(Base):
             self.assertIn(want, w)
         self.edit_options(d="All of the above")
         self.assertIn("ほかの選択肢を指しています", self.warnings())
+
+
+class Likeness(Base):
+    def setUp(self):
+        super().setUp()
+        self.base = self.root / f".cache/{EXAM}/likeness"
+        (self.base / "sets").mkdir(parents=True)
+        for name in (EXAM, "aa-other"):
+            (self.base / f"sets/{name}.md").write_text(f"Sample of {name}\n", encoding="utf-8")
+        dump(self.base / "drafts.json", [{"id": f"s{n}", "question": f"Draft {n}?", "options": ["x", "y"]} for n in range(1, 5)])
+
+    def run_cli(self, *argv):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ar.main(list(argv), root=self.root)
+        return out.getvalue()
+
+    def answer(self, name, good):
+        """対象の問題のうち good 問を4点、残りを2点にした返事。"""
+        key = load(self.base / f"{name}-key.json")
+        ids = sorted(k["id"] for k in key["questions"].values())
+        other = "2" if key["own"] == "1" else "1"
+        reply = {q: {"decides": "d", "scores": {key["own"]: 4 if ids.index(k["id"]) < good else 2, other: 3}, "apart": ""}
+                 for q, k in key["questions"].items()}
+        ar.save(self.base / name / "likeness.md", json.dumps(reply), transcript=False)
+
+    def test_drafts_work_before_the_exam_config_is_filled(self):
+        (self.root / f"docs/{EXAM}/exam.json").unlink()
+        self.assertIn("4問", self.run_cli("likeness", EXAM, "samples", "--drafts", f".cache/{EXAM}/likeness/drafts.json"))
+        text = (self.base / "samples/likeness.md").read_text(encoding="utf-8")
+        for want in ("Sample of aa-other", f"Sample of {EXAM}", "Draft 4?"):
+            self.assertIn(want, text)
+        self.assertNotIn("s4", text)
+
+    def test_share_decides(self):
+        for good, want in ((3, "3／4。目安（4分の3）を満たして"), (2, "2／4。目安（4分の3）より少ない")):
+            name = f"n{good}"
+            self.run_cli("likeness", EXAM, name, "--drafts", f".cache/{EXAM}/likeness/drafts.json")
+            self.answer(name, good)
+            self.assertIn(want, self.run_cli("likeness-show", EXAM, name))
+
+    def test_ids_refuse_dropdown_and_missing_samples_stop(self):
+        self.assertStops("ドロップダウン", self.run_cli, "likeness", EXAM, "pilot", "--ids", "1.1-004")
+        self.run_cli("likeness", EXAM, "pilot", "--ids", "1.1-001,1.1-002")
+        (self.base / f"sets/{EXAM}.md").unlink()
+        self.assertStops("公式サンプルを置いて", self.run_cli, "likeness", EXAM, "again", "--ids", "1.1-001")
+
+    def test_reader_goes_into_the_sheets(self):
+        conf = load(self.root / f"docs/{EXAM}/exam.json")
+        dump(self.root / f"docs/{EXAM}/exam.json", {**conf, "reader": "an auditor of agents"})
+        self.ex = ar.exam_v2(self.root, EXAM)
+        out = self.sheets()
+        for name in ("realism/design.md", "realism/realism.md"):
+            text = (out / name).read_text(encoding="utf-8")
+            self.assertIn("as an auditor of agents.", text)
+            self.assertNotIn("<reader>", text)
+        plan = ar.make_plan_sheets(self.root, self.ex, "1.1", 1, list(IDS))
+        self.assertIn("as an auditor of agents.", (plan / "2-story.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

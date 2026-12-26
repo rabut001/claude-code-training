@@ -32,7 +32,7 @@ D. <point>
 ---8<---
 # Part 2: the story
 
-Now you see the situation behind each question and the intended answer. The situation is a design note, longer than the final question will be. Do not re-solve the question. Read it as an experienced practitioner in that industry who also runs AI agents in production.
+Now you see the situation behind each question and the intended answer. The situation is a design note, longer than the final question will be. Do not re-solve the question. Read it as <reader>.
 
 First write a short **walkthrough**: the key event, who or what produces it and from what information, and how it would normally be noticed. Then name the **simplest thing that team would really do**, before you compare it with the options. Then answer:
 

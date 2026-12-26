@@ -36,6 +36,8 @@ TRAPS = frozenset({
 
 KEYS = {"schema", "exam", "plan_format", "questions_ref", "axes", "types", "asks", "banned_traps", "words",
         "first_mentions", "banned_terms"}
+OPTIONAL = {"reader"}  # 書かなくてよい項目
+DEFAULT_READER = "an engineer who builds and operates production systems on Claude"  # 用紙に入れる、読む役の立場（英語の1句）
 WORD_RANGES = {"stem", "option", "dropdown_stem"}          # 目安の [下, 上]
 WORD_LIMITS = {"stem_max": "stem", "dropdown_stem_max": "dropdown_stem"}  # 上限（任意）と、対になる目安
 REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
@@ -63,6 +65,7 @@ class Exam:
     dropdown_stem_max: int | None
     first_mentions: tuple[tuple[str, str], ...]  # (名前, 初めて出すときの書き方)
     banned_terms: tuple[tuple[str, str], ...]    # (問題文と選択肢に出さない語, 理由)
+    reader: str = DEFAULT_READER    # 計画と英文を確かめる役の立場（用紙に入る）
 
     @property
     def id_re(self) -> re.Pattern:
@@ -170,7 +173,7 @@ def load_exam(root: Path, name: str) -> Exam:
     errs: list[str] = []
     for k in sorted(KEYS - conf.keys()):
         errs.append(f"{k} がありません")
-    for k in sorted(conf.keys() - KEYS):
+    for k in sorted(conf.keys() - KEYS - OPTIONAL):
         errs.append(f"知らない項目 {k} があります")
     if conf.get("schema") != 1:
         errs.append("schema は 1 にしてください")
@@ -197,6 +200,10 @@ def load_exam(root: Path, name: str) -> Exam:
             errs.append(f"first_mentions の write には、term（{term!r}）をそのまま入れてください")
     banned_terms = _pairs(errs, conf, "banned_terms", "term", "why")
 
+    reader = conf.get("reader", DEFAULT_READER)
+    if not isinstance(reader, str) or not reader.strip() or "\n" in reader:
+        errs.append("reader は、確かめる役の立場を書いた英語の1句にしてください（例: an engineer who …）")
+
     exam_file = f"data/exams/{name}.json"
     prefix = _read_json(root / exam_file, exam_file).get("id_prefix")
     if not isinstance(prefix, str) or not prefix or unfilled(prefix):
@@ -207,4 +214,4 @@ def load_exam(root: Path, name: str) -> Exam:
                 axes=tuple(axes), types=tuple(types), asks=frozenset(asks), banned_traps=frozenset(banned_traps),
                 stem_words=words["stem"], option_words=words["option"], dropdown_stem_words=words.get("dropdown_stem"),
                 stem_max=words.get("stem_max"), dropdown_stem_max=words.get("dropdown_stem_max"),
-                first_mentions=first_mentions, banned_terms=banned_terms)
+                first_mentions=first_mentions, banned_terms=banned_terms, reader=reader)

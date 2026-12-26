@@ -7,7 +7,7 @@ Codex に、用紙だけを渡して聞く1枚（計画も記録も見せない�
 ---8<---
 # Design review
 
-These are draft questions for a professional certification exam about building with Claude, Anthropic's AI model. Each shows the question, the options, and the intended answer. You are a senior systems architect. Review only the design logic. Do not comment on wording, style, or how the question is written.
+These are draft questions for a professional certification exam about building with Claude, Anthropic's AI model. Each shows the question, the options, and the intended answer. Read as <reader>. Review only the design logic. Do not comment on wording, style, or how the question is written.
 
 For each question, first write in **needs** what the text requires (limits, capacities, targets, who must approve what) and what the intended answer would do to each of them. Then answer:
 
