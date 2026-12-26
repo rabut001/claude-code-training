@@ -18,13 +18,14 @@
     "Policies are revised and the index is rebuilt in the meantime."
   ],
   "withhold": [
-    "That a document number is only a position in the list that one request sent."
+    "That a document number is only a position in the list that one request sent.",
+    "That a citation returns the title of its document."
   ],
-  "question": "What should the service also log with each answer to let reviewers find this out?",
-  "tests": "Grounding traceability: a citation points to a position in the documents of its own request. To resolve it later, record at answer time what that request sent, with source IDs and versions.",
+  "question": "Which change best lets reviewers find this out?",
+  "tests": "Grounding traceability: a citation's document number has meaning only inside its own request. Give each document a lasting name that comes back in the citation, and log the citation in full at answer time.",
   "correct": [
     {
-      "point": "The passages that the request sent, in their order, each with its policy ID and version, so that every number can be resolved.",
+      "point": "Put the policy ID and version in each document's title, and log every citation in full, with its title and quoted text.",
       "basis": [
         "S68"
       ]
@@ -32,8 +33,17 @@
   ],
   "wrong": [
     {
-      "point": "The start and end positions in each citation, so that reviewers can go straight to the supporting sentence in the policy.",
-      "why_wrong": "The positions count inside the passage that was sent. Without that passage and its version, they point to nothing.",
+      "point": "Put the policy ID and version in each document's context field, and log the document number and quoted text from every citation.",
+      "why_wrong": "The context reaches the model but does not come back in a citation. The log would still hold only a number and a quote, without the policy or its version.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "Log the quoted text and its start and end positions from every citation, so that reviewers can go to that place in the policy.",
+      "why_wrong": "The positions count inside the document that the request sent. The log still does not say which policy or version that was.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -41,17 +51,10 @@
       ]
     },
     {
-      "point": "The search query and the retrieval settings, so that reviewers can run the same search again and get the passages that Claude received.",
+      "point": "Log the search query and settings with every answer, so that reviewers can repeat the search and see the passages that Claude received.",
       "why_wrong": "The index has been rebuilt from revised policies, so the same search can return other text.",
       "kind": "judgment",
       "trap": "after-the-fact",
-      "basis": []
-    },
-    {
-      "point": "The title of each policy that the answer cites, so that reviewers can open the policy by name and look for the supporting passage.",
-      "why_wrong": "A title stays the same when a policy is revised. It gives neither the version nor the passage.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
       "basis": []
     }
   ],
@@ -62,12 +65,12 @@
     }
   ],
   "avoid": [
-    "Wrong option (start and end positions): ruled out by what the positions count. Right if the exact passages were already stored.",
-    "Wrong option (run the search again): ruled out by 'the search index has been rebuilt'. Right if the index never changed.",
-    "Wrong option (title): ruled out by 'as the policy read on that day'. Right if policies were never revised and reviewers only needed the policy.",
-    "Not offered, about as good as the correct option: putting the policy ID and version in each document's title and logging the whole citation.",
-    "Not offered, tempting but incomplete: logging only the `cited_text` of each citation. It gives the words, but not the policy they came from. Keep 'of which policy' in the stem for this reason.",
-    "Storing the passage is guide only; the source supports what a document index refers to.",
-    "Do not say in the stem what a document number means. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
+    "Wrong option (context field): ruled out by what a citation returns, and by the log holding only the number and the quote. Right if the aim were to give Claude more information about each document.",
+    "Wrong option (quoted text and positions): ruled out by 'which passage of which policy'. Right if there were only one policy and it never changed.",
+    "Wrong option (repeat the search): ruled out by 'the search index has been rebuilt'. Right if the index never changed.",
+    "Not offered, as good as the correct option but more to store: logging all the passages that the request sent, with their policy IDs and versions.",
+    "Not offered: logging the title without a version. It is too close to the correct option.",
+    "The source shows that a citation returns the document's title and the quoted text, and that a document number counts the documents of one request. Putting a version in the title is our use of these fields.",
+    "Do not say in the stem what a document number means or which fields a citation has. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
   ]
 }
