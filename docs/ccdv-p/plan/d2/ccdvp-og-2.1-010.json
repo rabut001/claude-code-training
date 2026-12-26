@@ -10,10 +10,11 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. If Claude is unavailable, the page is meant to degrade gracefully: the handler calls `messages.create` once, and at the first `APIError` that it catches, it shows a stored answer that is labeled as such. During a recent overload, users got the stored answer only after a long wait. For each question, the trace shows several HTTP requests to the API, one after another, each answered with a 529 and with a longer gap before each new one. The handler caught a single `OverloadedError` after the last of them, and the stored answer appeared at once.",
+  "situation": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. If Claude is unavailable, the page is meant to degrade gracefully: the handler calls `messages.create` once, and at the first `APIError` that it catches, it shows a stored answer that is labeled as such. During a recent overload, the stored answer appeared much later than the team intended. For each question, the trace shows several HTTP requests to the API, one after another, each answered with a 529 and with a longer gap before each new one. The handler caught a single `OverloadedError` after the last of them, and the stored answer appeared at once.",
   "keep": [
     "The page calls Claude through the Anthropic SDK while the user waits.",
     "The handler calls `messages.create` once and shows the stored answer at the first `APIError` that it catches.",
+    "During the overload, the stored answer appeared much later than the team intended.",
     "For each question, the trace shows several HTTP requests, each answered with a 529, with growing gaps between them.",
     "The handler caught a single `OverloadedError` after the last 529, and the stored answer appeared at once."
   ],
@@ -22,11 +23,11 @@
     "Which failures `fallbacks` covers.",
     "That the rate-limit headers describe the organization's own limits, not the load on the API."
   ],
-  "question": "Which change would most effectively bring up the stored answer sooner in an overload?",
+  "question": "Which change would most effectively make the stored answer appear sooner?",
   "tests": "Graceful degradation: the switch to a reduced service can start only when the SDK gives up. The SDK retries overloads by itself and raises the exception after its last retry, so the client's retry setting decides how long the user waits.",
   "correct": [
     {
-      "point": "Lower `max_retries` on the Anthropic client that the help page uses.",
+      "point": "Set a lower `max_retries` value on the Anthropic client that the help page uses.",
       "basis": [
         "S10",
         "S11"
@@ -35,7 +36,7 @@
   ],
   "wrong": [
     {
-      "point": "Set `fallbacks` to `\"default\"` on the request, so that a second model takes over within the same call.",
+      "point": "Add `fallbacks` set to `\"default\"` to the help page's request, with the beta header that it needs.",
       "why_wrong": "Server-side fallback runs only when the model declines a request. An overload comes back as usual, with no fallback.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -53,7 +54,7 @@
       ]
     },
     {
-      "point": "Read the `anthropic-ratelimit-requests-remaining` header of each response, and show the stored answer while the value is low.",
+      "point": "Check `anthropic-ratelimit-requests-remaining` on each response, and show the stored answer for new questions while the value is low.",
       "why_wrong": "The header shows what is left of the organization's own rate limit. An overload can come from high traffic across all users, so the value can be high while calls fail.",
       "kind": "knowledge",
       "trap": "unreliable-proxy",
@@ -87,6 +88,7 @@
     "Not offered, about as good as the correct option: an overall deadline in the handler, after which it shows the stored answer.",
     "Not offered: a shorter client timeout. The 529 responses do arrive, and the wait is in the gaps between requests, which a timeout does not limit.",
     "Not offered, the answer of 2.1-002: a circuit breaker around the calls.",
-    "Not offered: streaming. Whether the overload then arrives as an event, which the SDK does not retry, cannot be told from the stem."
+    "Not offered: streaming. Whether the overload then arrives as an event, which the SDK does not retry, cannot be told from the stem.",
+    "Describe the delay as later than the team intended. Do not call it a long wait and do not give a time or a number of requests, because the SDK's usual waits are short."
   ]
 }
