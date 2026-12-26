@@ -3,65 +3,62 @@
   "domain": "d2",
   "ts": "2.2",
   "setting": "background-jobs",
-  "material": "requirement",
+  "material": "metrics",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A software company runs a job-management platform for firms that send technicians out to repair equipment. The platform uses Claude to turn technicians' notes into job reports. Each firm has its own workspace, and all of the workspaces share the company's organization limit of 2 million input tokens per minute. The company also caps each workspace. A cap stops a workspace from using more, but reserves no capacity for it. Twenty firms use the platform today, each with a cap of 120,000 tokens per minute, and their contracts promise no particular rate. A firm's reports need at most 40,000. Many firms are also still importing years of old notes, to have them turned into reports too. An import fills the rest of the firm's cap, and it has no deadline. On Monday a large elevator-service firm joins, with a cap of 800,000, and its contract promises it that much at any time. The company has asked for a higher organization limit, but the answer and the platform's next software release are both weeks away.",
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A service puts document jobs in a queue. Each worker takes one job, calls Claude, and retries rate-limit errors with exponential backoff. When the queue grows, an autoscaler adds workers. At the daily peak, many more workers are running than at other times, but jobs finish no faster than before the workers were added, and most calls return rate-limit errors. The queue empties every evening.",
   "keep": [
-    "All of the workspaces share one organization limit of 2 million input tokens per minute.",
-    "A cap stops a workspace from using more, but reserves no capacity for it.",
-    "The twenty firms: caps of 120,000 each, no promised rate, at most 40,000 for reports, and imports that take up the rest of the cap and have no deadline.",
-    "The new firm is promised 800,000 from Monday.",
-    "A higher organization limit and the next software release are both weeks away."
+    "Each worker takes one job from the shared queue, calls Claude, and retries rate-limit errors with exponential backoff.",
+    "The autoscaler adds workers when the queue grows.",
+    "At the peak: many more workers, jobs finish no faster, and most calls return rate-limit errors.",
+    "The queue empties every evening."
   ],
   "withhold": [
-    "That the caps add up to more than the organization limit, and by how much.",
-    "How much each option would leave for the new firm."
+    "That the rate limit, not the number of workers, decides how fast jobs finish.",
+    "That the added workers only add rejected calls.",
+    "That the queue can safely hold the waiting jobs, because the peak ends."
   ],
-  "question": "Which change to the caps best protects the capacity promised to the new firm?",
-  "tests": "Workspace caps do not reserve capacity. A tenant's share is protected only when the caps of all the others leave that share free under the organization limit.",
+  "question": "Which change best handles the peak?",
+  "tests": "Backpressure: when throughput is bounded by an external rate limit, more workers finish no more work. Hold the calls in progress to what the limit sustains, and let the queue absorb a peak that ends.",
   "correct": [
     {
-      "point": "Lower the cap of each of the twenty current firms to 50,000 tokens per minute; accept that their imports take longer.",
+      "point": "Limit the number of calls in progress to what the rate limit can sustain, and let the remaining jobs wait in the queue.",
       "basis": [
-        "S12",
-        "S83"
+        "S01",
+        "S12"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Raise the new firm's cap to 2 million tokens per minute, the full organization limit; accept that the current firms' work slows down at its peaks.",
-      "why_wrong": "A higher cap reserves nothing. The twenty firms can still use 20 x 120,000 = 2.4 million, more than the whole limit.",
+      "point": "Raise the autoscaler's maximum number of workers, so that enough of them are running to finish the queue during the peak.",
+      "why_wrong": "Many more workers already finish jobs no faster. The rate limit is full, so further workers add only rejected calls.",
       "kind": "judgment",
-      "trap": "control-for-other-property",
+      "trap": "more-capacity",
       "basis": [
-        "S12",
-        "S83"
+        "S12"
       ]
     },
     {
-      "point": "Lower the cap of each of the twenty current firms to 90,000 tokens per minute; accept that their imports take longer.",
-      "why_wrong": "The twenty firms could still use 20 x 90,000 = 1.8 million, which leaves 200,000 of the promised 800,000.",
+      "point": "Shorten the backoff between retries, so that workers use the available capacity as soon as the rate limit allows more calls.",
+      "why_wrong": "Most calls are already rejected, so no capacity is left unused. Faster retries add more rejected calls.",
       "kind": "judgment",
-      "trap": "ignores-constraint",
+      "trap": "solves-different-problem",
       "basis": [
-        "S12",
-        "S83"
+        "S12"
       ]
     },
     {
-      "point": "Lower all twenty-one caps by the same percentage until they add up to 2 million tokens per minute; accept that every firm's peak work takes longer.",
-      "why_wrong": "The caps add up to 3.2 million, so each falls to 62.5% of its size. The new firm's cap becomes 500,000, below the promised 800,000.",
+      "point": "Give each worker its own queue, so that workers stop competing with one another for the same jobs during the peak.",
+      "why_wrong": "Each worker already takes its own job, and calls fail at the rate limit, not at the queue. All the workers would still share that limit.",
       "kind": "judgment",
-      "trap": "ignores-constraint",
+      "trap": "blames-wrong-component",
       "basis": [
-        "S12",
-        "S83"
+        "S12"
       ]
     }
   ],
@@ -69,22 +66,19 @@
     {
       "title": "Claude API: Rate limits",
       "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
-    },
-    {
-      "title": "Claude API: Workspaces",
-      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces.md"
     }
   ],
   "avoid": [
-    "Correct option, arithmetic: 20 x 50,000 = 1 million, which leaves 1 million for the new firm (promised 800,000). Reports of at most 40,000 per firm still fit under 50,000.",
-    "Wrong option (raise the new firm's cap), arithmetic: 20 x 120,000 = 2.4 million, above the limit of 2 million. Right if the new firm's own cap were what stopped it and the others' caps left room.",
-    "Wrong option (90,000 each), arithmetic: 20 x 90,000 = 1.8 million; 2 million - 1.8 million = 200,000. Right if the promise were 200,000 or less.",
-    "Wrong option (same percentage), arithmetic: 2.4 million + 800,000 = 3.2 million; 2 / 3.2 = 62.5%; 800,000 x 0.625 = 500,000. Right if no firm had been promised a rate.",
-    "Do not write in an option that it leaves too little for the new firm.",
-    "Not offered, closed by the wait of several weeks for an answer: a higher organization limit.",
-    "Not offered, closed by the next software release being weeks away: a scheduler in the platform that serves the new firm first.",
-    "Not offered, closed by the next software release being weeks away: sending imports through batch processing. It would work, because reports alone need at most 20 x 40,000 = 800,000.",
-    "Keep the words 'change to the caps' in the question.",
-    "Stay away from month-end reports (ccarp2612-og-5.3-002). The load here is technicians' notes and imports of old notes."
+    "Wrong option (more workers): ruled out by 'jobs finish no faster' and by most calls returning rate-limit errors. Right if calls succeeded and every worker were busy.",
+    "Wrong option (shorter backoff): ruled out by most calls returning rate-limit errors. Right if workers sat in long waits while the limit had room.",
+    "Wrong option (one queue per worker): ruled out by the errors, which come from the rate limit. Right if workers spent their time contending for the same jobs.",
+    "Do not explain backpressure in the question text, and do not say that the rate limit is what holds the jobs back.",
+    "Do not add figures for workers, calls, or queue length.",
+    "Correct option: 'The queue empties every evening' shows that the waiting jobs still finish. Do not drop it: without it, waiting in the queue could mean a queue that grows without end.",
+    "Not offered: sending the jobs through batch processing. It could also work, because no user waits, but it needs a new path to submit, poll, and match results, while the limit on calls is a setting in the workers.",
+    "Not offered, because each is another form of the correct answer: a token bucket in front of the calls, or an autoscaler driven by the remaining rate limit.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Stay away from ccdvp-og-2.1-003: no second model and no failover. Here the load is the service's own.",
+    "Stay away from CCDV-P sample 1: the only failures are rate-limit errors."
   ]
 }
