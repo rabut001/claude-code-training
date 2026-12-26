@@ -7,62 +7,61 @@
   "verified": "2026-12-26",
   "type": "multi",
   "select": 2,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "select-n",
-  "situation": "A support assistant answers engineers' questions from product manuals, and rates its confidence in each answer. A search tool embeds each question and returns the closest passages. In an evaluation, how-to questions were answered well. Questions that quote an error code usually failed: the page for that code is in the index, but was not among the passages returned. Questions that the manuals do not cover also failed: the assistant answered them anyway, with ratings as high as for its correct answers.",
+  "situation": "A support assistant answers technicians' questions from equipment manuals. For each question, a search step embeds the question, compares it with the embedded chunks, and passes the 20 with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for questions that contain a part number. A second test set holds questions that no manual answers. For those, the similarity scores of all 20 chunks are low, and Claude still writes a plausible answer from them.",
   "keep": [
-    "The assistant rates its confidence in each answer it gives.",
-    "The search uses embeddings only.",
-    "The page for the quoted code is indexed, but was not among the passages returned.",
-    "Questions that the manuals do not cover were answered anyway, with ratings as high as for correct answers."
+    "The search step uses embeddings only and always passes the 20 best-scoring chunks to Claude.",
+    "Recall@20 is high for questions in words and poor for questions with a part number.",
+    "For questions that no manual answers, all 20 scores are low, and Claude still writes a plausible answer."
   ],
   "withhold": [
     "That embeddings can miss exact strings.",
-    "That nothing allows the assistant to say that the manuals have no answer."
+    "That a reranker cannot add chunks to the list.",
+    "That Claude is never told that the search found nothing useful."
   ],
-  "question": "Which TWO changes best address these failures?",
-  "tests": "Hybrid search and uncertainty declaration: embeddings match meaning and can miss an exact code, so a lexical search has to be merged in; and an assistant needs explicit permission to say that its sources hold no answer.",
+  "question": "Which TWO changes would most effectively address these two failures?",
+  "tests": "Hybrid search and uncertainty declaration: embeddings match meaning and can miss an exact string, which lexical search finds. The scores of the search are evidence that nothing relevant was found; pass that on as a result, so that the assistant can declare the gap instead of filling it.",
   "correct": [
     {
-      "point": "Run a keyword search beside the embedding search, and merge the two result lists, so that pages containing the quoted code are found.",
+      "point": "Add a BM25 index over the same chunks, and merge its results with the embedding results by rank fusion.",
       "basis": [
-        "S01",
         "S204"
       ]
     },
     {
-      "point": "Tell Claude to answer only from the returned passages, and to say that the manuals do not cover the question when none answers it.",
+      "point": "When no chunk is relevant enough, return a text result that nothing was found, and let Claude say so.",
       "basis": [
-        "S01",
+        "S67",
         "S69"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add a reranker that scores the returned passages against the question, so that the page for the quoted code moves up to the first position.",
-      "why_wrong": "A reranker only reorders what the search returned, and the page was not among those passages.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Add a reranker that scores the 20 chunks against the question and orders them before they reach Claude.",
+      "why_wrong": "A reranker only reorders what the search returned: poor recall@20 means that the right chunk is not among the 20, and weak chunks are still passed on.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S204"
       ]
     },
     {
-      "point": "Hold back every answer that Claude rates below a set level of confidence, so that questions outside the manuals get no invented answer.",
-      "why_wrong": "The invented answers were rated as high as the correct ones, so no level separates them.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Prepend a summary of the whole manual to each of its chunks before the chunks are embedded.",
+      "why_wrong": "The same text on every chunk of a manual does not tell its chunks apart, and an exact part number is still matched only by meaning.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S01"
+        "S204"
       ]
     },
     {
-      "point": "Move the assistant to a larger Claude model, so that it recognizes the quoted codes and notices when the manuals hold no answer.",
-      "why_wrong": "The page for the code still does not reach the model, and nothing yet lets it say that the manuals have no answer.",
+      "point": "Have Claude rate its confidence in each answer, and hold back the answers that it rates low.",
+      "why_wrong": "Claude's rating of its own answer has not been checked against correct answers, and a plausible wrong answer can be rated high; the search scores are the evidence.",
       "kind": "judgment",
-      "trap": "more-capacity",
+      "trap": "unreliable-proxy",
       "basis": []
     }
   ],
@@ -72,17 +71,22 @@
       "url": "https://www.anthropic.com/research/contextual-retrieval"
     },
     {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
+    },
+    {
       "title": "Claude API: Reduce hallucinations",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
     }
   ],
   "avoid": [
-    "Correct options: each one fixes one failure and works without the other. The keyword search does nothing for uncovered questions, and permission to abstain does not find the code's page.",
-    "Wrong option (reranker): ruled out by 'not among the passages returned'. Right if the page were returned but ranked low (that is 2.4-001). Write 'the returned passages', not a wider candidate list.",
-    "Wrong option (confidence level): ruled out by the self-ratings being equally high. Right if the ratings had been shown to match human labels.",
-    "Wrong option (larger model): ruled out because the evidence never reaches it. Right if the page were in the prompt and misread.",
-    "Not offered, the same idea as a correct option: code that detects an error code and looks up its page directly; a search tool that returns 'no results' below a relevance cutoff.",
-    "Do not explain why embeddings miss a code. Do not claim that permission to abstain removes all invented answers.",
-    "Use error codes, not clause numbers in contracts (ccarp2612-og-4.5-001)."
+    "Wrong option (reranker on the 20 chunks): ruled out by the poor recall@20. Right if the chunk were among the 20 but too low in the list. Always say that it scores the 20 chunks: with a longer candidate list, it could raise recall@20.",
+    "Wrong option (manual summary on each chunk): ruled out by how embeddings match and by the failure being limited to part numbers. Do not write 'chunk-specific context', which is a different method that does help.",
+    "Wrong option (self-rated confidence): ruled out because the rating is unproven. Right only if the rating had been shown to agree with human labels.",
+    "Correct options: each one repairs one failure alone; neither needs the other. In the second one, the test is on the relevance of the chunks, not on the rank after the merge.",
+    "Do not mention citations, `cited_text`, or `search_result` blocks in the stem or the options: 2.4-009 tests them.",
+    "Not offered, about as good as the second correct option: an instruction alone that lets Claude say that the manuals do not cover a question.",
+    "Not offered, about as good as the first correct option: detecting a part number in code and looking it up directly.",
+    "Do not use clause numbers in contracts (ccarp2612-og-4.5-001)."
   ]
 }
