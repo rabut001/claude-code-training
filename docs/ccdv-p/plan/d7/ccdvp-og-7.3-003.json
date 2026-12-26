@@ -1,0 +1,94 @@
+{
+  "id": "ccdvp-og-7.3-003",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "An internal Agent SDK service runs shell commands at the request of many employees. One deployment serves them all and calls Claude with a single API key. The service exports its telemetry events to a log store, where the team builds an audit report from the tool result events, with command details turned on. Every command that ran is in the report, but all entries carry the same identity. A policy hook is also known to refuse some commands each day, and none of those appear.",
+  "keep": [
+    "One deployment and one API key serve many employees.",
+    "The audit report is built from the tool result events.",
+    "Every command that ran is in the report, and all entries carry the same identity.",
+    "The hook refuses some commands each day, and none of them appear in the report."
+  ],
+  "withhold": [
+    "That the identity on an event is that of the credential that calls Anthropic.",
+    "That a refused call produces no tool result.",
+    "That refusals are in the permission decision events."
+  ],
+  "question": "Which TWO changes would best let the report show who requested each command and which commands were refused?",
+  "tests": "Audit logging and agent identity: events carry the identity of the calling credential, not of the end user, and a refused call appears in a permission decision, not in a tool result.",
+  "correct": [
+    {
+      "point": "Attach the requesting employee's identity to the telemetry of each agent run when the service starts it.",
+      "basis": [
+        "S117"
+      ]
+    },
+    {
+      "point": "Add the permission decision events to the report, alongside the tool result events that it already uses.",
+      "basis": [
+        "S117",
+        "S160"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Record the full output of every tool call, so that the result of each command is stored with its entry.",
+      "why_wrong": "A refused command never runs, so it has no output, and output does not name the employee.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Replace the API key with workload identity federation, so that events carry a named service account.",
+      "why_wrong": "The service account is still the service's own identity, shared by all employees.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S86",
+        "S117"
+      ]
+    },
+    {
+      "point": "Export events at shorter intervals and flush them before each process exits, so that none are lost.",
+      "why_wrong": "Every command that ran is in the report, so events are not being lost. The refused ones never produce this kind of event.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S117",
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Observability with OpenTelemetry",
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability.md"
+    },
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    }
+  ],
+  "avoid": [
+    "The two correct options are independent: the first answers who, the second answers which were refused.",
+    "Wrong option (full output): right if the report had to show what each command returned.",
+    "Wrong option (federation): the most tempting for the identity symptom. Right if the question were which service made a call, or how to remove a static key.",
+    "Wrong option (shorter export interval): the most tempting for the missing entries. Right if commands from short runs were missing at random.",
+    "Not offered, about as good: the hook writes its own audit record; the service joins its own request log to the session. Do not mention a session ID in the stem.",
+    "Not offered: logging raw request and response bodies. They could show refused commands in the conversation history.",
+    "Do not make a record written inside the tool the answer (ccdvf2612-og-1.2-006).",
+    "Keep the refusals to shell commands refused by a hook. Refused file reads and edits often send no decision event.",
+    "Do not decide by event names, attribute names, or variable names. Describe them in words."
+  ]
+}
