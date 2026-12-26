@@ -7,53 +7,55 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "Queued jobs answer written questions about a company's support policies. For each question, a search puts passages from the policies in the prompt, and Claude writes the answer. A review found that many answers add conditions, such as a deadline or an exception, that appear nowhere in the policies. Traces of these answers show that the passage with the complete rule was in the prompt every time, and that the rest of each answer matches it.",
+  "situation": "A nightly job sends Claude the rule document of each grant program and stores the eligibility conditions that Claude lists. The prompt asks for one condition per line, with a citation for each, and `citations.enabled` is `true` on every document. Reviewers find conditions in the stored lists that no document contains. They then go through the citations in the saved responses, and every one of them supports the line it is attached to.",
   "keep": [
-    "A search puts passages in the prompt, and Claude writes the answer from them.",
-    "The added conditions appear nowhere in the policies.",
-    "The passage with the complete rule was in the prompt every time."
+    "The job sends the whole rule document; the prompt asks for one condition per line, with a citation for each.",
+    "`citations.enabled` is `true` on every document.",
+    "Some stored conditions are in no document.",
+    "Every citation in the saved responses supports the line it is attached to."
   ],
   "withhold": [
-    "That retrieval works and the fault is in how the evidence is used."
+    "That some lines carry no citation.",
+    "That the API does not guarantee a citation for every line."
   ],
-  "question": "Which change would most effectively reduce these added conditions?",
-  "tests": "Grounding practices: when the evidence reached the model, the fix is in how it is used. Quote the evidence first, write from the quotes, and drop claims that none supports.",
+  "question": "Which change would most effectively keep such conditions out of the stored lists?",
+  "tests": "Source citation: the citations feature makes the pointers it returns reliable, but it does not make Claude cite every claim. If all returned citations hold, the unsupported claims are the ones without a citation, and code can find them.",
   "correct": [
     {
-      "point": "Have Claude first copy the sentences that answer the question, write only from them, and remove any statement that none supports.",
+      "point": "In code, look for at least one citation on every line of the response, and reject lines that have none.",
       "basis": [
-        "S01",
+        "S68",
         "S69"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add a reranker after the search, so that the passage with the rule comes first and less relevant passages are left out of the prompt.",
-      "why_wrong": "The right passage is already in the prompt, and the added conditions come from no passage at all.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Add `output_config.format` with a schema in which every condition has a required field for its source quote.",
+      "why_wrong": "A required field makes Claude fill it, not find a real source, and citations cannot be combined with a strict output format: the API rejects the request.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S204"
+        "S68"
       ]
     },
     {
-      "point": "Split the policies by section before indexing, so that each rule stays in one passage together with its own deadlines and exceptions.",
-      "why_wrong": "The passage already holds the complete rule, and the added conditions are not in the policies.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Send each document as custom content with one clause per block, so that every citation names a single clause.",
+      "why_wrong": "Smaller blocks make a citation more precise, but the citations are already right, and a line without one stays in the list.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S204"
+        "S68"
       ]
     },
     {
-      "point": "Attach a link to the source section to every answer, so that readers can compare the stated conditions with the original policy.",
-      "why_wrong": "The link lets a reader notice an added condition, but the answer still contains it.",
-      "kind": "judgment",
-      "trap": "shifts-burden",
+      "point": "In code, compare the `cited_text` of every citation with the document, and reject lines where the two differ.",
+      "why_wrong": "The API takes `cited_text` from the document itself, so the two always agree, and a line without a citation is never compared.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S68"
       ]
@@ -61,20 +63,21 @@
   ],
   "references": [
     {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
     },
     {
-      "title": "Anthropic: Contextual retrieval in AI systems",
-      "url": "https://www.anthropic.com/research/contextual-retrieval"
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
     }
   ],
   "avoid": [
-    "Wrong option (reranker): ruled out by 'was in the prompt every time' and 'appear nowhere in the policies'. Right if the passage were found but not passed on (that is 2.4-001).",
-    "Wrong option (split by section): ruled out by 'complete rule'. Right if rules were cut from their exceptions (close to 2.4-004).",
-    "Wrong option (link): ruled out because the question asks for fewer added conditions. Right if the aim were only to let readers check.",
-    "Not offered, a weaker part of the correct option: only telling Claude to use nothing but the passages.",
-    "Say 'reduce', not 'remove': quoting first lowers the number of invented claims but does not guarantee correct answers.",
-    "Keep apart from 4.1-003, where a passage was found but did not reach the model."
+    "Wrong option (output schema): ruled out because a required field guarantees presence, not truth, and because the format conflicts with citations. Right in part for a job that needs JSON and no citations.",
+    "Wrong option (one clause per block): ruled out by the citations that already support their lines. Right if the citations pointed to passages that are too long (2.4-008).",
+    "Wrong option (compare the quoted text): ruled out by how the API builds citations and by the review of the citations. Right if Claude wrote the quotes itself, as prompted text.",
+    "Do not write in the stem that some lines have no citation. 'Every one of them supports the line it is attached to' must stay: without it, a cited line could be wrong as well, and the correct option would not be enough.",
+    "Not offered, about as good as the correct option: a second Claude request that looks for a supporting quote for each line. Not offered: extracting quotes first (ccdvf2612-og-4.2-001).",
+    "Prompting for a citation on each line is already in place; keep that fact, because the documentation recommends it.",
+    "Do not write that the correct option guarantees a correct or complete list."
   ]
 }
