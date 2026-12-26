@@ -3,83 +3,90 @@
   "domain": "d2",
   "ts": "2.1",
   "setting": "multi-tenant-service",
-  "material": "requirement",
+  "material": "error-log",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A service calls Claude for many customers' tenants through a cloud platform. It uses the platform's regional endpoint for one EU region. When that region had an outage, every call failed for hours, so no tenant could use the service. For the same model, the platform also offers a multi-region endpoint for the EU and a global endpoint, and both kept working during the outage. All tenants' requests must be processed inside the EU, but no tenant requires a particular region. The team wants the service to keep running through the next outage of a single region.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A multi-tenant service on the Claude API prefers US inference, so it sends every request with `inference_geo` set to `\"us\"`. Its workspace allows both geographies, and `default_inference_geo` is set to `\"us\"`. When a request fails with a 429, the service immediately sends it again to the same model with `inference_geo` set to `\"global\"`, a value that it uses only for this fallback. Through several hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all of their fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`.",
   "keep": [
-    "The service calls Claude through a regional endpoint for one EU region.",
-    "The region's outage made every call fail for hours.",
-    "The platform offers the same model on an EU multi-region endpoint and on a global endpoint, and both kept working.",
-    "All requests must be processed inside the EU; no tenant requires a particular region."
+    "The first request uses `inference_geo: \"us\"`; the fallback goes to the same model with `inference_geo: \"global\"`.",
+    "The workspace allows both geographies, and its `default_inference_geo` is `\"us\"`.",
+    "The service uses `global` only for the fallback.",
+    "Both the first requests and the fallback requests fail with `rate_limit_error`, through several hours of steady peak traffic.",
+    "The fallback requests that succeed report `\"global\"` in `usage.inference_geo`."
   ],
   "withhold": [
-    "Where each endpoint type sends requests.",
-    "That a regional endpoint fails together with its region, whichever model or capacity is used there."
+    "That rate limits are shared across all values of `inference_geo`.",
+    "Which error an overload returns.",
+    "What the steady hours say about a ramp limit, and what `usage.inference_geo` says about the workspace default."
   ],
-  "question": "Which approach best meets these requirements?",
-  "tests": "Cross-region fallbacks: a regional endpoint fails with its region. A multi-region endpoint can route around the failed region and stays inside its geography, while a global endpoint can send requests to any region.",
+  "question": "What is the most likely reason that the fallback does not help?",
+  "tests": "Cross-region fallback: another geography helps with regional capacity, but not with a rate limit. A `rate_limit_error` is about the organization's own usage, which is counted for a model across every geography.",
   "correct": [
     {
-      "point": "Move the calls from the regional endpoint to the EU multi-region endpoint; accept that the region can differ from one request to the next.",
+      "point": "The organization's rate limits for a model count the requests to every geography together.",
       "basis": [
-        "S01",
-        "S29"
+        "S12",
+        "S88"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Move the calls from the regional EU endpoint to the global endpoint; accept that the platform chooses the region for each request.",
-      "why_wrong": "The global endpoint can send requests to any region with capacity, including regions outside the EU.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "The jump in `global` traffic, which the service rarely sends, exceeds the ramp limit for that geography.",
+      "why_wrong": "A ramp limit caps how fast the organization's usage of a model can grow, and it rises as successful usage grows. It would not explain hours of failures under steady traffic, and it is not kept per geography.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S29"
+        "S12"
       ]
     },
     {
-      "point": "Keep the regional endpoint in the EU and reserve provisioned throughput there; accept a fixed commitment for the reserved capacity.",
-      "why_wrong": "Reserved capacity in the region protects against congestion, but it is unavailable when the region itself is down.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "The capacity that serves `global` requests is overloaded in the same minutes as the US capacity.",
+      "why_wrong": "An overload is the API's own shortage and returns a 529 `overloaded_error`. A `rate_limit_error` says that the organization has reached a limit of its own.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S29"
+        "S10"
       ]
     },
     {
-      "point": "Keep the regional endpoint in the EU and fail over to a second Claude model there; accept that the two models' answers can differ.",
-      "why_wrong": "The outage affected the region and not one model, so a second model behind the same endpoint fails with it.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "The workspace's `default_inference_geo` replaces the value in the fallback request, which therefore runs in the US again.",
+      "why_wrong": "The successful fallback requests report `\"global\"`, so the value in the request was used. The default applies only when a request omits `inference_geo`.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
       "basis": [
-        "S29"
+        "S88"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Claude models on Google Cloud (Google managed)（地域の endpoint）",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md"
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
     },
     {
-      "title": "Claude API: Amazon Bedrock",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+      "title": "Claude API: Data residency",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "avoid": [
-    "Correct option: follows from the outage of one region and from the EU requirement. The EU multi-region endpoint covers several regions inside the EU [S29].",
-    "Wrong option (global endpoint): ruled out by processing inside the EU. Right if requests could be processed anywhere.",
-    "Wrong option (provisioned throughput): ruled out by the outage of the whole region. Right if calls failed because of congestion in a healthy region.",
-    "Wrong option (second model): ruled out by the outage of the whole region. Right if only one model were overloaded and the others had capacity.",
-    "Not offered, as good: client-side failover to a regional endpoint in a second EU region. It gives the same protection with more work.",
-    "Do not explain in the stem where each endpoint type sends requests. Name the types only as what this platform offers for this model, because that varies by platform and model.",
-    "Do not name the platform, and do not mention prices: the endpoint types are priced differently, and the item must not turn on that.",
-    "Keep the EU requirement to one sentence, as a condition on processing. Do not name a law or a contract. Residency as the binding constraint among three demands is CCAR-P 2612 sample 1.",
-    "Say 'processed', not 'stored'. All four options mention the EU or its endpoint, and all four trade-offs carry a similar weight, so that the options alone do not give the answer away."
+    "Do not say in the stem that the two geographies share a limit, or that this is what the team overlooked.",
+    "Correct option: do not repeat 'fail with `rate_limit_error`' or 'peak traffic' only there. Every option names a mechanism, not the symptom.",
+    "Wrong option (ramp limit): ruled out because the failures last for hours of steady traffic, while a ramp limit rises as successful usage grows. Right if failures came only in the first minutes after a switch to a rarely used second model.",
+    "Wrong option (overload): ruled out by the error type. Right if both requests returned a 529 `overloaded_error`.",
+    "Wrong option (workspace default): ruled out by `usage.inference_geo`. Right if the fallback request left out `inference_geo` and the responses reported `\"us\"`.",
+    "Not offered, also a weakness of this design: the fallback does not wait for `retry-after`.",
+    "Not offered, the allow list: the stem says that both geographies are allowed, and a geography outside the list returns a 400.",
+    "Not offered, a fix and not a cause: a fallback to a model or platform with its own limits (2.1-003 asks about the model).",
+    "Do not name a model, a tier or a limit value.",
+    "Keep the evidence as observed values only. Do not add what the error type or the `usage` field means."
   ]
 }
