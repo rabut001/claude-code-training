@@ -10,22 +10,23 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A multi-tenant service calls Claude for two kinds of job: answers to users' chat messages, and summaries of documents that a tenant imports. All the jobs of all tenants go into one queue. Workers take them in order of arrival and send them as fast as the organization's rate limit allows. One morning, a single tenant imported a very large set of documents. For hours, users of every other tenant waited far longer than usual for the first words of an answer. Traces show that their chat calls took the usual time once they had started. The waits returned to normal soon after the import was finished.",
+  "situation": "A multi-tenant service answers users' questions with Claude. The questions of all tenants go into one queue. Workers take them in order of arrival and send them as fast as the organization's rate limit allows. Users see each answer on the page where they are waiting. One morning, a single tenant opened the service to all of its employees, who sent a very large number of questions. For hours, the users of every other tenant waited far longer than usual for the first words of an answer, although they asked no more questions than on other days. Traces show that their calls to Claude took the usual time once they had started.",
   "keep": [
-    "Chat jobs and import jobs of all tenants share one queue, and workers take them in order of arrival.",
-    "Workers send jobs as fast as the organization's rate limit allows.",
-    "One tenant's import made the users of every other tenant wait.",
-    "The chat calls took the usual time once they had started."
+    "The questions of all tenants go into one queue, and workers take them in order of arrival.",
+    "Workers send questions as fast as the organization's rate limit allows.",
+    "All questions are of the same kind, and a user is waiting for each answer.",
+    "A very large number of questions from one tenant made the users of every other tenant wait.",
+    "The other tenants' calls took the usual time once they had started."
   ],
   "withhold": [
-    "That the chat jobs were waiting behind the import jobs in the queue.",
+    "That the other tenants' questions were waiting behind the questions of the one tenant.",
     "That order of arrival lets one tenant take all the capacity."
   ],
-  "question": "Which change best protects the other tenants during the next large import?",
+  "question": "Which change best protects the other tenants the next time this happens?",
   "tests": "Multi-tenant quota: in a shared queue served in order of arrival, one tenant's burst takes the capacity of all tenants. Fairness needs a queue or quota per tenant, served in turn.",
   "correct": [
     {
-      "point": "Give each tenant its own queue, and have the workers take jobs from these queues in turn, so that every tenant keeps moving.",
+      "point": "Give each tenant its own queue, and have the workers take questions from these queues in turn, so that every tenant keeps moving.",
       "basis": [
         "S01"
       ]
@@ -33,22 +34,22 @@
   ],
   "wrong": [
     {
-      "point": "Split each imported document into several smaller jobs, so that workers become free more often and can start chat jobs sooner.",
-      "why_wrong": "The whole import still stands ahead of later chat jobs in order of arrival, so a free worker takes another import job.",
+      "point": "Have the workers take the shortest questions in the shared queue first, so that more users get an answer after a short wait.",
+      "why_wrong": "The order would depend on length, not on the tenant. The many questions from one tenant would still take most of the capacity.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": []
     },
     {
-      "point": "Limit the length of the shared queue, and refuse new jobs while it is full, so that accepted jobs start within a reasonable time.",
-      "why_wrong": "One import would fill the shared queue, and the chat messages of all the other tenants would then be refused.",
+      "point": "Limit the length of the shared queue, and refuse new questions while it is full, so that accepted ones are answered in time.",
+      "why_wrong": "One tenant's questions would fill the shared queue, and the questions of all the other tenants would then be refused.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": []
     },
     {
-      "point": "Stream the answers to chat messages, so that users see the first words while Claude is still writing the rest.",
-      "why_wrong": "Streaming shortens the wait only after a call has started. The chat calls took their usual time, and the delay came before them.",
+      "point": "Stream each answer to the page, so that users see the first words while Claude is still writing the rest.",
+      "why_wrong": "Streaming shortens the wait only after a call has started. These calls took their usual time, and the delay came before them.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": []
@@ -65,15 +66,17 @@
     }
   ],
   "avoid": [
-    "Correct option: follows from one queue for all tenants, order of arrival, and a delay that comes before the chat calls start.",
-    "Wrong option (smaller jobs): ruled out by order of arrival. Right if a few very long jobs held every worker while the queue was short.",
-    "Wrong option (limit on the shared queue): ruled out by the import, which would fill it. Right if all tenants together sent more than the service could process, as in ccdvp-og-2.2-004.",
-    "Wrong option (streaming): ruled out by chat calls that took the usual time once they had started. Right if long answers were shown only when complete.",
-    "Not offered, as good: a separate queue for chat jobs that is served first, or a limit on the jobs that one tenant can have in progress.",
-    "Not offered, as good: sending import jobs through the Message Batches API, which has limits of its own.",
-    "Not offered: a workspace with a rate limit for each tenant. It could also contain the import, and ccarp2612-og-5.3-002 is close to it.",
+    "Correct option: follows from one queue for all tenants, order of arrival, and a delay that comes before the calls start.",
+    "Wrong option (shortest first): ruled out by one tenant that sends most of the questions, which are of the same kind as the others. Right if a few very long requests held up many short ones.",
+    "Wrong option (limit on the shared queue): ruled out by the one tenant, which would fill it. Right if all tenants together sent more than the service could process, as in ccdvp-og-2.2-004.",
+    "Wrong option (streaming): ruled out by calls that took the usual time once they had started. Right if long answers were shown only when complete.",
+    "Only one kind of work: do not mention imports, background jobs or priorities. With two kinds, a queue that serves one kind first would be a simpler answer.",
+    "Not offered, closed by the users who wait: the Message Batches API.",
+    "Not offered, as good: a limit on the questions that one tenant can have in progress.",
+    "Not offered: a workspace with a rate limit for each tenant. It could also contain the tenant, and ccarp2612-og-5.3-002 is close to it.",
     "Not offered: more workers. The rate limit decides the pace, and ccdvp-og-2.2-002 tests this.",
-    "Do not say in the stem that chat jobs were behind the import jobs, or that the queue is unfair.",
-    "The importing tenant did nothing wrong. Do not suggest a block or a smaller import."
+    "Not offered: a higher rate limit. It is a request to the provider, and one tenant could still use all of it.",
+    "Do not say in the stem that the other tenants' questions were behind those of the one tenant, or that the queue is unfair.",
+    "The one tenant did nothing wrong. Do not suggest a block."
   ]
 }
