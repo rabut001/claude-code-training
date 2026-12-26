@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-5.3-005",
+  "domain": "d5",
+  "ts": "5.3",
+  "setting": "document-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A pipeline has Claude extract fields from supplier invoices into JSON for a payment system. A schema check runs on every result, and the dashboard shows the share of results that pass as the pipeline's extraction quality. Nearly every result passes. The purchase order number is an optional field, because some invoices do not have one. In the payment system, clerks keep adding this number by hand to records that arrived without it, and they copy it from the invoice itself.",
+  "keep": [
+    "The dashboard shows the schema pass rate as extraction quality, and nearly every result passes.",
+    "The field is optional because some invoices do not have the number.",
+    "Clerks copy the missing number from the invoice itself."
+  ],
+  "withhold": [
+    "That a result with a missing optional value is valid.",
+    "That the failure is one of recall."
+  ],
+  "question": "Which measure would best show how often this failure happens?",
+  "tests": "Metric selection for extraction: a valid format does not show that the values are complete. Recall for each field shows how many of the values in the documents were extracted.",
+  "correct": [
+    {
+      "point": "The recall of each field: of the values that appear in the invoices, the share that the pipeline extracted.",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The precision of each field: of the values that the pipeline extracted, the share that match the invoices.",
+      "why_wrong": "A value that was never extracted is not in this count, so precision can stay high.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S72"
+      ]
+    },
+    {
+      "point": "The fill rate of each field: of all the invoices processed, the share whose record has a value in that field.",
+      "why_wrong": "Some invoices have no number, so an empty field may be correct. This rate cannot separate those from missed values.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S72"
+      ]
+    },
+    {
+      "point": "The pass rate of each field under stricter format rules: of all the results checked, the share with no invalid value.",
+      "why_wrong": "The missing value is optional, so a result without it still passes, however strict the format rule is.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S72"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (precision): ruled out because missed values are not counted. Right if clerks were correcting wrong numbers.",
+    "Wrong option (fill rate): the most tempting one. Ruled out by the invoices that have no number. Right if every invoice had one.",
+    "Wrong option (format rules): ruled out because the field is optional. Right if the numbers arrived in a malformed form.",
+    "Not offered, a fix and not a measure: making the field required, or changing the extraction prompt.",
+    "Not offered, a source of labels for the correct measure and not a rival to it: the clerks' own additions.",
+    "Do not say in the question text that the schema check cannot see a missing optional value.",
+    "The four options share one form (name, base, share), so that the form does not point to the correct one."
+  ]
+}
