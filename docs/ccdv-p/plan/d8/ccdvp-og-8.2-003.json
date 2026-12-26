@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-8.2-003",
+  "domain": "d8",
+  "ts": "8.2",
+  "setting": "coding-agents",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Coding agents open pull requests in a repository under a service account. Several review agents, each with a service account of its own, read every pull request and approve it when they find no problem. A branch rule lets a pull request merge once its tests pass and it has one approval from an account other than its author's. The team's policy is that a person checks every change before it merges. An audit of merged pull requests finds that each one has the approval that the rule asks for, but that nobody on the team had opened most of them.",
+  "keep": [
+    "The coding agents and the review agents each act through service accounts.",
+    "There are several review agents, each with its own account.",
+    "The branch rule asks for one approval from an account other than the author's.",
+    "The policy: a person checks every change before it merges."
+  ],
+  "withhold": [
+    "That the rule counts an approval from a service account.",
+    "That the review agents' approvals are the reason nobody looked."
+  ],
+  "question": "Which change would most effectively close this gap?",
+  "tests": "Human oversight design: an approval is human oversight only if it comes from a person. A rule that counts approvals must also restrict who can give them, or automated accounts can satisfy it.",
+  "correct": [
+    {
+      "point": "Count only approvals from a listed group of people toward the branch rule, and let the review agents leave comments but not approve.",
+      "basis": [
+        "S145",
+        "S143"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the branch rule to two approvals from different accounts, so that no single reviewer's decision is enough to merge a change.",
+      "why_wrong": "Two review agents, each with its own account, could give both approvals, so a change could still merge unseen.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Run the review agents on a different model from the coding agents, so that an approval does not repeat the author's own blind spots.",
+      "why_wrong": "The review might find more, but the approval would still not come from a person.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Instruct the review agents to approve a change only after someone on the team has commented on it, so that a person is always involved.",
+      "why_wrong": "An instruction does not enforce the policy: the agents' accounts could still satisfy the rule when no person has looked.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S145"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Claude Approvals and your GitHub rules",
+      "url": "https://code.claude.com/docs/en/approvals-github-rules.md"
+    },
+    {
+      "title": "Claude Code: Claude Approvals",
+      "url": "https://code.claude.com/docs/en/approvals.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (two approvals), the most tempting: ruled out by 'several review agents, each with a service account of its own'. Right if the approvers were people and one reviewer were too few.",
+    "Wrong option (different model): right if the aim were a better automated review.",
+    "Wrong option (instruction): right for a preference, not for a policy that must hold.",
+    "Taking the right to approve away from the review agents is as simple as the correct option, so it is part of it. Do not offer it as a separate option.",
+    "Do not offer 'the author may not approve': the rule already does this.",
+    "Do not write in the stem that the approvals are automated approvals and therefore do not count.",
+    "8.2-004 asks who decides whether a person is needed; this item asks whose approval counts. Do not mention a classifier here.",
+    "Do not decide by key names in the Claude Approvals policy file."
+  ]
+}
