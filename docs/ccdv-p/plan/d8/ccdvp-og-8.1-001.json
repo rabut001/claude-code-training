@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A team uses a fleet of coding agents to port a large, working C program to Rust. Each Rust module keeps the C interface of the module it replaces. Every agent works in its own clone of one shared repository and pushes its fixes there. The only check the agents have builds the whole port and runs it on a reference input, and the run ends at the first crash. The team doubled the number of agents, but the port moved no faster. Traces show that at any moment almost all the agents are debugging the same crash, and that each one's fix replaces the fix another agent has just pushed.",
+  "situation": "A team uses a fleet of coding agents to port a large, working C program to Rust. Each Rust module keeps the C interface of the module it replaces. Every agent works in its own clone of one shared repository and merges its fixes there. To check a fix, an agent can only build the whole port and run it on a reference input, and the run ends at the first crash. The team doubled the number of agents, but the port moved no faster. Traces show that at any moment almost all the agents are debugging the same crash. When an agent merges, it keeps its own fix and drops the one that another agent has just merged.",
   "keep": [
     "The only check covers the whole port, and its run ends at the first crash.",
     "Each Rust module keeps the C interface of the module it replaces.",
-    "Almost all the agents are debugging the same crash at any moment, and their fixes replace one another.",
+    "Almost all the agents are debugging the same crash, and each one keeps its own fix over the others' when it merges.",
     "Doubling the number of agents did not speed up the port."
   ],
   "withhold": [
@@ -25,7 +25,7 @@
   "tests": "Task decomposition: more agents add speed only when each one has a different piece of work that it can check on its own. When one check shows the whole fleet the same failure, change the check so that it gives each agent a different failure.",
   "correct": [
     {
-      "point": "Have each agent test different Rust modules inside the original C program, so that agents meet different failures.",
+      "point": "Test each agent's work by running the original C program with a few Rust modules linked in, different ones per agent.",
       "basis": [
         "S220"
       ]
@@ -33,7 +33,7 @@
   ],
   "wrong": [
     {
-      "point": "Have each agent claim a crash with a lock file in the shared repository, so that no two agents work on the same one.",
+      "point": "Let an agent debug a crash only after it has claimed that crash with a lock file that it commits to the shared repository.",
       "why_wrong": "The check shows one crash at a time, so after the first claim the other agents have nothing to claim. Duplicate work stops, but the port is no faster.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "point": "Have agents submit fixes as pull requests that merge one at a time, so that no agent's fix replaces another's.",
+      "point": "Send each fix through a pull request that reruns the reference input, so that merging it cannot undo another agent's fix.",
       "why_wrong": "Fixes would no longer be overwritten, but almost all the agents would still be fixing the same crash.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "Have agents record every failed attempt in a shared log, so that each one starts from what the others have learned.",
+      "point": "Write every run's stack trace and the fixes tried so far to a shared log, so that agents debug with more evidence.",
       "why_wrong": "The log helps with the one crash that everyone is already debugging. It gives no agent a different piece of work.",
       "kind": "judgment",
       "trap": "solves-different-problem",
