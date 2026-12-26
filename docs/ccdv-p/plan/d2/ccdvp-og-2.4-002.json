@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-2.4-002",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "payments",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "At a payments company, support analysts use an assistant to find out why a merchant's payout was late. The assistant searches the company's records once, takes the ten closest in meaning to the analyst's question, and writes its answer from them. The records are one-page notes on payouts, payment batches, bank notices, incidents and other events. Each mentions about 20 others by number, most only as background. Traces of last month's cases show that a full explanation usually takes a chain of four records. The search finds the payout record, which mentions the payout's batch. The batch record mentions the event that held it up, and so on to the cause; the kinds of event vary by case. These later records do not name the merchant or the payout, and rank below 2,000th for the analyst's question. The assistant's answers therefore stop at the batch number. Analysts read on by hand, which takes about 40 minutes, but merchants are promised an explanation within 15. The assistant can look up a record by its number and read it in about 20 seconds.",
+  "keep": [
+    "The assistant searches once and answers from the ten closest records.",
+    "The chain: the payout record mentions the batch, the batch record mentions the event that held it up, and so on, usually four records in all.",
+    "Each record mentions about 20 others by number, most only as background, and the kinds of event vary by case.",
+    "The later records do not name the merchant or the payout, and rank below 2,000th for the analyst's question.",
+    "The times: 40 minutes by hand, 15 minutes promised, about 20 seconds for the assistant to look up and read one record."
+  ],
+  "withhold": [
+    "That each lookup depends on what the record before it says.",
+    "How long the chain would take the assistant, and how many records it would mean to fetch every mention."
+  ],
+  "question": "Which change best gets merchants a full explanation within the promised time?",
+  "tests": "When each piece of evidence is named only by the one before it, a single retrieval cannot collect it, however much it returns. Let the agent choose each next lookup from what it has just read, if the time allows.",
+  "correct": [
+    {
+      "point": "Let the assistant choose, after reading each record, which of the mentioned records to look up next, until it reaches the cause; accept a longer wait for each answer.",
+      "basis": [
+        "S01",
+        "S201",
+        "S202"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pass the 50 closest records to the assistant instead of ten, so that more of the chain is in front of it; accept a longer prompt for each question.",
+      "why_wrong": "The later records rank below 2,000th for the question, so they are not among the 50 either.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S201",
+        "S204"
+      ]
+    },
+    {
+      "point": "Have the assistant write several different searches from the analyst's question and run them at the same time; accept a higher cost for each question.",
+      "why_wrong": "The question gives nothing to search for beyond the merchant and the payout, and the later records name neither. Only the record before each one points to it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Have a program fetch every record that the payout record mentions, then every record that those mention, down to the fourth level; accept a longer prompt for each question.",
+      "why_wrong": "With about 20 mentions in each record, this fetches about 8,400 one-page records for one case, most of them only background.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S202"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Correct option, arithmetic: three more records x 20 seconds = 1 minute, far below the promised 15. A few wrong turns still fit.",
+    "Wrong option (50 records): ruled out by the rank below 2,000th. Right if the later records ranked just outside the ten.",
+    "Wrong option (several searches at once): ruled out because the later records do not name the merchant or the payout. Right if the question itself had several separate parts.",
+    "Wrong option (program fetches every mention), arithmetic: 20 + 400 + 8,000 = 8,420 records. Right if each record mentioned only one or two others. It also closes the simpler hand of following the numbers in code.",
+    "Not offered, closed by the kinds of event varying by case: a program that follows a fixed path of record types.",
+    "Not offered, closed by the rank below 2,000th: a reranker.",
+    "Not offered, because it needs the same chain to be read first: writing the cause into every payout record of a batch in advance.",
+    "Not offered, ruled out by the 40 minutes: leaving the rest of the chain to the analyst.",
+    "Do not say in an option how many records it fetches, or that it misses the later records.",
+    "Do not write in the question text that the next record can be known only after reading the one before.",
+    "Do not make it a case about disputed or duplicate payments (CCAR-P 2612 sample 2). The assistant only reads records."
+  ]
+}
