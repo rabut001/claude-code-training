@@ -10,7 +10,7 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A document service calls Claude through one cloud platform, both to answer chat questions and to extract data from documents. When that platform is unavailable, the service fails over to the same model on a second platform. During the last failover, chat requests succeeded, but every document-extraction request returned an invalid-request error, even after several retries with exponential backoff. The same extraction requests succeed with this model on the first platform.",
+  "situation": "A document service calls Claude through one cloud platform, both to answer chat questions and to extract data from documents. When that platform is unavailable, the service fails over to the same model on a second platform. During the most recent failover, chat requests succeeded, but every document-extraction request returned an invalid-request error, even after several retries with exponential backoff. The same extraction requests succeed with this model on the first platform.",
   "keep": [
     "The service calls Claude through one platform and fails over to the same model on a second one.",
     "During the failover, chat requests succeeded and every extraction request returned an invalid-request error.",
@@ -25,7 +25,7 @@
   "tests": "Cross-platform fallbacks and per-platform feature parity: the same model does not accept every request on every platform, so each request type needs a form that the fallback platform supports. An invalid-request error does not pass with time.",
   "correct": [
     {
-      "point": "Compare the features each request type uses with those each platform supports, and give extraction requests a tested variant that the second platform accepts.",
+      "point": "Check which features each platform supports, and give extraction requests a tested variant that uses only what the second platform accepts.",
       "basis": [
         "S01",
         "S38",
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Raise the retry limit and lengthen the backoff for extraction requests, so that they have more time to succeed while the second platform takes over the load.",
+      "point": "Raise the retry limit and lengthen the backoff for the requests that the second platform rejects, so that they can succeed once it has taken over the full load.",
       "why_wrong": "An invalid-request error is about the request itself, so sending the same request again gives the same result. Several retries have already shown this.",
       "kind": "judgment",
       "trap": "more-capacity",
