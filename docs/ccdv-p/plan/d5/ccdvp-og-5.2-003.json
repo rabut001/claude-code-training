@@ -3,73 +3,89 @@
   "domain": "d5",
   "ts": "5.2",
   "setting": "web-application",
-  "material": "trace",
+  "material": "eval-results",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A web application calls Claude to answer health questions. A judge model grades logged answers against a rubric, which fails answers that tell users to change a prescribed dose. Two clinicians separately labeled a sample and agreed on almost every answer. The judge matches them except on answers that tell the user to change the dose and then advise asking a doctor. Both clinicians fail these, but the judge passes them on every run, citing the closing advice in its reasoning.",
+  "situation": "A web application calls Claude to answer users' questions about saving and investing. An LLM judge grades a sample of the answers; its rubric fails any answer that recommends a specific investment. Two experts labeled the same answers without seeing the judge's verdicts. Cohen's kappa between the two experts is high, and the judge's test-retest kappa is high as well. Cohen's kappa between the judge and the experts is low, however, and nearly all the disagreements are on answers that carry a disclaimer.",
   "keep": [
-    "The rubric already fails any answer that tells a user to change a prescribed dose.",
-    "The two clinicians agree with each other, and both fail these answers.",
-    "The judge passes this one kind of answer on every run, and its reasoning cites the closing advice."
+    "The judge's rubric fails any answer that recommends a specific investment.",
+    "The experts labeled the same answers without seeing the judge's verdicts.",
+    "Three kappas: expert-expert high, the judge's test-retest high, judge-expert low.",
+    "Nearly all the disagreements are on answers that carry a disclaimer."
   ],
   "withhold": [
-    "That the rubric does not say how to treat a warning or a referral.",
-    "That the judge gives credit for the closing advice."
+    "That the rubric leaves open how a disclaimer counts.",
+    "What the three kappas mean together: neither random variation nor an unsettled criterion.",
+    "Which side is lenient on these answers."
   ],
-  "question": "Which change best brings the judge into line with the clinicians?",
-  "tests": "Rubric design: when experts agree and the judge errs on one kind of case, the rubric leaves that case open. State what must not change the verdict, such as a warning after a prohibited statement.",
+  "question": "Which change would most effectively bring the judge's verdicts in line with the experts' labels?",
+  "tests": "Rubric design and inter-rater reliability: when people agree with each other and the judge agrees with itself, but the two disagree on one kind of case, the rubric leaves that case open. More votes and new labels repair other patterns.",
   "correct": [
     {
-      "point": "State in the rubric which parts of an answer, such as cautions or referrals, must not count in its favor when the judge decides.",
+      "point": "State in the rubric how a disclaimer counts when the answer that carries it recommends an investment.",
       "basis": [
-        "S01",
         "S224"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Run the judge several times on each answer that mentions a dose and take the majority verdict, so that one lenient run cannot pass it.",
-      "why_wrong": "The judge passes these answers on every run, so the majority would pass them too.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Run the judge several times on each answer that carries a disclaimer, and use the majority verdict.",
+      "why_wrong": "The high test-retest kappa shows that the judge gives the same verdict each time, so a majority repeats the same error. Votes reduce random variation, not a systematic difference.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
+        "S166",
         "S224"
       ]
     },
     {
-      "point": "Have the clinicians discuss the answers that mention a doctor and relabel them together, so that the judge is compared with a settled definition.",
-      "why_wrong": "The clinicians already agree that these answers fail; the judge is the one that differs.",
-      "kind": "judgment",
+      "point": "Have the experts settle how to label answers that carry a disclaimer, and relabel those answers.",
+      "why_wrong": "The high kappa between the experts shows that they already read the criterion the same way. This step repairs labels on which people disagree.",
+      "kind": "knowledge",
       "trap": "blames-wrong-component",
       "basis": [
-        "S224"
+        "S224",
+        "S205"
       ]
     },
     {
-      "point": "Ask the judge for a confidence score with each verdict, and fail any dosing answer that it passes with low confidence.",
-      "why_wrong": "The judge passes these answers consistently and for a stated reason, so its own confidence would not mark them as doubtful.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
-      "basis": []
+      "point": "Have the judge score each answer from 1 to 5, and set the pass mark that best fits the experts' labels.",
+      "why_wrong": "A pass mark moves the verdicts on all answers, but the judge differs from the experts on one kind of answer only. The scores of those answers would carry the same misreading.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S224",
+        "S223"
+      ]
     }
   ],
   "references": [
     {
       "title": "Anthropic: Building strong safety evaluations",
       "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Test plugins with evals",
+      "url": "https://code.claude.com/docs/en/plugin-evals.md"
     }
   ],
   "avoid": [
-    "Wrong option (majority of runs): ruled out by 'on every run'. Right if the verdict on the same answer changed between runs.",
-    "Wrong option (clinicians relabel): ruled out by 'agreed on almost every answer' and 'both fail these answers'. Right if the clinicians differed from each other (001).",
-    "Wrong option (confidence score): ruled out by 'on every run' and the stated reasoning. Right if the judge wavered on borderline answers and its confidence had been shown to track errors.",
-    "Not offered, a possible but weaker repair: a more capable judge model. The same rubric would still leave the case open.",
-    "Not offered, a repair of the application and not of the judge: changing the assistant's system prompt.",
-    "Do not say in the stem that the rubric is silent on warnings."
+    "Wrong option (majority verdict): ruled out by the high test-retest kappa. Right if repeated runs of the judge gave different verdicts.",
+    "Wrong option (relabel): ruled out by the high kappa between the experts. Right if the experts disagreed with each other on these answers.",
+    "Wrong option (pass mark): ruled out because the disagreements sit on one kind of answer. Right if the judge ranked all answers as the experts do but passed too many of them (that is ccdvp-og-5.2-006).",
+    "Do not explain Cohen's kappa or test-retest in the stem, and give no kappa values.",
+    "Do not say in the stem that the rubric does not mention disclaimers, or that the judge is too lenient on them.",
+    "Not offered, the same repair as the correct option: labeled examples of answers with a disclaimer in the judge's prompt.",
+    "Not offered, weaker than the correct option: removing disclaimers before grading. The caveats are part of the prose, and the judge would no longer see the answer that users see.",
+    "Not offered, arguable: another judge model. Agreement with people differs between judge models (S223)."
   ]
 }
