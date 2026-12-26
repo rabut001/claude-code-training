@@ -1,0 +1,94 @@
+{
+  "id": "ccdvp-og-5.1-003",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "chat-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A chat assistant answers customers' questions about a product. Before each release, the team runs an evaluation set written before launch. Each case is one question on one topic and runs once, and the release ships if nearly all cases pass. Every release has passed, but customers keep reporting incomplete replies to messages that ask for several things at once. When the set ran twice on the same version, different cases failed each time.",
+  "keep": [
+    "The set was written before launch; each case is one question on one topic.",
+    "Each case runs once, and the release ships if nearly all cases pass.",
+    "Customers report incomplete replies to messages that ask for several things at once.",
+    "Two runs on the same version: different cases failed each time."
+  ],
+  "withhold": [
+    "That the set has no case of the reported kind.",
+    "That one run per case cannot separate a regression from ordinary variation."
+  ],
+  "question": "Which TWO changes would best help this gate to catch real quality problems?",
+  "tests": "Golden sets, coverage gaps, and evaluation gates: a set finds only the kinds of failure that its cases contain, and one trial per case cannot tell a regression from run-to-run variation. Each defect needs its own repair.",
+  "correct": [
+    {
+      "point": "Add cases built from the reported messages, each with an agreed list of what a complete reply contains.",
+      "basis": [
+        "S01",
+        "S205",
+        "S72"
+      ]
+    },
+    {
+      "point": "Run each case several times, and compare its pass rate with that of the version now in production.",
+      "basis": [
+        "S01",
+        "S205",
+        "S166"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Require every case to pass before a release ships, so that even a single wrong reply is enough to block it.",
+      "why_wrong": "The set still has no message with several requests, and one run per case would now block good versions at random.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Remove the cases whose results differed between the two runs, so that any later failure points to a real regression.",
+      "why_wrong": "These cases show where the assistant sometimes fails. Removing them hides that, and other cases can vary in the next run.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Have Claude write one question for each documented feature, so that the set covers the whole product evenly.",
+      "why_wrong": "Each new case would again be one question on one topic, so the reported kind of message would still be missing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "Correct option (cases from the reports): follows from the reports about messages with several requests, and from cases of one question each.",
+    "Correct option (several runs per case): follows from different failures on the same version.",
+    "The two correct options are independent: each repairs one defect without the other.",
+    "Wrong option (every case must pass): ruled out by both facts. Right for a stable regression set that already covers the reported failures.",
+    "Wrong option (remove unstable cases): right if those cases had unclear or wrong expected results.",
+    "Wrong option (one question per feature), the most tempting: ruled out by 'several things at once'. Right if the reports were about features that no case covers.",
+    "Not offered: more cases of the present kinds. A larger set does steady the overall score, so it could be read as partly right.",
+    "Not offered: a lower temperature. Whether it can be set depends on the model.",
+    "Do not ask what to do after an incident (4.2) or how to sample live traffic (5.3). Close to ccdvf2612-og-6.2-007 and ccarp2612-og-4.4-002, which add a failed case to a regression suite; here the set lacks a whole kind of message."
+  ]
+}
