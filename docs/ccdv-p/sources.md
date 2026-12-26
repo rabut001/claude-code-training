@@ -63,7 +63,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 
 | 番号 | 資料 | URL | 種類 | 主なスキル |
 |---|---|---|---|---|
-| S45 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 1.4, 2.1 |
+| S45 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 1.4, 2.1, 2.4 |
 | S46 | Claude API: Compaction | https://platform.claude.com/docs/en/build-with-claude/compaction.md | Claude API | 1.4 |
 | S47 | Claude API: Threshold compaction | https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md | Claude API | 1.4 |
 | S48 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 1.4 |
@@ -237,8 +237,8 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 
 | 番号 | 資料 | URL | 種類 | 主なスキル |
 |---|---|---|---|---|
-| S200 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.3 |
-| S201 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.1, 1.2, 1.3, 4.1 |
+| S200 | Anthropic: Building effective agents | https://www.anthropic.com/research/building-effective-agents | 記事 | 1.1, 1.3, 2.4 |
+| S201 | Anthropic: How we built our multi-agent research system | https://www.anthropic.com/research/multi-agent-research-system | 記事 | 1.1, 1.2, 1.3, 2.4, 4.1 |
 | S202 | Anthropic: Effective context engineering for AI agents | https://www.anthropic.com/research/effective-context-engineering-for-ai-agents | 記事 | 1.4, 2.4 |
 | S203 | Anthropic: Writing effective tools for agents | https://www.anthropic.com/research/writing-tools-for-agents | 記事 | 2.3 |
 | S204 | Anthropic: Contextual retrieval in AI systems | https://www.anthropic.com/research/contextual-retrieval | 記事 | 2.4 |
@@ -283,7 +283,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S76, S88 |
 | 2.2 Scale and Throughput Management | S10, S12, S13, S18, S21, S22, S23, S32, S44, S51, S56, S83, S116 |
 | 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221 |
-| 2.4 Retrieval and Knowledge Grounding at Scale | S66, S67, S68, S69, S70, S71, S73, S202, S204, S205 |
+| 2.4 Retrieval and Knowledge Grounding at Scale | S45, S66, S67, S68, S69, S70, S71, S73, S200, S201, S202, S204, S205 |
 | 3.1 Telemetry and Instrumentation | S42, S52, S68, S80, S81, S82, S87, S94, S117, S160 |
 | 3.2 Production Monitoring and Alerting | S42, S43, S105, S160, S205, S208, S209 |
 | 3.3 Trace Analysis at Scale | S80, S117, S160, S205, S226 |
