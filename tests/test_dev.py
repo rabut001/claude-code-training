@@ -163,6 +163,14 @@ class NewFlow(unittest.TestCase):
         self.assertEqual((p.returncode, calls), (2, ""))
         self.assertIn("問題ID かリポジトリのパス", p.stderr)
 
+        for path in ("docs/authoring/plan.md", f"docs/{EXAM}/exam.md", ".cache/x"):
+            self.assertEqual(self.dev("codex-sheet", str(self.sheet(f"See {path}.\n")))[0].returncode, 2, path)
+
+    def test_codex_sheet_may_show_ordinary_paths(self):
+        """問題文に出てくる docs/incidents/ などは、このリポジトリのパスではない。"""
+        p, _ = self.dev("codex-sheet", str(self.sheet("The team keeps runbooks in `docs/incidents/` and `docs/upgrades.md`.\n")))
+        self.assertEqual(p.returncode, 0, p.stderr)
+
     def test_codex_sheet_failure_is_reported(self):
         path = self.sheet()
         p, _ = self.dev("codex-sheet", str(path), CODEX_EXIT="3")

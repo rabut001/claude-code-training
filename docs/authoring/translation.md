@@ -19,10 +19,10 @@ Claude                              比べて確かめる → 取り込む ←�
 
 ## 2. 渡す（Claude）
 
-1. 補足を入れる。`exam.md` の「10」の用語が英文に出る問題に、`terms.json` の `ja`・`en` を**一字一句そのまま** `supplement` に写す。`review/supplements.md` で承認された文面も入れる。同じ問題に2つ以上あるときは、`terms.json` の順につなげる（日本語も英語も、半角の空白1つで区切る）。候補は `./dev author-terms apply <試験ID> --terms <用語,…>` で並べ、`--write` で写す（複数形や別の書き方は探さない）。
+1. 補足を入れる。`exam.md` の「10」の用語が英文に出る問題に、`terms.json` の `ja`・`en` を**一字一句そのまま** `supplement` に写す。`review/supplements.md` で承認された文面も入れる。同じ問題に2つ以上あるときは、`terms.json` の順につなげる（日本語も英語も、半角の空白1つで区切る）。候補は `./dev author-terms apply <試験ID> --terms <用語,…>` で並べ、`--write` で写す（複数形や別の書き方は探さない。日本語の用語は、`terms.json` の `match` の英語で探す）。
 2. 訳の申し送り（レビューで分かった、取り違えやすい語）を `review/translation-notes.md` に書く。
 3. 1と2をコミットし、`git rev-parse HEAD` を控える。**これが「渡したときのコミット」。**
-4. `docs/authoring/templates/codex/translate.md` を埋めて、指示書を作る（名前は `batches.md` の「6」）。渡すファイルの一覧には、問題と、まだ訳していない「注意」（`data/doc-gaps/`）を入れる。**同じ「注意」を2回渡さない。**
+4. `docs/authoring/templates/codex/translate.md` を埋めて、指示書を作る（名前は `batches.md` の「6」）。渡すファイルの一覧には、問題と、まだ訳していない「注意」（`data/doc-gaps/`）を入れる。**同じ「注意」を2回渡さない**（訳の直しに出すときは別。「4」の5）。
    - 決まりや教訓を、指示書に書き足さない。試験の特徴は `review/translation-notes.md` の「1」に、どの試験でも効く教訓は `docs/translation-guide.md` に書く（「6」）。
 5. 指示書をコミットし、`./dev codex <指示書>` をバックグラウンドで起動する。
 6. **一覧のファイルと指示書は、戻るまで直さない。** 直すところに気づいたら、`README.md` の「1-1 いまの続き」に控え、`verdicts.json` のその問題を `fix` にして、取り込んだあとに直す（「5」）。

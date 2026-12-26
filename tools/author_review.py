@@ -124,10 +124,18 @@ def file_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def errors_about(root: Path, ex: Exam, ids: list[str]) -> list[str]:
-    """確認ツールのエラーのうち、対象の問題のもの。"""
-    r, _ = cc.run(root, root / "data" / "questions", None, exam=ex.name)
-    return [e for e in r.errors if any(i in e for i in ids)]
+def errors_about(root: Path, ex: Exam, ids: list[str], *, plan_only: bool = False) -> list[str]:
+    """確認ツールのエラーのうち、対象の問題と、その「注意」のもの。
+
+    plan_only では計画だけを見る。筋を替える直しでは計画を先に直すので、まだ直していない英文との違いで止めない。
+    """
+    folder = root / "data" / "questions"
+    r, _ = cc.run(root, folder / "(計画だけを見る)" if plan_only else folder, None, exam=ex.name)
+    names = list(ids)
+    if not plan_only:
+        for q in cc.load_questions(folder, ex.name, ids):
+            names += [f"doc-gaps {g}" for g in q.get("doc_gaps") or []]
+    return [e for e in r.errors if any(n in e for n in names)]
 
 
 # ---------------------------------------------------------------- 用紙：計画の確認
@@ -147,7 +155,7 @@ def make_plan_sheets(root: Path, ex: Exam, name: str, rnd: int, ids: list[str]) 
         if not path.is_file():
             fail(f"計画がありません: {path.relative_to(root)}")
         plans.append(read_json(path))
-    bad = errors_about(root, ex, ids)
+    bad = errors_about(root, ex, ids, plan_only=True)
     if bad:
         fail("\n".join(["計画にエラーがあります。直してから用紙を作ってください:"] + [f"- {e}" for e in bad]))
     out = plan_dir(root, ex, name, rnd)
@@ -177,7 +185,8 @@ def make_plan_sheets(root: Path, ex: Exam, name: str, rnd: int, ids: list[str]) 
             key[f"Q{n}"] = {"id": p["id"], "letters": {cc.LETTERS[i]: where for i, (where, _) in enumerate(opts)},
                             "answer": [cc.LETTERS[i] for i, (where, _) in enumerate(opts) if where.startswith("correct")]}
         sheets[0].append(f"{label}{p['question']}\n\n{listed}" + "\n".join(lines) + "\n")
-        sheets[1].append(f"{label}{p['situation']}\n\n{p['question']}\n\n{listed}" + "\n".join(shown) + "\n")
+        quoted = "".join(f"\n\nThe question also shows this text:\n\n```\n{t}\n```" for t in p.get("show") or [])
+        sheets[1].append(f"{label}{p['situation']}{quoted}\n\n{p['question']}\n\n{listed}" + "\n".join(shown) + "\n")
         sheets[2].append(label + "\n".join(f"- {a}" for a in p["avoid"]) + "\n")
     for file, parts in zip(("1-options.md", "2-story.md", "3-avoid.md"), sheets):
         (out / file).write_text("\n".join(parts), encoding="utf-8")
@@ -387,8 +396,21 @@ def picked(k: dict, choice) -> tuple[bool, str]:
         choice = choice if isinstance(choice, dict) else {}
         hit = [i for i, a in k["answer"].items() if str(choice.get(i, "")).strip().lower() == a.lower()]
         return len(hit) == len(k["answer"]), f"{len(hit)}/{len(k['answer'])}行"
-    got = sorted({str(x).strip().upper() for x in (choice if isinstance(choice, list) else [choice]) if x})
+    got = sorted(letters_of(choice))
     return got == sorted(k["answer"]), ",".join(got) or "-"
+
+
+def letters_of(choice) -> set[str]:
+    """選んだ記号。配列のほか、"A" と "A, C" も受ける。"""
+    return {m for x in (choice if isinstance(choice, list) else [choice]) if x for m in re.split(r"[^A-Z0-9]+", str(x).upper()) if m}
+
+
+def choice_problems(k: dict, choice) -> list[str]:
+    """選んだ答えの、形の崩れ。黙って「外れ」と数えないために使う。"""
+    if k.get("type") != "dropdown":
+        return [] if letters_of(choice) else ["選んだ答えがありません"]
+    short = [i for i in k["answer"] if not (isinstance(choice, dict) and choice.get(i))]
+    return [f"行ごとの答えがありません（{'、'.join(short)}）"] if short else []
 
 
 def source_ids(k: dict, marks) -> str:
@@ -402,7 +424,7 @@ def disputed(k: dict, choice) -> set[str]:
     if k.get("type") == "dropdown":
         choice = choice if isinstance(choice, dict) else {}
         return {i for i, a in k["answer"].items() if str(choice.get(i, "")).strip().lower() != a.lower()}
-    return set(k["answer"]) | {str(x).strip().upper() for x in (choice if isinstance(choice, list) else [choice]) if x}
+    return set(k["answer"]) | letters_of(choice)
 
 
 def missed(k: dict, choice, got: str) -> str:
@@ -484,6 +506,8 @@ def show(root: Path, ex: Exam, batch: str, rnd: int) -> str:
                     lines.append(f"{role}：返事がありません")
                 continue
             broken = shape_problems(files[role].name, v)
+            if role in ("解く役", "選択肢だけ") and isinstance(v.get("choice"), (list, dict)):
+                broken += choice_problems(k, v["choice"])
             lines += [f"{role}：返事の形が違います（{p}）" for p in broken]
             if role == "解く役":
                 ok, got = picked(k, v.get("choice"))
@@ -544,7 +568,7 @@ def plan_show(root: Path, ex: Exam, name: str, rnd: int) -> str:
         ok, got = picked(k, a.get("pick"))
         why = a.get("why") if a.get("why") in WHYS else "?"
         guesses.append((ok, why))
-        lines = [f"返事の形が違います（{p}）" for p in shape_problems("answers.json", a)]
+        lines = [f"返事の形が違います（{p}）" for p in shape_problems("answers.json", a) + choice_problems(k, a.get("pick"))]
         lines += note_lines(a, PLAN, notes=True)
         if ok and why == "shape":
             lines.append("選択肢だけで正解を選んだ（shape）。選択肢を直す")

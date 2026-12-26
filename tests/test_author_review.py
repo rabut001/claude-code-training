@@ -102,6 +102,26 @@ class Sheets(Base):
                 self.assertIn(f"{k['answer'][0]}. Correct {WORDS[n]} step (intended answer)", block)
         self.assertEqual(three.count("Wrong option"), 12)
 
+    def test_plan_sheets_ignore_the_old_question(self):
+        """筋を替える直しでは、計画だけを先に直して確認役に通す（review.md の「6」）。英文との違いでは止めない。"""
+        self.repo.edit(self.repo.plan(IDS[0]), difficulty=3)
+        self.assertStops("difficulty が計画", self.sheets)
+        ar.make_plan_sheets(self.root, self.ex, "1.1", 1, IDS)
+        self.repo.edit(self.repo.plan(IDS[0]), keep=[])
+        self.assertStops("keep は1つ以上", ar.make_plan_sheets, self.root, self.ex, "1.1", 2, IDS)
+
+    def test_plan_sheets_show_the_quoted_text(self):
+        self.repo.edit(self.repo.plan(IDS[0]), show=['{"error": "busy"}'])
+        out = ar.make_plan_sheets(self.root, self.ex, "1.1", 1, IDS)
+        self.assertIn('{"error": "busy"}', (out / "2-story.md").read_text(encoding="utf-8"))
+        self.assertNotIn("busy", (out / "1-options.md").read_text(encoding="utf-8"))
+
+    def test_error_in_note_stops(self):
+        self.repo.add_gap(IDS[0])
+        self.repo.edit(self.repo.gap, basis=["S09"])
+        self.assertStops("S09", self.sheets)
+        ar.make_sheets(self.root, self.ex, "b01", 1, [IDS[1]])  # 「注意」に関わらない問題は作れる
+
 
 class Replies(Base):
     def reply(self, key):
@@ -220,6 +240,22 @@ class Replies(Base):
         self.assertIn("いちばん簡単な手：a form", text)
         self.assertEqual(text.count("\n## "), 2)
 
+    def test_plan_show_reports_unusable_picks(self):
+        """形が違う答えを、黙って「外れ」と数えない。"""
+        out = ar.make_plan_sheets(self.root, self.ex, "1.1", 1, IDS)
+        key = load(ar.plan_key_path(out))
+        ans = {label: {"pick": "Yes" if isinstance(k["answer"], dict) else k["answer"][0], "why": "guess", **{c: OK for c in ar.PLAN}}
+               for label, k in key.items()}
+        ar.save(out, json.dumps(ans), transcript=False)
+        self.assertIn("行ごとの答えがありません（1、2、3、4）", ar.plan_show(self.root, self.ex, "1.1", 1))
+
+    def test_picks_of_two_options(self):
+        k = {"letters": {"A": "a", "B": "b", "C": "c"}, "answer": ["A", "C"]}
+        for choice in (["A", "C"], ["c", "a"], "A, C", "A C"):
+            self.assertTrue(ar.picked(k, choice)[0], choice)
+        self.assertFalse(ar.picked(k, ["A"])[0])
+        self.assertEqual(ar.choice_problems(k, []), ["選んだ答えがありません"])
+
 
 class Verdicts(Base):
     def write(self, verdict, ids, rnd=1, user=None):
@@ -269,6 +305,21 @@ class Verdicts(Base):
         r, text = self.check(with_status=True)
         self.assertEqual(r.errors, [])
         self.assertIn("- Claude 再レビュー：1問（1.1-001）", text)
+
+    def test_status_after_small_fix(self):
+        """言い方だけを直した問題と、現場の確認役がまだ見ていない問題を分ける。"""
+        path = self.root / f"docs/{EXAM}/review/realism.json"
+        sha = cc.review_sha256(load(self.repo.question(IDS[0])))
+        dump(path, {IDS[0]: {"sha256": sha, "triage": "ok"}})
+        self.write("pass", IDS[:2])
+        self.assertIn("- Claude 現場の確認：1問（1.1-002）", self.check(with_status=True)[1])
+        q = load(self.repo.question(IDS[0]))
+        q["en"]["explanation"] = "Use the 40."
+        dump(self.repo.question(IDS[0]), q)
+        self.write("pass", [IDS[0]], rnd=2)
+        text = self.check(with_status=True)[1]
+        self.assertIn("- Claude 現場の確認：1問（1.1-002）", text)
+        self.assertRegex(text, r"（参考）.*：1問（1\.1-001）")
 
     def test_status_with_open_task(self):
         self.write("pass", IDS[:2])

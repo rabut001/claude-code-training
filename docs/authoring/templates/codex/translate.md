@@ -22,7 +22,7 @@ data/doc-gaps/<試験ID>/<差のID>.json
 ## この回だけのこと
 
 - バッチの分け方（コミットの単位）：<例：b01 は 1.1-001〜006、b02 は 1.2-001〜005>
-- 足してほしい訳語（`docs/glossary.md`）：<表か「なし」。CCDV-P の最初の指示書では、`docs/tasks/claude-005-authoring-process/approval-3-2.md` の「5」のとおりに、`translation-guide-candidates.md` の「3」の表を写す>
+- 足してほしい訳語（`docs/glossary.md`）：<表か「なし」。CCDV-P の最初の指示書では、`docs/tasks/claude-005-authoring-process/approval-3-2.md` の「5」のとおりに、`docs/tasks/claude-005-authoring-process/translation-guide-candidates.md` の「3」の表を写す>
 - 気をつけること：<問題ID と中身か「なし」。どの回でも同じことは `docs/<試験ID>/review/translation-notes.md` に書く>
 
 ## 作業メモ（Codex が書く）

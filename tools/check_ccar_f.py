@@ -368,7 +368,7 @@ def check_item_v2(r: Report, where: str, it: dict, targets: dict) -> None:
 
 def check_trap(r: Report, w: str, trap, exam: Exam) -> None:
     if trap not in TRAPS:
-        r.err(w, f"trap {trap!r} は作問ガイドの「5」の一覧にありません")
+        r.err(w, f"trap {trap!r} は作問ガイドの「{'7' if exam.plan_format == 2 else '5'}」の一覧にありません")
     elif trap in exam.banned_traps:
         r.warn(w, f"この試験では、誤りの手口 {trap} を使いません（exam.json の banned_traps）")
 
@@ -758,6 +758,7 @@ def check_sample_overlap(r: Report, w: str, texts: list[str], samples: dict) -> 
 def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict, exam: Exam) -> None:
     """ドロップダウンの問題を計画と突き合わせる（CCAR-P 2612 の作問ガイドの「4-6」）。"""
     en = q.get("en") or {}
+    how, cond = ("6-2", "6-2") if exam.plan_format == 2 else ("4-2", "4-6")  # 作問ガイドの節（共通のガイドと、CCAR-P 2612 のガイド）
     rows = [x for x in it.get("rows") or [] if isinstance(x, dict)]
     opts = [o for o in en.get("options") or [] if isinstance(o, dict)]
     if en.get("choices") != it.get("choices"):
@@ -785,12 +786,12 @@ def check_dropdown_question(r: Report, w: str, q: dict, it: dict, samples: dict,
     instruction = stem[at:] if at >= 0 else ""
     if it.get("ask") in YES_NO_ASKS:
         if not re.search(r"\bselect Yes if\b", instruction) or not re.search(r"\bor No if\b", instruction):
-            r.warn(w, "問題文の最後に \"For each ..., select Yes if ..., or No if ...\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+            r.warn(w, f"問題文の最後に \"For each ..., select Yes if ..., or No if ...\" の形で選び方を書いてください（作問ガイドの「{how}」）")
     elif not re.search(r"^For each [^.]*, select (the|who|which)\b", instruction):
-        r.warn(w, "問題文の最後に \"For each ..., select the ... / who ... / which ... .\" の形で選び方を書いてください（作問ガイドの「4-2」）")
+        r.warn(w, f"問題文の最後に \"For each ..., select the ... / who ... / which ... .\" の形で選び方を書いてください（作問ガイドの「{how}」）")
     m = INSTRUCTION_CONDITION.search(instruction)
     if m:
-        r.warn(w, f"最後の指示の文に条件（{m.group(0)!r}）があります。条件は問題文の前半に要件の文として書いてください（作問ガイドの「4-6」）")
+        r.warn(w, f"最後の指示の文に条件（{m.group(0)!r}）があります。条件は問題文の前半に要件の文として書いてください（作問ガイドの「{cond}」）")
     lens = {o.get("id"): len(words(o.get("text", ""))) for o in opts}
     for oid, n in lens.items():
         if not ROW_WORDS[0] <= n <= ROW_WORDS[1]:
@@ -1035,7 +1036,13 @@ def status(items: dict[str, tuple[str, dict]], written: dict[str, str], verdicts
             return e if isinstance(e, dict) and e.get("sha256") == written.get(i) else None
         todo = sorted(short(i, exam) for i, s in states.items() if s == "passed" and seen(i) is None)
         sort = sorted(short(i, exam) for i, s in states.items() if s == "passed" and (seen(i) or {}).get("triage") == "pending")
-        lines.insert(len(lines) - 1, f"- Claude 現場の確認：{fmt(todo)}")
+        if exam.plan_format == 2:
+            # 言い方だけの直しでは、現場の確認役をもう一度動かさない（docs/authoring/review.md の「6」）。まだ一度も見ていない問題と分ける
+            fixed = {short(i, exam) for i in realism}
+            lines.insert(len(lines) - 1, f"- Claude 現場の確認：{fmt([i for i in todo if i not in fixed])}")
+            lines.insert(len(lines) - 1, f"- （参考）現場の確認のあとで直した問題。言い方と選択肢だけの直しなら、することはない：{fmt([i for i in todo if i in fixed])}")
+        else:
+            lines.insert(len(lines) - 1, f"- Claude 現場の確認：{fmt(todo)}")
         lines.insert(len(lines) - 1, f"- Claude 現場の確認の仕分け：{fmt(sort)}")
     if exam.plan_format == 2:
         ja = ja or {}
@@ -1342,7 +1349,7 @@ def record_realism(out_dir: Path, record_path: Path, today: str, key: dict | Non
     key = key or json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
     ans = json.loads((out_dir / "realism-answers.json").read_text(encoding="utf-8"))
     rec = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {
-        "_comment": "Realism reviewer results (docs/<exam>/review/README.md section 4). sha256 is of the checked question "
+        "_comment": "Realism reviewer results (docs/authoring/review.md section 3). sha256 is of the checked question "
                     "(tools/check_ccar_f.py --sha). flags: checks flagged in the latest run; confirmed: flagged in every run "
                     "on this sha256; triage: ok (nothing flagged), pending (Claude has not sorted it), none (not a real "
                     "problem), wording, story; note: Claude's reason."}

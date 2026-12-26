@@ -97,7 +97,7 @@ def apply(root: Path, exam: str, names: list[str], ids: set[str] | None, *, writ
             continue
         text = english(q)
         hit = [t for t in terms if t["term"] in names
-               and re.search(rf"(?<![A-Za-z0-9_]){re.escape(t['term'])}(?![A-Za-z0-9_])", text, re.I)]
+               and re.search(rf"(?<![A-Za-z0-9_]){re.escape(t.get('match', t['term']))}(?![A-Za-z0-9_])", text, re.I)]
         if not hit:
             continue
         new = {lang: " ".join(t[lang] for t in hit) for lang in ("ja", "en")}
@@ -110,7 +110,8 @@ def apply(root: Path, exam: str, names: list[str], ids: set[str] | None, *, writ
             out.append(f"{q['id']}: {'写しました' if write else '写す候補'}（{label}）")
             if write:
                 items = list(q.items())
-                at = next(i for i, (k, _) in enumerate(items) if k == "ja") + 1  # ja のすぐあとに置く
+                keys = list(q)
+                at = keys.index("doc_gaps" if "doc_gaps" in keys else "ja") + 1  # 並び順は docs/data-format.md の「2」
                 body = dict(items[:at] + [("supplement", new)] + items[at:])
                 path.write_text(json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out or ["英文に用語が出る問題はありません（複数形や別の書き方は探しません）"]

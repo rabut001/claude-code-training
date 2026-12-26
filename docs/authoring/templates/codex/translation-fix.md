@@ -16,6 +16,7 @@
 
 ```text
 data/questions/<試験ID>/<分野>/<問題ID>.json
+data/doc-gaps/<試験ID>/<差のID>.json
 ```
 
 ## 直す所
@@ -24,7 +25,7 @@ data/questions/<試験ID>/<分野>/<問題ID>.json
 
 | # | 問題ID | 欄 | 種類 | 重さ | 英文 | 今の訳 | 直し方の案 |
 |---|---|---|---|---|---|---|---|
-| 1 | `<問題ID>` | `<question、b.text、b.note、choices.<id>、explanation のどれか>` | <誤訳、ヒント、直訳調、訳語、文体、英文の変更 のどれか> | <要修正か任意> | <…> | <…> | <…> |
+| 1 | `<問題ID か差のID>` | `<question、b.text、b.note、choices.<id>、explanation のどれか。「注意」は text>` | <誤訳、ヒント、直訳調、訳語、文体、英文の変更 のどれか> | <要修正か任意> | <…> | <…> | <…> |
 
 ## 作業メモ（Codex が書く）
 

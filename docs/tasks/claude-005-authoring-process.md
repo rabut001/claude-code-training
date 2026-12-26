@@ -1,6 +1,6 @@
 # claude-005 作問の流れの見直し
 
-- 状態：作業中（段階6の確認と準備まで完了。次は、ユーザーの `main` へのマージと、段階7-1。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
+- 状態：作業中（段階6まで完了。2026-12-26 に `main` へマージした。次は段階7-1。共通の取り決めは 2026-12-24 に承認・反映。**順番と進み具合は `claude-005-authoring-process/roadmap.md` が正**）
 - 担当：Claude Code
 - ブランチ：`app/authoring-docs`（`~/repos/claude-code-training.claude-docs`）。ほかのブランチの成果も、2026-12-25 にここへ集約した。段階5-2の `app/authoring-tools` も、2026-12-26 に取り込んだ
 - 始めた日：2026-12-20
@@ -80,6 +80,6 @@ CCDV-P の作問を始める前に、作問（和訳を含む）の流れを見�
 
 ## 残っていること
 
-- 段階6（通しの確認と `main` へのマージ）、段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
+- 段階7（CCDV-P と CCAR-F v1.2）。中身と順番は `roadmap.md` の「1」「2」。
 - まだ決まっていないこと：`roadmap.md` の「5」。
 - 訳語を `docs/glossary.md` に足すこと（Codex。`approval-3-2.md` の「5」。次の和訳の指示書で渡す）。

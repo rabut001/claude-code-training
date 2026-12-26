@@ -35,7 +35,7 @@ usage() {
   author-terms check|apply [引数]
                      承認済みの用語の補足（docs/authoring/terms.json）と、問題の supplement を比べる・写す
   ccarf-status [引数] author-status ccar-f と同じ（CCARF_REF でブランチを変えられる）
-  codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を、APP_REF で取り込むブランチを変えられる。docs/authoring/batches.md の「6」。過去の試験は docs/<試験ID>/batches.md。
+  codex <指示書>     Codex に指示書を実行させる（Linux 側の codex exec。CODEX_WORKTREE で worktree を変えられる。docs/authoring/batches.md の「6」。過去の試験は docs/<試験ID>/batches.md で、取り込むブランチを APP_REF で変えられる。
                      試験は、指示書のファイル名に入っている試験IDで決まる。docs/<試験ID>/exam.json のある試験だけで、決まらなければエラー）
   codex-sheet <用紙...>
                      Codex に用紙の中身だけを渡して答えさせる（リポジトリの外の空のフォルダで、道具なし。用紙を並べると同時に動く。返事は <用紙の名前>-answers.json）
@@ -217,6 +217,8 @@ case "$cmd" in
   codex-sheet)
     # 解く役、選択肢だけの役、設計の筋の役（docs/authoring/batches.md の「6」）
     [[ $# -ge 1 ]] || die "用紙のパスを指定してください（例: .cache/<試験ID>/review/<バッチ>/r1/sheet.md）"
+    # 問題文に出てくるふつうのパス（docs/incidents/ など）では止めない。このリポジトリの docs/ にあるものだけを見る
+    own="$(find docs -mindepth 1 -maxdepth 1 \( -type d -o -name '*.md' \) -printf '%f\n' | sed 's/\./\\./g' | paste -sd'|')"
     sheets=()
     for s in "$@"; do
       s="$(rel "$s")"
@@ -225,7 +227,7 @@ case "$cmd" in
       [[ -f "$s" ]] || die "用紙がありません: $s"
       [[ "$(basename "$s")" != crosscheck-* ]] || die "突き合わせの依頼は ./dev codex-read で動かしてください: $s"
       [[ ! -e "${s%.md}-answers.json" ]] || die "もう返事があります: ${s%.md}-answers.json"
-      ! grep -nE -- '-og-[0-9]|\.cache/|docs/|data/questions/' "$s" >&2 || die "用紙に、問題ID かリポジトリのパスが入っています: $s"
+      ! grep -nE -- "-og-[0-9]|\.cache/|docs/($own)\b|data/questions/" "$s" >&2 || die "用紙に、問題ID かリポジトリのパスが入っています: $s"
       mkdir -p ".cache/$exam/codex"
       sheets+=("$s")
     done

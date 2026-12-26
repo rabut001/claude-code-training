@@ -13,6 +13,8 @@ Read this part first. Before you open part 2, write down your pick for each ques
 
 You see only the final question and the options, not the situation. For each, say which option you would pick, how sure you are (1-5), and what made you pick it: `principle` (it is what good practice says), `shape` (it stands out: more specific, more complete, the others are weak), or `guess`.
 
+If a question says to choose more than one option, pick that many. If it lists numbered rows and a list of answers instead of options, pick one answer for every row.
+
 ### Q1
 
 <question>
@@ -25,7 +27,7 @@ D. <point>
 
 ## `2-story.md`
 
-選択肢の並びは1枚目と同じ。正解に `(intended answer)` を付ける。ドロップダウンは、行ごとに ` — intended: <答え>` を付ける。
+選択肢の並びは1枚目と同じ。計画に `show` があれば、`situation` のあとに並べる。正解に `(intended answer)` を付ける。ドロップダウンは、行ごとに ` — intended: <答え>` を付ける。
 
 ---8<---
 # Part 2: the story
@@ -79,3 +81,5 @@ These are the writer's notes on what to keep out of each question. Notes on whic
   "loophole": {"ok": true, "note": ""},
   "most_serious": "one sentence, or empty if all ok"}}
 ---8<---
+
+`pick` は、2つ以上選ぶ問題では配列、ドロップダウンでは行の番号ごとの答えにする（`docs/authoring/templates/briefs/plan-check.md` に書いてある）。

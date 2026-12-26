@@ -113,13 +113,13 @@ def report(files: dict[Path, str], exam: str, flow: str) -> str:
     if not total:
         lines.append("  なし")
     data_exam = f"data/exams/{exam}.json"
-    lines += ["", "次にすること:"]
+    lines += ["", "次にすること:",
+              f"  1. docs/{exam}/README.md を開いて、工程0から進める。先に試験ガイドを台帳に載せて取得し、読んでから、下の2つを埋める（docs/authoring/setup.md の「3」の4から）"]
     if blanks(files[Path(data_exam)]):
-        lines.append(f"  1. {data_exam} の <…> をすべて埋める。それまで ./dev check は「書きかけの試験です」のエラーになります（わざとです）")
+        lines.append(f"  2. {data_exam} の <…> をすべて埋める。それまで ./dev check は「書きかけの試験です」のエラーになります（わざとです）")
     else:
-        lines.append(f"  1. {data_exam} の中身を確かめる")
-    lines += ["  2. data/editions.json に、この試験の試験ガイドの URL を足す（足すまで ./dev check がエラーになります）",
-              f"  3. docs/{exam}/README.md を開いて、工程0から進める"]
+        lines.append(f"  2. {data_exam} の中身を確かめる")
+    lines.append("  3. data/editions.json に、この試験の試験ガイドの URL を足す（足すまで ./dev check がエラーになります）")
     return "\n".join(lines)
 
 

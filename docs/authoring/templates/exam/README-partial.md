@@ -113,7 +113,7 @@
 
 - 担当：Claude がチェックリストを確かめて変える箇所を用意し、ユーザーが `main` にマージする
 - 読むもの：`docs/authoring/release.md`
-- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`、旧版の `edition.until`
+- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`。旧版の `edition.until` が工程0で入れたとおりかを確かめる
 - 終わりの条件：ユーザーが `main` にマージし、GitHub Pages に出た。旧版の試験も、引き続き開ける
 
 ### 工程9 振り返り

@@ -91,7 +91,7 @@
 
 - 担当：Claude（指揮役）。**ユーザーの確認はない**（決まりで決まらない差が出たときだけ相談する）
 - 読むもの：`docs/authoring/notes.md` の「2」「6」、`docs/authoring/authoring-guide.md` の「3」
-- 書くもの：`notes/ts/<スキル>.md` の差の節（CHANGED の行だけ）を確かめ直し、何問にもまたがる条件を Question angles の節に書く
+- 書くもの：`notes/ts/<スキル>.md` の差の節（CHANGED の行だけ）を確かめ直し、何問にもまたがる条件を Question angles の節に書く。初出の書き方か出さない語が決まったら `exam.json`
 - 終わりの条件：その分野の CHANGED の行をすべて確かめた。相談の要る差がない（あれば相談して「2」に記録した）
 
 ### 工程4 計画と英文
@@ -106,7 +106,7 @@
 - 担当：Claude が指揮し、サブエージェントと Codex に頼む（役の表は `docs/authoring/review.md` の「1」）。ユーザーが作風を確かめる（**関門②。反映するまで工程6に進まない**）
 - 進め方：スキル `author-batches`（試験ID を渡す）。試作の分野で、試作の問題だけを1つのバッチ `pilot` にする
 - 順番：工程4 → レビューと直し → 全問が合格 → 和訳と確認（工程7と同じ手順）→ 確認用のページ → 関門② → 反映
-- 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`、`review/translation-notes.md`、`review/translation.md`、`review/style-check.md`。反映は `exam.md`、`exam.json`、`plan/targets.json` と、`docs/authoring/checks.md`（別のブランチで直す。`docs/authoring/batches.md` の「7」）
+- 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`、`review/translation-notes.md`、`review/translation.md`、`review/style-check.md`、`review/supplements.md`（一覧にない補足が要るときだけ）。反映は `exam.md`、`exam.json`、`plan/targets.json` と、`docs/authoring/checks.md`（別のブランチで直す。`docs/authoring/batches.md` の「7」）
 - 終わりの条件：試作の全問が合格し、和訳が `checked` になり、ユーザーが作風を確かめた。指摘を反映し、直した問題をユーザーがもう一度見た。`exam.md` の語数を確定した
 
 ### 工程6 量産
@@ -128,13 +128,14 @@
 ### 工程8 公開
 
 - 担当：Claude がチェックリストを確かめて変える箇所を用意し、ユーザーが `main` にマージする
+- **始める条件**：`docs/authoring/release.md` の本文が書けている（「目次だけ」なら、先に書く）。「注意」のある試験では、アプリの画面に「注意」が出る
 - 読むもの：`docs/authoring/release.md`
-- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`、（改訂なら）旧版の `edition.until`
+- 書くもの：マージの順番の案、`NOTICE.md`・リポジトリ直下の `README.md` のライセンス表示、`AGENTS.md` の試験の一覧の状態、`data/editions.json`。改訂なら、旧版の `edition.until` が工程0で入れたとおりかを確かめる
 - 終わりの条件：ユーザーが `main` にマージし、GitHub Pages に出た
 
 ### 工程9 振り返り
 
 - 担当：Claude が案を作り、共通の取り決めを変えるときはユーザーが承認する
 - 読むもの：`docs/authoring/release.md` の振り返りの節、`log.md`、`exam.md`、`review/`、このファイル
-- 書くもの：`docs/authoring/` の手順書、`checks.md`、`templates/`（このひな形と、`exam.md` の項目の候補を含む）への反映
-- 終わりの条件：上げるものを反映した（または、ないと「2」に記録した）。「1」の工程をすべて「完了」にした
+- 書くもの：`inherit.md` の「1」の残りの列と「2」、`docs/authoring/` の手順書、`checks.md`、`templates/`（このひな形と、`exam.md` の項目の候補を含む）への反映
+- 終わりの条件：`inherit.md` を埋めた。上げるものを反映した（または、ないと「2」に記録した）。「1」の工程をすべて「完了」にした

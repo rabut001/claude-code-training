@@ -347,6 +347,25 @@ class Terms(Base):
         self.assertEqual(author_terms.check(self.root, None)[1], 0)
         self.assertEqual(validate.validate(self.root / "data", self.root / "data/questions")[0].errors, [])
 
+    def test_order_after_doc_gaps(self):
+        self.repo.add_gap(IDS[0])
+        q = load(self.repo.question(IDS[0]))
+        order = [k for k in q if k not in ("doc_gaps", "references", "source")] + ["doc_gaps", "references", "source"]
+        dump(self.repo.question(IDS[0]), {k: q[k] for k in order})
+        author_terms.apply(self.root, EXAM, ["clerks"], {IDS[0]}, write=True)
+        keys = list(load(self.repo.question(IDS[0])))
+        self.assertEqual(keys[keys.index("doc_gaps"):][:3], ["doc_gaps", "supplement", "references"])  # data-format.md の「2」の順
+
+    def test_term_with_its_own_search_word(self):
+        self.terms[0].update(term="事務員", match="clerks")
+        dump(self.root / "docs/authoring/terms.json", {"terms": self.terms})
+        self.assertIn("写す候補（事務員）", author_terms.apply(self.root, EXAM, ["事務員"], {"1.1-001"}, write=False)[0])
+
+    def test_every_term_can_be_found_in_english(self):
+        """日本語の用語は英文で見つからないので、match が要る。"""
+        for t in author_terms.load_terms(ROOT):
+            self.assertTrue(t.get("match", t["term"]).isascii(), t["term"])
+
     def test_difference_is_found(self):
         self.repo.edit(self.repo.question(IDS[0]), supplement={"ja": "事務員は、事務をしない人です。", "en": self.terms[0]["en"]})
         lines, n = author_terms.check(self.root, None)

@@ -52,11 +52,11 @@
 | 控えてある直し（問題ID と、直す中身） | |
 | ユーザーの答え待ちのこと | |
 
-決めたことは `README.md` の「2」、気づいたことは `log.md` に書く。**会話にしかない決まりを残さない。** コミットしてから、「次は新しいセッションで『`docs/<試験ID>/README.md` の続きをして』と頼んでください」とユーザーに伝えて終わる。
+決めたことは `README.md` の「2」、気づいたことは `log.md` に書く。**会話にしかない決まりを残さない。** コミットしてから、「次は、`~/repos/claude-code-training.claude` で新しいセッションを始めて、『`docs/<試験ID>/README.md` の続きをして』と頼んでください」とユーザーに伝えて終わる。
 
 ### セッションの始め（量産）
 
-1. `docs/<試験ID>/README.md` の「1」「2」を読み、`git status` と `./dev author-status <試験ID>` を見る。
+1. `git status -sb` で、`app/<試験ID>-batches` にいることを確かめる（`main` の `docs/<試験ID>/README.md` は工程0の終わりの写しなので、使わない）。`docs/<試験ID>/README.md` の「1」「2」を読み、`./dev author-status <試験ID>` を見る。
 2. 前の和訳が戻っていたら、取り込んで確かめる（`translation.md` の「3」「4」）。控えてあった英文の直しも、ここで頼む（同「5」）。
 3. 合格して、まだ訳していない問題が10問以上あれば、和訳へ出す（`translation.md` の「2」）。Codex が訳している間に、次へ進む。セッションの途中では出さない（戻ったときの確認で、作りかけのバッチが止まるため）。
 4. 次のバッチの計画を頼む。
@@ -136,6 +136,6 @@ JSON は、全体を画面に出さず、要る欄だけを出す（`python3 -c`
 ふつうは使わない。**トークンに余裕があり、ユーザーが急ぐと言ったときだけ。**
 
 1. 先に、次を分野ごとに分けて、試験フォルダの `README.md` の「2」に書く：Claude のブランチ `app/<試験ID>-d<N>` と worktree、Codex のブランチ `content/<試験ID>-translate-d<N>` と worktree、指示書の番号の範囲、バッチの名前の範囲（例：`b50`〜）。worktree の作り方と `.env` は `docs/dev-environment.md` の「1」「2」のとおり。
-2. Claude のブランチは `app/<試験ID>-batches` から作る。和訳の指示書の「取り込むブランチ」を、その分野の `app/*` にする。起動は `APP_REF=<app のブランチ> CODEX_WORKTREE=<フォルダ> ./dev codex <指示書>`、進み具合は `AUTHOR_REF=<app のブランチ> ./dev author-status <試験ID>`。
+2. Claude のブランチは `app/<試験ID>-batches` から作る。和訳の指示書の「取り込むブランチ」「ブランチ」「作業フォルダ」「最初の1回だけ」を、その分野のものにする。起動は `APP_REF=<app のブランチ> CODEX_WORKTREE=<フォルダ> ./dev codex <指示書>`、進み具合は `AUTHOR_REF=<app のブランチ> ./dev author-status <試験ID>`。
 3. `exam.md` と共通の手順は、並行している間は直さない。要るときは、両方を止めて `app/<試験ID>-batches` で直し、両方に取り込む。
 4. 分野が終わったら、`app/<試験ID>-batches` にマージする。`verdicts.json`・`realism.json` は両方の行を残し、JSON として読めることを確かめる。
