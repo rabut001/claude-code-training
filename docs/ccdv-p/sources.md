@@ -20,7 +20,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 
 | 番号 | 資料 | URL | 種類 | 主なスキル |
 |---|---|---|---|---|
-| S10 | Claude API: Errors | https://platform.claude.com/docs/en/api/errors.md | Claude API | 2.1, 4.1 |
+| S10 | Claude API: Errors | https://platform.claude.com/docs/en/api/errors.md | Claude API | 2.1, 2.2, 4.1 |
 | S11 | Claude API: Handle errors | https://platform.claude.com/docs/en/api/handle-errors.md | Claude API | 2.1 |
 | S12 | Claude API: Rate limits | https://platform.claude.com/docs/en/api/rate-limits.md | Claude API | 2.1, 2.2 |
 | S13 | Claude API: Service tiers | https://platform.claude.com/docs/en/api/service-tiers.md | Claude API | 2.2 |
@@ -28,7 +28,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S15 | Claude API: Refusals and fallback | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md | Claude API | 2.1, 4.1, 7.1 |
 | S16 | Claude API: Server-side fallback | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md | Claude API | 2.1 |
 | S17 | Claude API: Client-side fallback | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback.md | Claude API | 2.1 |
-| S18 | Claude API: Refusal responses | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md | Claude API | 2.1, 4.1 |
+| S18 | Claude API: Refusal responses | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md | Claude API | 2.1, 2.2, 4.1 |
 | S19 | Claude API: Fallback models | https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fallback-models.md | Claude API | 2.1 |
 | S20 | Claude API: Handle streaming refusals | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md | Claude API | 4.1, 7.1 |
 | S21 | Claude API: Batch processing | https://platform.claude.com/docs/en/build-with-claude/batch-processing.md | Claude API | 2.2, 6.1 |
@@ -45,7 +45,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 |---|---|---|---|---|
 | S30 | Claude API: Models overview | https://platform.claude.com/docs/en/models/overview.md | Claude API | 6.1 |
 | S31 | Claude API: Choosing a model | https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md | Claude API | 1.3, 6.1 |
-| S32 | Claude API: Optimizing for cost and intelligence | https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md | Claude API | 1.3, 2.3, 6.1, 6.2 |
+| S32 | Claude API: Optimizing for cost and intelligence | https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md | Claude API | 1.3, 2.2, 2.3, 6.1, 6.2 |
 | S33 | Claude API: Pricing | https://platform.claude.com/docs/en/about-claude/pricing.md | Claude API | 6.1 |
 | S34 | Claude API: Model IDs and versioning | https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md | Claude API | 2.3 |
 | S35 | Claude API: Model deprecations | https://platform.claude.com/docs/en/about-claude/model-deprecations.md | Claude API | 2.3 |
@@ -69,7 +69,8 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S48 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 1.4 |
 | S49 | Claude API: Memory tool | https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md | Claude API | 1.2, 1.4 |
 | S50 | Claude API: Mid-conversation messages | https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md | Claude API | 1.4 |
-| S51 | Claude API: Prompt caching | https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md | Claude API | 1.4, 6.1, 6.2 |
+| S79 | Claude API: Prefix checks on thinking blocks | https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md | Claude API | 1.4, 2.3 |
+| S51 | Claude API: Prompt caching | https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md | Claude API | 1.4, 2.2, 6.1, 6.2 |
 | S52 | Claude API: Cache diagnostics | https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md | Claude API | 3.1, 6.1 |
 | S53 | Claude API: Tool search tool | https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md | Claude API | 1.4 |
 | S54 | Claude API: Manage tool context | https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md | Claude API | 1.4 |
@@ -122,7 +123,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 |---|---|---|---|---|
 | S90 | Managed Agents: Overview | https://platform.claude.com/docs/en/managed-agents/overview.md | Managed Agents | 1.3 |
 | S91 | Managed Agents: Agent setup（版） | https://platform.claude.com/docs/en/managed-agents/agent-setup.md | Managed Agents | 2.3 |
-| S92 | Managed Agents: Start a session | https://platform.claude.com/docs/en/managed-agents/sessions.md | Managed Agents | 1.2 |
+| S92 | Managed Agents: Start a session | https://platform.claude.com/docs/en/managed-agents/sessions.md | Managed Agents | 1.2, 2.3 |
 | S93 | Managed Agents: Session operations | https://platform.claude.com/docs/en/managed-agents/session-operations.md | Managed Agents | 1.2 |
 | S94 | Managed Agents: Inspect and track usage | https://platform.claude.com/docs/en/managed-agents/session-observability.md | Managed Agents | 3.1 |
 | S95 | Managed Agents: Multiagent orchestration | https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md | Managed Agents | 1.1 |
@@ -133,10 +134,11 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S100 | Managed Agents: Authenticate with vaults | https://platform.claude.com/docs/en/managed-agents/vaults.md | Managed Agents | 2.3, 7.3 |
 | S101 | Managed Agents: Subscribe to webhooks | https://platform.claude.com/docs/en/managed-agents/webhooks.md | Managed Agents | 8.3 |
 | S102 | Managed Agents: Scheduled deployments | https://platform.claude.com/docs/en/managed-agents/scheduled-deployments.md | Managed Agents | 8.3 |
-| S103 | Managed Agents: Secure your deployment | https://platform.claude.com/docs/en/managed-agents/secure-deployment.md | Managed Agents | 7.2 |
+| S103 | Managed Agents: Secure your deployment | https://platform.claude.com/docs/en/managed-agents/secure-deployment.md | Managed Agents | 2.3, 7.2 |
 | S104 | Managed Agents: Risks and boundaries | https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks.md | Managed Agents | 7.1, 7.2 |
 | S105 | Managed Agents: Review and monitor sessions | https://platform.claude.com/docs/en/managed-agents/secure-deployment-monitoring.md | Managed Agents | 3.2, 7.3 |
 | S106 | Managed Agents: Agent identity (self-hosted) | https://platform.claude.com/docs/en/managed-agents/self-hosted/agent-identity.md | Managed Agents | 7.3 |
+| S107 | Managed Agents: Migration（モデルと版の移し方） | https://platform.claude.com/docs/en/managed-agents/migration.md | Managed Agents | 2.3 |
 
 ### Agent SDK
 
@@ -243,7 +245,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S205 | Anthropic: Demystifying evals for AI agents | https://www.anthropic.com/research/demystifying-evals-for-ai-agents | 記事 | 2.4, 3.2, 3.3, 4.2, 5.1, 5.2, 5.3 |
 | S206 | Anthropic: A statistical approach to model evaluations | https://www.anthropic.com/research/statistical-approach-to-model-evals | 記事 | 5.1, 5.3 |
 | S207 | Anthropic: Infrastructure noise in agentic coding evals | https://www.anthropic.com/research/infrastructure-noise | 記事 | 5.1 |
-| S208 | Anthropic: A postmortem of three recent issues | https://www.anthropic.com/research/a-postmortem-of-three-recent-issues | 記事 | 3.2, 4.1, 4.2 |
+| S208 | Anthropic: A postmortem of three recent issues | https://www.anthropic.com/research/a-postmortem-of-three-recent-issues | 記事 | 2.3, 3.2, 4.1, 4.2 |
 | S209 | Anthropic: An update on Claude Code quality reports | https://www.anthropic.com/research/april-23-postmortem | 記事 | 2.3, 3.2, 4.1, 4.2 |
 | S210 | Anthropic: How we contain Claude across products | https://www.anthropic.com/research/how-we-contain-claude | 記事 | 7.1, 7.2 |
 | S211 | Anthropic: How we built Claude Code auto mode | https://www.anthropic.com/research/claude-code-auto-mode | 記事 | 7.1 |
@@ -277,10 +279,10 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 1.1 Multi-Agent Orchestration | S73, S95, S99, S115, S121, S131, S147, S200, S201, S215, S227 |
 | 1.2 Durable Execution and State Management | S49, S92, S93, S112, S113, S114, S116, S175, S201, S216, S217, S218 |
 | 1.3 Architecture Selection at Scale | S31, S32, S90, S110, S200, S201, S217, S218 |
-| 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225 |
+| 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S79, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225 |
 | 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S76, S88 |
-| 2.2 Scale and Throughput Management | S12, S13, S21, S22, S23, S44, S56, S83, S116 |
-| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S64, S65, S91, S100, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S209, S221 |
+| 2.2 Scale and Throughput Management | S10, S12, S13, S18, S21, S22, S23, S32, S44, S51, S56, S83, S116 |
+| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221 |
 | 2.4 Retrieval and Knowledge Grounding at Scale | S66, S67, S68, S69, S70, S71, S73, S202, S204, S205 |
 | 3.1 Telemetry and Instrumentation | S42, S52, S68, S80, S81, S82, S87, S94, S117, S160 |
 | 3.2 Production Monitoring and Alerting | S42, S43, S105, S160, S205, S208, S209 |
