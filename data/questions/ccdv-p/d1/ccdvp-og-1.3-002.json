@@ -6,41 +6,45 @@
   "subdomain": "1.3 Architecture Selection at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "c"
+    "b"
   ],
   "en": {
-    "question": "A nightly job uses Claude to turn suppliers' data sheets into catalog records. Code checks each record, and a failed task reruns until it passes. With the same tasks and model, the team tried a fixed sequence in code and an agent that chooses its own tool calls. A run of the sequence costs less than a run of the agent. However, many tasks needed several runs of the sequence, while the agent almost always passed on the first. Which measure best shows which design costs less for this job?",
+    "question": "A team compares a fixed workflow with a long-running agent on cost per completed task. Its report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow but is clearly higher for the agent. In some of the agent's responses, `usage.iterations` holds a `compaction` entry next to the usual `message` entry, and the top-level counts equal the `message` entry. Which change to the agent's part of the report makes the comparison sound?",
     "options": [
       {
         "id": "a",
-        "text": "Average cost of a run, with failed runs counted as well as passed ones, so that each design pays for its failures.",
-        "note": "Dividing by the number of runs hides how many runs a finished task needed."
+        "text": "Add the size of each `compaction` block, from the token counting endpoint, to `output_tokens`.",
+        "note": "The block is only the summary; the conversation that the compaction step read is also billed, as input."
       },
       {
         "id": "b",
-        "text": "Average cost of only the runs that passed the check, so that failures do not distort the price of a good record.",
-        "note": "This leaves out the failed runs, which the team also pays for."
+        "text": "Take the counts from all entries of `usage.iterations`, in place of the top-level counts.",
+        "note": "`usage.iterations` lists every billed sampling step, including the one that writes a compaction summary; the top-level counts leave that step out."
       },
       {
         "id": "c",
-        "text": "Total cost of all runs divided by the number of finished tasks, so that every finished record includes its repeats.",
-        "note": "Failed runs are paid for too, so the fair comparison between designs is the cost per completed task, not per run."
+        "text": "Add the counts from all entries of `usage.iterations` to the top-level counts.",
+        "note": "The top-level counts already contain the `message` entry, so that work would be counted twice."
       },
       {
         "id": "d",
-        "text": "Share of tasks that passed on the first run, so that the design with fewer repeats shows up as the cheaper one.",
-        "note": "This ignores the price of a run, and the design that repeats less costs more for each run."
+        "text": "Add the tokens of the agent's thinking blocks to the top-level `output_tokens`.",
+        "note": "Thinking tokens are already part of `output_tokens`, and the compaction step would still be missing."
       }
     ],
-    "explanation": "Compare designs on the cost per completed task, because every failed attempt is paid for before the work is finished."
+    "explanation": "Server-side compaction is an extra, billed step that the top-level `usage` leaves out, so sum `usage.iterations` before comparing the cost of two designs."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
+    {
+      "title": "Claude API: Threshold compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
+    },
     {
       "title": "Claude API: Optimizing for cost and intelligence",
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"

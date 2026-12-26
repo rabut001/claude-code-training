@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A team compares two designs for the same production task, a fixed workflow and a long-running agent, on cost per completed task. Its cost report adds up `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, and `output_tokens` from the top level of each response's `usage`, and prices them. By this report, the agent is cheaper. The amount billed matches the report for the workflow, but it is clearly higher than the report for the agent. In some of the agent's responses, `usage.iterations` holds a `compaction` entry and a `message` entry, and the top-level counts are the same as those of the `message` entry.",
+  "situation": "A team compares two designs for the same production task, a fixed workflow and a long-running agent, on cost per completed task. Its cost report adds up `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, and `output_tokens` from the top level of each response's `usage`, and prices them. By this report, the agent is cheaper. The amount billed matches the report for the workflow, but it is clearly higher than the report for the agent. In some of the agent's responses, `usage.iterations` holds a `compaction` entry next to the usual `message` entry, and the top-level counts are the same as those of the `message` entry.",
   "keep": [
     "The report adds up the four token fields from the top level of `usage`.",
     "The bill matches the report for the workflow and is higher for the agent.",
@@ -20,7 +20,7 @@
     "That the compaction step is billed.",
     "That the top-level counts leave the compaction step out."
   ],
-  "question": "Which change to the report makes the comparison of the two designs sound?",
+  "question": "Which change to the agent's part of the report makes the comparison of the two designs sound?",
   "tests": "Production cost data: server-side compaction is an extra, billed sampling step. Its tokens appear as a `compaction` entry in `usage.iterations` and not in the top-level counts, so cost is the sum over the iterations.",
   "correct": [
     {
@@ -79,6 +79,7 @@
     "Not offered, equally right: adding only the `compaction` entries to the top-level counts.",
     "Not offered, a different source: comparing billed amounts instead of repairing the report. The question asks about the report.",
     "No arithmetic and no token figures.",
-    "Keep away from 3.1-003, where the same tokens appear at several levels of a trace. Here a step is missing from the sum."
+    "Keep away from 3.1-003, where the same tokens appear at several levels of a trace. Here a step is missing from the sum.",
+    "Scope: with compaction enabled, every response has `usage.iterations`, also when nothing was compacted (S47). The workflow does not use compaction, so its responses may not have the array. The question therefore asks only about the agent's part of the report."
   ]
 }
