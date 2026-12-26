@@ -10,18 +10,18 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An Agent SDK agent works through a list of equipment faults and opens service requests in a vendor's system through a custom tool. Each request carries a reference that the caller chooses, and the system can be searched by it. When a worker crashes, a new worker resumes the run from the saved transcript, and most resumed runs finish correctly. After one crash, the vendor's system held two requests for the same fault, one from just before the crash and one from just after the run resumed. The transcript saved before the crash ended with the tool call, without a result.",
+  "situation": "An Agent SDK agent takes a list of equipment faults, each with an ID, and uses a custom tool to open service requests in a vendor's system. That system stores a reference from the caller with each request and can search by it. After a worker crashed, a new one resumed the run from the saved transcript, which ended with the tool call and no result. The vendor then had two requests for one fault, from just before and just after the crash.",
   "keep": [
-    "The agent opens requests in the vendor's system through a custom tool that the team controls.",
-    "Each request carries a reference that the caller chooses, and the vendor's system can be searched by it.",
+    "Each fault in the list has an ID, and the agent opens the requests through a custom tool.",
+    "The vendor's system stores a reference from the caller with each request and can search by it.",
     "A new worker resumes from the saved transcript after a crash.",
-    "The saved transcript ends with the tool call and no result, but the first request exists in the vendor's system."
+    "The saved transcript ends with the tool call and no result, but the vendor has a request from just before the crash."
   ],
   "withhold": [
     "That the action and its record are two separate writes, and that the crash fell between them.",
     "That a missing result does not show whether the request was opened."
   ],
-  "question": "Which change best ensures that each fault gets exactly one service request, wherever in a run a crash happens?",
+  "question": "Which change best ensures exactly one request per fault, wherever a crash happens?",
   "tests": "Resumability: an external action and the record of it are two writes, and a crash can fall between them. A missing result says nothing about whether the action happened, so the resumed run must check the target system.",
   "correct": [
     {
@@ -50,7 +50,7 @@
       "basis": []
     },
     {
-      "point": "Give each run a lock that only one worker can hold, so that two workers never work on the same list of faults at the same time.",
+      "point": "Give each run a lock that only one worker can hold, and make a new worker obtain the lock before it resumes the run.",
       "why_wrong": "The first worker had crashed before the second one resumed the run, so the two requests did not come from workers running at the same time.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -69,7 +69,7 @@
   ],
   "avoid": [
     "Wrong option (write the result first): it tempts most. The transcript that ends with a call and no result shows where the crash fell. Right if results were returned but lost before the transcript was saved.",
-    "Wrong option (record as completed): 'exactly one' and 'wherever in a run a crash happens' rule it out. Right if a duplicate were harmful and a missing request harmless.",
+    "Wrong option (record as completed): 'exactly one request per fault, wherever a crash happens' rules it out. Right if a duplicate were harmful and a missing request harmless.",
     "Wrong option (lock): the order of events rules it out. Right if a slow worker were still running when another one took over its run.",
     "Not offered, because it is the same idea: search the vendor's system by equipment or fault details before opening a request.",
     "Not offered, because it repeats CCAR-P 2612 sample 2: have the vendor's system reject a repeated key. Do not mention payments, timeouts, retries of a call, or idempotency keys.",
