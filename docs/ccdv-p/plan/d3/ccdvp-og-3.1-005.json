@@ -1,0 +1,73 @@
+{
+  "id": "ccdvp-og-3.1-005",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "knowledge-assistant",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs the answer's text and the document number in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, as the policy read on that day. By then, some policies have been revised and the search index has been rebuilt, and nobody can tell what the document numbers refer to.",
+  "keep": [
+    "Each request sends the retrieved passages as documents, with citations on.",
+    "The log holds the answer's text and the document number in each citation, and nothing else about the sources.",
+    "Weeks later, reviewers need the passage and its policy, as the policy read on the day of the answer.",
+    "Policies are revised and the index is rebuilt in the meantime."
+  ],
+  "withhold": [
+    "That a document number is only a position in the list that one request sent."
+  ],
+  "question": "What should the service also log with each answer to let reviewers find this out?",
+  "tests": "Grounding traceability: a citation points to a position in the documents of its own request. To resolve it later, record at answer time what that request sent, with source IDs and versions.",
+  "correct": [
+    {
+      "point": "The passages that the request sent, in their order, each with its policy ID and version, so that every number can be resolved.",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The start and end positions in each citation, so that reviewers can go straight to the supporting sentence in the policy.",
+      "why_wrong": "The positions count inside the passage that was sent. Without that passage and its version, they point to nothing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "The search query and the retrieval settings, so that reviewers can run the same search again and get the passages that Claude received.",
+      "why_wrong": "The index has been rebuilt from revised policies, so the same search can return other text.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": []
+    },
+    {
+      "point": "The title of each policy that the answer cites, so that reviewers can open the policy by name and look for the supporting passage.",
+      "why_wrong": "A title stays the same when a policy is revised. It gives neither the version nor the passage.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (start and end positions): ruled out by what the positions count. Right if the exact passages were already stored.",
+    "Wrong option (run the search again): ruled out by 'the search index has been rebuilt'. Right if the index never changed.",
+    "Wrong option (title): ruled out by 'as the policy read on that day'. Right if policies were never revised and reviewers only needed the policy.",
+    "Not offered, about as good as the correct option: putting the policy ID and version in each document's title and logging the whole citation.",
+    "Not offered, tempting but incomplete: logging only the `cited_text` of each citation. It gives the words, but not the policy they came from. Keep 'of which policy' in the stem for this reason.",
+    "Storing the passage is guide only; the source supports what a document index refers to.",
+    "Do not say in the stem what a document number means. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
+  ]
+}
