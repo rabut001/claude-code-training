@@ -7,25 +7,26 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "In a delivery pipeline, a coding agent writes each change from a written specification. A new Claude session then reviews the diff with a prompt that asks it to find every problem, and the agent fixes all the findings. This repeats, each time with a new session, until a review reports nothing. Only then does an engineer review the change. Most changes go through many rounds, their diffs grow with each one, and the engineers can no longer keep up. In the records, first-round findings are mostly bugs and unmet requirements. Later findings mostly ask for further abstraction layers, or for tests of inputs that the calling code cannot produce.",
+  "situation": "A coding agent writes each pull request from a specification. A new Claude session then reviews the diff, and the agent fixes every finding. This repeats, with a new session each time, until a review reports nothing. Only then does an engineer review the pull request. Most pull requests stay in this loop for many rounds. Each round returns about as many findings as the one before, and few of them repeat earlier findings. For comparison, the team ran the same review once on older pull requests, which engineers had approved and which have run in production for a long time without a bug. It returned about as many findings for them.",
   "keep": [
-    "The agent writes from a specification; a new session reviews with a prompt to find every problem; the agent fixes all the findings.",
+    "The agent writes from a specification, a new session reviews, and the agent fixes every finding.",
     "The loop ends only when a review reports nothing, and then an engineer reviews.",
-    "First-round findings are mostly bugs and unmet requirements; later ones are abstraction layers and tests of inputs that cannot occur.",
-    "The diffs grow with each round, and the engineers cannot keep up."
+    "The number of findings does not fall from round to round, and few findings repeat.",
+    "The same review returns about as many findings on older pull requests that have run without a bug."
   ],
   "withhold": [
     "That a reviewer asked for problems always finds something.",
-    "That the later findings are unnecessary."
+    "That the number of findings says nothing about the quality of a pull request.",
+    "What the review prompt asks for, and what kind of findings come back."
   ],
-  "question": "Which change to this process best helps the engineers keep up?",
-  "tests": "Verification where generation outpaces review: a reviewer that is asked to find problems always finds some, so a loop that ends at zero findings keeps adding code. The review needs a standard for what counts, and that standard ends the loop.",
+  "question": "Which change best gets pull requests to the engineers sooner while real bugs are still caught?",
+  "tests": "Verification where generation outpaces review: a reviewer that is asked to find problems finds some in any code, good code included, so a loop that ends at zero findings may never end. The review needs a standard for what counts, and that standard ends the loop.",
   "correct": [
     {
-      "point": "Limit the reviewer to gaps in correctness and in the specification's requirements, and pass the change on when none of these remain.",
+      "point": "Limit the review to correctness and the specification's requirements, and pass the pull request on when no such finding is left.",
       "basis": [
         "S146"
       ]
@@ -33,8 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "Run the reviews on a more capable model, so that the first round finds every problem and later rounds have nothing to report.",
-      "why_wrong": "A better model that is asked for problems still finds something in every round. The later findings are not bugs that earlier rounds missed.",
+      "point": "Run the reviews on a more capable model, to find the problems of a pull request in the first round.",
+      "why_wrong": "The review returns as many findings on code that has run without a bug. The later findings are not problems that a weaker model missed, and a better model that is asked for problems still reports some.",
       "kind": "knowledge",
       "trap": "more-capacity",
       "basis": [
@@ -42,19 +43,19 @@
       ]
     },
     {
-      "point": "Keep one review session for all the rounds of a change, so that it remembers earlier findings and does not raise new ones.",
-      "why_wrong": "Each round still asks for every problem in a diff that has changed. The session also comes to share the history of the change, and a reviewer helps because it has not seen that.",
-      "kind": "knowledge",
+      "point": "Give each review session the findings of the earlier rounds, to keep it from raising the same points again.",
+      "why_wrong": "Few findings repeat, so there is little to remove. Each session would still look for something new to report.",
+      "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
         "S146"
       ]
     },
     {
-      "point": "End the loop after a fixed number of rounds, and list the findings that are still open for the engineer to decide.",
-      "why_wrong": "The rounds that remain still add the unneeded code, and the engineer gets a list to read as well. A real bug found in the last round can also stay open.",
+      "point": "Have the agent split its work into smaller pull requests, to give each review less code to cover.",
+      "why_wrong": "The review reports problems in code that is fine, whatever its size. Each smaller pull request would enter the same loop.",
       "kind": "judgment",
-      "trap": "shifts-burden",
+      "trap": "solves-different-problem",
       "basis": [
         "S146"
       ]
@@ -67,15 +68,15 @@
     }
   ],
   "avoid": [
-    "Decider: the loop ends only when a reviewer that is asked for problems reports none. The records show that the later findings no longer concern bugs or requirements.",
-    "Wrong option (more capable model): ruled out because later findings are of another kind, not missed bugs. Right if later rounds kept finding bugs that were there from the start.",
-    "Wrong option (one review session): ruled out because the prompt still asks for every problem. Right if rounds repeated the same finding or contradicted each other.",
-    "Wrong option (fixed number of rounds): ruled out because it moves the unneeded findings to the engineers. Right as a safety limit beside a standard for what counts.",
-    "Do not write that later findings are unnecessary, or that a reviewer always finds something.",
+    "Decider: the same review returns as many findings on code that has run without a bug, so a count of zero is not a sign of good code, and waiting for it keeps the loop going.",
+    "Wrong option (more capable model): ruled out by the comparison with the older pull requests. Right if findings had been few there, and if later rounds kept finding bugs that were there from the start.",
+    "Wrong option (findings of earlier rounds): ruled out because few findings repeat. Right if sessions kept raising the same points or contradicted each other.",
+    "Wrong option (smaller pull requests): ruled out because the older pull requests get as many findings although nothing is wrong with them. Right if reviews missed bugs in large diffs, or if fixes kept breaking other parts of a large change.",
+    "Do not write what the review prompt asks for, and do not describe the findings (abstraction layers, tests of inputs that cannot occur): both give the cause away. The explanation says it.",
+    "Not offered, partly right: end the loop after a fixed number of rounds. It gets pull requests out sooner, but the agent still fixes findings that do not matter.",
     "Not offered, about as good as the correct answer: have a separate step drop every finding that names neither a bug nor a requirement.",
     "Not offered: merging without the engineer's review, or a confidence score that decides what the engineer sees.",
-    "Not offered, also useful: smaller changes per pull request.",
-    "Do not use the example in the documentation (a rate limiter that is reviewed against a specification file). No numbers of rounds.",
+    "Do not use the example in the documentation (a rate limiter that is reviewed against a specification file). No numbers of rounds or findings.",
     "Planned topics nearby: ccdvp-og-8.2-003 (comments that disappear). There the reviewer may say too little; here it says too much."
   ]
 }
