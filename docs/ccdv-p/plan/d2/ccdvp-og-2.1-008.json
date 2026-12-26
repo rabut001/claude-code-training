@@ -10,13 +10,13 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A web application shows an analytics dashboard. Its charts come from the application's own database. When a user opens the dashboard, the backend also calls Claude to write a summary of the current figures, and a question box lets the user ask Claude about them. The backend stores the last summary for each dashboard, and the figures change during the day. When a call to Claude fails, the whole dashboard is replaced by an error page. In a recent platform outage, every call to Claude failed at once for several hours, so users could not see the charts either.",
+  "situation": "A web application shows an analytics dashboard. Its charts come from the application's own database. When a user opens the dashboard, the backend also calls the Claude API to write a summary of the current figures, and a question box lets the user ask Claude about them. The backend stores the last summary for each dashboard, and the figures change during the day. When a call to Claude fails, the whole dashboard is replaced by an error page. In a recent outage of the Claude API, every call to Claude failed immediately for several hours, so users could not see the charts either.",
   "keep": [
     "The charts come from the application's own database, not from Claude.",
     "Claude writes the summary when the dashboard is opened, and answers questions from the question box.",
     "The backend stores the last summary, and the figures change during the day.",
     "Today, one failed call to Claude replaces the whole dashboard with an error page.",
-    "In the outage, every call to Claude failed at once for several hours."
+    "In the outage of the Claude API, every call to Claude failed immediately for several hours."
   ],
   "withhold": [
     "That the charts could have stayed available.",
@@ -26,7 +26,7 @@
   "tests": "Graceful degradation: keep the parts that do not depend on the failed service, offer a reduced version of the rest, and show users that it is reduced.",
   "correct": [
     {
-      "point": "Keep the charts, show the stored summary with the time it was written, and mark the question box as unavailable; accept a reduced dashboard.",
+      "point": "Show the charts and the stored summary with the time it was written, and mark the question box as unavailable; accept a reduced dashboard.",
       "basis": [
         "S01"
       ]
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Keep the charts, show the stored summary in its usual place, and alert the operators to the outage; accept slightly older summaries.",
+      "point": "Keep the charts and the stored summary in their usual places, and alert the operators to the outage; accept slightly older summaries.",
       "why_wrong": "Users would read an old summary as a description of the current figures. Only the operators would know that it is old.",
       "kind": "judgment",
       "trap": "suppresses-signal",
@@ -43,8 +43,8 @@
       ]
     },
     {
-      "point": "Keep the charts, and send the summary and the questions to a smaller Claude model on the same platform; accept simpler answers.",
-      "why_wrong": "Every call to Claude on the platform failed, so a smaller model there would not answer either.",
+      "point": "Send the summary and the questions to a smaller Claude model through the same API, and keep the charts on the page; accept simpler answers.",
+      "why_wrong": "The Claude API itself was down and every call failed, so a smaller model behind the same API would not answer either.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "point": "Keep the charts, queue the summaries and questions, and process them when Claude is available again; accept that the answers come late.",
+      "point": "Queue the summaries and questions until Claude is available again, and show only the charts until then; accept that the answers come late.",
       "why_wrong": "The outage lasts for hours, while users are looking at the dashboard now. Their answers would arrive after they have left, and the stored summary would go unused.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -70,12 +70,12 @@
   "avoid": [
     "Correct option: follows from the charts that do not need Claude, the stored summary, and the figures that change during the day.",
     "Wrong option (stored summary in its usual place): ruled out by the figures that change during the day. Right if the summary described data that no longer changes, such as a closed year.",
-    "Wrong option (smaller model on the same platform): ruled out by every call to Claude on the platform failing. Right if only the larger model were overloaded.",
+    "Wrong option (smaller model through the same API): ruled out by the outage of the Claude API, in which every call failed. Right if only the larger model were overloaded.",
     "Wrong option (queue): ruled out by users who are looking at the dashboard and an outage of several hours. Right for reports that nobody waits for.",
     "Not offered, about as good: hiding the summary and the question box, with a notice that they are unavailable.",
-    "Not offered, a different pattern: failing over to another platform. ccdvp-og-2.1-001 covers it, and the question here is what the page shows when Claude cannot answer.",
+    "Not offered, a different pattern: failing over to Claude on a cloud platform. ccdvp-og-2.1-001 covers it, and the question here is what the page shows when Claude cannot answer.",
     "All four options keep the charts, so that this part alone does not give the answer away.",
-    "The calls fail at once. Do not write about threads, slow pages, timeouts or retries, and do not offer a circuit breaker (ccdvp-og-2.1-002).",
+    "The calls fail immediately. Do not write about threads, slow pages, timeouts or retries, and do not offer a circuit breaker (ccdvp-og-2.1-002).",
     "Do not say in the stem that the summary may mislead users, or that users should be told.",
     "Graceful degradation is in the exam guide only; no official document describes it."
   ]
