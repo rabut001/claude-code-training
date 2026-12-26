@@ -261,7 +261,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | S221 | Anthropic: Migrating our Messages API to Rust | https://www.anthropic.com/research/migrating-api-to-rust | 記事 | 2.3, 4.2, 8.1 |
 | S222 | Anthropic: Eval awareness in Opus 4.6 on BrowseComp | https://www.anthropic.com/research/eval-awareness-browsecomp | 記事 | 5.1 |
 | S223 | Anthropic: Bloom: automated behavioral evaluations | https://www.anthropic.com/research/bloom | 記事 | 5.2 |
-| S224 | Anthropic: Building strong safety evaluations | https://www.anthropic.com/research/building-strong-safety-evaluations | 記事 | 5.1, 5.2 |
+| S224 | Anthropic: Building strong safety evaluations | https://www.anthropic.com/research/building-strong-safety-evaluations | 記事 | 2.3, 5.1, 5.2 |
 | S225 | Anthropic: Introducing advanced tool use for Claude | https://www.anthropic.com/research/advanced-tool-use | 記事 | 1.4 |
 | S226 | Anthropic: Clio: Privacy-preserving insights into AI use | https://www.anthropic.com/research/clio | 記事 | 3.3 |
 | S227 | Anthropic: Patterns and problems in multiagent systems | https://www.anthropic.com/research/multiagent-systems | 記事 | 1.1, 4.1 |
@@ -282,7 +282,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S79, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225 |
 | 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S46, S48, S76, S88 |
 | 2.2 Scale and Throughput Management | S10, S12, S13, S18, S21, S22, S23, S32, S44, S51, S56, S83, S116 |
-| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221 |
+| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221, S224 |
 | 2.4 Retrieval and Knowledge Grounding at Scale | S45, S66, S67, S68, S69, S70, S71, S73, S200, S201, S202, S204, S205 |
 | 3.1 Telemetry and Instrumentation | S42, S52, S68, S80, S81, S82, S87, S94, S117, S160 |
 | 3.2 Production Monitoring and Alerting | S42, S43, S105, S160, S205, S208, S209 |
