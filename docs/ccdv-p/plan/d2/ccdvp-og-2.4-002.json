@@ -10,12 +10,12 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An assistant answers users' questions about why a given payout was late. It runs one embedding search over a company's event records and passes the closest few to Claude, which writes the answer from them. Traces show that Claude receives the payout's own record, which mentions a batch by ID. The batch record mentions another event by ID, and so on through several records to the cause. None of these later records, from the batch record on, mentions the payout, and all of them rank very far down the search results, so answers stop at the batch ID. Each record also mentions many other events as background, and which mention matters differs from case to case. Users prefer a complete answer to a quick one.",
+  "situation": "An assistant answers users' questions about why a given payout was late. It runs one embedding search over a company's event records and passes the closest few to Claude, which writes the answer from them. Traces show that Claude receives the payout's own record, which mentions a batch by ID. The batch record mentions another event by ID, and so on through several records to the cause. None of these later records, from the batch record on, mentions the payout, and all of them rank very far down the search results, so answers stop at the batch ID. Each record also mentions many events unrelated to the delay, and which mention matters differs from case to case. Users prefer a complete answer to a quick one.",
   "keep": [
     "The assistant runs one embedding search and passes the closest few records to Claude, which answers from them.",
     "The chain: Claude receives the payout record, which mentions a batch by ID; the batch record, which Claude does not receive, mentions another event by ID, and so on through several records to the cause.",
     "The later records, from the batch record on, never mention the payout and rank very far down the search results, so answers stop at the batch ID.",
-    "Each record also mentions many other events as background, and which mention matters differs from case to case.",
+    "Each record also mentions many events unrelated to the delay, and which mention matters differs from case to case.",
     "Users prefer a complete answer to a quick one."
   ],
   "withhold": [
@@ -84,7 +84,7 @@
     "Wrong option (more results): ruled out by 'rank very far down the search results'. Right if the later records ranked just below the ones passed on.",
     "Wrong option (hybrid search): ruled out by 'never mention the payout'. Right if the later records carried the payout's ID and the embedding search missed that exact string.",
     "Wrong option (parallel searches): ruled out by the same fact. Keep it clear that the searches are all written from the question and run at once. Right if the question had several separate parts.",
-    "Not offered, closed by the many background mentions: a program that fetches every record that is mentioned, level by level.",
+    "Not offered, closed by the many unrelated mentions: a program that fetches every record that is mentioned, level by level.",
     "Not offered, closed by 'which mention matters differs from case to case': a program that follows a fixed path of IDs.",
     "Not offered, closed by the later records ranking very far down: a reranker over the search results. It is also the correct answer of ccdvp-og-2.4-001.",
     "Not offered, because the same chain has to be read first: writing the cause into each payout record in advance.",
