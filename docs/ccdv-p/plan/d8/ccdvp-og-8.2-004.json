@@ -3,80 +3,74 @@
   "domain": "d8",
   "ts": "8.2",
   "setting": "coding-agents",
-  "material": "process",
+  "material": "fleet-telemetry",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 3,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "A coding agent writes each pull request from a specification. A new Claude session then reviews the diff, and the agent fixes every finding. This repeats, with a new session each time, until a review reports nothing. Only then does an engineer review the pull request. Most pull requests stay in this loop for many rounds. Each round returns about as many findings as the one before, and few of them repeat earlier findings. For comparison, the team ran the same review once on older pull requests, which engineers had approved and which have run in production for a long time without a bug. It returned about as many findings for them.",
+  "ask": "best-approach",
+  "situation": "A platform team built a coding agent with the Agent SDK, and engineers use it in a web console. While Claude works, the console shows Claude's text messages, any permission prompts, and a stop button. The team compares the telemetry of two groups that do similar tasks. For newer engineers, the `tool_decision` events of most accepted edits and commands have the source `user_temporary`. For experienced engineers, most have the source `config`. Experienced engineers also interrupt Claude in far more of their turns, usually to correct its approach. Merged changes from the two groups need rework about equally often. The team wants to strengthen human oversight of the experienced engineers' sessions.",
   "keep": [
-    "The agent writes from a specification, a new session reviews, and the agent fixes every finding.",
-    "The loop ends only when a review reports nothing, and then an engineer reviews.",
-    "The number of findings does not fall from round to round, and few findings repeat.",
-    "The same review returns about as many findings on older pull requests that have run without a bug."
+    "What the console shows while Claude works: text messages, permission prompts, a stop button.",
+    "The two groups do similar tasks; for most accepted edits and commands, the `source` in the `tool_decision` event differs (`user_temporary` against `config`).",
+    "Experienced engineers interrupt more turns, usually to correct Claude's approach.",
+    "Rework of merged changes is about the same in both groups.",
+    "The aim is human oversight of the experienced engineers' sessions."
   ],
   "withhold": [
-    "That a reviewer asked for problems always finds something.",
-    "That the number of findings says nothing about the quality of a pull request.",
-    "What the review prompt asks for, and what kind of findings come back."
+    "What `config` and `user_temporary` mean: that most calls of the experienced engineers are approved without a prompt.",
+    "That these engineers oversee by watching and stepping in, not by approving each call.",
+    "That a call approved without a prompt does not appear in the console while Claude works.",
+    "What the auto mode classifier judges, and what happens at the `max_turns` limit."
   ],
-  "question": "Which change best gets pull requests to the engineers sooner while real bugs are still caught?",
-  "tests": "Verification where generation outpaces review: a reviewer that is asked to find problems finds some in any code, good code included, so a loop that ends at zero findings may never end. The review needs a standard for what counts, and that standard ends the loop.",
+  "question": "Which change would best strengthen human oversight of the experienced engineers' sessions?",
+  "tests": "Human oversight design: more automatic approvals together with more interruptions show a shift from approving each action to monitoring and stepping in, so oversight grows with live visibility and an easy way to redirect the agent, not with more approvals.",
   "correct": [
     {
-      "point": "Limit the review to correctness and the specification's requirements, and pass the pull request on when no such finding is left.",
-      "basis": [
-        "S146"
-      ]
+      "point": "Show each tool call and diff in the console as it happens, and let engineers send a correction while Claude is still working.",
+      "basis": ["S215", "S121", "S111"]
     }
   ],
   "wrong": [
     {
-      "point": "Run the reviews on a more capable model, to find the problems of a pull request in the first round.",
-      "why_wrong": "The review returns as many findings on code that has run without a bug. The later findings are not problems that a weaker model missed, and a better model that is asked for problems still reports some.",
+      "point": "Prompt these engineers for each edit and command, so that a person confirms every call before it runs.",
+      "why_wrong": "The newer engineers already confirm most calls (`user_temporary`), and their changes need just as much rework. The interruptions show that the experienced engineers have not given up oversight. Approving every action adds friction without necessarily adding safety.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": ["S215", "S160"]
+    },
+    {
+      "point": "Run these sessions in `auto` permission mode, so that a classifier reviews the calls that no person confirms.",
+      "why_wrong": "The classifier takes the place of a human approver and blocks risky or unrequested actions. It does not judge whether the approach to the code is right, which is what the engineers correct, and it shows them nothing more.",
       "kind": "knowledge",
-      "trap": "more-capacity",
-      "basis": [
-        "S146"
-      ]
+      "trap": "control-for-other-property",
+      "basis": ["S170", "S211"]
     },
     {
-      "point": "Give each review session the findings of the earlier rounds, to keep it from raising the same points again.",
-      "why_wrong": "Few findings repeat, so there is little to remove. Each session would still look for something new to report.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": [
-        "S146"
-      ]
-    },
-    {
-      "point": "Have the agent split its work into smaller pull requests, to give each review less code to cover.",
-      "why_wrong": "The review reports problems in code that is fine, whatever its size. Each smaller pull request would enter the same loop.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": [
-        "S146"
-      ]
+      "point": "Set a lower `max_turns`, so that Claude stops more often and the engineer checks the work so far.",
+      "why_wrong": "`max_turns` ends the run when a count is reached, whether or not Claude is off course. It is a cap on runaway sessions. Between two stops the engineer sees no more than before and has no better way to step in when it matters.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S111", "S215"]
     }
   ],
   "references": [
-    {
-      "title": "Claude Code: Best practices for Claude Code",
-      "url": "https://code.claude.com/docs/en/best-practices.md"
-    }
+    { "title": "Anthropic: Measuring AI agent autonomy in practice", "url": "https://www.anthropic.com/research/measuring-agent-autonomy" },
+    { "title": "Claude Code: Monitoring", "url": "https://code.claude.com/docs/en/monitoring-usage.md" },
+    { "title": "Claude Code: Choose a permission mode", "url": "https://code.claude.com/docs/en/permission-modes.md" }
   ],
   "avoid": [
-    "Decider: the same review returns as many findings on code that has run without a bug, so a count of zero is not a sign of good code, and waiting for it keeps the loop going.",
-    "Wrong option (more capable model): ruled out by the comparison with the older pull requests. Right if findings had been few there, and if later rounds kept finding bugs that were there from the start.",
-    "Wrong option (findings of earlier rounds): ruled out because few findings repeat. Right if sessions kept raising the same points or contradicted each other.",
-    "Wrong option (smaller pull requests): ruled out because the older pull requests get as many findings although nothing is wrong with them. Right if reviews missed bugs in large diffs, or if fixes kept breaking other parts of a large change.",
-    "Do not write what the review prompt asks for, and do not describe the findings (abstraction layers, tests of inputs that cannot occur): both give the cause away. The explanation says it.",
-    "Not offered, partly right: end the loop after a fixed number of rounds. It gets pull requests out sooner, but the agent still fixes findings that do not matter.",
-    "Not offered, about as good as the correct answer: have a separate step drop every finding that names neither a bug nor a requirement.",
-    "Not offered: merging without the engineer's review, or a confidence score that decides what the engineer sees.",
-    "Do not use the example in the documentation (a rate limiter that is reviewed against a specification file). No numbers of rounds or findings.",
-    "Planned topics nearby: ccdvp-og-8.2-003 (comments that disappear). There the reviewer may say too little; here it says too much."
+    "Do not explain the two `source` values in the stem. Explain them in the note or the explanation: `config` is a decision made automatically, without a prompt; `user_temporary` is a person's approval at a prompt.",
+    "Say 'accepted edits and commands', not all events: `config` is also the source of automatic denials and of calls that are safe by nature.",
+    "Do not write in the stem that oversight has moved, weakened, or stayed the same, or that the engineers cannot see the calls.",
+    "Wrong option (prompt for each call): ruled out by the equal rework and by the interruptions. Right if these engineers hardly ever interrupted and their changes needed more rework, or if the actions could not be undone.",
+    "Wrong option (`auto` mode): ruled out by what the engineers correct, the approach, and by the aim, human oversight. Right if the problem were risky or unrequested commands that run without review.",
+    "Wrong option (`max_turns`): ruled out by how the limit works. Right if sessions ran on without an end.",
+    "Not offered, also sound: plan mode, where a person approves the approach before any edit.",
+    "Not offered, also sound: having Claude ask when it is unsure. The source counts such stops as a form of oversight.",
+    "Not offered, because 7.1-006 tests it: the `canUseTool` callback never receives calls that are already approved.",
+    "Do not mention actions that cannot be undone (7.1-001), a worker's approval (1.1-003), or the review of pull requests (8.2-001 to 8.2-003).",
+    "Do not use the percentages in the source. State degrees in words."
   ]
 }
