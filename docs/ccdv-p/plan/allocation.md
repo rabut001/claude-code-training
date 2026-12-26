@@ -81,3 +81,23 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-2.4-009 | evidence | symptom | single | 12 | grounding practices | 根拠が渡っているなら、直すのは使い方 | background-jobs | trace | 正しい一節は渡っているのに、どこにもない条件が答えに足される | 検索を直す手は誤りになる。引用を付ければ必ず正しい、と書かない |
 
 数の内訳（29問）：型は symptom 12・direct 9・tradeoff 6・knowledge 2、形式は single 27・multi 2。「数値」で決まる問題は0。「ガイド外」は10問（ほかに 2.1-007 は、停止の理由の名前を出すかで決まる）。D2 の36問では、型が direct 11・symptom 16・tradeoff 7・knowledge 2、複数選ぶ問題が3問。形は mechanism 21・evidence 9・fit 6・control 0（捨てた 2.1-008 を除く）。
+
+## D7 Runtime Guardrails and Production Security（20問。2026-12-26 夜。`parallel.md` の「E」）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。ほかの自作の3試験と重なるので外した筋は、`log-d7.md` の表にある。スキルごとに、まとめ資料ができた順に書く。
+
+### 7.1（7問。`b71`）
+
+切り口1・2・5・6・8は使わない（2は ccdvf2612-og-7.1-001・002・004、6は ccdvf2612-og-1.2-005 と重なる。1は12と、5は11と、8は9と原則が近い）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.1-001 | control | direct | single | 9 | approval gates、deterministic enforcement for irreversible actions | 呼び出しを審査するモデルは、承認する人ではない。通した呼び出しは、だれにも届かない | background-jobs | config | 送金は人が承認する決まりなのに、送金のツールが自動審査の設定で、1件がだれにも見られずに実行された | 承認が「多すぎる」話にしない（CCAR-P 2612 サンプル3）。元に戻せるツールの自動審査は残す。金額の境目で決めない（ccarf-og-1.5-001、ccdvf2612-og-1.1-007） |
+| ccdvp-og-7.1-002 | control | symptom | single | 3 | PII redactors | 伏せ字の処理が守るのは、その後ろに流れるものだけ | tool-agent | architecture | ツールの結果の個人情報を、Claude が読む前にフックで伏せているのに、トレースの保管先には残っている | ツールの内容を記録する設定であることを書く。フックの名前では決めない。どちらの枠組みのフックかは、言葉で書く |
+| ccdvp-og-7.1-003 | mechanism | knowledge | single | 4 | hook-based policy enforcement | エラーで落ちたフックは、拒否したことにならない | coding-agents | error-log | リリースのあと、禁じたコマンドが実行される。方針を守らせるフックは、呼ばれるたびにエラーを出している | ガイド外（フックの失敗の扱い）。終了コードの番号と時間切れでは決めない |
+| ccdvp-og-7.1-004 | control | direct | single | 7 | sandboxing that grants tool and web access without exposing production systems | シェルだけの隔離は、同じホストで動くほかの部品（MCP サーバーなど）を囲わない。全体を囲う境界が要る | coding-agents | architecture | シェルのコマンドだけを隔離したエージェントが、ホストで動く MCP サーバーを通じて本番のデータベースに届いた | 「〜せずに」の条件を使う。Bash のサンドボックスだけを正解にしない。ccdvf2612-og-7.2-001・005 と分けるため、「すでにシェルの隔離がある」ところから始め、許可の確認を省く話にしない |
+| ccdvp-og-7.1-005 | mechanism | symptom | single | 10 | refusal handling | 断られた発言を履歴に残すと、次の要求のたびにまた判定される | chat-assistant | trace | 1度断られたあと、その会話だけ、ふつうの質問もすべて断られる。新しい会話は動く | G-2.1-a を守る（別のモデルを選択肢に出さない）。2.1-006（途中の出力を使う）と分ける |
+| ccdvp-og-7.1-006 | control | tradeoff | single | 11 | safety fallbacks、destructive-action prevention | 判定が得られないときに止めるか通すかは、操作ごとに決める | multi-tenant-service | incident | 審査のサービスが混雑で答えないと、エージェントの削除がそのまま通る。読み取りは止められない | 両方の要件（削除は審査なしに通さない、読み取りは続ける）を書く。時間切れの値で決めない |
+| ccdvp-og-7.1-007 | mechanism | tradeoff | single | 12 | false-positive/false-negative tuning、input/output filtering | 1つのしきい値は、2つの誤りを逆向きに動かす。印の付いたものだけをもう一度見れば、そうならない | web-application | eval-results | 速い検査が無害な要求を多く止める。ゆるめると有害なものが通る | 率は言葉で書く。待ち時間が大事なことを書く。検査そのものが断られる話にしない（ccdvf2612-og-7.1-001） |
+
+数の内訳（7問）：形は control 4・mechanism 3、型は direct 2・symptom 2・tradeoff 2・knowledge 1、複数選ぶ問題は0。
