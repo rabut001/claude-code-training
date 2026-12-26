@@ -101,3 +101,19 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-7.1-007 | mechanism | tradeoff | single | 12 | false-positive/false-negative tuning、input/output filtering | 1つのしきい値は、2つの誤りを逆向きに動かす。印の付いたものだけをもう一度見れば、そうならない | web-application | eval-results | 速い検査が無害な要求を多く止める。ゆるめると有害なものが通る | 率は言葉で書く。待ち時間が大事なことを書く。検査そのものが断られる話にしない（ccdvf2612-og-7.1-001） |
 
 数の内訳（7問）：形は control 4・mechanism 3、型は direct 2・symptom 2・tradeoff 2・knowledge 1、複数選ぶ問題は0。
+
+### 7.2（7問。`b72`）
+
+切り口3・8・9・11・12は使わない（3は4と、8は6と、9・11は10と、12は2と近い）。どの問題も、防御をどこに置くかの判断を問う。攻撃の手順と、そのまま使える文面は書かない（道筋は、問いに要る程度の1文にとどめる）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.2-001 | evidence | symptom | single | 1 | memory poisoning | 記憶に保存された指示は、もとの文を読んでいないセッションでも働く | background-jobs | trace | 外から来た1通のメールのあと、関係のない仕入れ先のセッションまで、同じ見慣れない決まりに従う | 外のメールを読むセッションは、共有の記憶を参照するだけと書く。記憶が次のセッションで読み込まれることは書かない |
+| ccdvp-og-7.2-002 | mechanism | symptom | single | 2 | tool poisoning、secure MCP configuration | ツールの説明は、そのツールが呼ばれなくてもエージェントを動かす | tool-agent | trace | 承認したあとで、遠隔のサーバーの説明が変わった。変わったツールは一度も呼ばれていないのに、別のツールの使い方がおかしくなった | 説明が指示として読まれることは書かない |
+| ccdvp-og-7.2-003 | control | direct | single | 4 | the high-risk combination of private data access, untrusted input, and external communication、data exfiltration paths | 取ってくるだけのツールでも、外へ送る口になる | knowledge-assistant | architecture | 顧客のファイルと外のページを読むエージェントを、送信のツールがないので外への口はない、とチームが言う | 「チームが自作した、どのアドレスも開く取得ツール」と書く。公式サンプル3と分けるため、メール、問い合わせ文、別の客の記録を使わない |
+| ccdvp-og-7.2-004 | control | symptom | single | 5 | prompt injection | 敵意のある文の要約は、その指示を次へ運べる | multi-agent | architecture | 外のページを読む役と、記録を更新する役を分けたのに、記録が書き換わった | 正解は、決まった欄だけを渡してアプリが確かめること。「信用しないデータと印を付ける」を正解にしない（ccdvf2612-og-7.1-003） |
+| ccdvp-og-7.2-005 | control | direct | multi | 6 | prompt injection、defense-in-depth mitigations | 利用者が自分で貼った指示は、外から来た内容の検査では分けられない。効くのは、届く範囲と出口 | coding-agents | red-team | 演習で、社員が貼った「準備用」の文に従い、コーディングエージェントがクラウドの鍵を外へ送れた。ツールの結果の検査は何も見つけなかった | 正解は、鍵に届かなくすることと、出口を絞ることの2つ。貼った文の中身は書かない。「コンテナに入れる」だけの答えにしない（ccdvf2612-og-7.2-005） |
+| ccdvp-og-7.2-006 | control | symptom | single | 7 | unsafe-autonomy conditions、attack surface | リポジトリの設定は、モデルが動く前に実行されうる | coding-agents | trace | 外の人のブランチを無人でレビューするエージェントで、ツールの呼び出しもモデルへの要求もないうちに、コマンドが動いた | Agent SDK で動くと書く。ガイド外（設定の読み込み）。設定の値の名前では決めない |
+| ccdvp-og-7.2-007 | mechanism | direct | single | 10 | red-team exercise design | 攻撃が成功したかは、返事の文でなく、起きた結果で測る | eval-pipeline | red-team | 返事を採点するモデルは「成功した攻撃はない」と言うが、外向きの記録では、仕込んだ目印のデータが出ている | 正解は、目印のデータの行き先で採点すること。目印のデータを仕込んでいることは問題文に書いてよいが、採点に使っていないと分かるようにする |
+
+数の内訳（7問）：形は control 4・mechanism 2・evidence 1、型は direct 3・symptom 4、複数選ぶ問題が1。
