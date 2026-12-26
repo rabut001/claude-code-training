@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-6.2-005",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "web-application",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A web application sends each user's question to Claude with the same long set of instructions, and it streams the answer. The instructions are cached. Nearly all requests meet the team's target for the first word. The ones that miss it are the first requests after quiet periods, which often last for hours. In the usage data, those requests show cache writes and no cache reads, while the requests that come soon after them show reads.",
+  "keep": [
+    "Every request carries the same long, cached instructions.",
+    "Only the first requests after quiet periods miss the target for the first word.",
+    "Quiet periods often last for hours.",
+    "Those requests show cache writes and no reads; the ones soon after show reads."
+  ],
+  "withhold": [
+    "That the cache entry expires when it is not used.",
+    "How long an entry lives."
+  ],
+  "question": "Which change would best bring these first requests within the target?",
+  "tests": "Cache checkpointing: an entry expires when it is not used, so the first request after a quiet period waits while the prompt is processed again, unless something keeps the entry warm.",
+  "correct": [
+    {
+      "point": "Send the instructions regularly during quiet periods in a request that generates no output, so that their cache entry stays available.",
+      "basis": [
+        "S51",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the instructions once after each deployment in a request that generates no output, so that the cache is filled before the first user arrives.",
+      "why_wrong": "The entry it writes expires in the next quiet period, so the requests after that still miss.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Keep a pool of open connections to the API during quiet periods, so that the first request does not have to spend time connecting again.",
+      "why_wrong": "The cache write with no read shows that the long instructions are processed again; an open connection does not change that.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Add a second cache breakpoint partway through the instructions, so that a first request can still match the earlier part of them.",
+      "why_wrong": "The instructions did not change; after a quiet period no entry is left to match at any breakpoint.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (once after each deployment): ruled out by misses after every quiet period. Right if only the first request after a deployment were slow.",
+    "Wrong option (open connections): ruled out by cache writes with no reads. Right if those requests read the cache and were still slow to begin.",
+    "Wrong option (second breakpoint): ruled out because the same instructions are sent every time. Right if a later part of the instructions changed between requests.",
+    "Not offered, the other documented fix: the longer cache lifetime. Quiet periods often last for hours, so it would not cover them all.",
+    "Not offered: a shorter set of instructions.",
+    "Do not mention price or the cost of the regular requests (that is 6.1).",
+    "Do not write that the entry expired or give a lifetime.",
+    "Keep the breakpoint out of the question text: CCDV-F 2612 sample 2 is about a misplaced breakpoint."
+  ]
+}
