@@ -64,9 +64,9 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 番号 | 資料 | URL | 種類 | 主なスキル |
 |---|---|---|---|---|
 | S45 | Claude API: Context windows | https://platform.claude.com/docs/en/build-with-claude/context-windows.md | Claude API | 1.4, 2.1, 2.4 |
-| S46 | Claude API: Compaction | https://platform.claude.com/docs/en/build-with-claude/compaction.md | Claude API | 1.4 |
+| S46 | Claude API: Compaction | https://platform.claude.com/docs/en/build-with-claude/compaction.md | Claude API | 1.4, 2.1 |
 | S47 | Claude API: Threshold compaction | https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md | Claude API | 1.4 |
-| S48 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 1.4 |
+| S48 | Claude API: Context editing | https://platform.claude.com/docs/en/build-with-claude/context-editing.md | Claude API | 1.4, 2.1 |
 | S49 | Claude API: Memory tool | https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md | Claude API | 1.2, 1.4 |
 | S50 | Claude API: Mid-conversation messages | https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md | Claude API | 1.4 |
 | S79 | Claude API: Prefix checks on thinking blocks | https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md | Claude API | 1.4, 2.3 |
@@ -280,7 +280,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 1.2 Durable Execution and State Management | S49, S92, S93, S112, S113, S114, S116, S175, S201, S216, S217, S218 |
 | 1.3 Architecture Selection at Scale | S31, S32, S90, S110, S200, S201, S217, S218 |
 | 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S79, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225 |
-| 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S76, S88 |
+| 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S46, S48, S76, S88 |
 | 2.2 Scale and Throughput Management | S10, S12, S13, S18, S21, S22, S23, S32, S44, S51, S56, S83, S116 |
 | 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221 |
 | 2.4 Retrieval and Knowledge Grounding at Scale | S45, S66, S67, S68, S69, S70, S71, S73, S200, S201, S202, S204, S205 |
