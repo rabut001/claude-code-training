@@ -29,8 +29,8 @@
 - 次にすること：関門①の答えを `approval.md` と「2」に書き、反映する（`docs/authoring/setup.md` の「8」の4から）。そのあと `main` へのマージを頼み、`app/ccdv-p-batches` を作って工程1へ
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
-- 控えてある直し：用語の補足6件の文面（`approval.md` の「4」）。承認のあとに `docs/authoring/terms.json` を直し、選んだ用語の `exams` に `ccdv-p` を足す
-- ユーザーの答え待ち：`approval.md` の「1」
+- 控えてある直し：用語の補足6件の文面（`approval.md` の「4」）。承認のあとに `docs/authoring/terms.json` を直す
+- ユーザーの答え待ち：`approval.md` の「1」と、HHS の3ページ（用語 HIPAA・ePHI・BAA の確認）
 
 ## 2. 決めたことと、関門の記録
 

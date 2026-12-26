@@ -21,7 +21,7 @@
 |---|---|---|
 | 1つ選ぶ | 165 | 4択 |
 | 複数選ぶ | 15 | 5択で2つ選ぶ。作り方は作問ガイドの「6-1」。1スキルに1問までを目安に、独立した対策が2つ要る話（多層の防御、復旧と再発防止など）に置く |
-| ドロップダウン | 使わない | 本番に出るかは分からない（2026-12-26、ユーザー）。出ると分かったら見直す |
+| ドロップダウン | 使わない | 本番に出るかは分からない（ユーザーも、読んだ受験体験記も。2026-12-26）。関門②で見直す |
 
 ## 3. 場面の作り方
 
@@ -61,6 +61,7 @@
 
 - 名前、版の文字列、番号、初期値、価格、規制名、提供面（Bedrock など）の対応、統計や分類の名前で決めない。名前を材料として見せるのはよい。
 - 応答やエラーの値の**意味を読み取らせる**のは、決め手にしてよい（`stop_reason` の `refusal` など）。
+- 混雑（rate limit）・過負荷・拒否・長さ切れ・コンテキスト超過の区別と、それぞれの意味は、知っているものとする。問題文で意味を説明しなくてよい（番号や文字列だけを問う問題にはしない）。
 - 選択肢は、機能の名前でなく**効き目**で書く。ガイドが名前を挙げるものは、効き目と一緒なら使ってよい。
 - 解くのに要る仕組みは、組織が調べた事実として問題文に書く。規制は、名前でなく義務の中身を書く。
 - 存在しない名前（`nonexistent-feature`）を使わない。
@@ -96,7 +97,7 @@ p95、p99、CI、OCR、SLI、SLO、SLA、エラーバジェット、SRE、OpenTe
 | 番号 | 題名（ガイドの表記） | 主な型 | 見せる材料の目安 | 問題数 |
 |---|---|---|---|---|
 | 1.1 | Multi-Agent Orchestration | tradeoff | trace、architecture | 8 |
-| 1.2 | Durable Execution and State Management | direct | architecture、incident | 7 |
+| 1.2 | Durable Execution and State Management | direct | architecture、incident | 8 |
 | 1.3 | Architecture Selection at Scale | tradeoff | metrics、cost-usage | 7 |
 | 1.4 | Context and Memory Architecture | tradeoff | trace、cost-usage | 8 |
 | 2.1 | Reliability Engineering for Claude Services | tradeoff | error-log、metrics | 9 |
@@ -108,7 +109,7 @@ p95、p99、CI、OCR、SLI、SLO、SLA、エラーバジェット、SRE、OpenTe
 | 3.3 | Trace Analysis at Scale | symptom | fleet-telemetry | 7 |
 | 4.1 | Complex Failure Diagnosis | symptom | trace、error-log | 9 |
 | 4.2 | Incident Response and Learning Loops | tradeoff | incident、process | 9 |
-| 5.1 | Evaluation System Design | tradeoff | eval-results、process | 8 |
+| 5.1 | Evaluation System Design | tradeoff | eval-results、process | 7 |
 | 5.2 | LLM-as-Judge Engineering | symptom | eval-results | 7 |
 | 5.3 | Online Quality Measurement | symptom | metrics、eval-results | 7 |
 | 6.1 | Cost Architecture at Scale | tradeoff | cost-usage | 7 |
