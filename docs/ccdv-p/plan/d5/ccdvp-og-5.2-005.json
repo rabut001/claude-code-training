@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-5.2-005",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "shared-gateway",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Several applications call Claude through a shared gateway, which also runs one judge model that scores a daily sample of each application's answers. Every caller, including the judge, names its model by an alias, which the platform team moves to newer model versions over time. In one week, the scores of all the applications fell, although no application's prompts or underlying model had changed. People who check some of each application's answers every week saw no change in quality.",
+  "keep": [
+    "One judge model behind the gateway scores the answers of all the applications.",
+    "Every caller, including the judge, names its model by an alias that the platform team moves to newer versions.",
+    "The applications' prompts and models had not changed.",
+    "The weekly checks by people showed no change in quality."
+  ],
+  "withhold": [
+    "That the judge's alias had moved to a newer version.",
+    "That the judge, and not the applications, had changed."
+  ],
+  "question": "Which change best makes the scores reliable again?",
+  "tests": "Judge drift across model versions: when unrelated applications that share a judge move together and people see no change, suspect the judge. Test it on a fixed human-labeled set and pin its model.",
+  "correct": [
+    {
+      "point": "Test the judge on a fixed set of human-labeled answers, and pin it to a model ID whose verdicts match those labels.",
+      "basis": [
+        "S01",
+        "S224",
+        "S34",
+        "S166"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Compare each application's traces from before and after that week, and repair the step at which its answers began to get worse.",
+      "why_wrong": "The applications did not change and people saw steady quality, so there is no worse step to find.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Score a larger daily sample from each application, so that a few weak answers no longer pull a whole day's score down.",
+      "why_wrong": "A fall in every application at once is not sampling noise; a larger sample would show the same fall more precisely.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Reset each application's baseline to the new score level, so that later changes are measured from where the scores now stand.",
+      "why_wrong": "Nobody has shown that the new scores match people's judgment, and the next change of the judge would shift them again.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude API: Model IDs and versioning",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (traces of each application): ruled out by the unchanged applications and the steady human checks. Right if one application's scores had fallen and people had seen worse answers too.",
+    "Wrong option (larger daily sample): ruled out by all the scores falling together. Right if single applications' scores went up and down from day to day.",
+    "Wrong option (reset the baseline): ruled out by the human checks, which the new scores contradict. Right if the judge had been changed on purpose and its new verdicts had been checked against labels.",
+    "Not offered, a form of the correct option: move the judge's alias back to the earlier version.",
+    "Do not say in the stem that the judge's alias moved, that the judge changed, or that a new version grades more strictly.",
+    "Near our CCAR-P items on a new judge model and on comparing months scored by different judges: here the question is where a fall shared by all the applications comes from."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-5.1-007",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "long-running-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An agent migrates code for hours at a time, in a loop with a system prompt, tools, and a turn limit. To compare models, the team sends each evaluation task as a single API request without tools, and grades the reply. A new model scored higher than the current one, so the team switched to it and changed nothing else. In production, the agent now completes fewer migrations than before.",
+  "keep": [
+    "The agent runs in a loop with a system prompt, a set of tools, and a limit on turns.",
+    "The evaluation sends each task as a single API request without tools, and grades the reply.",
+    "The new model scored higher, and only the model was changed.",
+    "The agent now completes fewer migrations."
+  ],
+  "withhold": [
+    "That the evaluation tested something other than the agent that runs in production.",
+    "That a result belongs to the model and its setup together."
+  ],
+  "question": "Which change to the evaluation would best predict how the next model performs in this agent?",
+  "tests": "Release criteria for model and agent changes: a result belongs to the model together with its harness (system prompt, tools, limits). Run the gate on the configuration that will be deployed.",
+  "correct": [
+    {
+      "point": "Run each model in the agent's own loop, with its prompt, tools, and turn limit, and grade the finished migrations.",
+      "basis": [
+        "S01",
+        "S205",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the production system prompt and the tool definitions to each request, and grade the first reply that the model gives.",
+      "why_wrong": "One reply does not show how the model uses tool results or keeps going over many turns, which is where migrations succeed or fail.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S205",
+        "S224"
+      ]
+    },
+    {
+      "point": "Build the evaluation tasks from recent production migrations, and send each one to the model as a single request.",
+      "why_wrong": "The tasks would be realistic, but the model would still answer once, without tools or a loop.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Send each request several times to both models, and compare the averages so that chance has less effect on the scores.",
+      "why_wrong": "The scores would be steadier, but they would still measure single replies and not the work of the agent.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from an evaluation without tools or a loop, and an agent that needs both.",
+    "Wrong option (prompt and tool definitions, first reply), the most tempting: right if the product made one call and used only the first reply.",
+    "Wrong option (tasks from production): right if the evaluation already ran the agent, but on tasks unlike the real ones.",
+    "Wrong option (several runs): right if the two models had scored close together and the order changed from run to run.",
+    "Not offered, a release step and not an evaluation (2.3): moving a small share of the work to the new model first.",
+    "Not offered: adjusting the prompt for the new model. It may be the next step, but the question is how to evaluate.",
+    "Only the model changed, so this is not about separating changes that shipped together (ccdvp-og-2.3-005).",
+    "Do not quote the difference in points that S224 reports."
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-5.1-006",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "document-pipeline",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A pipeline uses Claude to extract fields from several types of documents, and other systems load the fields of every type automatically. Under the release plan, a new prompt ships when its overall score on the evaluation set beats that of the current prompt. The latest prompt met this rule and shipped, but extraction from handwritten forms, one of the less common types, became clearly worse. The evaluation results had already shown this drop.",
+  "keep": [
+    "Other systems load the fields of every type automatically.",
+    "The rule: ship when the overall score is higher than that of the current prompt.",
+    "The latest prompt met the rule and shipped; handwritten forms, a less common type, became clearly worse.",
+    "The evaluation results already showed the drop for that type."
+  ],
+  "withhold": [
+    "That the overall score hides a loss in a small group.",
+    "That common types move the overall score more."
+  ],
+  "question": "Which release rule would best keep a prompt like this one from shipping?",
+  "tests": "Release criteria for prompt changes: an average can rise while one slice gets worse. Set a minimum for each slice before the run, and make it a condition of release beside the overall score.",
+  "correct": [
+    {
+      "point": "Set a minimum score for every document type from the current prompt's results, and ship only if every type reaches it.",
+      "basis": [
+        "S01",
+        "S224",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Weight each type's score by its share of production traffic, and ship only if the weighted overall score goes up.",
+      "why_wrong": "Handwritten forms are less common, so their loss would count for little, and the prompt would still ship.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Enlarge the evaluation set with more documents in the same mix, so that a rise in the overall score is less likely to be chance.",
+      "why_wrong": "The rise was not the problem. With the same mix, the overall score would still rise, and the prompt would still ship.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Ship when the overall score goes up, and list every type whose score dropped in the release report for a later fix.",
+      "why_wrong": "The drop would be visible, but the prompt would still ship and other systems would load the worse fields.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from an overall gain together with a drop in one type that the results already showed.",
+    "Wrong option (weight by traffic), the most tempting: right if the only aim were the average quality over all documents.",
+    "Wrong option (larger set, same mix): right if repeated runs gave different overall scores.",
+    "Wrong option (report the drop): right if a loss in one type could wait for a later fix.",
+    "The correct option takes the minimum from the current prompt's results, so that it is certain to block this prompt. Not offered, the same rule in other words: no type may score lower than under the current prompt.",
+    "Not offered, a way to use this prompt and not a rule: route handwritten forms to the old prompt. The team would still need a result for each type to know when to do it.",
+    "Not offered: an equal number of documents of each type. A loss could still be offset by other types, but it might also block this prompt.",
+    "Do not give percentages or counts. Do not turn this into how to sample documents (ccarf-og-5.5-002, ccarp2612-og-4.2-003)."
+  ]
+}

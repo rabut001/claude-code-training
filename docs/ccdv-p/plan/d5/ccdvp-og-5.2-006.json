@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-5.2-006",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An eval pipeline uses a judge model to score a Claude support assistant's answers on a numeric scale. Answers at or above a pass score that the developers chose count as passed. To check the judge, experts ranked a sample of answers from worst to best and marked each one pass or fail. The judge's scores give almost the same order. Many answers that the pipeline passed, however, had been failed by the experts.",
+  "keep": [
+    "The developers chose the pass score.",
+    "The experts both ranked the sampled answers and marked each one pass or fail.",
+    "The judge's scores give almost the same order as the experts' ranking.",
+    "The pipeline passed many answers that the experts failed."
+  ],
+  "withhold": [
+    "That the pass score is too low.",
+    "That the judge itself needs no repair."
+  ],
+  "question": "Which change best brings the pipeline's pass/fail results into line with the experts?",
+  "tests": "Calibration: ranking well and passing the right answers are separate properties. When the order already matches people's, set the cut-off from human labels and leave the judge alone.",
+  "correct": [
+    {
+      "point": "Set the pass score from the experts' labels, and confirm it on labeled answers that were not used to set it.",
+      "basis": [
+        "S01",
+        "S223",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rewrite the rubric with a detailed description of each score, so that the judge tells neighboring levels of quality apart.",
+      "why_wrong": "The judge already orders the answers as the experts do; the pass score would still be the developers' own choice.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Move the judge to a more capable model that separates good answers from bad ones more accurately, and rerun the check on the same sample.",
+      "why_wrong": "The order shows that the judge already separates them; the line between pass and fail is in the wrong place.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S223"
+      ]
+    },
+    {
+      "point": "Have the judge compare answers in pairs instead of scoring each one alone, so that every answer is measured against another.",
+      "why_wrong": "Pairs give an order, which is already right, and say nothing about where passing begins.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Bloom: automated behavioral evaluations",
+      "url": "https://www.anthropic.com/research/bloom"
+    },
+    {
+      "title": "Claude API: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (more detailed rubric): ruled out by 'almost the same order'. Right if the judge's order differed from the experts' on one kind of answer.",
+    "Wrong option (more capable judge): ruled out by the same fact. Right if the judge's order had little to do with the experts'.",
+    "Wrong option (comparison in pairs): ruled out by the same fact. Right if the task were to choose the better of two versions.",
+    "Not offered, about as good as the correct option: raise the pass score until the pipeline passes the same share of answers as the experts.",
+    "Give no scores and no pass mark in numbers. Do not say in the stem that the pass score is too low.",
+    "Differs from 5.1-006 (minimum scores for each kind of document): here one pass score for single answers is set from human labels."
+  ]
+}
