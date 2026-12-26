@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-7.3-002",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "background-jobs",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A nightly production job and several test jobs run in the same Kubernetes cluster. They call Claude through workload identity federation, and each job presents an identity token whose subject names its namespace and its own account. One federation rule accepts tokens with the subject prefix `system:serviceaccount:*` and maps them to the production service account at Anthropic. A usage review shows that a test job, configured with this rule by mistake, called Claude as the production service account for several days.",
+  "keep": [
+    "The production job and the test jobs run in one cluster.",
+    "The subject of each token names the job's namespace and account.",
+    "The rule's subject prefix, and the service account that it maps to.",
+    "A test job called Claude as the production service account."
+  ],
+  "withhold": [
+    "That the prefix matches every workload in the cluster.",
+    "That the match condition is what let the test job in."
+  ],
+  "show": [
+    "system:serviceaccount:*"
+  ],
+  "question": "Which change best prevents other jobs in the cluster from acting as the production service account?",
+  "tests": "Workload identity federation: the rule's match conditions decide who may become the service account, so they must single out the workload.",
+  "correct": [
+    {
+      "point": "Match only the production job's exact subject in this rule, and give the test jobs a separate rule and service account.",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Shorten the lifetime of the access tokens that this rule issues, so that a job using it by mistake soon loses its access.",
+      "why_wrong": "The rule still admits the job, so it exchanges its identity token again and gets a new access token.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S86"
+      ]
+    },
+    {
+      "point": "Create a second rule and service account for the test jobs, put its ID in their configuration, and leave the production rule as it is.",
+      "why_wrong": "The production rule still accepts every subject in the cluster, so any job that names it still becomes the production service account.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S86"
+      ]
+    },
+    {
+      "point": "Add an audience condition to this rule, so that it accepts only identity tokens that were issued for use with Anthropic.",
+      "why_wrong": "The audience names the service that a token is meant for, not the job that holds it. A test job that calls Claude has a token for the same audience.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S86"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Workload identity federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (second rule, production rule unchanged): the most tempting. It corrects this one mistake and leaves the production rule open. Right if the question were only how to give the test jobs an identity.",
+    "Wrong option (shorter lifetime): right if the concern were a stolen access token.",
+    "Wrong option (audience condition): right if tokens issued for another service were being presented.",
+    "Not offered, about as good as the correct option: a prefix limited to the production namespace, a match on exact claim values, a separate cluster with its own issuer.",
+    "Do not say in the stem that the prefix is too broad. Show it as it is configured.",
+    "Two things are called a service account. Say 'the production service account at Anthropic' for the target, and only 'its own account' for the Kubernetes side.",
+    "No attacker: the test job used the rule by mistake."
+  ]
+}
