@@ -110,7 +110,7 @@
 
 ## スキルごとの資料
 
-試験ガイド（S01）は、すべてのスキルの根拠なので省く。公式資料に記述がないスキルは「ガイドだけ」と書く。まとめ資料を書き直すスキルで15件を超えたもの（5.1）は、先に読むものを太字にした。
+試験ガイド（S01）は、すべてのスキルの根拠なので省く。公式資料に記述がないスキルは「ガイドだけ」と書く。まとめ資料を書き直すスキルで15件を超えたもののうち、5.1 は、先に読むものを太字にした。
 
 | スキル | 資料 |
 |---|---|
@@ -137,7 +137,7 @@
 | 4.3 Structured output with tool use and JSON schemas | S16, S17, S39, S50, S51, S53, S54, S55, S57, S61, S62, S63, S66, S75 |
 | 4.4 Validation, retry, feedback loops | S16, S17, S39, S40, S50, S51, S52, S53, S55, S57, S61, S62, S64, S69, S72, S80, S84 |
 | 4.5 Batch processing | S11, S12, S14, S16, S17, S40, S53, S59, S60, S64, S65, S72 |
-| 4.6 Multi-instance and multi-pass review | S12, S13, S15, S16, S17, S18, S61, S64, S65, S68, S69, S72, S80, S83, S84 |
+| 4.6 Multi-instance and multi-pass review | S12, S13, S15, S16, S17, S18, S29, S61, S64, S65, S68, S69, S72, S80, S83, S84, S102 |
 | 5.1 Conversation context | S12, S15, **S24**, **S31**, **S32**, S33, S34, S40, **S41**, **S56**, **S61**, **S65**, **S66**, **S73**, **S74**, S76, S77, **S81**, **S82**, **S83** |
 | 5.2 Escalation and ambiguity | S21, S31, S33, S34, S35, S36, S40, S61, S62, S63, S64, S68, S69, S72, S80, S83, S84 |
 | 5.3 Error propagation | S13, S31, S32, S34, S36, S40, S52, S62, S70, S80, S81, S82 |
