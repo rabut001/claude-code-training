@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-4.2-005",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "tool-agent",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An agent that the team runs in its own loop helps warehouse staff. It calls one tool to look up stock and another to correct stock counts, and both tools use the same inventory service. A configuration file lists the tools that the loop offers to Claude and runs. Since a change in the inventory service, some corrections have been written to the wrong item. Traces show that Claude's calls name the right item every time. The lookups still return correct results, and staff need them all day. The team that owns the service is working on a repair.",
+  "keep": [
+    "The team runs the loop, and a configuration file lists the tools that it offers and runs.",
+    "Both tools use the same inventory service.",
+    "Claude's calls name the right item; the wrong item appears only in what the service writes.",
+    "The lookups are correct and in use."
+  ],
+  "withhold": [
+    "That removing one tool is enough.",
+    "That a prompt instruction does not enforce anything."
+  ],
+  "question": "Which response best stops the wrong corrections and keeps the lookups running until the service is repaired?",
+  "tests": "Mitigation: use the narrowest switch that surely stops the harm, and put it outside the model.",
+  "correct": [
+    {
+      "point": "Take the correction tool out of the configuration, so that the loop neither offers it to Claude nor runs a call to it.",
+      "basis": [
+        "S01",
+        "S119"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "State in the system prompt that corrections are suspended, so that Claude asks staff to wait and does not call the tool.",
+      "why_wrong": "The tool is still offered and still runs, so nothing stops a call that Claude makes in spite of the instruction.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Withdraw the agent's credentials for the inventory service, so that no request from the agent can change a count.",
+      "why_wrong": "The lookups use the same service, so they would stop as well.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": []
+    },
+    {
+      "point": "Have the loop hold each correction until a person approves it, so that calls with the wrong item are turned down.",
+      "why_wrong": "The calls already name the right item. The error happens in the service after the approval.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (system prompt): ruled out by 'stops', since an instruction is not enforced. Right for a preference that may sometimes be missed.",
+    "Wrong option (credentials): ruled out by the lookups using the same service. Right if every use of the service did harm.",
+    "Wrong option (approval): ruled out by Claude's calls naming the right item. Right if Claude sometimes chose the wrong item.",
+    "The final question states the two aims in positive words, not as a 'without' condition (used only for 7.1).",
+    "Not offered: rolling back the agent, which did not change. Rollback is already a wrong option in 4.2-002 and 4.2-003.",
+    "Do not ask how to repair the counts that are already wrong (4.2-006 covers stored results).",
+    "Do not send customer data outside (CCDV-P sample 3), and do not make this a permanent guardrail (7.1)."
+  ]
+}
