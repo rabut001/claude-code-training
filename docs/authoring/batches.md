@@ -114,6 +114,7 @@ JSON は、全体を画面に出さず、要る欄だけを出す（`python3 -c`
 - 問題も記録も `app/<試験ID>-batches`（`~/repos/claude-code-training.claude`）に置く。**公開まで `main` にマージしない。** 和訳の受け渡しは `translation.md` の「2」「3」。
 - その試験だけのことは、`exam.md` を `app/<試験ID>-batches` で直す。
 - **共通のもの**（`docs/authoring/`、スキル、サブエージェントの定義、`tools/`）は、試験のブランチで直さない。公開まで `main` に入らず、ほかの試験に届かないため。
+  - **共通に上げる前に、性格の違う試験でも効くかを考える。** 1つの試験の感想から決めたことは、`exam.md` に置く。
   1. 急がないものは `log.md` の「共通の手順に上げるか」に書き、分野の終わりか関門の反映でまとめる。
   2. 統合用のフォルダで `git worktree add ../claude-code-training.claude-docs -b app/authoring-<内容> main` を行い、そこで直す（同じ名前の worktree が残っていたら、その中で `main` から新しいブランチを作る）。`docs/authoring/authoring-guide.md` など、共通の取り決め（`AGENTS.md` の「2」の一覧）は、先にユーザーの承認を得る。
   3. `./dev check` を通してコミットし、**ユーザーに `main` へのマージを頼む。**

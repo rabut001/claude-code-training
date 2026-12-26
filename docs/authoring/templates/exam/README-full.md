@@ -65,9 +65,11 @@
 
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程1に進まない）
 - ブランチ：`app/<試験ID>-setup`
-- 読むもの：`docs/authoring/setup.md`（最新の試験ガイドのたどり方も、ここにある）
-- 書くもの：`exam.md`、`exam.json`、`terms.json`、`plan/targets.json`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/<試験ID>.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
+- 順番：ガイドを確かめる → **問題の性格を読み取る** → 値を決める → 見本を作り、公式サンプルと比べる → 承認を頼む
+- 読むもの：`docs/authoring/setup.md`（最新の試験ガイドのたどり方も、ここにある）、`docs/authoring/character.md`
+- 書くもの：`exam.md`、`exam.json`、`terms.json`、`plan/targets.json`、`review/samples.md`、`inherit.md`、`approval.md`、`sources.md`（この試験と近い試験のガイドだけ）、`data/exams/<試験ID>.json`、`data/editions.json`、`docs/authoring/terms.json`、`AGENTS.md` の「3」の表の1行、このファイルの「2」
 - 終わりの条件：
+  - `exam.md` の「0」「11」が、2人の読み取りから書いてある。見本が、公式サンプルと比べる目安を満たした
   - 引き継ぐ表の「使う」とした行を、すべて移す先に書いた。用語の補足の全件を確かめた
   - ユーザーが承認し、「2」に記録した。`./dev check` が通る
   - ユーザーが `main` にマージし、`main` から `app/<試験ID>-batches` を作った
@@ -99,13 +101,13 @@
 - 担当：Claude。割り当てと確認役への受け渡しは指揮役、計画と英文はサブエージェント `question-writer`（1スキルに1つ）、計画の確認は現場の確認役（別の新しいサブエージェント）
 - 読むもの：指揮役は `docs/authoring/plan-loop.md`、`exam.md`、`plan/targets.json`、その分野のまとめ資料の Question angles。サブエージェントの読むものは、その定義にある
 - 書くもの：`plan/allocation.md`、`plan/d<N>/<問題ID>.json`、`data/questions/<試験ID>/`（`ja` 以外）、「注意」の英文（`data/doc-gaps/<試験ID>/`。差の区分が `guide` の問題があれば）、`log.md` の「計画の確認」
-- 終わりの条件（1スキルごと）：割り当てた問題の計画が確認役を通り、英文がコミットされ、確認ツールにエラーがない。続けて、同じスキルのレビューに進む（試作では、試作の全スキルの英文がそろってから、まとめて `pilot` のレビューに進む）
+- 終わりの条件（1スキルごと）：割り当てた問題の計画が、「この試験らしさ」（`exam.md` の「11」）と確認役を通り、英文がコミットされ、確認ツールにエラーがない。続けて、同じスキルのレビューに進む（試作では、試作の全スキルの英文がそろってから、まとめて `pilot` のレビューに進む）
 
 ### 工程5 試作
 
 - 担当：Claude が指揮し、サブエージェントと Codex に頼む（役の表は `docs/authoring/review.md` の「1」）。ユーザーが作風を確かめる（**関門②。反映するまで工程6に進まない**）
 - 進め方：スキル `author-batches`（試験ID を渡す）。試作の分野で、試作の問題だけを1つのバッチ `pilot` にする
-- 順番：工程4 → レビューと直し → 全問が合格 → 和訳と確認（工程7と同じ手順）→ 確認用のページ → 関門② → 反映
+- 順番：工程4 → レビューと直し → 全問が合格 → 公式サンプルと比べる（`docs/authoring/character.md` の「5」）→ 和訳と確認（工程7と同じ手順）→ 確認用のページ → 関門② → 反映
 - 書くもの：問題とその和訳、`review/pilot.md`、`review/verdicts.json`、`review/realism.json`、`review/translation-notes.md`、`review/translation.md`、`review/style-check.md`、`review/supplements.md`（一覧にない補足が要るときだけ）。反映は `exam.md`、`exam.json`、`plan/targets.json` と、`docs/authoring/checks.md`（別のブランチで直す。`docs/authoring/batches.md` の「7」）
 - 終わりの条件：試作の全問が合格し、和訳が `checked` になり、ユーザーが作風を確かめた。指摘を反映し、直した問題をユーザーがもう一度見た。`exam.md` の語数を確定した
 
@@ -137,5 +139,5 @@
 
 - 担当：Claude が案を作り、共通の取り決めを変えるときはユーザーが承認する
 - 読むもの：`docs/authoring/release.md` の振り返りの節、`log.md`、`exam.md`、`review/`、このファイル
-- 書くもの：`inherit.md` の「1」の残りの列と「2」、`docs/authoring/` の手順書、`checks.md`、`templates/`（このひな形と、`exam.md` の項目の候補を含む）への反映
+- 書くもの：`inherit.md` の「1」の残りの列と「2」、`docs/authoring/` の手順書、`checks.md`、`forms.md`、`lessons.md`、`templates/`（このひな形を含む）への反映
 - 終わりの条件：`inherit.md` を埋めた。上げるものを反映した（または、ないと「2」に記録した）。「1」の工程をすべて「完了」にした

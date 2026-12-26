@@ -50,7 +50,7 @@
 ### 工程0 取り決め
 
 - 担当：Claude が案を作り、ユーザーが承認する（関門①。承認まで工程0-2に進まない）
-- 読むもの：`docs/authoring/setup.md`、公式の資格ページからたどった最新の試験ガイド、旧版の試験ガイド、`exam.md`、`targets.json`、`data/exams/<旧版の試験ID>.json`、`AGENTS.md` の試験の一覧
+- 読むもの：`docs/authoring/setup.md`、`docs/authoring/character.md`（性格が旧版と変わっていないかを確かめる。変わったときだけ、見本を見せる）、公式の資格ページからたどった最新の試験ガイド、旧版の試験ガイド、`exam.md`、`targets.json`、`data/exams/<旧版の試験ID>.json`、`AGENTS.md` の試験の一覧
 - 書くもの：旧版のものをもとにした `exam.md`、`exam.json`、`terms.json`、`targets.json`、新しい試験の `data/exams/<試験ID>.json`、このファイルの「2」。`AGENTS.md` の試験の一覧に1行足す
 - 終わりの条件：ユーザーが承認し、「2」に記録した。`./dev check` が通る
 

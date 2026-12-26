@@ -13,12 +13,12 @@ omitClaudeMd: true
 
 次の順に読む。ほかに読んでよいのは、`plan.md` が指すものだけ。**手順書は、書いてある節だけを読む**（ファイルの全部を `cat` しない。`./dev sections` が、その節だけを出す）。
 
-1. `docs/<試験ID>/exam.md`（この試験だけの決まり）
+1. `docs/<試験ID>/exam.md`（この試験だけの決まり。**「0」がいちばん大事**）
 2. 作問ガイド（ドロップダウンと複数選ぶ問題があれば `6` も）：`./dev sections docs/authoring/authoring-guide.md 1 2 3 4 5-1 5-3 5-4 7`
-3. 計画の書き方と例：`./dev sections docs/authoring/plan.md 1 2 3 4 5` と `docs/authoring/plan-examples.md`
+3. 計画の書き方：`./dev sections docs/authoring/plan.md 1 2 3 4 5`。形の作り方：`./dev sections docs/authoring/forms.md 1 <自分の形の節>`。例：自分の形のものだけ（`./dev sections docs/authoring/plan-examples.md <番号>`。`evidence` は `2`、`mechanism` は `3`。ほかの形にはまだない）
 4. `./dev sections docs/<試験ID>/notes/00-exam.md 3 5`（判断の原則、サンプルの作風）と `docs/<試験ID>/notes/ts/<スキル>.md`
 5. `docs/<試験ID>/plan/allocation.md` の、自分のスキルの行と、同じ分野の「題材」の列
-6. 現場と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
+6. 場面と材料の一覧（`python3 -c "import json; t=json.load(open('docs/<試験ID>/plan/targets.json')); print(t['settings'], t['materials'])"`）と、`docs/<試験ID>/sources.md` のうち `references` に使う行
 7. 計画の形：`docs/authoring/templates/plan.json`（`domain` と分野のフォルダ名は、`d2` のように小文字）
 8. 確認項目：`./dev sections docs/authoring/checks.md 1 2 3 6`（書いたあとに、1項目ずつ当てはめる）
 
@@ -51,6 +51,6 @@ omitClaudeMd: true
 
 日本語で、問題ごとに短く書く。
 
-- 計画：何が答えを決めるか（どの事実か）。問題文がなければ選ばれそうな誤りと、退ける事実。**見つけたもっと簡単な手と、どう片づけたか。** 割り当てと変えたところ。**正解の手そのものを裏付ける資料があるか**（番号。なければ、そう書く）。残った警告と理由
+- 計画：何が答えを決めるか（どの事実か）。いちばん選ばれそうな誤りと、外れる理由。**`exam.md` の「11」への答え（「いいえ」を直した所）。****見つけたもっと簡単な手と、どう片づけたか。** 割り当てと変えたところ。**正解の手そのものを裏付ける資料があるか**（番号。なければ、そう書く）。残った警告と理由
 - 英文と直し：語数。計画に足した事実。指摘をどう直したか（退けたなら理由）。依頼のほかに直した欄。残った警告と理由
 - 直していないこと（まとめ資料の誤り、決まりで決まらない差、自信のない筋）
