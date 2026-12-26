@@ -98,7 +98,7 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-1.1-004 | fit | tradeoff | single | 5 | parallel subagent dispatch | 並べて速くなるのは、互いの結果が要らない作業だけ | background-jobs | architecture | 前の段の結果を使う段の多い仕事を、段ごとに並んだ作業役へ分ける案が出ている | `evaluate-proposal`。ccdvf2612-og-1.1-005（リファクタリングを1体に戻す）と、題材と症状を分ける。独立した部分だけを並べる、を正解に含める |
 | ccdvp-og-1.1-005 | mechanism | symptom | single | 4 | delegation and context-isolation boundaries | 会話の履歴が分かれていても、ファイルの置き場は分かれていない | document-pipeline | trace | 並んだ作業役がそれぞれ終わったと言うのに、できたファイルには1体の分しか残っていない | 確認役から書き込みのツールを外す話（ccarp2612-og-3.1-005、ccdvf2612-og-1.2-008）にしない。リポジトリの話にしない（8.1）。置き場を分け合うことを、原因として書かない |
 | ccdvp-og-1.1-006 | control | direct | single | 8 | supervisor/worker hierarchies | 作業役を増やすかどうかの指示は、促すだけ。深さと同時の数は、実行側の設定で止める | chat-assistant | config | 簡単な質問でも、作業役がさらに作業役を起動することがある。プロンプトには、もう決まりがある | 決まりが守られていないことを書く。プロンプトに規模の目安を足す話（ccarf-og-1.2-007）は誤りの側 |
-| ccdvp-og-1.1-007 | fit | tradeoff | single | 9 | orchestration patterns、inter-agent communication | 作業役はまとめ役に報告するだけ。互いの説を崩させるには、直接やり取りする形が要る | multi-agent | trace | 障害の原因の説をそれぞれ調べるが、どの説も反論を受けず、いちばん自信のある報告が選ばれる | 決め手は、互いの発見に答える必要があること。費用や好みにしない |
+| ccdvp-og-1.1-007 | fit | tradeoff | single | 9 | orchestration patterns、inter-agent communication | 作業役が一度だけ報告して終わる形では、説どうしは試されない。反論と答えをくり返すやり取りが要る（直接でも、まとめ役の中継でもよい） | multi-agent | trace | 障害の原因の説をそれぞれ調べるが、どの説も反論を受けず、いちばん自信のある報告が選ばれる | 決め手は、互いの発見に答える必要があること。費用や好みにしない |
 | ccdvp-og-1.1-008 | mechanism | direct | single | 12 | human-in-the-loop | サブエージェントは利用者に質問できない。質問を返させ、答えを同じ作業役に続けて渡す | tool-agent | architecture | 作業役が、要件のはっきりしない所を推測で埋める。利用者はすぐに答えられた | ガイド外（質問のツールが使えないこと、続きから動かすこと）。環境の名前（Agent SDK）を書く |
 
 ### 1.2（8問。`b13`＝001〜004、`b14`＝005〜008）
