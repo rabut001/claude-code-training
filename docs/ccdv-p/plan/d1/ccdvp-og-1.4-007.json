@@ -26,7 +26,7 @@
   "tests": "Large tool catalogs and cache-safe changes: the tool list is at the front of the prefix, so changing it misses the cache for everything after it. Keep the list fixed and let tools be found later in the conversation.",
   "correct": [
     {
-      "point": "Give each tenant one fixed tool list with most tools deferred behind tool search, so that Claude loads them only when needed.",
+      "point": "Keep each tenant's tool list fixed, with most tools deferred, so that Claude finds tools through tool search when it needs them.",
       "basis": [
         "S53",
         "S51",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "point": "Add a cache breakpoint at the end of the system prompt, so that the instructions are read from the cache whichever tools are picked.",
+      "point": "Add a cache breakpoint at the end of the system prompt, so that the instructions stay cached while the router keeps the tool list short.",
       "why_wrong": "Tools come before the system prompt in the prefix, so a new list also breaks the match at that breakpoint.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Have the router return its tools in a fixed order, so that turns that need the same tools send an identical list of definitions.",
+      "point": "Have the router return its few tools in a fixed order, so that the tool list stays both short and stable for the cache.",
       "why_wrong": "It helps only when two turns get the same set. Users move between tasks, so the list still changes and the cache is missed.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
