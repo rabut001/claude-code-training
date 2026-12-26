@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-2.4-004",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "chat-assistant",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An internal chat assistant helps employees with IT tasks. An indexing job splits the IT guides into passages, and an embedding search picks a few of them for each prompt. Users report that how-to answers give only the first steps of a procedure. Traces show that each response ended normally and included every step in the passage that was passed. The remaining steps are in another passage, which does not name the procedure and ranks far below those passed on.",
+  "keep": [
+    "An indexing job splits the guides into passages, and a search picks a few for the prompt.",
+    "Each response ended normally and included every step in the passage passed.",
+    "The remaining steps are in another passage, which does not name the procedure and ranks far below."
+  ],
+  "withhold": [
+    "That the indexing job cuts procedures in the middle.",
+    "Why the second passage ranks low."
+  ],
+  "question": "Which change would most effectively make these answers complete?",
+  "tests": "Chunking strategy: where a document is split decides whether one passage can answer a question. A procedure cut in two loses its later steps at retrieval, whatever search comes after.",
+  "correct": [
+    {
+      "point": "Split the guides by procedure, so that each heading and all of the steps under it stay together in one passage.",
+      "basis": [
+        "S01",
+        "S204"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run a keyword search beside the embedding search, so that passages sharing words with the question, such as the later steps, are found.",
+      "why_wrong": "The passage with the later steps does not name the procedure, so the question's words do not lead to it either.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Pass more passages to Claude on each turn, so that the later steps are more likely to reach the prompt along with the first ones.",
+      "why_wrong": "The passage ranks far below the others, so the prompt fills with unrelated text first, and nothing in it says which procedure it continues.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Instruct Claude to give every step of a procedure through to the last one, so that no answer to a user stops partway.",
+      "why_wrong": "Claude already gives every step it receives; the later ones are not in the prompt.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (keyword search): ruled out by 'does not name the procedure'. Right if the missing passage contained an exact term from the question (that is 2.4-003).",
+    "Wrong option (more passages): ruled out by 'ranks far below'. Right if whole passages were ranked just under the cut.",
+    "Wrong option (instruction): ruled out by 'included every step in the passage'. Right if Claude shortened a complete procedure.",
+    "Not offered, about as good as the correct option: also passing the neighboring passages of each hit; adding context to each passage before indexing (ccarp2612-og-3.5-004).",
+    "Keep 'each response ended normally', so that the symptom is not read as an answer cut off by the output limit.",
+    "Do not write that the job splits at a fixed length: that names the cause."
+  ]
+}

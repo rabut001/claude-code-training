@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-2.4-006",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "web-application",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "evaluate-proposal",
+  "situation": "A web application answers short questions from product documentation while users wait. For each question, one search of a prepared index supplies passages, and Claude answers in a single call. Traffic is heavy, and replies must stay fast. Most questions are answered correctly from one passage. A few fail, because what to look up next becomes clear only from the first passage. An engineer proposes replacing the index with search tools that Claude uses step by step for every question.",
+  "keep": [
+    "Users wait, traffic is heavy, and replies must stay fast.",
+    "Most questions are answered correctly from one passage.",
+    "For a few, the next lookup becomes clear only from the first passage.",
+    "The proposal replaces the index for every question."
+  ],
+  "withhold": [
+    "That step-by-step search is slower than a prepared index.",
+    "That the two approaches can be combined."
+  ],
+  "question": "How should you evaluate this proposal?",
+  "tests": "Agentic search versus RAG: RAG does its work when the index is built, so each answer is fast. Agentic search pays at question time, so keep it for questions whose next lookup depends on the last result.",
+  "correct": [
+    {
+      "point": "Reject it as a replacement: keep the index lookup, because one passage usually suffices, and let Claude search further only when it does not.",
+      "basis": [
+        "S01",
+        "S202"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Adopt it for every question, because a search that Claude can adjust after each result finds better evidence than one fixed lookup in an index.",
+      "why_wrong": "Most questions are already right from one passage, and every one of them would now wait for several rounds of search.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S202"
+      ]
+    },
+    {
+      "point": "Adopt it together with a smaller, faster model, because the quicker turns make up for the extra searches that each question will need.",
+      "why_wrong": "Every question still takes several rounds in place of one call, with no gain for the many that one passage answers.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S202"
+      ]
+    },
+    {
+      "point": "Reject it and pass many more passages for every question, because a wider single search also brings in the pages needed for a second step.",
+      "why_wrong": "What to look up next is known only after reading the first passage, so a wider search on the same question does not aim at it.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S201",
+        "S204"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Correct option: the opposite answer to 2.4-002, where each record names the next one. Here most questions need one passage and users wait.",
+    "Wrong option (adopt for all): ruled out by 'replies must stay fast' and 'correctly from one passage'. Right if most questions needed several dependent lookups and could wait.",
+    "Wrong option (smaller model): ruled out by the same two facts. Right if the model, and not the number of rounds, made replies slow.",
+    "Wrong option (more passages): ruled out by 'becomes clear only from the first passage'. Right if the missing pages also resembled the question.",
+    "Not offered: rejecting the proposal and changing nothing. It leaves the few failures in place.",
+    "Do not state in the stem that agentic search is slower. Do not add figures for traffic or reply time."
+  ]
+}

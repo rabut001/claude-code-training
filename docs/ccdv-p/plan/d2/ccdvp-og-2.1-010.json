@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-2.1-010",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "web-application",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A project-tracking web application calls Claude for two features while users wait. The first sorts each new ticket into a category. The second turns a typed question into a database query, and the application runs the query and shows the result on the page. Both features return errors whenever the primary model is unavailable, so the team is adding a fallback to a smaller model that has its own rate limits. The team evaluated the smaller model on both features. Its ticket categories are slightly less accurate than the primary model's, but they meet the team's quality bar. Its queries miss the bar, even after prompt tuning: they run without errors and the results look normal, but the totals are often wrong.",
+  "keep": [
+    "The two features and what each one shows to users: a ticket category, and the result of a query that Claude wrote",
+    "Today both features fail while the primary model is unavailable, and the team is adding a fallback to a smaller model with its own rate limits",
+    "On the smaller model, ticket categories are slightly less accurate but meet the quality bar",
+    "On the smaller model, queries miss the bar even after prompt tuning: they run without errors and look normal, but the totals are often wrong"
+  ],
+  "withhold": [
+    "That the policy should differ between the two features",
+    "That a feature that misses the bar should be turned off instead of served by the smaller model",
+    "That a notice or a self-rated confidence does not make a wrong total safe to show"
+  ],
+  "question": "Which fallback policy best keeps the application both available and trustworthy during an outage?",
+  "tests": "Graceful degradation: decide for each feature, from its evaluation on the fallback model, whether it may run at reduced quality or must stop, and make the reduction visible to users.",
+  "correct": [
+    {
+      "point": "Sort tickets with the smaller model and turn typed questions off with a visible notice, so that each runs only where it holds up",
+      "basis": ["S01"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send both features to the smaller model and mark every result as coming from a backup model, so that users know to treat it with care",
+      "why_wrong": "The notice is honest about the source, but the totals are often wrong and look normal, so users cannot tell which ones to distrust. A notice suits output that is weaker but acceptable, not output that misses the bar.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": ["S01", "S15"]
+    },
+    {
+      "point": "Turn both features off with a visible notice until the primary model returns, so that users never receive output from a less accurate model",
+      "why_wrong": "Ticket sorting meets the quality bar on the smaller model, so this policy gives up a feature that could keep running. Slightly lower accuracy is an acceptable reduction here.",
+      "kind": "judgment",
+      "trap": "overreacts-to-failure",
+      "basis": ["S01"]
+    },
+    {
+      "point": "Send both features to the smaller model and show only the query results that it rates with high confidence, so that doubtful totals stay hidden",
+      "why_wrong": "The model that writes the wrong queries also judges them. Nothing shows that its confidence separates right totals from wrong ones, so wrong totals can still reach users.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": ["S01"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+    }
+  ],
+  "avoid": [
+    "Deciding facts: on the smaller model, ticket categories meet the quality bar and queries miss it. Do not add further facts to rule out single options.",
+    "Wrong option 'both on the smaller model, with a notice': ruled out by the totals that are often wrong but look normal. It would be right if the queries also met the bar and were only slightly less accurate.",
+    "Wrong option 'both off': ruled out by the ticket categories that meet the bar. It would be right if both features missed the bar on the smaller model.",
+    "Wrong option 'show only high-confidence results': ruled out because the model's own confidence is unproven. It would be right if the team had measured that high-confidence results are reliably correct.",
+    "Do not offer deferring the typed questions until the primary model returns, or pointing users to ordinary filters: both are compatible with turning the feature off, so they would be as good as the correct option.",
+    "Do not offer the same model on another platform or in another region. That lowers how often the fallback is needed, but the application still needs a policy for the smaller model. Angles 5 and 6 (2.1-005, 2.1-001) cover those.",
+    "Do not offer better prompts for the smaller model. The stem says that prompt tuning did not bring the queries up to the bar.",
+    "Do not offer retries, longer waits or a circuit breaker. 2.1-002 and 2.1-004 cover them, and this item is about what users get while the primary model is unavailable.",
+    "Do not say that all traffic moves to the smaller model at once, and do not mention rejections by it. That is 2.1-009.",
+    "Do not use a page of charts with a written summary, or stored answers. That is the dropped 2.1-008.",
+    "Do not write 'per feature', 'degrade' or 'graceful degradation' in the stem. The options show the policies.",
+    "Do not state accuracy figures. 'Slightly less accurate' and 'often wrong' are enough.",
+    "Keep the correct option shorter than the longest wrong option, and give all four a reason of similar weight."
+  ]
+}
