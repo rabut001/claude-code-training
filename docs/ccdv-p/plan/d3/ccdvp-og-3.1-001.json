@@ -1,0 +1,97 @@
+{
+  "id": "ccdvp-og-3.1-001",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "An agent calls the Messages API through the Anthropic SDK and uses its tools through the API's MCP connector. The team has set up only SDK tracing, in metadata-only mode, and sends the spans to a hosted observability platform. Each request appears as one long span, and nothing in the trace shows how long any tool call took. The team also found customers' email addresses in the platform, in the conversation ID on these spans. The application passes this ID to the SDK with every request.",
+  "keep": [
+    "The tools are used through the API's MCP connector.",
+    "Only SDK tracing is set up, in metadata-only mode.",
+    "Two problems: no tool call has a duration in the trace, and email addresses appear in the conversation ID.",
+    "The application passes the conversation ID to the SDK."
+  ],
+  "withhold": [
+    "That connector tools run inside the API, so the SDK has no span for them.",
+    "That metadata-only mode still exports the ID that the application sets."
+  ],
+  "question": "Which TWO changes would solve these two problems?",
+  "tests": "Distributed traces for tool calls: a step is recorded only by the side that runs it, and connector tools run in the API. Content-capture configuration: metadata-only mode leaves out prompts and responses, but still exports identifiers that the application chooses.",
+  "correct": [
+    {
+      "point": "Turn on API tracing and send its spans to the same platform, so that each connector tool call gets a span of its own.",
+      "basis": [
+        "S80",
+        "S81"
+      ]
+    },
+    {
+      "point": "Pass a random conversation ID to the SDK, and keep the link between that ID and the customer in the application's database.",
+      "basis": [
+        "S82",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Switch SDK tracing to full content, so that the request spans show the connector's tool calls together with their arguments and results.",
+      "why_wrong": "Full content adds text to the request span that already exists. It adds no span for a tool call, so there is still no duration, and customers' text now leaves as well.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Start an application span around each connector tool call, so that the application records how long the call took.",
+      "why_wrong": "The application's code never makes these calls. The API makes them while the request is running, so there is nothing in the application to wrap.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Remove email addresses from the messages before they are sent to Claude, so that no exported span can contain one.",
+      "why_wrong": "Metadata-only spans hold no messages. The addresses are in the ID, which the application sets itself.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S80",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Anthropic SDK",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk.md"
+    }
+  ],
+  "avoid": [
+    "Each correct change solves one problem and does not need the other.",
+    "Wrong option (full content): ruled out by 'how long any tool call took'. Right if the durations were known and engineers needed the arguments and results.",
+    "Wrong option (application span around each call): ruled out by 'through the API's MCP connector'. Right if the application's own loop ran the tools.",
+    "Wrong option (remove addresses from messages): ruled out by the addresses being in the conversation ID. Right if full content were on and the addresses came from customers' messages.",
+    "Do not say in the stem who runs connector tools, or which text metadata-only mode exports.",
+    "Not offered, about as good for the second problem: a collector that removes or replaces the ID before export, or a keyed hash as the ID.",
+    "Not offered, much more work: running the MCP client in the application instead of the connector.",
+    "On API spans for the Messages API the conversation ID is absent (S340), so the emails can appear only with SDK tracing. This is why the setup is SDK tracing without API tracing.",
+    "Do not name the `user.id` baggage entry: the API drops a value that contains an email address (S82), so it could look like a second fix."
+  ]
+}
