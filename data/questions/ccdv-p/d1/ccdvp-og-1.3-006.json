@@ -6,41 +6,45 @@
   "subdomain": "1.3 Architecture Selection at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "c"
+    "a"
   ],
   "en": {
-    "question": "A document pipeline runs three Claude calls in a fixed order: classify, extract, and summarize. The calls go through a framework, which adds its own instructions to the team's prompts, and no setting changes them. After a framework update, the summaries began to leave out details, although the team's prompts and the model were the same. The framework's logs show the team's prompts and Claude's answers, but not the full requests. The team wants to see and correct everything that is sent to Claude. Which change best achieves this?",
+    "question": "A document pipeline uses a framework to call Claude. Each request holds one document and a long reference guide that is always the same. Once an hour, workers process a batch in parallel. The team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every API response, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends such a request straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high. What is the most likely cause?",
     "options": [
       {
         "id": "a",
-        "text": "Route the framework's traffic through a logging proxy, so that the full requests can be compared before and after each update.",
-        "note": "The team could see the requests, but still could not correct the instructions that the framework adds."
+        "text": "The framework leaves the cache breakpoint out of the requests that it sends.",
+        "note": "`cache_creation_input_tokens` counts cache writes; a guide long enough to cache shows no write at all only if no breakpoint reaches the API."
       },
       {
         "id": "b",
-        "text": "Return to the earlier framework version, and update it only after a regression test, so that the summaries keep their details.",
-        "note": "The old summaries may return, but the framework's instructions stay hidden and outside the team's control."
+        "text": "The framework puts text that changes with each document ahead of the guide.",
+        "note": "The entry would never be reused, but each request would still write one."
       },
       {
         "id": "c",
-        "text": "Replace the framework with three direct API calls, so that the pipeline's code holds and logs each full prompt.",
-        "note": "A layer that builds the requests hides them; a short, fixed chain is simple to write directly, and the team then owns every prompt."
+        "text": "The cache entry for the guide expires in the hour between two batches.",
+        "note": "Each batch would then write the entry again, but no write ever appears."
       },
       {
         "id": "d",
-        "text": "Rewrite the summary prompt with exact rules and examples, so that the result depends less on the text around it.",
-        "note": "This changes only the team's part of the request; the framework's part stays hidden."
+        "text": "The parallel requests start before the first response makes the cache entry available.",
+        "note": "These requests could not read the entry, but each would write its own."
       }
     ],
-    "explanation": "For a short, fixed chain, direct API calls keep every prompt and response visible and editable, which a framework's extra layer can prevent."
+    "explanation": "A framework can hide what is really sent: if neither cache writes nor reads appear for cacheable content, check whether the breakpoint reached the API."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
     {
       "title": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents"
