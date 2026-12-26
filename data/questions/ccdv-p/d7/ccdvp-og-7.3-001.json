@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-7.3-001",
+  "exam": "ccdv-p",
+  "domain": "d7",
+  "subdomain": "7.3 Identity, Secrets, and Audit at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "Scheduled jobs call Claude through an Anthropic SDK client created with no arguments. It takes its credentials from environment variables, where the jobs kept a static API key. To move to workload identity federation, the team created a federation rule and a service account and added the federation variables to that environment. Every run succeeded for a week, so the team deleted the old key in the Claude Console and made no other change. Since then, every call has failed with an authentication error. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The federation rule does not match the jobs' identity tokens, so the SDK had been falling back to the API key after each refused exchange.",
+        "note": "The SDK takes the API key first instead of falling back to it, so the rule was never consulted."
+      },
+      {
+        "id": "b",
+        "text": "The access tokens from federation were issued under the old API key, so deleting that key in the Console revoked them too.",
+        "note": "Federated tokens are issued for a service account in exchange for an identity token; no API key takes part."
+      },
+      {
+        "id": "c",
+        "text": "The old key is still set in the jobs' environment, and the SDK picks it ahead of the federation variables, as it did all week.",
+        "note": "A leftover API key silently overrides federation, so a week of successful requests showed only that the old key still worked."
+      },
+      {
+        "id": "d",
+        "text": "The jobs present the same identity token at every exchange, and Anthropic accepts each token only once, so later exchanges are refused.",
+        "note": "Reused identity tokens would have failed during the week, not from the moment the key was deleted."
+      }
+    ],
+    "explanation": "Successful requests do not prove a migration to federation: unset the old key everywhere the jobs run, check which credential the SDK uses, and only then delete the key."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Workload identity federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
