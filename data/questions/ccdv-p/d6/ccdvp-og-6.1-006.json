@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-6.1-006",
+  "exam": "ccdv-p",
+  "domain": "d6",
+  "subdomain": "6.1 Cost Architecture at Scale",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b", "d"],
+  "en": {
+    "question": "A web application answers users' questions with Claude. Users often ask several in a row, and each request sends the tool definitions, the system prompt, and the earlier conversation. The application registers the same tools every time and uses prompt caching. Yet each request writes the whole prompt to the cache again, even seconds later, and cache diagnostics report `tools_changed`. Output is the other large cost: answers run to several paragraphs, but users need only the conclusion at the end. Which TWO changes would best lower the bill while keeping the answers useful?",
+    "options": [
+      { "id": "a", "text": "Extend the cache lifetime to one hour, so that entries last through the whole series of questions.", "note": "The cache is rewritten within seconds, so expiry is not the cause; the changed tool definitions prevent a match." },
+      { "id": "b", "text": "Send the tool definitions in a fixed order, with their schemas written out the same way in every request.", "note": "The diagnostic `tools_changed` means the definitions sent were not identical, and a cached prefix is read only when it matches exactly." },
+      { "id": "c", "text": "Send only the tools that suit each question, so that every request carries fewer tool definitions.", "note": "The tool list would then differ between requests, so the prompt would still be written to the cache again." },
+      { "id": "d", "text": "Tell Claude in the system prompt to answer with only the short conclusion that users need.", "note": "Output cost falls when Claude generates fewer tokens, and an instruction about length is something that Claude can follow." },
+      { "id": "e", "text": "Lower `max_tokens` to the length of a typical conclusion, so that Claude keeps its answers short.", "note": "Claude does not see this limit, so long answers would be cut off before the conclusion." }
+    ],
+    "explanation": "Match each change to the kind of token that drives the bill: a stable prefix cuts cache writes, and shorter answers cut output."
+  },
+  "ja": { "status": "todo" },
+  "references": [
+    { "title": "Claude API: Cache diagnostics", "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md" },
+    { "title": "Claude API: Optimizing for cost and intelligence", "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md" }
+  ],
+  "source": { "kind": "original", "license": "MIT" }
+}
