@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-5.1-004",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "web-application",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A web application uses Claude to write product comparisons. On every commit, its developers run one evaluation suite. Code checks confirm the format and the required fields within moments. A judge model then grades hundreds of full answers, which takes far longer, although the cases already run in parallel. To avoid the wait, developers have begun to skip the suite, and one release that had never been evaluated gave users poor answers.",
+  "keep": [
+    "One suite runs on every commit: code checks, then a judge model.",
+    "The code checks finish within moments; the judge takes far longer, although the cases already run in parallel.",
+    "Developers skip the suite because of the wait.",
+    "A release that had never been evaluated gave users poor answers."
+  ],
+  "withhold": [
+    "That the two kinds of check belong at different stages."
+  ],
+  "question": "Which arrangement best gives developers quick feedback and still stops poor answers before users see them?",
+  "tests": "CI/CD evaluation gates: place checks by speed and by what each stage must decide. Fast deterministic checks run on each change; the slow graded suite gates the release.",
+  "correct": [
+    {
+      "point": "Run the code checks on every commit, and require the full suite with the judge to pass before each release.",
+      "basis": [
+        "S01",
+        "S166",
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run the code checks on every commit, and have the judge grade live answers after each release so that poor ones are found early.",
+      "why_wrong": "Users would already have received the poor answers when the judge finds them.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Keep the full suite on every commit, and block any merge without a passing result so that nobody can skip it.",
+      "why_wrong": "The gate would hold, but every commit would still wait for the judge, which is why developers skip the suite.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S166"
+      ]
+    },
+    {
+      "point": "Run the code checks and a few random judged cases on every commit, in place of the full suite, so that runs stay short.",
+      "why_wrong": "No stage would run the full set of judged cases, so a release could ship with poor answers that the few cases missed.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Test plugins with evals",
+      "url": "https://code.claude.com/docs/en/plugin-evals.md"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the two speeds, and from a release that nobody had evaluated.",
+    "Wrong option (judge after release), the most tempting: ruled out by 'before users see them'. Right as an addition, once a gate before release exists.",
+    "Wrong option (block merges): ruled out by 'quick feedback'. Right if the whole suite finished as fast as the code checks.",
+    "Wrong option (few random cases): ruled out by 'in place of the full suite'. Right as an addition to a full run before release.",
+    "Not offered, variations of the correct option: the full suite nightly or on merges to the release branch, or only when a prompt changes.",
+    "The simpler hand, running cases in parallel, is closed by 'already run in parallel'.",
+    "Do not give times or case counts. Do not make the quality of the judge an issue (5.2).",
+    "Do not present the S166 command as a tool for testing this application."
+  ]
+}
