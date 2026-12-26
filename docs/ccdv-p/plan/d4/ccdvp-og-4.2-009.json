@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-4.2-009",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "web-application",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "In a web application, a router receives every request and chooses one of several routes to Claude, each with its own settings. An edit to the router, made between two releases, began to send some requests to a route whose settings were wrong for them. Every call succeeded, but the answers were poor, and the team learned of it only from user complaints. Before each release, the team runs an evaluation suite. It calls Claude directly with the correct settings, and it also passed before the releases made during the incident. The draft postmortem proposes one action: add the requests from the complaints to this suite as new cases.",
+  "keep": [
+    "A router chooses a route, with its own settings, for every request.",
+    "The router was edited between two releases, and some requests went to a route with the wrong settings.",
+    "Every call succeeded, and only user complaints revealed the poor answers.",
+    "The suite runs before each release, calls Claude directly with the correct settings, and also passed before the releases made during the incident.",
+    "The draft's only action is to add the requests from the complaints to this suite."
+  ],
+  "withhold": [
+    "That the suite cannot see a fault in the router.",
+    "That quality in production was not being measured."
+  ],
+  "question": "How should you evaluate this proposal?",
+  "tests": "Monitoring coverage and postmortem findings: an evaluation before release cannot find a fault that exists only on the production path. That fault needs a quality check that runs on that path.",
+  "correct": [
+    {
+      "point": "It leaves the gap open, because the suite bypasses the router. Quality checks should also run continuously on live traffic, with results for each route.",
+      "basis": [
+        "S01",
+        "S208"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "It closes the gap, because the best cases come from real failures. If requests are misrouted again, these cases will fail and stop the release.",
+      "why_wrong": "The suite calls Claude directly with the correct settings, so these cases pass whatever the router does.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "It is a good start, but the suite's pass mark is too low. Raising it as well would stop a release whose answers are only slightly worse than usual.",
+      "why_wrong": "The fault was not in a release, and the suite never saw a poor answer. A higher pass mark changes neither.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "It acts too early, because routing faults appear only in production. An alert on each route's error rate should replace it, so that the team hears first.",
+      "why_wrong": "Every call on the wrong route succeeded, so the error rate would not have moved.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S208"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Deciding facts: the suite calls Claude directly with the correct settings, and every call in the incident succeeded.",
+    "Wrong option (closes the gap): the most tempting one, because turning real failures into cases is good advice [S205]. Right if the fault had been in the prompt that the suite tests.",
+    "Wrong option (pass mark): right if the faulty version had been scored by the suite and had passed narrowly.",
+    "Wrong option (error rate): right if the calls on the wrong route had failed.",
+    "Not offered, about as good: running the suite itself through the production router on a schedule. It is another form of the correct option.",
+    "Not offered: a check of the router's settings when they are edited. It is a repair for this one kind of edit, and the question is whether the draft's action would find the fault.",
+    "Do not name the wrong setting in the stem, and do not use a context window or a server type [S208].",
+    "Do not ask for a threshold or an indicator (planned under 3.2).",
+    "Do not write in the stem that the suite cannot see the router or that live quality is not measured."
+  ]
+}
