@@ -10,7 +10,7 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A healthcare provider runs a service that uses Claude to draft replies to patients' messages, and clinic staff edit the drafts and send them. The service has a circuit breaker, meant to spare staff long waits when the model provider is in trouble. It turns drafting off for ten minutes whenever more than 5% of the calls in the last five minutes have returned no draft, and staff then write every reply from scratch. In a partial outage in March, 12% of calls ended in server errors, and the breaker acted as intended. In the past two weeks it has turned drafting off 15 times, although the provider reported no trouble and other calls returned drafts as usual. Each time, 20% to 30% of calls had returned no draft, and the log shows what came back instead. On nine occasions it was mostly refusals, after local news about an infection led many patients to ask about it. On the other six it was mostly invalid-request errors, after several clinics began attaching files of a type that the API does not accept.",
+  "situation": "A hospital group runs a service that uses Claude to draft replies to patients' messages, and clinic staff edit and send them. The service has a circuit breaker, meant to spare staff long waits when the model provider is in trouble. It turns drafting off for ten minutes whenever more than 5% of the calls in the last five minutes have returned no draft, and staff then write every reply from scratch. In a partial outage in March, 12% of calls ended in server errors, and the breaker acted as intended. Recently it turned drafting off 15 times in two weeks, although the provider reported no trouble. Each time, 20% to 30% of calls in those five minutes had returned no draft, and the log shows what came back instead. On nine occasions it was mostly refusals, after local news about an infection led many patients to ask about it. On the other six it was mostly invalid-request errors, after some clinics began adding scanned letters to the drafting requests, in a file type that the API does not accept.",
   "keep": [
     "What the breaker is for: sparing staff long waits when the provider is in trouble.",
     "The breaker's rule: more than 5% of calls in five minutes without a draft turns drafting off for everyone for ten minutes.",
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Raise the limit to 35% of calls, so that bursts like those of the past two weeks no longer turn drafting off.",
+      "point": "Raise the limit to 35% of calls, above the level reached on any of the 15 occasions.",
       "why_wrong": "An outage like the one in March, with 12% of calls failing, would no longer trip the breaker, so staff would lose the protection it is there to give.",
       "kind": "judgment",
       "trap": "suppresses-signal",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "point": "Convert attached files to a type that the API accepts before each call, and reject files that cannot be converted.",
+      "point": "Convert the scanned letters to a type that the API accepts before each call, and reject any that cannot be converted.",
       "why_wrong": "This removes the cause of six of the 15 occasions; the nine with mostly refusals would still turn drafting off.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -76,7 +76,7 @@
     "Correct option: removes all 15 occasions (9 + 6), and an outage like March's still trips the breaker, because 12% is above the 5% limit.",
     "Wrong option (raise the limit): ruled out by the March outage, 12% against a new limit of 35%. Any limit above the 20% to 30% of the bursts misses it. Right if real outages always failed nearly every call.",
     "Wrong option (early test call): ruled out by the healthy provider in all 15 occasions. Right if the breaker opened for real outages but stayed open too long after them.",
-    "Wrong option (convert files): ruled out by the nine occasions with mostly refusals. Right if all 15 had come from the attached files.",
+    "Wrong option (convert files): ruled out by the nine occasions with mostly refusals. Right if all 15 had come from the scanned letters.",
     "G-2.1-a: do not offer or mention sending a refused request to another model, and do not suggest that another model would also decline. The correct option only gives refused requests a separate path.",
     "Do not write in the stem that the breaker counts the wrong calls. 'Returned no draft' is the rule as the team would state it.",
     "Not offered, not simpler: removing the breaker (the March outage shows why it is needed).",
