@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-8.1-002",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A developer works in an interactive Claude Code session, in a repository cloned from GitHub. On a feature branch, Claude writes a shared package that every new report exporter must extend, and commits it there. Claude then starts several subagents to write one exporter each. Each subagent runs in its own worktree, created with the default worktree settings. Every subagent's prompt names the package and gives its path. Traces show that each subagent finds nothing at that path and writes its own version of the package, so the finished exporters do not fit together.",
+  "keep": [
+    "Claude commits the shared package on the feature branch before it starts the subagents.",
+    "Each subagent runs in its own worktree, created with the default worktree settings.",
+    "Every prompt names the package and its path, yet each subagent finds nothing there."
+  ],
+  "withhold": [
+    "Which commit or branch a new worktree starts from.",
+    "That the worktrees do not contain the feature branch's commit."
+  ],
+  "question": "Which change best lets the isolated subagents build on the shared package?",
+  "tests": "Isolated worktrees: by default a new worktree starts from the remote's default branch, not from the session's current commit. Work that the subagents need must be in the base that their worktrees start from.",
+  "correct": [
+    {
+      "point": "Set `worktree.baseRef` to `head`, so that new worktrees branch from the session's current commit.",
+      "basis": [
+        "S133",
+        "S147"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "List the package in `.worktreeinclude`, so that Claude Code copies it into each new worktree.",
+      "why_wrong": "This file copies only files that are gitignored. The package is committed, so it is tracked and is not copied.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S133"
+      ]
+    },
+    {
+      "point": "Run `git fetch` before starting the subagents, so that their worktrees start from up-to-date branches.",
+      "why_wrong": "Fetching updates the local copy of the remote's branches. The package is a new commit on the feature branch, so the default branch that the worktrees start from still lacks it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S133"
+      ]
+    },
+    {
+      "point": "Add a rule to the subagent definition to import the package and never write another version.",
+      "why_wrong": "The prompt already names the package. A rule cannot make a file appear in a checkout that does not contain it.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S133"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees.md"
+    },
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    }
+  ],
+  "avoid": [
+    "Outside the guide's own text: the base of a new worktree, `worktree.baseRef`, and `.worktreeinclude`. Say in the note or the explanation what each one is.",
+    "Correct option: the effect (branch from the current commit) is in the option, so the setting's name alone does not decide.",
+    "Wrong option (.worktreeinclude): ruled out because the package is committed. Right for a gitignored file such as `.env`.",
+    "Wrong option (git fetch): ruled out because the package was written on this feature branch. Right if a colleague had just merged the package into the default branch.",
+    "Wrong option (rule in the definition): ruled out by 'finds nothing at that path'. Right if the package were present and subagents ignored it.",
+    "'Cloned from GitHub' stays: without a remote, a new worktree falls back to the local commit.",
+    "'Default worktree settings' stays: with the base already set to the local commit, the symptom could not occur.",
+    "Not offered, also correct: merging the package into the default branch before starting the subagents.",
+    "Not offered, about as good: telling each subagent to merge the feature branch first.",
+    "Closed in the situation: pasting the code into each prompt. It is a whole package that the exporters extend, not a short definition.",
+    "Not offered: running the subagents without worktrees. The question keeps them isolated."
+  ]
+}
