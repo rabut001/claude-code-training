@@ -86,19 +86,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。スキルのまとめ資料ができた順に、表を足す。業務の要件の比べ合い（CCAR-P の形）にしない。どの問題も、エージェントの実行のしかた（何が渡るか、何を待つか、何が残るか）で正解が決まるようにする。
 
+2026-12-26 の夜に、11問（1.1-001・003・004・007、1.3-001・002・003・006・007、1.4-001・004）を、`exam.md` の「7-1」の難しさに作り直す（`h1a`・`h1b`）。その行は、新しい筋に書き替えた。切り口の番号は「作り直し」とする。
+
 ### 1.1（8問。`b11`＝001〜004、`b12`＝005〜009。005 は捨てた）
 
 ほかの自作の試験と筋が重なる切り口は外した：1（あいまいな指示で重なりと抜け。ccdvf2612-og-1.3-003、ccarf-og-1.2-006）、2（会話の条件が作業役に渡らない。ccdvf2612-og-1.3-004、ccarf-og-1.3-003）、3（置き場に保存して参照を返す。ccdvf2612-og-1.3-007）、7（途中で切れた作業役の結果。ccarp2612-og-4.5-003）。
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ccdvp-og-1.1-001 | mechanism | symptom | single | 6 | parallel subagent dispatch | 全員がそろうのを待つまとめ役は、いちばん遅い作業役の速さでしか進まない | web-application | trace | どの回も、ほとんどの作業役は早く終わるのに、1つの遅い検索が終わるまでまとめ役が何もしない | 待つのはチームのコードの作り。次の手は、一部の結果だけで始められる。ガイド外（背景での実行）でもよい |
+| ccdvp-og-1.1-001 | mechanism | symptom | single | 作り直し | parallel subagent dispatch | Agent SDK のサブエージェントは、既定では背景で動く。`Agent` ツールの結果は起動の知らせで、報告はあとの番に届く | web-application | trace | アプリの側のコードが `Agent` の結果を報告として集めているが、どれも `async_launched` で、中身がない | `h1a`。ガイド外（S115）。見えたことは、公式の欄の名前で書く。誤りは、`background` を定義で `true` にする、`maxTurns` を上げる、など近い設定にする |
 | ccdvp-og-1.1-002 | mechanism | symptom | single | 10 | inter-agent failures | 同じ指示と同じ材料を持つ複製は、同じ見落としをする。全員の一致は、独立した証拠にならない | document-pipeline | eval-results | 同じ確認役を何体も動かして多数決を取るが、同じ種類の誤りがいつも全員一致で通る | 判定役の偏りの測り方（5.2）にしない。コードのレビューにしない（8.2） |
-| ccdvp-og-1.1-003 | control | direct | single | 11 | approval flows | エージェントが伝えた「承認済み」は、モデルの出力でしかない。人の承認は、効き目のあるツールの呼び出しの所で受ける | multi-agent | incident | 作業役が、まとめ役の「承認された」という伝言で、元に戻せない削除をした。人はだれも見ていない | CCDV-P サンプル3、CCAR-P 2612 サンプル3を避ける。金額で承認を分ける話（ccdvf2612-og-1.1-007）にしない |
-| ccdvp-og-1.1-004 | fit | tradeoff | single | 5 | parallel subagent dispatch | 並べて速くなるのは、互いの結果が要らない作業だけ | background-jobs | architecture | 前の段の結果を使う段の多い仕事を、段ごとに並んだ作業役へ分ける案が出ている | `evaluate-proposal`。ccdvf2612-og-1.1-005（リファクタリングを1体に戻す）と、題材と症状を分ける。独立した部分だけを並べる、を正解に含める |
+| ccdvp-og-1.1-003 | control | symptom | single | 作り直し | approval flows、delegation boundaries | 主の会話が `acceptEdits`・`auto`・`bypassPermissions` のときは、サブエージェントに書いた `permissionMode` は使われない | multi-agent | config | 編集の前に人の承認を求めるよう、サブエージェントの `permissionMode` を `default` にしたのに、編集がそのまま通る | `h1a`。ガイド外（S147）。7.1-006（`allowed_tools` の自動承認）、7.1-001（自動審査）と、決め手を重ねない。エージェントの伝言は承認にならない（S99、S147）を、誤りに使える |
+| ccdvp-og-1.1-004 | mechanism | symptom | single | 作り直し | parallel subagent dispatch、supervisor/worker hierarchies | Managed Agents のサブエージェントのスレッドは、報告のあとも残る。待機中のものも、同時に持てる数に入る | background-jobs | trace | 仕事の後半で新しい作業役を起動できなくなる。子のスレッドは、ほとんどが待機中 | `h1a`。ガイド外（S95）。上限の数は書かない・問わない。見本（指示をプロンプトに書く）は使わない。誤りは、待機を待ってから次を頼む（待機中も数える）、作業役にさらに任せさせる（委任は1段まで）、など |
 | ccdvp-og-1.1-005 | mechanism | symptom | single | 4 | delegation and context-isolation boundaries | 会話の履歴が分かれていても、ファイルの置き場は分かれていない | document-pipeline | trace | 並んだ作業役がそれぞれ終わったと言うのに、できたファイルには1体の分しか残っていない | ガイド外（スレッドが分けるのは履歴だけ）。確認役から書き込みのツールを外す話（ccarp2612-og-3.1-005、ccdvf2612-og-1.2-008）にしない。リポジトリの話にしない（8.1）。置き場を分け合うことを、原因として書かない。**捨てた（b12 の4回目。1.1-009 で作り直す）** |
 | ccdvp-og-1.1-006 | control | direct | single | 8 | supervisor/worker hierarchies | 作業役を増やすかどうかの指示は、促すだけ。深さと同時の数は、実行側の設定で止める | chat-assistant | config | 簡単な質問でも、作業役がさらに作業役を起動することがある。プロンプトには、もう決まりがある | ガイド外（SDK の深さと同時の数の上限）。決まりが守られていないことを書く。プロンプトに規模の目安を足す話（ccarf-og-1.2-007）は誤りの側 |
-| ccdvp-og-1.1-007 | fit | tradeoff | single | 9 | orchestration patterns、inter-agent communication | 作業役が一度だけ報告して終わる形では、説どうしは試されない。反論と答えをくり返すやり取りが要る（直接でも、まとめ役の中継でもよい） | multi-agent | trace | 障害の原因の説をそれぞれ調べるが、どの説も反論を受けず、いちばん自信のある報告が選ばれる | 決め手は、反論と答えのくり返しが要ること。費用や好みにしない |
+| ccdvp-og-1.1-007 | fit | tradeoff | single | 作り直し | orchestration patterns、inter-agent communication | 作業役どうしが動いている途中でやり取りできるのは、エージェントチーム。サブエージェント、fork、動的ワークフローは、結果を呼んだ側かスクリプトに返す | multi-agent | requirement | 障害の説を分けて調べる。調べている間に、ほかの説の発見に反論し、答える必要がある | `h1a`。ガイド外（S131、S132、S147）。名前の付いたサブエージェントは互いに送れる（S131）ので、誤りが守れる形にならないよう確かめる。8.1-004（同じ手順の繰り返しは動的ワークフロー）と逆の答え |
 | ccdvp-og-1.1-008 | mechanism | direct | single | 12 | human-in-the-loop | サブエージェントは利用者に質問できない。質問を返させ、答えを同じ作業役に続けて渡す | tool-agent | architecture | 作業役が、要件のはっきりしない所を推測で埋める。利用者はすぐに答えられた | ガイド外（質問のツールが使えないこと、続きから動かすこと）。環境の名前（Agent SDK）を書く |
 | ccdvp-og-1.1-009 | mechanism | symptom | single | 4 | delegation and context-isolation boundaries | 会話の履歴が分かれていても、ファイルの置き場は分かれていない | document-pipeline | trace | 並んだ作業役がそれぞれ終わったと言うのに、できたファイルには1体の分しか残っていない | 1.1-005 の作り直し。`b12` の続き。005 は原因を問い、選択肢だけの役が「いちばんまっすぐな説明」として4回とも当てた。ここでは**手を問う**（`most-effective`）。正解は、作業役ごとに別の保存先を渡し、まとめ役が合わせる。「スレッドを分ける」が、いちばん選ばれやすい誤り（もう分かれている）。記録を返事に入れる手と、同じファイルに追記する手は、守れるので選択肢に出さない。ガイド外（スレッドが分けるのは履歴だけ） |
 
@@ -123,13 +125,13 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ccdvp-og-1.3-001 | evidence | tradeoff | single | 3 | evolve a running system between workflow and agentic patterns | 全体の平均は、性質の違う2種類の要求を隠す。種類ごとに見て、合うほうに振り分ける | chat-assistant | metrics | 全体ではエージェントが勝つが、種類で分けると、良くなったのは手順の決まらない要求だけ | 種類は、始めに見分けやすいと書く。ccarp2612-og-1.5-002（費用の計算で決まる）と分け、計算させない。5.1-006（公開の合否）と分け、方式を振り分ける話にとどめる |
-| ccdvp-og-1.3-002 | fit | tradeoff | single | 4 | production cost … data | やり直しの分も、その方式の費用。終わった仕事1つあたりで比べる | background-jobs | cost-usage | 1回の費用は決めた手順のほうが安いが、失敗して何度もやり直すことが多い | モデルは両方とも同じ。計算させない。モデルの段の選び方（6.1）にしない |
-| ccdvp-og-1.3-003 | evidence | tradeoff | single | 7 | agent harness、quality data | 別の確認役が役に立つのは、モデルが1人では確かにできない仕事だけ | document-pipeline | eval-results | 契約の要約を、確認役が全部見直す。変更の書類のない契約では何も変わらず、ある契約では本当の誤りを多く直す。外す提案への答え | 切り口5（終わりの状態で比べる）は 5.1-002 と重なるので替えた。難しい種類は、始めに見分けられると書く。判定役の合わせ方（5.2）にしない。004 と、部品を外す・残すの結論を分ける |
+| ccdvp-og-1.3-001 | evidence | tradeoff | single | 作り直し | evolve a running system between workflow and agentic patterns | 作業の分け方が入力ごとに変わり、先に決められないなら、orchestrator-workers。決まった分け方で並べる sectioning、種類で振り分ける routing とは違う | document-pipeline | metrics | 決めた分け方で並列に動かす作りの失敗が、分け方の合わない入力に集まる | `h1b`。型の名前は S200 のもの。データの読み取りは、用語のまま見せる。どの型も、別の問題なら正解になる |
+| ccdvp-og-1.3-002 | evidence | direct | single | 作り直し | production cost … data | サーバー側の圧縮は、もう1回ぶんの課金される生成をする。上の段の `usage` には入らず、`usage.iterations` に出る | long-running-agent | cost-usage | エージェントのほうが安いという集計が、請求と合わない。集計は上の段の `usage` を足している | `h1b`。ガイド外（S47）。3.1-003（同じトークンが複数の段に出る）と逆の向き。計算させない。方式を比べる前に、集計の何を直すかで問う |
+| ccdvp-og-1.3-003 | fit | tradeoff | single | 作り直し | selecting the agent harness | `PostToolUse` のフックは、ツールの結果を Claude が読む前に差し替えられる。`PreToolUse` と `canUseTool` は、実行の前にしか働かない | tool-agent | architecture | ツールの結果を Claude が読む前に縮めるために、Agent SDK をやめて自前のループを書く案が出ている | `h1b`。ガイド外（S120、S167）。`evaluate-proposal`。1.3-005（要求ごとに組み立てるなら自前のループ）と逆の答えで、違いは、差し替えたいのが結果だけであること。7.1-002（伏せ字の置き場所）と決め手を分ける |
 | ccdvp-og-1.3-004 | mechanism | symptom | single | 6 | agent harness | ハーネスの部品は、前のモデルの弱さを補うために入れたもの。モデルが変われば、外して測り直す | long-running-agent | trace | モデルを上げたあとも、決まった所で文脈を切り、引き継ぎを書き直している。前のモデルが早く終わりがちだったので入れた | 部品が古いとは書かない。プロンプトの古い指示（2.3 の切り口7）の話にしない |
 | ccdvp-og-1.3-005 | fit | tradeoff | single | 10 | selecting the agent harness | 毎回の要求を自分で組み立てたいときは、小さな自前のループが合う | web-application | requirement | 自社のツールが2つだけ。呼び出しごとに目的が違い、送る欄とモデルをアプリが決める。ファイルもシェルも使わない | ガイド外（Agent SDK のループが履歴を持ち続けること）。製品名には役目を添える |
-| ccdvp-og-1.3-006 | fit | direct | single | 11 | framework | 要求を隠す層は、原因を見えなくする。短い決まった連なりなら、直接呼ぶ | document-pipeline | architecture | フレームワークを上げたら出力が変わったが、実際に送ったプロンプトが見えない | 連なりが短く決まっていることを書く。フレームワークの名前は出さない |
-| ccdvp-og-1.3-007 | fit | tradeoff | single | 12 | reusable-pattern standards | そろえるのは、変わりにくいつなぎ目と、版のある共通部品。ループそのものは、仕事ごとに違ってよい | tool-agent | architecture | 各サービスが同じループを写して直した。ツールの扱いの不具合を、全部で直さなければならない。全部を同じループにする案がある | チームの体制や承認の手続きを決め手にしない。コーディングの設定（8.4）にしない |
+| ccdvp-og-1.3-006 | evidence | symptom | single | 作り直し | framework | 書き込みも読み取りも0なら、区切りが要求に届いていない。一致しないだけなら、書き込みは出る | document-pipeline | cost-usage | フレームワークの設定で `cache_control` を付けたのに、`cache_creation_input_tokens` も `cache_read_input_tokens` も0のまま | `h1b`。ガイド外（S51）。最初に見るのは、フレームワークが実際に送った要求（S200）。寿命を延ばす手、区切りを前へ移す手は、書き込みがある時の手。短すぎて付かない場合は、前の部分が長いと分かるように書く |
+| ccdvp-og-1.3-007 | mechanism | symptom | single | 作り直し | reusable-pattern standards | 版を書かずに共通のエージェントを一覧に載せても、一覧を送った時の版に固定される。新しい版は、載せている側の一覧を送り直すまで使われない | multi-agent | config | 共通の確認役のエージェントを直したのに、それをサブエージェントとして載せているエージェントは、新しいセッションでも古い確認役を使う | `h1b`。ガイド外（S95）。1.2-006（開いているセッションはモデルが変わらない）と分ける：こちらは、新しいセッションでも古いまま。2.3-008（「最新」を指すと編集がそのまま出る）と逆の向き。誤りは、新しいセッションを始める、`version` を外す（もう書いていない）など |
 
 ### 1.4（8問。`b16`＝001〜004、`b17`＝005〜008）
 
@@ -137,10 +139,10 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 
 | 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ccdvp-og-1.4-001 | fit | tradeoff | single | 1 | context compaction | 会話そのものが中身のほとんどなら、小さくできるのは要約だけ | chat-assistant | trace | 一日続く会話で、ツールはほとんど使わない。上限よりずっと手前で、答えが悪くなっていく | 一字一句の記憶は要らないと書く。ツールの結果を消す手が、いちばん選ばれやすい誤り |
+| ccdvp-og-1.4-001 | mechanism | symptom | single | 作り直し | context compaction | 圧縮の `instructions` は、既定の指示に足されるのでなく、全部を置き換える | long-running-agent | trace | 注文番号を残すよう `instructions` を足したら、番号は残るが、次にすることと途中の状態が要約から消えた | `h1b`。ガイド外（S47）。ccdvf2612-og-6.1-002（番号を残す指示を書く）は、足す側の話。ここは、足したことの副作用。`max_tokens` は要約も縛る（S47）ので、誤りに使うなら、要約が途中で切れていないと分かるようにする |
 | ccdvp-og-1.4-002 | mechanism | direct | single | 7 | cache-safe instruction changes mid-conversation | システムプロンプトは、履歴の全部より前にある。書き換えると、会話の全部がキャッシュから外れる | web-application | cost-usage | 利用者がモードを変えるたびに、アプリがシステムプロンプトを書き換え、次の要求で会話の全部がキャッシュに書き直される | ガイド外（会話の途中の system メッセージ）。CCDV-F 2612 サンプル2（区切りの置き場所）を避ける。モデルとプラットフォームは対応していると書く |
 | ccdvp-og-1.4-003 | mechanism | symptom | multi | 9、4 | large tool catalogs、persistent memory | ツールの定義は、使わなくても場所を取る。圧縮の要約は値を落とすので、要る値は外に書いて読み戻す | tool-agent | trace | 仕事の前から定義が文脈のほとんどを占める。圧縮のあと、自分で測った値を取り違える | 2つの症状に1つずつ手が対応する。サーバーごとにサブエージェントを置く手と、要約の指示を変える手は選択肢に出さない |
-| ccdvp-og-1.4-004 | fit | tradeoff | single | 6 | persistent memory | 始めに読むのは短い索引だけ。中身は要るときに開き、ツールで今の値が読めるものは残さない | long-running-agent | trace | 前のセッションの覚え書きを、毎回すべて読み込む。始めの入力が増え続け、古い覚え書きが今のシステムと食い違う | 敵意のある文の話（7.2）にしない。1.2-005（「済み」の印の付け方）と分ける |
+| ccdvp-og-1.4-004 | mechanism | symptom | single | 作り直し | persistent memory | メモリーツールは、クライアントの側で動く。Claude は操作を頼むだけで、どこに残すかは、アプリの処理が決める | chat-assistant | trace | 会話の中では `create` が成功するのに、次の会話の始めの `view` は、いつも空の `/memories` を返す | `h1b`。ガイド外（S49）。1.2-001（会話の記録と作業ファイル）と、決め手を分ける。API が覚えていると思う人が選ぶ誤り（利用者の ID を要求に付ける、など）を入れる |
 | ccdvp-og-1.4-005 | mechanism | symptom | single | 8 | cache-safe instruction changes | 前の注意書きを消すのも、履歴の書き換え。消した所から後ろは、キャッシュに合わない | tool-agent | cost-usage | ツールの結果のたびに注意書きを足し、前の写しを消している。ツールとシステムプロンプトだけがキャッシュから読まれ、会話はほとんど全部が書き直される | `root-cause` で原因を問う（002 と 007 は手を問う）。消すことが履歴の編集になるとは書かない |
 | ccdvp-og-1.4-006 | fit | tradeoff | single | 11 | tool-use techniques | ふるい分けだけが要る結果は、コードの中にとどめ、残りだけを文脈に入れる | background-jobs | architecture | 少ないツールで何百もの記録を1件ずつ確かめ、全部の生の記録が文脈に入る。要るのは例外だけ | ガイド外（ツールをコードから呼ぶこと）。確認は互いに独立で、コードを動かす環境がある。誤りは、まとめて並列に取る、古い結果を消す、サブエージェントに分ける |
 | ccdvp-og-1.4-007 | mechanism | tradeoff | single | 10 | large tool catalogs、cache-safe | ツールの一覧は、要求のいちばん前にある。一覧を変えると、後ろが全部キャッシュから外れる | multi-tenant-service | cost-usage | 番ごとに要るツールだけを選んで一覧を作り直す。文脈は小さいが、新しいメッセージのたびに会話の全部がキャッシュに書き直される | 003（定義が場所を取る）と、症状と正解の役目を分ける。変えない一覧と、後から見つけるツール |
