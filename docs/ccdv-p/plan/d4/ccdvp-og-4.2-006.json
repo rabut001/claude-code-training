@@ -7,34 +7,39 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
-  "pattern": "direct",
-  "ask": "most-effective",
-  "situation": "A company keeps its internal policies in a document library. When a policy is added, a pipeline calls Claude once to write a summary and saves it, with the date, beside the policy. Employees read the summary when they open the policy. After a new prompt was released, many summaries left out the exceptions to a rule. Some time later, the team noticed this and put the earlier prompt back. Every summary written since the prompt was put back includes the exceptions. Even so, employees keep reporting summaries that leave them out.",
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A pipeline summarizes documents through the Messages API and uses a custom Skill that the team maintains. A release changed the prompt and the instructions in the Skill's folder, and the summaries got worse. The team switched every server back to the previous build, which contains the earlier prompt and the earlier Skill folder. A day later, new summaries are as poor as they were during the release. Apart from the document, the requests are again identical to those sent before the release, when the summaries were good. Each one contains `\"container\": {\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCdEfGhIjKlMnOpQrStUv\"}]}`.",
   "keep": [
-    "The pipeline calls Claude once, when a policy is added, and saves the summary with its date beside the policy.",
-    "Employees read the saved summary when they open the policy.",
-    "Every summary written since the earlier prompt was put back is correct, but reports continue."
+    "The release changed the prompt and the instructions in the Skill's folder.",
+    "Every server runs the previous build, with the earlier prompt and the earlier Skill folder.",
+    "A day later the summaries are as poor as during the release.",
+    "The requests are identical to those from before the release, when the summaries were good."
   ],
   "withhold": [
-    "That the reported summaries were written while the faulty prompt was in use.",
-    "That a rollback does not change what is already saved.",
-    "What the prompt cache stores."
+    "That the Skill's files come from an upload and not from the build.",
+    "That the entry does not say which version of the Skill to use, and what happens then.",
+    "That a request without a container ID starts in a new container."
   ],
-  "question": "Which action best resolves the continuing reports?",
-  "tests": "Rollback, mitigation: going back to a good version changes only the output that is generated from then on. What the faulty version generated and saved stays wrong until it is generated again.",
+  "question": "What is the most likely reason that the summaries are still poor?",
+  "show": [
+    "\"container\": {\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCdEfGhIjKlMnOpQrStUv\"}]}"
+  ],
+  "tests": "Rollback: it restores only what the rolled-back part carries. The same request gives a different result, so something that the request refers to by ID has changed: the Skill has its own versions, and an entry without a version follows the newest one.",
   "correct": [
     {
-      "point": "Generate the summaries from the period of the faulty prompt again, using the earlier one, so that they replace the old ones.",
+      "point": "The Skill's ID still leads to the files that were uploaded for the release.",
       "basis": [
-        "S01"
+        "S342",
+        "S65"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Clear the prompt cache for the pipeline's calls, so that Claude no longer reuses summaries that were produced under the faulty prompt.",
-      "why_wrong": "A prompt cache holds the processed start of a prompt, never a response, and it does not affect the output. Opening a policy makes no call to Claude at all.",
+      "point": "The prompt cache still holds the Skill's instructions from the release and applies them to new requests.",
+      "why_wrong": "A cache hit saves the processing of identical input; it does not change what the request says or what Claude answers.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -42,39 +47,46 @@
       ]
     },
     {
-      "point": "Restart every pipeline worker, so that none of them can go on writing summaries with a copy of the faulty prompt held in memory.",
-      "why_wrong": "Every summary written since the change back is correct, so no worker still uses the faulty prompt.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "The code execution container still holds the copy of the Skill that was loaded during the release.",
+      "why_wrong": "The request names no existing container, so each one starts in a new container and the files are copied in again.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S342"
+      ]
     },
     {
-      "point": "Add a second Claude call that checks each summary against its policy before it is saved, so that a missing exception is caught.",
-      "why_wrong": "It acts only on summaries that are still to be written, and those are already correct. The saved ones stay as they are.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": []
+      "point": "Claude loads only the Skill's name and description here, so the earlier instructions never reach it.",
+      "why_wrong": "The same requests gave good summaries before the release, and the changed instructions had an effect, so the instructions do load.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S342"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Prompt caching",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+      "title": "Claude API: Use Agent Skills with the API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/skills-guide.md"
     },
     {
       "title": "Claude API: Skills for enterprise",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "avoid": [
-    "Deciding fact: summaries are saved once and read from storage, and those written since the change back are correct. This one fact rules out all three wrong options.",
-    "Wrong option (prompt cache): the most tempting one, for readers who think that it stores answers. No question makes it right as worded; clearing a cache of stored answers would be another system.",
-    "Wrong option (restart workers): right if some of the newly written summaries still left out exceptions.",
-    "Wrong option (check before saving): right if the question asked how to keep a future faulty prompt from saving bad summaries.",
-    "Not offered, also works but costs more: generating every summary in the library again.",
-    "Not offered, about as good as the correct option: hiding or deleting the affected summaries until they are written again.",
-    "Not offered: restoring a backup. A policy added during the faulty release never had an earlier summary.",
-    "Do not write in the stem which policies the reports are about, or that the reported summaries are old. In the options, do not call the saved summaries wrong.",
-    "Do not turn this into agent memory or a running session that keeps its configuration (planned under 7.2 and 1.2)."
+    "Wrong option (prompt cache): a common belief about stale caches. Right for a cache of finished answers in the application, so do not mention any such cache.",
+    "Wrong option (container): ruled out by the excerpt, which has no `id` for an existing container. Right if the requests sent the ID of a container from the release.",
+    "Wrong option (only name and description): ruled out by the good summaries before the release. Right if a trace showed that Claude never opened the Skill.",
+    "The excerpt is the evidence that no version is given. Do not say so in the stem, and do not write that the previous build uploads nothing.",
+    "Do not say that the release uploaded a new version of the Skill; the correct option says it. Keep 'the instructions in the Skill's folder' in the stem.",
+    "No wrong option about the model ID or about servers that still run the release: the requests are identical.",
+    "Not offered, a fix and not a cause: giving the entry the earlier version, or uploading the earlier folder as a new version.",
+    "Keep apart from 2.3-008 (a prompt label that means 'newest'): here a rollback was made and did not reach one part."
   ]
 }
