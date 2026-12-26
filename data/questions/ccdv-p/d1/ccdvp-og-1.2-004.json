@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.2-004",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.2 Durable Execution and State Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Queued jobs run agents built on the Agent SDK, and a session store in a shared database keeps their transcripts. Before any tool call that changes a live system, the permission callback in the worker posts the call to a review page and waits for a reviewer's answer. Reviewers often answer the next day, and by then a deployment has usually replaced the worker. The approved call never runs, and the job stays unfinished. Which change best lets an approval take effect however long after the request it arrives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lengthen the shutdown grace period, so that a worker being replaced can finish the approval callbacks that are still waiting.",
+        "note": "A grace period also ends, and answers often come the next day."
+      },
+      {
+        "id": "b",
+        "text": "Defer the tool call from a hook, so that the turn ends with the call pending, and resume the session when the answer arrives.",
+        "note": "A long wait belongs in saved state, not in a running process. The pending call stays in the transcript, and any worker can resume it."
+      },
+      {
+        "id": "c",
+        "text": "Send reviewers' answers through a durable queue, so that an answer that comes during a deployment is redelivered until a worker accepts it.",
+        "note": "The queue keeps the answer, but the callback that was waiting for it ended with the old worker."
+      },
+      {
+        "id": "d",
+        "text": "Have each new worker resume the interrupted sessions at startup and continue their turns, so that the agent requests the approval again.",
+        "note": "The new request again waits inside a worker that the next deployment can replace."
+      }
+    ],
+    "explanation": "A `PreToolUse` hook that returns `defer` lets the process exit while the approval waits. On resume, the hook decides the same call. Only one call per response can stay pending."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}
