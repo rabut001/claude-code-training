@@ -185,8 +185,8 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 |---|---|---|---|---|---|---|---|---|---|---|
 | ccdvp-og-8.4-001 | control | direct | single | 2 | MCP allowlists | サーバーの名前は、使う人が付けるもの。何につながるかは示さない | mcp-service | config | 許可の一覧は組織が固定しているのに、未承認のサーバーが、承認ずみの名前で動いた | 一覧がすでに固定されていると書く。7.2-002（説明が変わる）と分ける |
 | ccdvp-og-8.4-002 | mechanism | symptom | single | 3 | managed settings and policies | 管理設定の出どころは、1つだけが丸ごと使われる。初期の設定では合わさらない | coding-agents | config | 各端末のファイルで配った拒否の規則が、別のチームが管理画面でお知らせを1つ設定したあと、効かなくなった | ガイド外（出どころの優先順位）。拒否の規則で書く。1つの出どころがほかを隠すとは書かない。ccarp2612-og-7.1-001・002（組織の方針とリポジトリの設定）と分ける |
-| ccdvp-og-8.4-003 | control | tradeoff | single | 7 | gateway routing | ゲートウェイは、通らない通信を制限できない | shared-gateway | architecture | ゲートウェイの住所は配ったのに、一部の開発者が自分のクラウドの契約につないでいて、ゲートウェイの記録には出てこない | 「ほかの提供元への通信を止める」も正しいので、選択肢に出さない。設定の名前だけで決めず、効き目を書く |
+| ccdvp-og-8.4-003 | control | direct | single | 7 | gateway routing | ゲートウェイは、通らない通信を制限できない | shared-gateway | architecture | ゲートウェイの住所は配ったのに、一部の開発者が自分のクラウドの契約につないでいて、ゲートウェイの記録には出てこない | 「ほかの提供元への通信を止める」も正しいので、選択肢に出さない。はじめは `tradeoff` だったが、選び分けの話にならないので `direct` に替えた。設定の名前だけで決めず、効き目を書く |
 | ccdvp-og-8.4-004 | mechanism | direct | single | 8 | telemetry | ツールの名前と引数は、求めないかぎり記録に入らない | coding-agents | config | 許可の一覧を作る前に、どの MCP サーバーが使われているかを見たいのに、どのイベントも同じ一般的な名前になる | ガイド外（記録の中身の設定）。その中身を持ってよい収集先だと書く。3.1 の問題（記録の設計）と分ける |
 | ccdvp-og-8.4-005 | evidence | symptom | single | 10 | governance with a quality and safety bar for sharing prompts, Skills, and MCP servers | 1つだけで試して合格した Skill も、ほかの Skill の仕事を取ることがある | coding-agents | eval-results | 新しい共有の Skill を出してから、前からある Skill がほとんど使われず、その仕事に新しい Skill の出力が出る | 説明の文どうしが競うことは書かない |
 
-数の内訳（5問）：形は control 2・mechanism 2・evidence 1、型は direct 2・symptom 2・tradeoff 1、複数選ぶ問題は0。D8 の18問では、形が mechanism 8・evidence 4・control 5・fit 1、型が direct 7・symptom 5・tradeoff 4・knowledge 2、複数選ぶ問題が1。
+数の内訳（5問）：形は control 2・mechanism 2・evidence 1、型は direct 3・symptom 2、複数選ぶ問題は0。D8 の18問では、形が mechanism 8・evidence 4・control 5・fit 1、型が direct 8・symptom 5・tradeoff 3・knowledge 2、複数選ぶ問題が1。
