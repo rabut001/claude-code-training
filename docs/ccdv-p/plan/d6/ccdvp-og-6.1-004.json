@@ -3,67 +3,83 @@
   "domain": "d6",
   "ts": "6.1",
   "setting": "document-pipeline",
-  "material": "metrics",
+  "material": "eval-results",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 1,
+  "difficulty": 3,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A pipeline uses Claude to extract fields from documents, which arrive in a separate queue for each document type. A smaller model extracts the fields first, and an automated check examines the result. When the check rejects a result, a larger model extracts the fields from that document again. Before this design, the larger model did all the work. Since the change, the pipeline's total cost has fallen, and accuracy is the same. One document type, however, now costs more per document than before. The check rejects almost every result for that type, and a review by hand found that the rejected results really were wrong.",
+  "situation": "A pipeline assigns a category to every incoming letter. Until last month, a large Claude model handled all letters. Now a small model assigns the category, a single LLM check accepts or rejects it, and rejected letters are escalated to the large model, which assigns the category again. Spend fell, but the final error rate is higher than before the change. The team labeled a sample of letters from each stage. The escalation rate is low, the precision of the check's rejections is high, and the error rate on escalated letters is the same as in the old pipeline.",
   "keep": [
-    "The smaller model runs first, then the check, then the larger model on what the check rejects.",
-    "Documents arrive in a separate queue for each type.",
-    "Total cost fell, but one type costs more per document than before.",
-    "The check rejects almost every result for that type, and rightly."
+    "The order: small model, a single LLM check, then the large model for rejected letters only.",
+    "The final error rate rose after the change.",
+    "The escalation rate is low, the precision of the check's rejections is high, and escalated letters have the old pipeline's error rate."
   ],
   "withhold": [
-    "That documents of this type are paid for at both stages."
+    "That the check has low recall, or misses wrong categories.",
+    "That the added errors are in letters that were accepted and never escalated.",
+    "What precision means, and that there is room to reject more."
   ],
-  "question": "Which change would most effectively lower the pipeline's cost at the same accuracy?",
-  "tests": "Cascade: it saves money only while most work stops at the first stage. When nearly all of one type moves on, that type pays for both stages, so it should skip the first.",
+  "question": "Which change would lower the final error rate the most?",
+  "tests": "Cascades across the model family: the quality of a cascade is limited by the check that decides on escalation, because an error that the check accepts never reaches the stronger model. High precision of the rejections says nothing about recall. Escalating on any rejection raises recall; asking for a majority favors precision.",
   "correct": [
     {
-      "point": "Send documents of this type straight to the larger model, and keep the smaller model and the check first for every other type.",
-      "basis": ["S01", "S32"]
+      "point": "Run several checks with different prompts, and escalate a letter when any one of them rejects the category.",
+      "basis": [
+        "S32",
+        "S200"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Loosen the check for this type, so that it accepts more results and fewer documents reach the larger model.",
-      "why_wrong": "The rejected results really were wrong, so a looser check would let wrong fields through.",
-      "kind": "judgment",
-      "trap": "suppresses-signal",
-      "basis": ["S32"]
+      "point": "Run several checks with different prompts, and escalate a letter when most of them reject the category.",
+      "why_wrong": "A majority threshold mainly prevents false rejections, and precision is already high. It lets through errors that only one check notices, so it never catches more of them than escalating on any rejection.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S200"
+      ]
     },
     {
-      "point": "Give the larger model the rejected result along with the document, so that it corrects the fields instead of starting again.",
-      "why_wrong": "Almost every document of this type would still go through both models, and the larger one would have more to read.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": ["S32"]
+      "point": "Raise the effort level of the large model, so that it reasons longer about each escalated letter.",
+      "why_wrong": "Escalated letters already have the old pipeline's error rate. The added errors were accepted by the check, so the large model never sees them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32"
+      ]
     },
     {
-      "point": "Return every document type to the larger model, as before the change, so that no document is extracted twice.",
-      "why_wrong": "The other types cost less with two stages, so this gives up the saving that the change brought.",
-      "kind": "judgment",
-      "trap": "overreacts-to-failure",
-      "basis": ["S32"]
+      "point": "Run each rejected letter again on the small model at a higher effort level before it is escalated.",
+      "why_wrong": "Running failures again at higher effort is a documented way to save money, but it acts only on failures that the check caught. The errors that the check accepted stay in the result.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32"
+      ]
     }
   ],
   "references": [
     {
       "title": "Claude API: Optimizing for cost and intelligence",
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
     }
   ],
   "avoid": [
-    "Wrong option (loosen the check): ruled out by the review that found the rejected results wrong. Right if the check rejected good results.",
-    "Wrong option (pass on the rejected result): ruled out by almost every document still going through both models. Right if results had one small error that was cheap to correct.",
-    "Wrong option (larger model for every type): ruled out by the fall in total cost. Right if most types were rejected as often as this one.",
-    "Do not write in the stem that this type pays for both models.",
-    "Not offered, a separate saving that fits any of the options: batches, or prompt caching.",
-    "Not offered, can be defended: a better prompt or examples for the smaller model on this type.",
-    "ccdvp-og-6.1-003 chooses a cascade. This item reads the metrics of one that runs."
+    "Wrong option (majority): the one most likely to be chosen, because a majority vote sounds more reliable. Right if the check rejected many correct categories and the escalation rate were too high.",
+    "Wrong option (more effort for the large model): right if escalated letters still had many errors.",
+    "Wrong option (rejected letters again on the small model): right if the escalations worked but cost too much.",
+    "Do not use the word recall in the question or in an option, and do not say that the check accepts wrong categories.",
+    "Not offered, about as good as the correct option: a stricter prompt or threshold for the single check, and a check run by a stronger model.",
+    "Not offered: a more capable first model, more effort for the first model, and the return to the large model for all letters. Each could lower the error rate, by giving up part of the saving.",
+    "Say 'with different prompts' in both options about several checks. Near ccdvp-og-1.1-002 (copies of one checker share the same blind spot): there the copies are identical, and their agreement is the trap.",
+    "Near ccdvp-og-5.3-005 (recall as the metric for optional fields): here the output is a category, and the answer is a change to the escalation rule, not a metric.",
+    "Near ccdvp-og-6.1-003 (which workload suits a cascade): here the cascade is running, and the evidence shows which part lets errors through."
   ]
 }
