@@ -185,3 +185,59 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-4.2-009 | evidence | direct | single | 11 | monitoring coverage、postmortem findings | 公開前の評価は、本番の経路にだけある故障を見つけられない | web-application | process | 一部の要求が、設定を誤った経路に回っていた。公開前の評価は正しい経路を直接呼ぶので通る。振り返りの案は、評価の課題を増やすだけ | `evaluate-proposal`。呼び出しは成功していたと書く。しきい値や指標の決め方は 3.2 |
 
 数の内訳（9問）：tradeoff 3・symptom 2・direct 4、fit 3・mechanism 2・evidence 4、複数選ぶ1。「ガイド外」なし。D4 の18問では direct 5・symptom 10・tradeoff 3、evidence 12・mechanism 3・fit 3、複数選ぶ2（目安は direct 5・symptom 9・tradeoff 4、evidence 11・mechanism 4・fit 3）。
+## D3 Observability and Production Monitoring
+
+22問（3.1 が8問、3.2 が7問、3.3 が7問。2026-12-26 夜、並行の「C」）。列の意味は D2 と同じ。切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。
+
+- ほかの自作の3試験の正解の文を語で検索した。CCAR-P 2612 の 3.4（5問）は「何を測って知らせるか」の話なので、同じ筋を使わない：黙って落ちた代わりの経路の割合（001）、ツールごとの失敗率（002）、サブエージェントごとのトークン（003）、テナントごとの合格率（004）、毎日の抜き取り採点を社内だけで行う（005）。
+- キャッシュの欄を費用の計算に入れ忘れる話（ccdvf2612-og-5.3-007）も使わない。3.1 の切り口6は、これと重なるので外した。
+- 選択肢の長さ、語数、結び方は `parallel.md` の「5」。
+
+### 3.1（8問。`b31`）
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.1-001 | mechanism | direct | multi | 1、11 | distributed traces for tool calls、content-capture configuration | スパンは、その処理を動かした所だけが記録する。本文を記録しない設定でも、自分で付けた ID の文字はそのまま出る | tool-agent | trace | SDK 側のトレースだけを出していて、API の中で動くツール（MCP connector）の時間が見えない。会話の ID の欄に、客のメールアドレスが見える | ガイド外（API 側のトレース）。会話の ID は SDK 側のスパンにだけ出るので、計画で向きを逆にした。2つの症状に1つずつ手が対応する。片方の手がもう片方の前提にならないこと |
+| ccdvp-og-3.1-002 | mechanism | direct | single | 2 | distributed traces | 呼び出しと一緒にトレースの文脈を渡したときだけ、1つのトレースにつながる | web-application | trace | 自作の HTTP クライアントで API を呼び、アプリのスパンと Claude のスパンが、別々のトレースとして届く | ガイド外（`traceparent`）。選択肢には名前と効き目の両方を書く |
+| ccdvp-og-3.1-003 | evidence | symptom | single | 4 | token and cost metrics | 同じトークンが、トレースの複数の段に出る | shared-gateway | cost-usage | スパンから作ったトークンの集計が、使用量のレポートよりずっと多い。同じスパンは2度届いていない | 数はスパンのものだと書く。差は言葉で書き、読み手に足し算をさせない。`root-cause` でもよい |
+| ccdvp-og-3.1-004 | mechanism | knowledge | single | 7a | cache-performance diagnostics | 診断は2つの要求を比べるもので、前の要求でも頼んでいないと比べられない | chat-assistant | config | 公開のあとキャッシュの読み取りがなくなった。ミスのあとに1回だけ診断を頼んだが、答えが返らない | ガイド外（診断の仕組み）。名前とふるまいを組にする。欄の名前だけで決めない |
+| ccdvp-og-3.1-005 | mechanism | direct | single | 8 | grounding traceability | 引用の位置は、その要求の中でしか意味を持たない | knowledge-assistant | architecture | 数週間後に「どの文章が根拠か」を調べる。残っているのは答えと、引用の文書の番号だけで、文書は改訂された | 正解は「何を記録するか」。ccdvf2612-og-6.4-004（出典が1つにまとまる）と分ける。検索の誤りは 2.4 |
+| ccdvp-og-3.1-006 | mechanism | symptom | single | 9 | reasoning traceability | 思考の文は、要約を頼まないかぎり空で返る | background-jobs | trace | 応答を全部記録しているのに、思考のブロックが空で、誤った判断をたどれない | ガイド外（表示の設定）。表示の設定をしていない、と書くのはよいが、原因と読める書き方にしない。要約で推論の全部が見えるとは書かない |
+| ccdvp-og-3.1-007 | control | direct | single | 10 | content-capture configuration under privacy constraints such as zero-data-retention | ZDR が守るのは Anthropic の側の保存で、自分たちの監視の基盤への写しは守らない | multi-tenant-service | requirement | ZDR で動くサービスが、遅い要求を調べるために、本文ごと外の監視の基盤へ送ろうとしている | 遅さを調べるだけなら、本文のない記録で足りる。規制の名前、契約の話を書かない。「ZDR なら本文の記録はできない」と書かない |
+| ccdvp-og-3.1-008 | mechanism | direct | single | 12 | structured log events | 1件ごとの詳しい記録はログのイベントに置き、メトリクスのラベルは種類の少ないものだけにする | document-pipeline | config | 失敗したツール呼び出しを探すために、要求の ID をメトリクスのラベルに足したら、基盤が遅くなり、1件ずつは追えないまま | 4つの選択肢に「ログ」を出し、正解だけの印にしない |
+
+数の内訳（3.1）：型は direct 5・symptom 2・knowledge 1、形は mechanism 6・evidence 1・control 1、複数選ぶ1、「数値」0、「ガイド外」4。
+
+### 3.2（7問。`b32`）
+
+切り口2（最初の文字までの時間）は 6.2 に近く、4・5・11 は、CCAR-P 2612 の 3.4（テナントごとの合格率、毎日の抜き取り採点）と筋が重なるので使わない。10 は予備。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.2-001 | evidence | symptom | single | 1 | service level indicators (SLIs) | 成功と数えるのは、状態コードでなく、利用者が使える答えが届いたこと | web-application | error-log | 稼働の指標は緑のままなのに、利用者は途中で止まる答えを報告している。指標は HTTP の状態だけを数える | 指標が何を数えるかを問う。CCDV-F 2612 サンプル1（ブロックの終わりと応答の終わりの取り違え）と、2.1-006（拒否）を使わない |
+| ccdvp-og-3.2-002 | mechanism | tradeoff | single | 3 | SLOs、alerting | 呼び出すかどうかは、1件ごとの失敗でなく、エラーバジェットの減る速さで決める | shared-gateway | metrics | 再試行で吸収される短い失敗のたびに呼び出され、何週間も続いた小さな失敗では一度も鳴らなかった | ガイドだけが根拠。減る速さの数値と窓の長さで決めない |
+| ccdvp-og-3.2-003 | evidence | symptom | single | 6 | detect quality drift | 決まった評価が横ばいで、本番の点数だけが下がるなら、変わったのは来る質問のほう | chat-assistant | eval-results | 毎日、本番に対して動かす評価は横ばい。生の会話の点数だけが週ごとに下がる。何も公開していない | 正解は、最近の質問を評価の問題と比べること。採点の抜き取り方は 5.3、評価に足すことは 5.1 |
+| ccdvp-og-3.2-004 | evidence | direct | single | 7 | dashboards、behavioral regressions | 指標を変更と結び付けるには、どの版が答えたかを、要求ごとに一緒に記録しておく | knowledge-assistant | rollout-plan | プロンプト、設定、振り分けの変更が、別々の利用者へ少しずつ出ていて、質が下がったのがどれのせいか、グラフからは分からない | 1つずつ公開する手は 2.3-005 の答えなので、選択肢に出さない |
+| ccdvp-og-3.2-005 | mechanism | symptom | single | 8 | drift after model updates | ふるまいの変化はエラーを出さない。呼ばれなくなったツールは、失敗もしない | tool-agent | metrics | 新しいモデルに移ったあと、エラーなしで終わるのに、やり直しになる仕事が増えた。自分の結果を確かめるツールをほとんど呼ばなくなっていた | 問うのは、何を監視していれば気づけたか。プロンプトの直しを正解にしない。初めから答え（ツールを呼ぶ数）が見えない書き方にする |
+| ccdvp-og-3.2-006 | mechanism | symptom | single | 9 | token and cost telemetry、drift after model updates | トークンの基準の値は、1つのモデルのもの | document-pipeline | cost-usage | モデルを替えてから、1件あたりのトークンの知らせが鳴り続ける。文面も答えの長さも前と同じ | ガイド外（モデルごとに数え方が違う）。チームが文面を比べたと書き、数え方が変わったとは書かない。CCDV-P サンプル1（更新のあとの費用の急増）を避ける |
+| ccdvp-og-3.2-007 | mechanism | direct | single | 12 | anomalous usage、alerting | 知らせの速さは、もとのデータが届く速さを超えない | long-running-agent | config | 暴走したエージェントの使い過ぎを知らせる仕組みが、組織の使用量のレポートを毎分見ているのに、鳴るのは何時間もあと | ガイド外（使用量のレポートの新しさ）。時間の数字で決めない。レポートが遅れるとは書かない |
+
+数の内訳（3.2）：型は symptom 4・direct 2・tradeoff 1、形は evidence 3・mechanism 4、「数値」0、「ガイド外」2。
+
+### 3.3（7問。`b33`）
+
+切り口4は1と近く、9はほかの試験の抜き取りの話（ccarf-og-5.5-002 など）と、12は 3.2-003（来る質問が変わった）と近いので使わない。11は予備。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.3-001 | mechanism | direct | multi | 1、2 | sampling strategies | 始まりで決める抜き取りは、失敗を選べない。結果で選んだ集まりからは、失敗の率は出せない | web-application | config | 少しの割合だけを始まりで選んで残していて、まれな失敗のトレースがない。失敗の率も、残ったトレースから知りたい | ガイドだけが根拠。全部を残せないことは量で退ける。2つの正解は、それぞれ独立に正しいこと（失敗は終わってから残す／率は全部の要求の数か無作為の分から出す） |
+| ccdvp-og-3.3-002 | mechanism | symptom | single | 3 | sampling strategies | 残すかどうかは、トレースごとに1回だけ決めて、全員が従う | multi-agent | trace | 指揮役、働き手、ツールのサービスが別々に抜き取っていて、多くのトレースで一部のスパンが欠ける | ガイドだけが根拠。スパンは、あるときは正しくつながると書く（3.1-002 と分ける） |
+| ccdvp-og-3.3-003 | evidence | symptom | single | 5 | aggregation | 1回ごとの小さなむだは、多くの実行を並べて初めて見える | coding-agents | cost-usage | どのトレースも正しく終わり、おかしく見えない。それでも仕事1件あたりの費用がじわじわ増えた | 前の版と比べる。費用の知らせ（3.2）や、くり返しの上限（6.1）を正解にしない |
+| ccdvp-og-3.3-004 | evidence | symptom | single | 6 | failure-cohort analysis | 失敗に多いだけでは手がかりにならない。成功にも同じだけあるかを比べる | tool-agent | fleet-telemetry | 失敗した実行のほとんどが同じツールを呼んでいたので、そのツールを書き直そうとしている | `first-step`。成功した実行はまだ見ていない、と書く |
+| ccdvp-og-3.3-005 | evidence | symptom | single | 7 | failure-cohort analysis | 失敗は、最後の文面でなく、最初にうまくいかなかった段でまとめる | background-jobs | error-log | 何千もの失敗が同じ最後の文面で終わる。1件から見つけた原因を直しても、数がほとんど減らない | 問うのは分け方。1件の原因を探す話（4.1）にしない。CCDV-P サンプル1の3つの止まり方を使わない |
+| ccdvp-og-3.3-006 | mechanism | symptom | single | 8 | surface systemic issues not visible in individual traces | 決めた規則は、知っている問題しか見つけない。データからまとめると、名前のない問題が見える | chat-assistant | fleet-telemetry | 利用者が不満のまま去るのに、エラーも拒否も長さ切れも記録がない。会話は読み切れないほど多い | 点数を付けるだけの手は 5.3 なので正解にしない。会話を処理してよいことを1文で書く。道具の名前を出さない |
+| ccdvp-og-3.3-007 | evidence | symptom | single | 10 | aggregation、quantify | 数える単位は、呼び出しでなく、影響を受けたセッションか利用者にする | knowledge-assistant | fleet-telemetry | 失敗した呼び出しの数では、あるツールの時間切れが断然1位。ほとんどは、少しのセッションがくり返し呼んだもの | 数の大小は言葉で書く。テナントの使い過ぎ（3.2 の切り口11）にしない |
+
+数の内訳（3.3）：型は symptom 6・direct 1、形は evidence 4・mechanism 3、複数選ぶ1、「数値」0。
+
+D3 の22問：型は direct 8・symptom 12・tradeoff 1・knowledge 1、複数選ぶ2（どちらも目安どおり）。形は mechanism 13・evidence 8・control 1 で、目安（9・12・1）より `mechanism` が多い。まとめ資料の切り口で、しくみの理解で決まるものが多かったため。「数値」は0（目安は3まで）。

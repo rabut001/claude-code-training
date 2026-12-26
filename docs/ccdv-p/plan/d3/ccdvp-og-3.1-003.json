@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-3.1-003",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "shared-gateway",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Several applications call Claude through a shared gateway built on the Anthropic SDK. The gateway exports SDK traces, and the Claude API exports its own traces, to one observability platform. The platform discards any span that it receives a second time. A dashboard there sums the output tokens recorded on the spans, to show how much each application uses. Last month's figures were checked long after the month ended. For every application, the dashboard's total was far above the output tokens in Anthropic's usage report.",
+  "keep": [
+    "The SDK and the API both export traces to the same platform.",
+    "The platform discards a span that it receives a second time.",
+    "The dashboard sums the output tokens recorded on the spans.",
+    "The figures were for last month, checked long after it ended."
+  ],
+  "withhold": [
+    "That the same tokens are recorded on several spans of one request."
+  ],
+  "question": "What is the most likely root cause of the gap?",
+  "tests": "Token metrics: a request's tokens are recorded at several levels of its trace, so a sum over all spans counts them more than once. Count them at one level only.",
+  "correct": [
+    {
+      "point": "One request's output tokens are recorded on several spans of its trace, and the dashboard adds up all of these spans.",
+      "basis": [
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Some exports fail and are sent again, so the platform holds two copies of many spans and counts the tokens in both.",
+      "why_wrong": "The platform discards a span that arrives a second time, so a repeated delivery adds nothing.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S80",
+        "S81"
+      ]
+    },
+    {
+      "point": "The spans count thinking tokens as output, while the usage report counts only the tokens in the visible part of each answer.",
+      "why_wrong": "Thinking tokens are output tokens in both places, and they are billed as output.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S340",
+        "S341",
+        "S42"
+      ]
+    },
+    {
+      "point": "The usage report receives its data with a delay, so it does not yet include all the requests that the platform has already recorded.",
+      "why_wrong": "The month had ended long before the check, so the report had caught up.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S80",
+        "S42"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Claude API: Usage and Cost Analytics API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (repeated delivery): ruled out by 'discards any span that it receives a second time'. Right if the platform kept repeated spans.",
+    "Wrong option (thinking tokens): ruled out by knowledge that thinking tokens are output tokens. No stem would make it right.",
+    "Wrong option (delay in the report): ruled out by 'long after the month ended'. Right if the figures were for the last hour.",
+    "Say 'output tokens' and not 'tokens': with input tokens, a report that lists cache reads apart could also explain the gap.",
+    "Do not say that the dashboard counts anything twice, and do not give a ratio or any count.",
+    "Not offered, fixes and not causes: summing only the model request spans, or reading the totals from the Usage and Cost Analytics API.",
+    "Avoid the CCAR-P 2612 topic of tokens per subagent and the CCDV-F 2612 topic of cache fields left out of a cost."
+  ]
+}

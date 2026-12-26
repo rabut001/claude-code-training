@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-3.1-005",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "knowledge-assistant",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs the answer's text and the `document_index` value in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, as the policy read on that day. By then, some policies have been revised and the search collection has been rebuilt, and nobody can tell what the logged values refer to.",
+  "keep": [
+    "Each request sends the retrieved passages as documents, with citations on.",
+    "The log holds the answer's text and the `document_index` value in each citation, and nothing else about the sources.",
+    "Weeks later, reviewers need the passage and its policy, as the policy read on the day of the answer.",
+    "Policies are revised and the search collection is rebuilt in the meantime."
+  ],
+  "withhold": [
+    "That a `document_index` value is only a position in the list that one request sent.",
+    "That a citation returns the title of its document."
+  ],
+  "question": "Which change best lets reviewers find this out?",
+  "show": [
+    "document_index"
+  ],
+  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. Give each document a lasting name that comes back in the citation, and log the citation in full at answer time.",
+  "correct": [
+    {
+      "point": "Put the policy ID and version in each document's title, and log every citation in full, with its title and quoted text.",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put the policy ID and version in each document's context field, and log the `document_index` and quoted text from every citation.",
+      "why_wrong": "The context reaches the model but does not come back in a citation. The log would still hold only an index and a quote, without the policy or its version.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "Log the quoted text and its start and end positions from every citation, so that reviewers can go to that place in the policy.",
+      "why_wrong": "The positions count inside the document that the request sent. The log still does not say which policy or version that was.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "Log the search query and settings with every answer, so that reviewers can repeat the search and see the passages that Claude received.",
+      "why_wrong": "The collection has been rebuilt from revised policies, so the same search can return other text.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (context field): ruled out by what a citation returns, and by the log holding only the index and the quote. Right if the aim were to give Claude more information about each document.",
+    "Wrong option (quoted text and positions): ruled out by 'which passage of which policy'. Right if there were only one policy and it never changed.",
+    "Wrong option (repeat the search): ruled out by 'the search collection has been rebuilt'. Right if the collection never changed.",
+    "Not offered, as good as the correct option but more to store: logging all the passages that the request sent, with their policy IDs and versions.",
+    "Not offered, as good as the correct option: keeping, with each answer, a table that links each `document_index` value to a policy ID and version.",
+    "Not offered: logging the title without a version. It is too close to the correct option.",
+    "The source shows that a citation returns the document's title and the quoted text, and that a document index counts the documents of one request. Putting a version in the title is our use of these fields.",
+    "Do not say in the stem what `document_index` counts or which other fields a citation has. Call the policies' store the 'search collection', so that 'index' has one meaning. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
+  ]
+}
