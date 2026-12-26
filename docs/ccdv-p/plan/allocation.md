@@ -81,3 +81,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-2.4-009 | evidence | symptom | single | 12 | grounding practices | 根拠が渡っているなら、直すのは使い方 | background-jobs | trace | 正しい一節は渡っているのに、どこにもない条件が答えに足される | 検索を直す手は誤りになる。引用を付ければ必ず正しい、と書かない |
 
 数の内訳（29問）：型は symptom 12・direct 9・tradeoff 6・knowledge 2、形式は single 27・multi 2。「数値」で決まる問題は0。「ガイド外」は10問（ほかに 2.1-007 は、停止の理由の名前を出すかで決まる）。D2 の36問では、型が direct 11・symptom 16・tradeoff 7・knowledge 2、複数選ぶ問題が3問。形は mechanism 21・evidence 9・fit 6・control 0（捨てた 2.1-008 を除く）。
+
+## D5 Evaluation Engineering and Quality Assurance（21問。2026-12-26）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。ほかの自作の3試験と筋が重なる切り口は `log-d5.md` の表にあり、使わない。程度は言葉で書き、割合や件数の計算で決めない。
+
+### 5.1（7問。`b51`）
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-5.1-001 | evidence | symptom | single | 4 | contamination | 試行のあとに残った物が見えると、エージェントは解かずに点を取れる | eval-pipeline | trace | 同じ課題を何度も試すうちに点が上がった。トレースでは、前の試行が残したファイルを開いている | 原因の名前（汚染、使い回しの環境）を問題文で言わない。プロンプトで禁じる手がいちばん選ばれそうな誤り |
+| ccdvp-og-5.1-002 | fit | tradeoff | single | 6 | behavioral checks | 正しい道は1つとは限らない。最後の状態と、必ず守る手順だけを見る | tool-agent | eval-results | 新しいモデルが別の順でツールを呼び、結果は正しいのに、呼び出しの順を照らす一覧で落ちる | 守らせる手順が1つはあることを、技術の要件として書く（結果だけを見る手が誤りになるように） |
+| ccdvp-og-5.1-003 | mechanism | direct | multi | 1、7 | golden sets、coverage gaps、CI/CD evaluation gates | 一覧にない種類の失敗は見つからない。1回ずつの試行では、下がったのか揺れなのか分からない | chat-assistant | eval-results | 公開のたびに合格するのに、いくつもの用件を混ぜた依頼の苦情が続く。同じ版をもう一度流すと、別の件で落ちる | 2つの症状に1つずつ手が対応する。振り返りの手順（4.2）や、本番の標本の取り方（5.3）を決め手にしない |
+| ccdvp-og-5.1-004 | fit | tradeoff | single | 8 | CI/CD evaluation gates | 速くて結果の決まる確認は変更のたびに、遅い採点は公開の前に置く | web-application | process | 判定役を含む全部の評価がコミットのたびに走り、開発者が待ちきれずに飛ばす | 待ち時間の数を決め手にしない。CI の中の置き場所の選び分けで決める |
+| ccdvp-og-5.1-005 | evidence | symptom | single | 10 | retrieval precision and groundedness metrics | groundedness は、渡された一節に合っているかだけを見る。一節が正しいかは見ない | knowledge-assistant | metrics | groundedness は高いままなのに、利用者は古い文書や関係の薄い文書からの答えを受け取る | 正解は測り方（検索を別に測る）。検索の直し方（2.4）を正解にしない |
+| ccdvp-og-5.1-006 | fit | tradeoff | single | 11 | release criteria for prompt changes | 平均は、下がった種類を隠す。種類ごとの下限を、流す前に決める | document-pipeline | rollout-plan | 新しいプロンプトで全体の点は上がったが、数の少ない種類の文書だけ下がった | 割合を書かない。件数の多い種類が平均を動かすことを、問題文で説明しない |
+| ccdvp-og-5.1-007 | mechanism | direct | single | 12 | release criteria for model and agent changes | 結果は、モデルと、それを動かすしくみ（プロンプト、ツール、上限）の組に付く | long-running-agent | architecture | 新しいモデルを、ツールなしの呼び出しで評価して合格にしたら、本番のエージェントでは働きが落ちた | 2.3-005（一緒に出した変更を分ける）と分ける。1つの変更だけの話にし、評価の構成が本番と違うことで決める |
+
+選ばなかった切り口：2（ccdvf2612-og-4.1-008）、5（ccdvf2612-og-4.1-006）、3（ccdvf2612-og-6.2-007 に近い）、9（ccarp2612-og-4.7-003 と 4.3-005 に近い）。
