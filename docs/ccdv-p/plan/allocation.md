@@ -81,3 +81,25 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-2.4-009 | evidence | symptom | single | 12 | grounding practices | 根拠が渡っているなら、直すのは使い方 | background-jobs | trace | 正しい一節は渡っているのに、どこにもない条件が答えに足される | 検索を直す手は誤りになる。引用を付ければ必ず正しい、と書かない |
 
 数の内訳（29問）：型は symptom 12・direct 9・tradeoff 6・knowledge 2、形式は single 27・multi 2。「数値」で決まる問題は0。「ガイド外」は10問（ほかに 2.1-007 は、停止の理由の名前を出すかで決まる）。D2 の36問では、型が direct 11・symptom 16・tradeoff 7・knowledge 2、複数選ぶ問題が3問。形は mechanism 21・evidence 9・fit 6・control 0（捨てた 2.1-008 を除く）。
+
+## D4 Diagnosis and Operations（18問。2026-12-26）
+
+切り口の番号は `notes/ts/<スキル>.md` の Question angles の番号。目安は `parallel.md` の「4」（direct 5・symptom 9・tradeoff 4、複数選ぶ2）。
+
+### 4.1（9問）
+
+ほかの自作の3試験の正解の文を検索し、切り口3（失敗を隠すツール。ccarf-og-2.2-002、ccdvf2612-og-4.2-008）を外した。切り口5は、CCDV-F 2612 と CCDV-P のサンプル1に近いので使わない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-4.1-001 | evidence | symptom | single | 4 | origin (data) | 呼び出しも結果の扱いも正しく、答えが結果と合っているなら、原因はツールが読む元のデータにある | tool-agent | trace | 一部の品目だけ答えが違う。ツールの結果と答えは合うが、結果が正しい記録と違う | どの層が正しいかを、証拠で1つずつ示す。索引の新しさ（2.4-007）の話にしない |
+| ccdvp-og-4.1-002 | evidence | direct | single | 9 | non-deterministic failures | 保存した同じ要求を何度か送ると、モデルの揺れか、上流の入力の違いかが分かれる | background-jobs | error-log | 同じ仕事がときどき失敗し、やり直すと通るので、終わりにしようとしている | `first-step`。失敗した要求の全文が保存してある。直すのでなく、切り分ける手を問う |
+| ccdvp-og-4.1-003 | evidence | symptom | single | 10 | retrieval-grounding failures、agent harness | 検索で見つかったことと、モデルに渡ったことは別 | knowledge-assistant | trace | 検索の記録には正しい一節があるのに、「載っていない」と答える。要求の中のツールの結果は途中で切られている | 渡っていた話（2.4-009）と、症状も正解も逆。順位が低くて渡らない話（2.4-001）にしない |
+| ccdvp-og-4.1-004 | mechanism | symptom | single | 8 | multi-agent failures | 同じモデル・指示・入力の写しは、誤りも同じになる。一致は別々の証拠にならない | coding-agents | fleet-telemetry | 同じ作りのレビュー役が何体も、同じ誤った指摘で一致する。どれも同じ古い要約を受け取っている | 1.1・8.2 と重なりうる（指揮役が照らす）。数の多数決を正解にしない |
+| ccdvp-og-4.1-005 | evidence | symptom | single | 11 | origin (model output) | モデルが「した」と言うことは文章で、実行した証拠ではない | web-application | incident | 「受付番号を作りました」と答えたのに、その回のトレースに呼び出しがない | 二重の支払いや冪等キーの話にしない。ほかの回は呼び出しも番号もあると書く |
+| ccdvp-og-4.1-006 | mechanism | symptom | single | 2 | model refusals、multi-turn | 断られたやりとりが履歴に残っていると、そのあとの無害な質問も断られ続ける | chat-assistant | error-log | 1つの質問が断られてから、その会話だけ、ふつうの質問も断られる。新しい会話では通る | ガイド外（断られたやりとりの扱い）。G-2.1-a を守る。「別のモデルに送る」を誤りに置かない。2.1-006（途中までの出力の扱い）と分ける |
+| ccdvp-og-4.1-007 | evidence | symptom | multi | 6、7 | multi-agent failures | 引き渡しの所を1つずつ見る。まとめ役の書き直しで細部が失われ、断られた応答は「見つからない」に見える | multi-agent | trace | 報告書の1つの節は細かい所が違い、別の節は「情報はない」と書く。前者はサブエージェントの報告が正しく、後者は空の応答と `refusal` の停止の理由が残っている | 2つの症状に1つずつ手が対応する。まとめ役は自分たちのコード。原因の名前を書かない |
+| ccdvp-og-4.1-008 | evidence | symptom | single | 1 | multi-turn、agent harness | エージェントが知っているのは、要求に入っているものだけ。履歴の欠けは、モデルが弱くなったように見える | long-running-agent | incident | 別のワーカーに移った会話だけ、済んだ手順をくり返し、自分の決めたことと食い違う | S209 の話を写さない。圧縮は動いていないと書く。文脈の方針は 1.4。履歴の一部が欠けていることを見せるが、答えとして言い切らない |
+| ccdvp-og-4.1-009 | mechanism | symptom | single | 12 | agent harness、multi-turn | ツールの結果のあとに文を足すと、Claude はそこで番を終えることを覚える | tool-agent | error-log | ツールを呼んだあと、空の応答で終わることが多い。停止の理由は正常な終わり | ガイド外（結果のあとの文）。使うツールは、すべてチームのコードが動かすと書く |
+
+数の内訳（9問）：symptom 8・direct 1、evidence 6・mechanism 3、複数選ぶ1。材料は trace 3・error-log 3・incident 2・fleet-telemetry 1。「ガイド外」2問。
