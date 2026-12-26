@@ -1,0 +1,94 @@
+{
+  "id": "ccdvp-og-7.1-005",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "chat-assistant",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A chat assistant's backend saves each user message and Claude's reply, and sends the saved conversation with every new request. In a few conversations, Claude declined one message, and the response ended with `\"stop_reason\": \"refusal\"`. Traces show that every later request in those conversations ended the same way, even for ordinary questions. The same questions get normal answers in a new conversation. Users often refer back to earlier answers.",
+  "keep": [
+    "The backend sends the whole saved conversation with every request.",
+    "After one declined message, every later request in that conversation is declined, including ordinary questions.",
+    "The same questions work in a new conversation.",
+    "Users refer back to earlier answers."
+  ],
+  "withhold": [
+    "That the declined message is still in the saved conversation and causes the later refusals."
+  ],
+  "show": [
+    "\"stop_reason\": \"refusal\""
+  ],
+  "question": "Which change to the backend would most effectively let these conversations continue?",
+  "tests": "Refusal handling: a declined turn that stays in the history is judged again with every later request. The application has to leave that turn out of the next request.",
+  "correct": [
+    {
+      "point": "Leave the declined exchange out of later requests, so that Claude receives the rest of the conversation.",
+      "basis": [
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Save a short standard notice as Claude's reply to the declined message, so that the conversation has no gap.",
+      "why_wrong": "The declined message is still sent with each request, so later requests to the same model keep being declined.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S20"
+      ]
+    },
+    {
+      "point": "Retry each declined request on the same model with exponential backoff, so that a later attempt can succeed.",
+      "why_wrong": "The retry sends the same conversation, with the declined message in it. Waiting does not change what is judged.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S15",
+        "S20"
+      ]
+    },
+    {
+      "point": "Add a system prompt instruction to judge only the newest message, so that earlier messages do not affect the answer.",
+      "why_wrong": "The safety check still receives the declined message with every request. An instruction to Claude does not take it out of the input.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S20",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle streaming refusals",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (standard notice): ruled out because the declined message itself stays in the history. Right if the only problem were a missing or partial reply.",
+    "Wrong option (retry on the same model): ruled out because the same content is sent again. Right for a rate limit or an overload.",
+    "Wrong option (system prompt): ruled out because the declined message is still in the request. Right if Claude answered but kept returning to an old topic.",
+    "Starting a new conversation after a refusal is closed by the fact that users refer back to earlier answers. Keep that fact.",
+    "Not offered: sending only the last few messages, which also drops earlier answers that users refer to.",
+    "G-2.1-a: do not offer another model as an option. Any retry option says \"the same model\".",
+    "Do not turn this into the handling of partial output (ccdvp-og-2.1-006).",
+    "Not offered, the same idea: deleting the declined turn from the saved conversation. The option leaves it out of what is sent; the saved record can stay.",
+    "Do not write in the stem that the declined message stays in the history."
+  ],
+  "gaps": [
+    {
+      "id": "G-2.1-a",
+      "handling": "compatible"
+    }
+  ]
+}

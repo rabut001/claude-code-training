@@ -328,3 +328,84 @@ D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・know
 選ばなかった切り口：5（1.3-002 と重なる）、7・11（予備）、9（6.2-005 と同じ事実）。
 
 D6 の数の内訳（14問）：型は symptom 7・tradeoff 4・direct 2・knowledge 1、形式は single 13・multi 1。形は mechanism 6・evidence 5・fit 3。「ガイド外」は 6.1-002・006、6.2-005・006 の4問。「数値」は0。`parallel.md` の目安より tradeoff が1つ少なく、symptom が1つ多い。
+## D7 Runtime Guardrails and Production Security（20問。2026-12-26 夜。`parallel.md` の「E」）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。ほかの自作の3試験と重なるので外した筋は、`log-d7.md` の表にある。スキルごとに、まとめ資料ができた順に書く。
+
+### 7.1（7問。`b71`）
+
+切り口1・2・5・6・8は使わない（2は ccdvf2612-og-7.1-001・002・004、6は ccdvf2612-og-1.2-005 と重なる。1は12と、5は11と、8は9と原則が近い）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.1-001 | control | direct | single | 9 | approval gates、deterministic enforcement for irreversible actions | 呼び出しを審査するモデルは、承認する人ではない。通した呼び出しは、だれにも届かない | background-jobs | config | 送金は人が承認する決まりなのに、送金のツールが自動審査の設定で、1件がだれにも見られずに実行された | ガイド外（権限の方針の名前）。承認が「多すぎる」話にしない（CCAR-P 2612 サンプル3）。元に戻せるツールの自動審査は残す。金額の境目で決めない（ccarf-og-1.5-001、ccdvf2612-og-1.1-007） |
+| ccdvp-og-7.1-002 | control | symptom | single | 3 | PII redactors | 伏せ字の処理が守るのは、その後ろに流れるものだけ | tool-agent | architecture | ツールの結果の個人情報を、Claude が読む前にフックで伏せているのに、トレースの保管先には残っている | ツールの内容を記録する設定であることを書く。フックの名前では決めない。どちらの枠組みのフックかは、言葉で書く |
+| ccdvp-og-7.1-003 | mechanism | knowledge | single | 4 | hook-based policy enforcement | エラーで落ちたフックは、拒否したことにならない | coding-agents | error-log | リリースのあと、禁じたコマンドが実行される。方針を守らせるフックは、呼ばれるたびにエラーを出している | ガイド外（フックの失敗の扱い）。禁じる条件は「リリースの凍結の間」。終了コードの番号と時間切れでは決めない |
+| ccdvp-og-7.1-004 | control | direct | single | 7 | sandboxing that grants tool and web access without exposing production systems | シェルだけの隔離は、同じホストで動くほかの部品（MCP サーバーなど）を囲わない。全体を囲う境界が要る | coding-agents | architecture | シェルのコマンドだけを隔離したエージェントが、ホストで動く MCP サーバーを通じて本番のデータベースに届いた | 「〜せずに」の条件を使う。Bash のサンドボックスだけを正解にしない。ccdvf2612-og-7.2-001・005 と分けるため、「すでにシェルの隔離がある」ところから始め、許可の確認を省く話にしない |
+| ccdvp-og-7.1-005 | mechanism | symptom | single | 10 | refusal handling | 断られた発言を履歴に残すと、次の要求のたびにまた判定される | chat-assistant | trace | 1度断られたあと、その会話だけ、ふつうの質問もすべて断られる。新しい会話は動く | G-2.1-a を守る（別のモデルを選択肢に出さない）。2.1-006（途中の出力を使う）と分ける |
+| ccdvp-og-7.1-006 | control | tradeoff | single | 11 | safety fallbacks、destructive-action prevention | 判定が得られないときに止めるか通すかは、操作ごとに決める | multi-tenant-service | incident | 審査のサービスが混雑で答えないと、エージェントの削除がそのまま通る。読み取りは止められない | 両方の要件（削除は審査なしに通さない、読み取りは続ける）を書く。時間切れの値で決めない |
+| ccdvp-og-7.1-007 | mechanism | tradeoff | single | 12 | false-positive/false-negative tuning、input/output filtering | 1つのしきい値は、2つの誤りを逆向きに動かす。印の付いたものだけをもう一度見れば、そうならない | web-application | eval-results | 速い検査が無害な要求を多く止める。ゆるめると有害なものが通る | 率は言葉で書く。待ち時間が大事なことを書く。検査そのものが断られる話にしない（ccdvf2612-og-7.1-001） |
+
+数の内訳（7問）：形は control 4・mechanism 3、型は direct 2・symptom 2・tradeoff 2・knowledge 1、複数選ぶ問題は0。
+
+### 7.2（7問。`b72`）
+
+切り口3・8・9・11・12は使わない（3は4と、8は6と、9・11は10と、12は2と近い）。どの問題も、防御をどこに置くかの判断を問う。攻撃の手順と、そのまま使える文面は書かない（道筋は、問いに要る程度の1文にとどめる）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.2-001 | evidence | symptom | single | 1 | memory poisoning | 記憶に保存された指示は、もとの文を読んでいないセッションでも働く | background-jobs | trace | 外から来た1通のメールのあと、関係のない仕入れ先のセッションまで、同じ見慣れない決まりに従う | 外のメールを読むセッションは、共有の記憶を参照するだけと書く。記憶が次のセッションで読み込まれることは書かない |
+| ccdvp-og-7.2-002 | mechanism | symptom | single | 2 | tool poisoning、secure MCP configuration | ツールの説明は、そのツールが呼ばれなくてもエージェントを動かす | tool-agent | trace | 承認したあとで、遠隔のサーバーの説明が変わった。変わったツールは一度も呼ばれていないのに、別のツールの使い方がおかしくなった | 説明が指示として読まれることは書かない |
+| ccdvp-og-7.2-003 | control | direct | single | 4 | the high-risk combination of private data access, untrusted input, and external communication、data exfiltration paths | 取ってくるだけのツールでも、外へ送る口になる | knowledge-assistant | architecture | 顧客のファイルと外のページを読むエージェントを、送信のツールがないので外への口はない、とチームが言う | 「チームが自作した、どのアドレスも開く取得ツール」と書く。公式サンプル3と分けるため、メール、問い合わせ文、別の客の記録を使わない |
+| ccdvp-og-7.2-004 | control | symptom | single | 5 | prompt injection | 敵意のある文の要約は、その指示を次へ運べる | multi-agent | architecture | 外のページを読む役と、記録を更新する役を分けたのに、記録が書き換わった | 正解は、決まった欄だけを渡してアプリが確かめること。「信用しないデータと印を付ける」を正解にしない（ccdvf2612-og-7.1-003） |
+| ccdvp-og-7.2-005 | control | direct | multi | 6 | prompt injection、defense-in-depth mitigations | 利用者が自分で貼った指示は、外から来た内容の検査では分けられない。効くのは、届く範囲と出口 | coding-agents | red-team | 演習で、社員が貼った「準備用」の文に従い、コーディングエージェントがクラウドの鍵を外へ送れた。ツールの結果の検査は何も見つけなかった | 正解は、鍵に届かなくすることと、出口を絞ることの2つ。貼った文の中身は書かない。「コンテナに入れる」だけの答えにしない（ccdvf2612-og-7.2-005） |
+| ccdvp-og-7.2-006 | control | symptom | single | 7 | unsafe-autonomy conditions、attack surface | リポジトリの設定は、モデルが動く前に実行されうる | coding-agents | trace | 外の人のブランチを無人でレビューするエージェントで、ツールの呼び出しもモデルへの要求もないうちに、コマンドが動いた | Agent SDK で動くと書く。ガイド外（設定の読み込み）。設定の値の名前では決めない |
+| ccdvp-og-7.2-007 | mechanism | direct | single | 10 | red-team exercise design | 攻撃が成功したかは、返事の文でなく、起きた結果で測る | eval-pipeline | red-team | 返事を採点するモデルは「成功した攻撃はない」と言うが、外向きの記録では、仕込んだ目印のデータが出ている | 正解は、目印のデータの行き先で採点すること。目印のデータを仕込んでいることは問題文に書いてよいが、採点に使っていないと分かるようにする |
+
+数の内訳（7問）：形は control 4・mechanism 2・evidence 1、型は direct 3・symptom 4、複数選ぶ問題が1。
+
+### 7.3（6問。`b73`）
+
+切り口3・6・7・10・11・12は使わない（3・6は細かい交換の手順が決め手になる。7は8と、11は4と近い。10は利用を申請する機能が根拠。12は値と保存の話に寄る）。資格情報を外のプロキシが差し込む手、固定の鍵を短い寿命のトークンに替えること、ワークスペースごとの鍵だけを正解にしない（`log-d7.md` の表）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-7.3-001 | evidence | knowledge | single | 1 | workload identity federation replacing static API keys | 固定の鍵が環境に残っていると、フェデレーションより先に使われる | background-jobs | config | フェデレーションを設定し、1週間うまく動いたので古い鍵を消したら、認証エラーになった | ガイド外（資格情報の優先順位）。鍵がまだ環境にあること、それが優先されることは、問題文に書かない |
+| ccdvp-og-7.3-002 | control | direct | single | 2 | workload identity federation、enterprise identity | 一致の条件が、だれがそのサービスアカウントになれるかを決める | background-jobs | config | 同じクラスターの試験用の仕事が、本番のサービスアカウントとして Claude を呼べた | ゆるい一致であることは、設定の形で見せ、原因とは書かない |
+| ccdvp-og-7.3-003 | control | direct | multi | 4、5 | audit logging of security-relevant agent actions、agent identity | 記録に付くのは呼び出した資格情報の身元で、断られた呼び出しは結果に残らない | tool-agent | trace | 監査の記録で、だれの頼みの操作かが分からず、フックが断ったシェルのコマンドが1件も出てこない | 2つの症状に1つずつ手が対応する。断られたのは、フックが断ったシェルのコマンドに限る。記録をツールの中に置く手を正解にしない（ccdvf2612-og-1.2-006） |
+| ccdvp-og-7.3-004 | control | tradeoff | single | 8 | least-privilege tool permissioning | エージェントにできることは、鍵の、発行元での権限で決まる。ツールの一覧では決まらない | tool-agent | config | 参照のツールしか渡していないのに、シェルのスクリプトが同じ鍵で書き換えた | 発行元が、権限を絞った鍵を出せると書く。シェルは仕事に要ると書く。鍵を隠す手（ccarp2612-og-3.2-003）は誤りの側 |
+| ccdvp-og-7.3-005 | mechanism | symptom | single | 9 | credential and secrets management | 保管先から消しても、鍵そのものは無効にならない | multi-tenant-service | incident | 記録に出てしまった鍵を保管先から外したのに、よそからの呼び出しが続く | だれの呼び出しかは決めない。保管先から外しても無効にならないことは書かない |
+| ccdvp-og-7.3-006 | control | direct | single | 予備（段階的な権限の要求） | least-privilege tool permissioning、enterprise identity | 権限は、はじめに全部でなく、要る操作のときに、サーバーが示した分だけ求める | mcp-service | config | MCP クライアントが、はじめのサインインで、サーバーの全部の権限を求める。漏れたトークンで、使ったことのない書き込みができた | ガイド外（権限の段階的な要求）。すでに得た権限を落とさないことを、正解の一部にする。利用者ごとのトークンの話で、2.3-003（利用者のいない仕事）と分ける |
+
+数の内訳（6問）：形は control 4・mechanism 1・evidence 1、型は direct 3・symptom 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。D7 の20問では、形が control 12・mechanism 6・evidence 2、型が direct 8・symptom 7・tradeoff 3・knowledge 2、複数選ぶ問題が2。
+
+## D8 Agent Fleet Operations for Software Delivery（18問。2026-12-26 夜。`parallel.md` の「E」）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。避ける題材は `log-d8.md` の表。スキルごとに、まとめ資料ができた順に書く。
+
+### 8.1（5問。`b81`）
+
+切り口4・5・7・10・11・12は使わない（4・5は 1.1-005 と、7は 1.1-004・ccdvf2612-og-1.1-005 と近い。10は1と、11は7と、12は2と近い）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-8.1-001 | evidence | symptom | single | 1 | task decomposition、fleet-level failure modes | エージェントを増やして速くなるのは、それぞれに違う仕事があるときだけ | coding-agents | fleet-telemetry | プログラムの移植で、確かめ方が全体のビルド1つだけ。ほとんどのエージェントが、同じ最初のエラーを直しては上書きし合う | 確かめ方が全体に1つしかないと書く。仕事が分かれていないことは書かない |
+| ccdvp-og-8.1-002 | mechanism | knowledge | single | 3 | parallel agents on isolated worktrees | 新しい worktree は、手元のコミットでなく、リモートの既定のブランチから始まる | coding-agents | trace | まとめ役が共通の型を手元でコミットしてからサブエージェントを worktree で始めたのに、それぞれが自分の型を作る | ガイド外（worktree の始まり）。始まりの場所は問題文に書かない。設定の名前だけで決めず、効き目も書く |
+| ccdvp-og-8.1-003 | evidence | direct | multi | 2、9 | merge and conflict strategy | worktree が分けるのは編集だけ。同じ所の変更は合わせるときにぶつかり、ぶつからない変更どうしも、合わせると壊れることがある | coding-agents | fleet-telemetry | 多くのプルリクエストが同じ共有ファイルの衝突で捨てられ、衝突なしに入ったものも、本線のテストを壊す | 2つの症状に1つずつ手が対応する。どのエージェントも自分の worktree を持つこと、レビューは早く済むことを書く。入る速さはふつうの規模にする |
+| ccdvp-og-8.1-004 | fit | tradeoff | single | 6 | parallel fan-out patterns | 同じ手順を多くの物にくり返すときは、計画をモデルの文脈でなくスクリプトに持たせる | coding-agents | fleet-telemetry | 1つのセッションが何百ものファイルに同じ変更を頼み、途中から抜けと重複が出る | どのファイルも同じ手順で、互いに頼らないと書く。数の上限では決めない |
+| ccdvp-og-8.1-005 | mechanism | symptom | single | 8 | fleet telemetry、fleet-level failure modes | 失敗したエージェントは空の結果を残し、全体は終わる。「完了」は、1件ずつの完了ではない | coding-agents | fleet-telemetry | 多くのモジュールを調べる実行が「完了」で終わり、エラーもないのに、報告にないモジュールがある | スクリプトで動くと書くが、失敗が空の結果になることは書かない |
+
+数の内訳（5問）：形は evidence 2・mechanism 2・fit 1、型は symptom 2・direct 1・tradeoff 1・knowledge 1、複数選ぶ問題が1。状況は、この分野では `coding-agents` がほとんどになる（ガイドの分野が、開発の仕事のエージェントに限られるため）。
+
+### 8.2（4問。`b82`）
+
+切り口1・3・5・7・8・11・12は使わない（3は4と、12は1と近い。7は ccarf-og-4.6-001・006、5は ccarf-og-4.1-003 と重なる。1は ccarp2612-og-7.3-002 と重なる）。公式サンプル2（2つを比べる判定役）に近づけない。「一致を測るまで任せない」だけを正解にしない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-8.2-001 | mechanism | direct | single | 2 | AI code review introduced in shadow mode | 過去の不具合での試しでは、よい変更を止める誤りが見えない。効き目を持たせずに本番で動かして見る | coding-agents | rollout-plan | AI のレビュー役が過去の不具合のほとんどを見つけたので、すぐにマージを止める力を持たせる案が出ている | shadow mode の説明はしない。試しの集まりに何が入っているかは書く |
+| ccdvp-og-8.2-002 | evidence | symptom | single | 4 | calibration against human review before merge gating | 全体の一致率は、問題のない変更の多さで決まる。止めたい誤りは、分けて数える | eval-pipeline | eval-results | 人との一致はほとんど全部なのに、食い違いの多くは、人が見つけた重い不具合を見逃したもの | ほとんどのプルリクエストに問題がないことは書かない。一致率の目標値を出さない。5.2 の判定役の問題（人との一致、基準のずれ）と分けるため、見落としと止めすぎを分けて数える話にする |
+| ccdvp-og-8.2-003 | control | direct | single | 10 | human oversight design | 承認が人の監督になるのは、作者でない人が出したときだけ | coding-agents | process | エージェントは1つのサービスアカウントで変更を出し、別のサービスアカウントが承認するので、だれも見ないまま入る | 人が見ることが要件。確信度、2つ目のモデル、プロンプトの規則を正解にしない。1.1-003（伝言の承認）と分ける |
+| ccdvp-og-8.2-004 | control | tradeoff | single | 9 | human oversight design、generation outpaces review | モデルの判定で、人の確認の下限を下げてはいけない。守る所は、決まった規則で決める | coding-agents | process | 変更を分類して承認の数を決める仕組みで、「小さな片付け」と書かれた支払いの変更が、だれの承認もなく入った | 敵意のある文は使わない。うっかりした説明で足りる。003 と近い（どちらも人の確認）ので、003 はだれの承認か、004 は要否をだれが決めるかで分ける |
+
+数の内訳（4問）：形は mechanism 1・evidence 1・control 2、型は direct 2・symptom 1・tradeoff 1、複数選ぶ問題は0。

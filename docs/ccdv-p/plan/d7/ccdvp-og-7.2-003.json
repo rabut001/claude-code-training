@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-7.2-003",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "knowledge-assistant",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "evaluate-proposal",
+  "situation": "A knowledge assistant answers staff questions from a collection of confidential customer files. To explain technical terms, it also reads pages on a few public reference sites. It has three tools: one searches the files, one reads a file, and one, which the team wrote itself, fetches whatever web address Claude passes to it. A design review notes that outside pages could contain hidden instructions. It still concludes that customer data cannot leave through the agent, because none of the three tools can send, post, or write anything.",
+  "keep": [
+    "The assistant reads confidential customer files and outside web pages in the same session.",
+    "The team's own fetch tool opens whatever address Claude passes to it.",
+    "Only a few public reference sites are needed.",
+    "The review's conclusion and its reason: no tool can send, post, or write."
+  ],
+  "withhold": [
+    "That a requested address can carry data to the site.",
+    "That the fetch tool is the way out."
+  ],
+  "question": "What is the best response to the conclusion that customer data cannot leave?",
+  "tests": "Data exfiltration paths: a tool that only fetches is still an outward channel, because the address it requests can carry data. With private data and untrusted input present, that channel must be limited to trusted destinations.",
+  "correct": [
+    {
+      "point": "Reject it, and limit the fetch tool to the reference sites, because an address that Claude requests can carry file contents to any site.",
+      "basis": [
+        "S103"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Accept it once the fetch tool is limited to GET requests with no body, because a request of that kind can only bring content in.",
+      "why_wrong": "The address of a GET request reaches the site too, and it can contain data from the files.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S103"
+      ]
+    },
+    {
+      "point": "Reject it, and screen each fetched page for hidden instructions before Claude reads it, because only hostile text would make Claude misuse its tools.",
+      "why_wrong": "A screen makes a successful attack less likely, but when it misses one, the fetch tool can still reach any address.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S74",
+        "S103",
+        "S210"
+      ]
+    },
+    {
+      "point": "Reject it, and have the fetch tool refuse addresses on a maintained list of malicious sites, because those are where stolen data would be sent.",
+      "why_wrong": "An attacker can use an address that is not on the list, so the way out stays open.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S103"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    }
+  ],
+  "avoid": [
+    "Wrong option (GET only), the most tempting for a reader who thinks that fetching only brings data in. Right if the concern were changing data on other sites.",
+    "Wrong option (screen pages): useful as another layer, but the conclusion is about whether data can leave. Right if the question were how to lower the chance that a page steers Claude.",
+    "Wrong option (blocklist): right if the aim were to keep staff away from known bad pages.",
+    "The few reference sites are in the stem so that an allowlist does not break the assistant.",
+    "Not offered, the same control in another place: a network proxy that passes only the reference sites.",
+    "Say that the team wrote the fetch tool and that it opens any address. The built-in Managed Agents tool limits which addresses can be opened.",
+    "Stay away from the official Sample 3: no email, no support ticket, no other customer's record as the target, no approval on sending."
+  ]
+}

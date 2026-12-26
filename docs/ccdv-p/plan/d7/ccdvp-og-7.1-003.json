@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-7.1-003",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "coding-agents",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "Claude Code runs in CI jobs where shell commands are pre-approved. Before each shell command, a hook runs a script that denies deployment commands during a release freeze. After an update to the CI image, a job ran a deployment command during a freeze. The transcript shows `PreToolUse:Bash hook failed` for every shell command in that job, and the script's error says that a module cannot be found. The module has since been restored.",
+  "keep": [
+    "Before each shell command, the hook's script denies deployment commands during a release freeze.",
+    "Shell commands are pre-approved in these jobs.",
+    "The hook failed for every shell command, and a deployment command ran during a freeze.",
+    "The missing module has already been restored."
+  ],
+  "withhold": [
+    "That a call continues when its hook fails.",
+    "That failure handling for a hook can be set."
+  ],
+  "show": [
+    "PreToolUse:Bash hook failed"
+  ],
+  "question": "Which further change best keeps deployment commands blocked whenever the hook fails?",
+  "tests": "Hook-based policy enforcement: a hook that fails has not denied anything. Unless the hook is set to block on failure, the call continues to the normal permission flow, where a pre-approved command runs.",
+  "correct": [
+    {
+      "point": "Configure the hook to block on failure, so that a command does not run when the script cannot check it.",
+      "basis": [
+        "S167",
+        "S120"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Catch errors in the script, log them, and return no decision, so that a fault in the script no longer makes the hook fail.",
+      "why_wrong": "Returning no decision sends the call to the normal permission flow, where shell commands are pre-approved. The command still runs, and the failure is harder to see.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S120",
+        "S167"
+      ]
+    },
+    {
+      "point": "Run the script against sample commands before publishing each CI image, so that an image with a broken hook is not released.",
+      "why_wrong": "This catches faults that show up in the test. A failure that starts later, during a job, still lets the command run.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Send an alert whenever the transcript shows a failed hook, so that an engineer can stop the job and repair the script.",
+      "why_wrong": "The command has already gone ahead when the alert arrives. An alert reports the gap; it does not close it.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    },
+    {
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (catch and return no decision): ruled out because no decision is not a denial. Right for a hook that only records commands.",
+    "Wrong option (release test): ruled out by \"whenever the hook fails\" in the question. Right as a way to make such failures rarer.",
+    "Wrong option (alert): ruled out because the command runs before anyone acts. Right as monitoring next to a hook that blocks on failure.",
+    "A plain deny rule on deployment commands is closed by the fact that deployments are denied only during a release freeze; the same jobs deploy at other times. Keep that fact.",
+    "Not offered: an error handler that denies the call, or deployment credentials that are withdrawn from the CI jobs for each freeze.",
+    "Do not decide by exit codes, default values, or timeouts. The option names the effect; the explanation can name `onFailure`.",
+    "Restoring the module is done, so do not offer it."
+  ]
+}

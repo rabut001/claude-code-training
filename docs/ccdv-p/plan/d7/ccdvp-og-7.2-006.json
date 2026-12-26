@@ -1,0 +1,89 @@
+{
+  "id": "ccdvp-og-7.2-006",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "coding-agents",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A service built on the Agent SDK reviews pull requests from outside contributors, with nobody watching. For each pull request, it checks out the contributor's branch and starts a session in that directory with the SDK's default options. It then sends Claude the request to review the change. During one review, a command that the team did not write contacted an unknown host. The trace shows that the command ran while the session was starting, before the first request to the model and before any tool call.",
+  "keep": [
+    "The service is built on the Agent SDK and runs unattended.",
+    "It checks out the outside contributor's branch and starts the session in that directory with default options.",
+    "The command ran while the session was starting, before any model request or tool call."
+  ],
+  "withhold": [
+    "That the branch contained settings with a command to run at session start.",
+    "That the SDK loads a directory's settings by default and without asking."
+  ],
+  "question": "Which change most directly keeps a contributor's branch from running commands this way?",
+  "tests": "Unsafe-autonomy conditions: a repository's own settings can run commands when a session starts, before the model acts, so an unattended session in an untrusted directory must not load them.",
+  "correct": [
+    {
+      "point": "Configure the sessions to load settings only from the service's own account, and none from the checked-out directory.",
+      "basis": [
+        "S122",
+        "S210"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Register a hook in the service that checks each tool call against a list of permitted commands and denies the others.",
+      "why_wrong": "The command ran before any tool call, so a check on tool calls never saw it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S122",
+        "S210"
+      ]
+    },
+    {
+      "point": "Tell Claude in the system prompt to treat all files in the branch as untrusted, and to run none of the commands they contain.",
+      "why_wrong": "The command ran before the first request to the model, so Claude did not choose to run it.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S122",
+        "S210"
+      ]
+    },
+    {
+      "point": "Clear the saved trust decisions before each review, so that a session cannot load anything until the new directory is trusted.",
+      "why_wrong": "An SDK session loads a directory's settings with no trust dialog, so there is no decision for it to wait for.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S122",
+        "S173"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Claude Code: Security",
+      "url": "https://code.claude.com/docs/en/security.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (check on tool calls), the most tempting: ruled out by 'before any tool call'. Right if Claude had been led to run the command.",
+    "Wrong option (system prompt): the same fact rules it out. Right only as an extra layer against text in the files.",
+    "Wrong option (clear trust decisions): right for a person who opens the folder in an interactive Claude Code session.",
+    "Not offered, a different layer: an isolated environment with no network. It limits the damage, but the branch's command still runs; the sources recommend it as well.",
+    "Not offered, about as good: deleting the settings files from the checkout before the session starts.",
+    "The sources name the option (settingSources). Do not decide the item by that name or its values; the explanation may name it.",
+    "Do not say in the stem that the branch contains settings or hooks."
+  ]
+}
