@@ -2,77 +2,85 @@
   "id": "ccdvp-og-4.1-001",
   "domain": "d4",
   "ts": "4.1",
-  "setting": "tool-agent",
+  "setting": "knowledge-assistant",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
-  "ask": "first-step",
-  "situation": "An agent answers buyers' questions about the warranty periods of appliances. It calls a lookup tool, which reads the team's own product store. The store is written only by a scheduled job, which copies the values from the manufacturer's catalog. For some appliances the agent always gives a wrong period. In the traces of the wrong answers, the call names the right appliance, and the answer repeats the period in the tool result. The store holds that same period for the appliance. The catalog shows the correct one, and its entries for these appliances have not changed since before the store was built.",
+  "ask": "root-cause",
+  "situation": "A support assistant answers questions about products. A nightly job copies the public product pages into a document store. For each question, the application searches this store and sends the pages that it finds to Claude as `document` blocks, with citations enabled and a cache breakpoint after them. For a few products, the assistant states a warranty period that is no longer valid, although the public page shows the new one. The traces of these answers look alike: the wrong period carries a citation, the `cited_text` of that citation contains the old period for the right product, and `cache_read_input_tokens` is high.",
   "keep": [
-    "The path of a value: catalog (the correct source), scheduled job (the only writer), product store, lookup tool, agent.",
-    "Tool result, answer, and store all hold the same period; only the catalog differs.",
-    "The catalog entries for these appliances have not changed since before the store was built."
+    "A nightly job copies the public product pages into the document store that the application searches.",
+    "The pages found are sent as `document` blocks, with citations enabled and a cache breakpoint after them.",
+    "The `cited_text` contains the old period for the right product.",
+    "`cache_read_input_tokens` is high.",
+    "The public page shows the new period."
   ],
   "withhold": [
-    "That the job is the origin.",
-    "That Claude, the agent's code, and the lookup tool are working correctly."
+    "Where `cited_text` comes from.",
+    "When a cache read is possible.",
+    "That the stored pages are out of date."
   ],
-  "question": "Which check should the team make next to find the origin of the wrong periods?",
-  "tests": "Origin (data): when the call is right, the tool returns what the store holds, and the answer repeats the result, the fault lies before the tool, in the data that the tool reads.",
+  "question": "What is the most likely origin of the wrong warranty periods?",
+  "tests": "Origin (data): `cited_text` is taken from the documents in the request. If the old value stands there, then Claude read it there, so the fault lies in the stored data and not in the model, the search, or the cache.",
   "correct": [
     {
-      "point": "For one affected appliance, compare the period that the scheduled job reads with the period that it writes.",
+      "point": "The copies of these pages in the document store were not updated, so the application sends Claude the old period.",
       "basis": [
-        "S01",
-        "S201"
+        "S68",
+        "S01"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Send the request behind one wrong answer to Claude several times, and compare the periods in its replies.",
-      "why_wrong": "The answer repeats the period in the tool result, so Claude did what it should with a wrong input. Repeating the request repeats that input.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "The prompt cache still holds the pages from before the change, so Claude reads the old text instead of the pages in the request.",
+      "why_wrong": "A cache read needs a prefix that is identical to the one in the request. If the request held the new page, the old entry would not match.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S201"
+        "S51"
       ]
     },
     {
-      "point": "Compare the lookup tool's raw output for one wrong answer with the tool result in the request to Claude.",
-      "why_wrong": "The period in the store and the period in the answer are the same, so nothing between them changed it.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": []
+      "point": "Claude recalls the old period from its training data, and then adds a citation to the page that fits the answer best.",
+      "why_wrong": "The API takes `cited_text` from the document that was sent. It contains the old period, so the document does too.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S68"
+      ]
     },
     {
-      "point": "Run the lookup tool outside the agent for one affected appliance, and compare its output with the row in the store.",
-      "why_wrong": "The store holds the same wrong period for the right appliance, so the tool read the right row.",
+      "point": "The search ranks the pages of these products too low, so Claude answers without them and fills in a likely period.",
+      "why_wrong": "The citation points to a passage about the right product, so its page did reach Claude.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
-      "basis": []
+      "basis": [
+        "S68"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
-      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
     },
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "avoid": [
-    "Correct option: ck1. The job is the only writer of the store, so a wrong value in the store points to the job.",
-    "Wrong option (send the requests again): ruled out by 'the answer repeats the period in the tool result'. Right if the same input sometimes gave a right answer (4.1-002).",
-    "Wrong option (raw output against next request): ruled out by store and answer holding the same period. Right if the tool returned the right value and the request held another (4.1-003).",
-    "Wrong option (run the tool outside the agent): ruled out by what the store holds for the right appliance. Right if the store were correct and the tool result were not.",
-    "Not offered, a fix and not a check: letting the tool read the catalog directly, or correcting the rows by hand.",
-    "Do not make this a question of freshness (2.4-007): the catalog entries have not changed.",
-    "Do not use measurements, prices, or amounts as the wrong value; a unit would come to mind (4.1-004)."
+    "Decided by one piece of evidence and what it implies: the old period stands in `cited_text`, so it stood in the document that was sent. Every step after the store worked.",
+    "Wrong option (prompt cache): the most tempting, because the stale value and the high cache reads seem to fit. Fails because the cache matches only identical content. Right as a story for a cache of answers or of pages inside the application.",
+    "Wrong option (training data): right if the period had no citation, or if `cited_text` did not contain it.",
+    "Wrong option (search): right if the passage about this product were missing from the request.",
+    "In the English, do not say that `cited_text` is copied from the document, and do not call the stored pages old.",
+    "Data as an origin is guide only (S01); S68 and S51 rule out the other three origins.",
+    "Not offered, the repair and not the origin: running the copy job again, or reading the live page for each question.",
+    "Near neighbours: 3.1-005 and 2.4-008 use citations for numbering and units; 4.1-004 has correct stored data."
   ]
 }
