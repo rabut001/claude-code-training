@@ -19,16 +19,17 @@
   ],
   "withhold": [
     "That a `document_index` value is only a position in the list that one request sent.",
-    "That a citation returns the title of its document."
+    "That the log lacks the order in which the request sent its documents.",
+    "That a document's context field does not come back in a citation."
   ],
   "question": "Which change best lets reviewers find this out?",
   "show": [
     "document_index"
   ],
-  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. Give each document a lasting name that comes back in the citation, and log that name with the quoted text at answer time.",
+  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. At answer time, record which policy and version stood at each position, with the quoted text.",
   "correct": [
     {
-      "point": "Put the policy ID and version in each document's title, and log the title and quoted text from every citation.",
+      "point": "Log the policy ID and version of every document that the request sent, in order, and the quoted text from every citation.",
       "basis": [
         "S68"
       ]
@@ -36,7 +37,7 @@
   ],
   "wrong": [
     {
-      "point": "Put the policy ID and version in each document's context field, and log the `document_index` and quoted text from every citation.",
+      "point": "Put the policy ID and version in each document's context field, and log the quoted text from every citation beside its `document_index`.",
       "why_wrong": "The context reaches the model but does not come back in a citation. The log would still hold only an index and a quote, without the policy or its version.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -68,13 +69,14 @@
     }
   ],
   "avoid": [
-    "Wrong option (context field): ruled out by what a citation returns, and by the log holding only the index and the quote. Right if the aim were to give Claude more information about each document.",
+    "Wrong option (context field): ruled out by what a citation returns: the log would hold only the index and the quote, and the request itself is not logged. Right if the aim were to give Claude more information about each document.",
     "Wrong option (quoted text and positions): ruled out by 'which passage of which policy'. Right if there were only one policy and it never changed.",
     "Wrong option (repeat the search): ruled out by 'the search collection has been rebuilt'. Right if the collection never changed.",
-    "Not offered, as good as the correct option but more to store: logging all the passages that the request sent, with their policy IDs and versions.",
-    "Not offered, as good as the correct option: keeping, with each answer, a table that links each `document_index` value to a policy ID and version.",
-    "Not offered: logging the title without a version. It is too close to the correct option.",
-    "The source shows that a citation returns the document's title and the quoted text, and that a document index counts the documents of one request. Putting a version in the title is our use of these fields.",
+    "Not offered, as good as the correct option but more to store: logging the full text of all the passages that the request sent, with their policy IDs and versions.",
+    "Not offered, as good as the correct option: looking up each `document_index` value at answer time, and logging that policy's ID and version with the citation. It is the same record, already resolved.",
+    "Not offered, as good as the correct option but it also changes the request: putting the policy ID and version in each document's title, and logging the title and quoted text from every citation.",
+    "Not offered: logging the policy IDs without their versions. It is too close to the correct option.",
+    "The source shows that a citation returns the quoted text, and that a document index counts the documents of one request. No source recommends keeping the ordered list of policy IDs and versions: that follows from what the index counts.",
     "Do not say in the stem what `document_index` counts or which other fields a citation has. Call the policies' store the 'search collection', so that 'index' has one meaning. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
   ]
 }
