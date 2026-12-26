@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-8.4-005",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "coding-agents",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A company shares approved Skills with all of its coding agents. One of them writes database migration scripts and has worked well for months. Last week another team released a Skill that tunes slow database queries. Before the release, it passed a security review and every case in its evaluation suite, which ran with no other Skill installed. Since the release, traces show that agents rarely load the migration Skill. On migration tasks they load the query-tuning Skill instead, and return advice about query speed. The migration Skill and the model have not changed.",
+  "keep": [
+    "Both Skills are shared with the same agents.",
+    "The new Skill's suite ran with no other Skill installed, and every case passed.",
+    "Since the release, agents load the new Skill on migration tasks, and rarely load the migration Skill.",
+    "The migration Skill and the model have not changed."
+  ],
+  "withhold": [
+    "That the new Skill's description also matches migration tasks.",
+    "That the release tests could not have shown this."
+  ],
+  "question": "Which response best corrects this and keeps later Skills from causing the same problem?",
+  "tests": "Governance with a quality and safety bar for sharing Skills: a Skill that passes alone can still take tasks from other Skills, so its description must fit only its own tasks and it must be tested beside the Skills already in use.",
+  "correct": [
+    {
+      "point": "Narrow the new Skill's description to query tuning, and test each new Skill together with the Skills already shared before releasing it.",
+      "basis": [
+        "S65"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add harder query-tuning cases to the new Skill's evaluation suite, and raise the pass rate that every Skill must reach before it is released.",
+      "why_wrong": "The new Skill already does its own task well. More cases of that task do not show what it does to migration tasks.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Expand the migration Skill's instructions with worked examples, and require a minimum output quality score from each shared Skill.",
+      "why_wrong": "Agents rarely load the migration Skill, so better instructions inside it go unread. Its output was good when it was loaded.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Pin every shared Skill to the version that was approved, and repeat the security review and the evaluation suite whenever a Skill is updated.",
+      "why_wrong": "The version that takes the migration tasks is the approved one, and the problem began with a new release, not with an unreviewed update.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S65"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (harder query-tuning cases): ruled out by 'passed every case'. Right if the new Skill gave poor advice on slow queries.",
+    "Wrong option (expand the migration Skill): ruled out by 'agents rarely load the migration Skill'. Right if the Skill were loaded and its scripts were poor.",
+    "Wrong option (pin versions): ruled out because the approved release itself behaves this way. Right if a Skill had changed after its review.",
+    "Not offered, also defensible: merging the two Skills, or withdrawing the new Skill until it is fixed.",
+    "Not offered, too close to a correct answer: adding cases to the new Skill's suite where it should not be loaded.",
+    "Do not write in the stem that the descriptions overlap or compete, or quote either description.",
+    "Do not depend on how Skills reach the agents, or on a limit to the number of Skills."
+  ]
+}
