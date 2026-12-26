@@ -7,27 +7,26 @@
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "An agent resolves alerts on services. Its tools read logs, metrics, and runbooks, and can restart services. It must read a service's runbook before changing that service. In the evaluation suite, a case passes only if its tool calls match a recorded run in the same order. A new model fails most cases. In each failed run, it read the runbook first and left the service in the correct state, but checked logs and metrics in another order.",
+  "situation": "An agent edits network configurations through tools. A regression suite gates every change to its model or prompt. Each task has three graders, and it passes only when all three do: an outcome grader on the final configuration, an assertion that the mandatory `validate_config` call came before `apply_config`, and an exact match of the tool calls against a reference trajectory. With a newer model, the suite's pass rate collapses. The outcome grader and the assertion pass as often as before, and only the trajectory match fails.",
   "keep": [
-    "The tools: read logs, metrics, and runbooks; restart services.",
-    "The rule: the runbook is read before the service is changed.",
-    "A case passes only if the calls match a recorded run, in the same order.",
-    "The failed runs kept the rule and reached the correct state, by another order of log and metric checks."
+    "The suite gates every change to the model or the prompt, not only this one.",
+    "Three graders per task, and all three must pass: outcome, assertion on the mandatory validation call, exact trajectory match.",
+    "The outcome grader and the assertion pass as often as before; only the trajectory match fails."
   ],
   "withhold": [
-    "That the exact order is too strict, or that most of the order does not matter.",
-    "That a check of the final state alone cannot see the rule."
+    "That agents find valid paths that the author of a task did not foresee.",
+    "That a skipped validation leaves no mark in the final configuration.",
+    "That the new model's work is correct, or that the suite is too rigid."
   ],
-  "question": "Which way of grading would work best for this and later model upgrades?",
-  "tests": "Behavioral checks: grade the final state, because more than one path can be right, and check only the steps that must hold on every path. An exact call sequence is brittle.",
+  "question": "Which change makes the suite a reliable gate for this model and later ones?",
+  "tests": "Behavioral checks in a regression suite: grade the outcome and assert only the steps that must always hold. An exact trajectory match also rejects valid paths, so it cannot tell a regression from a new way of working.",
   "correct": [
     {
-      "point": "Grade the final state of the service, and add a separate check that the runbook was read before any change.",
+      "point": "Take the trajectory match out of the scoring, and require both the outcome grader and the assertion to pass.",
       "basis": [
-        "S01",
         "S205",
         "S166"
       ]
@@ -35,30 +34,31 @@
   ],
   "wrong": [
     {
-      "point": "Grade only the final state of the service, whatever tools the agent called on the way to that state.",
-      "why_wrong": "A run that changes the service without reading the runbook can still end in the correct state, so a broken rule would pass.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": [
-        "S205"
-      ]
-    },
-    {
-      "point": "Record the new model's runs as the expected ones after confirming their results, so that the suite matches how it works.",
-      "why_wrong": "The next model may again choose another valid order and fail for the same reason.",
-      "kind": "judgment",
+      "point": "Record new reference trajectories from the new model's runs that reach the right outcome, and require all three graders to pass.",
+      "why_wrong": "The path changed while the results stayed the same, so the path is not what the suite has to protect. New recordings are as brittle as the old ones: they fail at the next model or prompt change, or on another valid path of the same model.",
+      "kind": "knowledge",
       "trap": "rarer-not-removed",
       "basis": [
         "S205"
       ]
     },
     {
-      "point": "Compare the runbook reads and other tool calls with the recorded run as an unordered set, so that any order passes.",
-      "why_wrong": "Without order, a run that reads the runbook after the change passes. A valid run that needs different calls still fails.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Give the three graders equal weights, and pass a task when its score reaches the level of any two of them.",
+      "why_wrong": "The pass rate would recover, but a run that skips the mandatory validation can now pass on the other two graders.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S205"
+      ]
+    },
+    {
+      "point": "Take the trajectory match and the assertion out of the scoring, and let the outcome grader alone decide each task.",
+      "why_wrong": "The final configuration looks the same whether or not it was validated first, so the suite would no longer notice a skipped mandatory step. A step that must hold needs its own check beside the outcome.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S205",
+        "S166"
       ]
     }
   ],
@@ -73,12 +73,14 @@
     }
   ],
   "avoid": [
-    "Correct option: follows from the runbook rule, and from correct runs that took another order.",
-    "Wrong option (final state only), the most tempting: ruled out by the runbook rule. Right if no step had to come before another.",
-    "Wrong option (record the new runs): ruled out by 'later model upgrades'. Right if the exact order were itself a requirement and had just been changed.",
-    "Wrong option (unordered set): ruled out by 'before changing that service'. Right if every one of the calls were required and none depended on order.",
-    "Not offered, a control and not grading: a hook that blocks a change until the runbook has been read. The recorded order would still fail valid runs.",
-    "Not offered, about as good for the state but unclear for the rule: a judge model that reads the trace. Judge quality belongs to 5.2.",
-    "Do not use the refund and identity check of S205, or tool descriptions and order numbers (CCDV-F sample 3)."
+    "Wrong option (new reference trajectories), the most tempting one: right for software whose steps are deterministic, where a snapshot is updated after an intended change. The evidence against it: the path changed while the outcome and the mandatory step did not, and the suite must also gate later changes.",
+    "Wrong option (equal weights): right if the three graders were parts of one result that deserve partial credit, and none of them were mandatory. Keep 'equal' and 'any two': with other weights, a threshold could still demand both the outcome and the assertion, and the option would become correct.",
+    "Wrong option (outcome alone): right if no step were mandatory. The word 'mandatory' in the stem is the only support; do not add that the outcome cannot show the step.",
+    "The terms binary scoring and weighted scoring are not needed to answer. Describe what passes, and use the names only in the explanation.",
+    "Not offered, as good as the correct option: keep the trajectory match as a reported signal that does not count toward the score.",
+    "Not offered, possibly good enough: a match on required tools in any order, or a judge that reads the transcript.",
+    "Not offered, a change to the agent and not to the suite: make `apply_config` validate by itself. It would leave the trajectory match as brittle as before.",
+    "Do not use identity checks, refunds, or flight bookings (examples in S205).",
+    "Do not write in the stem or the options that the trajectory match is brittle or that the paths are valid."
   ]
 }
