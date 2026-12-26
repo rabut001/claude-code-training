@@ -375,6 +375,10 @@
 | false-positive rate | 偽陽性率 | |
 | groundedness | グラウンデッドネス（groundedness） | 問題文の初出だけ英語を添える。2回目からは「グラウンデッドネス」 |
 | confidence interval | 信頼区間 | |
+| standard error | 標準誤差 | |
+| cluster (the standard error) by … | （標準誤差を）…ごとにクラスター化する | 統計の文脈 |
+| paired comparison | 対応のある比較 | |
+| branch ruleset | ブランチルールセット | GitHub の保護の設定 |
 | Cohen's kappa | コーエンのカッパ係数 | 2回目からは「カッパ係数」 |
 | stratified sample | 層化サンプル | |
 | cascade / router | カスケード / ルーター | モデルの使い分けの設計 |
