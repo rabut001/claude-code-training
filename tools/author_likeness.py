@@ -13,7 +13,8 @@ from pathlib import Path
 from exam_config import configured_exams
 
 GOOD = 4        # この点以上を「似ている」と数える
-ENOUGH = 0.75   # 似ている問題の割合の目安
+ANY = 0.75      # どれかの試験のサンプルに似ている問題の割合の目安
+OWN = 0.5       # 自分の試験のサンプルに似ている問題の割合の目安
 OTHERS = 4      # 混ぜる、ほかの試験の問題の数
 
 
@@ -84,18 +85,26 @@ def shape_problems(a: dict) -> list[str]:
 def show(root: Path, exam: str, name: str, *, read_json, fail) -> str:
     base = folder(root, exam)
     key, ans = read_json(base / f"{name}-key.json"), read_json(base / name / "likeness-answers.json")
-    own, good, lines = key["own"], 0, []
+    own, good, some, nearest, lines = key["own"], 0, 0, {}, []
     rows = [(k["id"], ans.get(label) or {}) for label, k in key["questions"].items() if k["kind"] == "target"]
     for iid, a in sorted(rows, key=lambda x: x[0]):
         if shape_problems(a) or own not in a["scores"]:
             fail(f"{iid} の点がありません。同じ用紙で、もう一度頼んでください")
         mine = a["scores"][own]
+        best = max(a["scores"].values())
         good += mine >= GOOD
+        some += best >= GOOD
+        if mine < GOOD <= best:
+            for n, v in a["scores"].items():
+                if v == best and n in key["sets"]:
+                    nearest[key["sets"][n]] = nearest.get(key["sets"][n], 0) + 1
         rest = "、".join(f"{key['sets'][n]} {v}" for n, v in sorted(a["scores"].items()) if n != own and n in key["sets"])
-        lines.append(f"{'○' if mine >= GOOD else '×'} {iid}  {mine}点（{rest}）  {a.get('decides', '')}"
+        lines.append(f"{'○' if mine >= GOOD else '△' if best >= GOOD else '×'} {iid}  {mine}点（{rest}）  {a.get('decides', '')}"
                      + (f"\n    違う所：{a['apart']}" if a.get("apart") else ""))
-    enough = good >= ENOUGH * len(rows)
-    lines.append(f"{exam} のサンプルに似ている問題（{GOOD}点以上）：{good}／{len(rows)}。"
-                 + ("目安（4分の3）を満たしています" if enough else
-                    "目安（4分の3）より少ない。ユーザーに見せる前に止めて、「違う所」を見る（docs/authoring/character.md の「5」）"))
+    stop = "ユーザーに見せる前に止める（docs/authoring/character.md の「5」）"
+    lines.append(f"どれかの試験のサンプルに似ている問題（{GOOD}点以上）：{some}／{len(rows)}。"
+                 + ("目安（4分の3）を満たしています" if some >= ANY * len(rows) else f"目安（4分の3）より少ない。{stop}"))
+    lines.append(f"{exam} のサンプルに似ている問題：{good}／{len(rows)}。"
+                 + ("目安（半分）を満たしています" if good >= OWN * len(rows) else f"目安（半分）より少ない。{stop}")
+                 + ("（ほかの試験に近いもの：" + "、".join(f"{e} {n}" for e, n in sorted(nearest.items())) + "）" if nearest else ""))
     return "\n".join(lines)

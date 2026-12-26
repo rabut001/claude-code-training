@@ -423,12 +423,12 @@ class Likeness(Base):
             ar.main(list(argv), root=self.root)
         return out.getvalue()
 
-    def answer(self, name, good):
-        """対象の問題のうち good 問を4点、残りを2点にした返事。"""
+    def answer(self, name, good, elsewhere=3):
+        """対象の問題のうち good 問を自分の試験で4点にした返事。ほかの試験の点は elsewhere。"""
         key = load(self.base / f"{name}-key.json")
         ids = sorted(k["id"] for k in key["questions"].values())
         other = "2" if key["own"] == "1" else "1"
-        reply = {q: {"decides": "d", "scores": {key["own"]: 4 if ids.index(k["id"]) < good else 2, other: 3}, "apart": ""}
+        reply = {q: {"decides": "d", "scores": {key["own"]: 4 if ids.index(k["id"]) < good else 2, other: elsewhere}, "apart": ""}
                  for q, k in key["questions"].items()}
         ar.save(self.base / name / "likeness.md", json.dumps(reply), transcript=False)
 
@@ -441,11 +441,15 @@ class Likeness(Base):
         self.assertNotIn("s4", text)
 
     def test_share_decides(self):
-        for good, want in ((3, "3／4。目安（4分の3）を満たして"), (2, "2／4。目安（4分の3）より少ない")):
-            name = f"n{good}"
-            self.run_cli("likeness", EXAM, name, "--drafts", f".cache/{EXAM}/likeness/drafts.json")
-            self.answer(name, good)
-            self.assertIn(want, self.run_cli("likeness-show", EXAM, name))
+        for n, (good, elsewhere, wants) in enumerate((
+                (3, 3, ("似ている問題（4点以上）：3／4。目安（4分の3）を満たして", "似ている問題：3／4。目安（半分）を満たして")),
+                (2, 3, ("（4点以上）：2／4。目安（4分の3）より少ない", "似ている問題：2／4。目安（半分）を満たして")),
+                (1, 5, ("（4点以上）：4／4。目安（4分の3）を満たして", "似ている問題：1／4。目安（半分）より少ない", "aa-other 3")))):
+            self.run_cli("likeness", EXAM, f"n{n}", "--drafts", f".cache/{EXAM}/likeness/drafts.json")
+            self.answer(f"n{n}", good, elsewhere)
+            shown = self.run_cli("likeness-show", EXAM, f"n{n}")
+            for want in wants:
+                self.assertIn(want, shown)
 
     def test_ids_refuse_dropdown_and_missing_samples_stop(self):
         self.assertStops("ドロップダウン", self.run_cli, "likeness", EXAM, "pilot", "--ids", "1.1-004")
