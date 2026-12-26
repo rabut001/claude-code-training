@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-1.1-008",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "tool-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An application built on the Agent SDK turns a folder of source files into a report. The main agent talks with the user and hands the reading and writing to a custom subagent, so that the contents of the files stay out of the conversation. After reading many files, the subagent often finds a point that only the user can settle, such as two files that define the same term differently. It guesses, finishes the report, and returns it. The user is still in the chat and could have answered at once.",
+  "keep": [
+    "The main agent talks with the user, and a custom subagent does the reading and writing.",
+    "The subagent exists to keep the contents of the files out of the conversation.",
+    "The unclear points appear only after the subagent has read many files.",
+    "The user is still in the chat and could answer at once."
+  ],
+  "withhold": [
+    "That a subagent cannot ask the user a question.",
+    "That a finished subagent can be continued with its history."
+  ],
+  "question": "Which design best gets the user's answer into the work in progress?",
+  "tests": "Human-in-the-loop: a subagent cannot ask the user, so its question travels up to the main agent, and the answer goes back to the same subagent, which still has its history.",
+  "correct": [
+    {
+      "point": "Have the subagent stop and return its question, let the main agent ask the user, and resume that subagent with the answer.",
+      "basis": [
+        "S115",
+        "S121",
+        "S147"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the AskUserQuestion tool to the subagent's tool list, so that it can put the question to the user itself and then carry on.",
+      "why_wrong": "AskUserQuestion is not available in subagents. It is removed even when the definition lists it.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S121",
+        "S147"
+      ]
+    },
+    {
+      "point": "Have the main agent ask the user about unclear points before it delegates, and put the answers in the instructions to the subagent.",
+      "why_wrong": "The points appear only after the subagent has read the files, so the main agent does not know yet what to ask.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "When the subagent reports an unclear point, have the main agent ask the user and give the task and the answer to a new subagent.",
+      "why_wrong": "Each new invocation starts a new instance, which would have to read the files again. The work already done is lost.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S147"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md"
+    },
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+    },
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (AskUserQuestion for the subagent): ruled out by how the SDK treats subagents. Right for the main agent.",
+    "Wrong option (ask before delegating): ruled out because the points appear only during the reading. Right if the request itself were unclear.",
+    "Wrong option (new subagent): ruled out because it starts without the history of the reading. Right if the first subagent's work were useless or its context misleading.",
+    "Not offered: the main agent does all the work itself. The stem gives the reason for the subagent (the files stay out of the conversation).",
+    "Not offered, more work and not in the sources for this case: a custom tool that the application builds to question the user from inside a subagent.",
+    "Not offered: a list of assumptions in the report, because it settles the point after the report is written.",
+    "Do not say in the stem that the subagent has no way to ask, or that it can be resumed.",
+    "Name the Agent SDK, because the restriction belongs to it. The explanation should say what AskUserQuestion does."
+  ]
+}
