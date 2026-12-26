@@ -115,3 +115,17 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-1.2-006 | mechanism | direct | single | 9 | survive … model version change | ホストされたセッションは、作った時のモデルのまま動く。エージェントの更新は、新しいセッションにだけ効く | chat-assistant | incident | モデルが引退したあと、新しいセッションは動くのに、前から開いているものだけが毎回失敗する | ガイド外（更新の効く範囲）。Managed Agents と書く。作業の状態は、セッションの外にも保存してある |
 | ccdvp-og-1.2-007 | fit | tradeoff | single | 11 | long-running agents that must survive restart | 動いている途中の実行は、始めた版で終わらせる | background-jobs | rollout-plan | リリースのたびに全ワーカーを入れ替えると、前の版で始めた実行が、状態を読めずに失敗する | 2.3-009（会話ごとに版を割り当てる）と分ける。決め手は、いつも途中の実行があること |
 | ccdvp-og-1.2-008 | mechanism | direct | single | 12 | session persistence、restart | 記録を実行の環境の外に置けば、ループも環境も取り替えられる | multi-tenant-service | architecture | ループ、出来事の記録、コードを動かす環境が1つのコンテナにあり、生成したコードが落とすとセッションごと失う | 001 と、誤りと症状を分ける。こちらは分け方の設計（環境の死をツールのエラーとして扱う） |
+
+### 1.3（7問。`b15`）
+
+ほかの自作の試験と筋が重なる切り口は外した：1（決めた手順からエージェントへ。ccdvf2612-og-1.1-003、ccarp2612-og-1.3-003）、2（毎回同じ手順をコードへ。ccarf-og-1.6-002・1.6-004）、9（ホストされた実行環境。ccdvf2612-og-1.1-008）。CCAR-P の形にいちばん近いスキルなので、費用や人手の希望を決め手にせず、データが何を示すか、部品が何をするかで決める。金額と割合は書かない。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-1.3-001 | evidence | tradeoff | single | 3 | evolve a running system between workflow and agentic patterns | 全体の平均は、性質の違う2種類の要求を隠す。種類ごとに見て、合うほうに振り分ける | chat-assistant | metrics | 全体ではエージェントが勝つが、種類で分けると、良くなったのは手順の決まらない要求だけ | 種類は、始めに見分けやすいと書く。ccarp2612-og-1.5-002（費用の計算で決まる）と分け、計算させない |
+| ccdvp-og-1.3-002 | fit | tradeoff | single | 4 | production cost … data | やり直しの分も、その方式の費用。終わった仕事1つあたりで比べる | document-pipeline | cost-usage | 1回の費用は決めた手順のほうが安いが、失敗して何度もやり直すことが多い | モデルは両方とも同じ。計算させない。モデルの段の選び方（6.1）にしない |
+| ccdvp-og-1.3-003 | evidence | tradeoff | single | 5 | reliability, and quality data | エージェントは別の道で正しい結果に着ける。道筋でなく、終わりの状態で比べる | tool-agent | eval-results | 試しのエージェントはテストのほとんどに落ちるのに、最後の記録は正しい。テストは手順を1つずつ比べている | どちらの設計を信じるかを決める話にする。採点の作り方（5.1）にしない。手順の順番は要件ではない |
+| ccdvp-og-1.3-004 | mechanism | symptom | single | 6 | agent harness | ハーネスの部品は、前のモデルの弱さを補うために入れたもの。モデルが変われば、外して測り直す | long-running-agent | trace | モデルを上げたあとも、決まった所で文脈を切り、引き継ぎを書き直している。前のモデルが早く終わりがちだったので入れた | 部品が古いとは書かない。プロンプトの古い指示（2.3 の切り口7）の話にしない |
+| ccdvp-og-1.3-005 | fit | tradeoff | single | 10 | selecting the agent harness | 毎回の要求を自分で組み立てたいときは、小さな自前のループが合う | web-application | requirement | 自社のツールが2つだけ。呼ぶたびに、送る文脈を組み直し、モデルを選ぶ。ファイルもシェルも使わない | ガイド外（Agent SDK のループが履歴を持ち続けること）。製品名には役目を添える |
+| ccdvp-og-1.3-006 | fit | direct | single | 11 | framework | 要求を隠す層は、原因を見えなくする。短い決まった連なりなら、直接呼ぶ | background-jobs | architecture | フレームワークを上げたら出力が変わったが、実際に送ったプロンプトが見えない | 連なりが短く決まっていることを書く。フレームワークの名前は出さない |
+| ccdvp-og-1.3-007 | fit | tradeoff | single | 12 | reusable-pattern standards | そろえるのは、変わりにくいつなぎ目と、版のある共通部品。ループそのものは、仕事ごとに違ってよい | tool-agent | architecture | 各サービスが同じループを写して直した。ツールの扱いの不具合を、全部で直さなければならない。全部を同じループにする案がある | チームの体制や承認の手続きを決め手にしない。コーディングの設定（8.4）にしない |
