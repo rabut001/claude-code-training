@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-4.1-010",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "chat-assistant",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A chat assistant answers questions about public topics. For each user message, its backend sends the conversation to the Claude API and shows the text of the response as the answer. The only tool in the request is web search, which is a server tool of the API. Most questions are answered well. However, when a question needs many searches, the answer often stops partway: it reports what Claude has found so far, and then names something that Claude will look up next. No request failed. In the traces of these answers, the response contains many searches with their results, and its stop reason is `pause_turn`.",
+  "keep": [
+    "The backend shows the text of each response as the answer.",
+    "Web search is the only tool, and it is a server tool.",
+    "Only questions that need many searches are affected, and no request failed.",
+    "The stop reason of the affected responses is `pause_turn`."
+  ],
+  "withhold": [
+    "What `pause_turn` means: the server-tool loop reached its iteration limit, and the turn is not finished.",
+    "That the backend ignores the stop reason.",
+    "That a paused turn is continued by sending the content back."
+  ],
+  "show": ["pause_turn"],
+  "question": "Which change would most effectively let Claude finish the research on these questions?",
+  "tests": "`pause_turn`: a server-tool loop reached its iteration limit, so the response is an unfinished turn, not a final answer. The harness continues it by sending the content back unchanged; it does not need more output tokens, a new attempt, or a tool result from the client.",
+  "correct": [
+    {
+      "point": "Add the response's content unchanged as an assistant message and send the request again, so that Claude continues from the searches it has done.",
+      "basis": ["S14"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the output token limit on these requests, so that Claude has room to run its remaining searches and write the whole answer.",
+      "why_wrong": "A response that runs out of output tokens stops with `max_tokens`. `pause_turn` comes from the limit on server-tool iterations, which a higher output limit does not change.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S14"]
+    },
+    {
+      "point": "Run the next search in the backend and send its output as a tool result, so that Claude can use it in the following call.",
+      "why_wrong": "This is the handling for a tool that the client runs, where the stop reason is `tool_use`. The API runs web search itself, so a paused turn is waiting for its content to be sent back, not for a tool result from the backend.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S14"]
+    },
+    {
+      "point": "Send the original request again after a short backoff, so that a new attempt can complete all of its searches in one response.",
+      "why_wrong": "Nothing failed, so there is no temporary error to wait out. A new attempt discards the searches already done, starts from the beginning, and is likely to reach the same limit.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": ["S14"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    }
+  ],
+  "avoid": [
+    "Deciding fact: the stop reason `pause_turn` on a request whose only tool is a server tool. Do not explain the value in the stem, and do not give the iteration limit.",
+    "Wrong option (output token limit): fails because the stop reason is not a length stop. Right if the stop reason were `max_tokens`.",
+    "Wrong option (tool result from the backend): fails because the API runs web search. Right if the stop reason were `tool_use` for a tool that the team's code runs.",
+    "Wrong option (send the original request again): fails because nothing failed and the finished searches are lost. Right if the request had failed with a rate limit or overload error.",
+    "Not offered, close to the correct answer: adding the content and then a user message such as \"continue\". The documentation says to send no user message after the assistant message, but some readers would accept it.",
+    "Not offered, the same idea in another form: Resumable Messages or the SDK's automatic resuming, which also continue the paused turn. Do not mention them.",
+    "Not offered, a different goal: a cap on searches or an instruction to search less. The answer would end sooner with less research, and the question asks for the research to be finished.",
+    "The correct option must not say that the turn is paused, unfinished, or cut off, or repeat the symptom. Put the need to repeat the step while the stop reason is still `pause_turn` in the note, not in the option.",
+    "Show one stop reason only, and do not mention streaming (CCDV-P sample 1, CCDV-F 2612 sample 1).",
+    "Keep apart from the context-window stop (2.1-007) and the empty response after a tool call (4.1-009): here the response has text and many searches."
+  ]
+}
