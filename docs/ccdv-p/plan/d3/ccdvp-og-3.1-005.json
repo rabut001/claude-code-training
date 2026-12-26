@@ -10,19 +10,22 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "best-approach",
-  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs the answer's text and the document number in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, as the policy read on that day. By then, some policies have been revised and the search index has been rebuilt, and nobody can tell what the document numbers refer to.",
+  "situation": "An internal assistant answers employees' questions about company policies. Each request sends the retrieved passages to Claude as documents, with citations turned on. With every answer, the service logs the answer's text and the `document_index` value in each citation. Reviewers sometimes ask, weeks later, which passage of which policy supported an answer, as the policy read on that day. By then, some policies have been revised and the search collection has been rebuilt, and nobody can tell what the logged values refer to.",
   "keep": [
     "Each request sends the retrieved passages as documents, with citations on.",
-    "The log holds the answer's text and the document number in each citation, and nothing else about the sources.",
+    "The log holds the answer's text and the `document_index` value in each citation, and nothing else about the sources.",
     "Weeks later, reviewers need the passage and its policy, as the policy read on the day of the answer.",
-    "Policies are revised and the index is rebuilt in the meantime."
+    "Policies are revised and the search collection is rebuilt in the meantime."
   ],
   "withhold": [
-    "That a document number is only a position in the list that one request sent.",
+    "That a `document_index` value is only a position in the list that one request sent.",
     "That a citation returns the title of its document."
   ],
   "question": "Which change best lets reviewers find this out?",
-  "tests": "Grounding traceability: a citation's document number has meaning only inside its own request. Give each document a lasting name that comes back in the citation, and log the citation in full at answer time.",
+  "show": [
+    "document_index"
+  ],
+  "tests": "Grounding traceability: a citation's document index has meaning only inside its own request. Give each document a lasting name that comes back in the citation, and log the citation in full at answer time.",
   "correct": [
     {
       "point": "Put the policy ID and version in each document's title, and log every citation in full, with its title and quoted text.",
@@ -33,8 +36,8 @@
   ],
   "wrong": [
     {
-      "point": "Put the policy ID and version in each document's context field, and log the document number and quoted text from every citation.",
-      "why_wrong": "The context reaches the model but does not come back in a citation. The log would still hold only a number and a quote, without the policy or its version.",
+      "point": "Put the policy ID and version in each document's context field, and log the `document_index` and quoted text from every citation.",
+      "why_wrong": "The context reaches the model but does not come back in a citation. The log would still hold only an index and a quote, without the policy or its version.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -52,7 +55,7 @@
     },
     {
       "point": "Log the search query and settings with every answer, so that reviewers can repeat the search and see the passages that Claude received.",
-      "why_wrong": "The index has been rebuilt from revised policies, so the same search can return other text.",
+      "why_wrong": "The collection has been rebuilt from revised policies, so the same search can return other text.",
       "kind": "judgment",
       "trap": "after-the-fact",
       "basis": []
@@ -65,12 +68,13 @@
     }
   ],
   "avoid": [
-    "Wrong option (context field): ruled out by what a citation returns, and by the log holding only the number and the quote. Right if the aim were to give Claude more information about each document.",
+    "Wrong option (context field): ruled out by what a citation returns, and by the log holding only the index and the quote. Right if the aim were to give Claude more information about each document.",
     "Wrong option (quoted text and positions): ruled out by 'which passage of which policy'. Right if there were only one policy and it never changed.",
-    "Wrong option (repeat the search): ruled out by 'the search index has been rebuilt'. Right if the index never changed.",
+    "Wrong option (repeat the search): ruled out by 'the search collection has been rebuilt'. Right if the collection never changed.",
     "Not offered, as good as the correct option but more to store: logging all the passages that the request sent, with their policy IDs and versions.",
+    "Not offered, as good as the correct option: keeping, with each answer, a table that links each `document_index` value to a policy ID and version.",
     "Not offered: logging the title without a version. It is too close to the correct option.",
-    "The source shows that a citation returns the document's title and the quoted text, and that a document number counts the documents of one request. Putting a version in the title is our use of these fields.",
-    "Do not say in the stem what a document number means or which fields a citation has. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
+    "The source shows that a citation returns the document's title and the quoted text, and that a document index counts the documents of one request. Putting a version in the title is our use of these fields.",
+    "Do not say in the stem what `document_index` counts or which other fields a citation has. Call the policies' store the 'search collection', so that 'index' has one meaning. Do not make a wrong passage or a wrong answer part of the story: that is 2.4."
   ]
 }
