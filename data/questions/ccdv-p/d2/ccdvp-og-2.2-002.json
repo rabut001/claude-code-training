@@ -9,69 +9,41 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A software company runs a job-management platform for equipment repair firms, and Claude turns their technicians' notes into job reports. Each firm has its own Claude workspace, and all workspaces share one limit of 2 million input tokens per minute. The company caps each workspace, but a cap reserves no capacity. Today's twenty firms each have a cap of 120,000 and no promised rate. Their reports need at most 40,000 per firm, but many firms are also importing years of old notes, which fills the rest of the cap and has no deadline. On Monday an elevator-service firm joins with a cap of 800,000, which its contract promises at any time. A higher shared limit and the next software release are weeks away. Which change to the caps best protects the new firm's promised capacity?",
+    "question": "A service puts document jobs in a queue. Each worker takes one job, calls Claude, and retries rate-limit errors with exponential backoff. When the queue grows, an autoscaler adds workers. At the daily peak, many more workers are running than at other times, but jobs finish no faster than before the workers were added, and most calls return rate-limit errors. The queue empties every evening. Which change best handles the peak?",
     "options": [
       {
         "id": "a",
-        "text": "Set a cap of 90,000 for each of the twenty current firms; accept that their imports finish later.",
-        "note": "The twenty firms could still use 1.8 million, leaving 200,000 of the promised 800,000."
+        "text": "Raise the autoscaler's maximum number of workers, so that enough of them are running to finish the queue during the peak.",
+        "note": "Many more workers already finish jobs no faster, so adding others would only produce more rejected calls."
       },
       {
         "id": "b",
-        "text": "Lower the cap of each of the twenty current firms to 50,000; accept that their imports take longer.",
-        "note": "Caps protect a tenant only when the others' caps leave its share free; these total 1 million, leaving 1 million."
+        "text": "Shorten the backoff between retries, so that workers use the available capacity as soon as the rate limit allows more calls.",
+        "note": "Most calls are already rejected, so there is no idle capacity for faster retries to use."
       },
       {
         "id": "c",
-        "text": "Raise the new firm's cap to the full 2 million; accept that the current firms' work slows down at its peaks.",
-        "note": "A higher cap reserves nothing, and the current firms' caps still total 2.4 million, more than the whole limit."
+        "text": "Limit the number of calls in progress to what the rate limit can sustain, so that the remaining jobs wait in the queue for their turn.",
+        "note": "When an external limit sets the pace, admit only the work it can sustain and let the queue absorb the peak."
       },
       {
         "id": "d",
-        "text": "Lower all twenty-one caps by the same percentage until they total 2 million; accept that every firm's peak work takes longer.",
-        "note": "The caps total 3.2 million, so this would cut the new firm's cap to 500,000, below its promise."
+        "text": "Give each worker its own queue, so that workers stop competing with one another for the same jobs during the peak.",
+        "note": "Calls fail at the rate limit, not at the queue, and all workers would still share that limit."
       }
     ],
-    "explanation": "A workspace cap is a ceiling, not a reservation, so one tenant's promised capacity depends on how much all the other caps leave free."
+    "explanation": "Backpressure matches the work in progress to the slowest limit; a queue can then hold the excess, as long as the peak ends."
   },
   "ja": {
-    "status": "checked",
-    "question": "あるソフトウェア会社は、設備修理会社向けの作業管理プラットフォームを運用しており、Claude が各社の技術者のメモから作業報告書を作成します。各社に専用の Claude ワークスペースがあり、すべてのワークスペースが1分あたり200万入力トークンという1つの制限を共有しています。ソフトウェア会社は各ワークスペースに上限を設定していますが、上限を設けても処理能力は予約されません。現在利用している20社には、それぞれ120,000トークンの上限があり、処理速度の保証はありません。作業報告書に必要なのは1社あたり最大40,000トークンですが、多くの会社は何年分もの古いメモも取り込んでおり、その処理で上限の残りを使い切っています。この取り込みには期限がありません。月曜日には、エレベーター保守会社が800,000トークンの上限で加わります。契約では、この会社がいつでも800,000トークンを使えることを保証しています。共有の制限を引き上げられるのも、次のソフトウェアリリースも、数週間先です。新しい会社に保証した処理能力を最もよく守れる上限の変更はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "既存の20社それぞれの上限を90,000に設定する。各社の取り込みが終わる時刻が遅くなることを受け入れる",
-        "note": "20社は依然として180万トークンを使えるため、保証した800,000トークンのうち残るのは200,000トークンです。"
-      },
-      {
-        "id": "b",
-        "text": "既存の20社それぞれの上限を50,000に下げる。各社の取り込みにかかる時間が長くなることを受け入れる",
-        "note": "上限の設定によってテナントを保護できるのは、ほかのテナントの上限を合計しても、そのテナントの分が空いている場合だけです。この変更では、ほかの上限の合計は100万となり、100万トークンが残ります。"
-      },
-      {
-        "id": "c",
-        "text": "新しい会社の上限を制限全体の200万に引き上げる。その会社の使用量がピークに達したときに、既存各社の処理が遅くなることを受け入れる",
-        "note": "上限を引き上げても処理能力は予約されず、既存各社の上限の合計は依然として240万で、制限全体を超えています。"
-      },
-      {
-        "id": "d",
-        "text": "21社すべての上限を、合計が200万になるまで同じ割合で下げる。すべての会社でピーク時の処理にかかる時間が長くなることを受け入れる",
-        "note": "上限の合計は320万なので、この変更では新しい会社の上限が500,000まで下がり、保証した量を下回ります。"
-      }
-    ],
-    "explanation": "ワークスペースの上限は最大値であり、処理能力の予約ではありません。そのため、あるテナントに保証した処理能力を確保できるかどうかは、ほかのすべての上限を合わせてどれだけ余裕を残せるかによって決まります。"
+    "status": "todo"
   },
   "references": [
     {
       "title": "Claude API: Rate limits",
       "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
-    },
-    {
-      "title": "Claude API: Workspaces",
-      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces.md"
     }
   ],
   "source": {
