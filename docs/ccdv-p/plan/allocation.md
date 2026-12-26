@@ -115,3 +115,21 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-5.2-007 | mechanism | direct | multi | 6、9 | calibration、rubric design | 判定役の答えを見せて付けたラベルは、確かめにならない。判定役は、見せられていない根拠を確かめられない | knowledge-assistant | architecture | 採点者は判定役の結果を見てから付ける。判定役は質問と答えだけを受け取り、検索した一節にない主張も合格にする | 2つの欠陥に1つずつ手が対応する。「分からない」を足す手は決め手にしない（ccdvf2612-og-4.1-003） |
 
 選ばなかった切り口：4（サンプル2と ccarp2612-og-4.3-001 に近い）、10、11、12（予備）。
+
+### 5.3（7問。`b53`）
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-5.3-001 | evidence | symptom | single | 1 | live-traffic sampling | 評価を付ける利用者は、自分で選んで付けている。その点は全体の質を表さない | chat-assistant | metrics | 利用者が評価を付けた会話だけを採点していて、点は悪い。ほとんどの利用者は用が済み、評価を付ける人は少ない | 「無作為に標本を取る」が正解になるのは、この問題だけ |
+| ccdvp-og-5.3-002 | mechanism | symptom | single | 2 | live-traffic sampling | 何を1件として取るかで、見える失敗が決まる | long-running-agent | trace | 返信を1つずつ採点すると良いのに、長い会話の途中で利用者がやめていく | 1つずつの返信には問題がないと書く。判定役の質（5.2）の話にしない |
+| ccdvp-og-5.3-003 | mechanism | knowledge | single | 5 | A/B testing | 途中で何度も見て、勝った時に止めると、たまたまの差を選ぶ | web-application | eval-results | 画面で差が付いたらすぐ試験を終えていて、勝った版を公開しても良くならない | 用語（peeking など）を問題文に書かない。件数や有意差の計算はさせない |
+| ccdvp-og-5.3-004 | fit | tradeoff | single | 7 | A/B testing | 通信が少ないときは、分けて比べるより、同じ入力を両方に通して1件ずつ比べる | background-jobs | requirement | 利用の少ない社内の道具で、2つのプロンプトの試験が何週間も決着しない | 1回で終わる出力に限る。使える過去の入力があることを書く。数を書かない |
+| ccdvp-og-5.3-005 | evidence | symptom | single | 8 | metric selection matched to task type（extraction） | 形が正しいことと、値が正しくそろっていることは別 | document-pipeline | metrics | ほぼ全部が形の確認に通るのに、後ろの工程で、文書に書いてある任意の欄を人が埋め続けている | 文書に値があることと、欄が任意であることを書く |
+| ccdvp-og-5.3-006 | evidence | symptom | single | 11 | metric selection matched to task type（retrieval-grounded） | groundedness は、答えなくなっても上がる | knowledge-assistant | eval-results | プロンプトの変更で groundedness は上がったが、聞き直しが増えた。答えのある一節が渡っているのに「見つからない」と返す | 5.1-005（一節が誤り）と分ける。検索は正しく働いていると書く |
+| ccdvp-og-5.3-007 | mechanism | symptom | single | 12 | feedback loops | 利用者の反応は、何がその答えを作ったかと結び付いて初めて使える | multi-tenant-service | architecture | いくつかの変更が重なって出たあと、低い評価が増えた。記録には時刻と評価しかない | 3.1（計測の仕込み）に寄せない。反応を版と会話に結ぶことで決める |
+
+選ばなかった切り口：3・4・9・10（10 は 5.1-002 に近い）、6（2.3-009 に近い。予備）。
+
+D5 の数の内訳（21問）：型は direct 3・symptom 13・tradeoff 4・knowledge 1、形式は single 19・multi 2。形は evidence 10・mechanism 7・fit 4・control 0。「数値」は0、「ガイド外」は0。
+
+- 5.3-005 の状況は document-pipeline。5.1-006、5.2-001 と合わせて、分野で3問まで。
