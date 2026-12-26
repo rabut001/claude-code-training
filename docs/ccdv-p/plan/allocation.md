@@ -104,3 +104,19 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-3.1-008 | mechanism | direct | single | 12 | structured log events | 1件ごとの詳しい記録はログのイベントに置き、メトリクスのラベルは種類の少ないものだけにする | document-pipeline | config | 失敗したツール呼び出しを探すために、要求の ID をメトリクスのラベルに足したら、基盤が遅くなり、1件ずつは追えないまま | 4つの選択肢に「ログ」を出し、正解だけの印にしない |
 
 数の内訳（3.1）：型は direct 5・symptom 2・knowledge 1、形は mechanism 6・evidence 1・control 1、複数選ぶ1、「数値」0、「ガイド外」4。
+
+### 3.2（7問。`b32`）
+
+切り口2（最初の文字までの時間）は 6.2 に近く、4・5・11 は、CCAR-P 2612 の 3.4（テナントごとの合格率、毎日の抜き取り採点）と筋が重なるので使わない。10 は予備。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-3.2-001 | evidence | symptom | single | 1 | service level indicators (SLIs) | 成功と数えるのは、状態コードでなく、利用者が使える答えが届いたこと | web-application | error-log | 稼働の指標は緑のままなのに、利用者は途中で止まる答えを報告している。指標は HTTP の状態だけを数える | 指標が何を数えるかを問う。CCDV-F 2612 サンプル1（ブロックの終わりと応答の終わりの取り違え）と、2.1-006（拒否）を使わない |
+| ccdvp-og-3.2-002 | mechanism | tradeoff | single | 3 | SLOs、alerting | 呼び出すかどうかは、1件ごとの失敗でなく、エラーバジェットの減る速さで決める | shared-gateway | metrics | 再試行で吸収される短い失敗のたびに呼び出され、何週間も続いた小さな失敗では一度も鳴らなかった | ガイドだけが根拠。減る速さの数値と窓の長さで決めない |
+| ccdvp-og-3.2-003 | evidence | symptom | single | 6 | detect quality drift | 決まった評価が横ばいで、本番の点数だけが下がるなら、変わったのは来る質問のほう | chat-assistant | eval-results | 毎日、本番に対して動かす評価は横ばい。生の会話の点数だけが週ごとに下がる。何も公開していない | 正解は、最近の質問を評価の問題と比べること。採点の抜き取り方は 5.3、評価に足すことは 5.1 |
+| ccdvp-og-3.2-004 | evidence | direct | single | 7 | dashboards、behavioral regressions | 指標を変更と結び付けるには、どの版が答えたかを、要求ごとに一緒に記録しておく | knowledge-assistant | rollout-plan | プロンプト、設定、振り分けの変更が、別々の利用者へ少しずつ出ていて、質が下がったのがどれのせいか、グラフからは分からない | 1つずつ公開する手は 2.3-005 の答えなので、選択肢に出さない |
+| ccdvp-og-3.2-005 | mechanism | symptom | single | 8 | drift after model updates | ふるまいの変化はエラーを出さない。呼ばれなくなったツールは、失敗もしない | tool-agent | metrics | 新しいモデルに移ったあと、エラーなしで終わるのに、やり直しになる仕事が増えた。自分の結果を確かめるツールをほとんど呼ばなくなっていた | 問うのは、何を監視していれば気づけたか。プロンプトの直しを正解にしない。初めから答え（ツールを呼ぶ数）が見えない書き方にする |
+| ccdvp-og-3.2-006 | mechanism | symptom | single | 9 | token and cost telemetry、drift after model updates | トークンの基準の値は、1つのモデルのもの | document-pipeline | cost-usage | モデルを替えてから、1件あたりのトークンの知らせが鳴り続ける。文面も答えの長さも前と同じ | ガイド外（モデルごとに数え方が違う）。チームが文面を比べたと書き、数え方が変わったとは書かない。CCDV-P サンプル1（更新のあとの費用の急増）を避ける |
+| ccdvp-og-3.2-007 | mechanism | direct | single | 12 | anomalous usage、alerting | 知らせの速さは、もとのデータが届く速さを超えない | long-running-agent | config | 暴走したエージェントの使い過ぎを知らせる仕組みが、組織の使用量のレポートを毎分見ているのに、鳴るのは何時間もあと | ガイド外（使用量のレポートの新しさ）。時間の数字で決めない。レポートが遅れるとは書かない |
+
+数の内訳（3.2）：型は symptom 4・direct 2・tradeoff 1、形は evidence 3・mechanism 4、「数値」0、「ガイド外」2。
