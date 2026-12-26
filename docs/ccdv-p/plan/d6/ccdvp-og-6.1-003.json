@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-6.1-003",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "coding-agents",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A coding agent built on Claude fixes bugs that users report in tickets, and every ticket goes to a larger model. The team wants to lower the cost without fixing fewer bugs. In a trial, a smaller Claude model fixed most of the bugs, while the rest needed the larger model, and the tickets gave no sign of which bugs those would be. After each fix, the pipeline runs a test suite, and the team trusts it to catch a bad fix. It is acceptable for some fixes to take longer.",
+  "keep": [
+    "The smaller model fixes most bugs, and the rest need the larger model.",
+    "The tickets give no sign of which bugs need the larger model.",
+    "A trusted test suite runs after each fix.",
+    "Some fixes may take longer."
+  ],
+  "withhold": [
+    "That a cascade fits because failure can be seen after the work.",
+    "That a router needs difficulty to be visible before the work."
+  ],
+  "question": "Which approach best meets these goals?",
+  "tests": "Cascade: it fits work whose failure is clear after the attempt. A router needs difficulty that can be seen before the work starts.",
+  "correct": [
+    {
+      "point": "Send every ticket to the smaller model first, and rerun on the larger model only the tickets whose fixes fail the test suite.",
+      "basis": ["S01", "S32"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a small, fast model rate how hard each ticket is, and send only the tickets that it rates as hard to the larger model.",
+      "why_wrong": "The tickets give no sign of which bugs are hard, so the rating would be a guess. Hard bugs would go to the smaller model with nothing to catch them.",
+      "kind": "judgment",
+      "trap": "guesses-instead-of-asking",
+      "basis": ["S200"]
+    },
+    {
+      "point": "Have the smaller model state its confidence in each fix, and pass the ticket to the larger model when that confidence is low.",
+      "why_wrong": "A model's own confidence is a weaker signal than the test suite. Bad fixes stated with confidence would stay, and good ones would be redone.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Send every ticket to the smaller model, and when the test suite fails, rerun it there with the test output until the suite passes.",
+      "why_wrong": "Some bugs need the larger model, so those tickets would use up attempts and still not be fixed.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": ["S32"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (rate difficulty first): ruled out by the tickets giving no sign of difficulty. Right if tickets showed which bugs are hard.",
+    "Wrong option (stated confidence): ruled out by the trusted test suite, which is a better signal. Right, at most, if nothing could check the result.",
+    "Wrong option (retry on the smaller model): ruled out by the bugs that need the larger model. Right if failures were random and not a matter of ability.",
+    "Do not write in the stem that failure is visible only after the work, or use the words cascade and router.",
+    "Not offered, because the docs say to try it first: one model at another effort level.",
+    "Not offered, can be defended: a larger model that plans or advises while the smaller one writes the fix.",
+    "S32 measures this policy with effort levels of one model. The same policy across models rests on the guide's word 'cascades'.",
+    "ccdvp-og-6.1-004 repairs a running cascade. This item chooses the approach before one exists."
+  ]
+}
