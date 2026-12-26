@@ -10,12 +10,12 @@
   "difficulty": 3,
   "pattern": "knowledge",
   "ask": "best-approach",
-  "situation": "A long-running agent works with one user for hours. Each request sends the whole conversation so far, with prompt caching on, and the turns follow one another closely. To answer easy turns faster, the application now lowers the effort setting on the requests for those turns. Traces show that exactly those turns start later than they did before and have few cache reads, while the other turns still read nearly everything from the cache. The model in use supports every change listed below.",
+  "situation": "A long-running agent sends the whole conversation so far with each request, with prompt caching on. The turns follow one another closely, and the easy ones are scattered singly among harder ones. To answer easy turns faster, the application now lowers the effort setting on the requests for those turns. Traces show that exactly those turns start later than they did before and have few cache reads, while the other turns still read nearly everything from the cache. The model in use supports every change listed below.",
   "keep": [
     "Each request sends the whole conversation, with prompt caching on.",
     "The application lowers the effort setting on the requests for easy turns only.",
     "Exactly those turns start later and have few cache reads; the others still read nearly everything.",
-    "The turns follow one another closely.",
+    "The turns follow one another closely, and easy turns are scattered singly among harder ones.",
     "The model supports every change listed below."
   ],
   "withhold": [
@@ -26,7 +26,7 @@
   "tests": "Effort-level tuning and cache checkpointing: the request's effort setting is part of what the cache matches, so changing it loses the cached conversation. A level set in a message added at the end keeps everything before it cached.",
   "correct": [
     {
-      "point": "Keep the request's effort setting unchanged, and set the lower level in a system message that is added at each easy turn.",
+      "point": "Keep the request's effort setting unchanged, and use a system message's own effort setting, lowered for easy turns and raised after them.",
       "basis": [
         "S360",
         "S57",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "point": "Choose the longer cache lifetime for the conversation, so that its entry is still available when the next easy turn arrives.",
+      "point": "Choose the longer cache lifetime for the conversation, so that its entry is still available when the next easy turn arrives in the session.",
       "why_wrong": "The turns follow one another closely, so the entry has not expired; it does not match the changed setting.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "point": "Put a cache breakpoint at the end of the conversation on each easy turn, so that the request reads all the earlier turns from the cache.",
+      "point": "Put a cache breakpoint at the end of the conversation on each easy turn, so that the request can read all the earlier turns from the cache.",
       "why_wrong": "A breakpoint cannot make the request match entries that were written under a different effort setting.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -81,7 +81,8 @@
     "Not offered, it gives up the lower effort: one effort setting for the whole session. That is the documented choice on a model without the per-message setting.",
     "Not offered, it could be defended: a prompt that asks for brief thinking, or turning thinking off.",
     "Not offered (6.1-002): a smaller model for easy turns.",
-    "In the explanation, say that a later message must raise the level again for a harder turn, and that the per-message setting is in beta on select models.",
-    "Do not name the feature or its beta header in the question text or the options."
+    "In the explanation, say that the per-message setting is in beta on select models. A level set in a message stays in effect until a later message changes it, so the option switches it both ways.",
+    "Do not name the feature or its beta header in the question text or the options.",
+    "Easy turns are scattered singly, so that one easy turn cannot read an entry that the easy turn just before it wrote at the lower level."
   ]
 }
