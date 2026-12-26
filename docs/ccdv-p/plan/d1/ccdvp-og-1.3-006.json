@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-1.3-006",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "document-pipeline",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A document pipeline runs three Claude calls in a fixed order: classify, extract, and summarize. The calls go through an open-source framework, which adds instructions of its own to the team's prompts; no setting changes them. After an update of the framework, the summaries began to leave out details, although the team had changed nothing in its prompts or model. The framework's logs show the team's prompts and Claude's answers, but not the full requests that were sent. The team wants to see and correct everything that goes to Claude.",
+  "keep": [
+    "Three Claude calls in a fixed order.",
+    "The framework adds instructions of its own to the team's prompts, and no setting changes them.",
+    "The summaries changed after an update of the framework, with the same prompts and model.",
+    "The logs show the team's prompts and the answers, but not the full requests.",
+    "The team wants both to see and to correct everything that goes to Claude."
+  ],
+  "withhold": [
+    "That the framework is a layer that hides the request.",
+    "That a chain this short does not need the framework."
+  ],
+  "question": "Which change best achieves this?",
+  "tests": "Framework: a layer that builds the requests hides the real prompts and makes faults hard to trace. A short, fixed chain takes only a few lines on the API itself, and then the team owns every request.",
+  "correct": [
+    {
+      "point": "Replace the framework with three direct API calls, whose full prompts are kept and logged in the pipeline's code.",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Go back to the earlier version of the framework, and update it only after the summaries pass a regression test.",
+      "why_wrong": "The old summaries return, but the framework still adds instructions that the team can neither see nor edit.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Send the framework's traffic through a logging proxy, and compare the captured requests before and after each update.",
+      "why_wrong": "The team can now see the requests, but the framework still writes a part of them that the team cannot correct.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Rewrite the summary prompt with exact rules and examples, so that the result depends less on the text around it.",
+      "why_wrong": "The team edits only its own part of the request. The text that the framework adds stays hidden and can change again.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (earlier version): right if the team only needed the old summaries back at once.",
+    "Wrong option (logging proxy): the most tempting. Right if the team only needed to find out what had changed.",
+    "Wrong option (exact rules): right if the full request were known and the team's own prompt were vague.",
+    "Not offered: another framework, or a fork of this one. A fork gives control too, but the team then maintains the whole layer.",
+    "An override of the framework's instructions is closed by 'no setting changes them'.",
+    "Do not name a framework, and do not say that frameworks are wrong in general.",
+    "Do not write that the added instructions caused the change. The stem says only when it began."
+  ]
+}
