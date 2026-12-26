@@ -9,69 +9,45 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A service runs a Claude agent that reads and permanently deletes records for many customers. Before each tool call, the code asks the team's screening service, where a small model judges whether the call matches the user's request. During a traffic peak, the overloaded service often returned no verdict. The code let those calls proceed, and the agent deleted records that no user had asked to delete. The team requires a verdict before any deletion, but reads must keep working while screening is down. Which change best meets both requirements when screening is unavailable?",
+    "question": "An Agent SDK application runs in `default` permission mode. Its agent may read customer records freely, but every deletion needs a verdict from the team's policy service. The `canUseTool` callback is written to ask that service about each `delete_record` call, and to deny the call when no verdict arrives. `allowed_tools` lists `read_record` and `delete_record`. An audit finds that customer records have been deleted, although the policy service has never received a request. Which change closes this gap?",
     "options": [
       {
         "id": "a",
-        "text": "Reserve part of the screening capacity for deletions, so that their verdicts still arrive at a traffic peak.",
-        "note": "Missing verdicts become rarer, but a deletion without one would still proceed."
+        "text": "Set the permission mode to `dontAsk`, so that a deletion without a verdict is denied.",
+        "note": "In `dontAsk` mode, tools in `allowed_tools` still run, and the callback is not called."
       },
       {
         "id": "b",
-        "text": "When no verdict arrives, block deletions, but let reads proceed and record them for later review.",
-        "note": "What happens without a verdict should depend on the action: block what cannot be undone, and keep low-risk work available."
+        "text": "Move `delete_record` to `disallowed_tools`, so that every deletion goes to the callback.",
+        "note": "A deny rule applies before the callback, so no deletion could be made at all."
       },
       {
         "id": "c",
-        "text": "Let calls without a verdict proceed, and screen them when the service recovers, so that wrong deletions are reported.",
-        "note": "The deletions are permanent, so a later verdict only reports the damage."
+        "text": "Remove `delete_record` from `allowed_tools`, so that every deletion goes to the callback.",
+        "note": "`allowed_tools` approves calls in advance, and an approved call never reaches `canUseTool`, so a gate there needs unlisted tools."
       },
       {
         "id": "d",
-        "text": "When no verdict arrives, block every tool call until the screening service is answering again.",
-        "note": "Deletions would be safe, but reads would stop whenever screening is down."
+        "text": "Have the callback ask the policy service again until a verdict on the deletion arrives.",
+        "note": "The service received no request because the callback was never called, so its handling of missing verdicts does not matter."
       }
     ],
-    "explanation": "A guardrail can fail to answer, so decide in advance, for each action, whether a missing verdict blocks the call or lets it continue."
+    "explanation": "An approval gate in `canUseTool` holds only for calls that nothing earlier approves, and an entry in `allowed_tools` is such an approval."
   },
   "ja": {
-    "status": "checked",
-    "question": "あるサービスでは、多数の顧客の記録を読み取り、完全に削除する Claude エージェントが動いています。コードはツール呼び出しの前に毎回、チームの審査サービスに問い合わせます。そこでは、小型モデルが呼び出しとユーザーの依頼が一致するかを判断します。トラフィックのピーク時に、過負荷になった審査サービスは判定を返さないことが多くありました。コードはそれらの呼び出しをそのまま実行させ、エージェントは、どのユーザーも削除を依頼していない記録を削除しました。チームは、すべての削除の前に判定を必須としていますが、審査サービスの停止中も読み取りは動き続けなければなりません。審査サービスが利用できないとき、両方の要件を満たす最も適切な変更はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "トラフィックのピーク時にも削除の判定が返るように、審査の処理能力の一部を削除用に確保する",
-        "note": "判定が返らないことは減りますが、判定がない削除は依然としてそのまま実行されます。"
-      },
-      {
-        "id": "b",
-        "text": "判定が返らないときは削除をブロックするが、読み取りはそのまま実行させ、後でレビューするために記録する",
-        "note": "判定がないときの動作は、操作に応じて決めるべきです。元に戻せない操作はブロックし、リスクの低い作業は利用できる状態を保ちます。"
-      },
-      {
-        "id": "c",
-        "text": "誤った削除が報告されるように、判定のない呼び出しはそのまま実行させ、サービスの復旧後に審査する",
-        "note": "削除すると元に戻せないため、後から判定しても被害を報告するだけです。"
-      },
-      {
-        "id": "d",
-        "text": "判定が返らないときは、審査サービスが再び応答するまで、すべてのツール呼び出しをブロックする",
-        "note": "削除は安全になりますが、審査サービスが停止するたびに読み取りも止まります。"
-      }
-    ],
-    "explanation": "ガードレールが応答しないこともあるため、判定が返らなかったときに呼び出しをブロックするか、そのまま実行させるかを、操作ごとにあらかじめ決めておきます。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Configure Inference hooks",
-      "url": "https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md"
+      "title": "Agent SDK: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
     },
     {
-      "title": "Managed Agents: Secure your deployment",
-      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
     }
   ],
   "source": {
