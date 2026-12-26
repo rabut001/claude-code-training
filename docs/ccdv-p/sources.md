@@ -326,3 +326,9 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 
 | 番号 | 読み方 | 理由 |
 |---|---|---|
+
+## 並行のときに足した資料（D5・D6）
+
+| 番号 | 資料 | URL | 種類 | 主なスキル |
+|---|---|---|---|---|
+| S360 | Claude API: Per-message effort | https://platform.claude.com/docs/en/build-with-claude/effort-per-message.md | Claude API | 6.2 |
