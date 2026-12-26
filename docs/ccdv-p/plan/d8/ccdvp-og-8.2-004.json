@@ -2,95 +2,79 @@
   "id": "ccdvp-og-8.2-004",
   "domain": "d8",
   "ts": "8.2",
-  "setting": "eval-pipeline",
-  "material": "eval-results",
+  "setting": "coding-agents",
+  "material": "config",
   "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "symptom",
-  "ask": "root-cause",
-  "situation": "A delivery pipeline has Claude review each pull request and return a verdict of pass or block. Before the verdict could stop a merge, the team tested the reviewer on past pull requests: half had introduced a known bug, and the other half were healthy. Precision and recall of the block verdict were both high, so the team made the check required for merging. Since then, engineers have overridden most of the blocks. To find out why, the team had other engineers label a large random sample of live pull requests without seeing the verdicts. Against these labels, recall and the false-positive rate match those of the trial, but precision is far lower.",
+  "ask": "most-effective",
+  "situation": "A team runs Claude's managed Code Review on the pull requests in its GitHub repository. The reviews do not block merges yet, because the team is still comparing the findings with what its engineers flag and tuning the root `REVIEW.md` to match. Engineers often flag service calls with no timeout, but the reviews do not. To try a fix, a developer opens a trial pull request against the default branch, which a ruleset protects. Its single commit adds a timeout rule to `REVIEW.md`, removes the old rule that every new API route needs an integration test, since CI now enforces that, and adds a sample route that breaks both rules. The review of that commit flags the missing integration test but not the missing timeout.",
   "keep": [
-    "Claude gives each pull request one verdict, pass or block, and the trial and the live sample both score that same verdict.",
-    "In the trial set, half of the pull requests had introduced a known bug and half were healthy.",
-    "Engineers override most of the blocks in production.",
-    "Other engineers labeled a large random sample of live pull requests without seeing the verdicts.",
-    "Against these labels, recall and the false-positive rate match the trial, but precision is far lower."
+    "Claude's managed Code Review comments on pull requests and does not block merges; the team is tuning it against what engineers flag.",
+    "The trial pull request targets the default branch, which a ruleset protects.",
+    "One commit holds all three changes: the timeout rule added to the root REVIEW.md, the integration-test rule removed from it, and a sample route that breaks both rules.",
+    "The review of that commit flags the missing integration test but not the missing timeout."
   ],
   "withhold": [
-    "That few live pull requests contain a bug.",
-    "That precision depends on the share of buggy changes in the set, while recall and the false-positive rate do not.",
-    "What precision, recall and the false-positive rate measure."
+    "Which branch's copy of REVIEW.md a review reads.",
+    "That the review followed the old copy of the file.",
+    "That a pull request cannot change the instructions for its own review."
   ],
-  "question": "What is the most likely root cause of the overrides?",
-  "tests": "Calibration before merge gating: the precision of a reviewer depends on how common bugs are in the set as well as on the reviewer itself. High precision on a balanced set does not carry over to live changes, where the same false-positive rate produces mostly wrong blocks.",
+  "question": "Which change would most effectively get Code Review to apply the edited rules to the sample route?",
+  "tests": "Calibration before merge gating: Code Review takes its instructions from REVIEW.md on the base or default branch, never from the pull request under review, so a rule change must be merged before any review can follow it.",
   "correct": [
     {
-      "point": "The trial set held a much larger share of buggy pull requests than there is among the live ones.",
-      "basis": [
-        "S142",
-        "S211"
-      ]
+      "point": "Merge the `REVIEW.md` edit into the default branch through its own pull request, so that the next review requested on the trial has the new rules in place.",
+      "basis": ["S141", "S140", "S142"]
     }
   ],
   "wrong": [
     {
-      "point": "Claude is worse at telling buggy changes from healthy ones in live code than in the older code of the trial.",
-      "why_wrong": "Recall and the false-positive rate show how well Claude separates buggy changes from healthy ones, and both match the trial. Precision can fall without any change in how the reviewer behaves.",
+      "point": "Comment `@claude review` on the trial pull request, so that a fresh review runs now that the edited `REVIEW.md` is on the branch.",
+      "why_wrong": "The comment does start a review, but any review of this pull request takes REVIEW.md from the default branch, where the edit is not merged. The first review had already seen the commit that holds the edit.",
       "kind": "knowledge",
-      "trap": "false-limitation",
-      "basis": [
-        "S142",
-        "S211"
-      ]
+      "trap": "wrong-mechanism",
+      "basis": ["S140", "S141"]
     },
     {
-      "point": "The trial set held too few pull requests, and the high scores that the team saw there were a result of chance.",
-      "why_wrong": "A small set does give unsteady scores, but the large live sample reproduced both the recall and the false-positive rate of the trial. The trial measured the reviewer correctly; the mix of changes is what differs.",
+      "point": "Add a ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
+      "why_wrong": "Protection matters for the default branch, or for the branch that a pull request targets. The trial branch is the source of the changes, and a review never takes REVIEW.md from there.",
       "kind": "knowledge",
-      "trap": "false-limitation",
-      "basis": [
-        "S142",
-        "S224"
-      ]
+      "trap": "wrong-scope",
+      "basis": ["S141"]
     },
     {
-      "point": "Engineers have grown used to overriding the check, and they no longer look at whether a block is right.",
-      "why_wrong": "Engineers who did not see the verdicts labeled the sample, and precision is far lower against their labels too. Most blocks really are wrong, whatever the habits of the people who override them.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": [
-        "S224"
-      ]
+      "point": "Put the timeout rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes under that directory.",
+      "why_wrong": "A subdirectory REVIEW.md does add checks for its directory, but it is read from the same branch as the root file. On the trial branch, it is still one of the pull request's own changes.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": ["S141"]
     }
   ],
   "references": [
     {
-      "title": "Claude Code: Test and tune code review with /eval-builder",
-      "url": "https://code.claude.com/docs/en/eval-builder.md"
+      "title": "Claude Code: Customize Code Review",
+      "url": "https://code.claude.com/docs/en/code-review-customize.md"
     },
     {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
-    },
-    {
-      "title": "Anthropic: How we built Claude Code auto mode",
-      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+      "title": "Claude Code: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review.md"
     }
   ],
   "avoid": [
-    "Correct option: decided by the half-and-half trial set together with the unchanged recall and false-positive rate and the lower precision. With both rates fixed, only the share of buggy changes can move precision. Do not state in the stem that bugs are rare in live changes.",
-    "Correct option: do not add that the reviewer is as accurate as before; that would explain the reading of the metrics.",
-    "All four options name a cause at the same level of detail. Do not add to the correct option how rarer bugs lead to more wrong blocks; that belongs in the note and the explanation.",
-    "Wrong option (worse at telling buggy from healthy changes): ruled out because recall and the false-positive rate both match the trial. Right if either rate were clearly worse on the live sample. Do not write that a rate went up, or that Claude is 'less accurate', because overall accuracy and precision also move with the share of buggy changes.",
-    "Wrong option (trial set too small): ruled out because the large live sample gives the same recall and false-positive rate. Right if those rates also differed from the trial, or moved between identical runs.",
-    "Wrong option (override without reading): ruled out by the low precision against labels made without the verdicts. Right if precision against those labels were still high.",
-    "Do not explain precision, recall or the false-positive rate in the stem or in the options. Explain them in the notes or the explanation.",
-    "No figures or shares except 'half'; no calculation in the stem or the options.",
-    "Not offered, fixes and not causes: block only on some kinds of finding, raise the bar for a block, rebuild the trial set with the live mix, run without blocking first.",
-    "Do not name product commands, settings or Claude Approvals.",
-    "Keep apart from the planned items of this skill and of 5.2: a trial with buggy changes only, rules scored on the bugs they were written from, comments that disappear when noise drops, and an agreement rate on a sample in which most cases pass.",
-    "Basis: S211 defines the false-positive rate as the share of benign actions that are blocked, so it does not depend on the mix of buggy and healthy changes. That precision falls when bugs are rarer is general statistics, worked out from the facts in the stem; no official source says it."
+    "Decider: the review enforced a rule that the branch had removed and missed the rule that the branch had added, so it followed the copy of REVIEW.md from before the commit. Show both results as facts; do not draw this conclusion in the stem.",
+    "Do not write that the integration-test rule is still on the default branch, or that the edit is not merged there.",
+    "Keep all three changes in one commit, and say that the review is of that commit. Otherwise a review of an earlier commit would explain the result, and the option with the comment would be correct.",
+    "Keep the default branch protected. Without protection, instructions that lower or exclude findings are not honored, which would be a second cause.",
+    "Wrong option (comment): right if the edit had been merged after the first review ran.",
+    "Wrong option (ruleset): right if the edited file were on an unprotected branch that the pull request targets.",
+    "Wrong option (subdirectory file): right if the file were merged first and the rule were meant only for that directory.",
+    "Not offered, also works: targeting the trial at another branch that a ruleset protects and that already holds the edited file.",
+    "Not offered, a different job: /eval-builder scores the local /code-review command. It can show whether a rule helps before the merge, but it does not make the managed service follow the rule.",
+    "Not offered: the local /code-review command, or moving the rule to CLAUDE.md. The sources do not say which copy of CLAUDE.md the managed service reads.",
+    "Not offered: a deeper review level. It changes how thorough a review is, not which rules it gets; it is weaker than the other wrong options here.",
+    "Do not use Claude Approvals. Stay away from 8.2-001 (a trial on live changes), 8.2-002 (rules judged on the bugs they were written for), and 8.2-003 (recall and noise)."
   ]
 }
