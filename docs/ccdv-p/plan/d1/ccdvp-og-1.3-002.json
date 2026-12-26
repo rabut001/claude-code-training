@@ -10,21 +10,22 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A team compares two designs for the same production task, a fixed workflow and a long-running agent, on cost per completed task. Its cost report adds up `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, and `output_tokens` from the top level of each response's `usage`, and prices them. By this report, the agent is cheaper. The amount billed matches the report for the workflow, but it is clearly higher than the report for the agent. In some of the agent's responses, `usage.iterations` holds a `compaction` entry next to the usual `message` entry, and the top-level counts are the same as those of the `message` entry.",
+  "situation": "A team compares two designs for the same production task, a fixed workflow and a long-running agent, on cost per completed task. The agent runs on the Messages API with threshold compaction. The team's cost report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow. For the agent, the bill matches the report on days when no response contains a `compaction` block. On all other days, the bill is clearly higher than the report.",
   "keep": [
-    "The report adds up the four token fields from the top level of `usage`.",
-    "The bill matches the report for the workflow and is higher for the agent.",
-    "`usage.iterations` has a `compaction` and a `message` entry; the top-level counts equal the `message` entry."
+    "The agent uses threshold compaction; the workflow does not.",
+    "The report prices all four kinds of tokens from the top level of each response's `usage`.",
+    "For the agent, the bill is higher than the report only on days when a response contains a `compaction` block."
   ],
   "withhold": [
-    "That the compaction step is billed.",
-    "That the top-level counts leave the compaction step out."
+    "That compaction is an extra, billed sampling step.",
+    "That the top-level counts leave this step out.",
+    "`usage.iterations` and what its entries hold."
   ],
   "question": "Which change to the agent's part of the report makes the comparison of the two designs sound?",
   "tests": "Production cost data: server-side compaction is an extra, billed sampling step. Its tokens appear as a `compaction` entry in `usage.iterations` and not in the top-level counts, so cost is the sum over the iterations.",
   "correct": [
     {
-      "point": "Take the counts from all entries of `usage.iterations`, in place of the top-level counts.",
+      "point": "Take all four counts from the entries of `usage.iterations`, not from the top level.",
       "basis": [
         "S47",
         "S32"
@@ -33,17 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "Add the counts from all entries of `usage.iterations` to the top-level counts.",
-      "why_wrong": "The top level already holds the `message` entry, so that work would be counted twice.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": [
-        "S47"
-      ]
-    },
-    {
       "point": "Add the size of each `compaction` block, from the token counting endpoint, to `output_tokens`.",
-      "why_wrong": "The block is only the summary that the step wrote. The step also read the conversation as billed input, and that would still be missing.",
+      "why_wrong": "The block is only the summary that the compaction step wrote. The step also read the conversation as billed input, and that would still be missing.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -52,8 +44,18 @@
       ]
     },
     {
-      "point": "Add the tokens of the agent's thinking blocks to `output_tokens`.",
-      "why_wrong": "Thinking is billed as output and is already part of the output count, so it would be counted twice and the compaction step would still be missing.",
+      "point": "Add the size of each `compaction` block to the `cache_creation_input_tokens` of the next response.",
+      "why_wrong": "When the summary is written to the cache, the response to that request already counts it in `cache_creation_input_tokens`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S47",
+        "S51"
+      ]
+    },
+    {
+      "point": "Add the thinking tokens of the responses with a `compaction` block to their `output_tokens`.",
+      "why_wrong": "Thinking is billed as output and is already part of `output_tokens`. The compaction step would still be missing.",
       "kind": "knowledge",
       "trap": "false-limitation",
       "basis": [
@@ -73,13 +75,14 @@
     }
   ],
   "avoid": [
-    "Most tempting wrong option: adding the size of the compaction block. It sees the right step but only half of it. Right if the step produced text without reading anything.",
-    "Wrong option (add all iterations on top): ruled out by 'the top-level counts are the same as those of the `message` entry'. Right if the top level reported only work outside the iterations.",
-    "Wrong option (thinking): right if usage reported visible text only.",
-    "Not offered, equally right: adding only the `compaction` entries to the top-level counts.",
+    "Most tempting wrong option: adding the size of the compaction block as output. It sees the right step but only half of it. Right if the step produced text without reading anything.",
+    "Wrong option (cache write): right if `cache_creation_input_tokens` left out the summary when it is written to the cache.",
+    "Wrong option (thinking): right if `output_tokens` counted visible text only.",
+    "Do not mention `usage.iterations` in the question text, and do not say that the report misses a step. Show only on which days the bill and the report differ.",
+    "Not offered, equally right: adding only the `compaction` entries of `usage.iterations` to the top-level counts.",
     "Not offered, a different source: comparing billed amounts instead of repairing the report. The question asks about the report.",
+    "Scope: with compaction enabled, every response has `usage.iterations`, also when nothing was compacted (S47). The workflow does not use compaction, so the question asks only about the agent's part of the report.",
     "No arithmetic and no token figures.",
-    "Keep away from 3.1-003, where the same tokens appear at several levels of a trace. Here a step is missing from the sum.",
-    "Scope: with compaction enabled, every response has `usage.iterations`, also when nothing was compacted (S47). The workflow does not use compaction, so its responses may not have the array. The question therefore asks only about the agent's part of the report."
+    "Keep away from 3.1-003, where the same tokens appear at several levels of a trace. Here a step is missing from the sum."
   ]
 }

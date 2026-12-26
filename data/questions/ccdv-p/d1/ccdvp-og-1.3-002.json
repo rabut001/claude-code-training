@@ -12,7 +12,7 @@
     "b"
   ],
   "en": {
-    "question": "A team compares a fixed workflow with a long-running agent on cost per completed task. Its report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow but is clearly higher for the agent. In some of the agent's responses, `usage.iterations` holds a `compaction` entry next to the usual `message` entry, and the top-level counts equal the `message` entry. Which change to the agent's part of the report makes the comparison sound?",
+    "question": "A team compares a fixed workflow with a long-running agent on cost per completed task. The agent runs on the Messages API with threshold compaction. The cost report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow. For the agent, it matches only on days when no response contains a `compaction` block; on other days, the bill is clearly higher. Which change to the agent's part of the report makes the comparison sound?",
     "options": [
       {
         "id": "a",
@@ -21,17 +21,17 @@
       },
       {
         "id": "b",
-        "text": "Take the counts from all entries of `usage.iterations`, in place of the top-level counts.",
+        "text": "Take all four counts from the entries of `usage.iterations`, not from the top level.",
         "note": "`usage.iterations` lists every billed sampling step, including the one that writes a compaction summary; the top-level counts leave that step out."
       },
       {
         "id": "c",
-        "text": "Add the counts from all entries of `usage.iterations` to the top-level counts.",
-        "note": "The top-level counts already contain the `message` entry, so that work would be counted twice."
+        "text": "Add the size of each `compaction` block to the `cache_creation_input_tokens` of the next response.",
+        "note": "If the next request writes the summary to the cache, its `cache_creation_input_tokens` already includes it."
       },
       {
         "id": "d",
-        "text": "Add the tokens of the agent's thinking blocks to the top-level `output_tokens`.",
+        "text": "Add the thinking tokens of the responses with a `compaction` block to their `output_tokens`.",
         "note": "Thinking tokens are already part of `output_tokens`, and the compaction step would still be missing."
       }
     ],
