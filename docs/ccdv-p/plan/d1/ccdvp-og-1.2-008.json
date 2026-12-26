@@ -18,13 +18,13 @@
   ],
   "withhold": [
     "That the only copy of the log is inside the container.",
-    "That with the log outside, both the loop and the sandbox can be replaced."
+    "That with the log outside, a new container can take over the session."
   ],
   "question": "Which design change best lets a session continue after any of these failures?",
-  "tests": "Session persistence: with the event log kept outside the loop and the sandbox, either can fail and be replaced, and a dead sandbox becomes a tool error that Claude can react to.",
+  "tests": "Session persistence: state survives a failure only if it is stored outside the thing that fails. With the event log kept outside the container, a new loop can read it and continue the session.",
   "correct": [
     {
-      "point": "Store the log outside both the loop and the sandbox, run these two apart, and report a lost sandbox to Claude as a tool error.",
+      "point": "Store the log in separate storage outside the container, so that a new container can load it and continue the session.",
       "basis": [
         "S218"
       ]
@@ -69,13 +69,13 @@
   "avoid": [
     "Wrong option (loop and log in a second container): fails because a loop crash or a host replacement still loses the log. Right if generated code were the only cause. This is the most tempting option.",
     "Wrong option (limits on the generated code): fails for the same reason. Right as an extra protection, or if generated code were the only cause.",
-    "Wrong option (health checks and replacement): fails because the new container has no log. Right once the log is stored outside.",
+    "Wrong option (health checks and replacement): fails because the new container has no log. Right once the log is stored outside. It differs from the correct option in one point, the log: the option must keep the words 'from the same image' and must not say that anything of the session is saved.",
     "One fact, the several reasons for losing a container, rules out the first two wrong options. Do not add a separate fact for each.",
-    "Not offered, a smaller part of the correct option: only the log is stored outside, while the loop and the sandbox still share one container. The session could be resumed, but each sandbox failure would still stop the loop.",
+    "Not offered, and not required: running the loop and the sandbox apart. The session can continue without it. The explanation may name it as a further gain, because each part can then be replaced alone.",
     "Not offered: periodic snapshots of the whole container. They also store the log outside, but lose what happened after the last one.",
-    "Near ccdvp-og-1.2-001 (what is missing after a resume on a new host: conversation and files). Here the question is how to separate the parts. Do not name the Agent SDK, a session store, or transcripts, and do not bring up working files.",
+    "Near ccdvp-og-1.2-001 (what is missing after a resume on a new host: conversation and files). Here one design keeps everything in one container, and the question is which change lets a session outlive it. Do not name the Agent SDK, a session store, or transcripts, and do not bring up working files.",
     "Do not write in the stem that the log is lost with the container. The stem shows only that the session starts again from nothing.",
     "Credentials in the sandbox are a different reason for the same separation (7.2, 7.3). Do not mention them.",
-    "The correct option must show that the loop does not disappear with the sandbox. Otherwise nothing is left to report the lost sandbox as a tool error."
+    "The correct option must say 'separate storage', so that it cannot be confused with the option that moves the log into a second container together with the loop."
   ]
 }
