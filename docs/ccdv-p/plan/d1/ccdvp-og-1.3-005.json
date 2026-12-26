@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-1.3-005",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "web-application",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A team is adding an assistant to a web application whose backend calls Claude while the user waits. The assistant needs two tools, both of which call the company's own APIs, and it uses no files or shell. A single answer can take several model calls. Tool results go out of date quickly, so the backend must build a new message list from current data for each of these calls, instead of sending the earlier turns again. It must also choose the model for each call.",
+  "keep": [
+    "The backend calls Claude while the user waits, and one answer can take several model calls.",
+    "Two tools that call the company's own APIs; no files or shell.",
+    "For each model call, the backend builds a new message list from current data, without the earlier turns, and chooses the model."
+  ],
+  "withhold": [
+    "That the other harnesses run the loop themselves and carry the history from turn to turn."
+  ],
+  "question": "Which harness best meets these requirements?",
+  "tests": "Selecting the agent harness: choose by who must own the loop. When the application must decide what goes into every request, it needs its own loop on the Messages API. The Agent SDK and Managed Agents run the loop and keep the history themselves.",
+  "correct": [
+    {
+      "point": "A small loop in the backend that calls the Messages API and runs the two tools itself.",
+      "basis": [
+        "S90",
+        "S110"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The Agent SDK inside the backend, with its built-in tools turned off and its own loop calling the two custom tools.",
+      "why_wrong": "The SDK's loop keeps the whole conversation, tool results included, from turn to turn. Turning off tools does not hand the message list to the backend.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S111"
+      ]
+    },
+    {
+      "point": "Managed Agents, the hosted harness, with the two tools defined as custom tools that the backend runs.",
+      "why_wrong": "The hosted harness runs the loop and keeps the session history. The backend sends events and tool results, not the message list of each model call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S90"
+      ]
+    },
+    {
+      "point": "The MCP connector of the Messages API, with the two tools offered by a remote MCP server of the company.",
+      "why_wrong": "The platform calls the tools within a request, so the backend cannot build new messages or choose another model between those steps.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S64"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Overview",
+      "url": "https://code.claude.com/docs/en/agent-sdk/overview.md"
+    },
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview.md"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (Agent SDK): the most tempting, because it looks like a small loop that is already written. Right if the agent needed files, a shell, permissions, or hooks, and could keep one growing history.",
+    "Wrong option (Managed Agents): right for long asynchronous runs with a sandbox and a saved session.",
+    "Wrong option (MCP connector): right if the calls between tool steps needed no change to the messages or the model.",
+    "Same idea as the correct option, so not offered: the client SDK's tool runner with the messages replaced between turns.",
+    "Not offered: clearing old tool results with context editing (1.4).",
+    "Not offered: a new Agent SDK session for every model call. It works against the loop that the SDK provides.",
+    "Each request starts from a new message list with no earlier turns, so no thinking blocks are sent back and the prefix check [S79] does not apply. Do not write that the backend edits or deletes earlier messages in a list that it sends again.",
+    "Do not decide by beta status, price, data location, or retention. Stay away from CCAR-P 2612 sample 1.",
+    "Say what each product is in a few words where it is named. The note explains that the Agent SDK keeps the history."
+  ]
+}
