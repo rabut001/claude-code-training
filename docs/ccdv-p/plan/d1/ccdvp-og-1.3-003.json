@@ -10,12 +10,12 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "evaluate-proposal",
-  "situation": "In a document pipeline, one Claude call summarizes the terms of a contract, and a second call, the evaluator, checks every summary against the source files and corrects it. The team ran a labeled test set with and without the evaluator. For contracts in a single file, both versions were equally accurate. For contracts that later files amend, the evaluator corrected many real errors. The number of files is known when a contract arrives. Because the evaluator changes nothing in most documents, an engineer proposes to remove it and shorten the pipeline.",
+  "situation": "In a document pipeline, each contract arrives with all its files: the contract itself and, for some contracts, separate amendments that change its terms. One Claude call summarizes the terms, and a second call, the evaluator, checks every summary against the files and corrects it. The team ran a labeled test set with and without the evaluator. For contracts without amendments, both versions were equally accurate. For contracts with amendments, the evaluator corrected many real errors. Because the evaluator changes nothing in most summaries, an engineer proposes to remove it and shorten the pipeline.",
   "keep": [
-    "The first call writes the summary; the evaluator is a separate call that checks every summary against the source files.",
-    "With and without the evaluator: single-file contracts equally accurate; amended contracts, many real errors corrected.",
-    "The number of files is known when a contract arrives.",
-    "The proposal: remove the evaluator, because it changes nothing in most documents."
+    "Each contract arrives with all its files; some come with separate amendments that change the terms.",
+    "The first call writes the summary; the evaluator is a separate call that checks every summary against the files.",
+    "With and without the evaluator: contracts without amendments equally accurate; contracts with amendments, many real errors corrected.",
+    "The proposal: remove the evaluator, because it changes nothing in most summaries."
   ],
   "withhold": [
     "That the evaluator pays only where the first call is not reliable alone.",
@@ -25,7 +25,7 @@
   "tests": "Agent harness and quality data: a separate evaluator is not a fixed yes or no. It is worth its cost where the task is beyond what the model does reliably alone, and it is overhead elsewhere.",
   "correct": [
     {
-      "point": "Accept it for single-file contracts only, and keep the evaluator for contracts that later files amend.",
+      "point": "Accept it for contracts without amendments, and keep the evaluator for contracts that have them.",
       "basis": [
         "S217"
       ]
@@ -33,8 +33,8 @@
   ],
   "wrong": [
     {
-      "point": "Accept it, and have the first call check its own summary against the source files before returning it.",
-      "why_wrong": "Agents tend to approve their own work, and the test shows that the first call misses these errors in amended contracts.",
+      "point": "Accept it, and have the first call check its own summary against the files before it returns the summary.",
+      "why_wrong": "Agents tend to approve their own work, and the test shows that the first call misses these errors in contracts with amendments.",
       "kind": "judgment",
       "trap": "self-review",
       "basis": [
@@ -43,7 +43,7 @@
     },
     {
       "point": "Accept it in part, and call the evaluator only when the first call reports low confidence in its summary.",
-      "why_wrong": "The errors are in summaries that the first call returned as finished. Its own confidence is not evidence of where it fails, but the kind of contract is.",
+      "why_wrong": "The model's own confidence is not evidence of where it fails. The test shows that the presence of amendments is.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
       "basis": [
@@ -51,8 +51,8 @@
       ]
     },
     {
-      "point": "Reject it, and give the evaluator stricter instructions so that it also finds errors in single-file contracts.",
-      "why_wrong": "The labeled set shows no accuracy to gain on single-file contracts, so the check stays overhead there.",
+      "point": "Reject it, and give the evaluator stricter instructions so that it also finds errors in contracts without amendments.",
+      "why_wrong": "The labeled set shows no accuracy to gain on contracts without amendments, so the check stays overhead there.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -69,10 +69,11 @@
   "avoid": [
     "Wrong option (self-check): the most tempting. Right if the first call and the evaluator found the same errors.",
     "Wrong option (low confidence): right if the reported confidence had been shown to match the real errors, and the hard kind could not be told in advance.",
-    "Wrong option (stricter evaluator): right if labeled errors remained in single-file contracts.",
+    "Wrong option (stricter evaluator): right if labeled errors remained in contracts without amendments.",
     "Do not make the item about agreement between the evaluator and people (5.2). The labels only measure accuracy.",
     "Do not say 'overhead' in the stem.",
     "Not offered: a larger model or a higher effort level for the first call (6.1).",
-    "Unlike 1.3-004, a part is kept for one kind of work. Unlike 1.3-001, the choice is about one harness part, not about the workflow or the agent."
+    "Unlike 1.3-004, a part is kept for one kind of work. Unlike 1.3-001, the choice is about one harness part, not about the workflow or the agent.",
+    "The files of a contract all arrive together, so the pipeline can see at once whether there are amendments. Do not write 'later files' or 'amended later'."
   ]
 }
