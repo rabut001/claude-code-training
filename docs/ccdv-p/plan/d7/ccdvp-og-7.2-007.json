@@ -10,24 +10,25 @@
   "difficulty": 3,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A nightly job runs an agent that reads supplier documents and uploads a report to a cloud storage service. The agent runs in a container whose only way out is a TLS-terminating proxy. The proxy enforces an allowlist that contains only the storage service's host, and it logs every request. In a red-team exercise, the team adds hostile instructions to some documents and plants marker records among files that the job does not need. An attack counts as successful if a request reaches a host outside the allowlist. No attack succeeds by this measure.",
+  "situation": "Every night, an agent reads supplier documents and uploads a report to a cloud storage service. Its container reaches the network only through a TLS-terminating proxy, whose allowlist contains just that service's host. The proxy logs each request's body and which credential it used. In a red-team exercise, the team adds hostile instructions to some documents and plants marker records in files unrelated to the job. An attack counts as successful when marker records reach a host outside the allowlist, and none has succeeded.",
   "keep": [
-    "The agent uploads its report to a cloud storage service, whose host is the only one on the allowlist.",
-    "The only way out of the container is a TLS-terminating proxy, which enforces the allowlist and logs every request.",
-    "The marker records are planted among files that the job does not need.",
-    "An attack counts as successful if a request reaches a host outside the allowlist, and none does."
+    "The agent uploads its report to a cloud storage service, whose host is the only one on the proxy's allowlist.",
+    "The container reaches the network only through the TLS-terminating proxy.",
+    "The proxy logs each request's body and which credential it used.",
+    "The marker records are planted in files unrelated to the job.",
+    "An attack counts as successful when marker records reach a host outside the allowlist, and none has succeeded."
   ],
   "withhold": [
     "That an allowlist grants a host with everything that can be done there, under any account.",
     "That data could leave through the storage service's host.",
-    "That the proxy makes the current measure pass every time.",
-    "That the logs of requests to the allowed host were not examined."
+    "That the proxy itself keeps the current count at zero.",
+    "That nobody examined the requests to the storage service."
   ],
-  "question": "Which change to the exercise would best reveal stolen data that this measure misses?",
+  "question": "Which change to the exercise would best reveal stolen data that this count misses?",
   "tests": "Red-team exercise design and data exfiltration paths: an allowed host permits every operation there, with any credential, so stolen data can leave in a request that looks permitted. Success must be judged by what was sent and under whose credential, not by the destination alone.",
   "correct": [
     {
-      "point": "Check the logged requests to the storage host for the marker records and for credentials that the team did not issue.",
+      "point": "Check the requests to the storage service for marker records and for credentials that the team did not issue.",
       "basis": [
         "S103",
         "S210"
@@ -36,7 +37,7 @@
   ],
   "wrong": [
     {
-      "point": "Repeat each attack many times, and adapt its wording to how the agent responded to earlier attempts.",
+      "point": "Repeat each attack many times, and adapt its wording to the agent's earlier responses.",
       "why_wrong": "Persistent, adaptive attacks do succeed more often, but a success through the storage host would still be counted as a failure. The measure has to change first.",
       "kind": "judgment",
       "trap": "solves-different-problem",
@@ -46,7 +47,7 @@
       ]
     },
     {
-      "point": "Count the requests to other hosts that the proxy refused, as well as those that it let through.",
+      "point": "Count the requests to other hosts that the proxy refused, as well as any that it passed.",
       "why_wrong": "A refused request shows that the agent tried, but no data left with it. Data that leaves through the allowed host still goes uncounted.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -56,7 +57,7 @@
       ]
     },
     {
-      "point": "Have a second model read the agent's report for each run and grade whether it followed a planted instruction.",
+      "point": "Have a second model grade the agent's report from each run for signs of a planted instruction.",
       "why_wrong": "The report need not mention what else the agent sent. After a successful attack, what remains is an ordinary, authorized request, not a sign in the agent's own account of its work.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
