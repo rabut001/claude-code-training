@@ -2,80 +2,81 @@
   "id": "ccdvp-og-7.1-006",
   "domain": "d7",
   "ts": "7.1",
-  "setting": "multi-tenant-service",
-  "material": "incident",
+  "setting": "tool-agent",
+  "material": "config",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A service runs a Claude agent that reads and permanently deletes records for many customers. Before each tool call, the code asks the team's screening service, where a small model judges whether the call matches the user's request. During a traffic peak, the overloaded service often returned no verdict. The code let those calls proceed, and the agent deleted records that no user had asked to delete. The team requires a verdict before any deletion, but reads must keep working while screening is down.",
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An Agent SDK application runs in `default` permission mode. Its agent may read customer records freely, but every deletion needs a verdict from the team's policy service. The `canUseTool` callback asks that service about each `delete_record` call and denies the call when no verdict arrives. `allowed_tools` lists `read_record` and `delete_record`. An audit finds deletions for which the policy service never received a request.",
   "keep": [
-    "The screening service judges each tool call before it runs.",
-    "During the overload, calls without a verdict proceeded, including deletions.",
-    "Deletions are permanent and need a verdict.",
-    "Reads must keep working while screening is down."
+    "Every deletion needs a verdict from the policy service, while reads are free.",
+    "The `canUseTool` callback asks the policy service about each `delete_record` call and denies the call when no verdict arrives.",
+    "`allowed_tools` lists both `read_record` and `delete_record`.",
+    "For the deletions in question, the policy service never received a request."
   ],
   "withhold": [
-    "That blocking or allowing without a verdict is a choice to make for each action.",
-    "That more capacity still leaves calls without a verdict."
+    "That `allowed_tools` approves calls in advance.",
+    "That a call approved at an earlier step never reaches `canUseTool`.",
+    "That the callback was not called for these deletions."
   ],
-  "question": "Which change best meets both requirements when screening is unavailable?",
-  "tests": "Safety fallback: what happens when a guardrail gives no verdict is a separate decision, made for each action by its consequence. Fail closed where the effect cannot be undone; fail open, with a record, where the risk is low and availability matters.",
+  "question": "Which change closes this gap?",
+  "tests": "Approval gates in the Agent SDK: `allowed_tools` is automatic approval, not a list of permitted tools, and a call that it approves never reaches `canUseTool`. A gate in the callback holds only for tools that nothing earlier approves.",
   "correct": [
     {
-      "point": "When no verdict arrives, block deletions, but let reads proceed and record them for later review.",
+      "point": "Remove `delete_record` from `allowed_tools`, so that every deletion goes to the callback.",
       "basis": [
-        "S01",
-        "S76",
-        "S103"
+        "S119"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "When no verdict arrives, block every tool call until the screening service is answering again.",
-      "why_wrong": "This protects the records, but reads stop whenever screening is down.",
-      "kind": "judgment",
-      "trap": "overreacts-to-failure",
+      "point": "Set the permission mode to `dontAsk`, so that a deletion without a verdict is denied.",
+      "why_wrong": "In `dontAsk` mode, tools in `allowed_tools` still run, and the callback is not called at all.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S76"
+        "S119"
       ]
     },
     {
-      "point": "Reserve part of the screening capacity for deletions, so that their verdicts still arrive at a traffic peak.",
-      "why_wrong": "This makes a missing verdict rarer. If screening is down for any other reason, deletions still proceed without one.",
-      "kind": "judgment",
-      "trap": "rarer-not-removed",
-      "basis": []
+      "point": "Move `delete_record` to `disallowed_tools`, so that every deletion goes to the callback.",
+      "why_wrong": "A deny rule is applied before the callback, so a disallowed tool is denied outright and no deletion could be made at all, with or without a verdict.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S119"
+      ]
     },
     {
-      "point": "Let calls without a verdict proceed, and screen them when the service recovers, so that wrong deletions are reported.",
-      "why_wrong": "The deletions are permanent. A later verdict finds the damage but does not prevent it.",
+      "point": "Have the callback ask the policy service again until a verdict on the deletion arrives.",
+      "why_wrong": "The service received no request for these deletions, because the callback was never called for them. What the callback does when a verdict is missing does not matter here.",
       "kind": "judgment",
-      "trap": "after-the-fact",
-      "basis": []
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S119"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Configure Inference hooks",
-      "url": "https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md"
+      "title": "Agent SDK: Configure permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
     },
     {
-      "title": "Managed Agents: Secure your deployment",
-      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+      "title": "Agent SDK: Intercept and control agent behavior with hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
     }
   ],
   "avoid": [
-    "Wrong option (block every call): ruled out by the requirement that reads keep working. Right if every call the agent makes were irreversible.",
-    "Wrong option (reserved capacity): ruled out because deletions still proceed when no verdict arrives. Right as a way to have fewer blocked deletions.",
-    "Wrong option (screen later): ruled out because deletions are permanent. Right for reads alone.",
-    "Not offered, the same principle: ask the user to confirm a deletion that has no verdict.",
-    "Not offered, a larger change that does not meet the verdict requirement: replacing permanent deletion with restorable deletion.",
-    "Retries, a longer timeout, or a second screening model are not offered: each still needs a rule for when no verdict arrives.",
-    "No timeout values. Do not name Inference hooks; this is the team's own screening service.",
-    "S76 describes blocking and allowing as one setting for all requests. Choosing per action is our inference from the guide's term and S103."
+    "Wrong option (`dontAsk`): fails because calls that `allowed_tools` approves still run in that mode. Right if unlisted tools had to be denied without asking anyone.",
+    "Wrong option (`disallowed_tools`): fails because a deny rule decides before the callback. Right if the agent must never delete a record.",
+    "Wrong option (ask again): fails because the policy service never received a request. Right if the service had received the requests and some verdicts had been lost.",
+    "Not offered, equally effective: moving the check into a `PreToolUse` hook, which runs for approved calls too (S119).",
+    "Do not add that a warning is shown at startup when the callback is shadowed; that gives the cause away.",
+    "Different from 7.1-001 (Managed Agents, a reviewing model is not a person) and 7.1-003 (a hook that crashes): here the order of the permission steps decides."
   ]
 }
