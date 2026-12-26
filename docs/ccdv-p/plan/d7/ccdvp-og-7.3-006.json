@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.3-006",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "mcp-service",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team maintains an MCP client that calls a third-party project-tracking server on behalf of each signed-in user. At first sign-in, the client asks for every scope that the server's metadata lists. When the server rejects a request for lack of authorization, its response names the scopes that the request needs. One user's access token was exposed in a log, and someone used it directly against that server to delete projects. That user had only ever read reports through the client.",
+  "keep": [
+    "The client calls the server on behalf of each signed-in user.",
+    "At first sign-in the client asks for every scope in the server's metadata.",
+    "The server's rejections name the scopes that the request needs.",
+    "The exposed token was used on the same server, outside the client, for a kind of write that this user had never made."
+  ],
+  "withhold": [
+    "That scopes should be requested step by step.",
+    "That the breadth of the token's scopes made the deletion possible."
+  ],
+  "question": "Which change to the client would best limit what an exposed token can do on this server?",
+  "tests": "Least-privilege permissioning: ask for the scopes that an operation needs, when it needs them, and keep the ones already granted, instead of asking for everything at sign-in.",
+  "correct": [
+    {
+      "point": "Request only the scopes that the server's rejection names, when an operation needs them, and keep those already granted.",
+      "basis": [
+        "S180",
+        "S182"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Refresh access tokens more often and request shorter lifetimes, so that a token found in a log has probably expired.",
+      "why_wrong": "It shortens the time in which a token can be misused. Until it expires, the token still allows every operation.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S182"
+      ]
+    },
+    {
+      "point": "Name this server as the token's intended resource in each authorization request, so that the token is refused by other servers.",
+      "why_wrong": "The deletion happened on the server that the token was issued for, so this binding would not have stopped it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S180"
+      ]
+    },
+    {
+      "point": "Hide the server's write tools from users who only read, and ask the user to confirm before any tool that deletes data.",
+      "why_wrong": "These checks run inside the client. The exposed token was used on the server without the client.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S182"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP: Security best practices",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: the user had only read reports, so the exposed token would have carried read scopes only.",
+    "Wrong option (hide write tools and confirm): the most tempting. Right if the unwanted deletion came from a call that the agent made through the client.",
+    "Wrong option (shorter lifetimes): right as a way to shorten the exposure. It does not change what the token allows.",
+    "Wrong option (name the intended resource): right if the token had been replayed against another server.",
+    "Not offered: asking for only the newly named scopes and dropping the earlier ones. It narrows the token further and breaks other operations, so it could be argued either way.",
+    "Not offered, about as good: a fixed small set of read scopes at sign-in, with a separate sign-in for writes. Not offered, a different control: keeping tokens out of logs, or binding a token to its holder.",
+    "The stem must say that the server's rejections name the needed scopes. Do not say that the client should use them.",
+    "Describe scopes in words. Do not decide by status codes, header names, or the exact scope strings.",
+    "Stay away from ccdvp-og-2.3-003: here a user is always present."
+  ]
+}
