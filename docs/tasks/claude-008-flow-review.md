@@ -1,6 +1,6 @@
 # claude-008：作問の流れ全体の見直し（引き継ぎ資料）
 
-- 状態：作業中（2026-12-26）。「11」の1は決定、2の仕分けの表は `claude-008-rule-sorting.md` に書いた（**ユーザーの確認待ち**。品質が安定するかの検討を頼まれ、試しの結果と補い方の案を `claude-008-stability.md` に書いた）。「10」は直した。「11」の3は、作問ガイドのほかを直した（**作問ガイドの変更は承認待ち**）。4の試しは済み（`claude-008-stability.md` の「6」）。残りは、作問ガイドの反映と、`main` へのマージ
+- 状態：**`main` へのマージ待ち**（2026-12-26）。「11」の1〜4は済んだ。仕分けは `claude-008-rule-sorting.md`、試しの結果は `claude-008-stability.md`、CCAR-P 2612 と CCDV-F 2612 の作り直しは `claude-008-rebuild-plan.md`。「10」も直した。残りは「11」の6（CCAR-F v1.2 の準備。段階7-2）と、量産の側の取り込み（「8」）
 - 担当：Claude Code
 - ブランチ：`app/authoring-flow-review`（`~/repos/claude-code-training.claude-docs`）
 - 並行する作業：CCDV-P の量産（`app/ccdv-p-batches`、`~/repos/claude-code-training.claude`）。分け方は「8」
@@ -180,6 +180,12 @@
 - 量産で見つけた共通の手順の問題は、`docs/ccdv-p/log.md` に書く。見直しの側は、それを読むだけにする。
 - 見直しは `main` に入れる。量産へは、**分野の区切りで、サブエージェントも Codex も動いていないとき**に `git merge main` で取り込む。
 - 取り込む前に、`docs/ccdv-p/exam.md` の「11」を見直す。節の番号や記載が変わると、上書きの指す先がずれるため。
+- **取り込んだあとに、量産の側ですること**（見直しの結果。2026-12-26）：
+  1. `docs/ccdv-p/exam.md` に「0. 問題の性格」を足す。中身は、今の「3」「7」「9」にある（形、決め手の範囲、数値、業種、仕組みの説明）。形は `docs/authoring/forms.md` の `mechanism`・`evidence`・`control` などから選び、使うスキルを書く。
+  2. 「11」の上書きの表は、共通の側が直ったので、ほとんど要らなくなる。1行ずつ見て、同じ中身になった行を消す。「11-1」の確認の6項目は、「11」に置く（手順書が「11」を指す）。
+  3. `docs/ccdv-p/exam.json` に `reader` を足す（例：`an engineer who builds and operates production services on Claude, not an expert in any industry`）。用紙に入るので、確認役への依頼に足していた1文は要らなくなる。`reader` がなくても、ツールは動く。
+  4. 割り当て表に「形」「問う理解」の列を足す（「問う用語」「問う理解」の欄を、そのまま使ってよい）。
+  5. サブエージェントの定義が変わったので、新しいセッションから始める。
 - 取り込んでも、合格した問題は作り直さない。直すのは、ユーザーがそう決めたときだけ。
 - 和訳の Codex の作業フォルダは1つなので、CCAR-F v1.2 の和訳を始めるときは、量産の和訳と重ならないようにする。
 
