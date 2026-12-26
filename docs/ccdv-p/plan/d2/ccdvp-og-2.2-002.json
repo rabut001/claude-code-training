@@ -1,0 +1,89 @@
+{
+  "id": "ccdvp-og-2.2-002",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "saas-tenant",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A software company runs a job-management platform for firms that send technicians out to repair equipment. The platform uses Claude to turn technicians' notes into job reports. Each firm has its own workspace, and all of the workspaces share the company's organization limit of 2 million input tokens per minute. The company also caps each workspace. A cap only stops a workspace from using more; it does not hold capacity for it. Twenty firms use the platform today, each with a cap of 120,000 tokens per minute, and their contracts promise no particular rate. Reports take at most 40,000 of a firm's cap. When a firm imports its old job records, the import takes up whatever the reports leave; imports have no deadline. On some evenings, the twenty firms together use 1.7 million. On Monday a large elevator-service firm joins, with a cap of 800,000. Its contract promises that much whenever its technicians send in notes, mostly in the evening. A higher organization limit has been requested, but the answer will take weeks.",
+  "keep": [
+    "All of the workspaces share one organization limit of 2 million input tokens per minute.",
+    "A cap stops a workspace from using more, but holds no capacity for it.",
+    "The twenty firms: caps of 120,000 each, no promised rate, at most 40,000 for reports, and imports that take up the rest of the cap and have no deadline.",
+    "The new firm is promised 800,000 from Monday."
+  ],
+  "withhold": [
+    "That the caps add up to more than the organization limit, and by how much.",
+    "How much each option would leave for the new firm."
+  ],
+  "question": "Which change to the caps best protects the capacity promised to the new firm?",
+  "tests": "Workspace caps do not reserve capacity. A tenant's share is protected only when the caps of all the others leave that share free under the organization limit.",
+  "correct": [
+    {
+      "point": "Lower the cap of each of the twenty current firms to 50,000 tokens per minute; accept that their imports take longer.",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the new firm's cap to 2 million tokens per minute, the full organization limit; accept that the current firms may be rejected at its peaks.",
+      "why_wrong": "A higher cap reserves nothing. The twenty firms can still use 20 x 120,000 = 2.4 million, more than the whole limit.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    },
+    {
+      "point": "Lower the cap of each of the twenty current firms to 90,000 tokens per minute; accept that their imports take longer.",
+      "why_wrong": "The twenty firms could still use 20 x 90,000 = 1.8 million, which leaves 200,000 of the promised 800,000.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    },
+    {
+      "point": "Lower all twenty-one caps by the same percentage until they add up to 2 million tokens per minute; accept that every firm's peak work takes longer.",
+      "why_wrong": "The caps add up to 3.2 million, so each falls to 62.5% of its size. The new firm's cap becomes 500,000, below the promised 800,000.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces.md"
+    }
+  ],
+  "avoid": [
+    "Correct option, arithmetic: 20 x 50,000 = 1 million, which leaves 1 million for the new firm (promised 800,000). Reports of at most 40,000 per firm still fit under 50,000.",
+    "Wrong option (raise the new firm's cap), arithmetic: 20 x 120,000 = 2.4 million, above the limit of 2 million. Right if the new firm's own cap were what stopped it and the others' caps left room.",
+    "Wrong option (90,000 each), arithmetic: 20 x 90,000 = 1.8 million; 2 million - 1.8 million = 200,000. Right if the promise were 200,000 or less.",
+    "Wrong option (same percentage), arithmetic: 2.4 million + 800,000 = 3.2 million; 2 / 3.2 = 62.5%; 800,000 x 0.625 = 500,000. Right if no firm had been promised a rate.",
+    "The wrong options also fail on an evening like those observed, not only in the worst case. With 12 firms importing and the other 8 using about 260,000 (12 x 120,000 + 260,000 = 1.7 million), 90,000 each gives 1.34 million and leaves 660,000.",
+    "Do not write in an option that it leaves too little for the new firm.",
+    "Not offered, closed by the wait of several weeks: a higher organization limit.",
+    "Not offered, more work and not a change to the caps: a scheduler in the platform that serves the new firm first.",
+    "Not offered, not a change to the caps: sending imports through batch processing. The caps would still let the twenty firms use the whole limit.",
+    "Stay away from month-end reports (ccarp2612-og-5.3-002). The load here is evening notes and imports of old records."
+  ]
+}
