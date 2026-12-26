@@ -10,22 +10,21 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A long-running agent works on research tasks that last for days. After each step it saves a task record, from which any worker can resume the task. A configuration file lists the steps that the agent runs. This week's release changed the format of the task record, and the previous release cannot read the new format. The release also added a step in which Claude condenses the findings, which used to go straight into the report. Since then, reports have been missing findings. Traces show that the new step drops them and that all other steps work as before. Many tasks are open, and their records are already in the new format.",
+  "situation": "A long-running agent works on research tasks that last for days. After each step, it saves a task record so that any worker can resume the task. This week's release changed the format of the record, and the previous release cannot read the new format. The release also added a step in which Claude condenses the findings before the report step, which is unchanged, uses them. Since then, reports have been missing findings, and traces show that the condensing step drops them. Many tasks are open, with their records already in the new format.",
   "keep": [
     "Workers resume tasks from the saved records.",
     "The previous release cannot read the new format, and the open tasks are already saved in it.",
-    "Only the new condensing step drops findings; before it existed, the findings went straight into the report.",
-    "A configuration file lists the steps."
+    "Only the new condensing step drops findings; the report step after it is unchanged, so it can still take the findings in full."
   ],
   "withhold": [
     "That a rollback would break the open tasks.",
-    "That the new step can be switched off alone."
+    "That the new step can be left out alone."
   ],
-  "question": "Which response would most reliably stop the loss of findings in both open and new tasks?",
+  "question": "Which response would most reliably stop this loss in both open and new tasks?",
   "tests": "Rollback: code can go back only if it can read the state written since the release. Otherwise, switch off the faulty part in the current release.",
   "correct": [
     {
-      "point": "In the current release, take the condensing step out of the configuration, so that findings go straight to the report.",
+      "point": "Keep the current release but skip the condensing step, so that the findings go straight into the report again.",
       "basis": [
         "S01",
         "S201"
@@ -70,7 +69,7 @@
     "Wrong option (split by task): ruled out by 'both open and new tasks'. Right if the new release worked and only new tasks needed the old one.",
     "Wrong option (instruction): ruled out by 'most reliably'. Right as a later repair of the step, tested before release.",
     "Not offered, slower and more work than the correct option: a converter from the new record format to the old one, followed by a rollback.",
-    "Keep the configuration file as a plain part of the system; do not say that a single step can be switched off.",
-    "Do not ask about reports that are already written (4.2-006 covers stored results)."
+    "Do not ask about reports that are already written (4.2-006 covers stored results).",
+    "Do not mention a configuration file that lists the steps: 4.2-005 uses a configured list of tools."
   ]
 }
