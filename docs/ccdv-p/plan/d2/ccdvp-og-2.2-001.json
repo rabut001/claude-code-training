@@ -10,19 +10,20 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "binding-constraint",
-  "situation": "A document service calls Claude to write long reports while users wait for them. Every call sends the same long instructions and report templates, together with the data for one report. Nothing is cached. In that one call, Claude writes the whole report, including standard sections that have the same wording in every report and make up a large part of it. At peak times, many calls are rejected with rate-limit errors, even after several retries with exponential backoff. Metrics for these times show output tokens per minute close to their limit, while requests and input tokens per minute stay far below theirs. Each call allows much more output than even the longest report uses.",
+  "situation": "A document service writes long reports through the Claude API while users wait for them. Every call sends the same long instructions and report template, together with the data for one report. Nothing is cached. The template includes standard sections, which have the same wording in every report and make up a large part of it. In one call, Claude writes out the whole report, including these sections. At peak times, many calls are rejected with rate-limit errors, even after several retries. Metrics for these times show output tokens per minute close to their limit, while requests and input tokens per minute stay far below theirs. The maximum output set for each call is much higher than even the longest report needs.",
   "keep": [
-    "Every call sends the same long instructions and templates, and nothing is cached.",
-    "Claude writes the whole report in one call, including the standard sections, which are a large part of it.",
+    "The service calls Claude through the Claude API.",
+    "Every call sends the same long instructions and template, and nothing is cached.",
+    "The template includes the standard sections, which are a large part of every report. Claude writes them out again in each report.",
     "Users wait for the reports.",
     "All three limits at peak: output tokens close to the limit, requests and input tokens far below theirs.",
-    "Each call allows much more output than the longest report uses."
+    "The maximum output set for each call is much higher than the longest report needs."
   ],
   "withhold": [
     "That output is the limit that causes the rejections.",
     "That caching relieves only the input limit.",
-    "That the output limit counts only the tokens that Claude generates, not the maximum that a call allows.",
-    "That Claude does not need to write the standard sections."
+    "That the output limit counts only the tokens that Claude generates, not the maximum set for a call.",
+    "That Claude does not need to write out the standard sections."
   ],
   "question": "Which change relieves the limit that is binding here, and what trade-off does it accept?",
   "tests": "Token throughput as the binding constraint: when output tokens per minute are the full limit, only generating fewer tokens frees capacity. Caching relieves the input limit only, and lowering a maximum that no response reaches frees nothing.",
@@ -37,8 +38,8 @@
   ],
   "wrong": [
     {
-      "point": "Cache the instructions and templates that every call repeats; accept a new cache write whenever their text changes.",
-      "why_wrong": "Cache reads relieve the input limit, which already has ample room. Caching has no effect on the output that Claude generates.",
+      "point": "Cache the instructions and the template, including the text of the standard sections; accept a new cache write whenever any of this text changes.",
+      "why_wrong": "Cache reads relieve the input limit, which already has ample room. Caching has no effect on output: Claude still writes out the standard sections in every report.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -47,8 +48,8 @@
       ]
     },
     {
-      "point": "Lower the maximum output of each call to just above the longest report; accept a second call for any report that runs longer.",
-      "why_wrong": "The output limit counts only generated tokens. No report comes near the current maximum, so the reports use the same output as before.",
+      "point": "Lower the maximum output set for each call to just above the length of the longest report; accept a second call for any report that runs longer.",
+      "why_wrong": "On the Claude API, the output limit counts only generated tokens. No report comes near the current maximum, so the reports use the same output as before.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -56,8 +57,8 @@
       ]
     },
     {
-      "point": "Generate each report in several shorter calls, one for each section; accept an extra step to join the sections.",
-      "why_wrong": "Claude still writes every section, so the output per report stays the same. Only the number of requests changes.",
+      "point": "Have Claude write the standard sections of each report in a separate call, and join the two parts; accept a second request for every report.",
+      "why_wrong": "Claude still writes the standard sections for every report, so the output per report stays the same. Only the number of requests changes.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -77,8 +78,9 @@
   ],
   "avoid": [
     "Wrong option (cache): ruled out by input tokens far below their limit. Right if input tokens per minute were close to their limit and output had room.",
-    "Wrong option (lower maximum output): ruled out by the principle that only generated tokens count, with reports that never come near the maximum. Right if responses ran on far beyond what a report needs.",
-    "Wrong option (one call per section): ruled out by the principle that total generated tokens decide use of the output limit. Right if long reports were cut off at the maximum output of one call.",
+    "Wrong option (lower maximum output): ruled out by the principle that only generated tokens count on the Claude API, with reports that never come near the maximum. Right on a platform that reserves the maximum output of a call when the call starts, so keep 'through the Claude API' in the first sentence.",
+    "Wrong option (separate call for the standard sections): ruled out by the principle that total generated tokens decide use of the output limit. Right if whole reports were cut off at the maximum output of one call. Keep 'of each report': one call whose result is stored and reused would be the correct answer.",
+    "Three of the four options mention the standard sections. Do not leave them only in the correct option.",
     "Do not name a limit in any option ('Output tokens per minute: ...'). With the metrics in the question text, a label alone would rule out an option without any understanding of caching.",
     "Do not explain in the question text what the output limit counts, or what caching saves.",
     "No figures in the question text or options: 'close to', 'far below' and 'a large part' are enough.",
