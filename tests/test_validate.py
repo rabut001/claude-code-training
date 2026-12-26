@@ -364,7 +364,8 @@ class Exams(Base):
 
     def test_editions_must_list_every_current_exam(self):
         # 新しい試験を足して、確かめる対象に入れ忘れたとき
-        new = {**self.exam("ccar-f"), "id": "ccao-f", "code": "CCAO-F", "id_prefix": "ccaof", "sources": []}
+        new = {**self.exam("ccar-f"), "id": "ccao-f", "code": "CCAO-F", "id_prefix": "ccaof",
+               "edition": {"from": None, "until": None}, "sources": []}
         self.save_exam(new)
         self.assertError("試験 'ccao-f' がありません")
         ed = self.editions(); ed["exams"]["ccao-f"] = "https://example.com/guide.pdf"; self.save_editions(ed)
@@ -415,7 +416,7 @@ class Build(Base):
         self.assertEqual(index["editions_checked"], json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"])
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
-        self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": None})
+        self.assertEqual(editions["ccar-f"], {"from": "2026-03-12", "until": "2026-12-09"})
         bundle = json.loads((out / "ccar-f.json").read_text(encoding="utf-8"))
         self.assertEqual([s["id"] for s in bundle["exam"]["scenarios"]], ["s1", "s2", "s3", "s4", "s5", "s6"])
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))

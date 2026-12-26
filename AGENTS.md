@@ -61,6 +61,7 @@ Claude Code と Codex は、**git worktree で分けたそれぞれのフォル�
 
 | 試験（試験ID） | 対応する試験ガイド | 状態 | 問題 | 見るもの |
 |---|---|---|---|---|
+| CCAR-F（`ccar-f-2612`） | v1.2（2026/12/10 以降） | 作成中 | 自作（旧版の180問を引き継ぎ、約7問を足す予定） | `docs/ccar-f-2612/README.md` |
 | CCAR-F（`ccar-f`） | v1.1 | 公開済み | 自作180問 | `docs/ccar-f/`、`docs/tasks/claude-001-ccar-f-roadmap.md` |
 | CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccdv-f-2612/`、`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
 | CCAR-P（`ccar-p-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccar-p-2612/`、`docs/tasks/claude-004-ccar-p-2612-roadmap.md` |
@@ -143,6 +144,7 @@ Dockerfile、compose.yaml、dev、requirements-dev.txt   開発用コンテナ
 ./dev pdf .cache/guide.pdf .cache/guide.txt        # PDF をテキストにする
 ./dev py tools/check_ccar_f.py --exam <試験ID>     # 自作の問題の計画と問題を確かめる
 ./dev new-exam <試験ID> --flow full|partial        # 新しい試験のフォルダを、ひな形から作る（docs/authoring/setup.md）
+./dev author-carry <試験ID> [--fix <ID,…>]         # 部分更新で、旧版の問題・計画・判定を写す（docs/authoring/update.md の「5」）
 ./dev review <すること> …                          # 自作の問題のレビューの用紙・返事・判定（引数は ./dev review -h）
 ./dev codex-sheet <用紙…>                          # Codex に用紙の中身だけを渡して答えさせる
 ./dev codex-read <依頼>                            # Codex に、読むだけで計画や資料と突き合わせさせる
