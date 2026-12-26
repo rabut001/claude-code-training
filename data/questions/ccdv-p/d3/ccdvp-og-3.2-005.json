@@ -9,45 +9,45 @@
   "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "a"
   ],
   "en": {
-    "question": "A Claude agent edits configuration files on request. It decides which tools each task needs, and one of them tests finished edits. Since a move to a new model, its tasks still finish with no errors logged, but many more are reopened because of wrong edits. When engineers run the same test tool on those tasks, it finds nearly every mistake. Yet in the agent's own runs, the tool reports far fewer results, good or bad, than before. Which metric, compared with the old model, would most directly have shown why more tasks are reopened?",
+    "question": "A chat assistant calls the Messages API from its own workspace. A release moved it to a new model, and also set the `fallbacks` parameter on its requests, naming the previous model. A dashboard joins each answer's quality score to the API span of its request, and groups the scores by the model that the request named. Every request names the new model, but its scores form two separate groups, one clearly lower. The workspace's usage report still shows output tokens for the previous model every day. Which breakdown of the scores would best show what separates the two groups?",
     "options": [
       {
         "id": "a",
-        "text": "The error rate and response time of each tool, so that a tool that fails or slows down under the new model is found early.",
-        "note": "A call that is never made neither fails nor takes time, so both numbers look normal."
+        "text": "Use the model that produced each answer, as recorded on its span, instead of the model that the request named.",
+        "note": "The previous model still answers some requests; the span names it in `gen_ai.response.model`, while `gen_ai.request.model` stays the new one."
       },
       {
         "id": "b",
-        "text": "The number of calls to each tool per task, so that a shift away from the old model's pattern of work raises an alert.",
-        "note": "Fewer results of any kind mean that the new model rarely calls the test tool. A skipped call raises no error, but call counts fall."
+        "text": "Split the scores by stop reason, so that the requests that the new model declined stand apart from the ones that it answered.",
+        "note": "When the fallback model answers, the response carries that answer's stop reason, so the first refusal does not show."
       },
       {
         "id": "c",
-        "text": "The share of tasks that the agent reports as complete, so that a fall below the old level is noticed early.",
-        "note": "The agent does not know that its edits are wrong and still finishes its tasks, so this share stays high."
+        "text": "Mark the answers whose request the SDK had to resend, so that the scores from a second attempt stand apart.",
+        "note": "The API runs the fallback model inside the same request, so the SDK resends nothing."
       },
       {
         "id": "d",
-        "text": "The tokens and running time of each task, with an alert when a task needs clearly more of either than it did before the move.",
-        "note": "Leaving out a step makes a task shorter and cheaper, so a check for extra work stays quiet."
+        "text": "Compare spans that record an API error with the rest, so that answers that followed a failure of the new model stand apart.",
+        "note": "The fallback runs when the new model declines, and a declined request is not an API error."
       }
     ],
-    "explanation": "After a model update, an agent's behavior can change without any error, so compare what it does, such as its tool calls, with the old baseline."
+    "explanation": "Before scores are used to judge a new model, check which model wrote each answer, because a fallback can answer under the requested model's name."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
     },
     {
-      "title": "Claude API: Optimizing for cost and intelligence",
-      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
     }
   ],
   "source": {
