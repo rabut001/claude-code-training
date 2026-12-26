@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-8.4-002",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "coding-agents",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Developers at a company use Claude Code in the terminal, signed in with the company's claude.ai accounts. The platform team deploys a managed settings file to every machine. Its permission deny rules stop Claude Code from running deployment commands, and they worked for months. Last week the support team used the claude.ai admin console for the first time, to set one startup announcement for all developers. The announcement now appears on every machine. Since then, Claude Code has run deployment commands in several sessions, although the managed settings file is still in place and nobody has changed it.",
+  "keep": [
+    "The deny rules come from a managed settings file on each machine.",
+    "The announcement was set in the claude.ai admin console, by another team, and it was the first setting there.",
+    "The announcement appears on every machine.",
+    "The file is in place and unchanged, but its deny rules no longer apply."
+  ],
+  "withhold": [
+    "That Claude Code uses one managed source and skips the others by default.",
+    "That the console ranks above the file.",
+    "That the announcement is what switched the rules off."
+  ],
+  "question": "Which change most effectively puts the deny rules back in force?",
+  "tests": "Managed settings and policies: by default Claude Code takes its policy from one managed source, the highest-ranked one that sets any policy key, and does not combine it with the others.",
+  "correct": [
+    {
+      "point": "Add the permission deny rules to the admin console's settings, beside the announcement, so that both arrive from the same managed source.",
+      "basis": [
+        "S151",
+        "S152"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "In the managed settings file, turn on the lock that ignores permission rules from outside managed settings, so that developers' own allow rules stop applying.",
+      "why_wrong": "An allow rule in a developer's settings cannot undo a managed deny, so this is not the cause. The lock would also sit in the file that Claude Code is skipping.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S151",
+        "S169"
+      ]
+    },
+    {
+      "point": "Require every session to fetch the console's settings again before it starts, so that no machine keeps working from an outdated copy of the policy.",
+      "why_wrong": "The console's settings already arrive, as the announcement shows. A fresh copy still holds no deny rules.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S151",
+        "S152"
+      ]
+    },
+    {
+      "point": "Move the deny rules into their own file in the managed drop-in directory on each machine, so that Claude Code combines them with other teams' settings.",
+      "why_wrong": "Drop-in files are combined only with the managed settings file beside them. Together they are still one source, and Claude Code is using the console's settings.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S151"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Deploy managed settings",
+      "url": "https://code.claude.com/docs/en/managed-settings.md"
+    },
+    {
+      "title": "Claude Code: Configure server-managed settings",
+      "url": "https://code.claude.com/docs/en/server-managed-settings.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (lock on permission rules): ruled out because a managed deny cannot be undone by a developer's allow rule. Right if developers' own allow rules were approving commands that nobody had denied.",
+    "Wrong option (fresh fetch): ruled out by 'The announcement now appears on every machine'. Right if sessions started without the console's settings because the fetch failed.",
+    "Wrong option (drop-in directory): ruled out because the other team's setting is in the console, not in a file. Right if several teams were editing one managed settings file.",
+    "Not offered, about as good as the correct option: turning on merging of all managed sources in the console's settings, or moving the announcement into the file and emptying the console.",
+    "Do not offer setting the merge key in the file as a wrong option: it is too close to a correct answer.",
+    "Not offered: copying the deny rules into each repository's settings. A deny works from there too.",
+    "Use permission rules, not environment variables or an MCP denylist: those are read from every managed source.",
+    "Do not write that one source hides, replaces or outranks another. Do not decide by a file path or the name of a key.",
+    "Stay away from a conflict between company policy and a repository's own settings (used in another exam)."
+  ]
+}
