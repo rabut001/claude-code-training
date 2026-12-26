@@ -10,11 +10,11 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "select-n",
-  "situation": "A support assistant answers technicians' questions from equipment manuals. For each question, a search step embeds the question, compares it with the embedded chunks, and passes the 20 with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for questions that contain a part number. A second test set holds questions that no manual answers. For those, the similarity scores of all 20 chunks are low, and Claude still writes a plausible answer from them.",
+  "situation": "A support assistant answers technicians' questions from equipment manuals. For each question, a search step embeds the question, compares it with the embedded chunks, and passes the 20 with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for questions that contain a part number. A second test set holds questions that no manual answers. For those, the similarity scores of all 20 chunks are low, but Claude still writes a plausible answer from them, although its prompt tells it to say when the manuals have no answer.",
   "keep": [
     "The search step uses embeddings only and always passes the 20 best-scoring chunks to Claude.",
     "Recall@20 is high for questions in words and poor for questions with a part number.",
-    "For questions that no manual answers, all 20 scores are low, and Claude still writes a plausible answer."
+    "For questions that no manual answers, all 20 scores are low, and Claude still writes a plausible answer, although its prompt tells it to say when the manuals have no answer."
   ],
   "withhold": [
     "That embeddings can miss exact strings.",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "point": "When no chunk is relevant enough, return a text result that nothing was found, and let Claude say so.",
+      "point": "When no chunk is relevant enough, return a text result that says nothing was found instead of the chunks.",
       "basis": [
         "S67",
         "S69"
@@ -85,7 +85,7 @@
     "Wrong option (self-rated confidence): ruled out because the rating is unproven. Right only if the rating had been shown to agree with human labels.",
     "Correct options: each one repairs one failure alone; neither needs the other. In the second one, the test is on the relevance of the chunks, not on the rank after the merge.",
     "Do not mention citations, `cited_text`, or `search_result` blocks in the stem or the options: 2.4-009 tests them.",
-    "Not offered, about as good as the second correct option: an instruction alone that lets Claude say that the manuals do not cover a question.",
+    "Not offered: an instruction alone that lets Claude say that the manuals have no answer. The prompt already has it, and it was not enough; keep that fact.",
     "Not offered, about as good as the first correct option: detecting a part number in code and looking it up directly.",
     "Do not use clause numbers in contracts (ccarp2612-og-4.5-001)."
   ]
