@@ -12,42 +12,42 @@
     "b"
   ],
   "en": {
-    "question": "Several services each run an agent on a copy of the same loop, and each has changed how its copy manages context and when it stops, to suit its task. All copies share a fault: when a tool fails, the code that returns the result to Claude leaves out the error flag, so Claude treats the failure as data. Every copy needs the fix. In a trial, one common loop lowered most evaluation scores. What should the services share to make such a fix once and keep their scores?",
+    "question": "On Managed Agents, the lead agents of several teams share one reviewer agent. Each lead agent lists the reviewer in `predefined_agents` by its `id`, with no `version`. Last week, the reviewer's `system` was changed, and its `version` went up. Sessions started directly with the reviewer follow the new `system`. In new sessions of the lead agents, the reviewer that they delegate to still follows the old one. The lead agents themselves have not been updated since before the change. Which change makes the lead agents use the new reviewer?",
     "options": [
       {
         "id": "a",
-        "text": "A versioned, tested package that holds the whole agent loop, used by every service in place of its copy.",
-        "note": "The fix would be made once, but the trial shows that one common loop lowers the scores."
+        "text": "Create the lead agents' sessions with only the agent's `id`, without a `version`.",
+        "note": "This selects the latest version of the lead agent, and that version still refers to the old reviewer."
       },
       {
         "id": "b",
-        "text": "A versioned, tested package that builds the tool results and errors returned to Claude, called by each service's own loop.",
-        "note": "Share the stable part behind one interface, so that a fix is made once while each loop stays suited to its task."
+        "text": "Update each lead agent, and send its `predefined_agents` list again unchanged.",
+        "note": "A reference without a `version` is fixed to the latest version when the list is sent, so sending the list again selects the new reviewer."
       },
       {
         "id": "c",
-        "text": "An MCP server that hosts the tools, which every loop calls so that results arrive in the same format.",
-        "note": "The fault is in each loop's code, after the tool has answered, and that code stays in every copy."
+        "text": "Create a new version of each lead agent by changing its `description`.",
+        "note": "An update that leaves out the `predefined_agents` list keeps the reviewer version chosen earlier."
       },
       {
         "id": "d",
-        "text": "A test suite for tool failures, which every service runs against its own copy of the loop in each build.",
-        "note": "The tests would find the fault in each copy, but the fix would still be made in every copy."
+        "text": "Repeat the reviewer's update, this time without the `version` field in the request.",
+        "note": "In an update, `version` only guards against overwriting another change; agents that list the reviewer stay as they are."
       }
     ],
-    "explanation": "Standardize the parts that stay the same, as versioned components behind a stable interface, and let each service change its own loop."
+    "explanation": "A shared agent is a versioned definition: agents that list it keep the version chosen when their list was last sent, and do not follow later updates."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
-      "url": "https://www.anthropic.com/research/managed-agents"
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     },
     {
-      "title": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/research/building-effective-agents"
+      "title": "Managed Agents: Start a session",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions.md"
     }
   ],
   "source": {
