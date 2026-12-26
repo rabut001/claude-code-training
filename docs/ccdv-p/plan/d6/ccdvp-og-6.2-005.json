@@ -25,7 +25,7 @@
   "tests": "Cache checkpointing: an entry expires when it is not used, so the first request after a quiet period waits while the prompt is processed again, unless something keeps the entry warm.",
   "correct": [
     {
-      "point": "During quiet periods, resend the instructions within every cache lifetime in a request that generates no output, so that the entry is kept.",
+      "point": "Resend the instructions on a schedule in a request that generates no output, often enough that their cache entry stays available.",
       "basis": [
         "S51",
         "S32"
@@ -34,7 +34,7 @@
   ],
   "wrong": [
     {
-      "point": "Send the instructions once after each deployment in a request that generates no output, so that the cache is filled before users arrive.",
+      "point": "Send the instructions once after each deployment in a request that generates no output, to fill the cache before users arrive.",
       "why_wrong": "The entry it writes expires in the next quiet period, so the requests after that still miss.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "point": "Keep a pool of open connections to the API during quiet periods, so that the first request does not have to spend time connecting again.",
+      "point": "Keep a pool of open connections to the API during quiet periods, so that the first request does not have to connect again.",
       "why_wrong": "The cache write with no read shows that the long instructions are processed again; an open connection does not change that.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "point": "Add a second cache breakpoint partway through the instructions, so that a first request can still match the earlier part of them.",
+      "point": "Add a second cache breakpoint partway through the instructions, so that a first request can still match the earlier part.",
       "why_wrong": "The instructions did not change; after a quiet period no entry is left to match at any breakpoint.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
