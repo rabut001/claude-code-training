@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-1.4-005",
+  "domain": "d1",
+  "ts": "1.4",
+  "setting": "tool-agent",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "An application runs an agent loop in which Claude calls one tool at a time, and each call returns within seconds. After each tool result, the application appends the same short reminder of the output rules, and it deletes the reminder from the previous round so that copies do not pile up. Each request has one cache breakpoint at the end of the system prompt and another on the last block. Usage data shows that every request reads the tools and the system prompt from the cache, but writes the entire conversation to it again.",
+  "keep": [
+    "After each tool result, the application appends the same reminder and deletes the one from the previous round.",
+    "The agent calls one tool at a time, and each call returns within seconds.",
+    "One cache breakpoint is at the end of the system prompt, and another is on the last block of each request.",
+    "Every request reads the tools and the system prompt from the cache, but writes the entire conversation again."
+  ],
+  "withhold": [
+    "That deleting the old reminder is an edit of the history that was cached.",
+    "That a cache entry matches only an exact prefix."
+  ],
+  "question": "What is the most likely root cause of the repeated cache writes?",
+  "tests": "Cache-safe instruction changes: removing a message that was already sent is also an edit of the history, so everything cached from that point no longer matches.",
+  "correct": [
+    {
+      "point": "Deleting the earlier reminder changes the history that the last request cached, so the stored prefix no longer matches.",
+      "basis": [
+        "S50",
+        "S51"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The cache lifetime is too short for the loop, so the stored conversation has expired by the time the tool result is sent back.",
+      "why_wrong": "Each call returns within seconds, so the entry that the last request wrote is still alive when the next request arrives.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Each new tool result makes the conversation longer, so it no longer equals the version that the last request stored in the cache.",
+      "why_wrong": "The cache matches a prefix. Content added after the stored part leaves that part readable, so growth alone does not cause a miss.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Each round adds more blocks than a cache lookup searches back through, so the next request never reaches the last stored entry.",
+      "why_wrong": "With one tool call at a time, a round adds only a few blocks, so the last entry is well inside the range that is searched.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Mid-conversation messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: the last request stored the prefix up to and including its reminder. The next request no longer has that reminder, so the only entry that still matches is the one at the end of the system prompt.",
+    "Wrong option (lifetime): ruled out by calls that return within seconds. Right if tools ran for longer than the cache lifetime.",
+    "Wrong option (longer conversation): ruled out by how a prefix is matched; no fact is needed. The most tempting one. Right only if the new content were inserted before the cached part.",
+    "Wrong option (too many blocks): ruled out by one tool call at a time. Right if each round added a very large number of separate blocks. Do not state the number of blocks that is searched.",
+    "Not offered as a cause: the breakpoint sits on the reminder instead of on the tool result. It is another description of the same fault, because the deleted block is inside the stored prefix.",
+    "Not offered, a fix rather than a cause: turn-scoped reminders, or leaving the earlier copies in place.",
+    "Do not say that deleting is an edit, and do not write that the rest of the request is unchanged. Say that the reminder text is the same every time.",
+    "Do not mention rejected requests or thinking blocks. Keep away from ccdvp-og-1.4-002 (the system prompt is rewritten) and from the cache diagnostics feature (ccdvp-og-3.1-004)."
+  ]
+}
