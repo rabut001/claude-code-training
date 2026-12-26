@@ -3,73 +3,83 @@
   "domain": "d4",
   "ts": "4.2",
   "setting": "long-running-agent",
-  "material": "architecture",
+  "material": "config",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
   "difficulty": 3,
-  "pattern": "tradeoff",
-  "ask": "best-approach",
-  "situation": "A long-running agent works on research tasks that last for days. After each step, it saves a task record so that any worker can resume the task. This week's release changed the format of the record, and the previous release cannot read the new format. The release also added a step in which Claude condenses the findings before the report step, which is unchanged, uses them. Since then, reports have been missing findings, and traces show that the condensing step drops them. Many tasks are open, with their records already in the new format.",
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A research agent runs on Managed Agents, and each of its sessions lasts for days. The last release changed one thing: it added a third-party MCP server, `catalog`, beside the agent's other servers. `catalog` turned out to return wrong records, so the team published an agent version without it. Sessions created since then work correctly. Sessions that were already open still call `catalog`, even in turns that began after the new version was published. Between turns these sessions are `idle`. The files that they have built up so far exist only in their own sandboxes, and the work has to continue from those files.",
   "keep": [
-    "Workers resume tasks from the saved records.",
-    "The previous release cannot read the new format, and the open tasks are already saved in it.",
-    "Only the new condensing step drops findings; the report step after it is unchanged, so it can still take the findings in full."
+    "The release changed only one thing: it added `catalog` beside the other servers.",
+    "New sessions are correct; open sessions still call `catalog`, even in turns that began after the new version was published.",
+    "Open sessions are `idle` between turns, and their files exist only in their sandboxes."
   ],
   "withhold": [
-    "That a rollback would break the open tasks.",
-    "That the new step can be left out alone."
+    "That a session keeps the configuration that it was created with.",
+    "Which parts of an existing session's configuration can still be changed.",
+    "That a new session does not receive the old sandbox."
   ],
-  "question": "Which response would most reliably stop this loss in both open and new tasks?",
-  "tests": "Rollback: code can go back only if it can read the state written since the release. Otherwise, switch off the faulty part in the current release.",
+  "question": "Which action best corrects the sessions that are already open?",
+  "tests": "Rollback, mitigation: publishing an earlier configuration does not reach open sessions, but the tools and MCP servers of an idle session can be replaced in place, so the work inside it survives.",
   "correct": [
     {
-      "point": "Keep the current release but skip the condensing step, so that the findings go straight into the report again.",
+      "point": "While each open session is idle, update its own list of MCP servers and tools so that `catalog` is gone and the other servers stay.",
       "basis": [
-        "S01",
-        "S201"
+        "S93"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Redeploy the previous release for all tasks, so that every worker runs the last version that produced complete reports.",
-      "why_wrong": "The previous release cannot read the records of the open tasks, so those tasks cannot resume.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "Interrupt each open session, so that it loads the newly published agent version when its next turn starts.",
+      "why_wrong": "The evidence already shows it: turns that began after the publication still call `catalog`. An interrupt only stops the current turn; the session keeps its configuration.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S201"
+        "S93",
+        "S91"
       ]
     },
     {
-      "point": "Start new tasks on the previous release, and let the open tasks finish on the release that can read their records.",
-      "why_wrong": "The open tasks still go through the condensing step and lose findings.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
+      "point": "Create sessions on the new version in the same environment, so that they continue with the files already built.",
+      "why_wrong": "Sessions that share an environment still get a sandbox each, so the new ones would start without the files.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
       "basis": [
-        "S201"
+        "S104",
+        "S93"
       ]
     },
     {
-      "point": "Tell Claude in the condensing step to keep every finding, so that the reports are complete and still short.",
-      "why_wrong": "An instruction may make the loss rarer, but the step that drops findings still runs.",
+      "point": "Append a system message to each open session, which says that `catalog` is unreliable and must not be called.",
+      "why_wrong": "The tools of `catalog` stay available to Claude, so the instruction makes calls rarer and does not rule them out.",
       "kind": "judgment",
-      "trap": "rarer-not-removed",
-      "basis": []
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S93"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Managed Agents: Session operations",
+      "url": "https://platform.claude.com/docs/en/managed-agents/session-operations.md"
+    },
+    {
+      "title": "Managed Agents: Agent setup（版）",
+      "url": "https://platform.claude.com/docs/en/managed-agents/agent-setup.md"
     }
   ],
   "avoid": [
-    "Wrong option (previous release for all): ruled out by the unreadable new format. Right if the format had not changed.",
-    "Wrong option (split by task): ruled out by 'both open and new tasks'. Right if the new release worked and only new tasks needed the old one.",
-    "Wrong option (instruction): ruled out by 'most reliably'. Right as a later repair of the step, tested before release.",
-    "Not offered, slower and more work than the correct option: a converter from the new record format to the old one, followed by a rollback.",
-    "Do not ask about reports that are already written (4.2-006 covers stored results).",
-    "Do not mention a configuration file that lists the steps: 4.2-005 uses a configured list of tools."
+    "Wrong option (interrupt): ruled out by 'even in turns that began after the new version was published'. Right if a session read its agent's newest version at each turn.",
+    "Wrong option (new sessions in the same environment): ruled out by the files that exist only in the open sessions' own sandboxes. Right if the state were saved outside the session; that is the correct answer of 1.2-006, so do not make it look equally good here.",
+    "Wrong option (system message): it is a real feature on models that support it. It fails because it does not remove the tool, not because the feature is missing. Right for a change of tone or priorities.",
+    "Do not decide the item by 'a session keeps its configuration' alone (1.2-006): the stem shows that as a symptom, and every option starts from the open sessions.",
+    "Not offered, details of the update call that need recall: that the lists are replaced as a whole, that an open workflow run blocks the update.",
+    "Not offered, about as good as the correct option: setting `enabled` to false for the `catalog` toolset in the session's own tools.",
+    "Not offered: repairing `catalog` (it belongs to a third party); archiving the agent (it would also block new sessions).",
+    "Name a real feature in every option, so that the correct one does not stand out by its terms."
   ]
 }
