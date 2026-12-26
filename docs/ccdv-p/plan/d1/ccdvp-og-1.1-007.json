@@ -10,21 +10,22 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to investigate. The workers run at the same time, revise their theories as they dig, and each send the lead one final report. The lead then names the cause from the reports. It has often named the wrong one. The traces show why: the finding that would have ruled out the chosen theory was already in another worker's history. That worker had left it out of its report, because it did not matter for the worker's own theory.",
+  "situation": "A multi-agent system investigates outages of a production service. A lead agent gives each worker one possible cause to check in the logs. The workers run at the same time, and each one ends its work by sending the lead a single report. The reports often contain findings that speak against another worker's theory, but no worker ever responds to them. The lead names the cause from the report that sounds most confident, and it is often wrong. When the team replayed past outages, ruling out a wrong theory took several rounds of objections, new checks of the logs, and replies.",
   "keep": [
-    "The lead gives each worker one possible cause, and each worker sends back only one final report.",
-    "The workers revise their theories as they dig.",
-    "The finding that would have ruled out the chosen theory was in another worker's history, but not in its report."
+    "The lead gives each worker one possible cause, and each worker ends with a single report to the lead.",
+    "The reports contain findings against other workers' theories, but no worker responds to them.",
+    "The lead goes by the most confident report and is often wrong.",
+    "Ruling out a wrong theory took several rounds of objections, new checks of the logs, and replies."
   ],
   "withhold": [
     "That the workers need to talk to each other.",
     "That reporting only to the lead is the weakness."
   ],
-  "question": "Which change to the orchestration best keeps such findings from being missed?",
-  "tests": "Orchestration patterns and inter-agent communication: workers that only report upward never test each other's theories; when agents must challenge and answer each other's findings, they need direct communication.",
+  "question": "Which change best gets the theories tested before the lead names a cause?",
+  "tests": "Orchestration patterns and inter-agent communication: workers that only report upward never answer each other; when theories must be challenged, checked again, and defended, the workers need direct communication.",
   "correct": [
     {
-      "point": "Let the workers message each other while they investigate, with each one trying to disprove the others' theories.",
+      "point": "Let the workers message each other during the investigation, to challenge rival theories and to answer objections.",
       "basis": [
         "S131"
       ]
@@ -32,8 +33,8 @@
   ],
   "wrong": [
     {
-      "point": "Have each worker report the evidence for and against its own theory in a fixed format, so that the lead compares like with like.",
-      "why_wrong": "The worker that held the decisive finding saw no link to its own theory, so its report would still leave the finding out.",
+      "point": "Instruct the lead to compare the evidence in all the reports, and to give no weight to how confident each report sounds.",
+      "why_wrong": "The lead would read the same finished reports more carefully, but an objection would still lead to no new check and no reply.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -41,22 +42,21 @@
       ]
     },
     {
-      "point": "Add a reviewer agent that reads all the reports before the lead does, and marks the theories that have weak support.",
-      "why_wrong": "The reviewer sees only the reports, and the decisive finding is not in them.",
+      "point": "Require each worker to look for evidence against its own theory before it reports, and to list the evidence on both sides.",
+      "why_wrong": "The objections come from what other workers find, and the worker still never sees or answers them.",
       "kind": "judgment",
-      "trap": "solves-different-problem",
+      "trap": "self-review",
       "basis": [
         "S131"
       ]
     },
     {
-      "point": "Assign several workers to each theory, so that the lead can prefer a theory on which separate investigations agree.",
-      "why_wrong": "Workers on one theory still never learn what the workers on other theories found, so their agreement does not test it.",
+      "point": "Run the workers one after another, and give each of them the earlier reports, so that it can object to those theories.",
+      "why_wrong": "Objections go in one direction only. A worker that has already reported cannot check again or reply, and later workers are drawn toward the theory they read first.",
       "kind": "judgment",
-      "trap": "more-capacity",
+      "trap": "solves-different-problem",
       "basis": [
-        "S131",
-        "S227"
+        "S131"
       ]
     }
   ],
@@ -64,20 +64,15 @@
     {
       "title": "Claude Code: Agent teams",
       "url": "https://code.claude.com/docs/en/agent-teams.md"
-    },
-    {
-      "title": "Anthropic: Patterns and problems in multiagent systems",
-      "url": "https://www.anthropic.com/research/multiagent-systems"
     }
   ],
   "avoid": [
-    "Wrong option (fixed report format): ruled out because the finding seemed irrelevant to the worker that had it. Right if the reports held the evidence but were hard to compare. It is the most tempting one.",
-    "Wrong option (reviewer agent): ruled out because the finding is not in the reports. Right if the lead misjudged evidence that the reports contained.",
-    "Wrong option (several workers per theory): ruled out because no finding crosses from one theory to another. Right if single investigations gave unstable results.",
-    "Not offered, similar in effect and effort: the lead sends every report back to all the workers for a round of objections.",
-    "A list of all the theories in the first instructions does not close the gap, because the theories change during the work. Keep that fact in the stem.",
-    "Not offered: workers send their full histories to the lead, or one agent investigates everything.",
-    "Do not decide by cost or by preference. Do not name agent teams, which are experimental in Claude Code.",
-    "Voting by identical reviewers is the subject of ccdvp-og-1.1-002. Here it is only the idea behind one wrong option."
+    "Wrong option (lead compares the evidence): ruled out because testing a theory took new checks and replies, which finished reports cannot give. Right if the reports already settled the matter and the lead misread them. It is the most tempting one, and the simplest.",
+    "Wrong option (each worker doubts its own theory): ruled out because the objections come from other workers' findings and need a reply. Right if single reports were one-sided and the theories had nothing to do with each other.",
+    "Wrong option (one after another): ruled out because the earlier workers cannot answer, and several rounds are needed. Right if each step only built on the one before.",
+    "Not offered, a roundabout form of the correct answer: the lead passes objections and replies between the workers in every round.",
+    "The one deciding fact is the need for several rounds of objections, new checks, and replies. State it as what the team saw, not as advice.",
+    "Do not say that a finding was missing from a report. The findings are in the reports.",
+    "Do not decide by cost or by preference. Do not name agent teams, which are experimental in Claude Code."
   ]
 }
