@@ -9,82 +9,82 @@
   "select": 1,
   "difficulty": 3,
   "pattern": "symptom",
-  "ask": "best-approach",
-  "situation": "A chat assistant calls the Messages API from its own workspace. A release moved it to a new model, and also set the `fallbacks` parameter on its requests, naming the previous model. A dashboard joins the quality score of each answer to the API span of its request, and groups the scores by the model that the request named. Every request names the new model, but its scores form two separate groups, one clearly lower than the other. The usage report for the workspace still shows output tokens for the previous model every day.",
+  "ask": "root-cause",
+  "situation": "A chat assistant calls the Messages API from its own workspace. A release moved every request to a new model, and added a `fallbacks` parameter that names the previous model. A dashboard counts the stop reasons and the errors in the responses that the assistant receives. Since the release, it shows `overloaded_error` about as often as before, and not a single `refusal`. The team concludes that the new model declines nothing. However, the usage report for the workspace shows output tokens for the previous model every day.",
   "keep": [
-    "The `fallbacks` parameter names the previous model.",
-    "The dashboard groups scores by the model that the request named, and every request names the new model.",
-    "The usage report for the assistant's own workspace still shows output tokens for the previous model."
+    "Every request names the new model, and `fallbacks` names the previous model.",
+    "The dashboard counts the stop reasons and the errors in the responses that the assistant receives.",
+    "Since the release: `overloaded_error` about as often as before, and no `refusal`.",
+    "The usage report for the assistant's own workspace shows output tokens for the previous model every day."
   ],
   "withhold": [
-    "That the previous model wrote some of the scored answers.",
-    "When a fallback runs, and that it runs inside the same API request.",
-    "That the span also records the model that answered."
+    "What makes the API use a model named in `fallbacks`.",
+    "That the new model declines some requests.",
+    "That the response carries the stop reason of the model that answered."
   ],
-  "question": "Which breakdown of the scores would best show what separates the two groups?",
-  "tests": "Drift after model updates: before judging a new model by its scores, make sure that they are its scores. A server-side fallback answers inside the same request, with a normal stop reason, so only the model that answered tells its answers apart.",
+  "question": "Which reading best explains these records together?",
+  "tests": "Drift after model updates: an indicator that counts the stop reasons of final responses cannot see what the new model declined once a server-side fallback answers. The fallback runs after a decline, not after an overload, and the response carries the stop reason of the answer that came back.",
   "correct": [
     {
-      "point": "Group the scores by the model that produced each answer, as recorded on its span, instead of the model that the request named.",
+      "point": "The new model declines some requests, the previous model answers them, and each response carries the stop reason of that answer.",
       "basis": [
-        "S340",
-        "S16"
+        "S16",
+        "S15"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Group the scores by stop reason, so that the requests that the new model declined stand apart from the ones that it answered.",
-      "why_wrong": "When the fallback model answers, the response has the stop reason of that answer. The declined first attempt does not show there, so both groups look the same.",
+      "point": "The new model is overloaded at times, and the API then moves those requests to the previous model, whose answers end normally.",
+      "why_wrong": "`fallbacks` acts when the requested model declines. An overload comes back to the application as usual, which is why `overloaded_error` appears as often as before.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S16",
-        "S340"
+        "S16"
       ]
     },
     {
-      "point": "Group the scores by whether the SDK had to resend the request, so that answers from a second attempt stand apart.",
-      "why_wrong": "With `fallbacks`, the API runs the second model within the one request. The SDK resends nothing, so these answers look like all the others.",
+      "point": "The SDK sends a request that failed on the new model to the previous one, and the dashboard sees only the last response.",
+      "why_wrong": "An SDK retry sends the same request again, so it still names the new model. The SDK does not read `fallbacks` to choose another one.",
       "kind": "knowledge",
       "trap": "wrong-scope",
       "basis": [
-        "S16",
-        "S340"
+        "S10",
+        "S16"
       ]
     },
     {
-      "point": "Group the scores by whether the span records an API error, so that answers that followed a failure of the new model stand apart.",
-      "why_wrong": "The previous model takes over when the new one declines, and a declined request is not an error. An overload or a rate limit on the new model does not start a fallback at all.",
+      "point": "The previous model screens every request first, and the new model receives only the requests that passed, so it has nothing to decline.",
+      "why_wrong": "The order is the other way round: the model in `fallbacks` takes over only after the requested model has declined. It does not screen requests.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S15",
         "S16"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: OpenTelemetry span reference",
-      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
-    },
-    {
       "title": "Claude API: Server-side fallback",
       "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
     }
   ],
   "avoid": [
-    "Decided by two records that disagree: every request names the new model, yet the previous model still produces output tokens in the same workspace. So the previous model writes some of the answers that are filed under the new one.",
-    "Wrong option (stop reason): the most tempting. Right if no fallback were set, so that a declined request stayed declined.",
-    "Wrong option (resent requests): right if the client sent the second request itself, or if the SDK's retries were the suspect.",
-    "Wrong option (API error): right if failed requests were moved to the other model by the application.",
-    "No attribute name decides: write 'the model that the request named' and 'the model that produced each answer' in words. `gen_ai.request.model` and `gen_ai.response.model` belong in the note of the correct option.",
+    "Decided by putting three records together: no request names the previous model, yet it writes output; overloads still reach the assistant; no response ends with `refusal`. Only a decline that the previous model then answered fits all three.",
+    "Wrong option (overload): the most tempting. Ruled out by what `fallbacks` reacts to, and the unchanged `overloaded_error` count points the same way. Right if the application itself changed models on overload.",
+    "Wrong option (SDK retries): right if the client chose the model for the second attempt.",
+    "Wrong option (screening first): right if the application sent each request to the previous model as a filter.",
+    "In the English, do not say when a fallback runs, and do not say that `refusal` appeared before the release.",
     "Do not write that a model changed under the same ID (S34).",
-    "The usage report as evidence: each attempt of a fallback is billed at its own model's prices (S16), and usage can be split by model and workspace (S42).",
-    "G-2.1-a: the stem shows only that the previous model produced tokens. Do not judge whether a declined request should go to a second model.",
-    "Not offered, about as good as the correct option: reading `usage.iterations` or the `model` field of each response.",
-    "Not offered: a breakdown by topic or by conversation, because declined questions can cluster there, so it could also separate the groups."
+    "The usage report as evidence: each attempt is billed at its own model's prices (S16), and usage can be split by model and workspace (S42). This is an inference from the two.",
+    "In the notes, do not write that the requested model always gets each request first: after a decline, later requests in that conversation can go straight to the fallback model for a time (S16).",
+    "G-2.1-a: ask only how to read the records. Do not judge whether a declined request should go to a second model.",
+    "Near neighbours: 2.1-006, 4.1-007, and 7.1-005 ask how to handle a declined response. Here the question is what an indicator fails to show after a model update.",
+    "Not offered, the repair and not the reading: counting the answers of the fallback model, or splitting the dashboard by the model that answered."
   ],
   "gaps": [
     {
