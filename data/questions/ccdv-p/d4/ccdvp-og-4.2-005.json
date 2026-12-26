@@ -9,33 +9,33 @@
   "difficulty": 3,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "An agent uses an inventory server through the MCP connector. All day it calls the server's `find_item` tool, which works, but `adjust_stock`, which corrects stock counts, now writes to the wrong items. As a stopgap, the team changed the toolset to `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"inventory\", \"configs\": {\"adjust_stock\": {\"defer_loading\": true}}}`, but Claude still finds and calls `adjust_stock`. The server's owners are repairing this tool and keep publishing trial versions of it under new names. Which change to the toolset stops every stock correction until the repair is confirmed, and keeps the lookups working?",
+    "question": "An agent finds its many tools with the tool search tool and reaches a vendor's inventory server through the MCP connector. All day it looks up items with the server's `find_item` tool, which works. Since yesterday, a shared fault has made every stock-changing tool on this server write to the wrong items. During the repair, the vendor still adds tools without notice, and the agent can use them at once. This server's toolset has no settings for individual tools. Until the repair is done, which change stops every stock write and keeps the `find_item` lookups working?",
     "options": [
       {
         "id": "a",
-        "text": "Set `enabled` to `false` in the `configs` entry for `adjust_stock`, and leave the server's other tools as they are.",
-        "note": "The trial versions have no entry, and a tool without an entry is enabled by default, as `find_item` shows."
+        "text": "Leave the toolset as it is, and set `tool_choice` in the agent's requests so that it names `find_item`.",
+        "note": "A forced choice makes Claude call the lookup in every response, so it could never finish with an answer."
       },
       {
         "id": "b",
-        "text": "Give `find_item` a `configs` entry that sets `enabled` to `true`, and set `enabled` to `false` in `default_config`.",
-        "note": "When the set of harmful tools keeps changing, turn everything off by default and allow only the tool that is known to work."
+        "text": "Add a `configs` entry that sets `enabled` to `false` for each tool on the server that changes stock today.",
+        "note": "A tool that the vendor adds during the repair has no entry, so the agent could use it at once."
       },
       {
         "id": "c",
         "text": "Set `defer_loading` to `true` in `default_config`, and add a `configs` entry for `find_item` that sets it to `false`.",
-        "note": "Deferred loading only delays a tool's description; the stopgap shows that Claude can still find and call such a tool."
+        "note": "Deferred loading only keeps a tool out of the prompt at first; Claude can still find and call it."
       },
       {
         "id": "d",
-        "text": "Delete the `configs` entry for `adjust_stock`, and set `enabled` to `false` in `default_config`.",
-        "note": "`find_item` has no entry of its own, so it would take the new default and stop working too."
+        "text": "Give `find_item` a `configs` entry that sets `enabled` to `true`, and set `enabled` to `false` in `default_config`.",
+        "note": "When the set of harmful tools can grow, turn everything off by default and allow only the tool that is known to work."
       }
     ],
-    "explanation": "A tool-specific entry in `configs` overrides `default_config`, so a toolset can block every tool except the ones that it names, including tools added later."
+    "explanation": "In an MCP toolset, a tool without its own `configs` entry follows `default_config`, so the default decides what happens to tools that are added later."
   },
   "ja": {
     "status": "todo"
