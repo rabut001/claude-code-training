@@ -94,15 +94,15 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 |---|---|---|---|---|---|---|---|---|---|---|
 | ccdvp-og-4.1-001 | evidence | symptom | single | 4 | origin (data) | 呼び出しも結果の扱いも正しく、答えが結果と合っているなら、原因はツールが読む元のデータにある | tool-agent | trace | 一部の品目だけ答えが違う。ツールの結果と答えは合うが、結果が正しい記録と違う | どの層が正しいかを、証拠で1つずつ示す。索引の新しさ（2.4-007）の話にしない |
 | ccdvp-og-4.1-002 | evidence | direct | single | 9 | non-deterministic failures | 保存した同じ要求を何度か送ると、モデルの揺れか、上流の入力の違いかが分かれる | background-jobs | error-log | 同じ仕事がときどき失敗し、やり直すと通るので、終わりにしようとしている | `first-step`。失敗した要求の全文が保存してある。直すのでなく、切り分ける手を問う |
-| ccdvp-og-4.1-003 | evidence | symptom | single | 10 | retrieval-grounding failures、agent harness | 検索で見つかったことと、モデルに渡ったことは別 | knowledge-assistant | trace | 検索の記録には正しい一節があるのに、「載っていない」と答える。要求の中のツールの結果は途中で切られている | 渡っていた話（2.4-009）と、症状も正解も逆。順位が低くて渡らない話（2.4-001）にしない |
-| ccdvp-og-4.1-004 | mechanism | symptom | single | 8 | multi-agent failures | 同じモデル・指示・入力の写しは、誤りも同じになる。一致は別々の証拠にならない | coding-agents | fleet-telemetry | 同じ作りのレビュー役が何体も、同じ誤った指摘で一致する。どれも同じ古い要約を受け取っている | 1.1・8.2 と重なりうる（指揮役が照らす）。数の多数決を正解にしない |
+| ccdvp-og-4.1-003 | evidence | symptom | single | 10 | retrieval-grounding failures、agent harness | 検索で見つかったことと、モデルに渡ったことは別 | knowledge-assistant | trace | 検索の記録には正しい一節があるのに、「載っていない」と答える。要求の中のツールの結果は途中で切られている | 渡っていた話（2.4-009）と、症状も正解も逆。一節は検索の結果の中にあり、結果を短くする段で途中から切られた、とはっきり見せる（順位が低くて渡らない 2.4-001 と、症状も分ける） |
+| ccdvp-og-4.1-004 | evidence | symptom | single | 足した切り口（tools） | origin (tools) | ツールの結果にあるのは、送られた文字だけ。単位のない数を、Claude は確かめられない | tool-agent | trace | 請求の答えの金額だけが、何倍も大きい。呼び出しは正しく、答えの数字はツールの結果と同じ。保存された記録も正しい | 切り口8から替えた（1.1-002 と同じ理解だった）。もとの資料は S203（道具の結果は、読んで分かる形で返す）と S63。どの層が正しいかを証拠で示す。元のデータが違う話（4.1-001）と分ける。計算させない |
 | ccdvp-og-4.1-005 | evidence | symptom | single | 11 | origin (model output) | モデルが「した」と言うことは文章で、実行した証拠ではない | web-application | incident | 「受付番号を作りました」と答えたのに、その回のトレースに呼び出しがない | 二重の支払いや冪等キーの話にしない。ほかの回は呼び出しも番号もあると書く |
-| ccdvp-og-4.1-006 | mechanism | symptom | single | 2 | model refusals、multi-turn | 断られたやりとりが履歴に残っていると、そのあとの無害な質問も断られ続ける | chat-assistant | error-log | 1つの質問が断られてから、その会話だけ、ふつうの質問も断られる。新しい会話では通る | ガイド外（断られたやりとりの扱い）。G-2.1-a を守る。「別のモデルに送る」を誤りに置かない。2.1-006（途中までの出力の扱い）と分ける |
+| ccdvp-og-4.1-006 | evidence | symptom | single | 足した切り口（harness、非決定） | non-deterministic failures、agent harness | 1つの応答の中の複数のツール呼び出しは、終わる順がまちまち。結果は、順番でなく呼び出しの ID で結び付ける | web-application | error-log | 1件ずつ調べると正しいのに、2件を一度に調べたときだけ、ときどき2件の答えが入れ替わる。ツールの記録では、どちらの結果も正しい | 切り口2から替えた（7.1-005 と同じ筋だった）。ガイド外（`tool_use` の ID）。もとの資料は S63。原因を言わずに、入れ替わるのは後から出した呼び出しが先に終わった回だけ、という証拠を見せる |
 | ccdvp-og-4.1-007 | evidence | symptom | multi | 6、7 | multi-agent failures | 引き渡しの所を1つずつ見る。まとめ役の書き直しで細部が失われ、断られた応答は「見つからない」に見える | multi-agent | trace | 報告書の1つの節は細かい所が違い、別の節は「情報はない」と書く。前者はサブエージェントの報告が正しく、後者は空の応答と `refusal` の停止の理由が残っている | 2つの症状に1つずつ手が対応する。まとめ役は自分たちのコード。原因の名前を書かない |
 | ccdvp-og-4.1-008 | evidence | symptom | single | 1 | multi-turn、agent harness | エージェントが知っているのは、要求に入っているものだけ。履歴の欠けは、モデルが弱くなったように見える | long-running-agent | incident | 別のワーカーに移った会話だけ、済んだ手順をくり返し、自分の決めたことと食い違う | S209 の話を写さない。圧縮は動いていないと書く。文脈の方針は 1.4。履歴の一部が欠けていることを見せるが、答えとして言い切らない |
 | ccdvp-og-4.1-009 | mechanism | symptom | single | 12 | agent harness、multi-turn | ツールの結果のあとに文を足すと、Claude はそこで番を終えることを覚える | tool-agent | error-log | ツールを呼んだあと、空の応答で終わることが多い。停止の理由は正常な終わり | ガイド外（結果のあとの文）。使うツールは、すべてチームのコードが動かすと書く |
 
-数の内訳（9問）：symptom 8・direct 1、evidence 6・mechanism 3、複数選ぶ1。材料は trace 3・error-log 3・incident 2・fleet-telemetry 1。「ガイド外」2問。
+数の内訳（9問）：symptom 8・direct 1、evidence 8・mechanism 1、複数選ぶ1。材料は trace 4・error-log 3・incident 2。「ガイド外」2問。
 
 ### 4.2（9問）
 
@@ -115,9 +115,9 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-4.2-003 | evidence | symptom | single | 3 | triage、outage | 変えていないサービスにも同じエラーが出ているなら、原因は公開でなく、共通の頼り先にある | web-application | metrics | プロンプトを公開したあと、過負荷のエラーで失敗し始めた。公開していないサービスも同じように失敗している | 過負荷のエラーだけにする（CCDV-P サンプル1を避ける）。ブレーカーの設計は 2.1。知らせは人向けの話にしない |
 | ccdvp-og-4.2-004 | evidence | symptom | single | 4 | triage、quality regression | 始まりの時期と影響の範囲が違うなら、原因は別々で、手当ても別々 | multi-tenant-service | incident | 2つの利用者の集まりが、別の日から答えが悪いと言う。切り戻しで片方だけ直った | 残りを、2つ目の障害として、その範囲と始まりに合う変更に照らす。S208・S209 の話を写さない |
 | ccdvp-og-4.2-005 | fit | tradeoff | single | 5 | mitigation | 害を確かに止める、いちばん狭いスイッチを使い、モデルの外に置く | tool-agent | config | 下流のサービスが変わり、エージェントの1つの書き込みツールが誤った更新を始めた。読むだけの仕事は正常 | 自分たちのループで動かすエージェントにする。7.1 と重なりうる。社外へのデータの送信にしない |
-| ccdvp-og-4.2-006 | mechanism | direct | single | 6 | rollback | 動いているセッションは、始めたときの設定を持ち続ける | long-running-agent | incident | システムプロンプトを戻すと、新しいセッションは直ったが、動いている長いセッションは悪いまま | ガイド外（Managed Agents のセッションと版）。戻したのはシステムプロンプトだけと書く。仕組みは書かない |
+| ccdvp-og-4.2-006 | mechanism | direct | single | 足した切り口（下流のデータ） | rollback、mitigation | 切り戻しが変えるのは、これから作る答えだけ。悪い版が作って保存した結果は残る | document-pipeline | incident | 要約を作って保存する仕組みを前の版に戻し、新しい文書は直ったのに、利用者はまだ誤った要約を見ている | 切り口6から替えた（1.2-006 と同じ理解だった）。悪い版が動いた間の分だけを、よい版で作り直す。プロンプトキャッシュを消す手（答えを保存していると取り違える）を誤りに置く。記憶の話（7.2-001 と近い）にしない |
 | ccdvp-og-4.2-007 | mechanism | direct | multi | 9 | communication | 呼ぶ側のシステムと利用者に要るのは、原因の推測でなく、範囲と影響 | shared-gateway | process | 障害の間、1つの機能が簡略な動き方をする。呼ぶ側のサービスは途中の結果を完全なものとして保存し、画面の知らせは「原因を調べています」だけ | 2つの症状に1つずつ手が対応する（応答の状態の欄、知らせの中身）。2.1-010（機能ごとの縮退）と分ける。会議や人への連絡を選択肢にしない |
 | ccdvp-og-4.2-008 | evidence | direct | single | 10 | regression evaluations | 障害から作った課題は、障害を起こした版で失敗して、はじめて役に立つ | eval-pipeline | eval-results | 障害のあとに足した課題が、悪い版でも全部通る。課題は短く、報告は長い会話から来ていた | 原因は分かって直したと書く。判定役が人と合わない話にしない（CCDV-P サンプル2） |
 | ccdvp-og-4.2-009 | evidence | direct | single | 11 | monitoring coverage、postmortem findings | 公開前の評価は、本番の経路にだけある故障を見つけられない | web-application | process | 一部の要求が、設定を誤った経路に回っていた。公開前の評価は正しい経路を直接呼ぶので通る。振り返りの案は、評価の課題を増やすだけ | `evaluate-proposal`。呼び出しは成功していたと書く。しきい値や指標の決め方は 3.2 |
 
-数の内訳（9問）：tradeoff 3・symptom 2・direct 4、fit 3・mechanism 2・evidence 4、複数選ぶ1。「ガイド外」1問。D4 の18問では direct 5・symptom 10・tradeoff 3、evidence 10・mechanism 5・fit 3、複数選ぶ2（目安は direct 5・symptom 9・tradeoff 4、evidence 11・mechanism 4・fit 3）。
+数の内訳（9問）：tradeoff 3・symptom 2・direct 4、fit 3・mechanism 2・evidence 4、複数選ぶ1。「ガイド外」なし。D4 の18問では direct 5・symptom 10・tradeoff 3、evidence 12・mechanism 3・fit 3、複数選ぶ2（目安は direct 5・symptom 9・tradeoff 4、evidence 11・mechanism 4・fit 3）。
