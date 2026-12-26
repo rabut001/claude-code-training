@@ -1,0 +1,74 @@
+{
+  "id": "ccdvp-og-6.1-005",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "tool-agent",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An agent built on Claude completes jobs for users by calling tools in a loop. To forecast spend, the team took the average cost of one model call, measured at launch, and multiplied it by a fixed number of calls for each user it expected. The number of users has matched the plan, and so has the number of jobs that each user starts. Actual spend, however, passes the forecast by more every month. Over the same months, users have been giving the agent longer jobs.",
+  "keep": [
+    "The agent works in a loop of model calls and tools.",
+    "The forecast is the average cost of one call, multiplied by a fixed number of calls per expected user.",
+    "The number of users and the number of jobs match the plan.",
+    "Jobs have become longer, and the gap grows every month."
+  ],
+  "withhold": [
+    "That a longer job makes more calls.",
+    "That each later call sends a longer history, so it costs more."
+  ],
+  "question": "Which change would most improve the forecast?",
+  "tests": "Cost modeling: an agent's cost depends on how many turns a job takes and on the history that is sent again at each turn. The unit to forecast is a whole job, by length, not a call or a user.",
+  "correct": [
+    {
+      "point": "Estimate the cost of a whole job from its number of turns and the history sent at each turn, with long jobs kept as a separate group.",
+      "basis": ["S32"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Count the tokens of each job's opening prompt with the token counting API, and use that count in place of the average cost per call.",
+      "why_wrong": "The count covers the input of one request. It says nothing about the later turns, where a longer job adds its cost.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": ["S56"]
+    },
+    {
+      "point": "Use the cost of a high-percentile call in place of the average, so that the forecast allows for the most expensive calls as well.",
+      "why_wrong": "The forecast would still assume a fixed number of calls, so it would fall behind again as jobs get longer.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": ["S32"]
+    },
+    {
+      "point": "Update the expected number of users each week from recent sign-ups, so that the forecast follows growth in the user base more closely.",
+      "why_wrong": "The number of users already matches the plan, so it does not explain the gap.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (count the opening prompt): ruled out by the loop of many calls. Right if each job were a single request with a long input.",
+    "Wrong option (high-percentile call): ruled out by the fixed number of calls that stays in the forecast. Right if the number of calls were stable and only their size varied.",
+    "Wrong option (update the number of users): ruled out by the number of users matching the plan. Right if sign-ups had passed the plan.",
+    "Do not write in the stem that longer jobs make more calls or that the history is sent again.",
+    "Give no amounts, prices, or number of turns. Nothing is calculated.",
+    "Not offered, can be defended for the near term: updating the average cost of a call and the number of calls from recent data.",
+    "ccdvp-og-1.3-002 compares designs by cost per finished job, and ccdvp-og-2.2-009 estimates a limit. This item is about what drives a spend forecast."
+  ]
+}
