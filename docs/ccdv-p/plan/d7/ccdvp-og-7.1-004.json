@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-7.1-004",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "coding-agents",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A team runs Claude Code unattended on a build host that also deploys to production, so the host holds production credentials and can reach the production database. Claude's shell commands run in the built-in Bash sandbox, which allows network access only to package registries. The agent also uses several local MCP servers, hooks, and documentation sites. It needs only test data, but in a test, a query through one of the MCP servers returned rows from the production database.",
+  "keep": [
+    "The build host holds production credentials and can reach the production database.",
+    "Only shell commands run in the Bash sandbox, limited to package registries.",
+    "The agent uses several local MCP servers, hooks, and documentation sites, and needs only test data.",
+    "In a test, a query through one MCP server returned production rows."
+  ],
+  "withhold": [
+    "That MCP servers and hooks run outside the Bash sandbox.",
+    "That a boundary has to surround the whole agent."
+  ],
+  "question": "Which change best keeps production out of the whole agent's reach without taking away its tools and web access?",
+  "tests": "Sandboxing without exposing production systems: a sandbox around shell commands does not contain the other processes that the agent uses, such as MCP servers and hooks. The boundary must surround the whole agent, with no production route or credential inside.",
+  "correct": [
+    {
+      "point": "Run Claude Code, its MCP servers, and its hooks in a container with no production credentials and an allowlist for outbound traffic.",
+      "basis": [
+        "S172",
+        "S171",
+        "S122"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a rule to the Bash sandbox that denies the database's address and the credential files, so that the agent cannot reach production.",
+      "why_wrong": "The Bash sandbox covers shell commands only. The rows were read through an MCP server, which runs outside it.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S172",
+        "S171"
+      ]
+    },
+    {
+      "point": "Run Claude Code in a container that shares the host's network and environment settings, so that every tool and web lookup keeps working.",
+      "why_wrong": "The tools keep working, but the container still has the production credentials and a route to the database.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S122"
+      ]
+    },
+    {
+      "point": "Connect that MCP server to a test database with its own login, so that the agent's queries no longer return production rows.",
+      "why_wrong": "This closes one path. The other MCP servers and the hooks still run on a host that has production credentials and access.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S172"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Choose a sandbox environment",
+      "url": "https://code.claude.com/docs/en/sandbox-environments.md"
+    },
+    {
+      "title": "Claude Code: Bash sandboxing overview",
+      "url": "https://code.claude.com/docs/en/sandboxing.md"
+    },
+    {
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (tighter Bash sandbox): ruled out because the sandbox does not cover MCP servers. Right if a shell command had reached the database.",
+    "Wrong option (container with the host's network and settings): keeps the tools, but ruled out because production stays within reach. Right if the host had no production access.",
+    "Wrong option (test database for one server): ruled out by \"the whole agent's reach\" in the question and by the other servers and hooks. Right if that server were the only process outside the sandbox.",
+    "Not offered, the same idea: a virtual machine, another host without production access, or the sandbox runtime around the whole process.",
+    "Do not present the Bash sandbox alone as a boundary.",
+    "Not about skipping permission prompts, and no hostile text (ccdvf2612-og-7.2-001 and 005)."
+  ]
+}
