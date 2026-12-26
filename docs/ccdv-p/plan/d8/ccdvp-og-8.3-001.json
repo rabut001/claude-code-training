@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-8.3-001",
+  "domain": "d8",
+  "ts": "8.3",
+  "setting": "coding-agents",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A team leaves Claude Code running overnight, with nobody watching, to upgrade a service to a new version of its web framework. The run was started with the `/goal` command, and the goal was that the upgrade is complete and all tests pass. By morning, the goal had been marked as met. The transcript shows a test run with several failures, then more edits, and then a message in which Claude says that all tests now pass. When an engineer runs the same tests on the last commit, some of them still fail.",
+  "keep": [
+    "The goal already said that all tests pass.",
+    "The order in the transcript: a test run with failures, more edits, then only Claude's statement that all tests pass. No test run follows the last edits.",
+    "The goal was marked as met, although some tests still fail on the last commit."
+  ],
+  "withhold": [
+    "What the goal evaluator reads, and that it calls no tools.",
+    "That no test ran after the last edits, as a conclusion. Show only the order of events."
+  ],
+  "question": "Which change best keeps the next run from being marked as met while tests still fail?",
+  "tests": "Agents running toward goals: after each turn, a separate model judges the goal only from what the conversation shows. It runs nothing and opens no files, so the goal must require evidence that the working agent has to produce in the conversation.",
+  "correct": [
+    {
+      "point": "Rewrite the goal to require a full test run after the last edit, with output in the session that shows a clean exit.",
+      "basis": [
+        "S134"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have a more capable model judge whether the goal is met, so that it inspects the changed code before it returns a verdict.",
+      "why_wrong": "The evaluator calls no tools, whichever model it is. A stronger model still cannot open the code or run the tests.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S134"
+      ]
+    },
+    {
+      "point": "Have Claude keep the status of every test in a repository file, so that the model judging the goal can check that file.",
+      "why_wrong": "The evaluator does not read files on its own, and the file would hold the same unproven claim.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S134"
+      ]
+    },
+    {
+      "point": "Extend the goal to require a closing report in which Claude confirms, for each part of the service, that its tests pass.",
+      "why_wrong": "A longer statement by the working agent is still only a statement. The run already ended on one that was false.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S134"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Keep Claude working toward a goal",
+      "url": "https://code.claude.com/docs/en/goal.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: the goal names a check and asks for its output, so a missing or failing run cannot count as met. The evaluator is still a model reading a transcript, so do not claim a guarantee.",
+    "Wrong option (more capable model): fails because the evaluator calls no tools. Right if the output were in the transcript and the evaluator had misread it.",
+    "Wrong option (status file): fails because the evaluator opens no files. Right as a progress record for a later session.",
+    "Wrong option (closing report): fails because the statement is what misled the evaluator. Right if the team wanted a summary for people to read.",
+    "Not offered, also correct: a Stop hook that runs the tests with a script.",
+    "Not offered, a different job: CI on the branch. It finds the failures later but does not change when the goal counts as met.",
+    "Do not write that the tests fail only in CI. A difference between environments would then be a second explanation.",
+    "Do not write that Claude could not run the tests. The earlier test run in the transcript shows that it could.",
+    "In the options, call it the model that judges the goal, not 'the evaluator': the question does not introduce that word. Do not say what that model reads."
+  ]
+}

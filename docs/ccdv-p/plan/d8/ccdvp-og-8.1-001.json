@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-8.1-001",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team uses a fleet of coding agents to port a large, working C program to Rust. Each Rust module keeps the C interface of the module it replaces. Every agent works in its own clone of one shared repository and merges its fixes there. To check a fix, an agent can only build the whole port and run it on a reference input, and the run ends at the first crash. The team doubled the number of agents, but the port moved no faster. Traces show that at any moment almost all the agents are debugging the same crash. When an agent merges, it keeps its own fix and drops the one that another agent has just merged.",
+  "keep": [
+    "The only check covers the whole port, and its run ends at the first crash.",
+    "Each Rust module keeps the C interface of the module it replaces.",
+    "Almost all the agents are debugging the same crash, and each one keeps its own fix over the others' when it merges.",
+    "Doubling the number of agents did not speed up the port."
+  ],
+  "withhold": [
+    "That there is only one piece of work available at a time.",
+    "That the check, not the number of agents or their coordination, limits the parallel work."
+  ],
+  "question": "Which change would best let the additional agents speed up the port?",
+  "tests": "Task decomposition: more agents add speed only when each one has a different piece of work that it can check on its own. When one check shows the whole fleet the same failure, change the check so that it gives each agent a different failure.",
+  "correct": [
+    {
+      "point": "Test each agent's work by running the original C program with a few Rust modules linked in, different ones per agent.",
+      "basis": [
+        "S220"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Let an agent debug a crash only after it has claimed that crash with a lock file that it commits to the shared repository.",
+      "why_wrong": "The check shows one crash at a time, so after the first claim the other agents have nothing to claim. Duplicate work stops, but the port is no faster.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S220"
+      ]
+    },
+    {
+      "point": "Send each fix through a pull request that reruns the reference input, so that merging it cannot undo another agent's fix.",
+      "why_wrong": "Fixes would no longer be overwritten, but almost all the agents would still be fixing the same crash.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S220"
+      ]
+    },
+    {
+      "point": "Write every run's stack trace and the fixes tried so far to a shared log, so that agents debug with more evidence.",
+      "why_wrong": "The log helps with the one crash that everyone is already debugging. It gives no agent a different piece of work.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S220"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building a C compiler with parallel Claudes",
+      "url": "https://www.anthropic.com/research/building-c-compiler"
+    }
+  ],
+  "avoid": [
+    "Correct option: the modules keep their C interfaces, so a few Rust modules can be linked into the working C program. This fact makes the option feasible; keep it neutral in the stem.",
+    "Wrong option (lock file): ruled out by 'the run ends at the first crash'. Right if the check listed many separate failures.",
+    "Wrong option (pull requests): ruled out by 'almost all the agents are debugging the same crash'. Right if agents had different work and only lost it by overwriting.",
+    "Wrong option (shared log): ruled out by the same fact. Right if agents in turn took up one hard bug and repeated failed attempts.",
+    "Closed in the situation: collecting every error from one run. The check runs the program and ends at a crash, so later failures are not visible.",
+    "Not offered, the same idea as the correct option: separate tests for each module.",
+    "Not offered, partly effective: giving each agent its own modules to edit, without a way to check them separately.",
+    "Not offered: worktrees. Every agent already has its own clone.",
+    "Do not say in the stem that the work is not divided, or that all agents share one task.",
+    "Source case: a compiler project in S220. Do not use a compiler, the Linux kernel, or its agent count."
+  ]
+}

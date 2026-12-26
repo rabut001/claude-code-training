@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-8.4-003",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "shared-gateway",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A company runs an LLM gateway for Claude Code. The gateway holds the provider credential, stops requests from a team that has used up its budget, and logs each developer's usage. Managed settings on every company machine give Claude Code the gateway's address, and most developers work through it. Some developers have instead configured Claude Code on their company machines to call Claude through their personal cloud provider accounts. The gateway's logs show nothing from those sessions. The company wants all use of Claude Code on its machines to stay within the team budgets and to appear in the gateway's logs.",
+  "keep": [
+    "The gateway enforces budgets and logs usage.",
+    "Managed settings already give every machine the gateway's address.",
+    "Some sessions on company machines go to the developers' personal cloud provider accounts, and the gateway's logs show nothing from them.",
+    "Both budgets and logs must cover all use."
+  ],
+  "withhold": [
+    "That the gateway cannot control traffic that does not reach it.",
+    "That giving an address does not forbid other destinations."
+  ],
+  "question": "Which approach best meets this requirement?",
+  "tests": "Gateway routing: a gateway can limit and log only the traffic that reaches it, so the rule that nothing goes elsewhere has to be enforced on the client, in managed settings.",
+  "correct": [
+    {
+      "point": "In managed settings, allow the gateway as the only provider, so that Claude Code refuses any session that is set to call another endpoint.",
+      "basis": [
+        "S157",
+        "S150"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "At the gateway, require company sign-in and issue each developer a separate credential, so that every request counts against the right person's team.",
+      "why_wrong": "The sessions in question never call the gateway, so its sign-in does not affect them.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S157"
+      ]
+    },
+    {
+      "point": "Through managed settings, export usage telemetry from Claude Code on every machine, so that sessions outside the gateway are recorded alongside the others.",
+      "why_wrong": "The company would see the usage in its telemetry, not in the gateway's logs, and nothing would stop those sessions when a team's budget runs out.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Connect the gateway to the same cloud provider as a second upstream, so that developers who prefer that provider can reach it through the gateway.",
+      "why_wrong": "It gives developers another reason to use the gateway, but their sessions can still go straight to their personal accounts.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S157"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Other LLM gateways",
+      "url": "https://code.claude.com/docs/en/llm-gateway.md"
+    },
+    {
+      "title": "Claude Code: Set up Claude Code for your organization",
+      "url": "https://code.claude.com/docs/en/admin-setup.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (sign-in and credentials at the gateway): ruled out by 'The gateway's logs show nothing from those sessions'. Right if requests reached the gateway but could not be traced to a person.",
+    "Wrong option (telemetry export): ruled out by the budget half of the requirement. Right if the company only needed to see all usage.",
+    "Wrong option (second upstream): ruled out because the direct route stays open. Right if the gateway had to offer a model or region that only that provider has.",
+    "Not offered, also correct: blocking outbound network traffic to other providers, or clearing the provider variables through managed settings.",
+    "Do not offer the login keys: they concern which account signs in, not where requests go.",
+    "Do not decide by a setting's name. Give the effect in the option; the explanation may name `allowedProviders`.",
+    "Do not write in the stem that the gateway cannot see or limit these sessions. The empty logs are enough.",
+    "Stay away from what a gateway must forward (2.3)."
+  ]
+}

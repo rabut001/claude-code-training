@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-8.4-004",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "coding-agents",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A platform team is about to write an MCP allowlist for Claude Code, and first it wants the names of the MCP servers that developers already use. Managed settings on every machine turn on OpenTelemetry export, so that metrics and events go to the company's own collector. The collector is approved to hold commands and tool arguments, but not the text of conversations. Events arrive from every machine. However, whenever Claude calls a tool on a server that a developer added, the event gives the tool's name only as `mcp_tool`, and no server name.",
+  "keep": [
+    "The aim is to learn which MCP servers are in use, by name, before the allowlist is written.",
+    "Export already works from every machine.",
+    "The collector may hold commands and tool arguments, but not the text of conversations.",
+    "Calls to servers that developers added all show the same tool name."
+  ],
+  "withhold": [
+    "That tool and server names are left out by default.",
+    "That a setting adds them."
+  ],
+  "question": "Which action best gives the team these names?",
+  "show": [
+    "mcp_tool"
+  ],
+  "tests": "Telemetry: Claude Code's events leave out MCP server names, tool names and arguments unless tool details are turned on, and that content needs a collector approved to hold it.",
+  "correct": [
+    {
+      "point": "Turn on tool details for the telemetry, so that events carry the server name, the tool name and the arguments of each MCP call.",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Turn on logging of raw API bodies, so that the team can read each tool call and its server from the full requests and responses.",
+      "why_wrong": "The bodies include the conversation history, which this collector is not approved to hold.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Leave the export as it is and query the MCP connection events instead, since they record each server at the moment it connects.",
+      "why_wrong": "Under the present settings, those events also leave out the server's name. They give the status, the transport and the scope.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S160"
+      ]
+    },
+    {
+      "point": "Add each team's name as a resource attribute on the telemetry, so that the generic events can be split by the team they come from.",
+      "why_wrong": "It shows which team made the calls, but the servers stay unnamed.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (raw API bodies): ruled out by 'not the text of conversations'. Right if the team had to debug full requests and the collector could hold them.",
+    "Wrong option (connection events): ruled out because those events leave out the server name under the same default. Right if the team wanted to count connection failures.",
+    "Wrong option (resource attribute): ruled out because the aim is server names, not teams. Right if usage had to be divided among teams.",
+    "Not offered, also gives the names: a managed hook that records each tool call, or the beta trace export, whose spans carry tool names.",
+    "Do not offer logging of user prompts: it breaks the same condition as raw API bodies.",
+    "Do not write in the stem that names are left out by default or hidden for privacy.",
+    "Do not decide by the variable's name. The explanation may name `OTEL_LOG_TOOL_DETAILS`.",
+    "The allowlist itself, and how it matches servers, is another item in this skill. Do not say that names are enough to write the list.",
+    "Stay away from records of denied calls (7.3) and from the design of a product's own traces (3.1)."
+  ]
+}

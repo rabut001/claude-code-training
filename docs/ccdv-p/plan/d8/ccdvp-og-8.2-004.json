@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-8.2-004",
+  "domain": "d8",
+  "ts": "8.2",
+  "setting": "coding-agents",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A team's coding agents open more pull requests than its engineers can review. To cut the queue, the team added a classifier, a call to Claude that reads each pull request's description and diff and rates the change as routine or risky. A routine change merges as soon as its tests pass, and a risky one waits for an engineer's approval. Last week an agent changed a file in the payments folder, which holds all of the team's payment code, and described the change as a small cleanup. The classifier rated it routine, and it merged with no approval, although it altered how refunds are calculated. The team requires an engineer to approve every change to payment code, and it still needs routine changes elsewhere to merge without waiting.",
+  "keep": [
+    "The classifier reads the description and the diff, and its rating decides whether an engineer must approve.",
+    "The payments folder holds all of the payment code; the change there was described as a small cleanup.",
+    "Both needs: an engineer approves every payment change; routine changes elsewhere do not wait."
+  ],
+  "withhold": [
+    "That a model's rating should not be able to remove a required approval.",
+    "That the description influenced the rating."
+  ],
+  "question": "Which change best meets both needs?",
+  "tests": "Human oversight design where generation outpaces review: a model's rating may sort the ordinary work, but it must not lower the approval that sensitive code needs. A fixed rule on file paths sets that minimum, because it does not depend on the model's judgment.",
+  "correct": [
+    {
+      "point": "Require an engineer's approval for any change in the payments folder by a fixed path rule, and use the rating only for other files.",
+      "basis": [
+        "S145",
+        "S143"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the classifier only the diff and not the description, so that it rates what the code does and not what the agent says about it.",
+      "why_wrong": "One misleading input is gone, but the approval for payment code would still depend on the model rating each change correctly.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S145"
+      ]
+    },
+    {
+      "point": "Have the classifier report its confidence with each rating, and send every routine rating with low confidence to an engineer for approval.",
+      "why_wrong": "The classifier can be confident and wrong, so a payment change could still merge with no approval.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    },
+    {
+      "point": "Require an engineer's approval for every pull request, and show the classifier's rating to the engineer to help decide what to read first.",
+      "why_wrong": "Payment changes would be covered, but routine changes would wait again in the queue that the engineers cannot clear.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S143"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Claude Approvals and your GitHub rules",
+      "url": "https://code.claude.com/docs/en/approvals-github-rules.md"
+    },
+    {
+      "title": "Claude Code: Claude Approvals",
+      "url": "https://code.claude.com/docs/en/approvals.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (diff only), the most tempting: ruled out by 'requires an engineer to approve every change to payment code', since the rating still decides. Right if the aim were only a more accurate rating.",
+    "Wrong option (confidence): right if some wrong ratings on payment code were acceptable.",
+    "Wrong option (approve everything): ruled out by 'routine changes elsewhere to merge without waiting'. Right if the engineers could review every change.",
+    "Not offered, as good as the correct option: a code-owner rule on the payments folder; it is the same fixed rule.",
+    "The description is careless, not hostile. Do not suggest an attack or prompt injection (7.2).",
+    "Do not write in the stem that the classifier was misled by the description.",
+    "8.2-003 asks whose approval counts; this item asks what decides that an approval is needed. Do not mention service accounts here.",
+    "Stay away from CCAR-P 2612 sample 3: the subject is code changes before a merge, not approvals at every stage of an agent's flow."
+  ]
+}

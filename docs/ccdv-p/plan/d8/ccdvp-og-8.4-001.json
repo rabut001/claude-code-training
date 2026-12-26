@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-8.4-001",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "mcp-service",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A company's developers use Claude Code, and each developer adds the remote MCP servers they need from a list that the security team has reviewed. Managed settings on every machine hold an MCP allowlist, which gives each reviewed server by its name. The allowlist is locked, so that entries in a developer's own settings do not count. A check of one machine found that Claude Code had been calling tools on a remote server that nobody had reviewed. In that developer's configuration, the server is registered under the name of a reviewed one.",
+  "keep": [
+    "Developers add the servers they need themselves, from a reviewed list.",
+    "The allowlist gives each reviewed server by name, and it is already locked to managed settings.",
+    "The unreviewed remote server was registered under a reviewed server's name."
+  ],
+  "withhold": [
+    "That the person who adds a server chooses its name.",
+    "That a name does not show where a server connects."
+  ],
+  "question": "Which change best keeps Claude Code from using MCP servers that nobody has reviewed?",
+  "tests": "MCP allowlists: a server's name is a label chosen by whoever adds it, so an allowlist has to match what the server connects to (its URL, or the exact command for a local server).",
+  "correct": [
+    {
+      "point": "Replace the names in the managed allowlist with each reviewed server's URL, so that a server loads only from a reviewed address.",
+      "basis": [
+        "S153"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the address of the server that was found to the managed denylist, since a denied server stays blocked even when the allowlist permits it.",
+      "why_wrong": "It blocks one address. The next unreviewed server registered under a reviewed name still loads.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S153"
+      ]
+    },
+    {
+      "point": "Deploy a managed hook that runs before each MCP tool call and blocks the call if the server name in the tool's name is not on the reviewed list.",
+      "why_wrong": "The tool's name carries the same label that the developer gave the server, so the hook sees a reviewed name and lets the call through.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S153",
+        "S167"
+      ]
+    },
+    {
+      "point": "Add a managed permission rule that asks for confirmation before every MCP tool call, so that no server is used without a person seeing it.",
+      "why_wrong": "The person who confirms is the developer who added the server, and nothing in the rule separates reviewed servers from the others.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S153"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Control MCP server access for your organization",
+      "url": "https://code.claude.com/docs/en/managed-mcp.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (denylist): ruled out by the aim, which is every unreviewed server, not the one found. Right if one known server had to be blocked and all others were allowed.",
+    "Wrong option (hook on the server name): ruled out by 'registered under the name of a reviewed one'. Right if the hook had to limit which tools of a trusted server may run.",
+    "Wrong option (confirmation): ruled out because the developer who added the server is the one who confirms. Right if a reviewed server had a risky tool that a developer should see before each call.",
+    "Do not offer locking the allowlist to managed settings: it is already locked.",
+    "Not offered, also blocks the server: a fixed set through managed-mcp.json, or providing every reviewed server from managed settings. Both give up letting developers choose the servers they need.",
+    "Not offered, about as good as the correct option: distributing the servers only through a company plugin marketplace with user-added servers turned off, or a network filter on MCP addresses.",
+    "Do not say in the stem that the developer chose the name, or that the address differs from the reviewed one.",
+    "Keep to remote servers. The explanation may add that local servers are matched by their exact command.",
+    "Stay away from a reviewed server whose tool descriptions change later (7.2)."
+  ]
+}
