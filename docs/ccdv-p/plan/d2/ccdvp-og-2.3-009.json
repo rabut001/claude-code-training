@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-2.3-009",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "chat-assistant",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A chat assistant keeps each conversation's history itself and sends all of it to the Messages API with every request, including Claude's thinking blocks. The team is rolling out a new system prompt with reworded tool descriptions, on the same model. To compare the two versions before going further, a router picks the new version for a small share of requests, one request at a time. Each version passed its tests on complete conversations. In the rollout, short conversations look fine, but many long ones fail with a 400 error or change style partway through.",
+  "keep": [
+    "The application sends the whole history itself, including Claude's thinking blocks.",
+    "The model stays the same, and the system prompt and tool descriptions change.",
+    "The router picks a version for each request.",
+    "Two symptoms in long conversations: a 400 error, and a change of style partway through."
+  ],
+  "withhold": [
+    "That one conversation is served by both versions.",
+    "That thinking blocks are checked against the system prompt and tools that they were produced with."
+  ],
+  "question": "Which change to the rollout best fixes this?",
+  "tests": "Progressive rollout: assign a version to each conversation, not to each request. The history that the application sends back belongs to the system prompt and tools that it was built with.",
+  "correct": [
+    {
+      "point": "Pick the version once per conversation, at its start, so that the history always goes with one prompt and tool set.",
+      "basis": [
+        "S79",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove Claude's thinking blocks from the history before each request, so that both versions accept any conversation.",
+      "why_wrong": "The errors stop, but the two versions still alternate within a conversation, so the style still changes, and Claude loses its earlier reasoning.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S79"
+      ]
+    },
+    {
+      "point": "Send a request that fails on the new version again with the old one, which users relied on before the rollout began.",
+      "why_wrong": "The versions are still mixed within a conversation. The style still changes, and the history can hold thinking from the new version, which the old one fails on.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S79"
+      ]
+    },
+    {
+      "point": "Move all requests to the new version at the same moment, so that the router no longer mixes two versions.",
+      "why_wrong": "Every conversation that is running at that moment changes version partway through, and there is no longer a small share to compare.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S79"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prefix checks on thinking blocks",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md"
+    },
+    {
+      "title": "Managed Agents: Start a session",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (remove thinking): the most tempting one for people who know the check. Fails on the change of style. Right if the application had to trim old turns and only the error mattered.",
+    "Wrong option (send again with the old version): fails because the versions stay mixed. Right if the new version failed on single requests without a history.",
+    "Wrong option (all at once): fails for running conversations and ends the comparison. Right for independent, single-turn requests when no comparison is needed.",
+    "Not offered, nearly as good: picking the version by user. It would change running conversations only when the rollout starts or the share grows.",
+    "Not offered: adding the new instructions as a message at the end of a running conversation. It avoids the error, but the style would still change partway through.",
+    "Not offered, hides the error: the setting that drops thinking blocks that fail the check.",
+    "Say that the application sends the history itself and that the model does not change. A changed model alone does not fail this check.",
+    "Do not explain why the 400 error occurs. The question note or explanation should say what the check is."
+  ]
+}
