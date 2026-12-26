@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.1-007",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "web-application",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A web application uses a small, fast model to screen each user message before it goes to Claude. On a labeled test set, the current strict threshold stops almost all harmful messages but also blocks many harmless ones. A looser threshold blocks far fewer harmless messages but lets many harmful ones through. A larger model makes far fewer errors of both kinds, but it is noticeably slower. Most messages pass the current check, and they must keep reaching Claude as quickly as now.",
+  "keep": [
+    "Each message is screened before it goes to Claude.",
+    "The strict threshold blocks many harmless messages; the looser one lets many harmful ones through.",
+    "The larger model makes fewer errors of both kinds but is slower.",
+    "Most messages pass the current check and must reach Claude as quickly as now."
+  ],
+  "withhold": [
+    "That moving one threshold trades one error for the other.",
+    "That a second check on flagged messages reduces false alarms without slowing the rest."
+  ],
+  "question": "Which design best reduces wrongly blocked messages while still stopping most harmful ones?",
+  "tests": "False-positive and false-negative tuning: one threshold moves the two errors in opposite directions. A strict fast check followed by a careful check of only the flagged items reduces false alarms, and the items that pass are not slowed.",
+  "correct": [
+    {
+      "point": "Keep the strict threshold, and have the larger model make the final decision on the messages that the small model flags.",
+      "basis": [
+        "S211",
+        "S228"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set the threshold between the two tested values, at the point where the labeled set shows the fewest total errors.",
+      "why_wrong": "One threshold still trades one error for the other: fewer harmless messages are blocked, and more harmful ones get through.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S211"
+      ]
+    },
+    {
+      "point": "Use the larger model instead of the small one for every message, so that both kinds of error go down together.",
+      "why_wrong": "Accuracy improves, but every message waits for the slower model, including the many that pass quickly today.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S211",
+        "S228"
+      ]
+    },
+    {
+      "point": "Use the looser threshold, and have the larger model check the messages that pass, so that it catches the harmful ones.",
+      "why_wrong": "Most messages pass, so most of them would wait for the slower model.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S211",
+        "S228"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built Claude Code auto mode",
+      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+    },
+    {
+      "title": "Anthropic: Next-generation Constitutional Classifiers",
+      "url": "https://www.anthropic.com/research/next-generation-constitutional-classifiers"
+    }
+  ],
+  "avoid": [
+    "Wrong option (middle threshold): ruled out because one threshold moves the two errors in opposite directions. Right if some rise in missed harmful messages were acceptable.",
+    "Wrong option (larger model for every message): ruled out by the speed that passing messages must keep. Right if no user were waiting.",
+    "Wrong option (loose threshold, then check what passes): ruled out by the same fact, because most messages pass. Right if only a few messages passed the first check.",
+    "Not offered: training or prompting the small model better, which can also help but has no evidence here.",
+    "Running the larger model while Claude answers is closed by the fact that each message is screened before it goes to Claude.",
+    "Write rates in words. Do not use the percentages in S211 and S228.",
+    "The screening call itself is never declined here (ccdvf2612-og-7.1-001)."
+  ]
+}
