@@ -10,22 +10,22 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A publisher of industrial standards runs an assistant that answers engineers' questions from its 9,000 standards. A first search compares the meaning of the question with every passage and returns the 100 closest as candidates. The ten that rank highest go to a model, which writes the answer from them alone. The team tested the assistant on 500 questions for which the right passage is known. That passage was among the candidates for 365 questions, and among the ten passed on for 356. The assistant answered 340 questions correctly, all of them among those 356. In a trial in which the first search returned 300 candidates, the right passage was among them for 9 more questions. About 80% of the questions that the assistant got wrong used factory-floor words for things that the standards call by formal terms. The publisher has a glossary that pairs the two. A developer now proposes adding a reranker, a second model that reads the question together with each candidate and chooses the ten to pass on.",
+  "situation": "A documentation assistant uses hybrid search: it merges keyword and embedding results into one long list of candidates and, to keep prompts short, passes only the first few to Claude, which answers from them. The team runs the assistant on a test set of questions for which the correct passage is known. The correct passage is almost always among the candidates, but it is often too far down the list to be passed on. When the correct passage does reach Claude, the answer is almost always correct.",
   "keep": [
-    "The three steps: a first search returns 100 candidates by meaning, the ten that rank highest are passed on, and a model answers from those ten alone.",
-    "The counts for the same 500 questions: 365 among the candidates, 356 among the ten, 340 answered correctly, and 9 more found when the first search returned 300 candidates.",
-    "About 80% of the wrongly answered questions used factory-floor words, and a glossary pairs them with the standards' formal terms.",
-    "What the reranker does: it reads the question with each candidate and chooses the ten."
+    "Hybrid search merges keyword and embedding results into one long list of candidates.",
+    "Only the first few candidates are passed to Claude, to keep prompts short.",
+    "The correct passage is almost always among the candidates, but often too far down the list to be passed on.",
+    "When the correct passage reaches Claude, the answer is almost always correct."
   ],
   "withhold": [
-    "That most of the wrong answers are lost at the first search, and how many are lost at each step.",
-    "The most that each option could gain."
+    "That the answers are lost at the ranking stage, and not in the first search or in generation.",
+    "What a reranker can and cannot do."
   ],
-  "question": "Which change would most effectively raise the number of correct answers?",
-  "tests": "Fix a retrieval failure where the right passage is lost. When the first search misses passages because questions use other words, bridge the two vocabularies in that search. A reranker, a larger passed set or a better answering step cannot use a passage that the first search never returned.",
+  "question": "Which change would most improve the answers?",
+  "tests": "Hybrid search and reranking: the first search finds the candidates, and a reranker reorders the ones it is given. When the correct passage is among the candidates but ranks too low to be passed on, fix the order, not the search or the answering step.",
   "correct": [
     {
-      "point": "Use the glossary in the first search to match factory-floor words in questions with the formal terms in passages, so that those passages are found.",
+      "point": "Add a reranker that scores all the candidates against the question, so that the few passed to Claude are the most relevant ones.",
       "basis": [
         "S01",
         "S204"
@@ -34,17 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "Add the proposed reranker over the 100 candidates, so that a passage written in formal terms can be matched to a question asked in factory-floor words.",
-      "why_wrong": "The right passage is among the candidates for only 365 questions, and for 356 of them it already reaches the model. The reranker can rescue at most 9 more.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
-      "basis": [
-        "S204"
-      ]
-    },
-    {
-      "point": "Have the first search return 300 candidates and pass the best 30 to the model, so that passages written in formal terms are not cut off.",
-      "why_wrong": "With 300 candidates, the first search finds the right passage for only 9 more questions, and the wider passed set can add at most the 9 that miss the ten now.",
+      "point": "Retrieve a longer list of candidates, so that the correct passage is found for more of the questions.",
+      "why_wrong": "The correct passage is already among the candidates for almost every question. A longer list leaves it just as far down.",
       "kind": "judgment",
       "trap": "more-capacity",
       "basis": [
@@ -52,12 +43,21 @@
       ]
     },
     {
-      "point": "Give the glossary to the answering model along with the ten passages, so that it can match factory-floor words to the formal terms in them.",
-      "why_wrong": "The model already answers 340 of the 356 questions for which it receives the right passage. The glossary at this step can rescue at most 16.",
+      "point": "Add a short description of its source document to each chunk before indexing, so that searches can find chunks that lack context.",
+      "why_wrong": "This helps searches find passages that they miss, but they already find the correct one almost every time. The loss comes later, in the order of the candidates.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude quote a supporting passage before it answers, so that each statement is based on the passages it received.",
+      "why_wrong": "When Claude receives the correct passage, it already answers correctly. It cannot quote a passage that was not passed on.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": [
-        "S204"
+        "S69"
       ]
     }
   ],
@@ -68,20 +68,14 @@
     }
   ],
   "avoid": [
-    "Arithmetic, where the right passage or answer is lost: 500 - 365 = 135 at the first search; 365 - 356 = 9 in choosing the ten; 356 - 340 = 16 in answering; 135 + 9 + 16 = 160.",
-    "Correct option, arithmetic: at most 9 + 16 = 25 of the wrong answers arise after the first search, and about 80% of 160 = 128 used factory-floor words, so at least 128 - 25 = 103 of those fail at the first search.",
-    "Wrong option (reranker), arithmetic: at most 365 questions could be answered correctly. Right if the passage were among the candidates for nearly all questions and often missing from the ten.",
-    "Wrong option (300 candidates, pass 30), arithmetic: at most 365 + 9 = 374 questions could be answered correctly. Right if the trial had found most of the missing passages.",
-    "Wrong option (glossary for the answering model), arithmetic: at most 356 questions could be answered correctly. Right if the model often failed on questions for which it had the right passage.",
-    "The trial with 300 candidates also closes 'more candidates plus a reranker'. Do not drop it.",
-    "Correct option, scope: it turns on the stage at which the glossary is used, not on how. Adding the formal terms to each question before the search, and adding the factory-floor words to each passage before it is indexed, are both ways to carry it out. Do not name either one in an option.",
-    "Correct option, source: S01 for the diagnosis by stage. S204 adds context specific to each passage to the text that the first search uses, and suggests a glossary of key terms in the prompt that writes this context. It does not describe adding terms to the question.",
-    "Not offered, not simpler: an embedding model fitted to engineering text. The whole collection would have to be embedded again, and nothing shows that the model would know these factory-floor words.",
-    "Not offered, not simpler: letting the assistant reword the question and search again. It adds a model call and a second search to each question, and with the glossary it is the correct option carried out later.",
-    "Not offered, closed by the wording: adding a keyword search. The question and the passage use different words for the same thing.",
-    "Not offered, weaker: giving engineers the glossary so that they ask in formal terms. It works only when each engineer looks the words up.",
-    "Not offered, closed by the 9,000 standards: putting the whole collection in the prompt.",
-    "Do not say in an option how many questions it could rescue, and do not name the step at which most passages are lost.",
-    "Do not make it a search for clause numbers or in contracts (ccarp2612-og-4.5-001), or for codes and part numbers (another angle of this skill)."
+    "Wrong option (longer list): ruled out by 'almost always among the candidates'. Right if the correct passage were often just outside the list.",
+    "Wrong option (source description on each chunk): ruled out by the same fact. Right if the searches missed passages because chunks had lost the name or subject of their document.",
+    "Wrong option (source description on each chunk): keep it a description of the source document, the same for every chunk of that document. Context written for each single chunk also raises its rank (S204), so it would come close to the correct option.",
+    "Wrong option (quote first): ruled out by 'when the correct passage does reach Claude, the answer is almost always correct'. Right if answers went beyond passages that Claude had received.",
+    "Not offered, closed by 'to keep prompts short': passing many more of the candidates to Claude. Do not drop that phrase.",
+    "Not offered, a weaker form of the correct option: changing the weights with which the keyword and embedding results are merged. It moves every question's results at once and does not judge a candidate against the question.",
+    "Do not explain in the question text what a reranker does, and do not name the ranking stage as the problem.",
+    "Do not add figures for the candidates, the passages passed on, or the scores.",
+    "Do not add a proposal to use a reranker: the reversed case, in which the passage is not among the candidates, is not used in this domain."
   ]
 }
