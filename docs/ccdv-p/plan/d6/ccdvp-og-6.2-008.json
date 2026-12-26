@@ -1,0 +1,77 @@
+{
+  "id": "ccdvp-og-6.2-008",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "web-application",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A web application answers its users' questions with Claude and streams each answer to the page. Every request carries the same long instructions, marked for prompt caching, followed by the user's question. The team has a target for time to first token, which it measures from the moment the backend sends the request to Claude. Through busy hours, requests meet the target. The ones that miss it have one thing in common: each is the first request after a quiet period. The usage data for these slow requests shows the instructions as cache writes, with no cache reads. The requests that follow, which come from other users, show the reverse: they read the instructions from the cache, and they meet the target.",
+  "keep": [
+    "Every request carries the same long instructions, marked for prompt caching, ahead of the user's question.",
+    "Time to first token is measured from the moment the backend sends the request to Claude.",
+    "Only the first request after a quiet period misses the target, and it shows cache writes and no cache reads.",
+    "The requests that follow come from other users, read the instructions from the cache, and meet the target."
+  ],
+  "withhold": [
+    "That a cache entry expires, or how long it lasts.",
+    "That the slow requests process the whole instructions again."
+  ],
+  "question": "What is the most likely root cause of the slow requests?",
+  "tests": "Cache checkpointing: a cached prefix that goes unused past its lifetime is gone, so the next request processes the whole prefix again before its first token; a cache write with no read is the sign.",
+  "correct": [
+    {
+      "point": "The cached instructions had gone unused for longer than their lifetime, so the request waited while Claude processed all of them again.",
+      "basis": ["S51"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The backend had scaled down while it was idle, so the request waited for a new instance to start before it could reach Claude.",
+      "why_wrong": "Time to first token is counted from the moment the backend sends the request, so a start-up wait before that is not in it. A new instance also would not turn cache reads into cache writes.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": ["S51", "S58"]
+    },
+    {
+      "point": "Several requests arrived together as traffic returned, so each one processed the instructions itself before any cached copy was ready to use.",
+      "why_wrong": "Requests sent together would all write the cache and all be slow. Here only the first one is, and the requests that follow read the cache.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": ["S51"]
+    },
+    {
+      "point": "The cache keeps a separate copy of the instructions for each user, so a user's first request processes them before later ones can reuse them.",
+      "why_wrong": "Cache entries are not separated by end user, and the following requests, from other users, read the entry that the first one wrote.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": ["S51"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Reducing latency",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by two facts, the quiet period before each slow request, and cache writes with no reads on that request.",
+    "Wrong option (scaled-down backend): ruled out because the measure starts when the backend sends the request, and because the cache reads are missing. Right if the wait were measured from the user's click and the slow requests still read the cache.",
+    "Wrong option (requests arriving together): ruled out because only the first request is slow and the ones that follow read the cache. Right if a group of requests sent at the same moment all showed cache writes and all started late.",
+    "Wrong option (a copy for each user): ruled out because the requests that follow come from other users and read the cache. Right only for a service that isolates cache entries by user, which Claude does not do.",
+    "Do not say in the question that the cache expires, how long the quiet periods last, or how long an entry lives. Give no durations.",
+    "Do not explain what a cache write or a cache read means.",
+    "Do not offer as options: a fix (pre-warming, a longer lifetime), or a cause that says the instructions differ between requests, since the question says they are the same.",
+    "Not offered, because the evidence does not rule it out as cleanly: the time to open a new connection.",
+    "Show no cost and no price. That belongs to 6.1.",
+    "Close to CCDV-F 2612 sample 2 (a breakpoint after the changing question): do not say where the breakpoint is, beyond that the instructions are marked for caching."
+  ]
+}
