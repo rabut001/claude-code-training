@@ -10,53 +10,53 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An operations agent built on Claude investigates alerts. It uses read-only tools that query logs, metrics, and the deployment history, and then reports the likely cause. Each investigation takes much longer than the team wants. In the traces, each of Claude's responses asks for several checks at once, and no check needs another's result. The spans for those checks run one after another, each starting when the one before it ends, and together they fill most of the investigation. The spans for Claude's own responses are short.",
+  "situation": "An agent on the Messages API answers operations questions with read-only tools, and engineers find it slow. The trace of a typical turn shows a short time to first token for every request, high `cache_read_input_tokens`, and several `tool_use` blocks in each of Claude's responses. The tool spans fill most of the turn, and no two of them overlap.",
   "keep": [
-    "Each of Claude's responses asks for several independent, read-only checks.",
-    "The tool spans run one after another and fill most of the investigation.",
-    "The spans for Claude's own responses are short."
+    "The tools are read-only.",
+    "Each response holds several `tool_use` blocks.",
+    "The tool spans fill most of the turn, and no two of them overlap.",
+    "A short time to first token for every request, and high `cache_read_input_tokens`."
   ],
   "withhold": [
-    "That the application's tool loop runs the calls in sequence.",
-    "That the application, not the API, decides how the calls run."
+    "That the application runs the calls one after another.",
+    "That Claude already requests the calls in parallel."
   ],
-  "question": "Which change would most shorten an investigation?",
-  "tests": "Parallel tool execution: Claude requesting several calls together does not run them together; the application decides how they run.",
+  "question": "Which change would shorten the turn the most?",
+  "tests": "Parallel tool execution: it has two halves. Claude requests independent calls together, and the application must execute them at the same time. The trace shows which half is missing.",
   "correct": [
     {
-      "point": "Have the application's tool loop run the calls in each response concurrently, so that a group of checks takes only as long as its slowest one.",
+      "point": "Execute the `tool_use` blocks of each response concurrently, and return all results in one user message.",
       "basis": [
-        "S60",
-        "S115"
+        "S60"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Instruct Claude in the system prompt to request independent checks together rather than one at a time, so that each investigation needs fewer turns.",
-      "why_wrong": "Each of Claude's responses already asks for several checks at once.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Set `disable_parallel_tool_use` to `false`, and tell Claude to request independent calls together.",
+      "why_wrong": "Several `tool_use` blocks in one response show that Claude already requests calls in parallel. The setting controls what Claude requests, not how the application executes it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S60"
       ]
     },
     {
-      "point": "Put a cache breakpoint after the system prompt and tool definitions, so that Claude has less new input to process in each request of an investigation.",
-      "why_wrong": "Claude's own spans are short; the time is in the tool spans, which caching does not touch.",
-      "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "point": "Lower the effort level, so that Claude spends less time on thinking before each group of tool calls.",
+      "why_wrong": "Effort acts on the tokens that Claude writes, and the time is in the tool spans, not in Claude's responses.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S51"
+        "S57"
       ]
     },
     {
-      "point": "Stream Claude's report to the on-call engineer, so that the first findings can be read while the rest of the report is still being written.",
-      "why_wrong": "Streaming shows the report earlier, but the checks before it take as long as before.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Add a cache breakpoint after the latest tool results, so that each request reads more from the cache.",
+      "why_wrong": "A cache read shortens the processing of the prompt. Cache reads are already high and the first token comes quickly, so there is little left to gain.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S58"
+        "S51"
       ]
     }
   ],
@@ -64,14 +64,24 @@
     {
       "title": "Claude API: Parallel tool use",
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
     }
   ],
   "avoid": [
-    "Wrong option (prompt for calls together): ruled out by 'each of Claude's responses asks for several checks at once'. Right if each response held one call (that is 6.2-001).",
-    "Wrong option (cache breakpoint): ruled out by 'the spans for Claude's own responses are short'. Right if Claude's spans were long because of a long, repeated prompt.",
-    "Wrong option (stream the report): ruled out by where the time goes, which is the checks. Right if writing a long report made the reader wait.",
-    "Not offered, about as good as the correct option: the SDK Tool Runner, async tools, one tool that runs all the checks, or subagents that each run a check.",
-    "Not offered, it would also help: making a single check faster.",
-    "Do not write that the application runs the calls in sequence; the spans show it."
+    "The English follows the approved sample 6.2-002 in docs/ccdv-p/review/harder-samples.md word for word.",
+    "Wrong option (`disable_parallel_tool_use`): ruled out by the several `tool_use` blocks in each response. Right if each response held one block for independent lookups.",
+    "Wrong option (effort): ruled out by the tool spans that fill most of the turn. Right if thinking before the calls filled the turn.",
+    "Wrong option (cache breakpoint): ruled out by the high cache reads and the short time to first token. Right if each request processed a long history again.",
+    "Do not say that the application runs the calls in sequence. The spans that do not overlap are the evidence for it.",
+    "Not offered, about as good for some tools: making the slowest tool itself faster.",
+    "Do not say how Claude's requests change over a session: that is the subject of ccdvp-og-6.2-001.",
+    "Do not write durations as figures."
   ]
 }
