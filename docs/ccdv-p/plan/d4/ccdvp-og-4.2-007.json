@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-4.2-007",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "shared-gateway",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "Several applications call Claude through a shared gateway. One of the gateway's functions lists the tasks that were agreed in a meeting, from its transcript. When many calls to Claude are failing, the gateway puts this function into a reduced mode: to make fewer calls, it processes only the first part of each transcript, and it returns the tasks found there in the usual format. During the last incident, the applications saved these short lists as complete. The users saw a banner in each application, which said only that the team was looking into the cause of a problem. They relied on the lists and missed tasks.",
+  "keep": [
+    "The gateway serves several applications, and only one function goes into the reduced mode.",
+    "The reduced mode covers only the first part of a transcript and returns its result in the usual format.",
+    "Applications saved the short lists as complete.",
+    "The banner said only that the team was looking into the cause, and users relied on the lists."
+  ],
+  "withhold": [
+    "That the applications could not tell a reduced result from a complete one.",
+    "What a useful notice contains."
+  ],
+  "question": "Which TWO changes would best help the applications and their users handle reduced results correctly?",
+  "tests": "Communication during an incident: a calling system needs a signal in the response itself, and users need the affected function, the effect on them, and what to do. A cause, proven or not, gives neither of them that.",
+  "correct": [
+    {
+      "point": "Add a field to every response that says whether the whole transcript was covered, so that an application can mark or redo a partial list.",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have the banner name the task list function, say that lists may be missing tasks, and tell users to check the transcript for now.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the banner give the suspected cause, marked as not yet confirmed, and update it whenever the investigation reaches a new finding.",
+      "why_wrong": "The cause does not tell users which function is affected or that a list may be incomplete, so they would still rely on it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Log every reduced response at the gateway, and alert the gateway team as soon as the reduced mode starts, so that it is never overlooked.",
+      "why_wrong": "The log and the alert reach only the gateway team. The applications and their users still cannot tell that a list is partial.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Describe the reduced mode in the gateway's developer guide, so that every application team knows that lists can be partial in an incident.",
+      "why_wrong": "The guide says that partial lists can occur, but not which response is one, so an application still cannot treat it differently.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    }
+  ],
+  "avoid": [
+    "The two correct options are independent: the field lets the applications stop saving partial lists as complete, and the banner lets users act. Each answers one of the two symptoms.",
+    "Wrong option (suspected cause): the most tempting one, because it looks open and informative. Right if users needed the cause to choose what to do.",
+    "Wrong option (log and alert): right if the gateway team had not known that the reduced mode was on.",
+    "Wrong option (developer guide): right only as an addition, to explain what the response field means.",
+    "The question is about handling reduced results, so the reduced mode stays. Not offered: ending the mode, a smaller backup model, more retries, or which functions to degrade (planned under 2.1).",
+    "Not offered: returning an error in place of the partial list. It ends the reduced mode.",
+    "Not offered: a sentence added to the list by a prompt. It is a weaker form of the response field.",
+    "Do not offer meetings, contact persons, or escalation."
+  ]
+}
