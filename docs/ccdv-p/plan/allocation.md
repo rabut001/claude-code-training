@@ -81,3 +81,22 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-2.4-009 | evidence | symptom | single | 12 | grounding practices | 根拠が渡っているなら、直すのは使い方 | background-jobs | trace | 正しい一節は渡っているのに、どこにもない条件が答えに足される | 検索を直す手は誤りになる。引用を付ければ必ず正しい、と書かない |
 
 数の内訳（29問）：型は symptom 12・direct 9・tradeoff 6・knowledge 2、形式は single 27・multi 2。「数値」で決まる問題は0。「ガイド外」は10問（ほかに 2.1-007 は、停止の理由の名前を出すかで決まる）。D2 の36問では、型が direct 11・symptom 16・tradeoff 7・knowledge 2、複数選ぶ問題が3問。形は mechanism 21・evidence 9・fit 6・control 0（捨てた 2.1-008 を除く）。
+
+## D1 Advanced Agent Architecture and Orchestration（31問。2026-12-26 夜。並行の「B」）
+
+切り口の番号は、`notes/ts/<スキル>.md` の Question angles の番号。スキルのまとめ資料ができた順に、表を足す。業務の要件の比べ合い（CCAR-P の形）にしない。どの問題も、エージェントの実行のしかた（何が渡るか、何を待つか、何が残るか）で正解が決まるようにする。
+
+### 1.1（8問。`b11`＝001〜004、`b12`＝005〜008）
+
+ほかの自作の試験と筋が重なる切り口は外した：1（あいまいな指示で重なりと抜け。ccdvf2612-og-1.3-003、ccarf-og-1.2-006）、2（会話の条件が作業役に渡らない。ccdvf2612-og-1.3-004、ccarf-og-1.3-003）、3（置き場に保存して参照を返す。ccdvf2612-og-1.3-007）、7（途中で切れた作業役の結果。ccarp2612-og-4.5-003）。
+
+| 問題ID | 形 | 型 | 形式 | 切り口 | 問う用語 | 問う理解 | 状況 | 材料 | 題材（1行） | メモ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ccdvp-og-1.1-001 | mechanism | symptom | single | 6 | parallel subagent dispatch | 全員がそろうのを待つまとめ役は、いちばん遅い作業役の速さでしか進まない | web-application | trace | どの回も、ほとんどの作業役は早く終わるのに、1つの遅い検索が終わるまでまとめ役が何もしない | 待つのはチームのコードの作り。次の手は、一部の結果だけで始められる。ガイド外（背景での実行）でもよい |
+| ccdvp-og-1.1-002 | mechanism | symptom | single | 10 | inter-agent failures | 同じ指示と同じ材料を持つ複製は、同じ見落としをする。全員の一致は、独立した証拠にならない | document-pipeline | eval-results | 同じ確認役を何体も動かして多数決を取るが、同じ種類の誤りがいつも全員一致で通る | 判定役の偏りの測り方（5.2）にしない。コードのレビューにしない（8.2） |
+| ccdvp-og-1.1-003 | control | direct | single | 11 | approval flows | エージェントが伝えた「承認済み」は、モデルの出力でしかない。人の承認は、効き目のあるツールの呼び出しの所で受ける | multi-agent | incident | 作業役が、まとめ役の「承認された」という伝言で、元に戻せない削除をした。人はだれも見ていない | CCDV-P サンプル3、CCAR-P 2612 サンプル3を避ける。金額で承認を分ける話（ccdvf2612-og-1.1-007）にしない |
+| ccdvp-og-1.1-004 | fit | tradeoff | single | 5 | parallel subagent dispatch | 並べて速くなるのは、互いの結果が要らない作業だけ | background-jobs | architecture | 前の段の結果を使う段の多い仕事を、段ごとに並んだ作業役へ分ける案が出ている | `evaluate-proposal`。ccdvf2612-og-1.1-005（リファクタリングを1体に戻す）と、題材と症状を分ける。独立した部分だけを並べる、を正解に含める |
+| ccdvp-og-1.1-005 | mechanism | symptom | single | 4 | delegation and context-isolation boundaries | 会話の履歴が分かれていても、ファイルの置き場は分かれていない | document-pipeline | trace | 並んだ作業役がそれぞれ終わったと言うのに、できたファイルには1体の分しか残っていない | 確認役から書き込みのツールを外す話（ccarp2612-og-3.1-005、ccdvf2612-og-1.2-008）にしない。リポジトリの話にしない（8.1）。置き場を分け合うことを、原因として書かない |
+| ccdvp-og-1.1-006 | control | direct | single | 8 | supervisor/worker hierarchies | 作業役を増やすかどうかの指示は、促すだけ。深さと同時の数は、実行側の設定で止める | chat-assistant | config | 簡単な質問でも、作業役がさらに作業役を起動することがある。プロンプトには、もう決まりがある | 決まりが守られていないことを書く。プロンプトに規模の目安を足す話（ccarf-og-1.2-007）は誤りの側 |
+| ccdvp-og-1.1-007 | fit | tradeoff | single | 9 | orchestration patterns、inter-agent communication | 作業役はまとめ役に報告するだけ。互いの説を崩させるには、直接やり取りする形が要る | multi-agent | trace | 障害の原因の説をそれぞれ調べるが、どの説も反論を受けず、いちばん自信のある報告が選ばれる | 決め手は、互いの発見に答える必要があること。費用や好みにしない |
+| ccdvp-og-1.1-008 | mechanism | direct | single | 12 | human-in-the-loop | サブエージェントは利用者に質問できない。質問を返させ、答えを同じ作業役に続けて渡す | tool-agent | architecture | 作業役が、要件のはっきりしない所を推測で埋める。利用者はすぐに答えられた | ガイド外（質問のツールが使えないこと、続きから動かすこと）。環境の名前（Agent SDK）を書く |
