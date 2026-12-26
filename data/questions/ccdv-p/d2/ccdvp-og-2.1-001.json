@@ -9,65 +9,49 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "A bank's mortgage desk has a service, built on Claude, with three jobs. It reads the amounts in borrowers' documents for the loan contract, which goes out two business days later. It summarizes each file for a loan officer, who reviews the contract's terms without opening the documents. It also answers borrowers' questions within a promised 15 minutes. The main model's outages last up to seven hours, and it clears the backlog overnight. The only approved standby is a smaller model. Replies would take 70% of its capacity, summaries 50% and amounts 10%. In a trial, it met the quality targets for replies and summaries, but got an amount wrong in 4% of files; the bank allows 0.5%. Of about 60 files arriving hourly, the desk's filing clerks can together check 12. Which outage plan best fits these requirements?",
+    "question": "A document service calls Claude through one cloud platform, both to answer chat questions and to extract data from documents. When that platform is unavailable, the service fails over to the same model on a second platform. During the last failover, chat requests succeeded, but every document-extraction request returned an invalid-request error, even after several retries with exponential backoff. The same extraction requests succeed with this model on the first platform. Which change best makes the failover reliable?",
     "options": [
       {
         "id": "a",
-        "text": "Queue the amounts until the main model returns, and use the standby for both the replies and the summaries.",
-        "note": "Replies and summaries together need 120% of the standby's capacity, so replies would miss their 15 minutes."
+        "text": "Raise the retry limit and lengthen the backoff for extraction requests, so that they have more time to succeed while the second platform takes over the load.",
+        "note": "An invalid-request error concerns the request itself, so sending it again gives the same result."
       },
       {
         "id": "b",
-        "text": "Use the standby for the replies and the amounts, have the clerks check each file's amounts, and queue the summaries.",
-        "note": "Files arrive five times faster than the clerks can check them, so checks would not finish before contracts are due."
+        "text": "Fail over to a different Claude model on the second platform, since the current model there rejects requests that it accepts on the first platform.",
+        "note": "This model accepts the same requests on the first platform, so the difference lies in the platform."
       },
       {
         "id": "c",
-        "text": "Queue the summaries, and use the standby for the replies and the amounts, with a note to loan officers on each file.",
-        "note": "A note does not correct the 4% of files with a wrong amount, and officers do not open the documents."
+        "text": "Compare the features each request type uses with those each platform supports, and give extraction requests a tested variant that the second platform accepts.",
+        "note": "The same model can accept different requests on different platforms, so each request type needs a form that the fallback platform supports."
       },
       {
         "id": "d",
-        "text": "Use the standby for the replies, and queue both the amounts and the summaries until the main model returns.",
-        "note": "Degrade each job by what it can tolerate: replies cannot wait, while amounts and summaries can wait for the main model."
+        "text": "Send a small share of the chat traffic to the second platform at all times, so that it has enough capacity ready when a failover begins.",
+        "note": "Chat requests succeeded, and a lack of capacity would cause rate-limit or overload errors instead."
       }
     ],
-    "explanation": "In an outage, limited standby capacity should go to work that cannot wait and that the weaker model does well enough; the rest is delayed."
+    "explanation": "Before relying on a cross-platform fallback, check feature parity for each request type and test those requests on the fallback platform."
   },
   "ja": {
-    "status": "checked",
-    "question": "ある銀行の住宅ローン窓口では、Claude を使って3つの仕事を行うサービスを運用しています。借り手の書類から、2営業日後に送付する融資契約書に使う金額を読み取ります。各案件の資料を要約して融資担当者に渡し、担当者は元の書類を開かずに契約条件を確認します。また、借り手からの質問に、約束した15分以内に回答します。主力モデルの障害は最長7時間続き、復旧後は夜間に未処理の仕事を片付けます。承認済みの予備のモデルは、小型モデル1つだけです。回答にはその処理能力の70%、要約には50%、金額の読み取りには10%が必要です。試行では、回答と要約は品質目標を満たしましたが、案件の4%で金額を読み間違えました。銀行が許容する割合は0.5%です。1時間に約60件の案件が届き、書類整理の係全員を合わせて、そのうち12件を確認できます。これらの要件に最もよく合う障害時の計画はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "主力モデルが復旧するまで金額の読み取りをキューで待機させ、回答と要約の両方に予備のモデルを使う",
-        "note": "回答と要約を合わせると予備のモデルの処理能力の120%が必要になるため、回答が15分の期限に間に合いません。"
-      },
-      {
-        "id": "b",
-        "text": "回答と金額の読み取りに予備のモデルを使い、各案件の金額を係に確認してもらい、要約をキューで待機させる",
-        "note": "案件が届くペースは係が確認できるペースの5倍なので、契約書の送付期限までに確認が終わりません。"
-      },
-      {
-        "id": "c",
-        "text": "要約をキューで待機させ、回答と金額の読み取りに予備のモデルを使い、各案件に融資担当者向けの注意書きを付ける",
-        "note": "注意書きを付けても、金額を読み間違えた4%の案件は修正されず、融資担当者は元の書類を開きません。"
-      },
-      {
-        "id": "d",
-        "text": "回答に予備のモデルを使い、主力モデルが復旧するまで金額の読み取りと要約の両方をキューで待機させる",
-        "note": "それぞれの仕事がどこまで許容できるかに応じて、機能を縮退させます。回答は待たせられませんが、金額の読み取りと要約は主力モデルの復旧を待てます。"
-      }
-    ],
-    "explanation": "障害時には、待たせることができず、性能が低いモデルでも十分な品質で行える仕事に、予備のモデルの限られた処理能力を割り当てます。残りの仕事は後回しにします。"
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Refusals and fallback",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+      "title": "Claude API: Amazon Bedrock",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+    },
+    {
+      "title": "Claude API: Microsoft Foundry",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
     }
   ],
   "source": {
