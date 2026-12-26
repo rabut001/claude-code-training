@@ -285,7 +285,7 @@
 | version（モデル・ライブラリーの） | バージョン | 「版」にしない。文書のeditionは「版」 |
 | suite（評価用のケースの集まり） | 評価セット | |
 | control（リスクへの） | 対策 | |
-| provider（モデルの） | モデル提供者 | |
+| provider（モデルの） | モデル提供者 | 「提供会社」は、教育サービスなど別の会社だけに使う |
 | draft decision record | 決定記録の草案 | |
 | draft ADR | アーキテクチャ決定記録（ADR）の草案 | 問題文の初出。以降は「ADR」 |
 | draft SLA | SLA の草案 | |
@@ -334,3 +334,25 @@
 | client library（APIの） | APIクライアントのライブラリー | 顧客を指すclientと区別する |
 | classifier / classifier model | 分類器 | CCAR-P 2612の確認済み7.2-004に合わせる |
 | revert（gitでマージした変更を） | （マージ後に）元に戻す | レビューで作成者に返す「差し戻し」と区別する |
+| workspace-scoped key / Admin API key | （その）ワークスペース用のキー / Admin API キー | 「ワークスペースキー」は、別の古い種類の名前 |
+| coverage（医療保険） | 保険適用 | 「補償」は損害保険の言葉。line coverage＝行カバレッジと区別する |
+| payer（医療保険） | 保険者 | 「支払者」は通じにくい |
+| policy number / exclusions（保険） | 証券番号 / 免責事由 | |
+| referral form / prior authorization | 紹介状 / 事前承認 | 医療保険の文脈 |
+| redline | 赤入れ | 「修正履歴」は、履歴の機能と読める |
+| lookup（注文・記録など） | 照会 | 「検索」だと、探す処理に読める |
+| title / passage / retrieve | 題名 / 一節 / 取得 | search（検索）と一緒に出るとき |
+| check / confirm | 検査 / 確認 | 自動の検査を「確認」にしない |
+| hold / pause（支払い） | 保留 | |
+| throttling | 処理速度を落とす制御 | |
+| alert | アラート | |
+| vendor | ベンダー | provider（モデルの）＝モデル提供者と区別する |
+| execution infrastructure | インフラ | harness＝実行基盤、runtime＝実行環境と区別する |
+| output cap | 出力上限 | 平均の出力の要件には使わない |
+| verbatim | 一字一句そのまま | |
+| release gating / binding constraint / tracked（評価） | リリースの可否を判定する / 実際に制約になっている / 評価対象の | |
+| index file | インデックスファイル | 検索の index は「インデックス」 |
+| freight forwarder | 貨物運送取扱業者 | |
+| SRE | SRE | 初出は SRE（サイト信頼性エンジニアリング）と補足する |
+| Yes/No criteria | Yes/No で判定する基準 | Auto mode / Manual mode は既存の行に従い、英語のまま |
+| gap（割合の差） / workload | 差 / ワークロード | workload を「処理」にすると processing と衝突する |
