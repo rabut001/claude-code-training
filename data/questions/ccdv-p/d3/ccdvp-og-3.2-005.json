@@ -9,45 +9,45 @@
   "difficulty": 3,
   "tags": [],
   "answer": [
-    "a"
+    "d"
   ],
   "en": {
-    "question": "A chat assistant calls the Messages API from its own workspace. A release moved it to a new model, and also set the `fallbacks` parameter on its requests, naming the previous model. A dashboard joins each answer's quality score to the API span of its request, and groups the scores by the model that the request named. Every request names the new model, but its scores form two separate groups, one clearly lower. The workspace's usage report still shows output tokens for the previous model every day. Which breakdown of the scores would best show what separates the two groups?",
+    "question": "A chat assistant calls the Messages API from its own workspace. A release moved every request to a new model, and added a `fallbacks` parameter that names the previous model. A dashboard counts the stop reasons and the errors in the responses that the assistant receives. Since the release, it shows `overloaded_error` about as often as before, and not a single `refusal`. Over the same weeks, the workspace's usage report shows output tokens for the previous model every day. Which reading best explains these records together?",
     "options": [
       {
         "id": "a",
-        "text": "Use the model that produced each answer, as recorded on its span, instead of the model that the request named.",
-        "note": "The previous model still answers some requests; the span names it in `gen_ai.response.model`, while `gen_ai.request.model` stays the new one."
+        "text": "The new model is overloaded at times, and the API then moves those requests to the previous model, whose answers end normally.",
+        "note": "An overload on the requested model starts no fallback; it comes back as an error, and those errors are as frequent as before."
       },
       {
         "id": "b",
-        "text": "Split the scores by stop reason, so that the requests that the new model declined stand apart from the ones that it answered.",
-        "note": "When the fallback model answers, the response carries that answer's stop reason, so the first refusal does not show."
+        "text": "The previous model screens every request first, and the new model receives only the requests that passed, so it has nothing to decline.",
+        "note": "The previous model does not screen requests; it takes over only after the new model has declined."
       },
       {
         "id": "c",
-        "text": "Mark the answers whose request the SDK had to resend, so that the scores from a second attempt stand apart.",
-        "note": "The API runs the fallback model inside the same request, so the SDK resends nothing."
+        "text": "The SDK sends a request that failed on the new model to the previous one, and the dashboard sees only the last response.",
+        "note": "An SDK retry sends the same request again, so it still names the new model."
       },
       {
         "id": "d",
-        "text": "Compare spans that record an API error with the rest, so that answers that followed a failure of the new model stand apart.",
-        "note": "The fallback runs when the new model declines, and a declined request is not an API error."
+        "text": "The new model declines some requests, the previous model answers them, and each response carries the stop reason of that answer.",
+        "note": "A model in `fallbacks` answers after a decline, inside the same request, so the final stop reason hides the decline."
       }
     ],
-    "explanation": "Before scores are used to judge a new model, check which model wrote each answer, because a fallback can answer under the requested model's name."
+    "explanation": "After a model update, count the answers that a fallback model gave as well as each `refusal`, because the final stop reason shows only the last attempt."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: OpenTelemetry span reference",
-      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
-    },
-    {
       "title": "Claude API: Server-side fallback",
       "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
     }
   ],
   "source": {
