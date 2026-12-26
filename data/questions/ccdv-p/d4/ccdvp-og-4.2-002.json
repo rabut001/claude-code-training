@@ -12,38 +12,42 @@
     "c"
   ],
   "en": {
-    "question": "A long-running agent works on research tasks for days. After each step, it saves a task record so that any worker can resume it. This week's release switched the record to a new format, which the previous release cannot read. It also added a step in which Claude condenses the findings before the unchanged report step uses them. Since then, reports have been missing findings, which traces show the new step drops. Many open tasks already have records in the new format. Which response would most reliably stop this loss in both open and new tasks?",
+    "question": "A research agent runs on Managed Agents, and each session lasts for days. The last release only added a third-party MCP server, `catalog`, beside the agent's other servers. `catalog` returned wrong records, so the team published an agent version without it. New sessions work correctly, but sessions that were already open still call `catalog`, even in turns that began after the new version was published. Between turns, they are `idle`. Their files exist only in their own sandboxes, and the work must continue from these files. Which action best stops further `catalog` calls in the open sessions?",
     "options": [
       {
         "id": "a",
-        "text": "Redeploy the previous release for all tasks, so that every worker runs the last version that produced complete reports.",
-        "note": "The previous release cannot read the open tasks' new records, so no worker could resume those tasks."
+        "text": "Interrupt each open session, so that it loads the newly published agent version when its next turn starts.",
+        "note": "Turns that began after the publication still call `catalog`, so a new turn does not load the new version."
       },
       {
         "id": "b",
-        "text": "Start new tasks on the previous release, and let the open tasks finish on the release that can read their records.",
-        "note": "The open tasks would still pass through the condensing step, so their reports would keep losing findings."
+        "text": "Create sessions on the new version in the same environment, so that they continue with the files already built.",
+        "note": "Sessions that share an environment still get a sandbox each, so the new ones would start without the files."
       },
       {
         "id": "c",
-        "text": "Keep the current release but skip the condensing step, so that the findings go straight into the report again.",
-        "note": "The current release can read every record, so turning off only its faulty part protects open and new tasks alike."
+        "text": "While each open session is `idle`, update its own MCP servers and tools so that `catalog` is gone and the other servers stay.",
+        "note": "Publishing a version does not reach open sessions, but the servers and tools of an idle session can be changed in place."
       },
       {
         "id": "d",
-        "text": "Tell Claude in the condensing step to keep every finding, so that the reports are complete and still short.",
-        "note": "An instruction may make the loss rarer, but the step that drops findings still runs on every task."
+        "text": "Append a system message to each open session, which says that `catalog` is unreliable and must not be called.",
+        "note": "The tools of `catalog` stay available to Claude, so the instruction makes calls rarer without ruling them out."
       }
     ],
-    "explanation": "A release can be rolled back only if the old version can read the state written since; otherwise, disable the faulty part in the current one."
+    "explanation": "A rollback is complete only when it also reaches the work that is already running, by a change that this work can take without losing its state."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Anthropic: How we built our multi-agent research system",
-      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+      "title": "Managed Agents: Session operations",
+      "url": "https://platform.claude.com/docs/en/managed-agents/session-operations.md"
+    },
+    {
+      "title": "Managed Agents: Agent setup（版）",
+      "url": "https://platform.claude.com/docs/en/managed-agents/agent-setup.md"
     }
   ],
   "source": {
