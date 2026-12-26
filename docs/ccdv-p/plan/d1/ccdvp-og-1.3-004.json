@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-1.3-004",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "An agent writes long technical reports from many sources, in runs that last several hours. At fixed points, its harness clears the context and starts a new one from a handoff note that the agent has just written. The team added these resets because an earlier model used to finish its reports too soon as the context filled up. The team has since moved to a newer model. The reports pass the evaluation, but runs take as long as before. Traces show that the agent works steadily up to each reset, then spends many turns writing the note and reading the same sources again.",
+  "keep": [
+    "At fixed points, the harness clears the context and starts a new one from the agent's handoff note.",
+    "The resets were added because an earlier model finished too soon as the context filled up.",
+    "The team now uses a newer model, and the reports pass the evaluation.",
+    "The agent works steadily up to each reset, then spends many turns on the note and on reading sources again."
+  ],
+  "withhold": [
+    "That the resets may no longer be needed.",
+    "That each part of a harness stands for a weakness of the model it was built for."
+  ],
+  "question": "What is the most effective first step to remove this delay?",
+  "tests": "Agent harness: each component encodes an assumption about what the model cannot do alone, and the assumption can go stale with a new model. Take the component out in a test and compare the results before tuning it.",
+  "correct": [
+    {
+      "point": "Run the same reports with the resets turned off, using compaction when the context is nearly full, and compare the results.",
+      "basis": [
+        "S217",
+        "S218"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Give the handoff note a short fixed template, so that the agent writes it in fewer turns and the next context starts sooner.",
+      "why_wrong": "It tunes a part that may have no purpose now. The sources are still read again after every reset.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S217"
+      ]
+    },
+    {
+      "point": "Turn on prompt caching for the sources, so that the agent can read them again quickly after each reset.",
+      "why_wrong": "Caching shortens the processing of a repeated prefix, not the turns that the agent takes to write the note and find its place again.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Move the resets to the ends of report sections, so that there is less unfinished work to hand over each time.",
+      "why_wrong": "Every reset still clears the context, so the agent still writes a note and reads sources again.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S217"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Harness design for long-running apps",
+      "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
+    },
+    {
+      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
+      "url": "https://www.anthropic.com/research/managed-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (template): the most tempting. Right if a test had shown that the newer model still needs the resets.",
+    "Wrong option (caching): right if the delay were the processing of a long, unchanged prefix in each call.",
+    "Wrong option (section ends): right if the resets were needed and only fell at bad moments.",
+    "Do not write that the resets are out of date, or that the new model no longer stops early.",
+    "Not offered: compaction at the same fixed points, which would remove part of the delay.",
+    "Not offered: removing the resets in production without a comparison. It is the correct step without its test.",
+    "The part is in the harness code, not an old instruction in a prompt (2.3). Do not ask which context policy to use instead (1.4).",
+    "No model names and no durations beyond 'several hours'."
+  ]
+}
