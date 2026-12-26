@@ -25,27 +25,27 @@
   "tests": "Cache checkpointing: a cached prefix that goes unused past its lifetime is gone, so the next request processes the whole prefix again before its first token; a cache write with no read is the sign.",
   "correct": [
     {
-      "point": "The cached instructions had expired for lack of use, so the first request processed all of them again.",
+      "point": "The cache entry for the instructions had passed its lifetime before the first request arrived.",
       "basis": ["S51"]
     }
   ],
   "wrong": [
     {
-      "point": "The backend had scaled down for lack of traffic, so the first request waited for a new instance to start.",
+      "point": "The backend had scaled down during the quiet period and was still starting a new instance.",
       "why_wrong": "Time to first token is counted from the moment the backend sends the request, so a start-up wait before that is not in it. A new instance also would not turn cache reads into cache writes.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": ["S51", "S58"]
     },
     {
-      "point": "Several requests arrived at once when traffic returned, so each of them processed the instructions itself.",
+      "point": "Traffic returned as a burst of requests, before any of them had written the instructions to the cache.",
       "why_wrong": "Requests sent together would all write the cache and all be slow. Here only the first one is, and the requests that follow read the cache.",
       "kind": "judgment",
       "trap": "blames-wrong-component",
       "basis": ["S51"]
     },
     {
-      "point": "The cache keeps a separate copy for each user, so a user's first request processed all of the instructions.",
+      "point": "The cache holds a separate entry for each user, and the first user did not have one yet.",
       "why_wrong": "Cache entries are not separated by end user, and the following requests, from other users, read the entry that the first one wrote.",
       "kind": "knowledge",
       "trap": "wrong-scope",
