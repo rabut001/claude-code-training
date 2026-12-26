@@ -2,82 +2,77 @@
   "id": "ccdvp-og-2.4-009",
   "domain": "d2",
   "ts": "2.4",
-  "setting": "background-jobs",
+  "setting": "tool-agent",
   "material": "trace",
   "verified": "2026-12-26",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A nightly job sends Claude the rule document of each grant program and stores the eligibility conditions that Claude lists. The prompt asks for one condition per line, with a citation for each, and `citations.enabled` is `true` on every document. Reviewers find conditions in the stored lists that no document contains. They then go through the citations in the saved responses, and every one of them supports the line it is attached to.",
+  "situation": "An agent on the Messages API answers questions from a company's support staff. The support handbook is in the first user message as a `document` block. For release notes, Claude calls a custom tool that looks them up in the company's wiki. The tool returns the page title and the matching passage as `text` blocks in the `tool_result`. The user interface shows the `citations` of each text block in Claude's answer as source notes, so that staff can check a statement. In the traces, sentences drawn from the handbook carry `citations`. Sentences drawn from the release notes agree with the passages that the tool returned, but their text blocks have no `citations`.",
   "keep": [
-    "The job sends the whole rule document; the prompt asks for one condition per line, with a citation for each.",
-    "`citations.enabled` is `true` on every document.",
-    "Some stored conditions are in no document.",
-    "Every citation in the saved responses supports the line it is attached to."
+    "The handbook is a `document` block in a user message.",
+    "The custom tool returns the release notes as `text` blocks in the `tool_result`.",
+    "The user interface builds the source notes from the `citations` of each text block in the answer.",
+    "Sentences drawn from the handbook carry `citations`; sentences drawn from the release notes are correct but carry none."
   ],
   "withhold": [
-    "That some lines carry no citation.",
-    "That the API does not guarantee a citation for every line."
+    "That the type of block, not its place in the conversation, is why the release notes are never cited.",
+    "Which blocks Claude can cite from.",
+    "That citations and `output_config.format` cannot be used in one request."
   ],
-  "question": "Which change would most effectively keep such conditions out of the stored lists?",
-  "tests": "Source citation: the citations feature makes the pointers it returns reliable, but it does not make Claude cite every claim. If all returned citations hold, the unsupported claims are the ones without a citation, and code can find them.",
+  "question": "Which change would most effectively give the sentences from the release notes source notes as well?",
+  "tests": "Source citation: Claude attaches citations only to content that arrives in a citable block with citations enabled. A custom tool's output becomes a citable source when the tool returns it as `search_result` blocks; plain `text` blocks inform the answer but are never cited.",
   "correct": [
     {
-      "point": "In code, look for at least one citation on every line of the response, and reject lines that have none.",
-      "basis": [
-        "S68",
-        "S69"
-      ]
+      "point": "Have the tool return each passage as a `search_result` block with citations enabled, and with the wiki page as its source.",
+      "basis": ["S67", "S68"]
     }
   ],
   "wrong": [
     {
-      "point": "Add `output_config.format` with a schema in which every condition has a required field for its source quote.",
-      "why_wrong": "A required field makes Claude fill it, not find a real source, and citations cannot be combined with a strict output format: the API rejects the request.",
+      "point": "Have the application place each passage as a `text` block in the user message that holds the handbook, next to the `document` block.",
+      "why_wrong": "The place is not the cause. A `text` block is not a citable source in a user message either, while citable blocks work both there and in a tool result.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S68"
-      ]
+      "basis": ["S67", "S68"]
     },
     {
-      "point": "Send each document as custom content with one clause per block, so that every citation names a single clause.",
-      "why_wrong": "Smaller blocks make a citation more precise, but the citations are already right, and a line without one stays in the list.",
+      "point": "Have the tool add the page's URL to each `text` block, and tell Claude in the system prompt to cite that URL after each sentence.",
+      "why_wrong": "Claude would write the URL as ordinary answer text. That fills no `citations`, which the interface reads, and a prompted reference has no guarantee of pointing to a valid place in the source.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S68"
-      ]
+      "basis": ["S68"]
     },
     {
-      "point": "In code, compare the `cited_text` of every citation with the document, and reject lines where the two differ.",
-      "why_wrong": "The API takes `cited_text` from the document itself, so the two always agree, and a line without a citation is never compared.",
+      "point": "Set `output_config.format` to a JSON schema in which every sentence of the answer has a required field for its source page.",
+      "why_wrong": "The handbook has citations enabled, and the API rejects a request that combines citations with `output_config.format`. A schema field would also be text that Claude writes, not a citation.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S68"
-      ]
+      "basis": ["S68"]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Citations",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
     },
     {
-      "title": "Claude API: Reduce hallucinations",
-      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
     }
   ],
   "avoid": [
-    "Wrong option (output schema): ruled out because a required field guarantees presence, not truth, and because the format conflicts with citations. Right in part for a job that needs JSON and no citations.",
-    "Wrong option (one clause per block): ruled out by the citations that already support their lines. Right if the citations pointed to passages that are too long (2.4-008).",
-    "Wrong option (compare the quoted text): ruled out by how the API builds citations and by the review of the citations. Right if Claude wrote the quotes itself, as prompted text.",
-    "Do not write in the stem that some lines have no citation. 'Every one of them supports the line it is attached to' must stay: without it, a cited line could be wrong as well, and the correct option would not be enough.",
-    "Not offered, about as good as the correct option: a second Claude request that looks for a supporting quote for each line. Not offered: extracting quotes first (ccdvf2612-og-4.2-001).",
-    "Prompting for a citation on each line is already in place; keep that fact, because the documentation recommends it.",
-    "Do not write that the correct option guarantees a correct or complete list."
+    "Deciding facts: the handbook is cited and the tool's passages are not, and the two differ both in place (user message or tool result) and in block type (`document` or `text`). The solver must know that the block type decides.",
+    "Do not say in the question that `text` blocks cannot be cited, that the handbook has citations enabled, or that the block types matter. Show the two block types only as part of the system's description.",
+    "Call it a custom tool that looks up release notes, not a search tool, so that the name does not point to `search_result`.",
+    "Wrong option (`text` block in the user message): ruled out by knowing which blocks are citable. Right if the passages were moved there as `search_result` or `document` blocks, so keep the words \"as a `text` block\" in the option.",
+    "Wrong option (URL and prompt instruction): ruled out because the interface reads `citations`. Right if the product only needed a readable reference in the answer text and could tolerate wrong ones.",
+    "Wrong option (`output_config.format`): ruled out because citations are in use in the same request. Right if no citations were enabled and the caller needed machine-readable fields.",
+    "Not offered, equally good as the correct answer: the tool returns each passage as a `document` block with citations enabled.",
+    "Not offered: listing under the whole answer every page that the tool returned. It does not tie a sentence to its passage.",
+    "Not offered, because it is no real setting: a `citations` field on a `text` block or on the `tool_result`.",
+    "Do not use how fine a citation is (2.4-008), an outdated `cited_text`, or removing uncited sentences in code, either as the answer or as a wrong option."
   ]
 }
