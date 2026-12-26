@@ -164,10 +164,11 @@ D2 の「形」は、2026-12-26 に「問う理解」から後で付けた。`b0
 | ccdvp-og-4.1-005 | evidence | symptom | single | 11 | origin (model output) | モデルが「した」と言うことは文章で、実行した証拠ではない | web-application | incident | 「受付番号を作りました」と答えたのに、その回のトレースに呼び出しがない | 二重の支払いや冪等キーの話にしない。ほかの回は呼び出しも番号もあると書く |
 | ccdvp-og-4.1-006 | evidence | symptom | single | 足した切り口（harness、非決定） | non-deterministic failures、agent harness | 1つの応答の中の複数のツール呼び出しは、終わる順がまちまち。結果は、順番でなく呼び出しの ID で結び付ける | web-application | error-log | 1件ずつ調べると正しいのに、2件を一度に調べたときだけ、ときどき2件の答えが入れ替わる。ツールの記録では、どちらの結果も正しい | 切り口2から替えた（7.1-005 と同じ筋だった）。ガイド外（`tool_use` の ID）。もとの資料は S63。原因を言わずに、入れ替わるのは後から出した呼び出しが先に終わった回だけ、という証拠を見せる |
 | ccdvp-og-4.1-007 | evidence | symptom | multi | 6、7 | multi-agent failures | 引き渡しの所を1つずつ見る。まとめ役の書き直しで細部が失われ、断られた応答は「見つからない」に見える | multi-agent | trace | 報告書の1つの節は細かい所が違い、別の節は「情報はない」と書く。前者はサブエージェントの報告が正しく、後者は空の応答と `refusal` の停止の理由が残っている | 2つの症状に1つずつ手が対応する。まとめ役は自分たちのコード。原因の名前を書かない |
-| ccdvp-og-4.1-008 | evidence | symptom | single | 1 | multi-turn、agent harness | エージェントが知っているのは、要求に入っているものだけ。履歴の欠けは、モデルが弱くなったように見える | long-running-agent | incident | 別のワーカーに移った会話だけ、済んだ手順をくり返し、自分の決めたことと食い違う | S209 の話を写さない。圧縮は動いていないと書く。文脈の方針は 1.4。履歴の一部が欠けていることを見せるが、答えとして言い切らない |
+| ccdvp-og-4.1-008 | evidence | symptom | single | 1 | multi-turn、agent harness | エージェントが知っているのは、要求に入っているものだけ。履歴の欠けは、モデルが弱くなったように見える | long-running-agent | incident | 別のワーカーに移った会話だけ、済んだ手順をくり返し、自分の決めたことと食い違う | S209 の話を写さない。圧縮は動いていないと書く。文脈の方針は 1.4。履歴の一部が欠けていることを見せるが、答えとして言い切らない。**捨てた（b42 の4回目。選択肢だけで、形から当てられる指摘が2回直しても消えなかった。4.1-010 で作り直す）** |
 | ccdvp-og-4.1-009 | mechanism | symptom | single | 12 | agent harness、multi-turn | ツールの結果のあとに文を足すと、Claude はそこで番を終えることを覚える | tool-agent | error-log | ツールを呼んだあと、空の応答で終わることが多い。停止の理由は正常な終わり | ガイド外（結果のあとの文）。使うツールは、すべてチームのコードが動かすと書く |
+| ccdvp-og-4.1-010 | mechanism | symptom | single | 予備（まとめ資料の表の下の Reserve） | agent harness、multi-turn | サーバー側のツールのくり返しが上限に達すると、応答は `pause_turn` で一度止まる。最後の答えではなく、応答をそのまま送り返すと続きをする | chat-assistant | trace | 調べ物の多い質問でだけ、途中までの調べで答えが終わる。エラーはなく、停止の理由は `pause_turn` | 4.1-008 の作り直し（切り口は別）。ガイド外（`pause_turn`）。資料は S14。出力の長さ切れ（2.1-007）や、空の応答（4.1-009）と、症状も手も分ける。検索などのサーバー側のツールだけを使い、チームのコードが動かすツールはないと書く。意味は問題文で説明しない。Resumable Messages は使っていない筋にする。選択肢は、正解だけが症状を言い直す形にしない |
 
-数の内訳（9問）：symptom 8・direct 1、evidence 8・mechanism 1、複数選ぶ1。材料は trace 4・error-log 3・incident 2。「ガイド外」2問。
+数の内訳（9問）：symptom 8・direct 1、evidence 7・mechanism 2、複数選ぶ1（4.1-008 を 4.1-010 に替えたあと）。材料は trace 5・error-log 3・incident 1。「ガイド外」3問。
 
 ### 4.2（9問）
 
@@ -437,3 +438,4 @@ D6 の数の内訳（14問）：型は symptom 7・tradeoff 4・direct 2・knowl
 | ccdvp-og-8.4-005 | evidence | symptom | single | 10 | governance with a quality and safety bar for sharing prompts, Skills, and MCP servers | 1つだけで試して合格した Skill も、ほかの Skill の仕事を取ることがある | coding-agents | eval-results | 新しい共有の Skill を出してから、前からある Skill がほとんど使われず、その仕事に新しい Skill の出力が出る | 説明の文どうしが競うことは書かない |
 
 数の内訳（5問）：形は control 2・mechanism 2・evidence 1、型は direct 3・symptom 2、複数選ぶ問題は0。D8 の18問では、形が mechanism 8・evidence 4・control 5・fit 1、型が direct 8・symptom 5・tradeoff 3・knowledge 2、複数選ぶ問題が1。
+数の内訳（9問）：tradeoff 3・symptom 2・direct 4、fit 3・mechanism 2・evidence 4、複数選ぶ1。「ガイド外」なし。D4 の18問では direct 5・symptom 10・tradeoff 3、evidence 11・mechanism 4・fit 3、複数選ぶ2（目安は direct 5・symptom 9・tradeoff 4、evidence 11・mechanism 4・fit 3）。
