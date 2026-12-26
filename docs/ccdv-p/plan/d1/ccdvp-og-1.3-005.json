@@ -10,11 +10,12 @@
   "difficulty": 3,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A team is adding an assistant to a web application whose backend calls Claude while the user waits. The assistant needs two tools, both of which call the company's own APIs, and it uses no files or shell. A single answer can take several model calls. Tool results go out of date quickly, so the backend must build a new message list from current data for each of these calls, instead of sending the earlier turns again. It must also choose the model for each call.",
+  "situation": "A team is adding an assistant to a web application whose backend calls Claude while the user waits. The assistant has two tools, both of which call the company's own APIs, and it uses no files or shell. One answer can take several model calls: some choose the next lookup, and the last one writes the reply. The tools return large records, and each call needs different fields from them. For every call, the backend's code must therefore decide which fields from the earlier results to send, in place of the whole conversation, and which model to use.",
   "keep": [
-    "The backend calls Claude while the user waits, and one answer can take several model calls.",
+    "The backend calls Claude while the user waits, and one answer can take several model calls: some choose the next lookup, and the last one writes the reply.",
     "Two tools that call the company's own APIs; no files or shell.",
-    "For each model call, the backend builds a new message list from current data, without the earlier turns, and chooses the model."
+    "The tools return large records, and each call needs different fields from them.",
+    "For every call, the backend's code decides which fields to send, in place of the whole conversation, and which model to use."
   ],
   "withhold": [
     "That the other harnesses run the loop themselves and carry the history from turn to turn."
@@ -51,7 +52,7 @@
     },
     {
       "point": "The MCP connector of the Messages API, with the two tools offered by a remote MCP server of the company.",
-      "why_wrong": "The platform calls the tools within a request, so the backend cannot build new messages or choose another model between those steps.",
+      "why_wrong": "The platform calls the tools within a request, so the backend cannot pick the fields or choose another model between those steps.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -80,8 +81,10 @@
     "Same idea as the correct option, so not offered: the client SDK's tool runner with the messages replaced between turns.",
     "Not offered: clearing old tool results with context editing (1.4).",
     "Not offered: a new Agent SDK session for every model call. It works against the loop that the SDK provides.",
-    "Each request starts from a new message list with no earlier turns, so no thinking blocks are sent back and the prefix check [S79] does not apply. Do not write that the backend edits or deletes earlier messages in a list that it sends again.",
     "Do not decide by beta status, price, data location, or retention. Stay away from CCAR-P 2612 sample 1.",
-    "Say what each product is in a few words where it is named. The note explains that the Agent SDK keeps the history."
+    "Say what each product is in a few words where it is named. The note explains that the Agent SDK keeps the history.",
+    "Each request carries a new message list and not the earlier turns, so no thinking blocks are sent back and the prefix check [S79] does not apply. Do not write that the backend edits or deletes earlier messages in a list that it sends again.",
+    "Not offered: tools that return fewer fields. It does not settle the case, because each call needs different fields.",
+    "The reason for a new message list is that the calls have different purposes. Do not say that tool results go out of date."
   ]
 }
