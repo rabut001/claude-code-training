@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-2.4-007",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "tool-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An agent answers store employees' questions about products. Its only search tool reads an index that is rebuilt every night from two sources: the product manuals, and a database of stock levels and prices. The manuals rarely change, and answers based on them are correct. Stock levels and prices change all day, and answers about them are often wrong soon after a change.",
+  "keep": [
+    "One index holds both sources and is rebuilt every night.",
+    "The manuals rarely change; stock levels and prices change all day.",
+    "Answers about stock and prices are often wrong soon after a change."
+  ],
+  "withhold": [
+    "That the index still holds the old values until the next rebuild."
+  ],
+  "question": "Which design best keeps both kinds of answer correct?",
+  "tests": "Retrieval architecture: an index is only as fresh as its last build. Values that change all day need a live lookup, while stable text is well served by an index.",
+  "correct": [
+    {
+      "point": "Give the agent a tool that reads stock levels and prices from the database at question time, and keep the index for the manuals.",
+      "basis": [
+        "S01",
+        "S70"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rebuild the index every hour instead of every night, so that the stock levels, prices, and manuals in it all stay close to their sources.",
+      "why_wrong": "A value that changes between two builds is still answered wrongly until the next one.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Store the build time with each entry and have the agent state it, so that employees can see how old a stock or price answer is.",
+      "why_wrong": "It shows the age of a wrong value but does not supply the current one.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Add a reranker that prefers the most recently updated entries, so that the agent reads the latest stock level and price for each product.",
+      "why_wrong": "The newest entry in the index is still from the last build.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Customer support agent（使い方の例）",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (hourly rebuild): ruled out by 'change all day' and 'soon after a change'. Right if the values changed about once a day.",
+    "Wrong option (build time): ruled out because the answer has to be correct, not only dated. Right if no live source could be read.",
+    "Wrong option (reranker for recent entries): ruled out by one nightly build. Right if old and new versions of an entry were both in the index.",
+    "Not offered, close to the correct option: updating an index entry each time the database changes; live tools for the manuals as well (it would also be correct, only slower).",
+    "Do not write that the index is stale or out of date. Keep the shop setting as background: the deciding fact is how often the data changes."
+  ]
+}
