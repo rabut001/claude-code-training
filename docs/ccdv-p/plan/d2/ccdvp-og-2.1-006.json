@@ -1,0 +1,100 @@
+{
+  "id": "ccdvp-og-2.1-006",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An operations agent calls Claude in a loop, with tools that read and change server settings. The agent runs every tool call it finds in a response, adds the response and the tool results to the conversation, and calls Claude again. After some tasks, settings had been changed although the task was never finished. The traces of these tasks show the same pattern. One response held a complete tool call with valid input, but its stop reason was `refusal`. The agent ran the call and sent the result back, and Claude declined the next request too.",
+  "keep": [
+    "The agent runs every tool call it finds in a response, then adds the response and the tool results to the conversation and calls Claude again.",
+    "Settings were changed in tasks that were never finished.",
+    "In these tasks, a response held a complete tool call with valid input, but its stop reason was `refusal`.",
+    "After the agent ran the call and sent the result back, Claude declined the next request too."
+  ],
+  "withhold": [
+    "That a tool call in a refused response must not be run.",
+    "That a refusal arrives as a normal response and not as an error.",
+    "That the declined turn, kept in the conversation, leads to further refusals."
+  ],
+  "question": "Which change to the agent most effectively fixes this behavior?",
+  "tests": "Distinguishing safety refusals: a refusal arrives as a normal response with its own stop reason, even after a complete tool call. The client checks the stop reason first, discards the partial output, and runs no tool call from it.",
+  "correct": [
+    {
+      "point": "Check the stop reason before using any content, and on a refusal discard the whole response, run none of its tool calls, and report the task as declined.",
+      "basis": [
+        "S01",
+        "S14",
+        "S18"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Validate each tool call against the tool's schema before running it, and skip any call whose block is incomplete or whose input is not valid.",
+      "why_wrong": "The call was complete and its input was valid, so it would pass the check and still run.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S18"
+      ]
+    },
+    {
+      "point": "Leave the tool call unrun and answer it with a tool result marked `is_error`, so that Claude sees the problem and chooses another way to continue.",
+      "why_wrong": "The declined turn stays in the conversation, and adding turns to such a conversation usually brings another refusal.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S18"
+      ]
+    },
+    {
+      "point": "Raise the SDK's retry limit, so that a declined request is sent to the same model again before the agent receives any tool call to run.",
+      "why_wrong": "The SDK retries errors, and a refusal is a normal 200 response. The agent would receive it at once, whatever the retry limit is.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Refusal responses",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the stop reason. Discarding the response also removes the declined turn from the conversation. 'Report the task as declined' describes the separate path without judging what another model would do.",
+    "Wrong option (schema check): ruled out by the complete call with valid input. Right if responses had been cut off inside a tool call.",
+    "Wrong option (error tool result): ruled out by the declined turn that stays in the conversation, and by the next request, which Claude declined too. Right if the response had ended normally with `tool_use` and the tool itself had failed.",
+    "Wrong option (SDK retry limit): ruled out by the 200 status of a refusal. Right for overload errors or timeouts.",
+    "G-2.1-a: do not offer sending the request to another model, and do not suggest that another model would also decline. The wrong option about retries must say 'the same model'.",
+    "Not offered, a different control: human approval before each change to settings. A person would then review calls that must not be run at all, and the conversation would still hold the declined turn.",
+    "Do not say in the stem that the response had status 200, that no error was raised, or that the agent does not look at the stop reason.",
+    "Do not give or hint at a reason why Claude declined.",
+    "The decision here is about output that already arrived. 'Read the stop reason and treat refusals separately' alone is ccdvf2612-og-2.4-002 and ccarp2612-og-3.8-005.",
+    "`refusal` is not in the exam guide: the `note` or the explanation must say what this stop reason means and that it can follow a complete tool call.",
+    "Stay away from CCDV-P sample 1: one stop condition only, with no rate limits or length stops in the stem."
+  ],
+  "gaps": [
+    {
+      "id": "G-2.1-a",
+      "handling": "compatible"
+    }
+  ]
+}
