@@ -29,7 +29,7 @@
 - **分野ごとに5本で並行している**（2026-12-26 夜〜。分け方と決まりは `parallel.md`）。量産はそれぞれの worktree で行い、このフォルダ（`app/ccdv-p-batches`）では指揮役だけが書く
 - 指揮役がすること：分野をまたぐ題材の重なりを見る、分野ごとの最初のバッチから8問ほどを和訳してユーザーに見せる、終わった分野を統合する（`docs/authoring/batches.md` の「9」の4）
 - 並行のあとにすること：合格した未訳の問題（`b01`〜`b03` の17問から）を和訳へ出す（`docs/authoring/translation.md` の「2」）、`log-d<N>.md` を `log.md` にまとめる、`usage/measure.py` で各セッションを登録する、レビュー待ちの問題を通す
-- ユーザーの答え待ち：なし（途中の作風の確認を、最初のバッチがそろったら頼む）
+- ユーザーの答え待ち：途中の作風の確認（8問。ページは `~/repos/claude-code-training.claude/.cache/ccdv-p/user-check/midcheck.html`）。答えは `review/style-check.md` に書き、作風の指摘なら、並行している5本に伝える。和訳の直し6か所（`review/translation.md` の「1-2」）も、答えと一緒に出す
 - 解く役は Codex だけ（Claude の解く役は動かさない）。確認役への依頼に、立場の1文を足さない（`exam.json` の `reader` が用紙に入る）
 - 共通のもの（`docs/authoring/`・`.claude/`・`tools/`）は、こちらでは直さない。気づいたことは `log.md` に書く（`docs/authoring/batches.md` の「7」）
 - 和訳に渡していて、直してはいけないファイル：なし。控えてある直し：なし
