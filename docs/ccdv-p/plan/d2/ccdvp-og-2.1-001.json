@@ -10,23 +10,25 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A bank's mortgage desk runs one service, built on Claude, that does three jobs. It reads the amounts in the documents that borrowers upload, such as income and property value, and these amounts are printed in the loan contract. It answers borrowers' questions in the bank's portal, where a reply is promised within 15 minutes. It also writes file summaries for loan officers, who read them with the file open. The service's main model has had several outages, the longest of them seven hours, and the team is planning what the service should do in the next one. The only standby that the bank has approved for borrowers' documents is a smaller model with capacity of its own. In a trial, the standby met the bank's quality targets for replies and for summaries, but it got an amount wrong in 4% of files, and the bank allows 0.5%. About 60 files arrive each hour, and a contract goes out two business days after its file arrives. The bank's clerks can check the amounts in 12 files an hour.",
+  "situation": "A bank's mortgage desk runs one service, built on Claude, that does three jobs. It reads the amounts in the documents that borrowers upload, such as income and property value, which are printed in the loan contract. It writes a summary of each file for the loan officer who reviews the contract. A contract goes out two business days after its file arrives. The service also answers borrowers' questions in the bank's portal, where a reply is promised within 15 minutes. The longest outage of its main model lasted seven hours, and the main model can catch up on that much work overnight. The only standby that the bank has approved for outages is a smaller model. At the usual load, replies would take 70% of the standby's capacity, summaries 50% and amounts 10%. In a trial, the standby met the quality targets for replies and summaries, but it got an amount wrong in 4% of files, and the bank allows 0.5%. About 60 files arrive each hour, and the clerks can together check the amounts in 12 of them.",
   "keep": [
-    "One service does three jobs: amounts for the contract, replies to borrowers, summaries for loan officers.",
+    "One service does three jobs: amounts for the contract, a summary of each file for the loan officer's review, replies to borrowers.",
     "The amounts that the service reads are printed in the loan contract.",
-    "The smaller model is the only approved standby, and it has capacity of its own.",
-    "The trial results by job: targets met for replies and summaries, 4% of files with a wrong amount against 0.5% allowed.",
-    "The three times: replies within 15 minutes, contracts two business days after the file, outages of up to seven hours."
+    "The times: replies within 15 minutes, contracts two business days after the file, outages of up to seven hours, and a main model that catches up overnight.",
+    "The smaller model is the only approved standby, and the three jobs would take 70%, 50% and 10% of its capacity.",
+    "The trial results: targets met for replies and summaries, 4% of files with a wrong amount against 0.5% allowed.",
+    "The clerks can check 12 files an hour in total, not each."
   ],
   "withhold": [
-    "That reading the amounts is the job that can wait.",
+    "That the amounts and the summaries are the jobs that can wait.",
+    "That replies and summaries together exceed the standby's capacity.",
     "That the clerks cannot keep up with the files that arrive."
   ],
   "question": "Which plan for an outage best fits these requirements?",
-  "tests": "Degrade by function: decide for each job whether a weaker result, a delay or manual work is acceptable, from its error tolerance, its deadline and the staff available, and show that a result is reduced.",
+  "tests": "Degrade by function: decide for each job whether a weaker result, a delay or manual work is acceptable, from its error tolerance, its deadline, the staff available and the capacity of the fallback.",
   "correct": [
     {
-      "point": "Queue the amounts until the main model returns, and move replies and summaries to the standby, labeled as coming from a backup model.",
+      "point": "Answer borrowers from the standby, and queue both the amounts and the summaries until the main model returns.",
       "basis": [
         "S01",
         "S15"
@@ -35,47 +37,44 @@
   ],
   "wrong": [
     {
-      "point": "Move all three jobs to the standby, and label every amount, reply and summary as coming from a backup model.",
-      "why_wrong": "The standby gets an amount wrong in 4% of files, eight times what the bank allows, and a label does not correct an amount that is printed in a contract.",
+      "point": "Answer borrowers and write the summaries on the standby, and queue only the amounts until the main model returns.",
+      "why_wrong": "Replies and summaries together need 120% of the standby's capacity, so replies would fall behind, although the summaries could have waited.",
       "kind": "judgment",
       "trap": "ignores-constraint",
-      "basis": [
-        "S15"
-      ]
+      "basis": []
     },
     {
-      "point": "Move all three jobs to the standby, and have the clerks check each file's amounts before they reach the contract.",
-      "why_wrong": "About 60 files arrive each hour and the clerks can check 12, so most files of a long outage would still be unchecked when their contracts are due.",
+      "point": "Answer borrowers and read the amounts on the standby, with the clerks checking each file, and queue the summaries.",
+      "why_wrong": "About 60 files arrive each hour and the clerks can check 12 in total, so the checks would not be finished when the contracts are due.",
       "kind": "judgment",
       "trap": "shifts-burden",
       "basis": []
     },
     {
-      "point": "Queue the amounts and the replies until the main model returns, and move only the officers' summaries to the standby, labeled as coming from a backup model.",
-      "why_wrong": "Borrowers are promised a reply within 15 minutes and an outage can last hours, while the standby met the target for replies.",
+      "point": "Answer borrowers and read the amounts on the standby, with a note to loan officers on each file, and queue the summaries.",
+      "why_wrong": "The standby gets an amount wrong in 4% of files against 0.5% allowed, and a note does not show which amounts are wrong.",
       "kind": "judgment",
-      "trap": "overreacts-to-failure",
-      "basis": []
+      "trap": "ignores-constraint",
+      "basis": [
+        "S15"
+      ]
     }
   ],
   "references": [
     {
       "title": "Claude API: Refusals and fallback",
       "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
-    },
-    {
-      "title": "Claude API: Handling stop reasons",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
     }
   ],
   "avoid": [
-    "Correct option: the amounts can wait, because the longest outage (7 hours) is well inside the two business days before a contract goes out. Replies cannot wait 7 hours, and the standby met the targets for replies and summaries.",
-    "Wrong option (all three jobs, labeled): ruled out by 4% wrong against 0.5% allowed, for amounts that go into a contract. Right if the standby had met the limit for amounts too.",
-    "Wrong option (clerks check), arithmetic: a 7-hour outage brings 7 x 60 = 420 files; at 12 an hour that is 35 hours of checking, and two business days hold about 16. Right if few files arrived, or if contracts were due within the hour and the clerks could keep up.",
-    "Wrong option (queue the replies too): ruled out by the 15-minute promise. Right if the standby had failed the trial for replies and no reply time were promised.",
+    "Correct option, arithmetic: replies take 70% of the standby. Amounts and summaries can wait, because a 7-hour outage plus one night is inside the two business days before a contract goes out.",
+    "Wrong option (summaries on the standby too), arithmetic: 70 + 50 = 120% of the standby's capacity. Right if the standby had room for both, or if summaries were due within the hour and replies were not promised.",
+    "Wrong option (clerks check), arithmetic: a 7-hour outage brings 7 x 60 = 420 files; at 12 an hour that is 35 hours of checking, and two business days hold about 16. Capacity is not the reason: 70 + 10 = 80%. Right if about 10 files arrived each hour.",
+    "Wrong option (note to loan officers): ruled out by 4% wrong against 0.5% allowed, for amounts printed in a contract. Right if the standby had met the limit for amounts.",
+    "All four options answer borrowers from the standby and differ only in what happens to the amounts and the summaries. Do not let one option look like the balanced one.",
     "Not offered, closed by a fact: failing over to the same model on another platform (the smaller model is the only approved standby).",
-    "Not offered, about as good for the replies alone: a stored answer or a status message in the portal.",
-    "Do not state in the stem which job may wait or that checking is too slow; the reader works both out.",
+    "Not offered, as good only if the reader adds a priority rule: summaries on the standby whenever replies leave room.",
+    "Do not state in the stem which jobs may wait, the sum of the capacity shares, or that checking is too slow; the reader works them out.",
     "The mechanism is guide-only (graceful degradation), so every deciding fact is in the stem. Do not turn on the name or price of a model.",
     "Stay away from CCDV-P sample 1: no refusals, length stops or shared retry path here."
   ]
