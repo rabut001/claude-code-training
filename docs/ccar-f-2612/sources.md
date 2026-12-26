@@ -121,7 +121,7 @@
 | 1.5 Agent SDK hooks | S15, S20, S34, S35, S40 |
 | 1.6 Task decomposition | S15, S80 |
 | 1.7 Session state, resumption, forking | S14, S16, S23, S33, S40 |
-| 2.1 Tool interfaces and descriptions | S36, S40, S50, S51, S61, S70, S82 |
+| 2.1 Tool interfaces and descriptions | S36, S40, S41, S50, S51, S61, S70, S77, S82 |
 | 2.2 Structured error responses | S34, S36, S40, S52, S70, S81, S82 |
 | 2.3 Tool distribution and tool choice | S13, S21, S32, S35, S36, S40, S50, S51, S54, S81, S82 |
 | 2.4 MCP servers in Claude Code and agents | S19, S21, S36, S37, S38, S40, S70, S71, S82 |
