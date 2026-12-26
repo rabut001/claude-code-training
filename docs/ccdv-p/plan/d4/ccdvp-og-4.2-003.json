@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-4.2-003",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "web-application",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A company runs several web applications that call the same Claude model on one platform. Each application has its own system prompt and its own releases. This morning, one team released a new prompt for its application, and minutes later most of the application's calls began to fail with overloaded errors (HTTP 529). The errors have continued for an hour, although the application retries with backoff. The metrics of the other applications, which have released nothing this week, show the same errors from the same time. The application also has a tested route to the same model on a second platform, which is answering normally.",
+  "keep": [
+    "Several applications, each with its own prompt and releases, call the same model on one platform.",
+    "The failures began minutes after one application's prompt release.",
+    "Applications that released nothing show the same errors from the same time.",
+    "The tested route to a second platform, which is answering normally."
+  ],
+  "withhold": [
+    "That the release is not the cause.",
+    "That the first platform itself is overloaded for all of them."
+  ],
+  "question": "Which response would best restore the application's answers now?",
+  "tests": "Triage, outage: the same errors in applications that did not change point to the shared dependency, not to the release.",
+  "correct": [
+    {
+      "point": "Keep the new prompt, and send the application's calls to the second platform until the first recovers.",
+      "basis": [
+        "S01",
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put the previous prompt back for all users, because the failures began only minutes after the new one went live.",
+      "why_wrong": "Applications that released nothing fail in the same way from the same time, so the prompt is not the cause.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Raise the number of retries and the wait between them, so that each call can outlast the overload.",
+      "why_wrong": "The overload has already lasted an hour with retries, so users would wait longer and still get no answer.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Space out the application's calls in a queue, so that its traffic falls back below its rate limit.",
+      "why_wrong": "An overloaded error is not a sign that the application passed its own rate limit; that is a 429.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (previous prompt): ruled out by the unchanged applications failing from the same time. Right if only the released application failed.",
+    "Wrong option (more retries): ruled out by an hour of failures in spite of retries. Right for overloads that pass within seconds.",
+    "Wrong option (queue): ruled out by the error type. Right if the calls failed with rate limit errors (429).",
+    "Use overloaded errors only: no length stops, no declined requests, no cost spike (CCDV-P sample 1).",
+    "Do not design a circuit breaker (2.1-002) or a reduced mode for each function (2.1-008, 2.1-010).",
+    "Do not mention structured output: a 529 can also come from schema compilation [S10].",
+    "Do not say in the stem that the platform is the cause."
+  ]
+}
