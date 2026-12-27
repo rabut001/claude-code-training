@@ -39,7 +39,31 @@
     "explanation": "Return every tool call's result, failures included, as a `tool_result` marked `is_error` with the reason, so the model can reason about what is missing."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "調査システムの文書分析サブエージェントは、Claude API を直接呼び出します。そのループは、コード側で実行する `read_document` というクライアントツールを1つ Claude に渡し、Claude の各応答を変更せずに `assistant` メッセージとして履歴に追加します。`read_document` は、文書の約6%に当たる、パスワードで保護された PDF に対して例外を発生させます。ループはツールで何らかの例外が発生すると停止するため、調整役は、それまでに読んだ文書の分も含めて分析をまったく受け取れません。チームは、どの文書で、なぜ失敗したかを Claude が把握し、ほかの文書の処理を続け、抜けている文書があることを調査結果に明記してほしいと考えています。この目標を最も適切に達成するには、ループは失敗した `read_document` 呼び出しをどう扱うべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "失敗した呼び出しの `tool_use_id` に対応する `tool_result` を含む `user` メッセージを追加し、`is_error: true` を設定して、文書がパスワードで保護されていることを `content` に記述する",
+        "note": "すべてのツール呼び出しには、失敗した場合でも `tool_result` が必要です。エラーフラグと理由があれば、Claude は処理を続け、抜けている文書があることを報告できます。"
+      },
+      {
+        "id": "b",
+        "text": "失敗した呼び出しの `tool_use_id`、エラーの状態、文書がパスワードで保護されていることを示すテキストを含む、`tool` というロールのメッセージを送る",
+        "note": "Claude API のロールは `user` と `assistant` だけです。ツールの結果は `user` メッセージに入れます。"
+      },
+      {
+        "id": "c",
+        "text": "`tool_result` の代わりに、失敗した呼び出しの `tool_use_id` と、PDF がパスワードで保護されていることを記述したテキストブロックを含む `user` メッセージを追加する",
+        "note": "`assistant` メッセージの `tool_use` には、依然として、その ID を持つ `tool_result` が必要です。テキストで代わりを果たすことはできません。"
+      },
+      {
+        "id": "d",
+        "text": "失敗した呼び出しの `tool_use_id` に対応する `tool_result` を空の `content` で返し、`is_error` は設定せず、Claude に次の文書の処理を続けさせる",
+        "note": "フラグが付いていない空の結果は空白の文書に見えるため、Claude は読み取りが失敗したことを判別できず、文書が抜けていることも記録できません。"
+      }
+    ],
+    "explanation": "失敗したものも含めてすべてのツール呼び出しの結果を、理由を添えて `is_error` を付けた `tool_result` として返し、モデルが欠けているものについて推論できる状態にします。"
   },
   "references": [
     {
