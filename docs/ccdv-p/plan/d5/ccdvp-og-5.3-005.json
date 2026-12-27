@@ -4,52 +4,64 @@
   "ts": "5.3",
   "setting": "document-pipeline",
   "material": "metrics",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "A pipeline sends equipment manuals to Claude and uses structured outputs to extract a fixed set of fields from each manual. The schema allows `null` for one field, the recalibration interval, because most manuals do not state one. On a labeled sample of live manuals, accuracy across all fields is high, and the precision of the recalibration interval is close to perfect. After extraction, reviewers check every record against its manual and correct it. They change the recalibration interval far more often than any other field.",
+  "ask": "best-approach",
+  "situation": "A pipeline uses Claude to extract the number, date, total, and payment terms from each invoice. A large volume arrives every day from many suppliers, in widely varying layouts. The quality measure on the team's dashboard is the share of outputs that match the JSON schema, and nearly every output passes. A payment system then uses the extracted values, and staff correct a value only when it stops a payment. The team has changed the prompt several times, but the staff still make as many corrections as before. The team wants a measure that can guide its next changes to the prompt.",
   "keep": [
-    "Claude extracts the fields with structured outputs, and the schema allows `null` for this one field because most manuals do not state a value.",
-    "Accuracy across all fields is high, and the precision of this field is close to perfect, both on a labeled sample of live manuals.",
-    "Reviewers check every record against its manual, and they change this field far more often than any other."
+    "The current quality measure is the share of outputs that match the JSON schema, and nearly every output passes.",
+    "Staff correct a value only when it stops a payment.",
+    "The staff still make as many corrections as before.",
+    "The team wants a measure to guide its next changes to the prompt."
   ],
   "withhold": [
-    "That the reviewers mostly fill in a value where Claude returned `null`.",
-    "That Claude misses values that the manuals state.",
-    "What precision, recall, exact match, or groundedness measures."
+    "That a value can match the schema and still be wrong.",
+    "That wrong values which stop no payment are never corrected.",
+    "That an average over whole outputs hides which field is wrong."
   ],
-  "question": "Which measurement would show this failure most clearly?",
-  "tests": "Metric selection for extraction: when a field is rightly empty in most documents, accuracy and precision stay high while stated values are missed; recall for that field shows the misses.",
+  "question": "Which measure of extraction quality should the team use?",
+  "tests": "Metric selection matched to task type (extraction): a valid format does not mean a correct value. Compare each extracted value with a human label on live documents, and report the result by field.",
   "correct": [
     {
-      "point": "Recall for the recalibration interval, with the reviewed records as ground truth.",
-      "basis": ["S01", "S72"]
+      "point": "Have people label a sample of live invoices, and track for each field how often the extracted value matches the label.",
+      "basis": [
+        "S01",
+        "S72",
+        "S205",
+        "S224"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Exact match for the recalibration interval, with the reviewed records as ground truth.",
-      "why_wrong": "A correct `null` counts as a match, and most manuals state no interval, so the many correct nulls keep the score high and hide the misses.",
+      "point": "Add value patterns, allowed values, and more required fields to the schema, and track the share of outputs that match it.",
+      "why_wrong": "A schema defines what is structurally valid. A wrong total or date in the right format still matches a stricter schema.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S72"]
+      "basis": [
+        "S225"
+      ]
     },
     {
-      "point": "Groundedness of the recalibration interval, with an LLM judge that compares each extracted value with the manual.",
-      "why_wrong": "Groundedness checks that what was stated is supported by the source. A `null` states nothing, so a missed value is never flagged.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": ["S205"]
-    },
-    {
-      "point": "The `null` rate of the recalibration interval, tracked over all live manuals.",
-      "why_wrong": "The rate counts correct nulls and missed values together, and a high rate is expected for this field, so it does not show how many values were missed.",
+      "point": "Count the corrections that staff make to each field, and track them as a share of the invoices processed.",
+      "why_wrong": "Staff correct a value only when it stops a payment, so wrong values that let the payment through would count as correct.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
-      "basis": ["S36"]
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Have people label a sample of live invoices, and track the average ROUGE-L score of the outputs against the labels.",
+      "why_wrong": "ROUGE-L rewards text overlap and suits summaries. An output with one wrong digit in the total would still score high.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S72"
+      ]
     }
   ],
   "references": [
@@ -58,19 +70,25 @@
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests.md"
     },
     {
-      "title": "Anthropic: Demystifying evals for AI agents",
-      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Introducing advanced tool use for Claude",
+      "url": "https://www.anthropic.com/research/advanced-tool-use"
     }
   ],
   "avoid": [
-    "Wrong option (exact match for the field): ruled out by 'most manuals do not state one', together with knowing that a correct `null` is a match. Right for a field that every document states.",
-    "Wrong option (groundedness): ruled out by the near-perfect precision, together with knowing that groundedness judges only what is stated. Right if Claude filled in values that the manuals do not support.",
-    "Wrong option (`null` rate): ruled out by knowing that the rate mixes correct and wrong nulls. Right as an alert for a sudden change, if every manual stated a value.",
-    "Do not say that the reviewers fill in an empty field. Write that they change or correct the field; the reader works out the direction from the precision.",
-    "Do not define a metric in the question or in an option.",
-    "Not offered, because it is also right or partly right: F1, coverage, Cohen's kappa, and a count of the reviewers' edits from `null` to a value.",
-    "Not offered, a fix and not a measurement: making the field required, or giving Claude examples of manuals that state an interval.",
-    "Do not make the way the sample is drawn part of the answer (5.3-001).",
-    "No numbers and no calculation."
+    "Two facts decide: outputs pass the schema while staff keep correcting values, and staff correct a value only when it stops a payment.",
+    "Wrong option (staff corrections): the most tempting one, because it is cheap and shows real errors by field. Right if staff checked every value on every invoice.",
+    "Wrong option (stricter schema): right if the payment system rejected outputs with a wrong format or a missing field.",
+    "Wrong option (ROUGE-L): right if the pipeline wrote summaries. The option has labels too, so labels alone do not give the answer away.",
+    "Not offered, because it could be defended: a judge that sees the invoice and checks each value, or the share of invoices with every field correct.",
+    "Not offered, because it finds only some errors and is not a quality measure: code that checks whether the line items add up to the total.",
+    "Do not decide by precision and recall, and do not write these words. No calculation.",
+    "Do not write in the question text that the values are wrong although the format is valid, or that some errors go unnoticed.",
+    "Do not make 'at random' stand out in the correct option. Random sampling is the answer in 5.3-001.",
+    "For the explanation: values are compared after dates and amounts are put in one format.",
+    "Nearby items: 5.3-001 (only rated chats are scored). There the fault is who rates; here it is which measure fits extraction."
   ]
 }
