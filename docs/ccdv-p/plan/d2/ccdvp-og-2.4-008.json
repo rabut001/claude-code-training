@@ -2,81 +2,91 @@
   "id": "ccdvp-og-2.4-008",
   "domain": "d2",
   "ts": "2.4",
-  "setting": "document-pipeline",
-  "material": "config",
-  "verified": "2026-12-26",
+  "setting": "knowledge-assistant",
+  "material": "incident",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "knowledge",
-  "ask": "most-effective",
-  "situation": "A pipeline asks Claude a fixed set of questions about long reports, and stores each answer with its citation so that reviewers can check it. It sends each chapter as one search result block, with citations enabled and the whole chapter in a single text block. Every citation names the right chapter, but the cited text is always the full chapter, several pages long. Reviewers still have to search the chapter for the lines that support an answer.",
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A parts supplier's support assistant answers customers from a search index while they wait. Time to first token is just inside its target. Most questions are about the manuals, a large collection that is seldom revised, and one search usually finds the answer. The rest ask for a part's stock or price. A weekly ingestion job indexes the manuals together with the part records from the stock and pricing service, which the web shop reads for every page and updates with every order. Answers from the manuals are reliable, but many about stock and prices are wrong. In their traces, the search returned the right part's record, and Claude repeated it exactly. These errors are rare the day after the job runs and grow more common until the next run.",
   "keep": [
-    "Each chapter is one search result block with a single text block, and citations are enabled.",
-    "Every citation names the right chapter.",
-    "The cited text is always the full chapter."
+    "One index, filled by one weekly job, holds both the manuals and the part records that come from the stock and pricing service.",
+    "The web shop reads that service for every page and updates it with every order.",
+    "Most questions are about the manuals, which are seldom revised, and one search usually answers them.",
+    "Customers wait for the answer, and time to first token is just inside its target.",
+    "The search returned the right part's record and Claude repeated it exactly; the errors are rare just after the job and grow more common until the next run."
   ],
   "withhold": [
-    "That a text block is the smallest unit that Claude can cite.",
-    "That a custom content document is not divided further by the API."
+    "That the part records in the index are out of date, or any word such as stale or outdated.",
+    "That the manuals and the part records need different ways of retrieval.",
+    "That agentic search is slower than a prepared index, and that a reranker only reorders what the index holds."
   ],
-  "question": "Which change would most effectively make the citations precise?",
-  "tests": "Source citation: a citation can be only as fine as the blocks that were sent. In a search result, Claude cites whole text blocks, so finer citations need smaller blocks.",
+  "question": "Which change to the retrieval architecture best addresses these errors?",
+  "tests": "Retrieval architecture: an index returns what was true when it was built, so values that change all the time are read from their source at answer time, while a large, stable collection stays in the prepared index, which answers fast.",
   "correct": [
     {
-      "point": "Divide each chapter into several text blocks within its search result, such as one per paragraph, so that citations can be narrower.",
+      "point": "Give Claude a tool that reads stock and prices from the service when a question asks for them, and keep only the manuals in the index.",
       "basis": [
-        "S01",
-        "S67"
+        "S70",
+        "S202"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Instruct Claude to cite only the sentences that support each answer, so that the cited text leaves out everything else in the chapter.",
-      "why_wrong": "Claude cites whole text blocks, not parts of one, so a prompt cannot make the cited text shorter.",
+      "point": "Replace the index with agentic search, and give Claude tools to explore the manuals and read the service, so that everything is loaded at runtime.",
+      "why_wrong": "It would correct stock and prices, but it also moves the manual questions, which are most of the traffic and are already answered well by one search, to exploration at runtime. That is slower than retrieving prepared data, and time to first token has almost no room left.",
       "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "trap": "false-limitation",
       "basis": [
-        "S67"
+        "S202"
       ]
     },
     {
-      "point": "Move each chapter, still as one text block, into a custom content document, so that the API divides it into sentences that Claude can cite.",
-      "why_wrong": "The API uses the blocks of a custom content document as they are and does no further chunking.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "point": "Split the ingestion job, and index the part records again every hour while the manuals stay on the weekly run.",
+      "why_wrong": "Stock changes with every order, so a record can be wrong minutes after each run. The errors become rarer, but the assistant still answers from a copy.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
       "basis": [
-        "S68"
+        "S70"
       ]
     },
     {
-      "point": "Add the section headings and page numbers of the chapter to the title of its search result, so that each citation shows the exact place.",
-      "why_wrong": "The title comes back unchanged with every citation from that result, so it names the whole chapter each time.",
+      "point": "Retrieve more candidates for stock and price questions, and add a reranker that prefers the most recently updated part records.",
+      "why_wrong": "A reranker only reorders what the first search returned from the index. The search already returned the right part's record, and no newer value is in the index to be ranked higher.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S67"
+        "S204"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Search results",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
+      "title": "Claude API: Customer support agent（使い方の例）",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat.md"
     },
     {
-      "title": "Claude API: Citations",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
     }
   ],
   "avoid": [
-    "Wrong option (instruction): ruled out by how search results are cited. Right for a format that the API divides into sentences.",
-    "Wrong option (custom content document): ruled out because the chapter stays one block. Right if the pipeline divided the chapter itself.",
-    "Wrong option (title): ruled out because one title covers the whole result. Right if each section were its own search result.",
-    "Not offered, about as good as the correct option: sending each chapter as a plain text or PDF document, which the API divides into sentences.",
-    "Keep apart from ccdvf2612-og-6.4-004, where several sources merge into one: here the source is right and the cited span is too wide.",
-    "Do not write in the stem that a block is the smallest citable unit. The explanation has to say so, because the exam guide does not.",
-    "Do not say that a precise citation proves the answer."
+    "Wrong option (agentic search for everything): ruled out by the traffic, which is mostly manual questions that one search answers, and by the time to first token. Right if most questions needed several dependent searches, or if the whole collection changed all the time and nobody was waiting.",
+    "Wrong option (hourly indexing of the part records): ruled out by 'updates with every order'. Right if the values changed on a schedule, such as a nightly price list.",
+    "Wrong option (reranker that prefers recent records): ruled out by what a reranker does. Right if the index held several versions of each record and an old one was ranked first.",
+    "Not offered, about as good as the correct option: application code that finds the part number and reads the service before it calls Claude.",
+    "Not offered, about as good but more work: updating the index on every order, through a stream of change events.",
+    "Not offered: sending customers to the web shop's page for stock and prices. It removes the wrong answers by no longer answering the question.",
+    "Do not give the size of the collection, the length of the target or an error rate; no figure decides the answer.",
+    "Do not name the cause in the question or in an option (stale, outdated, old copy).",
+    "Keep apart from ccarp2612-og-3.5-003 (an index built at night): here the job is weekly, and the choice is how to split the knowledge between an index and a live lookup under a response-time target.",
+    "Keep apart from ccdvp-og-2.4-002 (dependent lookups), 2.4-006 (a small handbook in the prompt), 2.4-007 (work at query time) and 4.1-001 (an old value in a citation)."
   ]
 }
