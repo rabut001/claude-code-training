@@ -12,27 +12,27 @@
     "c"
   ],
   "en": {
-    "question": "For two agents, a shared gateway sends Claude the full conversation history with every request. A data-migration agent reads schema files and query results, uses each in its next step, and rarely again. Throughout a session, users add mapping rules that it must apply exactly as typed. A planning assistant discusses one plan with a user all day, building on earlier decisions and their reasons. The migration agent's input is mostly `tool_result` blocks; the planning assistant's is mostly dialogue. Both answer worse in long sessions, even well below the context limit. Which context policy best suits both agents?",
+    "question": "For two agents, a shared gateway sends Claude the full conversation history with every request. Agent A migrates data: it reads schema files and query results, which it rarely needs after the next step. Throughout a session, users add mapping rules that it must apply exactly as typed. Agent B discusses one plan with a user all day, building on earlier decisions and their reasons. Input tokens per request jump whenever Agent A reads something; Agent B's grow slightly with each exchange. Both answer worse in long sessions, even well below the context limit. Which context policy best suits both?",
     "options": [
       {
         "id": "a",
-        "text": "Use compaction for both agents, summarizing the older turns and keeping the most recent ones word for word.",
+        "text": "Use compaction for both Agent A and Agent B, summarizing older turns and keeping recent turns word for word.",
         "note": "A mapping rule typed early is an older turn, so only a summary of its wording would remain."
       },
       {
         "id": "b",
-        "text": "Apply tool result clearing to both agents, removing the older results and keeping the most recent ones in place.",
-        "note": "Clearing acts only on tool results, so the assistant's long dialogue would stay almost as it is."
+        "text": "Apply tool result clearing to both Agent A and Agent B, removing older results and keeping recent results in place.",
+        "note": "Agent B's steady growth comes from dialogue, and clearing acts only on tool results, so its history would stay long."
       },
       {
         "id": "c",
-        "text": "Clear older tool results from the migration agent's history, and use compaction on the planning assistant's older turns.",
+        "text": "Set up tool result clearing for Agent A, keeping its recent results, and compaction for Agent B, keeping its recent turns.",
         "note": "Match the policy to what fills each history: clearing leaves typed rules untouched, and compaction shortens dialogue while carrying its decisions forward."
       },
       {
         "id": "d",
-        "text": "Run compaction on the migration agent's older turns, and use prompt caching for the planning assistant's full history.",
-        "note": "Caching lowers the cost of repeated tokens, but the assistant would still work from the same long history."
+        "text": "Turn on compaction for Agent A, keeping its recent turns, and prompt caching for Agent B, keeping its full history.",
+        "note": "Caching lowers the cost of repeated tokens, but Agent B would still work from the same long history."
       }
     ],
     "explanation": "Choose a context policy by what fills the window and what must stay exact: clear used tool results, and summarize long dialogue."

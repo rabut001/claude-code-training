@@ -10,68 +10,94 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "Two long-running agents call Claude through a shared gateway, which sends the complete conversation history with every request. A data-migration agent reads schema files and query results, uses each one in its next step, and rarely returns to it. Its users add mapping rules at any point in a session, and the agent must apply those rules exactly as typed. A planning assistant discusses one project plan with a user all day, and its later answers depend on what was decided and why. By token count, `tool_result` blocks make up most of the migration agent's input, while user and assistant messages make up most of the planning assistant's. Both agents answer worse late in long sessions, although their requests stay well below the context window limit.",
+  "situation": "Two agents call Claude through a shared gateway, which sends the full conversation history with every request. Agent A migrates data: it reads schema files and query results, uses each one in its next step, and rarely returns to it. Users add mapping rules at any point in a session, and Agent A must apply those rules exactly as typed. Agent B discusses one project plan with a user all day, and its later answers build on earlier decisions and their reasons. Metrics show the input tokens per request. For Agent A, they jump each time it reads a file or a query result. For Agent B, they grow slightly with each exchange. Both agents answer worse in long sessions, although their requests stay well below the context window limit.",
   "keep": [
-    "Both agents call Claude through the gateway, and the gateway decides what history each request carries",
-    "The migration agent uses each tool result in its next step and rarely returns to it",
+    "Both agents call Claude through the gateway, which sends the full history with every request",
+    "Agent A uses each file or query result in its next step and rarely returns to it",
     "Mapping rules arrive at any point in the session and must be applied exactly as typed",
-    "The planning assistant's later answers depend on what was decided and why",
-    "What holds most of the input tokens for each agent",
+    "Agent B's later answers build on earlier decisions and their reasons",
+    "How the input tokens per request grow for each agent: jumps at each read, or slight growth with each exchange",
     "Both agents get worse while still well below the context window limit"
   ],
   "withhold": [
+    "What fills each agent's context: tool results for Agent A, and dialogue for Agent B",
     "That the two agents need different policies",
     "That a summary can change or lose the users' wording",
     "That clearing tool results leaves the dialogue as it is, and frees little when there are few results",
     "That cached tokens still occupy the context window",
     "That the length of the input is what makes the answers worse"
   ],
-  "question": "Which context policy should the gateway adopt to keep both agents reliable in long sessions?",
+  "question": "Which context policy best suits both agents?",
   "tests": "Context compaction and editing: choose the lever by what fills the window and by what must stay exact. Tool result clearing removes used results and leaves the dialogue untouched; compaction shrinks the dialogue itself, at the price of exact wording.",
   "correct": [
     {
-      "point": "Use tool result clearing on the migration agent's older results, and compaction on the planning assistant's older turns",
-      "basis": ["S54", "S48", "S46", "S202"]
+      "point": "Use tool result clearing for Agent A, keeping its recent results, and compaction for Agent B, keeping its recent turns",
+      "basis": [
+        "S54",
+        "S48",
+        "S46",
+        "S202"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Use compaction for both agents, summarizing the older turns and keeping the most recent turns word for word",
-      "why_wrong": "It fits the planning assistant. In the migration agent, a mapping rule typed early is among the older turns, so it survives only as Claude's summary of it, and the rules must be applied exactly as typed.",
+      "point": "Use compaction for both agents, summarizing older turns and keeping recent turns word for word",
+      "why_wrong": "It fits Agent B. In Agent A, a mapping rule typed early is among the older turns, so it survives only as Claude's summary of it, and the rules must be applied exactly as typed.",
       "kind": "judgment",
       "trap": "ignores-constraint",
-      "basis": ["S46", "S48", "S202"]
+      "basis": [
+        "S46",
+        "S48",
+        "S202"
+      ]
     },
     {
-      "point": "Use tool result clearing for both agents, removing the older results and keeping the most recent ones",
-      "why_wrong": "It fits the migration agent. Clearing acts only on tool results, and most of the planning assistant's input is user and assistant messages, so its history stays almost as long as before.",
+      "point": "Use tool result clearing for both agents, removing older results and keeping recent results in place",
+      "why_wrong": "It fits Agent A. Clearing acts only on tool results, and Agent B's input grows slightly with each exchange, so its history is dialogue and stays almost as long as before.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S48", "S54"]
+      "basis": [
+        "S48",
+        "S54"
+      ]
     },
     {
-      "point": "Use compaction on the migration agent's older turns, and prompt caching on the planning assistant's full history",
-      "why_wrong": "Prompt caching lowers what repeated tokens cost and does not reduce the tokens in the context, so the planning assistant still works from the same long history. Compaction also puts the migration agent's exact rules at risk.",
+      "point": "Use compaction for Agent A, keeping its recent turns, and prompt caching for Agent B, keeping its full history",
+      "why_wrong": "Prompt caching lowers what repeated tokens cost and does not reduce the tokens in the context, so Agent B still works from the same long history. Compaction also puts Agent A's exact rules at risk.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S54", "S45", "S48"]
+      "basis": [
+        "S54",
+        "S45",
+        "S48"
+      ]
     }
   ],
   "references": [
-    { "title": "Claude API: Manage tool context", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md" },
-    { "title": "Claude API: Context editing", "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md" },
-    { "title": "Claude API: Compaction", "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md" }
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    },
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md"
+    },
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
+    }
   ],
   "avoid": [
     "Wrong option, compaction for both: ruled out by the rules that arrive at any point and must be applied exactly as typed. It would be correct if neither agent needed exact wording from older turns.",
-    "Wrong option, clearing for both: ruled out by what holds most of the planning assistant's input. It would be correct if tool results filled both histories.",
-    "Wrong option, compaction plus prompt caching: ruled out because the planning assistant gets worse with a long history, and caching does not shorten it. Caching would be correct if only the cost of the repeated history were the problem.",
+    "Wrong option, clearing for both: ruled out by how Agent B's input grows, slightly with each exchange. It would be correct if tool results filled both histories.",
+    "Wrong option, compaction plus prompt caching: ruled out because Agent B gets worse with a long history, and caching does not shorten it. Caching would be correct if only the cost of the repeated history were the problem.",
     "Do not offer one policy that clears tool results first and compacts later for every agent: it is about as good as the correct answer.",
     "Do not offer compaction with a custom summary prompt that quotes the rules, or with the users' messages copied verbatim outside the summary: both are defensible, with more work than clearing.",
     "Do not offer memory notes, subagents, or tools that return less: each can help one of the agents.",
     "Do not decide by thresholds, parameter names, beta headers, or default values, and do not put them in the options.",
-    "Do not write in the question text that the two agents need different treatment, or that a summary loses detail.",
-    "Keep the options to the name of the technique and where it is applied, without its effect. Two options treat both agents alike and two treat them differently, so the form does not show the answer.",
+    "Do not write in the question text what fills each agent's context, that the two agents need different treatment, or that a summary loses detail. Show only how the input tokens grow.",
+    "Keep the four options in the same style: the technique, the agent, and what is kept. In the options, call the agents only Agent A and Agent B, so that their roles do not point to a technique. Two options treat both agents alike and two treat them differently.",
     "Do not show a compaction that has already lost a rule: that story belongs to earlier exams. Do not make it an evaluation of proposed thresholds (ccarp2612-og-2.6-004)."
   ]
 }
