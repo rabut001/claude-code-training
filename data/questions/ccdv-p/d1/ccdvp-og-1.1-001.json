@@ -38,7 +38,31 @@
     "explanation": "The Agent SDK runs subagents in the background by default: the `Agent` result with `async_launched` only confirms the launch, and the report exists once the subagent finishes."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "ある Web アプリケーションは、チャットで保険のオファーを比較する手助けをしています。バックエンドでは Agent SDK でメインエージェントを動かし、オファーごとに1つのサブエージェントを並列で起動します。サブエージェントが作業している間も、ユーザーはメインエージェントとのチャットを続けます。バックエンドは `Agent` ツールの結果をそれぞれのオファーのパネルに写しますが、レポートは一度も表示されません。メッセージストリームでは、各 `Agent` の結果はすぐに返り、`status` は `async_launched` になっています。数ターン後に、メインエージェントはすべてのサブエージェントの詳しい調査結果を引用します。各サブエージェントのレポートをそのオファーのパネルに表示できる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "メッセージストリームからではなく、`Agent` ツールの `PostToolUse` フックから各パネルに表示する内容を取得する",
+        "note": "`PostToolUse` はツールが戻るときに実行されます。バックグラウンドのサブエージェントでは、それは起動時なので、`tool_response` にレポートは含まれません。"
+      },
+      {
+        "id": "b",
+        "text": "各サブエージェントの定義で `background` を `true` に設定し、引き続き `Agent` ツールの結果を読む",
+        "note": "この設定はサブエージェントをバックグラウンドで動かし続けます。`async_launched` は、これらのサブエージェントがすでにバックグラウンドで動いていることを示しています。"
+      },
+      {
+        "id": "c",
+        "text": "メッセージストリームからではなく、`SubagentStop` フックから各パネルに表示する内容を取得する",
+        "note": "`SubagentStop` はサブエージェントが終了するときに実行され、`last_assistant_message` はその最終応答なので、そこで並列実行の結果を集めます。"
+      },
+      {
+        "id": "d",
+        "text": "各サブエージェントに最終メッセージへレポート全体を入れるよう指示し、引き続き `Agent` ツールの結果を読む",
+        "note": "メインエージェントはすでに詳しいレポートを受け取っています。ただ、起動時に返る結果には含まれていません。"
+      }
+    ],
+    "explanation": "Agent SDK は既定でサブエージェントをバックグラウンドで動かします。`async_launched` を含む `Agent` の結果は起動を確認するだけで、レポートができるのはサブエージェントが終了したときです。"
   },
   "references": [
     {

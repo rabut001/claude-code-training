@@ -38,7 +38,31 @@
     "explanation": "A framework can hide what is really sent: if neither cache writes nor reads appear for cacheable content, check whether the breakpoint reached the API."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "ある文書処理パイプラインは、フレームワークを使って Claude を呼び出します。各リクエストには、1つの文書と、常に同じ長い参照ガイドが含まれます。ワーカーは1時間ごとに、新しい文書を並列で処理します。チームはフレームワークの設定でガイドの `cache_control` を有効にしましたが、費用は変わりませんでした。すべての API 応答で、`cache_creation_input_tokens` と `cache_read_input_tokens` はどちらも0です。エンジニアがガイドに `cache_control` を付けて同様のリクエストを Messages API に直接送ると、`cache_creation_input_tokens` は大きな値になります。最も考えられる原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "フレームワークが、送るリクエストにキャッシュの区切りを含めていない",
+        "note": "`cache_creation_input_tokens` は書き込みを数えます。キャッシュするのに十分な長さのガイドで、書き込みも読み取りも現れないのは、区切りが API に届いていない場合だけです。"
+      },
+      {
+        "id": "b",
+        "text": "フレームワークが、文書ごとに変わるテキストをガイドの前に置いている",
+        "note": "エントリーが再利用されることはありませんが、各リクエストでエントリーの書き込みは行われるはずです。"
+      },
+      {
+        "id": "c",
+        "text": "実行と次の実行の間の1時間で、ガイドのキャッシュエントリーの有効期限が切れる",
+        "note": "その場合は各実行でエントリーを再び書き込むはずですが、書き込みは一度も現れていません。"
+      },
+      {
+        "id": "d",
+        "text": "最初の応答によってキャッシュエントリーが利用できる状態になる前に、並列のリクエストが始まる",
+        "note": "これらのリクエストはエントリーを読めませんが、それぞれが自分のエントリーを書き込むはずです。"
+      }
+    ],
+    "explanation": "フレームワークによって、実際に送信される内容が見えなくなることがあります。キャッシュできる内容なのにキャッシュの書き込みも読み取りも現れない場合は、区切りが API に届いたかを確認します。"
   },
   "references": [
     {

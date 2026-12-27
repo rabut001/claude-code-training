@@ -409,3 +409,21 @@
 | tracer | トレーサー | トレースを記録する仕組み |
 | best effort | ベストエフォート | |
 | orchestration service | オーケストレーションサービス | |
+| main agent | メインエージェント | |
+| agent team | エージェントチーム | |
+| message stream | メッセージストリーム | |
+| fork（セッション） | フォーク | |
+| dynamic workflow | 動的ワークフロー | |
+| file checkpointing | ファイルのチェックポイント機能 | |
+| rewind | 巻き戻す / 巻き戻し | restore＝復元する、と区別する |
+| session store | セッションストア | |
+| durable storage | 永続ストレージ | |
+| durable queue | 永続キュー | |
+| permission callback | 権限のコールバック | |
+| shutdown grace period | シャットダウンの猶予期間 | |
+| data feed | データフィード | |
+| memory store | メモリーストア | |
+| handoff note | 引き継ぎメモ | |
+| threshold compaction | しきい値による圧縮 | |
+| orchestrator-workers | オーケストレーター・ワーカー | ワークフローパターン |
+| cache entry | キャッシュエントリー | |
