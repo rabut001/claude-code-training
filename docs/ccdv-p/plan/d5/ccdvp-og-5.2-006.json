@@ -4,68 +4,75 @@
   "ts": "5.2",
   "setting": "eval-pipeline",
   "material": "eval-results",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "An eval pipeline uses a judge model to score a Claude support assistant's answers on a numeric scale. Answers at or above a pass score that the developers chose count as passed. To check the judge, experts ranked a sample of answers from worst to best and marked each one pass or fail. The judge's scores give almost the same order. Many answers that the pipeline passed, however, had been failed by the experts.",
+  "ask": "first-step",
+  "situation": "A support assistant that calls Claude sends customers short replies, and an LLM judge scores those replies against a rubric. The support team validated the judge against human labels on the replies, and then opened it to other teams as a shared evaluation service. A second team's application uses Claude to write market reports of many pages. That team now sends every finished report to the judge, together with a rubric that it wrote for reports. The judge passes almost all the reports, but the people who ordered them send many back for major corrections. On the support replies, a monthly check against newly collected human labels still shows a high Cohen's kappa.",
   "keep": [
-    "The developers chose the pass score.",
-    "The experts both ranked the sampled answers and marked each one pass or fail.",
-    "The judge's scores give almost the same order as the experts' ranking.",
-    "The pipeline passed many answers that the experts failed."
+    "The judge was validated against human labels on the support assistant's short replies, and then opened to other teams.",
+    "The second team sends long reports, with its own rubric for reports, to the same judge.",
+    "The judge passes almost all the reports, while their readers send many back for major corrections.",
+    "The monthly check, with new human labels, is on the support replies, and the kappa there is still high."
   ],
   "withhold": [
-    "That the pass score is too low.",
-    "That the judge itself needs no repair."
+    "That nobody has compared the judge with human labels on reports.",
+    "That agreement measured on one type of task does not carry over to another.",
+    "That the judge is wrong about the reports."
   ],
-  "question": "Which change best brings the pipeline's pass/fail results into line with the experts?",
-  "tests": "Calibration: ranking well and passing the right answers are separate properties. When the order already matches people's, set the cut-off from human labels and leave the judge alone.",
+  "question": "Which action should the report team take first?",
+  "tests": "Calibration against human-labeled data: a judge's measured agreement holds for the kind of output it was measured on. Before a judge is trusted, or changed, for a new type of task, measure its agreement with human labels on that type.",
   "correct": [
     {
-      "point": "Set the pass score from the experts' labels, and confirm it on labeled answers that were not used to set it.",
+      "point": "Collect human labels for a sample of the reports, with the judge's verdicts hidden, and measure the judge's agreement with those labels.",
       "basis": [
-        "S01",
-        "S223",
+        "S224",
+        "S205",
         "S72"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Rewrite the rubric with a detailed description of each score, so that the judge tells neighboring levels of quality apart.",
-      "why_wrong": "The judge already orders the answers as the experts do; the pass score would still be the developers' own choice.",
+      "point": "Add many more human-labeled support replies to the monthly check, and recompute the judge's kappa on the larger set.",
+      "why_wrong": "More replies make the figure for replies more precise. What counts as good depends on the task, so the figure says nothing about the judge's verdicts on long reports.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S224",
+        "S205"
+      ]
+    },
+    {
+      "point": "Rewrite the report rubric as separate yes/no criteria, each stating what does not meet it.",
+      "why_wrong": "Narrow criteria are good practice, but nothing yet shows where the judge and qualified people differ on reports. Labels come first: the rubric is revisited when people agree with one another and the judge differs, and without labels the team cannot tell whether the rewrite helped.",
       "kind": "judgment",
-      "trap": "blames-wrong-component",
+      "trap": "premature-action",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Move the judge to a more capable model that separates good answers from bad ones more accurately, and rerun the check on the same sample.",
-      "why_wrong": "The order shows that the judge already separates them; the line between pass and fail is in the wrong place.",
-      "kind": "judgment",
-      "trap": "more-capacity",
+      "point": "Turn on thinking for the judge when it scores reports, so that it reasons before each verdict.",
+      "why_wrong": "Thinking can improve a grader on complex judgments, but it does not show whether the verdicts match people's on reports. Reliability has to be tested first; otherwise one unmeasured judge replaces another.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S223"
-      ]
-    },
-    {
-      "point": "Have the judge compare answers in pairs instead of scoring each one alone, so that every answer is measured against another.",
-      "why_wrong": "Pairs give an order, which is already right, and say nothing about where passing begins.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
-      "basis": [
-        "S205"
+        "S72",
+        "S224"
       ]
     }
   ],
   "references": [
     {
-      "title": "Anthropic: Bloom: automated behavioral evaluations",
-      "url": "https://www.anthropic.com/research/bloom"
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     },
     {
       "title": "Claude API: Define success criteria and build evaluations",
@@ -73,11 +80,16 @@
     }
   ],
   "avoid": [
-    "Wrong option (more detailed rubric): ruled out by 'almost the same order'. Right if the judge's order differed from the experts' on one kind of answer.",
-    "Wrong option (more capable judge): ruled out by the same fact. Right if the judge's order had little to do with the experts'.",
-    "Wrong option (comparison in pairs): ruled out by the same fact. Right if the task were to choose the better of two versions.",
-    "Not offered, about as good as the correct option: raise the pass score until the pipeline passes the same share of answers as the experts.",
-    "Give no scores and no pass mark in numbers. Do not say in the stem that the pass score is too low.",
-    "Differs from 5.1-006 (minimum scores for each kind of document): here one pass score for single answers is set from human labels."
+    "Wrong option (more support replies): ruled out by the type of output; the check is already high on replies. Right if the judge scored only replies and the set of labeled replies were small.",
+    "Wrong option (yes/no criteria): ruled out by the order. Right if experts had labeled the reports, agreed with one another, and differed from the judge.",
+    "Wrong option (thinking): ruled out by the order. Right as a change to try once agreement on reports has been measured and is low.",
+    "The question must ask for the first action, because the rubric and thinking options may help later.",
+    "Do not say in the stem that the judge was never checked on reports; the reader infers it from where the labels were collected.",
+    "Not offered, weaker than the correct option: treating the returned reports as the labels. Readers choose which reports to return, so passes are not labeled.",
+    "Not offered, weaker than the correct option: only reading the returned reports next to the judge's verdicts. It gives examples, not an agreement for the judge.",
+    "Not offered, could be defended as part of the same step: pausing the use of the judge's scores for reports.",
+    "Do not give a reason for the corrections, such as unsupported claims: it would point to what the judge is shown, which is 5.2-007.",
+    "Stay away from CCDV-P sample 2: no pairwise judge, no release gate that passes every candidate, no larger judge model as an option.",
+    "Near planned items: 5.2-001 (people disagree with one another) and 5.2-003 (experts agree, and the rubric leaves a case open). Here no expert labels for reports are mentioned at all."
   ]
 }
