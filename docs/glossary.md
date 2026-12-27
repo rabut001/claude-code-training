@@ -427,3 +427,8 @@
 | threshold compaction | しきい値による圧縮 | |
 | orchestrator-workers | オーケストレーター・ワーカー | ワークフローパターン |
 | cache entry | キャッシュエントリー | |
+| cache lifetime | キャッシュの有効期間 | |
+| operator priority | 運用者の優先度 | 指示の優先順位の文脈 |
+| memory tool | メモリーツール | memory store＝メモリーストアと区別する |
+| programmatic tool calling | プログラムによるツール呼び出し | |
+| ramp limit | 使用量の増加速度の制限 | 使用量の水準に対するレート制限と区別する |
