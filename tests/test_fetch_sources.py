@@ -2,9 +2,15 @@
 
     python3 -m unittest discover -s tests
 """
+import contextlib
+import io
+import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -116,6 +122,104 @@ class Exceptions(unittest.TestCase):
             with mock.patch.object(fetch_sources, "ROOT", Path(d)):
                 text = fetch_sources.skills_index("zz")
         self.assertIn("- **5.1**：S12、S15\n", text)
+
+
+OLD = """---
+title: Hooks
+---
+# Hooks
+
+Hooks run **every** time. See the [guide](https://example.com/a). Set `timeout` to 60.
+
+- First item
+- Second item
+
+```bash
+echo hi
+```
+
+```go
+fmt.Println("x")
+```
+"""
+
+
+class Compare(unittest.TestCase):
+    """文の単位の比較。ハッシュは変わっても、文が同じなら「変わった」としない"""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        (self.root / "docs/zz").mkdir(parents=True)
+        (self.root / "docs/zz/exam.json").write_text("{}", encoding="utf-8")
+        (self.root / "docs/zz/sources.md").write_text(
+            "".join(f"| S1{i} | 資料{i} | https://example.com/{i}.md | 種類 | 1.1 |\n" for i in range(3)), encoding="utf-8")
+        self.src, self.old = self.root / ".cache/zz/sources", self.root / ".cache/zz/old"
+        for d in (self.src, self.old):
+            d.mkdir(parents=True)
+        patch = mock.patch.object(fetch_sources, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(fetch_sources.main(["--exam", "zz", *args]), 0)
+        return out.getvalue()
+
+    def diff(self, new):
+        (self.old / "S10.md").write_text(OLD, encoding="utf-8")
+        (self.src / "S10.md").write_text(new, encoding="utf-8")
+        return fetch_sources.compare_texts(fetch_sources.source_text(self.old, "S10"), fetch_sources.source_text(self.src, "S10"))[:2]
+
+    def test_cosmetic_changes_are_ignored(self):
+        new = (OLD.replace("title: Hooks", "title: Hooks\nagent: search here").replace("example.com/a", "example.com/b")
+               .replace("**every**", "every").replace("- First item\n- Second item", "* Second item\n* First item")
+               .replace('Println("x")', 'Println("y")').replace("\n\n", "\n\n\n"))
+        self.assertNotEqual(new, OLD)
+        self.assertEqual(self.diff(new), ([], []))
+
+    def test_changed_sentence_is_shown_alone(self):
+        self.assertEqual(self.diff(OLD.replace("to 60.", "to 90.")), (["Set timeout to 60."], ["Set timeout to 90."]))
+        self.assertEqual(self.diff(OLD.replace("echo hi", "echo bye")), (["echo hi"], ["echo bye"]))
+
+    def test_pdf_line_breaks_are_ignored(self):
+        a = "Use the right\ntool for the job. Then stop.\n\n• One\n• Two\n"
+        b = "Use the right tool\nfor the job. Then stop.\n\f• One\n• Two\n"
+        self.assertEqual(fetch_sources.compare_texts((a, True), (b, True))[:2], ([], []))
+
+    def test_compare_folder(self):
+        (self.old / "S10.md").write_text(OLD, encoding="utf-8")
+        (self.src / "S10.md").write_text(OLD.replace("to 60.", "to 90."), encoding="utf-8")
+        for d in (self.old, self.src):
+            (d / "S11.md").write_text(OLD, encoding="utf-8")
+        (self.src / "S12.md").write_text(OLD, encoding="utf-8")  # 前の資料がない
+        (self.src / "changes").mkdir()
+        (self.src / "changes/S11.md").write_text("前に比べた結果", encoding="utf-8")
+        text = self.run_main("--compare", str(self.old))
+        self.assertIn("書き換わった資料（1件）: S10\n", text)
+        self.assertIn("文は同じ資料（1件）: S11\n", text)
+        self.assertIn("比べていない資料（1件）: S12\n", text)
+        self.assertEqual([p.name for p in (self.src / "changes").iterdir()], ["S10.md"])
+        self.assertIn("- Set timeout to 60.\n", (self.src / "changes/S10.md").read_text(encoding="utf-8"))
+
+    def test_compare_rejects_bad_folder(self):
+        for args in (["--compare", str(self.root / "none")], ["--compare", str(self.src)], ["--compare", str(self.old), "S10"]):
+            with self.assertRaises(SystemExit):
+                self.run_main(*args)
+
+    def test_fetch_reports_sentence_changes(self):
+        def fetched(text):
+            with mock.patch.object(fetch_sources, "fetch", return_value=(text.encode(), "text/markdown", "https://example.com/0.md")):
+                return self.run_main("S10")
+        fetched(OLD)
+        text = fetched(OLD.replace("example.com/a", "example.com/b"))
+        self.assertIn("文は同じ資料: S10", text)
+        self.assertNotIn("文が変わった資料", text)
+        text = fetched(OLD.replace("to 60.", "to 90."))
+        self.assertIn("前回から文が変わった資料: S10", text)
+        self.assertTrue((self.src / "changes/S10.md").is_file())
+        self.assertIn("previous_sha256", json.loads((self.src / "manifest.json").read_text(encoding="utf-8"))["S10"])
 
 
 if __name__ == "__main__":
