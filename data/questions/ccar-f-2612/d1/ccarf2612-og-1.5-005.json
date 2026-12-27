@@ -5,44 +5,38 @@
   "domain": "d1",
   "scenario": "s1",
   "subdomain": "1.5 Apply Agent SDK hooks for tool call interception and data normalization",
-  "type": "multi",
-  "select": 2,
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "a",
-    "c"
+    "b"
   ],
   "en": {
-    "question": "The team will use Agent SDK hooks for two needs. The agent must block `process_refund` calls above $500 and send those cases to `escalate_to_human`, while smaller refunds proceed normally. `lookup_order` reads two backend systems the team cannot change: one returns whole cents, such as `12999`; the other returns dollar strings, such as `\"129.99\"`. The agent has quoted wrong order totals to customers, so the team wants it to read all amounts in dollars. Which TWO hooks together meet these needs?",
+    "question": "Your customer support agent, built on the Claude Agent SDK, looks up orders with `lookup_order` and issues refunds with `process_refund`. Another team runs `lookup_order` and the two backend systems it reads from, and your team cannot change any of them. The tool passes on order amounts as each system stores them: one uses whole cents, such as `12999`, and the other uses dollar strings, such as `\"129.99\"`. The agent has been quoting wrong order totals to customers. Your team wants the agent to read every amount in dollars and has decided to use an Agent SDK hook. Which hook would most effectively address this?",
     "options": [
       {
         "id": "a",
-        "text": "Use a `PreToolUse` hook for `process_refund`: check the amount in `tool_input`; above $500, return `permissionDecision: \"deny\"` and a `permissionDecisionReason` directing the agent to `escalate_to_human`.",
-        "note": "Enforce argument-dependent rules inside the callback, denying prohibited calls before execution and explaining the required alternative workflow to the model."
+        "text": "Add a `PreToolUse` hook for `lookup_order` that converts the amounts to dollars and returns the converted values in `updatedInput`.",
+        "note": "This hook runs before the lookup and receives only the call's arguments, so the order amounts do not exist yet."
       },
       {
         "id": "b",
-        "text": "Use a `PreToolUse` hook whose matcher selects `process_refund` calls with amounts above $500, and have its callback return `permissionDecision: \"deny\"` for every call it receives.",
-        "note": "Matchers select tool names, not argument values, so the callback must inspect the amount itself."
+        "text": "Convert the amounts in each `lookup_order` result to dollars in a `PostToolUse` hook, and return the converted result in `updatedToolOutput`.",
+        "note": "Normalize data from different systems in code, after the tool returns and before the model reads it."
       },
       {
         "id": "c",
-        "text": "Use a `PostToolUse` hook for `lookup_order` to convert every order amount in the tool result to dollars, returning the converted result in `updatedToolOutput` for the agent.",
-        "note": "Normalize results at the result interception point, replacing heterogeneous values with consistent units before the model uses them for reasoning."
+        "text": "Use a `Stop` hook to find any amounts in cents in the agent's finished reply and convert them to dollars.",
+        "note": "This hook runs after the agent has finished responding, when it has already worked out totals from the raw amounts."
       },
       {
         "id": "d",
-        "text": "Use a `PreToolUse` hook for `lookup_order` to convert order amounts to dollars, returning the converted values in `updatedInput` so the agent receives consistent totals from each backend.",
-        "note": "This event sees outgoing arguments, not the returned order amounts that need conversion into dollars."
-      },
-      {
-        "id": "e",
-        "text": "Use a `Stop` hook to convert the order amounts in the agent's final reply from cents to dollars, completing the conversion when the agent finishes its response.",
-        "note": "By this event, the agent has already reasoned over raw values and quoted totals during the conversation."
+        "text": "For `process_refund` calls, register a `PreToolUse` hook that converts the refund amount to dollars and returns it in `updatedInput`.",
+        "note": "This changes only refund calls; the agent still reads mixed amounts from `lookup_order` and quotes wrong totals."
       }
     ],
-    "explanation": "Use call interception for constraints on actions and result interception for data transformations that must precede the model's reasoning over tool output."
+    "explanation": "When tools return the same kind of value in different formats, transform the results at the point between the tool's return and the model's reasoning."
   },
   "ja": {
     "status": "todo"
