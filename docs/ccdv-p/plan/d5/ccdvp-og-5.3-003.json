@@ -3,61 +3,63 @@
   "domain": "d5",
   "ts": "5.3",
   "setting": "web-application",
-  "material": "eval-results",
-  "verified": "2026-12-26",
+  "material": "process",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
-  "pattern": "knowledge",
+  "difficulty": 2,
+  "pattern": "direct",
   "ask": "most-effective",
-  "situation": "A web application calls Claude while the user waits. The team tests each new prompt by assigning users at random to it or to the current prompt. A dashboard compares the task completion rates of the two groups every hour with a standard significance test. As soon as the new prompt's lead is significant, the team ends the test and releases that prompt to everyone. Several prompts won within days, but after each release the completion rate stayed where it had been before.",
+  "situation": "A web application with heavy traffic uses Claude to draft replies, which its users edit and send. The team tries each new system prompt in an A/B test: users are assigned at random to the old or the new prompt, and the test runs until it reaches its planned size. An analyst then opens a dashboard with dozens of metrics, each split by plan, language, and device. The team releases the new prompt if any of these results shows a gain whose confidence interval excludes zero. Nearly every prompt passes, each on a different result. When released prompts were later tested against the old one again, the gains did not appear.",
   "keep": [
-    "Users, and not single requests, are assigned at random to a prompt.",
-    "The result is tested every hour, and the test ends at the first significant lead.",
-    "No winner raised the completion rate after its release."
+    "Users are assigned at random, and each test runs until it reaches its planned size.",
+    "The dashboard has dozens of metrics, each split by several user segments.",
+    "The team releases a prompt if any one result shows a gain whose confidence interval excludes zero.",
+    "Nearly every prompt passes, each on a different result, and the gains do not appear in a later test."
   ],
   "withhold": [
-    "That repeated looks with a stop at the first lead select chance differences.",
-    "Terms such as peeking, optional stopping and false positive."
+    "That some of many results will show a gain by chance.",
+    "That the deciding result is chosen after the results are seen.",
+    "That many comparisons need a statistical correction."
   ],
-  "question": "Which change would best make the winners of these tests hold up after release?",
-  "tests": "A/B testing: checking again and again, and stopping at the first good reading, selects lucky differences. The metric, the size and the end of a test are fixed before it starts.",
+  "question": "Which change to this process would most effectively address the problem?",
+  "tests": "A/B testing: decide the main metric, the segments, and the threshold before seeing the results. If the winner is picked afterward from many metrics and segments, some result will look like a gain by chance.",
   "correct": [
     {
-      "point": "Fix the main metric and the number of users before each test, and judge the result only when that number is reached.",
+      "point": "Record one main metric, the user segments to compare, and the gain required for release before each test starts, and decide by those alone.",
       "basis": [
         "S01",
-        "S224",
-        "S206"
+        "S224"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "End a test only after the lead has stayed significant for several hourly checks in a row, so that a brief spike is ignored.",
-      "why_wrong": "Checks an hour apart share almost all of their data, so a lucky lead often lasts for several of them. The test still ends at a favorable moment.",
+      "point": "Assign twice as many users to each test, so that the confidence intervals become narrower and smaller gains can be detected.",
+      "why_wrong": "More data makes it easier to detect a real difference on one chosen metric. The team would still search dozens of results for any gain, and chance would still supply one.",
       "kind": "knowledge",
-      "trap": "rarer-not-removed",
+      "trap": "more-capacity",
+      "basis": [
+        "S206",
+        "S224"
+      ]
+    },
+    {
+      "point": "Split the results into narrower user segments, so that an average does not hide a group for which the prompt works better.",
+      "why_wrong": "Results by category make a report more useful, but here every added segment is one more result that can show a gain by chance.",
+      "kind": "knowledge",
+      "trap": "solves-different-problem",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Assign each request at random instead of each user, so that every test collects many more independent data points.",
-      "why_wrong": "Requests from one user are related, so they are not independent data points, and the test still ends at the first lead.",
+      "point": "Read a sample of the drafts behind each gain before release, so that the team understands why that metric moved.",
+      "why_wrong": "Transcripts help to explain a real change in a metric. The gain is still picked from dozens of results after the test, so there may be nothing to explain.",
       "kind": "knowledge",
-      "trap": "false-limitation",
+      "trap": "solves-different-problem",
       "basis": [
-        "S206"
-      ]
-    },
-    {
-      "point": "Compare the versions within each user segment, and release a new prompt only to the segments where its lead is significant.",
-      "why_wrong": "Many comparisons give chance more opportunities to produce a lead, unless the analysis corrects for them.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": [
-        "S224"
+        "S205"
       ]
     }
   ],
@@ -69,14 +71,22 @@
     {
       "title": "Anthropic: A statistical approach to model evaluations",
       "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     }
   ],
   "avoid": [
-    "Wrong option (several hourly checks in a row): the most tempting one. Ruled out because the test still stops when the reading is favorable. Right for a monitoring alert that must ignore short spikes.",
-    "Wrong option (assign each request): ruled out because one user's requests are related. Right if every request came from a different user.",
-    "Wrong option (segments): ruled out because more comparisons mean more chance leads. Right if the segments were chosen in advance and the analysis corrected for their number.",
-    "Not offered, about as good: a sequential test, whose threshold is designed for repeated looks, or a stricter threshold at every look.",
-    "Not offered: adding a significance test. The dashboard already applies one.",
-    "Do not use figures for the sample size, the lead or the threshold."
+    "One fact decides: the team releases on any gain among dozens of metrics and segments, after the results are in. It rules out all three wrong options.",
+    "Wrong option (twice as many users): the most tempting one. Right if one metric had been chosen in advance and the interval were too wide to decide.",
+    "Wrong option (narrower segments): right if one overall number were the only result and the team wanted to know where a prompt helps.",
+    "Wrong option (reading drafts): right if a metric chosen in advance had moved and the team did not know why.",
+    "Not offered, because it is about as effective as the correct option: a statistical correction for the number of comparisons.",
+    "Not offered, because it is about as effective: a second test of the winning result before release.",
+    "Do not write about stopping a test early, sequential tests, or the calculation of a sample size. The words 'planned size' only show that tests are not stopped early.",
+    "Do not write 'by chance', 'noise', 'false positive', or 'too many metrics' in the question text or in the options.",
+    "Do not give the number of metrics, users, or tests. 'Dozens' is enough.",
+    "Nearby items: 5.3-002 (replies of one conversation counted as independent), 5.3-004 (little traffic, replay of the same inputs), 5.3-007 (two changes in one week). Here the split and the traffic are sound, and only the choice of the deciding result is wrong."
   ]
 }
