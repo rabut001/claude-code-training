@@ -5,44 +5,38 @@
   "domain": "d4",
   "scenario": "s6",
   "subdomain": "4.4 Implement validation, retry, and feedback loops for extraction quality",
-  "type": "multi",
-  "select": 2,
-  "difficulty": 3,
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
   "tags": [],
   "answer": [
-    "a",
-    "b"
+    "d"
   ],
   "en": {
-    "question": "The contract path checks each extracted record in code. On failure, up to two retries include the original contract, failed record, and specific errors. The team reviews last month's records still failing after retries to decide which kinds of failure to keep retrying and which to flag without further retries. Which TWO of these failures is a retry with error feedback most likely to fix?",
+    "question": "A pipeline extracts records from commercial contracts through the Claude API. Its code then checks the values in each record against the contract's clauses. For now, a record that fails a check is only flagged for the team. The team plans to add an automatic retry, which will send Claude a follow-up request with the original contract, the failed record, and the specific errors. To decide which kinds of failure should go through this retry, the team is looking at the records flagged last month. For which of these failures would the retry be most effective?",
     "options": [
       {
         "id": "a",
-        "text": "`end_date` precedes `start_date` because the two dates explicitly stated in the contract's term clause were swapped when they were placed in the record's date fields.",
-        "note": "Both dates are in the term clause; error feedback can direct the extraction to put each in its proper field."
+        "text": "`payment_terms` fails its check because the payment clause says payment is due as set out in a Master Services Agreement, which the pipeline does not receive.",
+        "note": "The terms are written only in an agreement the pipeline does not have, so another attempt could only guess them."
       },
       {
         "id": "b",
-        "text": "`governing_law` contains the supplier's country of incorporation from the parties clause, although the governing-law clause in the same contract explicitly names a different jurisdiction.",
-        "note": "The governing-law value is present; feedback can distinguish that clause's jurisdiction from the country incorrectly taken from the parties clause."
+        "text": "`liability_cap` fails its check because the liability clause puts the amount in Schedule 3, and the file the pipeline received ends before the schedules.",
+        "note": "The follow-up would send the same incomplete file, so Claude still could not see the amount in the schedule."
       },
       {
         "id": "c",
-        "text": "`payment_terms` fails its check because the contract defines payment by reference to the Master Services Agreement, a separate document that is unavailable to the pipeline.",
-        "note": "The payment terms are in an unavailable agreement; retrying the supplied contract cannot recover them without guessing."
+        "text": "`notice_period_days` fails its check because the contract gives no number of days, only a reference to the parties' standard terms, which the pipeline does not have.",
+        "note": "A precise error message cannot help when the number is in no document the pipeline has."
       },
       {
         "id": "d",
-        "text": "`liability_cap` fails its check because the contract assigns the cap to Schedule 3, while the file received by the pipeline contains the agreement without schedules.",
-        "note": "The received file lacks the schedule containing the cap, so error feedback supplies no source value to extract."
-      },
-      {
-        "id": "e",
-        "text": "`notice_period_days` fails its check because the contract refers to the parties' standard terms for notice, and those terms appear nowhere in the pipeline's document collection.",
-        "note": "No available document states the notice period; more attempts cannot establish its value from the same evidence."
+        "text": "`governing_law` fails its check because it holds the supplier's country of incorporation from the parties clause, while the governing-law clause names another jurisdiction.",
+        "note": "Error feedback corrects values taken from the wrong place in a document; the right jurisdiction is in the contract that the follow-up includes."
       }
     ],
-    "explanation": "Retry with error feedback can correct misplaced values present in the source; it cannot recover facts absent from the available documents."
+    "explanation": "A retry with specific errors can fix a value that was misread from the document, but it cannot supply information the document does not contain."
   },
   "ja": {
     "status": "todo"
