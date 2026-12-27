@@ -6,63 +6,39 @@
   "subdomain": "6.1 Cost Architecture at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
   "answer": [
-    "b"
+    "c"
   ],
   "en": {
-    "question": "A gateway serves a code-fixing application and a document-summary application. The team wants a small Claude model to do as much as quality allows. In a trial, people labeled its outputs as acceptable or not. For both applications, two signals agree with most labels: a classifier's prediction from the request alone, and an automated check of the output (tests for code, an LLM judge for summaries). Cohen's kappa is high for the tests and for the classifier on summaries, but near zero for the judge and for the classifier on code fixes. Which design best fits both applications?",
+    "question": "A shared gateway calls Claude for a bug-fixing agent and a service that summarizes support cases; neither is latency-sensitive. The larger of two models serves both, and spend exceeds its target despite caching and an effort sweep. In evaluations, the smaller model is good enough for most, but not all, requests of both. From the request alone, a trial classifier predicts the needed model accurately for summaries but poorly for fixes. Repository tests catch nearly every bad fix, but an automated grader passes most summaries that reviewers reject. Which model-selection design best cuts spend without lowering quality?",
     "options": [
       {
         "id": "a",
-        "text": "Use a cascade for the code fixes and a cascade for the document summaries.",
-        "note": "A kappa near zero means chance-level agreement, so the judge cannot tell bad summaries from good ones."
+        "text": "Start both applications on the smaller model in a cascade, with the tests and the grader triggering escalation.",
+        "note": "Bad summaries that the grader passes would never be escalated, so the smaller model's errors would be delivered."
       },
       {
         "id": "b",
-        "text": "Use a cascade for the code fixes and a router for the document summaries.",
-        "note": "A cascade depends on checking the output, and a router on predicting from the request; here those signals have a high kappa."
+        "text": "Have the classifier route the requests of both applications, each to the model that it predicts is needed.",
+        "note": "The classifier predicts poorly for fixes, so hard ones would often go to the smaller model with no escalation."
       },
       {
         "id": "c",
-        "text": "Use a router for the code fixes and a router for the document summaries.",
-        "note": "On code fixes, the classifier predicts little better than chance, so it cannot tell which requests need a larger model."
+        "text": "Cascade the fixes from the smaller to the larger model on test failures, and route the summaries with the classifier.",
+        "note": "A cascade needs a reliable failure signal after the work, and routing needs an accurate prediction before it; each application gets the design it supports."
       },
       {
         "id": "d",
-        "text": "Use a router for the code fixes and a cascade for the document summaries.",
-        "note": "This depends on the classifier for code and the judge for summaries, the two signals with a kappa near zero."
+        "text": "Route the fixes with the classifier, and cascade the summaries from the smaller to the larger model on grader rejections.",
+        "note": "This relies on the weak signal in each application: the classifier for fixes and the grader for summaries."
       }
     ],
-    "explanation": "Route when the request predicts which model is needed, cascade when the output can be verified, and judge both signals by agreement corrected for chance."
+    "explanation": "Routing picks a model before the work, while a cascade starts on a cheaper model and escalates failures, so choose by which signal is reliable."
   },
   "ja": {
-    "status": "checked",
-    "question": "ゲートウェイが、コードを修正するアプリケーションと文書を要約するアプリケーションに対応しています。チームは、品質が許す限り小型の Claude モデルに多くの処理を任せたいと考えています。試行では、そのモデルの出力に、人が許容できるかどうかのラベルを付けました。両方のアプリケーションで、リクエストだけに基づく分類器の予測と、出力の自動検査（コードはテスト、要約は LLM の採点役）という2つのシグナルが、大半のラベルと一致します。コーエンのカッパ係数は、テストと、要約に対する分類器では高い一方、採点役と、コード修正に対する分類器ではほぼ0です。両方のアプリケーションに最も適した設計はどれですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "コード修正にはカスケードを、文書要約にもカスケードを使う",
-        "note": "カッパ係数がほぼ0であることは、偶然と同程度の一致であることを意味するため、採点役は悪い要約とよい要約を区別できません。"
-      },
-      {
-        "id": "b",
-        "text": "コード修正にはカスケードを、文書要約にはルーターを使う",
-        "note": "カスケードは出力の検査に、ルーターはリクエストからの予測に依存します。ここでは、それらのシグナルのカッパ係数は高い値です。"
-      },
-      {
-        "id": "c",
-        "text": "コード修正にはルーターを、文書要約にもルーターを使う",
-        "note": "コード修正では、分類器の予測は偶然をほとんど上回らないため、より大型のモデルが必要なリクエストを見分けられません。"
-      },
-      {
-        "id": "d",
-        "text": "コード修正にはルーターを、文書要約にはカスケードを使う",
-        "note": "これは、コードの分類器と要約の採点役という、カッパ係数がほぼ0の2つのシグナルに依存します。"
-      }
-    ],
-    "explanation": "必要なモデルをリクエストから予測できる場合はルーターを使い、出力を検証できる場合はカスケードを使います。どちらのシグナルも、偶然の影響を補正した一致度で判断します。"
+    "status": "todo"
   },
   "references": [
     {
@@ -72,10 +48,6 @@
     {
       "title": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents"
-    },
-    {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "source": {

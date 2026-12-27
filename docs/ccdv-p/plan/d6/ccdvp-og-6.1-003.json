@@ -10,46 +10,46 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A shared gateway calls Claude for two high-volume applications: a coding agent that fixes bugs, and a service that summarizes support cases. The gateway sends all of this work to the larger of two Claude models. Caching and an effort sweep are done, but spend is still above target. In an offline evaluation, the smaller model meets the quality bar on most requests of both applications, but not on all of them. A classifier in the gateway, which sees only the incoming request, predicts which model is needed accurately for summaries but poorly for fixes. On finished work, the repository's tests catch nearly every bad fix, while the automated grader passes most of the summaries that human reviewers reject. Both applications can wait for a second attempt.",
+  "situation": "A shared gateway calls Claude for two high-volume applications: a coding agent that fixes bugs, and a service that summarizes support cases. Neither is latency-sensitive, so both can wait for a second attempt. The gateway sends all of this work to the larger of two Claude models. Spend is still above target after caching and an effort sweep. In an offline evaluation, the smaller model is good enough for most requests of both applications, but not for all. A trial classifier, which sees only the request and does not choose models yet, predicts the needed model accurately for summaries but poorly for fixes. On finished work, the repository's tests catch nearly every bad fix, but an automated grader passes most of the summaries that human reviewers reject.",
   "keep": [
     "One gateway chooses the model for both applications, and all work now goes to the larger model",
     "Caching and an effort sweep are done, and spend is still above target",
     "The smaller model is good enough for most requests of both applications, but not for all",
-    "The classifier sees only the incoming request: accurate for summaries, poor for fixes",
+    "The classifier is only a trial, not in use yet, and sees only the incoming request: accurate for summaries, poor for fixes",
     "On finished work, the tests catch nearly every bad fix, and the grader passes most summaries that people reject",
-    "Both applications can wait for a second attempt"
+    "Neither application is latency-sensitive"
   ],
   "withhold": [
     "What routing and a cascade are, and what each of them needs in order to work",
     "Which of the two measurements matters for which application",
     "That a bad summary which the grader passes would never reach the larger model"
   ],
-  "question": "Which model-selection design should the gateway adopt to lower spend and still meet the quality bar?",
+  "question": "Which model-selection design best cuts spend without lowering quality?",
   "tests": "Model routing and cascades: a cascade needs a failure signal that can be trusted after the work, and routing needs the difficulty to be predictable before the work. The choice is made for each workload, from the evidence about each signal.",
   "correct": [
     {
-      "point": "Cascade the fixes from the smaller model to the larger one on test failures, and route each summary with the classifier, so that only failed fixes run twice",
+      "point": "Cascade the fixes from the smaller to the larger model on test failures, and route the summaries with the classifier",
       "basis": ["S01", "S32", "S200"]
     }
   ],
   "wrong": [
     {
-      "point": "Cascade both applications, with the tests and the grader deciding what moves to the larger model, so that every request starts on the smaller model",
+      "point": "Start both applications on the smaller model in a cascade, with the tests and the grader triggering escalation",
       "why_wrong": "A cascade escalates only the failures that its check reports. The grader passes most bad summaries, so they would be delivered from the smaller model and quality would fall.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S32"]
     },
     {
-      "point": "Route both applications with the classifier, so that each request runs only once, on the model that it needs",
+      "point": "Have the classifier route the requests of both applications, each to the model that it predicts is needed",
       "why_wrong": "Routing works where the classification is accurate. For fixes it is poor, so hard fixes would go to the smaller model and easy ones to the larger, while the dependable test result would not be used.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S200"]
     },
     {
-      "point": "Route the fixes with the classifier and cascade the summaries on the grader's verdict, so that no long agent run has to be repeated",
-      "why_wrong": "This gives each application the design whose signal is weak there: the classifier is poor for fixes, and the grader misses most bad summaries. Avoiding repeated agent runs does not make up for that, because re-running only the failures already costs less than running everything at the higher setting.",
+      "point": "Route the fixes with the classifier, and cascade the summaries from the smaller to the larger model on grader rejections",
+      "why_wrong": "This gives each application the design whose signal is weak there: the classifier is poor for fixes, and the grader misses most bad summaries.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": ["S32", "S200"]
@@ -76,8 +76,9 @@
     "Do not offer lower effort as an option: the docs say to try it first, and the stem says that the effort sweep is done.",
     "Do not offer an advisor, an orchestrator, or batch processing as options: each can be defended here. Batch processing changes the price of a request, not which model serves it, and the question asks only about model selection.",
     "Do not offer 'cascade the fixes and leave the summaries on the larger model': it is safe and only saves less, so it would be too close to the correct answer.",
+    "The stem says that neither application is latency-sensitive because a cascade needs a second attempt on failures (S32). No wrong option is ruled out by it.",
     "Do not mention switching models inside a conversation (ccdvp-og-6.1-002).",
     "Do not ask how to repair a weak check in a running cascade (ccdvp-og-6.1-004). Here the item asks which workload suits which design.",
-    "Every option gets one aim of the same weight, and the openings should differ."
+    "No option states an aim or an effect. Each names the design and the signal that drives it, with the same weight, and the openings differ."
   ]
 }
