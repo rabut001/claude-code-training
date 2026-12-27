@@ -44,7 +44,36 @@
     "explanation": "A new model can reject a request shape or change its behavior without an error, so trace each finding to the request field behind it."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "文書処理のパイプラインが、Messages API を使って契約書からフィールドを抽出し、リスクを分析しています。新しいモデルに移る前に、チームはモデル ID だけを変えて評価セットを実行します。抽出のリクエストはすべて、`messages` の末尾が `{` だけを含む `assistant` ターンになっており、今では 400 `invalid_request_error` が返ります。分析のリクエストが設定しているのは、`model`、`max_tokens`、`system`、`messages` だけです。`stop_reason` は `end_turn` で終わりますが、採点役は分析を以前より明らかに浅いと評価します。トラフィックを移す前にチームが行うべき変更を2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "分析のリクエストの `max_tokens` を引き上げ、評価セットの点数を比べて値を選ぶ",
+        "note": "`end_turn` は Claude が自ら終了したことを意味するため、上限によって分析が途中で打ち切られたのではありません。"
+      },
+      {
+        "id": "b",
+        "text": "スキーマが出力形式を定めるように、抽出のリクエストの最後の `assistant` ターンを、`output_config.format` の JSON スキーマに置き換える",
+        "note": "その最後のターンは、Claude に続きを書かせるテキストである事前入力です。新しいモデルはそれを受け付けないため、代わりに構造化出力で形式を定めます。"
+      },
+      {
+        "id": "c",
+        "text": "API が現在のリクエスト形式を受け付けるように、抽出のリクエストの `anthropic-version` を以前の API バージョンに設定する",
+        "note": "この形式を受け付けないのはモデル自体であり、試行で変えたのはモデル ID だけで、API バージョンは変えていません。"
+      },
+      {
+        "id": "d",
+        "text": "分析のリクエストで effort の水準を明示的に設定し、評価セットの点数を比べて水準を選ぶ",
+        "note": "`effort` がなければ、モデルは自身の既定の水準で動作します。新しいモデルではそれが低くなることがあるため、明示的に設定して各水準をテストします。"
+      },
+      {
+        "id": "e",
+        "text": "Claude が引き続き開き波かっこのあとから続きを書くように、抽出のリクエストの最後の `assistant` ターンのあとに `user` メッセージを追加する",
+        "note": "Claude が `assistant` ターンの続きを書くのは、そのターンが最後にある場合だけです。`user` メッセージのあとでは、新しいターンを始めます。"
+      }
+    ],
+    "explanation": "新しいモデルは、リクエストの形式を受け付けなかったり、エラーを出さずに振る舞いを変えたりすることがあるため、見つかった事象ごとに、原因となるリクエストのフィールドをたどります。"
   },
   "references": [
     {
