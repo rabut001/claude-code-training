@@ -6,44 +6,52 @@
   "subdomain": "1.4 Context and Memory Architecture",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "A long-running purchasing agent on the Messages API uses threshold compaction. At first, the `compaction` blocks described the state of the work and the next steps, but some order numbers were wrong. The team then set `instructions` in the compaction edit to \"List every order number exactly as written.\" Since then, the blocks hold correct order numbers and nothing else, and after each compaction the agent repeats finished work. In `usage.iterations`, the `output_tokens` of the `compaction` entries are far below the request's `max_tokens`. What is the most likely cause of the repeated work?",
+    "question": "For two agents, a shared gateway sends Claude the full conversation history with every request. A data-migration agent reads schema files and query results, uses each in its next step, and rarely again. Throughout a session, users add mapping rules that it must apply exactly as typed. A planning assistant discusses one plan with a user all day, building on earlier decisions and their reasons. The migration agent's input is mostly `tool_result` blocks; the planning assistant's is mostly dialogue. Both answer worse in long sessions, even well below the context limit. Which context policy best suits both agents?",
     "options": [
       {
         "id": "a",
-        "text": "The text in `instructions` now comes at the end of the default prompt, and Claude gives the last request more weight.",
-        "note": "`instructions` is not added to the default prompt; if it were, the state would not vanish completely."
+        "text": "Use compaction for both agents, summarizing the older turns and keeping the most recent ones word for word.",
+        "note": "A mapping rule typed early is an older turn, so only a summary of its wording would remain."
       },
       {
         "id": "b",
-        "text": "The list of order numbers uses up the limit for the summary, so the rest is cut off.",
-        "note": "`max_tokens` does limit the summary, but these summaries end far below it."
+        "text": "Apply tool result clearing to both agents, removing the older results and keeping the most recent ones in place.",
+        "note": "Clearing acts only on tool results, so the assistant's long dialogue would stay almost as it is."
       },
       {
         "id": "c",
-        "text": "The agent continues before recent turns are added back, because `pause_after_compaction` is not set.",
-        "note": "The agent also continued without a pause before the change, when the summary still held the state."
+        "text": "Clear older tool results from the migration agent's history, and use compaction on the planning assistant's older turns.",
+        "note": "Match the policy to what fills each history: clearing leaves typed rules untouched, and compaction shortens dialogue while carrying its decisions forward."
       },
       {
         "id": "d",
-        "text": "The text in `instructions` now takes the place of the default prompt when Claude writes the summary.",
-        "note": "`instructions` replaces the default summarization prompt completely, and the default is what asked for the state and the next steps."
+        "text": "Run compaction on the migration agent's older turns, and use prompt caching for the planning assistant's full history.",
+        "note": "Caching lowers the cost of repeated tokens, but the assistant would still work from the same long history."
       }
     ],
-    "explanation": "Custom compaction `instructions` replace the default prompt, so they must name everything that the agent needs to continue, not only the detail that was missing."
+    "explanation": "Choose a context policy by what fills the window and what must stay exact: clear used tool results, and summarize long dialogue."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Threshold compaction",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md"
+    },
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md"
+    },
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
     }
   ],
   "source": {
