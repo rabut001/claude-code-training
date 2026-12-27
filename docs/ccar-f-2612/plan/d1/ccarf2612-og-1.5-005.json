@@ -1,60 +1,68 @@
 {
   "id": "ccarf2612-og-1.5-005",
-  "scenario": "s1",
-  "verified": "2026-12-08",
   "domain": "d1",
   "ts": "1.5",
-  "type": "multi",
-  "select": 2,
+  "scenario": "s1",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "pattern": "knowledge",
-  "ask": "select-n",
-  "situation": "The team has decided to use Agent SDK hooks for two needs. First, the agent must never pay a refund above $500: such a `process_refund` call has to be stopped and the case sent to `escalate_to_human`, while smaller refunds go through as before. Second, `lookup_order` reads orders from two backend systems that the team cannot change: one returns order amounts as whole cents (for example `12999`), the other as dollar strings (for example `\"129.99\"`), and the agent has quoted wrong order totals to customers; the team wants the agent to see every amount in dollars. Write the stem in this order: the decision to use hooks, the refund need, the `lookup_order` need with the two example values and the wrong totals, then the question. Ask which TWO hooks together meet these needs. Do not name any hook event, field, or matcher in the stem.",
-  "tests": "The two interception points of a tool call: a `PreToolUse` hook sees the outgoing call's arguments in `tool_input` and can stop the call with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why and where to go next; a `PostToolUse` hook receives the result and can replace it with `updatedToolOutput` before the model reads it. Matchers filter by tool name only, `PreToolUse` never sees the result, and a `Stop` hook runs only when the agent finishes, after it has already worked with the raw values.",
+  "ask": "most-effective",
+  "situation": "A customer support agent built on the Claude Agent SDK looks up orders with the `lookup_order` tool. Another team runs that tool and the two backend systems it reads from, and your team cannot change any of them. The two systems store order amounts differently, and the tool passes each amount on as it is stored: orders from one system arrive as whole cents, such as `12999`, and orders from the other arrive as dollar strings, such as `\"129.99\"`. The agent has been quoting wrong order totals to customers. Your team wants the agent to read every amount in dollars, and has decided to do this with an Agent SDK hook.",
+  "keep": [
+    "`lookup_order` is the tool that returns both formats, because it reads from two backend systems",
+    "The team cannot change the tool or the backend systems",
+    "The two example values, each with its unit",
+    "The visible fault is in the totals the agent quotes to customers",
+    "The team wants the agent to read every amount in dollars, and has already decided to use a hook"
+  ],
+  "withhold": [
+    "Any hook event, field, or matcher",
+    "That the hook has to act on the result, after the call and before the agent reads it"
+  ],
+  "question": "Which hook would most effectively address this?",
+  "tests": "Choose the interception point by what has to change. Data that the model reads is normalized after the tool returns and before the model processes it, which is where a `PostToolUse` hook runs. A `PreToolUse` hook sees only the arguments of a call, and a `Stop` hook runs after the agent has finished responding.",
   "correct": [
     {
-      "point": "A `PreToolUse` hook for `process_refund` that reads the amount from `tool_input` and, above $500, returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` telling the agent to escalate the case with `escalate_to_human`.",
+      "point": "A `PostToolUse` hook for `lookup_order` that converts the amounts in each result to dollars and returns the converted result in `updatedToolOutput`.",
       "basis": [
         "S01",
         "S34",
+        "S20",
         "S40"
-      ]
-    },
-    {
-      "point": "A `PostToolUse` hook for `lookup_order` that converts every amount in the result to dollars and returns the converted result in `updatedToolOutput`.",
-      "basis": [
-        "S01",
-        "S34",
-        "S20"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "A `PreToolUse` hook whose matcher selects only the `process_refund` calls with an amount above $500, and whose callback returns `permissionDecision: \"deny\"` for every call it receives.",
-      "why_wrong": "Matchers filter by tool name only, not by arguments; the amount has to be checked from `tool_input` inside the callback.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": [
-        "S34"
-      ]
-    },
-    {
       "point": "A `PreToolUse` hook for `lookup_order` that converts the amounts to dollars and returns the converted values in `updatedInput`.",
-      "why_wrong": "A `PreToolUse` hook runs before the tool and sees only the call's arguments; the amounts are in the result, which it never receives.",
+      "why_wrong": "The hook runs before the lookup and receives only the call's arguments. The order amounts are in the result, which does not exist yet.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
         "S34",
+        "S20",
         "S40"
       ]
     },
     {
-      "point": "A `Stop` hook that converts every amount in the agent's final reply from cents to dollars before the conversation ends.",
-      "why_wrong": "A `Stop` hook runs only when the agent finishes; by then the agent has already reasoned over the raw cents values and quoted totals during the conversation, so the result it read was never normalized.",
+      "point": "A `Stop` hook that finds amounts in cents in the agent's finished reply and converts them to dollars.",
+      "why_wrong": "The hook runs when the agent has finished responding. By then the agent has already read the raw amounts and worked out its totals from them, and the hook can make the agent continue but cannot replace what it read.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
+        "S34",
+        "S20"
+      ]
+    },
+    {
+      "point": "A `PreToolUse` hook for `process_refund` that converts the amount in each refund call to dollars and returns it in `updatedInput`.",
+      "why_wrong": "It corrects only the amount sent in a refund call. The agent still reads mixed amounts from `lookup_order`, so the totals it quotes to customers stay wrong.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
         "S34"
       ]
     }
@@ -70,15 +78,15 @@
     }
   ],
   "avoid": [
-    "Use only the names in this plan: `PreToolUse`, `PostToolUse`, `tool_input`, `permissionDecision: \"deny\"`, `permissionDecisionReason`, `updatedInput`, `updatedToolOutput`, `Stop`. Do not invent hook events, fields, or decision values (for example, no `PostToolCall`, `updatedResult`, or `permissionDecision: \"escalate\"`).",
-    "Write 'a `PreToolUse` hook for `process_refund`' in prose; no literal matcher string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
-    "No option whose wrongness depends on `updatedMCPToolOutput`, the output-shape rule, or `additionalContext` versus replacement (G-1.5-b); no `\"ask\"` / `\"defer\"` option (G-1.4-c); no `onFailure`, timeouts, or async outputs (G-1.4-b, G-1.5-d).",
-    "Do not describe the redirect as a separate SDK field (G-1.5-c): the correct option sends the agent on through `permissionDecisionReason`.",
-    "Not the gate of ccarf2612-og-1.4-007 (record a verified ID after `get_customer`, deny `process_refund` without it): here the `PostToolUse` hook transforms a result for a separate need, and nothing is recorded between hooks.",
-    "No `PostToolUse` hook on `process_refund` as a wrong option (the timing of a refund check is ccarf2612-og-1.5-003).",
-    "Use amounts (cents versus dollars) for the second need, not dates (ccarf2612-og-1.5-004) or status codes (ccarf2612-og-1.5-007).",
-    "Do not reuse the angle of sample Q1: no identity verification or tool-order rule, and do not use the wording of its correct answer.",
-    "Do not let any wrong option be separated from the correct one only by an output field name (`systemMessage`, `additionalContext`, `updatedMCPToolOutput`); G-1.5-b is EXTENDED and is not tested. Each wrong option must fail on which event runs or what that event can see."
-  ],
-  "carried_from": "ccarf-og-1.5-005"
+    "Correct option: it is the only hook that sees the result of `lookup_order` before the agent does, and it replaces the amounts instead of adding a note next to them.",
+    "Wrong option (`PreToolUse` on `lookup_order`): ruled out by when the event runs. It would be right if the lookup's arguments were in the wrong format.",
+    "Wrong option (`Stop`): ruled out by when the event runs. It would be right for work to do once the agent has finished, such as saving session state.",
+    "Wrong option (`PreToolUse` on `process_refund`): ruled out by the symptom in the stem (wrong order totals quoted to customers). It would be right if the only fault were the unit of the amount sent in refund calls. Do not let the stem mention wrong refund amounts.",
+    "Not offered: changing `lookup_order` itself. The stem says another team runs the tool and its backends, and the team has already decided on a hook. Do not write an option that compares a hook with a fix in the tool or in the system prompt (ccarf2612-og-1.5-004 and ccarf2612-og-1.5-007 ask whether to use a hook).",
+    "The conversion needs no guess: the format of the amount (a whole number, or a string with a decimal point) tells which backend it came from.",
+    "No refund limit, no $500, no `escalate_to_human`, in the stem or in the options (ccarf2612-og-1.5-001). No `PostToolUse` hook on `process_refund` (ccarf2612-og-1.5-003).",
+    "Use only these hook names: `PreToolUse`, `PostToolUse`, `Stop`, `updatedInput`, `updatedToolOutput`. No invented events or fields, and no literal matcher string (G-1.4-d).",
+    "No option whose wrongness depends on an output field alone (`additionalContext`, `systemMessage`, `updatedMCPToolOutput`, the output-shape rule), and nothing about failed calls or timeouts (G-1.5-b, G-1.5-d).",
+    "Keep the data to amounts, not dates (ccarf2612-og-1.5-004) or status codes (ccarf2612-og-1.5-007). No identity check or tool order (sample 1)."
+  ]
 }
