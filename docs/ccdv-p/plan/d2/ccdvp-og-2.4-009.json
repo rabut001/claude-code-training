@@ -2,77 +2,91 @@
   "id": "ccdvp-og-2.4-009",
   "domain": "d2",
   "ts": "2.4",
-  "setting": "tool-agent",
-  "material": "trace",
-  "verified": "2026-12-26",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "An agent on the Messages API answers questions from a company's support staff. The support handbook is in the first user message as a `document` block. For release notes, Claude calls a custom tool that looks them up in the company's wiki. The tool returns the page title and the matching passage as `text` blocks in the `tool_result`. The user interface shows the `citations` of each text block in Claude's answer as source notes, so that staff can check a statement. In the traces, sentences drawn from the handbook carry `citations`. Sentences drawn from the release notes agree with the passages that the tool returned, but their text blocks have no `citations`.",
+  "ask": "first-step",
+  "situation": "An employee assistant answers questions about a company's policies. For each question, one hybrid search passes the top 20 sections to Claude, and the system prompt tells Claude to use only those sections. Questions about everyday rules bring back short sections. Questions that span several policies need many long ones, so their prompts are far longer. The team evaluates the assistant on questions whose source sections are known. recall@20 is high for both kinds of question. Groundedness is high for the everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the sections passed to Claude. The team has several changes to the search ready to deploy.",
   "keep": [
-    "The handbook is a `document` block in a user message.",
-    "The custom tool returns the release notes as `text` blocks in the `tool_result`.",
-    "The user interface builds the source notes from the `citations` in Claude's answer.",
-    "Sentences drawn from the handbook carry `citations`; sentences drawn from the release notes are correct but carry none."
+    "One hybrid search passes the top 20 sections to Claude, and the system prompt already tells Claude to use only those sections.",
+    "Questions that span policies need many long sections, so their prompts are far longer.",
+    "recall@20 is high for both kinds of question; groundedness is poor only for those that span policies.",
+    "The added deadlines and exceptions are in none of the sections passed to Claude."
   ],
   "withhold": [
-    "That the type of block, not its place in the conversation, is why the release notes are never cited.",
-    "Which blocks Claude can cite from.",
-    "That citations and `output_config.format` cannot be used in one request."
+    "That the sections the answers needed did reach Claude, or that the search is working.",
+    "That the fault is in how Claude uses the sections.",
+    "What recall@20 and groundedness measure."
   ],
-  "question": "Which change would most effectively give the sentences from the release notes source notes as well?",
-  "tests": "Source citation: Claude attaches citations only to content that arrives in a citable block with citations enabled. A custom tool's output becomes a citable source when the tool returns it as `search_result` blocks; plain `text` blocks inform the answer but are never cited.",
+  "question": "Which change should the team make first?",
+  "tests": "Diagnosing retrieval-quality failures by stage, and grounding practices: when recall is high in the set passed to the model and groundedness is poor, the evidence arrived and was not used faithfully, so the fix is to ground the answer in extracted quotes and to drop claims without one, not to improve the search.",
   "correct": [
     {
-      "point": "Have the tool return each passage as a `search_result` block with citations enabled, in place of the `text` blocks.",
-      "basis": ["S67", "S68"]
+      "point": "Have Claude extract word-for-word quotes from the sections first, answer from those quotes, and remove any statement that no quote supports.",
+      "basis": [
+        "S69",
+        "S73"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Have the application place each passage as a `text` block in the user message that holds the handbook, next to the `document` block.",
-      "why_wrong": "The place is not the cause. A `text` block is not a citable source in a user message either, while citable blocks work both there and in a tool result.",
+      "point": "Widen the first search and add a reranker, so that the 20 sections passed to Claude are the most relevant of a larger set of candidates.",
+      "why_wrong": "A reranker helps when the right sections are found but do not make the passed set. High recall@20 shows that they already do, so the added conditions would remain.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S67", "S68"]
+      "basis": [
+        "S204"
+      ]
     },
     {
-      "point": "Have the tool add the page's URL to each `text` block, and tell Claude in the system prompt to cite that URL after each sentence.",
-      "why_wrong": "Claude would write the URL as ordinary answer text. That fills no `citations`, which the interface reads, and a prompted reference has no guarantee of pointing to a valid place in the source.",
+      "point": "Rebuild the index with contextual embeddings and contextual BM25, so that each section is indexed with the policy and topic it belongs to.",
+      "why_wrong": "Contextual retrieval lowers the share of searches that miss the right sections. recall@20 is already high for these questions, so little is left to gain there, and the use of the sections stays the same.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S68"]
+      "basis": [
+        "S204"
+      ]
     },
     {
-      "point": "Set `output_config.format` to a JSON schema in which every sentence of the answer has a required field for its source page.",
-      "why_wrong": "The handbook has citations enabled, and the API rejects a request that combines citations with `output_config.format`. A schema field would also be text that Claude writes, not a citation.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": ["S68"]
+      "point": "Have Claude name a source section for each statement, and have code reject answers that name a section outside the 20 it was given.",
+      "why_wrong": "The check proves only that the named section was passed to Claude, not that its text supports the statement. An invented deadline with the name of a real section passes.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S69",
+        "S205"
+      ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Search results",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
     },
     {
-      "title": "Claude API: Citations",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
     }
   ],
   "avoid": [
-    "Deciding facts: the handbook is cited and the tool's passages are not, and the two differ both in place (user message or tool result) and in block type (`document` or `text`). The solver must know that the block type decides.",
-    "Do not say in the question that `text` blocks cannot be cited, that the handbook has citations enabled, or that the block types matter. Show the two block types only as part of the system's description.",
-    "Call it a custom tool that looks up release notes, not a search tool, so that the name does not point to `search_result`.",
-    "Wrong option (`text` block in the user message): ruled out by knowing which blocks are citable. Right if the passages were moved there as `search_result` or `document` blocks, so keep the words \"as a `text` block\" in the option.",
-    "Wrong option (URL and prompt instruction): ruled out because the interface reads `citations`. Right if the product only needed a readable reference in the answer text and could tolerate wrong ones.",
-    "Wrong option (`output_config.format`): ruled out because citations are in use in the same request. Right if no citations were enabled and the caller needed machine-readable fields.",
-    "Not offered, equally good as the correct answer: the tool returns each passage as a `document` block with citations enabled.",
-    "Not offered: listing under the whole answer every page that the tool returned. It does not tie a sentence to its passage.",
-    "Not offered, because it is no real setting: a `citations` field on a `text` block or on the `tool_result`.",
-    "Do not use how fine a citation is (2.4-008), an outdated `cited_text`, or removing uncited sentences in code, either as the answer or as a wrong option."
+    "Wrong option (reranker): ruled out by the high recall@20. Right if recall were high among many candidates but poor in the set passed to Claude, which is ccdvp-og-2.4-001.",
+    "Wrong option (contextual embeddings and contextual BM25): ruled out by the high recall@20. Right if sections were missed because they do not say which policy they belong to.",
+    "Wrong option (check of the named sections): ruled out by what the check compares. Right if the answers named documents that do not exist or were never passed.",
+    "Closed by a fact: telling Claude to use only the provided sections. The system prompt already does.",
+    "Not offered: passing fewer sections. The questions that span policies need many of them, so a smaller set would drop some of the evidence.",
+    "Not offered, a grounding practice that also helps: permission to say that the sections do not answer the question.",
+    "Do not use the fields or the format of the citations feature or of search results.",
+    "Do not say that quotes or checks guarantee a correct answer.",
+    "Do not explain recall@20 or groundedness, and do not write that the search is working or that the right sections were passed.",
+    "Keep apart from ccdvp-og-2.4-001 (the ranking stage lost the passage), 2.4-003 (no answer in the collection) and 5.1-005 (high groundedness on wrong passages)."
   ]
 }
