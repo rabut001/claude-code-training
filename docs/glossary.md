@@ -335,3 +335,8 @@
 | client library（APIの） | APIクライアントのライブラリー | 顧客を指すclientと区別する |
 | classifier / classifier model | 分類器 | CCAR-P 2612の確認済み7.2-004に合わせる |
 | revert（gitでマージした変更を） | （マージ後に）元に戻す | レビューで作成者に返す「差し戻し」と区別する |
+| code search | コード検索 | |
+| handler | ハンドラー | |
+| stack trace | スタックトレース | |
+| personal access token | 個人アクセストークン | |
+| environment variable expansion | 環境変数展開 | |
