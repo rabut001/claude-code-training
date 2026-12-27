@@ -6,48 +6,52 @@
   "subdomain": "4.1 Complex Failure Diagnosis",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "An agent answers requests by calling several tools, all run by the team's own code. After each call, the code sends Claude a user message that contains the tool result, followed by a short text that repeats the team's formatting rules. Many requests that need a long series of calls end too early: after a tool result, Claude returns an empty response with the stop reason `end_turn`. The logs show no errors, and the tool results are complete and correct. Which change would most effectively stop the empty responses?",
+    "question": "A documentation assistant's orchestration service builds every request to Claude and passes on results from a separate search service. To protect response time, each request must fit an input token budget. Late in long conversations, the assistant often cannot find answers that it gives in new conversations, although the search log shows the right passage among the top results. Traces omit message content, but show that each request reads all earlier turns from the prompt cache. Requests adding a late search result write far less to it than those adding an early one. What is the most likely root cause?",
     "options": [
       {
         "id": "a",
-        "text": "Raise the output token limit, so that Claude still has enough room to write its full answer after a long run of tool calls.",
-        "note": "`end_turn` is a normal end; a response that ran out of room has a different stop reason."
+        "text": "Claude has the right passage in the late request, but the long conversation around it keeps Claude from recalling it for the answer.",
+        "note": "The small cache write shows that most of the search result was never in the request."
       },
       {
         "id": "b",
-        "text": "Put the formatting rules before the tool result in the same user message, so that the result is the last thing Claude reads.",
-        "note": "Tool results must come first in the message, so text before them makes the request fail with an error."
+        "text": "The orchestration service trims late search results to fit the remaining budget, so the right passage is cut before it reaches Claude.",
+        "note": "A passage that a search returned is not always one that Claude received; compare what each step passed to the next."
       },
       {
         "id": "c",
-        "text": "Add the empty response to the messages and send them again, so that Claude can pick up the unfinished turn where it stopped.",
-        "note": "Claude has already decided that its turn is over, so its own response sent back does not make it continue."
+        "text": "Claude mixes earlier topics into its late search queries, so the search service ranks the right passage too low to return it.",
+        "note": "The search log shows the right passage among the top results, so the queries and ranking worked."
       },
       {
         "id": "d",
-        "text": "Send each tool result with no text after it, and keep the formatting rules in the system prompt, which every API call includes.",
-        "note": "Text after every tool result teaches Claude to expect user input there, so it ends its turn to follow the pattern."
+        "text": "The orchestration service drops the oldest turns to stay within the budget, so Claude answers without context that the question depends on.",
+        "note": "Dropping early turns would break the cached prefix, yet all earlier turns are still read from the cache."
       }
     ],
-    "explanation": "Send tool results alone and keep lasting rules in the system prompt, because Claude follows the pattern that the conversation history shows."
+    "explanation": "In a growing cached conversation, new content appears as a cache write, so a small write after a full search result points to a loss before the request."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Handling stop reasons",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
-      "title": "Claude API: Handle tool calls",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
     }
   ],
   "source": {
