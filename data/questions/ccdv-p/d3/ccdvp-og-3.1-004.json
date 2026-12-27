@@ -9,45 +9,49 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "b"
+    "d"
   ],
   "en": {
-    "question": "A chat assistant caches its system prompt, its tools, and the conversation so far. Since the latest release, no turn has read anything from the cache, and the team can't see why. An engineer ran a test conversation and turned on cache diagnostics for one turn in the middle, passing the ID of the response just before it. The result was `previous_message_not_found`. The two turns were seconds apart, in the same workspace. What change would most effectively get a usable comparison from cache diagnostics?",
+    "question": "A service passes the cost of its Claude calls on to its business tenants. In each call's trace, the Anthropic SDK inside the application records one span, and the Claude API adds spans of its own. A billing job adds up each tenant's tokens from the SDK's spans. The charges always came to slightly less than Claude's bill. As traffic grew, the team set the application's tracer to keep only some traces. Now the charges fall far below the bill, and they swing from month to month even for tenants whose requests stay much the same. Which change would most effectively correct the charges?",
     "options": [
       {
         "id": "a",
-        "text": "Extend the cache lifetime, so that the previous turn's cache entry still exists when the next turn asks for a comparison.",
-        "note": "The comparison uses a stored fingerprint of the earlier request, not its cache entry."
+        "text": "Calculate the charges from the spans that the Claude API emits, since the sampling is set only in the application's tracer.",
+        "note": "The sampling decision travels with the request, so the API emits no spans for unsampled traces either."
       },
       {
         "id": "b",
-        "text": "Include the `diagnostics` object in the earlier turn's request too, so that the API has both turns to compare.",
-        "note": "The API stores a fingerprint only for requests that include the object, so both of the compared requests must opt in."
+        "text": "Go back to keeping every trace, and count each span once by its trace ID and span ID when adding up tokens.",
+        "note": "This brings back the earlier slight gap, because span delivery is best effort and some spans never arrive."
       },
       {
         "id": "c",
-        "text": "Pass the previous response's `request-id` header instead of its message ID, so that the API can find the request to compare.",
-        "note": "The lookup uses the ID of the previous response, which the engineer already passed."
+        "text": "Keep the sampling, and divide Claude's bill among the tenants by each one's share of the tokens in the kept spans.",
+        "note": "The total would match the bill, but the shares would still depend on which traces were kept."
       },
       {
         "id": "d",
-        "text": "Send the previous messages back exactly as they were received, so that the API can recognize the earlier turn in the new request.",
-        "note": "This result means that no fingerprint was found, not that the messages changed."
+        "text": "Write the token usage that each response reports, with the tenant's ID, to a durable billing store, and calculate the charges from there.",
+        "note": "Spans are a debugging record that can be sampled or lost; charges need a record kept for every request."
       }
     ],
-    "explanation": "Cache diagnostics can compare two requests only if both opted in; a request with no earlier turn to compare with sends a null `previous_message_id`."
+    "explanation": "Keep telemetry and billing records apart: traces may drop data, so charge from the usage that each API response reports, stored for every request."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Cache diagnostics",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md"
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
     },
     {
-      "title": "Claude API: Prompt caching",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
     }
   ],
   "source": {
