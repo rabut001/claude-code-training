@@ -1,27 +1,30 @@
 {
   "id": "ccarf2612-og-2.4-001",
   "scenario": "s4",
-  "verified": "2026-12-08",
+  "verified": "2026-12-27",
   "domain": "d2",
   "ts": "2.4",
-  "type": "multi",
-  "select": 2,
-  "difficulty": 2,
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
   "pattern": "direct",
-  "ask": "select-n",
-  "situation": "Engineers run the tool, and Claude Code, in their checkouts of the team's main repository, and a nightly CI job runs the tool on the same repository. The agent reads pull requests and issues through an existing GitHub MCP server, which needs a personal access token. Today each of the 14 engineers has added that server to their own personal configuration with their own token: the entries use three different versions of the server under two different names, the two engineers who joined last month have no GitHub tools in their runs, and the nightly CI runs have none either. The company's security policy forbids committing credentials to any repository, private ones included. Each engineer has a token of their own, and the CI system passes a token to the job as an environment variable. Write the stem in this order: where the tool runs, the GitHub server and its token, the current per-engineer setup with its numbers, the policy, where tokens are available, then the question. Do not name a configuration file in the stem; the options name the files. The setup and the policy are visible in the stem (direct pattern). End with 'Which TWO changes should the team make?'",
-  "tests": "A server the whole team needs belongs in the project's `.mcp.json`, committed to the repository, so that every checkout (each engineer's and CI's) loads one shared definition. The credential is not written into the committed file: `.mcp.json` supports environment variable expansion such as `${GITHUB_TOKEN}`, so the file carries only a reference and each engineer or the CI environment supplies the value. Personal configuration files are not shared, writing the token in breaks the policy, and a custom server duplicates an integration an existing server already provides.",
+  "ask": "best-approach",
+  "situation": "Your team builds a developer productivity tool with the Agent SDK. Engineers run the tool, and Claude Code, in their checkouts of the team's main repository, and a nightly CI job runs the tool on the same repository. The agent reads pull requests and issues through an existing GitHub MCP server, which needs a personal access token. So that every run has this server, the team has decided to define it in the repository's `.mcp.json` and commit that file. The company's security policy forbids committing credentials to any repository, private ones included. Each engineer has a GitHub token of their own, and the CI system passes the job its own token as an environment variable.",
+  "keep": [
+    "The tool runs in two places: in the engineers' checkouts and in the nightly CI job.",
+    "The team has already decided to define the server in the repository's `.mcp.json` and commit it.",
+    "The policy covers private repositories too.",
+    "Each engineer has their own token; the CI job receives its own as an environment variable."
+  ],
+  "withhold": [
+    "That `.mcp.json` expands environment variable references.",
+    "That the engineers can supply their tokens in the same way as CI."
+  ],
+  "question": "Which approach best gives the server its token in every run?",
+  "tests": "A committed `.mcp.json` carries a reference to the credential, such as `${GITHUB_TOKEN}`, not the credential itself. Environment variable expansion fills it in where the server is started, so one shared definition serves every engineer and CI, each with their own token.",
   "correct": [
     {
-      "point": "Define the GitHub server once in the repository's `.mcp.json` and commit it, so that every engineer's checkout and the CI checkout load the same definition.",
-      "basis": [
-        "S01",
-        "S19",
-        "S37"
-      ]
-    },
-    {
-      "point": "Write the server's token in its configuration as the reference `${GITHUB_TOKEN}`, and have each engineer and the CI job provide `GITHUB_TOKEN` from their own environment.",
+      "point": "Write the token in the `.mcp.json` entry as `${GITHUB_TOKEN}`, and have each engineer and the CI job set `GITHUB_TOKEN` in their own environment.",
       "basis": [
         "S01",
         "S19",
@@ -31,8 +34,8 @@
   ],
   "wrong": [
     {
-      "point": "Write the CI job's token directly in the committed server entry, since the repository is private and only the team can read it.",
-      "why_wrong": "The policy forbids committed credentials in private repositories too; an environment variable reference keeps the secret out of git while the definition stays shared.",
+      "point": "Write the CI job's token directly in the `.mcp.json` entry, and limit read access to the repository to the team.",
+      "why_wrong": "The policy forbids committed credentials in private repositories too, so restricting who can read the repository does not satisfy it.",
       "kind": "judgment",
       "trap": "ignores-constraint",
       "basis": [
@@ -41,8 +44,8 @@
       ]
     },
     {
-      "point": "Give each engineer a ready-made server entry that refers to the token as `${GITHUB_TOKEN}`, to paste into their own `~/.claude.json`.",
-      "why_wrong": "`~/.claude.json` is personal and not shared through the repository, so entries can drift again, new engineers must remember the step, and the CI checkout still gets no server.",
+      "point": "Leave the token out of `.mcp.json`, and have each engineer add a GitHub entry that contains their token to their own `~/.claude.json`.",
+      "why_wrong": "`~/.claude.json` is a personal file that is not shared through the repository. The CI job has no engineer's file, so its runs still have no token, and the engineers are back to separate copies of the definition.",
       "kind": "knowledge",
       "trap": "wrong-scope",
       "basis": [
@@ -51,8 +54,8 @@
       ]
     },
     {
-      "point": "Build a small custom MCP server that wraps the GitHub API and reads each user's token from the team's secrets manager.",
-      "why_wrong": "An existing server already provides the GitHub operations; the token problem is solved by a variable reference in the shared configuration, so a custom server only adds code to build and maintain.",
+      "point": "Build a small MCP server that wraps the GitHub API and fetches each user's token from a secrets manager when it starts.",
+      "why_wrong": "An existing server already provides the GitHub operations, and a variable reference in the shared file solves the token problem. A custom server only adds code to build and maintain.",
       "kind": "judgment",
       "trap": "over-engineered",
       "basis": [
@@ -72,12 +75,21 @@
     }
   ],
   "avoid": [
-    "Sample Q4 (3.2) asks where a shared slash command goes: no slash commands, and no wording like 'available to every developer when they clone or pull the repository'. The deciding facts here are the token, the policy, and the CI run.",
-    "The two correct options must each read as a change on its own: do not write 'in that entry' or refer to the other option. The token option must not name a file other than through 'its configuration'.",
-    "G-2.4-b: never offer local scope or `--scope local`; no option whose correctness depends on the default scope of `claude mcp add`. G-2.4-k: no CLI commands, no `mcpServers` in the tool's code as an alternative, nothing about `settingSources` or `strictMcpConfig`. No MCP servers in `.claude/settings.json`.",
-    "G-2.4-d: nothing about `${VAR:-default}`, unset or empty variables, or which variable names are blocked; never mention Claude Code's own or a cloud provider's credentials (`ANTHROPIC_API_KEY`). Keep the point on not committing the secret.",
-    "G-2.4-e: no approval prompts, workspace trust, precedence, plugins, connectors, or managed settings. G-1.3-b: no `allowedTools` or permission settings. G-2.4-j: say 'an existing GitHub MCP server'; nothing about community vs official servers or a security review.",
-    "This is the only 2.4 item on a shared server and its credentials; keep away from ccarf2612-og-2.4-006 (a personal experimental server) and ccarf2612-og-2.4-004 (servers from both files at once)."
+    "Do not say in the stem that a configuration file can refer to environment variables; say only how CI receives its token.",
+    "Do not ask where the server's definition goes: that is decided in the stem, and it is the ground of 2.4-004 and 2.4-006.",
+    "Wrong option (token in the file): ruled out by the policy. Right only if the value were not a secret.",
+    "Wrong option (`~/.claude.json`): ruled out by the CI job. Right for a server that one engineer uses for their own work.",
+    "Wrong option (custom server): ruled out by principle, since an existing server covers GitHub. Right for a team-specific system that no existing server covers.",
+    "Not offered, about as good as the correct option: a script or `headersHelper` that supplies the token at startup, or a sign-in flow for the server.",
+    "Sample Q4 (3.2) asks where a shared slash command goes: no slash commands, and no wording like 'available to every developer when they clone or pull the repository'.",
+    "G-2.4-b: never offer or name local scope, `--scope local`, or the default scope of `claude mcp add`. G-2.4-k: no CLI commands, no `mcpServers` in the tool's code, nothing about `settingSources` or `strictMcpConfig`. No MCP servers in `.claude/settings.json`.",
+    "G-2.4-d: nothing about `${VAR:-default}`, unset or empty variables, which variable names are blocked, or which field of the entry holds the reference; never mention `ANTHROPIC_API_KEY` or a cloud provider's credentials.",
+    "G-2.4-e: no approval prompts, workspace trust, precedence between files, plugins, connectors, or managed settings. No permission settings. G-2.4-j: say 'an existing GitHub MCP server'; nothing about community or official servers."
   ],
-  "carried_from": "ccarf-og-2.4-001"
+  "gaps": [
+    {
+      "id": "G-2.4-b",
+      "handling": "compatible"
+    }
+  ]
 }
