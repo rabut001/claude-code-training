@@ -200,6 +200,7 @@
 | progressive discovery | 段階的な探索 | |
 | snapshot | スナップショット | |
 | recall | 再現率 | 検索や評価の文脈 |
+| recall@k | Recall@k | 訳さない（ユーザー）。recall@10 は「Recall@10」。単独の recall は「再現率」 |
 | handoff | 引き継ぎ | |
 | rubric | 評価基準 | |
 | checkpoint | チェックポイント | |
@@ -386,6 +387,7 @@
 | BM25 | BM25 | 補足だけで説明する |
 | retriever | 検索器 | |
 | tool search tool | ツール検索ツール | |
+| toolset | ツールセット | MCP コネクターの設定 |
 | intent（会話の分類） | 意図 | 決済の intent＝インテントと区別する |
 | noise（コードレビュー） | ノイズ | 指標の意味は問題の原文に書かれている範囲だけ訳す |
 | grader | 採点役 | |
