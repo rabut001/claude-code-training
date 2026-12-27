@@ -35,7 +35,33 @@
     ],
     "explanation": "During an incident, choose a mitigation that also covers what may appear later: turn tools off by default, and enable only those that the agent needs."
   },
-  "ja": { "status": "todo" },
+  "ja": {
+    "status": "draft",
+    "question": "オンラインショップ向けのサポートエージェントが、Messages API の MCP コネクターを使って配送会社の MCP サーバーに接続しています。エージェントに必要なのは、荷物の現在地を照会する `track_parcel` だけです。すべてのリクエストで、ツールセットのエントリー `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}` を送っています。配送会社は、ほとんどのリリースでツールを追加します。最新のリリースで `send_delivery_notice` が加わり、Claude が荷物の追跡に関する質問に答える際にこのツールを呼ぶことがあるため、購入者にだれも頼んでいないテキストメッセージが届いています。追跡の回答は今も正しいままです。このインシデントを食い止め、配送会社の次のリリースによって別のインシデントが起きるのを防ぐうえで、最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`default_config` で `defer_loading` を `true` に、`configs` の `track_parcel` では `false` に設定してサーバーのツールの読み込みを遅延させ、ツール検索ツールを追加する",
+        "note": "読み込みを遅延させたツールも有効なままです。Claude は検索を通じて通知ツールや後から追加されたツールを見つけ、その後に呼び出せます。"
+      },
+      {
+        "id": "b",
+        "text": "ツールセットの `default_config` で `enabled` を `false` に設定し、次に `configs` の `track_parcel` では `true` に設定する",
+        "note": "個別のエントリーがないツールにはすべてデフォルトの設定が適用されるため、追跡を継続しながら、通知ツールと今後追加されるすべてのツールを止められます。"
+      },
+      {
+        "id": "c",
+        "text": "すべてのショップのリクエストで、ツールセットの `configs` に `send_delivery_notice` の個別のエントリーを設け、`enabled` を `false` に設定する",
+        "note": "エントリーが対象とするのは、そこで名前を指定したツールだけです。次のリリースで追加されるツールは、デフォルトで有効になります。"
+      },
+      {
+        "id": "d",
+        "text": "現在の応答の `mcp_tool_listing` ブロックからツールセットの `tools` フィールドに一覧をコピーし、配送会社のツールの一覧を固定する",
+        "note": "一覧を固定すると後から追加されるツールは入りませんが、現在の一覧にはすでに通知ツールが含まれており、有効なまま残ります。"
+      }
+    ],
+    "explanation": "インシデントの発生中は、今後現れるかもしれないものにも対処できる緩和策を選びます。ツールをデフォルトで無効にし、エージェントが必要とするものだけを有効にします。"
+  },
   "references": [
     {
       "title": "Claude API: MCP connector",
