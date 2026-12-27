@@ -432,3 +432,10 @@
 | memory tool | メモリーツール | memory store＝メモリーストアと区別する |
 | programmatic tool calling | プログラムによるツール呼び出し | |
 | ramp limit | 使用量の増加速度の制限 | 使用量の水準に対するレート制限と区別する |
+| load balancer | ロードバランサー | |
+| refresh token | リフレッシュトークン | |
+| client credentials flow / authorization code flow | client credentials フロー / authorization code フロー | OAuth のフロー名 |
+| prompt store | プロンプトストア | |
+| metadata | メタデータ | |
+| trace context | トレースコンテキスト | |
+| opaque identifier | 意味を読み取れない識別子 | トレースの識別子などの文脈 |
