@@ -1,0 +1,92 @@
+{
+  "id": "ccarf2612-og-4.4-004",
+  "domain": "d4",
+  "ts": "4.4",
+  "scenario": "s6",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "A pipeline extracts records from commercial contracts through the Claude API. Its code then checks the values in each record against the contract's clauses. For now, a record that fails a check is only flagged for the team. The team plans to add an automatic retry, which will send Claude a follow-up request with the original contract, the failed record, and the specific errors. To decide which kinds of failure should go through this retry, the team is looking at the records flagged last month.",
+  "keep": [
+    "For now, a record that fails a check is only flagged; the retry is planned and has not run on any of these failures.",
+    "The follow-up contains three things: the original contract, the failed record, and the specific errors.",
+    "Why the team is looking at last month's flagged records: to decide which kinds of failure should go through the retry."
+  ],
+  "withhold": [
+    "That a retry can fix only a record that holds a wrong value whose correct value is in the contract the pipeline sends.",
+    "That the options differ in where the fault is: in the record, in what the pipeline received, or in the check."
+  ],
+  "question": "For which of these failures would the retry be most effective?",
+  "tests": "What a retry with error feedback can and cannot fix: it can correct a value that was taken from the wrong place in the document. It is ineffective when the required information is absent from what the pipeline sends, for example when it exists only in an external document that was not provided, and it has nothing to correct when the record already matches the document and the check itself is wrong.",
+  "correct": [
+    {
+      "point": "`governing_law` fails its check because it holds the supplier's country of incorporation from the parties clause, while the governing-law clause names another jurisdiction.",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "`payment_terms` fails its check because the payment clause says payment is due as set out in a Master Services Agreement, which the pipeline does not receive.",
+      "why_wrong": "The terms exist only in an agreement the pipeline does not have; another attempt can only guess them.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01",
+        "S50"
+      ]
+    },
+    {
+      "point": "`liability_cap` fails its check because the liability clause puts the amount in Schedule 3, and the file the pipeline received ends before the schedules.",
+      "why_wrong": "The amount is in a part of the contract that is not in the file, so the follow-up sends the same file without it.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "`notice_period_days` fails its check because it holds the 90 days' notice the termination clause requires, while the check compares it with the 30 days allowed for disputing an invoice.",
+      "why_wrong": "The record already matches the contract and the check uses the wrong number, so the fix belongs in the check's code; a retry has nothing to correct.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Claude API: Tool use overview",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ],
+  "avoid": [
+    "Correct option: the right value is in another clause of the same contract, which the follow-up contains, and the error says which value is wrong.",
+    "Wrong option (`payment_terms`): ruled out by 'does not receive'. Right if the pipeline sent the Master Services Agreement with the contract.",
+    "Wrong option (`liability_cap`): ruled out by the file ending before the schedules. Right if the file included Schedule 3 and the value had been read from another schedule.",
+    "Wrong option (`notice_period_days`): ruled out by the two numbers in the option: the record holds the notice period the contract states, and the check looks at a different period. Right if the record held the 30 days and the check compared it with the 90. Do not say in the option that the extraction is right or that the check is wrong.",
+    "All four options say that the field fails its check, in the same words, so that the correct one does not stand out.",
+    "Do not state the principle in the stem or in an option (no 'the value is in the contract', no 'cannot be recovered').",
+    "Two wrong options lack the value in different ways (a separate agreement, a missing schedule); do not repeat 'not provided' word for word. The third has the value in the contract, like the correct option, so that the correct one is not the only option without a missing document. Do not let the correct option be the only one that names a clause.",
+    "No start and end dates in each other's fields (4.4-003), and no date-order or currency conventions (4.3-006).",
+    "Every failure is one a JSON schema cannot express: no missing field, wrong type, or invalid JSON, no fixed list of allowed values (a schema can state one), and no mention of strict mode (G-4.4-b). No truncated output or refusal.",
+    "Not offered: correcting the check's code (the question asks which failure suits the retry), fetching the missing documents, nullable fields or another schema change (4.3-004), examples (4.2), confidence scores (5.5), a larger model.",
+    "The explanation gives the limit of retry as the guide's reasoning, in words that cover all three wrong options: a retry corrects a value misread from the document, and cannot supply absent information or repair a faulty check. It may cite S50 for a model guessing a value it was not given, without a model name."
+  ],
+  "gaps": [
+    {
+      "id": "G-4.4-b",
+      "handling": "compatible"
+    }
+  ]
+}

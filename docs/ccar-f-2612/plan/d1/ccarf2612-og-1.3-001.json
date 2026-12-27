@@ -1,0 +1,82 @@
+{
+  "id": "ccarf2612-og-1.3-001",
+  "domain": "d1",
+  "ts": "1.3",
+  "scenario": "s3",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The research system is built with the Claude Agent SDK: a coordinator agent delegates to four subagents for web search, document analysis, synthesis, and report generation. In a run, the coordinator first invokes the web search and document analysis subagents and receives the findings each one returns. It then invokes the synthesis subagent with a short prompt that names the topic and asks it to combine 'the research so far'. In testing, the synthesis drafts leave out most of the specific findings that the web search and document analysis subagents returned earlier in the same run, and discuss the topic only in general terms.",
+  "keep": [
+    "The coordinator receives the findings returned by the web search and document analysis subagents.",
+    "The coordinator invokes synthesis with a short prompt that names the topic and asks it to combine 'the research so far'.",
+    "The drafts leave out most of the specific findings returned earlier in the same run."
+  ],
+  "withhold": [
+    "That a subagent does not see the coordinator's conversation or the other subagents' results.",
+    "That the short prompt is the cause."
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "A subagent that is not a fork receives only its own system prompt and the prompt of the spawning call, not the coordinator's conversation or tool results, so the coordinator must put the complete prior findings directly in the prompt it uses to invoke the subagent.",
+  "correct": [
+    {
+      "point": "Have the coordinator include the complete findings from the web search and document analysis subagents directly in the prompt it uses to invoke synthesis.",
+      "basis": [
+        "S01",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction to the synthesis subagent's system prompt telling it to review the coordinator's conversation and use the earlier findings before writing.",
+      "why_wrong": "The synthesis subagent does not receive the coordinator's conversation history or tool results, so there is nothing for it to review; the instruction adds no findings.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S32",
+        "S01"
+      ]
+    },
+    {
+      "point": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` to let it recall what the other subagents found earlier in the run.",
+      "why_wrong": "`memory` gives the subagent its own persistent memory for learning across sessions; it does not give it the coordinator's context or the other subagents' results from the current run.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32",
+        "S13"
+      ]
+    },
+    {
+      "point": "Give the synthesis subagent the web search tools to let it look up the sources again and gather the findings it needs itself.",
+      "why_wrong": "It repeats work that was already done, widens the synthesis role, and cannot recover the document analysis findings; the findings already collected are still not passed to it.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Subagents in the SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (system prompt instruction to review the coordinator's conversation), the most likely choice: It matches the 'research so far' wording, but the subagent never sees that conversation. It would be right only for a subagent that inherits the conversation, which this one does not.",
+    "Wrong option (`memory: 'project'`): right if the team wanted the subagent to keep what it learned across sessions.",
+    "Wrong option (search tools): right if the synthesis subagent had to check facts that no earlier task had collected (but keep away from sample Q9: no narrow verification tool).",
+    "Do not offer a structured format that keeps each claim with its source URL, document name, and page, as right or wrong; the stem no longer has a citation problem, and the option would read as a second correct answer (5.6-001).",
+    "Do not mention sources, citations, or report generation failing to cite; the only problem is the missing findings.",
+    "Not offered, the same effort and outside the guide: a fork subagent that copies the coordinator's conversation (G-1.3-c). Do not mention forks.",
+    "Not offered, more machinery: writing findings to files or external storage and passing references (G-1.2-a).",
+    "Do not offer 'state the report's goal and quality criteria' as a wrong option; it is good practice and would make a second defensible answer.",
+    "Keep the wrong set different from ccarf2612-og-1.3-003 (constraints in the spawning prompt).",
+    "Prefer not to name the spawning tool; if it is named, write 'the Task tool (named `Agent` in current versions of the Agent SDK)' (G-1.3-a).",
+    "Do not make `allowedTools` part of any option (G-1.3-b).",
+    "Give reasons ('so that …') to every option or to none, in the English."
+  ]
+}

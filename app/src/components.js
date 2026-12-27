@@ -5,6 +5,7 @@
 //   ボタン（btn）…………… その場で操作する。塗りつぶし（btn--primary）は画面に1つまで
 //   チェックボックス（tick）… オン・オフする。色は付けず、黒の ✔ で示す
 //   選択肢（option）………… 白い箱。採点後は押せないので、箱をやめて色だけにする
+//   シナリオ（scenario）…… 枠なし。見出しの行を押すと、説明を開閉する（右端の › が回る）
 //   枠なし ……………………… 表示するだけのもの
 // 色の使い分け
 //   青（accent）＝選んでいるもの・いまの問題・主な操作、緑（ok）＝正解、赤（ng）＝不正解・注意・削除、それ以外は黒と灰
@@ -94,7 +95,7 @@ export function editionNotice(edition, today = todayIso()) {
     return {
       state: "outdated",
       short: "旧版：いまの試験とは範囲が異なります",
-      long: `この問題集は ${slashDate(until)} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲・分野の配分・問題数が異なります。`,
+      long: `この問題集は ${slashDate(until)} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲などが異なります。`,
     };
   }
   if (from && today < from) {
@@ -139,6 +140,7 @@ export function tick(on) {
 // 問題の中に出す決まり文句。問題文を英語で表示しているときは英語にする（英語の練習中に日本語が混ざらないように）
 const CARD_TEXT = {
   ja: {
+    scenario: "シナリオ",
     need: (n) => `選択肢から${n}つ選ぶ`,
     explanation: "解説",
     references: "参考資料",
@@ -152,6 +154,7 @@ const CARD_TEXT = {
     right: (text) => `正解：${text}`,
   },
   en: {
+    scenario: "Scenario",
     need: (n) => `Select ${n} options`,
     explanation: "Explanation",
     references: "References",
@@ -174,10 +177,12 @@ const CARD_TEXT = {
  *   selected    選んでいる選択肢の id の配列
  *   reveal      正解と解説を表示するか
  *   onToggle    選択肢を押したときに呼ぶ（id を渡す）。null なら押せない
+ *   scenarioOpen     シナリオの説明を開いておくか
+ *   onScenarioToggle シナリオの説明を開閉したときに呼ぶ（開いたか true / false を渡す）
  *   onChoose    ドロップダウンの問題で、行の答えを選んだときに呼ぶ（行の id、答えの id を渡す。空に戻したら ""）。null なら選べない
  * ドロップダウンの問題（type: dropdown）では、選択肢（options）が行になり、selected は { 行の id: 答えの id }
  */
-export function questionCard(exam, q, { lang, order, selected = [], reveal = false, onToggle = null, onChoose = null }) {
+export function questionCard(exam, q, { lang, order, selected = [], reveal = false, onToggle = null, onChoose = null, scenarioOpen = true, onScenarioToggle = null }) {
   const t = textOf(q, lang);
   const L = CARD_TEXT[t.lang];
   const ids = order && order.length ? order : t.options.map((o) => o.id);
@@ -221,11 +226,33 @@ export function questionCard(exam, q, { lang, order, selected = [], reveal = fal
     "article",
     { class: "qcard", lang: t.lang },
     t.fallback ? el("p", { class: "qnote", lang: "ja", text: "未訳のため英語で表示しています" }) : null,
+    scenarioBlock(exam, q, t.lang, L, scenarioOpen, onScenarioToggle),
     el("p", { class: "qtext" }, richText(t.question)),
     need ? el("p", { class: "qneed", text: need }) : null,
     list,
     explanation,
     supplement,
+  );
+}
+
+/**
+ * 問題が属するシナリオの名前と説明（docs/data-format.md「4-2」）。シナリオのない試験では null。
+ * 同じシナリオの問題が続くので、説明はたためるようにする
+ */
+function scenarioBlock(exam, q, lang, L, open, onToggle) {
+  const sc = (exam.exam.scenarios || []).find((s) => s.id === q.scenario);
+  if (!sc) return null;
+  return el(
+    "details",
+    { class: "scenario", open, ontoggle: onToggle ? (e) => onToggle(e.target.open) : null },
+    el(
+      "summary",
+      {},
+      el("span", { class: "scenario__label", text: L.scenario }),
+      el("span", { class: "scenario__name", text: sc.name[lang] }),
+      el("span", { class: "scenario__chev", "aria-hidden": "true", text: "›" }),
+    ),
+    el("p", { class: "scenario__text", text: sc.description[lang] }),
   );
 }
 

@@ -44,7 +44,8 @@ export function isPersistent() {
 
 // ---- 設定 ----
 // quickPool：クイック10問で出題の対象にする問題（未回答・誤答・チェック）。前回選んだものを覚えておく
-const DEFAULT_SETTINGS = { lang: "ja", shuffleOptions: true, quickPool: { unanswered: true, wrong: true, checked: true } };
+// scenarioOpen：シナリオの説明を開いておくか。前回の開閉を覚えておく
+const DEFAULT_SETTINGS = { lang: "ja", shuffleOptions: true, scenarioOpen: true, quickPool: { unanswered: true, wrong: true, checked: true } };
 
 export function getSettings() {
   const s = { ...DEFAULT_SETTINGS, ...load("settings", {}) };

@@ -1,0 +1,79 @@
+{
+  "id": "ccarf2612-og-5.1-004",
+  "domain": "d5",
+  "ts": "5.1",
+  "scenario": "s3",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "In a multi-agent research system, a coordinator collects the results of its search and document analysis subagents and passes them to a synthesis subagent, which combines them for the report. The coordinator's input to synthesis holds all the findings that the report should cover, each with its source. It has 8 to 12 blocks, one for each subtopic, and each block has its own section header. The blocks are in the order in which the subagents finished, and nothing is truncated. Editors compared many reports with the inputs behind them. Findings from the first and last blocks reached the report in about 95% of runs, but findings from the middle blocks in only about 60%, and the quality of the findings made no difference.",
+  "keep": [
+    "The coordinator assembles the input, and the synthesis subagent combines it for the report.",
+    "The input holds all the findings that the report should cover, and nothing is truncated.",
+    "One block for each subtopic, already under its own section header, in the order the subagents finished.",
+    "95% for the first and last blocks, 60% for the middle ones, with no link to quality."
+  ],
+  "withhold": [
+    "That long inputs are read less reliably in the middle, and the name of this effect."
+  ],
+  "question": "Which change to the synthesis input would most effectively address this?",
+  "tests": "Position effects in long inputs: when the details are already under section headers, open the aggregated input with a summary of the key findings, so that findings from the middle also appear where the model reads reliably.",
+  "correct": [
+    {
+      "point": "Open the input with a short summary of the key findings from every block, ahead of the detailed blocks.",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an instruction that tells the synthesis subagent to read every block closely and give all of them equal weight.",
+      "why_wrong": "An instruction leaves every finding where it is, and the omissions follow position.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Pass only the highest-ranked findings from each block, so that the synthesis subagent has a shorter input to read.",
+      "why_wrong": "The input holds findings that the report should cover, so this removes some of them before synthesis even starts.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": []
+    },
+    {
+      "point": "Arrange the blocks in the order of the report's outline, instead of the order in which the subagents finished.",
+      "why_wrong": "Some blocks are in the middle in any order. This changes which subtopics lose findings, not whether findings are lost.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "avoid": [
+    "Wrong option (equal-weight instruction): ruled out by the 95% and 60% pattern, which follows position. Right if the subagent had been told to favor some blocks.",
+    "Wrong option (only the highest-ranked findings): ruled out by 'all the findings that the report should cover'. Right if the blocks held much material that the report does not need.",
+    "Wrong option (outline order): ruled out by the position pattern, because an outline also has a middle. Right if reports presented their subtopics in a confusing order.",
+    "Correct option: say that it covers every block. The summary comes on top of the detailed blocks and does not replace them.",
+    "Not offered, already in place: section headers for the detailed findings.",
+    "Not offered, could also help: ordering the blocks by importance, repeating key findings at the end, splitting synthesis into several calls, or a larger context window.",
+    "Never a token cap or cut outputs (5.1-005), missing sources in the hand-off (1.3-001), or re-delegation (1.2-003).",
+    "The explanation attributes the position effect and the summary to the exam guide, not to the current docs."
+  ]
+}

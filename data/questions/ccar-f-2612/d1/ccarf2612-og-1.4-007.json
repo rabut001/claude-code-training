@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-1.4-007",
+  "exam": "ccar-f-2612",
+  "domain": "d1",
+  "scenario": "s1",
+  "subdomain": "1.4 Implement multi-step workflows with enforcement and handoff patterns",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through custom MCP tools, including `get_customer` and `process_refund`. The team has decided to enforce in code that `process_refund` may run only for a customer whom `get_customer` has verified in the same session. `get_customer` returns JSON with `customer_id` and a true or false `verified` field. A hook that runs after each `get_customer` call already records the `customer_id` for the session when `verified` is true. The check must use Agent SDK features, without changing the MCP tools or their backend systems. Which addition most effectively completes the check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` unless the refund's `customer_id` matches a verified ID recorded for the session.",
+        "note": "A must-hold prerequisite is enforced in code: the deny stops a refund for an unverified customer before it runs and tells Claude why."
+      },
+      {
+        "id": "b",
+        "text": "List `process_refund` in `disallowedTools` in the agent's options to keep refund calls from unverified sessions away from the backend.",
+        "note": "A bare name in `disallowedTools` removes the tool from every session, so verified customers cannot get refunds either."
+      },
+      {
+        "id": "c",
+        "text": "Register a `Stop` hook that checks whether each refund's `customer_id` was recorded as verified for the session and cancels any refund that was not.",
+        "note": "A `Stop` hook runs when the agent finishes, after `process_refund` has already issued the refund."
+      },
+      {
+        "id": "d",
+        "text": "Use a `UserPromptSubmit` hook to append a reminder to verify the customer with `get_customer` to every customer message.",
+        "note": "The added context is only another instruction for Claude; it blocks no tool call, so verification stays optional."
+      }
+    ],
+    "explanation": "Enforce a prerequisite by checking the dependent call's input against the recorded result before the call runs, and deny it with a reason on a mismatch."
+  },
+  "ja": {
+    "status": "reviewed",
+    "question": "カスタマーサポートエージェントを Claude Agent SDK で構築し、`get_customer` や `process_refund` などのカスタム MCP ツールを通じてバックエンドにアクセスしています。チームは、同じセッションで `get_customer` が確認済みの顧客に限り `process_refund` を実行できるという制約を、コードで強制することにしました。`get_customer` は、`customer_id` と、true または false を取る `verified` フィールドを含む JSON を返します。`get_customer` の各呼び出し後に動くフックがすでにあり、`verified` が true のときに、そのセッションの `customer_id` を記録しています。この確認の仕組みには Agent SDK の機能を使い、MCP ツールやそのバックエンドシステムは変更してはいけません。この仕組みを完成させるうえで最も効果的な追加はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`process_refund` 用の `PreToolUse` フックを追加し、返金の `customer_id` が、そのセッションで記録された確認済みの ID と一致しない限り、`permissionDecisionReason` とともに `permissionDecision: \"deny\"` を返す",
+        "note": "必ず満たすべき前提条件をコードで強制しています。拒否により、未確認の顧客への返金を実行前に止め、Claude に理由を伝えます。"
+      },
+      {
+        "id": "b",
+        "text": "エージェントのオプションの `disallowedTools` に `process_refund` を列挙し、確認されていないセッションからの返金呼び出しがバックエンドに届かない状態にする",
+        "note": "`disallowedTools` にツール名だけを指定すると、すべてのセッションからそのツールが取り除かれるため、確認済みの顧客も返金を受けられなくなります。"
+      },
+      {
+        "id": "c",
+        "text": "各返金の `customer_id` がそのセッションで確認済みとして記録されていたかを確認し、そうでない返金をすべて取り消す `Stop` フックを登録する",
+        "note": "`Stop` フックが動くのはエージェントが終了するときで、`process_refund` がすでに返金を実行した後です。"
+      },
+      {
+        "id": "d",
+        "text": "`UserPromptSubmit` フックを使い、`get_customer` で顧客を確認するよう念を押す指示を、顧客からのすべてのメッセージに追記する",
+        "note": "追加されるコンテキストは、Claude への指示の1つにすぎず、ツール呼び出しを何もブロックしないため、確認するかどうかは任意のままです。"
+      }
+    ],
+    "explanation": "前提条件を強制するには、その条件に依存する呼び出しの入力を、実行前に記録済みの結果と照合し、一致しなければ理由を添えて拒否します。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

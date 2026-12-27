@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-4.4-005",
+  "exam": "ccar-f-2612",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.4 Implement validation, retry, and feedback loops for extraction quality",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The invoice path checks in code whether line amounts sum to the total. Mismatches trigger up to two retries containing the original invoice, failed record, and specific error. After retries, 3% of invoices pass, but an audit finds altered line amounts or totals that no longer match the printed invoices. Suppliers' own figures disagree: some contain arithmetic errors; others print a discount below the total, outside the line items. Accounts payable needs these discrepancies flagged to query suppliers. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extract the printed total as `stated_total` and the sum of extracted line amounts as `calculated_total`; preserve both values and flag discrepancies instead of retrying to make them agree.",
+        "note": "Keeping the stated and calculated totals separate exposes source discrepancies without changing extracted values to satisfy a consistency check."
+      },
+      {
+        "id": "b",
+        "text": "Add 'Make sure the line items add up to the invoice total' to the extraction prompt, aiming to produce consistent records on the first attempt.",
+        "note": "Suppliers' figures disagree, so enforcing agreement encourages the same value changes the audit found after retries."
+      },
+      {
+        "id": "c",
+        "text": "Raise the retry limit so the model has more attempts to reconcile each invoice's line amounts with its total before the pipeline accepts the record.",
+        "note": "Retries already change printed values; more attempts to reconcile them risk hiding more source discrepancies."
+      },
+      {
+        "id": "d",
+        "text": "Remove the sum check and accept records as initially extracted, avoiding the retries that currently push the model to change the line amounts or totals.",
+        "note": "Removing the check also removes the discrepancy signal accounts payable explicitly needs for querying suppliers."
+      }
+    ],
+    "explanation": "Preserve `stated_total` alongside `calculated_total` and flag differences, so inconsistent source arithmetic remains visible rather than being silently reconciled during extraction."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "請求書の経路は、明細金額の合計が合計額に一致するかコードで調べます。不一致では、元の請求書、失敗した記録、具体的なエラーを含む再試行を最大2回行います。再試行後、請求書の3%がチェックを通りますが、監査では明細金額や合計額が変更され、印刷された請求書と一致しなくなっていました。仕入先自体の数字に不整合があり、計算誤りもあれば、合計額の下の明細外に割引を印字している場合もあります。買掛金担当は仕入先への照会のため、これらの相違を指摘してほしいと考えています。最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "印刷された合計額を `stated_total` として、抽出した明細金額の合計を `calculated_total` として抽出し、両方を保持して、一致させるために再試行する代わりに相違を指摘する",
+        "note": "記載と計算の合計額を分けて残すと、整合性チェックを満たすために抽出値を変えず、元の相違を示せます。"
+      },
+      {
+        "id": "b",
+        "text": "最初の試行で整合した記録を作ることを目指し、抽出プロンプトに「明細の金額を足すと請求書の合計額になることを確認してください」を追加する",
+        "note": "仕入先の数字が一致しないため、一致を強制すると、監査で見つかったのと同じ値の変更を促します。"
+      },
+      {
+        "id": "c",
+        "text": "処理工程が記録を受け入れる前に、各請求書の明細金額を合計額と整合させる機会をモデルがより多く持てるよう、再試行の上限を増やす",
+        "note": "再試行はすでに印刷された値を変えています。整合の試行を増やすと、元の相違をさらに隠すおそれがあります。"
+      },
+      {
+        "id": "d",
+        "text": "合計のチェックを取り除き、最初に抽出したままの記録を受け入れて、現在モデルに明細金額や合計額の変更を促している再試行を避ける",
+        "note": "チェックを外すと、仕入先への照会に買掛金担当が明示的に必要とする相違のシグナルもなくなります。"
+      }
+    ],
+    "explanation": "`stated_total` と `calculated_total` を併せて保持し、差異を指摘することで、抽出時に黙って整合させず、元の計算の不整合を見えるままにします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "ccarf2612-og-4.1-005",
+  "domain": "d4",
+  "ts": "4.1",
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "The CI review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. About what to look for, the prompt says only: \"Report bugs that cause incorrect behavior and security vulnerabilities.\" Developers act on about one comment in six, and those comments do describe such bugs and vulnerabilities. They dismiss the rest. Some of the dismissed comments suggest clearer variable names or a different import order. Others report it as a bug that the payments module does not throw exceptions, although that module returns result objects instead, on purpose and throughout. The team wants to keep the comments developers act on and stop getting the ones they dismiss.",
+  "keep": [
+    "The prompt already says what to report, and that sentence is all it says about what to look for.",
+    "The three kinds of dismissed comments: variable names, import order, and the payments module not throwing exceptions, which the review reports as a bug.",
+    "The payments module returns result objects instead of throwing, on purpose and throughout.",
+    "The team wants to keep the comments developers act on."
+  ],
+  "withhold": [
+    "That the prompt does not say what to skip."
+  ],
+  "question": "Which change to the review prompt would most effectively address this?",
+  "tests": "Specific review criteria name what to skip (minor style, local patterns) as well as what to report. A confidence bar, a cap, or more detail in each comment does not tell the reviewer which kinds of findings the team does not want.",
+  "correct": [
+    {
+      "point": "Tell the review to skip naming and import-order preferences, and conventions a module follows on purpose, such as result objects in payments.",
+      "basis": [
+        "S01",
+        "S15",
+        "S72"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tell the review to be conservative and to report a finding, from a security flaw to a naming issue, only when it is highly confident in it.",
+      "why_wrong": "It names no kind of finding to skip. The review can be confident that a name could be clearer or that payments does not throw, and a real bug it is less sure of may go unreported.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S72"
+      ]
+    },
+    {
+      "point": "Limit the review to five findings per pull request, ranked by importance with bugs and security first and naming and imports last.",
+      "why_wrong": "A cap changes how many comments appear, not which kinds. When there are few real bugs, the unwanted comments still fill the five places, and the payments comments are ranked as bugs.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Have each naming, import, and error-handling comment show the code before and after the change, so that developers can judge it quickly.",
+      "why_wrong": "The unwanted comments are still posted, and developers still have to sort them by hand.",
+      "kind": "judgment",
+      "trap": "shifts-burden",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude API: Prompting Claude Opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Wrong option (be conservative): ruled out because it does not say what to skip, and real bugs can fall below its unstated bar. Never write that it does not improve precision (G-4.1-b). Right if the dismissed comments were guesses about code the review had not understood.",
+    "Wrong option (five findings): ruled out by the wish to drop kinds of comments, not to have fewer. Right if every comment were valid and developers only had too many to read.",
+    "Wrong option (code before and after): ruled out by the wish to stop getting these comments. Right if developers wanted them but could not tell what change was proposed.",
+    "The correct option gives kinds with a condition, not a list of the exact code that was dismissed.",
+    "Naming, imports, and error handling or payments must also appear in the wrong options, so that the correct one is not the only one that uses the words of the stem.",
+    "Not offered: adding the word 'only' to the reporting sentence. It would not stop the payments comments, because the review reports them as bugs; keep 'report it as a bug' in the stem.",
+    "Do not write in the stem that the prompt has no list of things to skip.",
+    "Not offered, other skills: few-shot examples (4.2), moving the text to CLAUDE.md or another file (3.1, 3.6), CLI flags or schemas (3.6), a separate filtering step or confidence scores (G-4.1-b, 4.6), `detected_pattern` (4.4), separate passes (4.6), a larger model.",
+    "Near 4.1-006 (a definition of which error-handling findings to report, with an exclusion): here what to report is already stated, and only what to skip is asked.",
+    "Not the guide's example about the accuracy of code comments."
+  ],
+  "gaps": [
+    {
+      "id": "G-4.1-b",
+      "handling": "compatible"
+    }
+  ]
+}

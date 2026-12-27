@@ -1,0 +1,78 @@
+{
+  "id": "ccarf2612-og-2.1-009",
+  "domain": "d2",
+  "ts": "2.1",
+  "scenario": "s4",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Your team built a developer productivity agent with the Claude Agent SDK. Engineers ask it, among other things, when a failing test began to fail. To answer, the agent calls a tool your team wrote, which reads a test's past runs from the company's CI service. The CI service deletes every run after 90 days. The tool's description is \"Returns the runs of a given test, with the result, date, and commit of each run.\" The agent's answers are right for tests that broke in the past few weeks. For tests that have been failing for about six months, the agent calls the tool with the right test, then wrongly tells the engineer that the failure began with the oldest failed run returned.",
+  "keep": [
+    "The agent calls the team's own tool, and the tool reads the runs from the company's CI service.",
+    "The CI service deletes every run after 90 days.",
+    "The contrast: right for tests that broke in the past few weeks, wrong for tests failing for about six months.",
+    "The agent calls the tool with the right test and names the oldest failed run returned."
+  ],
+  "withhold": [
+    "That the description does not say how far back the runs go.",
+    "That the agent takes the oldest run returned for the oldest run there was."
+  ],
+  "show": ["Returns the runs of a given test, with the result, date, and commit of each run."],
+  "question": "Which change to the tool's definition would most effectively address this?",
+  "tests": "Claude knows a tool only through its definition and its results. A fixed limit on what a tool covers has to be stated in the description, or the agent reads the edge of the data as the start of the events.",
+  "correct": [
+    {
+      "point": "State in the description that only the last 90 days of runs are returned, so a failure may have begun before the oldest run.",
+      "basis": ["S01", "S51"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a start date parameter, described as the earliest run to return, so the agent can ask for runs from before a failure began.",
+      "why_wrong": "The older runs have been deleted, so an earlier start date returns the same runs, and the agent still is not told that anything is missing.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "State in the description that runs are listed newest first, so the start of a failure is the last failed run in the list.",
+      "why_wrong": "The agent already picks the oldest failed run returned, so it is not misreading the order. For these tests, that run is not where the failure began.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "State in the description when to call this tool rather than code search, so questions about when a failure began go to the run history.",
+      "why_wrong": "The agent already calls this tool, with the right test. Choosing between tools is not what goes wrong.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S01"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Architect – Foundations Exam Guide v1.2（2026年12月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+    },
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (start date parameter): ruled out by the CI service deleting runs after 90 days. Right if the older runs existed and the tool returned only a default period.",
+    "Wrong option (order of the list): ruled out by the agent naming the oldest failed run returned. Right if the agent took the newest failed run for the start.",
+    "Wrong option (this tool or code search): ruled out by the agent calling this tool with the right test. Right if the agent searched the code for these questions instead of calling the tool.",
+    "Do not write in the question text that the description omits the period, or that the agent does not know about the 90 days.",
+    "The question asks only about the tool's definition. Not offered, because each could work as well: stating the period or the oldest available date in every result, a tool name that says recent, the period in an output schema or in the system prompt.",
+    "Not offered, about as good as the correct option: telling the agent to name a start only when a passed run comes before the first failed one.",
+    "Not offered, not changes to the definition: copying runs to the team's own store (it would not bring back deleted runs), rerunning the test on older commits.",
+    "The tool returns runs in every case. No empty result, error, page limit, or cut response, which belong to 2.2 or to the result itself.",
+    "Do not name Grep, and do not show the agent choosing between tools (2.4, 2.5).",
+    "Stay away from CCAR-F sample 2 (two similar lookup tools confused) and CCDV-F 2612 sample 3 (a wrong kind of argument). Here the tool and the argument are right.",
+    "Keep the four options alike in length and detail: each names one concrete change and ends with what it means for finding the start of a failure."
+  ]
+}

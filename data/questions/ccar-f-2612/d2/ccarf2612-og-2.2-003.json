@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-2.2-003",
+  "exam": "ccar-f-2612",
+  "domain": "d2",
+  "scenario": "s1",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Your support agent's TypeScript tools are defined with the Agent SDK's `tool()` and served in-process with `createSdkMcpServer`. `get_customer` looks customers up by email in the account service. When a customer mistypes the address, as in 'dana.lee@@example', the service rejects the request and the handler throws. Claude reads only `Error: request failed (status 400)`. Last week, this happened in 310 conversations. In 71%, the agent called `get_customer` again with the same address; in 20%, it said the account could not be found. The team wants it to ask customers to check the address. Which change to how `get_customer` reports these rejections is most effective?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have the server answer the call with a JSON-RPC error, code `-32602`, instead of a tool result, marking the arguments as invalid.",
+        "note": "A value the backend rejects is a tool execution error; clients may not pass protocol errors to the model."
+      },
+      {
+        "id": "b",
+        "text": "Catch the rejection and return a result with `isError: true` whose text says the email address is malformed and describes a valid one.",
+        "note": "An error result should tell the model what went wrong and what to correct, so it can choose the right next step."
+      },
+      {
+        "id": "c",
+        "text": "Put the account service's full error code and the handler's stack trace in the text of a result with `isError: true`.",
+        "note": "A stack trace shows where the code failed, not that the customer's address is what must change."
+      },
+      {
+        "id": "d",
+        "text": "Replace the raw message with 'Operation failed' in a result with `isError: true`, keeping the service's internal details out of what Claude reads.",
+        "note": "A generic message leaves the agent unable to choose between repeating the call and asking the customer."
+      }
+    ],
+    "explanation": "Report a backend's rejection of an input as a tool result marked as an error, with a message specific enough for the model to act on."
+  },
+  "ja": {
+    "status": "reviewed",
+    "question": "サポートエージェントの TypeScript ツールは、Agent SDK の `tool()` で定義され、`createSdkMcpServer` を使って同じプロセス内で提供されています。`get_customer` は、メールアドレスでアカウントサービス内の顧客を検索します。顧客が「dana.lee@@example」のようにアドレスを入力し間違えると、サービスはリクエストを拒否し、ハンドラーが例外をスローします。Claude が読むのは `Error: request failed (status 400)` だけです。先週は310件の会話でこれが起きました。その71%では、エージェントが同じアドレスで `get_customer` を再び呼び出し、20%では、アカウントが見つからなかったと答えました。チームは、エージェントが顧客にアドレスの確認を求めるようにしたいと考えています。`get_customer` がこの拒否を報告する方法をどう変更するのが、最も効果的ですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サーバーが、ツール結果の代わりにコード `-32602` の JSON-RPC エラーで呼び出しに応答し、引数が無効だと示す",
+        "note": "バックエンドが値を拒否した場合は、ツール実行エラーです。クライアントはプロトコルエラーをモデルに渡さないことがあります。"
+      },
+      {
+        "id": "b",
+        "text": "拒否を捕捉して `isError: true` の結果を返し、そのテキストにメールアドレスの形式が正しくないことと、有効な形式を記す",
+        "note": "エラー結果では、何が問題で、何を修正すべきかをモデルに伝え、適切な次の手順を選べる状態にするべきです。"
+      },
+      {
+        "id": "c",
+        "text": "`isError: true` の結果のテキストに、アカウントサービスの完全なエラーコードとハンドラーのスタックトレースを入れる",
+        "note": "スタックトレースが示すのはコードのどこで失敗したかであり、顧客のアドレスを変更する必要があるということではありません。"
+      },
+      {
+        "id": "d",
+        "text": "`isError: true` の結果で元のメッセージを「操作に失敗しました」に置き換え、Claude が読む内容にサービスの内部情報を含めない",
+        "note": "一般的なメッセージでは、エージェントは、呼び出しを繰り返すか、顧客に尋ねるかを選べません。"
+      }
+    ],
+    "explanation": "バックエンドが入力を拒否した場合は、エラーとして印を付けたツール結果で報告し、モデルが対応を判断できるほど具体的なメッセージを添えます。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

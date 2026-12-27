@@ -28,7 +28,8 @@ VIEWPORT = {"width": 390, "height": 844}
 SUPPLEMENT = {"ja": "テスト用の補足です。{c} ではなく {a} を選びます。", "en": "A test supplement. Choose {a}, not {c}."}
 SINGLE = "ccdvf-bz-d2-001"
 MULTI = "ccdvf-bz-d7-005"
-EXAM_COUNT = len(list((ROOT / "data" / "exams").glob("*.json")))  # ホームに並ぶ試験の数。試験を足しても直さなくてよいように数える
+EXAM_IDS = {p.parent.parent.name for p in FIXTURES.rglob("*.json")}  # ホームに並ぶ試験。問題が0問の試験は出ない
+EXAM_COUNT = len(EXAM_IDS)
 
 
 def fixture_questions():
@@ -169,20 +170,16 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".edition-asof")).to_have_text(f"現行版・旧版は {checked.replace('-', '/')} 時点の情報です")
         # 並び順（data.js の compareExams）：いま受けられる版 → 区分（CCDV → CCAR）→ 段階（F → P）→ 開始日の新しい順。
         # 旧版（2026/12/06 以前）はこの日付を過ぎているので後ろに並ぶ（並び順そのものの確かめは test_exam_order）
-        # ほかの試験が間に入ってもよいように、この5つの前後だけを見る
-        known = ["ccdv-f-2612", "ccar-f", "ccar-p-2612", "ccdv-f", "ccar-p"]
+        # サンプル問題のある4つだけが並ぶ（data/exams/ にあっても、問題が0問の試験は出ない）
         shown = [h.removeprefix("#/exam/") for h in cards.evaluate_all("els => els.map((e) => e.getAttribute('href'))")]
-        self.assertEqual([e for e in shown if e in known], known)
-        expect(self.card("ccdv-f-2612").locator(".card__code")).to_have_text("CCDV-F")
-        expect(self.card("ccdv-f-2612").locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
-        # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）。問題がまだなくても出す
+        self.assertEqual(shown, ["ccar-p-2612", "ccdv-f", "ccar-f", "ccar-p"])
+        expect(self.card("ccdv-f").locator(".card__en")).to_have_text("Claude Certified Developer – Foundations")
+        # 試験ガイドの版は試験ごとに表示する（ホーム全体へのお知らせにはしない）
         # 日付の横に、現行版は緑の「（現行版）」、旧版は赤の「（旧版）」を添える。注意の文は出さない
-        expect(self.card("ccdv-f-2612").locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
-        expect(self.card("ccdv-f-2612").locator(".edition-badge--ok")).to_have_text("（現行版）")
-        expect(self.card("ccdv-f-2612").locator(".card__count")).to_have_text("0問 (回答済: 0問)")
+        expect(self.card("ccar-p-2612").locator(".edition-badge--ok")).to_have_text("（現行版）")
         # 自作の問題の試験（CCAR-F）。版の開始日は試験が始まった日
         expect(self.card("ccar-f").locator(".card__code")).to_have_text("CCAR-F")
-        expect(self.card("ccar-f").locator(".card__edition")).to_have_text("2026/03/12 以降の試験向け（現行版）")
+        expect(self.card("ccar-f").locator(".card__edition")).to_have_text("2026/03/12〜2026/12/09の試験向け（旧版）")
         expect(self.card("ccar-f").locator(".card__count")).to_have_text("1問 (回答済: 0問)")
         expect(self.card("ccar-p-2612").locator(".card__code")).to_have_text("CCAR-P")
         expect(self.card("ccar-p-2612").locator(".card__edition")).to_have_text("2026/12/07 以降の試験向け（現行版）")
@@ -196,6 +193,24 @@ class AppTest(unittest.TestCase):
         expect(self.card("ccar-p").locator(".card__count")).to_have_text("1問 (回答済: 0問)")
         expect(self.page.locator(".card__note")).to_have_count(0)  # 範囲が変わる予告は、いまの版に終わりの日が決まったときだけ
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
+
+    def test_outdated_notice_is_the_same_for_all_exams(self):
+        """旧版のトップの説明は、どの試験でも同じ文（変わった所は改訂ごとに違うので「出題範囲など」とだけ書く）"""
+        for exam, until in (("ccdv-f", "2026/12/06"), ("ccar-f", "2026/12/09"), ("ccar-p", "2026/12/06")):
+            self.open(f"#/exam/{exam}")
+            expect(self.page.locator("main")).to_contain_text(
+                f"この問題集は {until} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲などが異なります。")
+
+    def test_exam_without_questions_is_hidden(self):
+        """問題が0問の試験は、ホームにも、設定の「学習記録を消す」にも出さない"""
+        empty = {p.stem for p in (ROOT / "data" / "exams").glob("*.json")} - EXAM_IDS
+        self.assertTrue(empty)  # data/exams/ には、サンプル問題のない試験がある
+        self.open()
+        expect(self.page.locator("a.card--exam")).to_have_count(EXAM_COUNT)
+        for exam in empty:
+            expect(self.card(exam)).to_have_count(0)
+        self.open("#/settings")
+        expect(self.page.get_by_role("button", name="の学習記録を消す")).to_have_count(EXAM_COUNT)
 
     def test_home_before_new_edition_starts(self):
         # 新しい版が始まる前（2026/12/01）：旧版の側は現行版で、範囲が変わる予告を灰色で添える。新しい版には印を付けない
@@ -417,6 +432,84 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".qtext")).to_have_text(q["en"]["question"])
         expect(self.page.locator(".qcard")).to_have_attribute("lang", "en")
         expect(toggle).to_have_text("日本語")
+
+    # ---- シナリオ（docs/data-format.md「4-2」） ----
+    def test_scenario_is_shown_and_open_state_is_kept(self):
+        """シナリオのある試験では、問題文の前に名前と説明を出す。説明の開閉は、選択肢を押しても、結果画面でも保つ"""
+        self.start_quick("ccar-f")
+        q = self.current_question()
+        exam = json.loads((ROOT / "data" / "exams" / "ccar-f.json").read_text(encoding="utf-8"))
+        sc = next(s for s in exam["scenarios"] if s["id"] == q["scenario"])
+        # 未訳の問題は英語で出すので、シナリオも英語にそろえる
+        expect(self.page.locator(".scenario__label")).to_have_text("Scenario")
+        expect(self.page.locator(".scenario__name")).to_have_text(sc["name"]["en"])
+        text = self.page.locator(".scenario__text")
+        expect(text).to_have_text(sc["description"]["en"])
+        expect(text).to_be_visible()  # 最初は開いておく
+        classes = self.page.evaluate("[...document.querySelectorAll('.qcard > *')].map((e) => e.className)")
+        self.assertLess(classes.index("scenario"), classes.index("qtext"))
+
+        self.page.locator(".scenario summary").click()
+        expect(text).to_be_hidden()
+        self.page.wait_for_function("JSON.parse(localStorage.getItem('ccq:v1:settings')).scenarioOpen === false")
+        self.click_options(["a"])  # 画面を描き直しても、たたんだまま
+        expect(self.page.locator(".option.is-chosen")).to_have_count(1)
+        expect(text).to_be_hidden()
+
+        self.btn("結果へ").click()
+        expect(self.page).to_have_url(self.url + "#/result")
+        self.page.locator(".review > summary").first.click()
+        name = self.page.locator(".review .scenario__name")
+        expect(name).to_be_visible()
+        self.assertGreater(name.bounding_box()["width"], 200, "結果の一覧の見出しのスタイルが、シナリオの見出しにも効いている")
+        expect(text).to_be_hidden()
+        self.page.locator(".scenario summary").click()
+        expect(text).to_be_visible()
+        self.page.wait_for_function("JSON.parse(localStorage.getItem('ccq:v1:settings')).scenarioOpen === true")
+
+    def test_scenario_mock_logic(self):
+        """シナリオのある試験の模試：4つのシナリオを15問ずつ、まとめて出す。分野の配分のずれは3問まで（実際の問題で確かめる）"""
+        for exam_id in ("ccar-f-2612", "ccar-f"):
+            exam = json.loads((ROOT / "data" / "exams" / f"{exam_id}.json").read_text(encoding="utf-8"))
+            qs = [json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "data" / "questions" / exam_id).rglob("*.json")]
+            qs = [{k: q[k] for k in ("id", "domain", "scenario")} for q in qs]
+            self.open()
+            runs = self.page.evaluate(
+                """async ([exam, qs]) => {
+                  const m = await import('./src/quiz.js');
+                  return Array.from({ length: 400 }, () => m.pickMock(exam, qs).map((q) => q.id));
+                }""", [exam, qs])
+            by_id = {q["id"]: q for q in qs}
+            seen, used = set(), set()
+            for ids in runs:
+                self.assertEqual(len(set(ids)), 60)
+                blocks = [{by_id[i]["scenario"] for i in ids[n:n + 15]} for n in range(0, 60, 15)]
+                self.assertTrue(all(len(b) == 1 for b in blocks), "シナリオごとにまとまっていない")
+                order = tuple(b.pop() for b in blocks)
+                self.assertEqual(len(set(order)), 4)
+                gap = sum(max(0, d["mock_items"] - sum(by_id[i]["domain"] == d["id"] for i in ids)) for d in exam["domains"])
+                self.assertLessEqual(gap, 3)
+                seen.update(order)
+                used.update(ids)
+            self.assertEqual(seen, {s["id"] for s in exam["scenarios"]}, "出ないシナリオがある")
+            self.assertEqual(len(used), len(qs), "模試に一度も出ない問題がある")
+
+    def test_scenario_mock_with_few_questions(self):
+        """問題が少なくても、ある分だけで始められる"""
+        self.open("#/exam/ccar-f")
+        mock = self.page.get_by_role("button", name="本番形式の模試")
+        expect(mock).to_contain_text("60問・120分・シナリオ4つ × 15問")
+        mock.click()
+        expect(self.page).to_have_url(self.url + "#/quiz")
+        expect(self.nums()).to_have_count(1)
+        expect(self.page.locator(".scenario__name")).to_be_visible()
+        self.open("#/exam/ccdv-f")  # シナリオのない試験は、今までどおり
+        expect(self.page.get_by_role("button", name="本番形式の模試")).not_to_contain_text("シナリオ")
+
+    def test_exam_without_scenarios_shows_none(self):
+        self.start_quick()
+        expect(self.page.locator(".qtext")).to_be_visible()
+        expect(self.page.locator(".scenario")).to_have_count(0)
 
     # ---- ドロップダウンの問題（docs/data-format.md「2-5」） ----
     def choose_rows(self, q, wrong_rows=()):

@@ -1,6 +1,6 @@
 # claude-008：作問の流れ全体の見直し（引き継ぎ資料）
 
-- 状態：**`main` へのマージ待ち**（2026-12-26）。「11」の1〜4は済んだ。仕分けは `claude-008-rule-sorting.md`、試しの結果は `claude-008-stability.md`、CCAR-P 2612 と CCDV-F 2612 の作り直しは `claude-008-rebuild-plan.md`。「10」も直した。残りは「11」の6（CCAR-F v1.2 の準備。段階7-2）と、量産の側の取り込み（「8」）
+- 状態：**`main` に入った**（2026-12-26、ユーザーがマージ）。「11」の1〜4は済んだ。仕分けは `claude-008-rule-sorting.md`、試しの結果は `claude-008-stability.md`、CCAR-P 2612 と CCDV-F 2612 の作り直しは `claude-008-rebuild-plan.md`。「10」も直した。残りは「11」の6（CCAR-F v1.2 の準備。段階7-2）と、量産の側の取り込み（「8」）
 - 担当：Claude Code
 - ブランチ：`app/authoring-flow-review`（`~/repos/claude-code-training.claude-docs`）
 - 並行する作業：CCDV-P の量産（`app/ccdv-p-batches`、`~/repos/claude-code-training.claude`）。分け方は「8」

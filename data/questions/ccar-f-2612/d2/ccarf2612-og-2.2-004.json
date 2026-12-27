@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-2.2-004",
+  "exam": "ccar-f-2612",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "The web search subagent's `search_news`, a team-built MCP tool calling a news archive's API, returns an error saying \"Search failed\" on any failure. Logs from 300 runs show rate limits lasting about 60 seconds after over 10 searches/minute, and rejected syntax, including wildcards inside quoted phrases. The subagent resubmitted identical rejected queries four times on average, exhausting its turn budget in 9% of runs. After rate limits, it abandoned the archive as unavailable in 23% of runs, though searches would succeed a minute later. What is the most effective first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have `search_news` return its own `errorCategory` and `isRetryable` inside error results, describing the rate-limit wait of about 60 seconds or the rejected query syntax to change.",
+        "note": "The tool should distinguish transient limits from invalid queries and supply recovery guidance rather than making the subagent guess."
+      },
+      {
+        "id": "b",
+        "text": "Add prompt guidance that an error following many quick searches probably means a rate limit, whereas an error at another time means the subagent should rewrite its query.",
+        "note": "Timing is an unreliable substitute for the known cause, and the subagent still lacks details about the rejected syntax."
+      },
+      {
+        "id": "c",
+        "text": "Have `search_news` repeat every failed request with increasing waits before reporting a failure, returning the same message only after its own attempts to obtain results have failed.",
+        "note": "Identical queries with unsupported syntax fail repeatedly; waiting adds delay and the eventual message still provides no corrective guidance."
+      },
+      {
+        "id": "d",
+        "text": "Tell the subagent to switch to a general web search tool for the remainder of the run after any `search_news` error, allowing research to continue using another source.",
+        "note": "Abandoning the archive discards searches that a short wait or corrected query could recover, without clarifying either failure."
+      }
+    ],
+    "explanation": "Error content should distinguish causes and explain the appropriate next action, allowing agents to recover from temporary limits and correct invalid inputs."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ウェブ検索サブエージェントの `search_news` は、ニュースアーカイブのAPIを呼ぶチーム製のMCPツールで、失敗時はすべて「検索失敗」を返します。300回の実行ログには、毎分10検索を超えると約60秒続くレート制限と、引用符内のフレーズにワイルドカードを入れるなどの構文の拒否が記録されています。同じ拒否クエリーを平均4回再送し、9%の実行でターン予算を使い切りました。レート制限後は23%でアーカイブを利用不能として諦めましたが、1分後には成功するはずでした。最初に取るべき最も効果的な対策はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`search_news` がエラー結果の中に独自の `errorCategory` と `isRetryable` を返し、約60秒のレート制限の待機か、変更が必要な拒否されたクエリーの構文を説明するようにする",
+        "note": "ツールは一時的な制限と無効なクエリーを区別し、推測させずに復旧の指針を提供するべきです。"
+      },
+      {
+        "id": "b",
+        "text": "短時間に多くの検索を行った後のエラーはおそらくレート制限を意味し、それ以外のときのエラーはクエリーを書き直すべきだとする指針を、プロンプトに追加する",
+        "note": "タイミングは既知の原因の代わりとして不確実で、拒否された構文の詳細も不足したままです。"
+      },
+      {
+        "id": "c",
+        "text": "`search_news` が失敗を報告する前に、待機時間を増やしながら失敗したすべてのリクエストを繰り返し、自ら結果を得ようとする試行に失敗した後でのみ、同じメッセージを返すようにする",
+        "note": "非対応の構文の同一クエリーは繰り返し失敗します。待機で遅れが増え、最後のメッセージも修正の指針を与えません。"
+      },
+      {
+        "id": "d",
+        "text": "`search_news` のエラーが起きたら、その実行の残りでは一般のウェブ検索ツールへ切り替えるようサブエージェントに指示し、別の資料を使って調査を続けられるようにする",
+        "note": "どちらの失敗も明確にしないまま、短い待機や修正クエリーで復旧できる検索まで捨ててしまいます。"
+      }
+    ],
+    "explanation": "エラーの内容で原因と適切な次の行動を説明し、一時的な制限からの復旧と無効な入力の修正を可能にします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

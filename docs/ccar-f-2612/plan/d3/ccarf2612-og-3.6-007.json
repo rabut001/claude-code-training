@@ -1,0 +1,85 @@
+{
+  "id": "ccarf2612-og-3.6-007",
+  "domain": "d3",
+  "ts": "3.6",
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A nightly job in your CI pipeline runs `claude -p` to repair the tests that failed during the day. Claude edits the code, runs the tests again, and repeats until they pass. Most runs finish by themselves within minutes. Twice this month, a run kept editing and re-running until morning and cost many times the usual amount. One had been working on two tests that expected contradictory results from the same function, so each fix for one made the other fail. The other had been working on a test that needed an outside service that was down. The team wants to decide in advance how much work any run can do and how much it can cost, whatever keeps it going.",
+  "keep": [
+    "The job runs `claude -p`; Claude edits, re-runs the tests, and repeats until they pass",
+    "Most runs finish by themselves within minutes",
+    "Two runs went on until morning, for two different causes: two tests that contradict each other, and an outside service that was down",
+    "The team wants to decide in advance both how much work any run can do and how much it can cost"
+  ],
+  "withhold": [
+    "That Claude Code has flags for these limits, and their names",
+    "That an instruction in the prompt would not hold every time"
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "Claude Code itself applies `--max-turns` and `--max-budget-usd` to a non-interactive run. A stopping rule in the prompt is a request that Claude may or may not follow.",
+  "correct": [
+    {
+      "point": "Set `--max-turns` and `--max-budget-usd` on the `claude -p` command that the nightly job runs.",
+      "basis": [
+        "S01",
+        "S15",
+        "S16"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tell Claude in the job's prompt to stop after a few failed attempts and report the test as unresolved.",
+      "why_wrong": "It is a sensible instruction, but Claude decides whether to follow it, so nothing holds every run to a limit.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S15"
+      ]
+    },
+    {
+      "point": "Check before the job starts that the outside services are up, and leave out the tests that need one that is down.",
+      "why_wrong": "It handles the run that needed the missing service only. The run with the contradictory tests would still go on without a limit.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Run the job on a smaller model at a lower effort level, so that each round of edits costs less.",
+      "why_wrong": "It lowers the cost of a round, but the number of rounds and the total spend stay open.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "avoid": [
+    "Wrong option (stopping rule in the prompt; the most tempting): ruled out because the team wants a limit on every run, and Claude may not follow the rule. Right if an occasional long run were acceptable.",
+    "Wrong option (check the services first): ruled out by the first run, where two tests contradicted each other and no service was involved. Right if services being down were the only cause.",
+    "Wrong option (smaller model, lower effort): ruled out because rounds and total spend stay open. Right if ordinary runs simply cost too much.",
+    "Do not offer a CI job timeout, and never call it bad practice: the docs recommend one beside the turn limit [S18]. It bounds time, and the team wants to bound the amount of work and the cost. Never word the team's wish as a limit on time.",
+    "Do not make a random (flaky) test one of the causes: it would pass sooner or later, and the run would end by itself.",
+    "No option with one flag only, no numbers, and no question about what value to set (1.1-006).",
+    "Never say that a run stops exactly at the budget or 'must never exceed' it: Claude Code checks an estimate, and spend can pass the cap [S16].",
+    "Not sample 10: the job never waits for input.",
+    "The stem must not echo the flag names: no 'limit', 'maximum', 'turns', or 'budget' in the sentence about what the team wants."
+  ]
+}

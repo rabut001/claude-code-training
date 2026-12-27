@@ -1,0 +1,82 @@
+{
+  "id": "ccarf2612-og-4.6-007",
+  "domain": "d4",
+  "ts": "4.6",
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Your team's CI pipeline has a job that implements small tickets for a calendar application. For each ticket, one `claude -p` run receives the full text of the ticket, writes the code, and writes the tests for it. When all the tests pass, the change is merged automatically. One ticket said that changing a team's default time zone applies only to events created afterwards, and that existing events keep their time zone. The change for this ticket passed every test and was merged. A week later, a team changed its default time zone, and all of its existing events moved to the new one. Everyone who then read the ticket understood it the same way. One of the generated tests creates an event, changes the team's default time zone, and expects that event to have the new time zone.",
+  "keep": [
+    "One run receives the full ticket and writes both the code and its tests.",
+    "The change is merged automatically when all the tests pass.",
+    "The ticket says that existing events keep their time zone, and everyone reads it the same way.",
+    "A generated test creates an event, changes the default, and expects that event to have the new time zone."
+  ],
+  "withhold": [
+    "That the run misread the ticket.",
+    "That the code and the test share one reading of the ticket, so the test could not disagree with the code.",
+    "That no independent run or person compared the change with the ticket."
+  ],
+  "question": "What is the most likely root cause of this defect passing the tests?",
+  "tests": "A run keeps its own reasoning, so it is unlikely to question its own decisions. Tests written by the run that wrote the code follow the same reading of the requirement, so when they pass, they show that the code matches that reading, not that it matches the ticket.",
+  "correct": [
+    {
+      "point": "The tests were written by the run that wrote the code, so they check the code against that run's own reading of the ticket.",
+      "basis": [
+        "S01",
+        "S15",
+        "S61"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The generated tests leave out events that already exist when a team changes its default time zone, so this behavior was never exercised.",
+      "why_wrong": "One generated test does exactly this: it creates an event, then changes the default. It expects the wrong result.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The ticket leaves open what should happen to existing events, so the run had to choose one of several reasonable behaviors.",
+      "why_wrong": "The ticket says that existing events keep their time zone, and everyone read it the same way.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "The tests run in an environment that handles time zones differently from production, so the code behaved correctly there and not for real teams.",
+      "why_wrong": "The test expects the event to have the new time zone and passed, so the code did the same thing in the test as in production.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "avoid": [
+    "Wrong option (behavior not tested): the one most likely to be chosen. Ruled out by the generated test that changes the default after creating an event. Right if no test did so.",
+    "Wrong option (ticket leaves it open): ruled out by what the ticket says and by everyone reading it the same way. Right if the ticket did not mention existing events.",
+    "Wrong option (test environment): ruled out by the same test, which passed while expecting what later happened in production. Right if the test had expected the event to keep its time zone.",
+    "Do not say in the stem that the run misunderstood the ticket or that the test is wrong; show what the ticket says and what the test expects.",
+    "Keep the facts about the ticket and the test apart in the stem, without 'although' or 'but' between them.",
+    "Not offered, the same cause in other words: no separate review compares the change with the ticket.",
+    "Not offered: the prompt lacks an instruction to re-check the work against the ticket (a weaker form of the same cause, near 4.6-001); the run lost the requirement in a long context (not ruled out by the facts).",
+    "The question asks why the tests did not stop the defect, not how to fix it; no option proposes a change.",
+    "Do not run down tests or self-checks: the docs recommend both. The explanation cites the guide's self-review limitation, and calls the step from there to tests reasoning, not a documented statement.",
+    "Not 4.6-001: no end-of-run checklist, no library upgrade, no defect in the run's own design choice.",
+    "S5 rules for 4.6: no CLI flag other than `claude -p`, no session, subagent, review product, model name, or thinking setting. Not sample 12: no large pull request and no split into passes."
+  ]
+}

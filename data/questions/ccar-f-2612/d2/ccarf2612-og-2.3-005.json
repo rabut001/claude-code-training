@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-2.3-005",
+  "exam": "ccar-f-2612",
+  "domain": "d2",
+  "scenario": "s3",
+  "subdomain": "2.3 Distribute tools appropriately across agents and configure tool choice",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "The document analysis subagent's intake loop calls the Claude API directly. `extract_source_details` returns title, authors, date, and DOI; `get_citation_count` and `check_retraction_status` require a DOI. Intake should extract first, enrich as needed, then finish with text. Currently, `tool_choice` is `auto`; the system prompt already requires extraction first. The model and settings support forced tool choice. Of 3,000 documents, 11% began with enrichment using a DOI guessed from the title; 40% of guesses identified another paper. How should intake configure `tool_choice`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `tool_choice` to `tool` with name `extract_source_details` on every intake request, ensuring that the requirement to extract details cannot be skipped during the document's processing.",
+        "note": "Forcing extraction on every request repeats that tool, preventing enrichment calls and the final summary from being selected."
+      },
+      {
+        "id": "b",
+        "text": "Set `tool_choice` to `any` on the first intake request, then `auto` on follow-up requests, requiring an initial tool call before the document's remaining processing proceeds.",
+        "note": "Any requires a tool call but leaves the choice open, so enrichment can still precede extraction with a guessed DOI."
+      },
+      {
+        "id": "c",
+        "text": "Set `tool_choice` to `tool` with name `extract_source_details` on the first intake request, then `auto` on follow-up requests so the step can enrich and finish normally.",
+        "note": "Forced selection establishes the required first step; subsequent requests need normal tool selection to continue the workflow and finish."
+      },
+      {
+        "id": "d",
+        "text": "Set `tool_choice` to `auto` on every intake request, repeating the instruction to call `extract_source_details` first in each user message to reinforce the existing system prompt.",
+        "note": "Restating an instruction strengthens guidance but does not require the extraction call, as the existing prompt failures already show."
+      }
+    ],
+    "explanation": "Tool choice applies to each request: force a required initial tool, then restore normal selection for later steps and completion."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "文書分析サブエージェントの取り込みループはClaude APIを直接呼びます。`extract_source_details` は題名、著者、日付、DOIを返し、`get_citation_count` と `check_retraction_status` はDOIが必須です。最初に抽出し、必要な補足情報を取得してから文章で終える予定ですが、`tool_choice` は `auto` です。システムプロンプトはすでに抽出を最初に求め、モデルと設定は選択の強制に対応します。3,000文書の11%で題名からDOIを推測して補足情報の取得から始め、推測の40%は別論文を指しました。`tool_choice` をどう設定すべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "すべての取り込みリクエストで `tool_choice` を `tool`、名前を `extract_source_details` に設定し、文書の処理中に詳細の抽出という要件を省略できないようにする",
+        "note": "毎回抽出を強制すると同じツールを繰り返し、補足情報の取得や最終要約を選べなくなります。"
+      },
+      {
+        "id": "b",
+        "text": "最初の取り込みリクエストでは `tool_choice` を `any`、後続では `auto` に設定し、その文書の残りの処理を進める前に、最初のツール呼び出しを必須とする",
+        "note": "anyは呼び出しを必須にしても選択は自由なので、推測DOIで抽出前に補足情報を取得し得ます。"
+      },
+      {
+        "id": "c",
+        "text": "最初の取り込みリクエストでは `tool_choice` を `tool`、名前を `extract_source_details` に設定し、後続では `auto` にして、通常どおり補足情報を取得して終了できるようにする",
+        "note": "強制的な選択で必須の最初の工程を確立し、後続では通常の選択でワークフローを続けて完了させます。"
+      },
+      {
+        "id": "d",
+        "text": "すべての取り込みリクエストで `tool_choice` を `auto` にし、各ユーザーメッセージで `extract_source_details` を最初に呼ぶ指示を繰り返して、既存のシステムプロンプトを補強する",
+        "note": "指示の繰り返しは指針を強めますが、既存プロンプトの失敗が示すように、抽出の呼び出しを必須にしません。"
+      }
+    ],
+    "explanation": "ツール選択はリクエストごとに適用します。必須の最初のツールを強制し、後の工程と完了には通常の選択を戻します。"
+  },
+  "supplement": {
+    "ja": "DOI（Digital Object Identifier）：論文やデータセットなどを永続的に識別するための識別子です。掲載先のURLが変わっても同じ識別子で対象を参照できるようにする仕組みで、`https://doi.org/` にDOIを続けたリンクから対象のページへアクセスできます。",
+    "en": "DOI (Digital Object Identifier): An identifier for persistently identifying papers, datasets, and other objects. The system lets an object be referenced by the same identifier even if its publication URL changes. A link formed by appending the DOI to `https://doi.org/` opens the object's page."
+  },
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

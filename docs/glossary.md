@@ -123,6 +123,7 @@
 | sectioning | 分割 | 並列化の方式 |
 | evaluator-optimiser / evaluator-optimizer | 評価者・最適化者 | ワークフローパターン |
 | hook | フック | |
+| generator | 生成ツール | スキーマから型などを生成するツール |
 | side effect | 副作用 | |
 | control flow | 制御フロー | |
 | trace | トレース | |
@@ -482,3 +483,16 @@
 | migration Skill | マイグレーション用の Skill | データベースの移行 |
 | query tuning | クエリーの調整 | |
 | catch rate | 検出率 | 不具合の検出の文脈 |
+| code search | コード検索 | |
+| handler | ハンドラー | |
+| stack trace | スタックトレース | |
+| personal access token | 個人アクセストークン | |
+| environment variable expansion | 環境変数展開 | |
+| Master Services Agreement | サービス基本契約 | |
+| schedule（契約書の） | 別紙 | |
+| jurisdiction | 法域 | |
+| supplier（商取引の契約当事者） | 供給者 | 小売の仕入れ先と区別する |
+| screening step | 選別ステップ | 文書の関連性を判断する処理 |
+| tool definition | ツール定義 | |
+| section header | 節の見出し | |
+| contested | 異論のある | 調査結果や数値の文脈 |
