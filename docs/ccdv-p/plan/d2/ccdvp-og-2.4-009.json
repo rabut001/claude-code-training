@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-2.4-009",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "An employee assistant answers questions about a company's policies. For each question, one hybrid search passes the top 20 sections to Claude, and the system prompt tells Claude to use only those sections. For questions about everyday rules, the 20 sections are short. For questions that span several policies, they are long, and the answer needs many of them. The team evaluates the assistant on questions whose source sections are known. recall@20 is high for both kinds of question. Groundedness is high for the everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the 20 sections.",
+  "keep": [
+    "One hybrid search passes the top 20 sections to Claude, and the system prompt already tells Claude to use only those sections.",
+    "Every question gets 20 sections. They are short for everyday questions; for questions that span policies they are long, and the answer needs many of them.",
+    "recall@20 is high for both kinds of question; groundedness is poor only for those that span policies.",
+    "The added deadlines and exceptions are in none of the sections passed to Claude."
+  ],
+  "withhold": [
+    "That the sections the answers needed did reach Claude, or that the search is working.",
+    "That the fault is in how Claude uses the sections.",
+    "What recall@20 and groundedness measure."
+  ],
+  "question": "Which change should the team make first?",
+  "tests": "Diagnosing retrieval-quality failures by stage, and grounding practices: when recall is high in the set passed to the model and groundedness is poor, the evidence arrived and was not used faithfully, so the fix is to ground the answer in extracted quotes and to drop claims without one, not to improve the search.",
+  "correct": [
+    {
+      "point": "Have Claude extract word-for-word quotes from the sections first, answer from those quotes, and remove any statement that no quote supports.",
+      "basis": [
+        "S69",
+        "S73"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Widen the first search to more candidates, and add a reranker that picks the 20 most relevant sections to pass to Claude.",
+      "why_wrong": "A reranker helps when the right sections are found but do not make the passed set. High recall@20 shows that they already do, so the added conditions would remain.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Rebuild the index with contextual embeddings and contextual BM25, adding to each section a short description of its place in the policy.",
+      "why_wrong": "Contextual retrieval lowers the share of searches that miss the right sections. recall@20 is already high for these questions, so little is left to gain there, and the use of the sections stays the same.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude name a source section for each statement, and have code reject answers that name a section outside the 20 it was given.",
+      "why_wrong": "The check proves only that the named section was passed to Claude, not that its text supports the statement. An invented deadline with the name of a real section passes.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S69",
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (reranker): ruled out by the high recall@20. Right if recall were high among many candidates but poor in the set passed to Claude, which is ccdvp-og-2.4-001.",
+    "Wrong option (contextual embeddings and contextual BM25): ruled out by the high recall@20. Right if sections were missed because they do not say which policy they belong to.",
+    "Wrong option (check of the named sections): ruled out by what the check compares. Right if the answers named documents that do not exist or were never passed.",
+    "Closed by a fact: telling Claude to use only the provided sections. The system prompt already does.",
+    "Not offered: passing fewer sections. The questions that span policies need many of them, so a smaller set would drop some of the evidence.",
+    "Not offered, a grounding practice that also helps: permission to say that the sections do not answer the question.",
+    "Do not use the fields or the format of the citations feature or of search results.",
+    "Do not say that quotes or checks guarantee a correct answer.",
+    "Do not explain recall@20 or groundedness, and do not write that the search is working or that the right sections were passed.",
+    "Keep apart from ccdvp-og-2.4-001 (the ranking stage lost the passage), 2.4-003 (no answer in the collection) and 5.1-005 (high groundedness on wrong passages)."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-004",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Many background workers call the Claude API and share one rate limit. They use the team's own HTTP client, because their programming language has no Anthropic SDK. After a rate-limit error, every worker waits the same fixed number of seconds and sends the call again. During busy hours, the error log shows groups of workers rejected at the same moment, and then rejected together again at each retry. Between these bursts, calls from other workers succeed. Which change to the retry design would most effectively reduce these repeated rejections?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Put a circuit breaker around the calls, so that repeated rejections stop every worker at once and a test call decides when all of them resume.",
+        "note": "Calls succeed between the bursts, so the API is healthy, and a breaker would also stop calls that would succeed."
+      },
+      {
+        "id": "b",
+        "text": "Wait as long as the rate-limit response states, plus a short random delay; if it states no time, use exponential backoff with a retry limit.",
+        "note": "The `retry-after` header says when a retry can succeed, and the random delay keeps workers that were rejected together from returning together."
+      },
+      {
+        "id": "c",
+        "text": "Move rejected calls to a retry queue, and resend them all at the start of each minute, when the per-minute rate limit is reset.",
+        "note": "The API refills capacity continuously, not at fixed intervals, and resending every call together makes another burst."
+      },
+      {
+        "id": "d",
+        "text": "Double the fixed wait for every worker, so that the shared rate limit has more time to recover before the rejected calls are sent again.",
+        "note": "The wait is still the same for every worker, so each rejected group returns together, only later."
+      }
+    ],
+    "explanation": "Let the server's stated wait time pace the retries, and add a random delay so that callers do not return together."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "多数のバックグラウンドワーカーが Claude API を呼び出し、1つのレート制限を共有しています。使用しているプログラミング言語には Anthropic SDK がないため、チームが自分で作った HTTP クライアントを使っています。レート制限のエラーのあと、どのワーカーも同じ固定の秒数だけ待ち、呼び出しを再送します。混雑する時間帯のエラーログでは、ワーカーの集団が同時に受け付けられず、再試行のたびにまた一緒に受け付けられなくなっています。この集中の合間には、ほかのワーカーの呼び出しは成功しています。こうした繰り返しの受け付け失敗を減らすうえで、再試行の設計に対する最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "受け付け失敗が繰り返されるとすべてのワーカーが一斉に止まり、その全員がいつ再開するかを試しの呼び出しで決めるように、呼び出しをサーキットブレーカーで囲む",
+        "note": "集中の合間には呼び出しが成功するため、API は正常であり、ブレーカーは成功するはずの呼び出しも止めます。"
+      },
+      {
+        "id": "b",
+        "text": "レート制限の応答が示す時間に、短い無作為な遅延を加えて待つ。時間が示されていなければ、再試行回数に上限を設けた指数バックオフを使う",
+        "note": "`retry-after` ヘッダーは再試行が成功し得る時点を示し、無作為な遅延は、一緒に受け付けられなかったワーカーが一緒に戻るのを防ぎます。"
+      },
+      {
+        "id": "c",
+        "text": "受け付けられなかった呼び出しを再試行用のキューに移し、1分あたりのレート制限がリセットされる毎分の始めに、すべて再送する",
+        "note": "API は固定の間隔ではなく継続的に利用枠を補充します。また、すべての呼び出しを一緒に再送すると、再び集中が起きます。"
+      },
+      {
+        "id": "d",
+        "text": "受け付けられなかった呼び出しを再送する前に、共有のレート制限の枠が回復する時間が増えるように、すべてのワーカーの固定の待ち時間を2倍にする",
+        "note": "待ち時間は依然としてどのワーカーも同じなので、受け付けられなかった集団は、戻るのが遅くなるだけで、一緒に戻ります。"
+      }
+    ],
+    "explanation": "サーバーが示す待ち時間で再試行のペースを調整し、呼び出し側が一緒に戻らないように、無作為な遅延を加えます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

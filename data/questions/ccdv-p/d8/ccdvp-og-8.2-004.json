@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-8.2-004",
+  "exam": "ccdv-p",
+  "domain": "d8",
+  "subdomain": "8.2 Verification and AI Code Review Operations",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "Services in separate repositories call one another's APIs. An AI reviewer built on the Agent SDK checks coding agents' pull requests: a CI job clones the repository into a fresh container and sets `cwd` to the clone. Before letting the reviewer block merges, the team tested it on past pull requests with known bugs. Higher effort and a newer model caught more bugs, but every run missed the same pull requests. Each changed an API response field, and the reviewer's `Grep` for that field matched only the changed service. Which change to the reviewer would most effectively address these misses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add `Read` and `Grep` to `allowed_tools`, so that the reviewer can also search outside its working directory without approval.",
+        "note": "This approves reads outside the working directory, but the callers' code was never cloned into the container."
+      },
+      {
+        "id": "b",
+        "text": "Add a rule to the reviewer's instructions: for every changed API field, search for all callers, and cite the `file:line` of each one found.",
+        "note": "The reviewer already ran this search; a rule changes what it checks, not which files it has."
+      },
+      {
+        "id": "c",
+        "text": "Clone the repositories of the services that call the changed one into the container as well, and pass their paths in `add_dirs`.",
+        "note": "A reviewer finds only bugs visible in its context; cloning brings in the callers' code, and `add_dirs` lets the session read it."
+      },
+      {
+        "id": "d",
+        "text": "Give each changed API to a separate subagent, so that tracing its callers gets a fresh context window of its own.",
+        "note": "A subagent has its own context window but starts in the same working directory, without the callers' code."
+      }
+    ],
+    "explanation": "When the same misses survive more effort and a newer model, and searches stop at one repository's edge, extend the code the reviewer is given."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "別々のリポジトリにあるサービスが、互いの API を呼び出しています。Agent SDK で作られたレビュー役の AI が、コーディングエージェントのプルリクエストを確認します。CI ジョブがリポジトリを新しいコンテナにクローンし、`cwd` をそのクローンに設定します。チームは、レビュー役の AI にマージを止めさせる前に、不具合があると分かっている過去のプルリクエストでテストしました。effort を上げ、より新しいモデルを使うと、より多くの不具合が見つかりましたが、どの実行でも同じプルリクエストを見逃しました。それらはいずれも API の応答のフィールドを変更しており、レビュー役の AI がそのフィールドを `Grep` で検索すると、変更したサービスの中だけで一致しました。これらの見逃しに対処するうえで、レビュー役の AI に加える最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "レビュー役の AI が承認なしに作業ディレクトリの外も検索できるように、`allowed_tools` に `Read` と `Grep` を追加する",
+        "note": "これで作業ディレクトリの外を読むことは承認されますが、呼び出し側のコードはコンテナに一度もクローンされていません。"
+      },
+      {
+        "id": "b",
+        "text": "レビュー役の AI への指示に、変更された API フィールドごとにすべての呼び出し側を検索し、見つかった呼び出し側それぞれの `file:line` を示すというルールを追加する",
+        "note": "レビュー役の AI はすでにこの検索を実行しています。ルールで変わるのは確認する内容であり、手元にあるファイルではありません。"
+      },
+      {
+        "id": "c",
+        "text": "変更したサービスを呼び出すサービスのリポジトリもコンテナにクローンし、そのパスを `add_dirs` で渡す",
+        "note": "レビュー役の AI が見つけるのは、コンテキストの中で見える不具合だけです。クローンすると呼び出し側のコードが入り、`add_dirs` によってセッションがそのコードを読める状態になります。"
+      },
+      {
+        "id": "d",
+        "text": "呼び出し側をたどる処理が、それ専用の新しいコンテキストウィンドウを使えるように、変更された API をそれぞれ別のサブエージェントに任せる",
+        "note": "サブエージェントには独自のコンテキストウィンドウがありますが、同じ作業ディレクトリで開始し、呼び出し側のコードはありません。"
+      }
+    ],
+    "explanation": "effort を上げ、より新しいモデルを使っても同じ見逃しが残り、検索が1つのリポジトリの境界で止まっているときは、レビュー役の AI に渡すコードの範囲を広げます。"
+  },
+  "supplement": {
+    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
+    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+  },
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

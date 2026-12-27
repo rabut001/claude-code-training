@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-1.1-009",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "document-pipeline",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A document pipeline on Claude Managed Agents extracts specifications from product manuals. A lead agent splits the manuals into batches and delegates each batch to one of several parallel copies of a worker agent. The workers save their results in the pipeline's output folder, where the lead collects them. The lead's delegation messages are identical except for the list of manuals. Traces show that every worker finishes with a successful save and reports no error. When the lead opens the folder after the last worker has finished, however, it finds a single file, with the specifications from only one batch.",
+  "keep": [
+    "The lead delegates each batch to a parallel copy of the same worker agent, on Claude Managed Agents.",
+    "The workers save their results in the pipeline's output folder (one folder for the whole pipeline), where the lead collects them.",
+    "The delegation messages are identical except for the list of manuals.",
+    "Every worker's save succeeds, yet the folder holds a single file, with only one batch's specifications, after all have finished."
+  ],
+  "withhold": [
+    "That all threads in a session share one filesystem.",
+    "That the workers save under the same file name and replace each other's output.",
+    "That separate threads separate only the conversation history."
+  ],
+  "question": "Which change would most reliably get every batch's specifications to the lead?",
+  "tests": "Context-isolation boundaries: separate threads give agents separate conversation histories, not separate files. Parallel workers that save to the same place replace each other's output unless each one has its own file.",
+  "correct": [
+    {
+      "point": "Have the lead assign each worker a different output file, and load and combine all of the files once the workers have finished.",
+      "basis": ["S131", "S95"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Delegate each manual to its own worker in a new thread, so that the specifications from one manual stay separate from those of the others.",
+      "why_wrong": "A thread separates conversation history, not files. More workers would save to the same file, and the lead would still find the output of only one.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S95"]
+    },
+    {
+      "point": "Have each worker reopen its saved file before it reports completion, and save its specifications again if any of them are missing.",
+      "why_wrong": "A worker's check can pass before another worker saves, and saving again replaces the other worker's output. The file still ends with one batch.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": ["S95"]
+    },
+    {
+      "point": "Have each worker return the path of its saved file, so that the lead loads every output directly instead of searching the folder.",
+      "why_wrong": "Every worker saved to the folder, and it holds only one file, so every returned path would lead to that same file. The lead is not overlooking any output.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": ["S95", "S201"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
+    },
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    }
+  ],
+  "avoid": [
+    "What decides the answer: all threads share one filesystem (known, not stated), and the folder ends with a single file although every save succeeded.",
+    "Wrong option (one worker and thread per manual): fails because threads do not separate files. Right if details from different manuals were being mixed up inside one worker's context.",
+    "Wrong option (reopen and save again): fails because each save leaves only that worker's output. Right if single saves sometimes failed or were cut short, with no other agent writing to the file.",
+    "Wrong option (return the path): fails because only one file exists. Right if each worker had saved a different file and the lead could not tell which files belonged to the run.",
+    "Not offered, as effective as the correct answer: workers return the specifications in their reports; workers append to one file or write to a database; workers name the file after their batch; each worker runs in a separate session with its own sandbox.",
+    "Not offered, arguable: running the workers one after another, since a later worker might read the existing file and add to it.",
+    "Do not say in the question that the workers share a filesystem or a file name, or that a file was overwritten.",
+    "In the wrong option about threads, do not suggest that the workers have no threads of their own now. The change is from one worker per batch to one per manual.",
+    "Close to 8.1: do not mention repositories, branches, worktrees, or merges.",
+    "Close to a planned topic in other exams: do not make this about removing write tools from a checking agent."
+  ]
+}

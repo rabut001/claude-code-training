@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-5.3-002",
+  "domain": "d5",
+  "ts": "5.3",
+  "setting": "chat-assistant",
+  "material": "metrics",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A support assistant calls Claude to answer customers in chats that usually run to many replies. To watch quality in production, a daily job picks some of that day's chats at random, and a judge model, which agrees well with human reviewers, scores every reply in them. A dashboard shows the day's mean reply score, with a confidence interval computed from the standard error over all the reply scores. It raises an alert when that interval does not overlap the previous day's. The intervals are narrow, and the alert fires several times a week. Yet the model, the prompts, the judge, and the mix of requests have not changed, and reviewers who read chats from alert days find the same quality as on other days.",
+  "keep": [
+    "Each day the job picks that day's chats at random, and the judge scores every reply in them.",
+    "Chats usually run to many replies.",
+    "The confidence interval comes from the standard error over all the reply scores.",
+    "The alert fires when the day's interval does not overlap the previous day's.",
+    "The intervals are narrow, and alerts are frequent although nothing changed and reviewers see the same quality.",
+    "The judge agrees well with human reviewers."
+  ],
+  "withhold": [
+    "That replies from one chat are not independent, or tend to score alike.",
+    "That the standard error is too small.",
+    "That the unit picked at random (the chat) differs from the unit counted (the reply)."
+  ],
+  "question": "Which change would most effectively make the alerts reflect real changes in quality?",
+  "tests": "Live-traffic sampling: when whole chats are picked at random, the replies in one chat are related, so counting each reply as a separate observation makes the standard error too small and shows differences where none exist. Cluster the standard error on the unit that was randomized, the chat.",
+  "correct": [
+    {
+      "point": "Keep scoring every reply in the sampled chats, but cluster the standard error by chat when computing each day's interval.",
+      "basis": ["S206"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pick a larger number of random chats each day, and compute the interval over all of their reply scores as now.",
+      "why_wrong": "More chats steady the daily mean, but the same calculation also narrows the interval by as much. The interval stays too narrow for the real spread, so false alerts continue at about the same rate.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206"]
+    },
+    {
+      "point": "Have the judge score each reply several times, and compute the interval from the average score of each reply.",
+      "why_wrong": "Averaging repeated scores removes only the randomness in scoring one reply. Every reply is still counted as a separate observation, so the interval is no wider than before.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206", "S224"]
+    },
+    {
+      "point": "Replace the overlap check with a paired comparison of the two days' reply scores, and alert when the interval on the differences excludes zero.",
+      "why_wrong": "A paired comparison needs the same items scored on both sides. Each day has different chats, so no reply has a counterpart on the other day.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S206", "S224"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by two facts, that chats are picked at random and that the standard error is taken over replies. Do not explain in the stem why this matters.",
+    "Wrong option (more chats): the most tempting one. Fails because the calculation stays the same. Right if the intervals were sound but too wide to show a small drop.",
+    "Wrong option (repeated scoring): fails because the calculation still counts every reply. Right if the judge gave the same reply different scores from run to run and that noise made sound intervals too wide.",
+    "Wrong option (paired comparison): fails because the two days share no chats. Right if two versions had answered the same inputs, which is the key of ccdvp-og-5.1-006.",
+    "Not offered, because it is equivalent to the correct option: average the scores within each chat, and compute the interval over the chat averages. The same holds for a bootstrap that resamples whole chats.",
+    "Not offered, because it could also be correct: set the alert limits from the day-to-day spread of past daily means.",
+    "Not offered, because it could also be correct: score one random reply from each chat, or pick single replies at random from all traffic.",
+    "Not offered: widen the threshold, or require two alert days in a row. This makes alerts rarer without correcting the interval, and it delays real ones; the question asks for alerts that reflect real changes.",
+    "Do not offer scoring more replies from the same chats: every reply in them is already scored.",
+    "Do not write an A/B test, versions, or arms (ccdvp-og-5.3-003 and ccdvp-og-5.3-004).",
+    "Random sampling is background here, not the answer; it is the key of ccdvp-og-5.3-001.",
+    "Do not use figures for the score, the interval, or the number of chats. No calculation is needed."
+  ]
+}

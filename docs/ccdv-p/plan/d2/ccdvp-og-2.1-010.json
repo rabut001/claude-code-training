@@ -1,0 +1,94 @@
+{
+  "id": "ccdvp-og-2.1-010",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "web-application",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. If Claude is unavailable, the page is meant to degrade gracefully: the handler calls `messages.create` once, and at the first `APIError` that it catches, it shows a stored answer that is labeled as such. During a recent overload, the stored answer appeared much later than the team intended. For each question, the trace shows several HTTP requests to the API, one after another, each answered with a 529 and with a longer gap before each new one. The handler caught a single `OverloadedError` after the last of them, and the stored answer appeared at once.",
+  "keep": [
+    "The page calls Claude through the Anthropic SDK while the user waits.",
+    "The handler calls `messages.create` once and shows the stored answer at the first `APIError` that it catches.",
+    "During the overload, the stored answer appeared much later than the team intended.",
+    "For each question, the trace shows several HTTP requests, each answered with a 529, with growing gaps between them.",
+    "The handler caught a single `OverloadedError` after the last 529, and the stored answer appeared at once."
+  ],
+  "withhold": [
+    "Which part sends the repeated requests, and why the exception comes only after the last one.",
+    "Which failures `fallbacks` covers.",
+    "That the rate-limit headers describe the organization's own limits, not the load on the API."
+  ],
+  "question": "Which change would most effectively make the stored answer appear sooner?",
+  "tests": "Graceful degradation: the switch to a reduced service can start only when the SDK gives up. The SDK retries overloads by itself and raises the exception after its last retry, so the client's retry setting decides how long the user waits.",
+  "correct": [
+    {
+      "point": "Set a lower `max_retries` value on the Anthropic client that the help page uses.",
+      "basis": [
+        "S10",
+        "S11"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add `fallbacks` set to `\"default\"` to the help page's request, with the beta header that it needs.",
+      "why_wrong": "Server-side fallback runs only when the model declines a request. An overload comes back as usual, with no fallback.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Catch `OverloadedError` in a branch of its own, ahead of the branch for `APIError`.",
+      "why_wrong": "Either branch runs only when the SDK raises the exception, which is after its own retries have failed. The narrower branch gets the error at the same moment.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S11"
+      ]
+    },
+    {
+      "point": "Check `anthropic-ratelimit-requests-remaining` on each response, and show the stored answer for new questions while the value is low.",
+      "why_wrong": "The header shows what is left of the organization's own rate limit. An overload can come from high traffic across all users, so the value can be high while calls fail.",
+      "kind": "knowledge",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S10",
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
+    },
+    {
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
+    }
+  ],
+  "avoid": [
+    "Do not write in the stem that the SDK retries, or use the words 'retry' and 'backoff' for what the trace shows.",
+    "Do not write the SDK's default number of retries or its backoff times, in the stem or in the options.",
+    "Correct option: do not explain there that the SDK retries before it raises the exception. That belongs in the note.",
+    "Wrong option (`fallbacks`): ruled out because it reacts to refusals only. Right if Claude had declined the requests.",
+    "Wrong option (`OverloadedError` branch): ruled out by the trace, because the error itself arrives late and the handler reacts at once. Right if overloads needed a different response from other errors.",
+    "Wrong option (rate-limit header): ruled out because an overload is not the organization's own limit. Right if the calls had failed with `RateLimitError`.",
+    "Not offered, about as good as the correct option: an overall deadline in the handler, after which it shows the stored answer.",
+    "Not offered: a shorter client timeout. The 529 responses do arrive, and the wait is in the gaps between requests, which a timeout does not limit.",
+    "Not offered, the answer of 2.1-002: a circuit breaker around the calls.",
+    "Not offered: streaming. Whether the overload then arrives as an event, which the SDK does not retry, cannot be told from the stem.",
+    "Describe the delay as later than the team intended. Do not call it a long wait and do not give a time or a number of requests, because the SDK's usual waits are short."
+  ]
+}

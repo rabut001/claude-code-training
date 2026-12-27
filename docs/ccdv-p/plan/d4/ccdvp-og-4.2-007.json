@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-4.2-007",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "shared-gateway",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "select-n",
+  "situation": "Several applications use the Anthropic SDK and send their Claude calls through a shared gateway. During a short platform outage, Claude's failed responses had status 529 and 500. For every one of them, the gateway returned status 400 to the application, with a body that said only that Claude was unavailable. The applications' logs show exactly one attempt for each of these calls, although the SDK's retries were on, and users saw errors at once. The gateway team then gave Anthropic support the times of the failed calls and the text that the gateway had returned. Support could not find the calls.",
+  "keep": [
+    "The applications use the Anthropic SDK through the gateway, with retries on.",
+    "Claude answered 529 and 500; the gateway returned 400 and its own text for all of them.",
+    "The applications made exactly one attempt per call.",
+    "Support got the times and the gateway's text, and could not find the calls."
+  ],
+  "withhold": [
+    "That the SDK decides from the status whether to retry.",
+    "That every Claude response carries a request ID.",
+    "Which change belongs to which symptom."
+  ],
+  "question": "Which TWO changes to the gateway or the applications would best improve the response to the next outage?",
+  "tests": "Communication during an outage: calling systems act on the status that they receive, and support finds a call by the ID that Claude's own response carried. A gateway that rewrites failures removes both.",
+  "correct": [
+    {
+      "point": "Return Claude's original status and error body from the gateway to the application, instead of the gateway's own.",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Record the request ID from each failed Claude response in the gateway, and include it in support requests.",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the SDK's retry limit in the applications, so that a call survives a longer outage.",
+      "why_wrong": "Retries were already on, and each call was still tried only once: the SDK does not repeat a call that comes back as 400, whatever the limit is.",
+      "kind": "knowledge",
+      "trap": "more-capacity",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Keep status 400, but name the original error type in the gateway's text, so that the SDK recognizes an outage.",
+      "why_wrong": "The SDK decides from the status and not from the text, so an outage would still look like a bad request.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Create a trace ID in the gateway for each call, write it to the gateway's log, and quote it to support.",
+      "why_wrong": "The ID exists only in the gateway. Support never received it with the call, so it cannot be used to find one.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Each correct option repairs one symptom on its own: the status repairs the missing retries, the request ID repairs the search by support.",
+    "Wrong option (retry limit): ruled out by one attempt per call although retries were on. Right if the applications had received 529 and used up their retries.",
+    "Wrong option (error type in the text): right if the callers were people who read the message.",
+    "Wrong option (trace ID): right for following a call through the team's own services.",
+    "Do not offer an `x-should-retry` header on the 400: the SDK follows it, so it would also work.",
+    "Not offered: retries in the gateway itself, which would also help.",
+    "Do not decide the item by the exact spelling of a header or field. The correct option may say `request-id`, but the wrong options do not differ from it by spelling only.",
+    "Keep apart from 2.3-007 (a gateway that drops new headers and fields) and 2.1-004 (how long to wait)."
+  ]
+}

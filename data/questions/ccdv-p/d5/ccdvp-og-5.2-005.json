@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-5.2-005",
+  "exam": "ccdv-p",
+  "domain": "d5",
+  "subdomain": "5.2 LLM-as-Judge Engineering",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "An evaluation pipeline has an LLM judge grade each stored answer and write `correct` or `incorrect` in `<result>` tags. The scoring code fails an answer unless it finds `<result>correct</result>` in the judge's text. After only the judge's Claude model was upgraded, many more of the same stored answers failed. In the traces, each reply behind a new fail holds a `thinking` block and no `text` block. These replies all show the same `usage.output_tokens`, while the value varies in the other replies. Which change would most effectively make the new judge's pass rate usable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Request the verdict through structured outputs, and have the code read a JSON field instead of the tag.",
+        "note": "A schema shapes the text of a reply, but these replies end before any text begins."
+      },
+      {
+        "id": "b",
+        "text": "Raise the judge's `effort` level, and have the code record a reply without a verdict as a grader error.",
+        "note": "Higher effort allows longer thinking, so even more replies could reach the same output cap without a verdict."
+      },
+      {
+        "id": "c",
+        "text": "Raise the judge's `max_tokens`, and have the code record a reply without a verdict as a grader error.",
+        "note": "Thinking and text share the `max_tokens` cap; a reply that reaches it before the verdict is a grader fault, not a failed answer."
+      },
+      {
+        "id": "d",
+        "text": "Calibrate the judge's rubric for the new model on human-labeled answers, and then grade the stored answers again.",
+        "note": "This would correct a judge that had become stricter, but these replies contain no verdict."
+      }
+    ],
+    "explanation": "Equal output counts and no text show that thinking reached the cap, where `stop_reason` is `max_tokens`; record missing verdicts apart from failed answers."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "評価のパイプラインで、LLMの採点役が保存済みの各回答を採点し、`<result>` タグの中に `correct` または `incorrect` を書きます。採点コードは、採点役のテキストに `<result>correct</result>` が見つからなければ、その回答を不合格とします。採点役の Claude モデルだけをアップグレードしたところ、以前と同じ保存済みの回答が、はるかに多く不合格になりました。トレースでは、新しく不合格になった回答に対する採点役の応答は、いずれも `thinking` ブロックを含み、`text` ブロックを含んでいません。これらの応答の `usage.output_tokens` はすべて同じ値ですが、ほかの応答では値にばらつきがあります。新しい採点役の合格率を使えるものにするには、どの変更が最も効果的ですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "構造化出力で判定を求め、コードには、タグの代わりに JSON のフィールドを読ませる",
+        "note": "スキーマは応答のテキストの形を定めますが、これらの応答は、テキストが始まる前に終わっています。"
+      },
+      {
+        "id": "b",
+        "text": "採点役の `effort` のレベルを上げ、判定がない応答は採点役のエラーとしてコードに記録させる",
+        "note": "effort を上げると、より長く思考できるため、判定なしで同じ出力上限に達する応答が、さらに増えることがあります。"
+      },
+      {
+        "id": "c",
+        "text": "採点役の `max_tokens` を上げ、判定がない応答は採点役のエラーとしてコードに記録させる",
+        "note": "思考とテキストは `max_tokens` の上限を共有します。判定の前に上限に達した応答は、回答の不合格ではなく、採点役の不具合です。"
+      },
+      {
+        "id": "d",
+        "text": "人がラベルを付けた回答を使い、新しいモデルに合わせて採点役の評価基準を較正した後、保存済みの回答をもう一度採点する",
+        "note": "採点役がより厳しくなったのであれば、これで修正できます。しかし、これらの応答には判定が含まれていません。"
+      }
+    ],
+    "explanation": "出力トークン数が同じで、テキストがないことは、思考が上限に達したことを示します。その場合、`stop_reason` は `max_tokens` です。判定の欠落は、回答の不合格と分けて記録します。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

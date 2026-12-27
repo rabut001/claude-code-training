@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-2.2-003",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "eval-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An evaluation pipeline checks every new version of an application before it is deployed. The application produces short answers. For each answer, the pipeline makes a separate call to Claude, which judges the answer against a short rubric and returns a label with a brief reason. The deployment waits until all the answers are graded. Throughout each run, many of these calls are rejected with rate-limit errors, so grading takes far longer than planned. Metrics show requests per minute close to the organization's limit during the whole run, while input tokens and output tokens per minute stay far below their limits.",
+  "keep": [
+    "Each call to Claude judges one short answer against a short rubric, and returns a label with a brief reason.",
+    "The deployment waits until all the answers are graded.",
+    "All three limits during the whole run: requests per minute close to the organization's limit, input tokens and output tokens far below theirs."
+  ],
+  "withhold": [
+    "That the number of calls, not their size, holds the run back.",
+    "That workspaces do not add to the organization's limits."
+  ],
+  "question": "Which change would most increase the number of answers graded per minute?",
+  "tests": "Rate limits as the binding constraint: requests, input tokens and output tokens per minute are separate limits. When requests are full and tokens have room, put more work into each call.",
+  "correct": [
+    {
+      "point": "Put several answers in each call, and have Claude return a result for each one, so that every request grades more.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cache the rubric at the start of each prompt, so that Claude processes less new input for every answer it grades.",
+      "why_wrong": "Caching relieves the input limit, which already has ample room. Every answer still needs a request of its own.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Have Claude return only the label, without a reason, so that every call generates fewer tokens and finishes sooner.",
+      "why_wrong": "This saves output tokens, which are far below their limit. The number of requests stays the same.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Divide the calls among several workspaces, so that each workspace can use a requests-per-minute limit of its own.",
+      "why_wrong": "The limits belong to the organization. A workspace limit can only be lower, and the organization's limit always applies to all workspaces together.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from requests close to the limit, tokens far below theirs, and short answers with a short rubric.",
+    "Wrong option (cache the rubric): ruled out by input tokens far below their limit. Right if a long rubric filled the input limit.",
+    "Wrong option (label only): ruled out by output tokens far below their limit. Right if output tokens were close to their limit.",
+    "Wrong option (several workspaces): ruled out by the organization's limit, which covers all workspaces. Right if each workspace had capacity of its own.",
+    "Not offered, closed by the deployment that waits: sending the calls through the Message Batches API.",
+    "Not offered: another model for part of the calls. It can have limits of its own, but it changes the judge.",
+    "Not offered: spreading the calls evenly over each minute. Requests are close to the limit during the whole run, so it would add little.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Do not explain in the stem that the limits are separate or which one is binding, and do not say that the calls are too small.",
+    "Do not mention the quality of the judge or its agreement with people. That is 5.2.",
+    "ccdvp-og-2.2-001 has output as the full limit. Here it is requests, and both token limits have room.",
+    "No figures: 'close to' and 'far below' are enough."
+  ]
+}

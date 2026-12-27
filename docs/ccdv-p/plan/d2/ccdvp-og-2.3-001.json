@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-2.3-001",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "mcp-service",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A remote MCP server provides tools to several applications that call Claude. Each application fetches the server's tool list and gives Claude the tool definitions when a conversation starts. It keeps the same definitions until the conversation ends, which can take many hours. In the next release, the server's team will rename a required parameter of one tool. The current plan is to replace the old definition with the new one in a single step, after which the server rejects calls that use the old name.",
+  "keep": [
+    "Several applications fetch the server's tool list and give Claude the definitions when a conversation starts.",
+    "An application keeps the same definitions until the conversation ends, which can take many hours.",
+    "The release renames a required parameter of one tool.",
+    "Under the current plan, the server rejects calls that use the old name from the moment of the release."
+  ],
+  "withhold": [
+    "That running conversations will go on calling the tool with the old name after the release.",
+    "That the old and the new form must both work for a time."
+  ],
+  "question": "Which change to the plan best keeps the applications working through the release?",
+  "tests": "Tool and schema versioning: callers go on using the definition that they already hold, so a breaking change needs a period in which the server accepts both forms. The old form is removed only when nobody calls it any more.",
+  "correct": [
+    {
+      "point": "Accept calls in both the old and the new form, list only the new one, and remove the old form when calls in it have stopped.",
+      "basis": [
+        "S01",
+        "S186",
+        "S189"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send a notification that the tool list has changed at the moment of the release, so that the applications fetch the new definition at once.",
+      "why_wrong": "A new list helps only the conversations that start later. Running conversations keep the old definition, and their calls are rejected.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S186",
+        "S189"
+      ]
+    },
+    {
+      "point": "Have each application pin the tool list that it uses now, so that the release does not change what Claude sees.",
+      "why_wrong": "A pin fixes the definitions that Claude receives, not what the server accepts. Every call would go on using the old name, which the server rejects.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S64"
+      ]
+    },
+    {
+      "point": "Release the new version to a small share of the server's instances first, and widen it only while the error rate stays low.",
+      "why_wrong": "Any instance with the new version rejects calls in the old form. A smaller share makes the failures rarer at first, but the old callers still break.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Caching",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching.md"
+    },
+    {
+      "title": "Claude API: MCP connector",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the conversations that keep the old definition for hours and from the server that rejects the old name.",
+    "Correct option: it covers both ways to build it, one tool that accepts either name or an old tool that still runs but is no longer listed. Do not offer 'publish a second tool beside the old one' as a separate option; it is as good.",
+    "Wrong option (notification): ruled out by the conversations that keep their definitions to the end. Right if the applications only cached the list between conversations and could switch at any time.",
+    "Wrong option (pin): ruled out by the server that rejects the old name. Right if the server only added tools or reworded descriptions, and the aim were to keep a running conversation unchanged.",
+    "Wrong option (small share first): ruled out by the old form, which every updated instance rejects. Right if the change were compatible and the risk were an unknown defect in the new version.",
+    "Not offered, same weakness as the notification: a shorter cache lifetime for the tool list before the release.",
+    "Not offered: an error that tells Claude the new name. Claude could often correct the call, so it can be read as a second correct answer, and it is close to CCDV-F 2612 sample 3.",
+    "Not offered: keeping the old name for good. The rename is given as the purpose of the release.",
+    "Do not say in the stem that callers hold an old contract, or that the change is breaking.",
+    "Keeping the old form beside the new is the key here and, in another form, in ccdvp-og-2.3-008 only."
+  ]
+}

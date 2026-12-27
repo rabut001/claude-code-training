@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-2.1-004",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "background-jobs",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Many background workers call the Claude API and share one rate limit. They use the team's own HTTP client, because no Anthropic SDK exists for the language they are written in. When a call is rejected with a rate-limit error, the worker waits a fixed number of seconds, the same for every worker, and sends the call again. During busy hours, the error log shows groups of workers that are rejected at the same moment and then rejected together again at each retry. Between these bursts of rejections, calls from other workers succeed.",
+  "keep": [
+    "Many workers share one rate limit and call the API through the team's own HTTP client, because no Anthropic SDK exists for their language.",
+    "After a rate-limit error, every worker waits the same fixed number of seconds and sends the call again.",
+    "Groups of workers are rejected at the same moment, and then together again at each retry.",
+    "Between the bursts, calls from other workers succeed."
+  ],
+  "withhold": [
+    "That a rate-limit response usually states how long to wait.",
+    "That equal waits bring the workers back at the same moment."
+  ],
+  "question": "Which change to the retry design would most effectively reduce these repeated rejections?",
+  "tests": "Retry and backoff design: the server states how long to wait, in the retry-after header, so the client follows it instead of a fixed guess. Without the header, exponential backoff with a retry limit applies, and a random delay keeps callers from returning together.",
+  "correct": [
+    {
+      "point": "Wait for the time that the rate-limit response states, plus a short random delay, and when it states none, use exponential backoff with a retry limit.",
+      "basis": [
+        "S01",
+        "S10",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put a circuit breaker around the calls, so that repeated rejections stop every worker at once and a test call decides when all of them resume.",
+      "why_wrong": "The API is healthy and accepts other calls between the bursts. The breaker would also hold back calls that would succeed, and then release all the workers together.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Move rejected calls to a retry queue, and resend them all at the start of each minute, when the per-minute rate limit is reset.",
+      "why_wrong": "The API refills capacity continuously and does not reset it at fixed intervals. Resending everything at once makes another burst.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Double the fixed wait for every worker, so that the shared rate limit has more time to recover before the rejected calls are sent again.",
+      "why_wrong": "The wait is still a guess and still equal for every worker, so each rejected group returns together, only later.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: the key is following the stated wait time [S10][S12]. The random delay matters too, because the workers return together: the `note` or the explanation must say that it spreads them out. The docs do not mention jitter for API calls, so no wrong option may differ from the correct one only by jitter.",
+    "Wrong option (circuit breaker): ruled out by the calls that succeed between the bursts. Right if the API were down for a long time and callers were blocked (ccdvp-og-2.1-002).",
+    "Wrong option (resend each minute): ruled out by continuous refill [S12]. Right for a limit that really is reset at a fixed time.",
+    "Wrong option (longer fixed wait): ruled out by the equal waits. Right if a single worker were retrying slightly too early and no wait time were stated.",
+    "Not available, simpler: using an Anthropic SDK, which already follows the header. The missing SDK for the workers' language rules it out; do not name the language.",
+    "Not offered, about as good: a cap on the number of calls in progress. That is backpressure (ccdvp-og-2.2-002).",
+    "Do not mention the `retry-after` header or any wait time from the server in the stem, and do not say that the client ignores something. The correct option does not name the header, because only that option would then carry an identifier; the `note` names it.",
+    "Do not say that the errors begin when many jobs start or when traffic jumps. That would point to the limit on growth (ccdvp-og-2.1-009).",
+    "Do not bring in retries that multiply across layers (ccarp2612-og-3.8-001), or refusals and length stops (CCDV-P sample 1)."
+  ]
+}

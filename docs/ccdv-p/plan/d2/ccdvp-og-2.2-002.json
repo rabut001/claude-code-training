@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-2.2-002",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "background-jobs",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A service puts document jobs in a queue. Each worker takes one job, calls Claude, and retries rate-limit errors with exponential backoff. When the queue grows, an autoscaler adds workers. At the daily peak, many more workers are running than at other times, but jobs finish no faster than before the workers were added, and most calls return rate-limit errors. The queue empties every evening.",
+  "keep": [
+    "Each worker takes one job from the shared queue, calls Claude, and retries rate-limit errors with exponential backoff.",
+    "The autoscaler adds workers when the queue grows.",
+    "At the peak: many more workers, jobs finish no faster, and most calls return rate-limit errors.",
+    "The queue empties every evening."
+  ],
+  "withhold": [
+    "That the rate limit, not the number of workers, decides how fast jobs finish.",
+    "That the added workers only add rejected calls.",
+    "That the queue can safely hold the waiting jobs, because the peak ends."
+  ],
+  "question": "Which change best handles the peak?",
+  "tests": "Backpressure: when throughput is bounded by an external rate limit, more workers finish no more work. Hold the calls in progress to what the limit sustains, and let the queue absorb a peak that ends.",
+  "correct": [
+    {
+      "point": "Limit the number of calls in progress to what the rate limit can sustain, so that the remaining jobs wait in the queue for their turn.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the autoscaler's maximum number of workers, so that enough of them are running to finish the queue during the peak.",
+      "why_wrong": "Many more workers already finish jobs no faster. The rate limit is full, so further workers add only rejected calls.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Shorten the backoff between retries, so that workers use the available capacity as soon as the rate limit allows more calls.",
+      "why_wrong": "Most calls are already rejected, so no capacity is left unused. Faster retries add more rejected calls.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Give each worker its own queue, so that workers stop competing with one another for the same jobs during the peak.",
+      "why_wrong": "Each worker already takes its own job, and calls fail at the rate limit, not at the queue. All the workers would still share that limit.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (more workers): ruled out by 'jobs finish no faster' and by most calls returning rate-limit errors. Right if calls succeeded and every worker were busy.",
+    "Wrong option (shorter backoff): ruled out by most calls returning rate-limit errors. Right if workers sat in long waits while the limit had room.",
+    "Wrong option (one queue per worker): ruled out by the errors, which come from the rate limit. Right if workers spent their time contending for the same jobs.",
+    "Do not explain backpressure in the question text, and do not say that the rate limit is what holds the jobs back.",
+    "Do not add figures for workers, calls, or queue length.",
+    "Correct option: 'The queue empties every evening' shows that the waiting jobs still finish. Do not drop it: without it, waiting in the queue could mean a queue that grows without end.",
+    "Not offered: sending the jobs through batch processing. It could also work, because no user waits, but it needs a new path to submit, poll, and match results, while the limit on calls is a setting in the workers.",
+    "Not offered, because each is another form of the correct answer: a token bucket in front of the calls, or an autoscaler driven by the remaining rate limit.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Stay away from ccdvp-og-2.1-003: no second model and no failover. Here the load is the service's own.",
+    "Stay away from CCDV-P sample 1: the only failures are rate-limit errors."
+  ]
+}

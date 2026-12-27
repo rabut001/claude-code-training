@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-1.2-007",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "background-jobs",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Background workers run research agents built on Claude. Each run takes hours, and a new run must start within minutes of a request. The workers save the state of a run after every step, so any worker can take over the run after a restart. Each release restarts all the workers on the new code, and it often changes the prompts, the tools, and the format of the saved state together. Afterwards, many runs that were in progress fail: some cannot load their state, and others follow a plan that calls tools which no longer exist.",
+  "keep": [
+    "Each run takes hours, and a new run must start within minutes of a request.",
+    "Workers save state after every step, and any worker can take over a run after a restart.",
+    "A release replaces all the workers at once, and often changes prompts, tools, and state format together.",
+    "Runs in progress fail in two ways: the state does not load, or the plan calls tools that no longer exist."
+  ],
+  "withhold": [
+    "That a run should finish on the version it started on.",
+    "That there is never a moment without runs in progress."
+  ],
+  "question": "Which release plan best fits this system?",
+  "tests": "Long-running agents that survive a restart: at any release some runs are partway through, so old and new versions run side by side, and each run finishes on the version that started it.",
+  "correct": [
+    {
+      "point": "Keep workers on the old version to finish the runs it started, and have workers on the new version take only new runs.",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move a few workers to the new version first, let them pick up work as usual, and replace the rest once runs succeed.",
+      "why_wrong": "The first workers also take over runs that began on the old version, so those runs still fail. This limits how many fail at once, not why they fail.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Stop accepting new runs before each release, let the current runs finish, and then replace all the workers together.",
+      "why_wrong": "The current runs take hours to finish, and new runs must start within minutes.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    },
+    {
+      "point": "During the release, convert the saved state of every open run to the new format, and let the new workers continue it.",
+      "why_wrong": "The state would load, but the plan inside it still calls tools that the new version does not have.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Wrong option (a few workers first): fails because a worker on the new version can take over an old run. Right if runs were short, so that no run crossed a release.",
+    "Wrong option (stop accepting runs): fails because runs take hours and new ones must start within minutes. Right if new runs could wait. Do not repeat this condition in the question.",
+    "Wrong option (convert the state): fails because prompts and tools change too. Right if only the format of the state changed.",
+    "The first wrong option must say that these workers pick up work as usual. If they took only new runs, it would be the correct plan.",
+    "Not offered, same idea as the correct option: new code that keeps the old prompts, tools, and state reader for old runs, or a gradual shift of new runs to the new version.",
+    "Not offered: starting the open runs again from the first step. It throws away hours of work (S201 calls restarts expensive).",
+    "Near ccdvp-og-2.3-009 (a version is assigned per conversation while a small share gets the new version). Here all workers are replaced at once, and no share of traffic is mentioned.",
+    "The hours and minutes are given in words. No calculation decides the answer.",
+    "The correct option must show that only workers on the old version continue old runs. The workers on the new version take only new runs."
+  ]
+}

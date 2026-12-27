@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-5.2-001",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "document-pipeline",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A document pipeline uses Claude to summarize incident reports, and a judge model marks each summary complete or incomplete. Before the marks are used, a calibration job compares them with labels on a stored set of summaries. Two experts separately labeled the whole set. The judge differs from both experts on many summaries, and several rewrites of its prompt have not changed that. The job also shows that the two experts differ from each other just as often.",
+  "keep": [
+    "The judge marks each summary complete or incomplete, and a calibration job compares the marks with labels on a stored set.",
+    "Two experts separately labeled the same summaries.",
+    "The experts differ from each other as often as the judge differs from them."
+  ],
+  "withhold": [
+    "That the experts have no shared definition of a complete summary.",
+    "That no judge can match labels that contradict each other."
+  ],
+  "question": "What should the team do first to make the judge's marks trustworthy?",
+  "tests": "Inter-rater reliability: how well people agree with each other limits what a judge can be asked to match. When experts differ as much as the judge does, settle the criterion and relabel before tuning the judge.",
+  "correct": [
+    {
+      "point": "Have the experts agree on what makes a summary complete, and relabel the stored set to that definition before tuning the judge.",
+      "basis": [
+        "S01",
+        "S224",
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the judge to a more capable model with extended thinking, and rerun the calibration job before changing the prompt again.",
+      "why_wrong": "The labels contradict each other, so even a better judge has no consistent answer to match.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Add labeled summaries from both experts to the judge's prompt, so that it learns from examples where each expert draws the line.",
+      "why_wrong": "The experts draw the line in different places, so the examples would teach the judge the same contradiction.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Have the same two experts label a much larger set, so that their differences average out and the judge's real agreement becomes clear.",
+      "why_wrong": "The experts apply different meanings of complete; more labels repeat the split instead of settling it.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (more capable judge): ruled out by 'the two experts differ from each other just as often'. Right if the experts agreed with each other and a stronger model had been shown to match them better.",
+    "Wrong option (examples from both experts): ruled out by the same fact. Right if the experts agreed and the judge misread one kind of summary.",
+    "Wrong option (larger set): ruled out by the same fact. Right if the experts agreed and the set were too small to give a steady figure.",
+    "Not offered, a partial form of the correct option: keep only the summaries on which the experts agree. It leaves the disputed kind of summary without a standard.",
+    "Not offered, one way to write the definition: a list of facts that every summary must contain, checked one by one.",
+    "Do not say in the stem that the criterion is vague or that the experts read it differently.",
+    "Differs from 003: there the experts agree with each other, so the rubric is at fault."
+  ]
+}

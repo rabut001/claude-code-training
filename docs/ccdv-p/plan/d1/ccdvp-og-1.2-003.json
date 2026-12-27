@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-1.2-003",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "tool-agent",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An Agent SDK agent takes a list of equipment faults, each with an ID, and opens service requests in a vendor's system through a custom tool. Each request there can carry a reference that the caller supplies, and a search by reference finds new requests immediately. After a worker crashed, a new one resumed from the saved transcript, which ended with the tool call and no result. The vendor then had two requests for one fault, from just before and after the crash.",
+  "keep": [
+    "Each fault in the list has an ID, and the agent opens the requests through a custom tool.",
+    "Each request in the vendor's system can carry a reference that the caller supplies, and a search by reference finds new requests immediately.",
+    "A new worker resumes from the saved transcript after a crash.",
+    "The saved transcript ends with the tool call and no result, but the vendor has a request from just before the crash."
+  ],
+  "withhold": [
+    "That the action and its record are two separate writes, and that the crash fell between them.",
+    "That a missing result does not show whether the request was opened."
+  ],
+  "question": "Which change best prevents both duplicate and missing requests after a crash?",
+  "tests": "Resumability: an external action and the record of it are two writes, and a crash can fall between them. A missing result says nothing about whether the action happened, so the resumed run must check the target system.",
+  "correct": [
+    {
+      "point": "Have the tool use the fault's ID as the reference, and search the vendor's system for it before opening any request.",
+      "basis": [
+        "S01",
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the tool write each result to durable storage before returning it, so that a resumed run can see every request already opened.",
+      "why_wrong": "This narrows the gap but leaves it: the worker can still crash after the vendor opens the request and before the result is written.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "When a run resumes, record any call without a result as completed, so that the agent goes on without sending the same request again.",
+      "why_wrong": "The call may also have failed to reach the vendor before the crash. That fault would then have no request at all.",
+      "kind": "judgment",
+      "trap": "guesses-instead-of-asking",
+      "basis": []
+    },
+    {
+      "point": "Give each run a lock that only one worker can hold, and make a new worker obtain the lock before it resumes the run.",
+      "why_wrong": "The first worker had crashed before the second one resumed the run, so the two requests did not come from workers running at the same time.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "avoid": [
+    "Wrong option (write the result first): it tempts most. The transcript that ends with a call and no result shows where the crash fell. Right if results were returned but lost before the transcript was saved.",
+    "Wrong option (record as completed): 'both duplicate and missing requests' in the question rules it out. Right if a duplicate were harmful and a missing request harmless.",
+    "Wrong option (lock): the order of events rules it out. Right if a slow worker were still running when another one took over its run.",
+    "Not offered, because it is the same idea: search the vendor's system by equipment or fault details before opening a request.",
+    "Not offered, because it repeats CCAR-P 2612 sample 2: have the vendor's system reject a repeated key. Do not mention payments, timeouts, retries of a call, or idempotency keys.",
+    "Do not write that the crash came between the action and its record. Show only the two requests and the end of the saved transcript.",
+    "Basis of the correct option: the guide's 'resumability' and the article's 'resume from where the agent was'. No official source describes this lookup, so the explanation must present it as reasoning."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.3-002",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.3 Architecture Selection at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "A team compares a fixed workflow with a long-running agent on cost per completed task. Both call the Messages API, but only the agent uses threshold compaction. The cost report prices the input, cache read, cache write, and output tokens at the top level of each response's `usage`. By this report, the agent is cheaper. The bill matches the report for the workflow. For the agent, it matches only on days when no response contains a `compaction` block; on other days, the bill is clearly higher. Which change to the agent's part of the report makes the comparison sound?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add the tokens of each `compaction` block to the `output_tokens` of the same response.",
+        "note": "The block is only the summary; the conversation that the compaction step read is also billed, as input."
+      },
+      {
+        "id": "b",
+        "text": "Add the counts of each `compaction` entry in `usage.iterations` to the top-level counts.",
+        "note": "The top-level counts leave out the billed step that writes the summary; its `compaction` entry completes the sum of `usage.iterations`."
+      },
+      {
+        "id": "c",
+        "text": "Add the tokens of each `compaction` block to the `cache_creation_input_tokens` of the next response.",
+        "note": "If the next request writes the summary to the cache, its `cache_creation_input_tokens` already includes it."
+      },
+      {
+        "id": "d",
+        "text": "Add the thinking tokens of each response with a `compaction` block to its `output_tokens`.",
+        "note": "Thinking tokens are already part of `output_tokens`, and the compaction step would still be missing."
+      }
+    ],
+    "explanation": "Server-side compaction is an extra, billed step that the top-level `usage` leaves out, so add its entry in `usage.iterations` before comparing the cost of two designs."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "あるチームは、固定されたワークフローと長時間動くエージェントを、完了したタスク1件あたりの費用で比較しています。どちらも Messages API を呼び出しますが、しきい値による圧縮を使うのはエージェントだけです。費用レポートは、各応答の `usage` の最上位にある入力、キャッシュ読み取り、キャッシュ書き込み、出力のトークン数から金額を計算します。このレポートでは、エージェントのほうが安くなっています。ワークフローでは請求額とレポートの金額が一致します。エージェントでは、`compaction` ブロックを含む応答が1つもない日だけ一致し、それ以外の日は請求額のほうが明らかに高くなります。レポートのエージェントに関する部分をどう変更すれば、比較が妥当なものになりますか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "各 `compaction` ブロックのトークン数を、同じ応答の `output_tokens` に加える",
+        "note": "そのブロックは要約だけです。圧縮のステップで読んだ会話も、入力として課金されます。"
+      },
+      {
+        "id": "b",
+        "text": "`usage.iterations` の各 `compaction` エントリーの数値を、最上位の数値に加える",
+        "note": "最上位の数値には、要約を書き込む課金対象のステップが含まれません。その `compaction` エントリーを加えると、`usage.iterations` の合計が完全なものになります。"
+      },
+      {
+        "id": "c",
+        "text": "各 `compaction` ブロックのトークン数を、次の応答の `cache_creation_input_tokens` に加える",
+        "note": "次のリクエストが要約をキャッシュへ書き込む場合、その `cache_creation_input_tokens` にはすでに要約が含まれています。"
+      },
+      {
+        "id": "d",
+        "text": "`compaction` ブロックを含む各応答の思考トークン数を、その応答の `output_tokens` に加える",
+        "note": "思考トークンはすでに `output_tokens` の一部であり、圧縮のステップは依然として欠けたままです。"
+      }
+    ],
+    "explanation": "サーバー側の圧縮は、最上位の `usage` には含まれない、追加の課金対象ステップです。そのため、2つの設計の費用を比較する前に、`usage.iterations` の中のそのエントリーを加えます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Threshold compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

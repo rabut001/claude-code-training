@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-005",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A multi-tenant service on the Claude API prefers US inference. It first sends each request with `inference_geo` set to `\"us\"`, and if that fails with a 429, it immediately resends the request to the same model with `\"global\"`. Its workspace allows both values, and `default_inference_geo` is `\"us\"`. Through hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`. What is the most likely reason that the fallback rarely helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each failover sends a sudden jump of traffic to `\"global\"`, which exceeds the ramp limit for that geography.",
+        "note": "A ramp limit restricts growth in usage, not hours of steady traffic, and it applies per model, not per geography."
+      },
+      {
+        "id": "b",
+        "text": "The capacity behind `\"global\"` is overloaded during the same hours as the capacity that serves US inference.",
+        "note": "An overload returns a 529 `overloaded_error`; a `rate_limit_error` means that the organization reached its own limit."
+      },
+      {
+        "id": "c",
+        "text": "The organization's rate limits for a model count the requests to all geographies together, whichever `inference_geo` value they carry.",
+        "note": "`inference_geo` changes where inference runs, not which limit counts the request, so both attempts draw on the same pool."
+      },
+      {
+        "id": "d",
+        "text": "The workspace's `default_inference_geo` replaces the value in the fallback request, which therefore runs in the US again.",
+        "note": "The default applies only when a request omits `inference_geo`, and the successful fallback requests report `\"global\"`."
+      }
+    ],
+    "explanation": "A fallback relieves a rate limit only if its target has a separate limit; another geography helps when the first one lacks capacity."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "Claude API を使うマルチテナントのサービスが、米国での推論を優先しています。各リクエストは、まず `inference_geo` を `\"us\"` に設定して送り、429 で失敗したら、すぐに `\"global\"` を指定して同じモデルに再送します。ワークスペースでは両方の値が許可され、`default_inference_geo` は `\"us\"` です。ピーク時のトラフィックが何時間も一定のまま続く間、最初のリクエストの多くが `rate_limit_error` で失敗し、フォールバックのリクエストもほぼすべて同じエラーで失敗します。成功したわずかなフォールバックのリクエストでは、`usage.inference_geo` に `\"global\"` と報告されています。フォールバックがめったに役に立たない理由として、最も可能性が高いものはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "フェイルオーバーのたびに `\"global\"` へのトラフィックが急増し、その地域に対する、使用量の増加速度の制限を超える",
+        "note": "使用量の増加速度の制限は、使用量の増加を制限するもので、何時間も一定のトラフィックを制限するものではありません。また、地域ごとではなくモデルごとに適用されます。"
+      },
+      {
+        "id": "b",
+        "text": "`\"global\"` の処理を担う側が、米国での推論を担う側と同じ時間帯に過負荷になっている",
+        "note": "過負荷では 529 の `overloaded_error` が返ります。`rate_limit_error` は、組織が自身の制限に達したことを意味します。"
+      },
+      {
+        "id": "c",
+        "text": "モデルに対する組織のレート制限では、`inference_geo` の値にかかわらず、すべての地域へのリクエストを合わせて数える",
+        "note": "`inference_geo` が変えるのは推論を実行する場所であり、リクエストをどの制限で数えるかではないため、両方の試行は同じ利用枠を使います。"
+      },
+      {
+        "id": "d",
+        "text": "ワークスペースの `default_inference_geo` がフォールバックのリクエストの値を置き換えるため、そのリクエストも再び米国で実行される",
+        "note": "既定値はリクエストで `inference_geo` が省略された場合だけ適用されます。また、成功したフォールバックのリクエストは `\"global\"` と報告しています。"
+      }
+    ],
+    "explanation": "フォールバックでレート制限が緩和されるのは、切り替え先に別の制限がある場合だけです。最初の地域の処理能力が足りない場合には、別の地域を使うことが役立ちます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Data residency",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

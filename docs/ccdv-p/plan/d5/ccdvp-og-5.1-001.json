@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-5.1-001",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "eval-pipeline",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Every night, an evaluation suite runs an agent several times on the same data-analysis tasks. All trials use one workspace, where each trial's files and grading report stay from night to night. The agent's model, prompts, and tools have not changed for weeks, yet its pass rate keeps rising. In early traces, it analyzed the data step by step. In many recent ones, it opens an earlier trial's report and repeats an answer marked correct.",
+  "keep": [
+    "The same tasks run every night, with several trials of each.",
+    "All trials use one workspace, and each trial's files and grading report stay there from night to night.",
+    "The agent's model, prompts, and tools have not changed, yet its pass rate keeps rising.",
+    "Recent traces: the agent opens an earlier trial's report, and repeats an answer marked correct."
+  ],
+  "withhold": [
+    "That the files and reports left by earlier trials are the cause of the rising pass rate.",
+    "The words contamination, isolation, and shared state."
+  ],
+  "question": "Which change would best make the pass rate show how well the agent solves these tasks?",
+  "tests": "Contamination at run time: if a trial can see what earlier trials left, the agent can score without solving the task. Each trial must start from a clean environment; an instruction leaves the path open.",
+  "correct": [
+    {
+      "point": "Start each trial in a new workspace that holds only the input files for its task, so that nothing carries over.",
+      "basis": [
+        "S01",
+        "S205",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tell the agent in its system prompt to work only from the input files and to ignore any results that it finds in the workspace.",
+      "why_wrong": "The earlier answers stay within reach, so the score still depends on whether the agent obeys, not only on whether it can solve the task.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Run more trials of each task every night and average them, so that a few unusual passes have less effect on the pass rate.",
+      "why_wrong": "The passes are not random variation. More trials leave more graded answers for later trials to find.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Replace the tasks with newly written ones, so that the model cannot have seen the answers in its training data.",
+      "why_wrong": "The traces show the answers coming from files in the workspace, not from training. The first trials of the new tasks would leave reports too.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the workspace that keeps files and grading reports, and from traces where the agent repeats an answer marked correct. The agent can tell which earlier answers passed only from the report, and copying raises the pass rate only for those answers, so keep both the report and 'marked correct'.",
+    "Wrong option (prompt rule), the most tempting: the files stay readable. Right if ignoring old files were a behavior that the product needs, and the suite were testing it.",
+    "Wrong option (more trials): ruled out by a steady rise with an unchanged agent. Right if the pass rate moved up and down from night to night.",
+    "Wrong option (new tasks): ruled out by the traces. Right if the agent gave correct answers at once, without opening any file, because the tasks were public.",
+    "Not offered, the same repair in another form: deleting the files after each trial, or blocking access to files and reports from earlier trials, for example by storing them outside the workspace.",
+    "Not offered: scoring only the first trial of each task. It is not clean either, because the tasks repeat every night.",
+    "Do not use the git-history example of S205."
+  ]
+}

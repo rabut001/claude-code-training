@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-6.2-007",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "coding-agents",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A coding agent built on Claude makes routine dependency updates in a CI pipeline. It runs with the same settings that the team uses for its harder coding work. The updates pass the team's evals with plenty of room to spare, but each run takes too long. Traces show long thinking before almost every step, and repeated checks of work that the agent has already confirmed. The tools themselves return quickly.",
+  "keep": [
+    "The routine updates run with the same settings as harder coding work.",
+    "Quality has plenty of room to spare on the evals.",
+    "Traces show long thinking before almost every step, and repeated checks of confirmed work.",
+    "The tools return quickly."
+  ],
+  "withhold": [
+    "That the effort level drives both the thinking and the number of steps.",
+    "That the current effort level is higher than this work needs."
+  ],
+  "question": "Which change would most effectively shorten these runs?",
+  "tests": "Effort-level tuning: effort governs how much Claude thinks and how many steps it takes. An output limit only cuts the response off, because Claude does not see it.",
+  "correct": [
+    {
+      "point": "Lower the effort level for these updates, so that Claude thinks less and takes fewer steps, and confirm the quality on the evals.",
+      "basis": [
+        "S57",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Lower the output token limit for these updates, so that Claude keeps its thinking short and moves on to the next step of the run sooner.",
+      "why_wrong": "Claude does not see this limit, so it does not think less; responses are cut off instead.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32",
+        "S58"
+      ]
+    },
+    {
+      "point": "Put a cache breakpoint after the repository instructions and tool definitions, so that Claude has less to process at the start of every step.",
+      "why_wrong": "The time goes to thinking and extra steps, and caching shortens neither.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Run the agent's tools on faster machines, so that each check returns its result to Claude sooner and the next step can begin without delay.",
+      "why_wrong": "The tools already return quickly, so the time is not spent there.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (lower output limit): ruled out by how the limit works. Right only as a safety limit.",
+    "Wrong option (cache breakpoint): ruled out by long thinking and repeated checks. Right if each step were slow to begin because of a long prompt.",
+    "Wrong option (faster machines): ruled out by 'the tools themselves return quickly'. Right if tests or builds filled the runs.",
+    "Not offered, about as good as the correct option: a prompt that tells the agent not to repeat confirmed checks, and a faster model.",
+    "Not offered: requesting the checks together in one turn. It would remove some of the steps.",
+    "Do not write that the effort level is high; 'the same settings as harder coding work' is enough.",
+    "Do not mention spend (that is 6.1). Near ccdvf2612-og-5.2-002 and 5.1-001: here the symptom is the number of steps and the repeated checks."
+  ]
+}

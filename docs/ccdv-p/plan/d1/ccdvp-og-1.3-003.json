@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-1.3-003",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "web-application",
+  "material": "architecture",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A web application's backend runs only as request handlers. A handler has a few minutes to answer and is then shut down, and the platform offers no persistent disk and no way to run code outside a request. Today the handlers call the Messages API for short answers. In a new feature, a user gives an agent a set of data files, and the agent writes and runs code on them for hours. Users close the page after starting a run. They come back later to check progress, and sometimes to send a correction while the run is still going. A prototype built with the Agent SDK does this work well on an engineer's workstation.",
+  "keep": [
+    "The backend consists only of short-lived request handlers, with no persistent disk and no code running outside a request",
+    "The agent writes and runs code for hours",
+    "Users leave after starting a run, and may send a correction while it is still going",
+    "The Agent SDK prototype works well on a workstation"
+  ],
+  "withhold": [
+    "That an Agent SDK session is a local process that ends with its handler",
+    "That a loop in the handlers stands still while no request arrives",
+    "That a submitted batch takes no further input",
+    "Which part of the platform decides the choice"
+  ],
+  "question": "Which approach best fits this feature on the existing platform?",
+  "tests": "Selecting the agent harness: choose it by who has to keep the loop, the sandbox, and the session alive. When the application can hold none of them between requests, a hosted harness fits, and the application only exchanges events with it.",
+  "correct": [
+    {
+      "point": "Run each analysis as a Managed Agents session, and have the handlers send it user messages and read its event history",
+      "basis": [
+        "S90",
+        "S110",
+        "S116"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the Agent SDK, call it from the handlers, and mirror each session to a shared session store so that any handler can resume it",
+      "why_wrong": "An Agent SDK session is a subprocess that runs beside the calling code. It ends with the handler, so the run moves only while a request is open. The store mirrors the transcript, not the working files, and it runs nothing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S116",
+        "S111"
+      ]
+    },
+    {
+      "point": "Submit each run to the Message Batches API with the code execution tool, and have the handlers fetch the result when the user returns",
+      "why_wrong": "A batch does run without the application, but each request in it is processed independently from the input that was submitted. A user cannot send a correction into it while it runs.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S21"
+      ]
+    },
+    {
+      "point": "Write a loop on the Messages API with the code execution tool, and save the conversation in a database so that each new request continues it",
+      "why_wrong": "The application still has to drive the loop. Once the user has closed the page, no request arrives, so no code is running to make the next call.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S90"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview.md"
+    },
+    {
+      "title": "Agent SDK: Hosting the Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting.md"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (Agent SDK with a session store): ruled out because the backend has only short-lived handlers. It would be right on containers that start for each visit, when the agent works only while the user is there.",
+    "Wrong option (Message Batches): ruled out by the correction sent while the run is still going. It would be right for work that needs no input after it is submitted.",
+    "Wrong option (own loop on the Messages API): ruled out by users who leave and by the lack of code outside a request. It would be right if the application had a worker process, or if each step waited for the user anyway.",
+    "Do not offer a separate container service, a queue worker, or a scheduled job as an option: with one of them, the team could host the loop itself.",
+    "Do not say in the stem that the Agent SDK needs a long-lived process, or that the prototype runs as one. That is the knowledge being tested.",
+    "Do not decide by a time limit in figures, beta status, price, data retention, or data location. CCAR-P 2612 sample 1 is about data residency and a managed runtime.",
+    "Do not say in the correct option that the service hosts the loop, the sandbox, and the session. It would explain the answer.",
+    "1.3-005 is the opposite case: a small loop of the team's own fits because every request must be under its control."
+  ]
+}

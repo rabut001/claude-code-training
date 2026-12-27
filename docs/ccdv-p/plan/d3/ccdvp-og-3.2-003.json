@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-3.2-003",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "chat-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A customer chat assistant is built on Claude. Every day, a fixed evaluation suite runs against the production system, and its score has not moved since launch. The same grader also scores a random sample of each day's live conversations, and people who check some of those grades agree with them. For several weeks, the score of the live conversations has fallen week after week. In that time, the team has not changed the assistant, its model, or its settings.",
+  "keep": [
+    "The suite is fixed and runs every day against the production system; its score has not moved.",
+    "The same grader scores live conversations, and people agree with its grades.",
+    "The live score falls week after week, although nothing was changed."
+  ],
+  "withhold": [
+    "That the requests from users have changed.",
+    "That the suite does not cover the new kinds of request."
+  ],
+  "question": "Which first step would best show why the live score is falling?",
+  "tests": "Detect quality drift: when a fixed suite run in production stays flat and live scores fall, the system still does the old work, so the requests have moved away from what the suite covers.",
+  "correct": [
+    {
+      "point": "Compare the low-scoring live conversations with the suite's cases, to find kinds of request that the suite does not contain.",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run every case in the suite many times a day, to catch failures that appear only in some runs and that a single daily run can miss.",
+      "why_wrong": "More runs of the same cases repeat the same answer. The suite cannot show a failure on requests that it does not contain.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Run the suite on the configuration from launch as well, to find out what has changed in the system since then and lowered the live score.",
+      "why_wrong": "The suite's score has not moved since launch, so both runs would give the same result. The system is not what changed.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Score a much larger sample of live conversations, to find out whether the decline is more than chance variation.",
+      "why_wrong": "A steady fall over several weeks is unlikely to be chance, and a more exact average does not show what is behind it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (more runs of the suite): fails because the cases stay the same. Right if the suite's own score jumped up and down between runs.",
+    "Wrong option (launch configuration): fails because the suite's score in production has not moved since launch. Right if the suite's score had fallen too.",
+    "Wrong option (larger sample): fails because the fall is steady and the average gives no reason. Right if the live score only moved up and down from day to day.",
+    "Not offered, about as good as the correct option: grouping the live scores by kind of request, or comparing recent requests with those from the first weeks.",
+    "Not offered: checking the grader against people. The stem says that people agree with its grades.",
+    "Not offered, a later step: adding the missing kinds of request to the suite (5.1). How to sample and grade live traffic is 5.3.",
+    "Do not say that the suite was written before launch or that the requests changed.",
+    "Do not suggest that the model changed under the same ID."
+  ]
+}

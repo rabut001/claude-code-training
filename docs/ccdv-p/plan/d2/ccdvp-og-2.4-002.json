@@ -1,0 +1,95 @@
+{
+  "id": "ccdvp-og-2.4-002",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An assistant answers users' questions about why a given payout was late. It runs one embedding search over a company's event records and passes the closest few to Claude, which writes the answer from them. Traces show that Claude receives the payout's own record, which mentions a batch by ID. The batch record mentions another event by ID, and so on through several records to the cause. None of these later records, from the batch record on, mentions the payout, and all of them rank very far down the search results, so answers stop at the batch ID. Each record also mentions many events unrelated to the delay, and which mention matters differs from case to case. Users prefer a complete answer to a quick one.",
+  "keep": [
+    "The assistant runs one embedding search and passes the closest few records to Claude, which answers from them.",
+    "The chain: Claude receives the payout record, which mentions a batch by ID; the batch record, which Claude does not receive, mentions another event by ID, and so on through several records to the cause.",
+    "The later records, from the batch record on, never mention the payout and rank very far down the search results, so answers stop at the batch ID.",
+    "Each record also mentions many events unrelated to the delay, and which mention matters differs from case to case.",
+    "Users prefer a complete answer to a quick one."
+  ],
+  "withhold": [
+    "That each lookup depends on what the record before it says.",
+    "That no single search from the question can collect the chain."
+  ],
+  "question": "Which change best provides complete answers?",
+  "tests": "Agentic search versus RAG: retrieval that runs once from the question finds only what matches the question. When each record is named only by the one before it, let the agent choose each next lookup from what it has just read, and accept a slower answer.",
+  "correct": [
+    {
+      "point": "Use agentic search: give Claude a tool that looks up records by ID, so that it can choose each next lookup from what it has read; accept more model calls per question.",
+      "basis": [
+        "S01",
+        "S201",
+        "S202"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pass more of the search results to Claude, so that records ranked lower in the list also reach it; accept a longer prompt for each question.",
+      "why_wrong": "The later records rank very far down the results, so a longer selection from the same search still leaves them out.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S201",
+        "S204"
+      ]
+    },
+    {
+      "point": "Use hybrid search: add a keyword index, so that records are also found by the exact IDs in the question; accept a second index to maintain.",
+      "why_wrong": "The question identifies only the payout, and the later records never mention it. An exact match on its ID cannot reach them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude rewrite the question in several ways and run all the searches in parallel, so that they cover more records; accept more searches per question.",
+      "why_wrong": "Every rewording still asks about the payout, which the later records never mention. The IDs that lead to them appear only in records not yet read.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Correct option: the slower answer is allowed by 'Users prefer a complete answer to a quick one'. Do not drop that sentence: it settles the tradeoff between agentic search and RAG.",
+    "Correct option: name the price as more model calls, not as a slower answer, so that it does not repeat the last sentence of the question text.",
+    "Wrong option (more results): ruled out by 'rank very far down the search results'. Right if the later records ranked just below the ones passed on.",
+    "Wrong option (hybrid search): ruled out by 'never mention the payout'. Right if the later records carried the payout's ID and the embedding search missed that exact string.",
+    "Wrong option (parallel searches): ruled out by the same fact. Keep it clear that the searches are all written from the question and run at once. Right if the question had several separate parts.",
+    "Not offered, closed by the many unrelated mentions: a program that fetches every record that is mentioned, level by level.",
+    "Not offered, closed by 'which mention matters differs from case to case': a program that follows a fixed path of IDs.",
+    "Not offered, closed by the later records ranking very far down: a reranker over the search results. It is also the correct answer of ccdvp-og-2.4-001.",
+    "Not offered, because the same chain has to be read first: writing the cause into each payout record in advance.",
+    "Do not say in an option that it misses the later records, and do not write in the question text that the next record can be known only after reading the one before.",
+    "Do not add figures for records, ranks, or times, and do not add a promise to customers or work done by staff.",
+    "Do not make it a case about disputed or duplicate payments (CCAR-P 2612 sample 2). The assistant only reads records."
+  ]
+}

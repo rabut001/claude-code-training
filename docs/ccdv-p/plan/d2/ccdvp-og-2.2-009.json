@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-2.2-009",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "chat-assistant",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A chat assistant calls Claude while its users wait for the answer. Before the launch, the team took the number of requests and tokens it expected in a day, spread them evenly over all the minutes of the day, and made sure that the result was within the rate limits. The daily totals have turned out as expected. Every morning, however, when most users start work, many calls are rejected with rate-limit errors, while almost none are rejected during the rest of the day. The team will soon open the assistant to more users and must estimate the capacity that it needs.",
+  "keep": [
+    "Users wait for the answers.",
+    "The first estimate spread the expected daily requests and tokens evenly over all the minutes of the day.",
+    "The daily totals have turned out as expected.",
+    "Many calls are rejected every morning, when most users start work, and almost none during the rest of the day."
+  ],
+  "withhold": [
+    "That the daily average hides the morning peak.",
+    "That each of the three limits can be reached separately."
+  ],
+  "question": "Which approach gives the best estimate of the capacity needed?",
+  "tests": "Capacity planning: limits are met at peaks, and separately for requests, input tokens and output tokens. Estimate each from the requests at the peak and the measured tokens per request.",
+  "correct": [
+    {
+      "point": "From the requests per minute expected at the morning peak and the measured tokens per request, estimate the use of each limit separately.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Take the daily requests and tokens measured over several months, and compare their average per minute with each of the limits.",
+      "why_wrong": "A longer period gives a steadier average, but the daily totals were already right. The average still hides the morning peak.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Take the number of requests per minute at the morning peak, and compare this number with the limit on requests per minute.",
+      "why_wrong": "Input tokens and output tokens per minute have limits of their own. Either one can be reached while requests still have room.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Take all the tokens used per minute at the morning peak, and compare this total with the limit on input tokens per minute.",
+      "why_wrong": "Output tokens count toward a separate limit, not toward the input limit. The total shows neither how close input is nor how close output is.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from rejections that come only at the morning peak, although the daily totals were right.",
+    "Wrong option (longer average): ruled out by daily totals that were as expected. Right if traffic varied from month to month but was even during the day.",
+    "Wrong option (requests only): ruled out by the separate limits on tokens. Right if every request used very few tokens.",
+    "Wrong option (total tokens against the input limit): ruled out by the separate limit on output. Right if one limit covered input and output together.",
+    "Not offered, weaker: a fixed margin on top of the daily average. Nothing shows how large it must be.",
+    "Not offered, closed by the users who wait: moving calls to batches or to another time of day.",
+    "No figures and no calculation, in the stem or in the options.",
+    "Do not write in the stem that the average hides a peak, or that the limits are separate.",
+    "Do not say which limit was reached in the morning. The estimate has to cover all three.",
+    "Do not mention caching. Tokens read from the cache do not count toward the input limit, and this item does not test it.",
+    "The rejections come at the high level of the morning, not from a jump on an idle model. Do not write that traffic rises suddenly (ccdvp-og-2.1-009)."
+  ]
+}

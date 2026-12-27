@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-4.1-001",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "knowledge-assistant",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A support assistant answers questions about products. A nightly job copies the public product pages into a document store. For each question, the application searches this store and sends the pages that it finds to Claude as `document` blocks, with citations enabled and a cache breakpoint after them. For a few products, the assistant states a warranty period that is no longer valid, although the public page shows the new one. The traces of these answers look alike: the wrong period carries a citation, the `cited_text` of that citation contains the old period for the right product, and `cache_read_input_tokens` is high.",
+  "keep": [
+    "A nightly job copies the public product pages into the document store that the application searches.",
+    "The pages found are sent as `document` blocks, with citations enabled and a cache breakpoint after them.",
+    "The `cited_text` contains the old period for the right product.",
+    "`cache_read_input_tokens` is high.",
+    "The public page shows the new period."
+  ],
+  "withhold": [
+    "Where `cited_text` comes from.",
+    "When a cache read is possible.",
+    "That the stored pages are out of date."
+  ],
+  "question": "What is the most likely origin of the wrong warranty periods?",
+  "tests": "Origin (data): `cited_text` is taken from the documents in the request. If the old value stands there, then Claude read it there, so the fault lies in the stored data and not in the model, the search, or the cache.",
+  "correct": [
+    {
+      "point": "The copies of these pages in the document store were not updated, so the application sends Claude the old period.",
+      "basis": [
+        "S68",
+        "S01"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The prompt cache still holds the pages from before the change, so Claude reads the old text instead of the pages in the request.",
+      "why_wrong": "A cache read needs a prefix that is identical to the one in the request. If the request held the new page, the old entry would not match.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "Claude recalls the old period from its training data, and then adds a citation to the page that fits the answer best.",
+      "why_wrong": "The API takes `cited_text` from the document that was sent. It contains the old period, so the document does too.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S68"
+      ]
+    },
+    {
+      "point": "The search ranks the pages of these products too low, so Claude answers without them and fills in a likely period.",
+      "why_wrong": "The citation points to a passage about the right product, so its page did reach Claude.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S68"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Decided by one piece of evidence and what it implies: the old period stands in `cited_text`, so it stood in the document that was sent. Every step after the store worked.",
+    "Wrong option (prompt cache): the most tempting, because the stale value and the high cache reads seem to fit. Fails because the cache matches only identical content. Right as a story for a cache of answers or of pages inside the application.",
+    "Wrong option (training data): right if the period had no citation, or if `cited_text` did not contain it.",
+    "Wrong option (search): right if the passage about this product were missing from the request.",
+    "In the English, do not say that `cited_text` is copied from the document, and do not call the stored pages old.",
+    "Data as an origin is guide only (S01); S68 and S51 rule out the other three origins.",
+    "Not offered, the repair and not the origin: running the copy job again, or reading the live page for each question.",
+    "Near neighbours: 3.1-005 and 2.4-008 use citations for numbering and units; 4.1-004 has correct stored data."
+  ]
+}

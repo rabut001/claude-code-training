@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-4.2-005",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "multi-tenant-service",
+  "material": "incident",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "A service runs one support agent for many online shops. Through the MCP connector in the Messages API, every request reaches a parcel carrier's MCP server, and the agent uses it for one thing: the `track_parcel` tool, which looks up where a buyer's parcel is. The carrier runs the server for all its customers and adds tools in most releases. In every request, the toolset entry is `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}`. The carrier's latest release added `send_delivery_notice`. Since then, while answering tracking questions for several shops, Claude has sometimes called that tool as well, and buyers have received text messages that neither they nor the shops asked for. The tracking answers themselves are still correct, and shops rely on them all day.",
+  "keep": [
+    "The agent reaches the carrier's MCP server through the MCP connector and needs only `track_parcel`.",
+    "The carrier runs the server and adds tools in most releases.",
+    "The toolset entry is shown exactly as it is sent.",
+    "`send_delivery_notice` came with the latest release, and Claude's calls to it sent the unwanted messages.",
+    "The tracking answers are still correct and still needed."
+  ],
+  "withhold": [
+    "That a tool with no setting of its own follows the toolset's default, and that the default is enabled.",
+    "That Claude can still find and call a deferred tool.",
+    "That a pinned copy of the current list contains the new tool."
+  ],
+  "show": [
+    "{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}"
+  ],
+  "question": "Which change to the toolset most effectively contains this incident and keeps the carrier's next release from causing a similar one?",
+  "tests": "Mitigation: contain the harm with a setting that also covers what is not there yet. In an MCP toolset, a tool without its own entry in `configs` follows `default_config`, so the default decides what happens to tools that the server adds later.",
+  "correct": [
+    {
+      "point": "Set `enabled` to `false` in the toolset's `default_config`, and set it to `true` for `track_parcel` in `configs`.",
+      "basis": ["S64"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `defer_loading` to `true` in the toolset's `default_config`, set it to `false` for `track_parcel` in `configs`, and add the tool search tool to the request.",
+      "why_wrong": "Deferral only keeps a definition out of the context at first. The notice tool stays enabled, and Claude can find it by searching and then call it. The same is true of tools added later.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S53", "S64"]
+    },
+    {
+      "point": "Add an entry for `send_delivery_notice` to the toolset's `configs`, with `enabled` set to `false`, in the requests for every shop.",
+      "why_wrong": "This stops the notice tool, but the entry covers only the tool that it names. A tool that the next release adds has no entry, so it follows the default and is enabled.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": ["S64"]
+    },
+    {
+      "point": "Pin the toolset: copy the tool list from the `mcp_tool_listing` block of a current response into the toolset's `tools` field.",
+      "why_wrong": "Pinning keeps later tools out, but the current list already contains the notice tool, and the default still applies to every pinned entry. Claude can go on sending the messages.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S64"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: MCP connector",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: S64 gives this exact configuration under \"Allowlist: enable only specific tools\". Do not call it an allowlist in the option, because the word gives the answer away.",
+    "Wrong option (deferral): fails because a deferred tool can still be found and called. Right if the problem were that the carrier's many definitions fill the context.",
+    "Wrong option (entry for the notice tool): fails because the server adds tools in most releases. Right if the agent needed nearly all of the server's tools and the list rarely changed. S64 recommends turning off write tools one by one for read-only assistants, so the stem must keep the fact that tools are added in most releases.",
+    "Wrong option (pinning): fails because the copied list is the current one, with the notice tool in it. Right if the present list were harmless and only later changes had to be kept out. The option must say that the list comes from a current response.",
+    "Do not write in an option what it leaves open, such as \"leave the other tools as they are\".",
+    "Not offered, equally effective: pinning a list that was cut down by hand to `track_parcel`.",
+    "Not offered, equally effective if the carrier supports it: a token whose scope allows only tracking.",
+    "Not offered: removing the server from the requests, which would stop the tracking answers.",
+    "Not offered: a system prompt rule against the tool, which is too easy to rule out, and a forced `tool_choice`, which some current models reject.",
+    "Do not mention beta headers or their dates. They do not decide the answer.",
+    "The incident is an unwanted message, not wrong data. Keep the fact that the tracking answers are correct.",
+    "No injected text and no data sent to an outside address (CCDV-P sample 3). No approval step or automatic approval of tool calls (planned in 7.1). No cache cost or context size as a symptom (planned in 1.4)."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-6.1-004",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A pipeline assigns a category to every incoming letter. Until last month, a large Claude model handled all letters. To save cost, a small model now assigns the category. A single LLM check, prompted to reject when in doubt, accepts or rejects that category, and rejected letters are escalated to the large model, which assigns the category again. Spend fell, but the final error rate is higher than before the change. The team labeled a sample of letters from each stage. The escalation rate is low, the precision of the check's rejections is high, and escalated letters end up with a final error rate no higher than the old pipeline had across all letters.",
+  "keep": [
+    "The order: small model, a single LLM check, then the large model for rejected letters only.",
+    "The check's prompt already tells it to reject when in doubt.",
+    "The final error rate rose after the change.",
+    "The escalation rate is low, the precision of the check's rejections is high, and the final error rate of escalated letters is no higher than the old pipeline's rate across all letters."
+  ],
+  "withhold": [
+    "That the check has low recall, or misses wrong categories.",
+    "That the added errors are in letters that were accepted and never escalated.",
+    "What precision means, and that there is room to reject more."
+  ],
+  "question": "Which change would lower the final error rate the most?",
+  "tests": "Cascades across the model family: the quality of a cascade is limited by the check that decides on escalation, because an error that the check accepts never reaches the stronger model. High precision of the rejections says nothing about recall. Escalating on any rejection raises recall; asking for a majority favors precision.",
+  "correct": [
+    {
+      "point": "Run several checks with different prompts, and escalate a letter when any one of them rejects the category.",
+      "basis": [
+        "S32",
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run several checks with different prompts, and escalate a letter when most of them reject the category.",
+      "why_wrong": "A majority threshold mainly prevents false rejections, and precision is already high. It lets through errors that only one check notices, so it never catches more of them than escalating on any rejection.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Raise the effort level of the large model, so that it reasons longer about each escalated letter.",
+      "why_wrong": "Escalated letters already end up with an error rate no higher than the old pipeline had across all letters. The added errors were accepted by the check, so the large model never sees them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32"
+      ]
+    },
+    {
+      "point": "Run each rejected letter again on the small model at a higher effort level before it is escalated.",
+      "why_wrong": "Running failures again at higher effort is a documented way to save money, but it acts only on failures that the check caught. The errors that the check accepted stay in the result.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S32"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (majority): the one most likely to be chosen, because a majority vote sounds more reliable. Right if the check rejected many correct categories and the escalation rate were too high.",
+    "Wrong option (more effort for the large model): right if escalated letters still had many errors.",
+    "Wrong option (rejected letters again on the small model): right if the escalations worked but cost too much.",
+    "Do not use the word recall in the question or in an option, and do not say that the check accepts wrong categories.",
+    "Not offered: a stricter prompt for the single check. The situation says that the check is already prompted to reject when in doubt. State it only as part of the setup: do not say that it failed to help, or that the check misses errors.",
+    "Not offered, about as good as the correct option: a check run by a stronger model.",
+    "Not offered: a more capable first model, more effort for the first model, and the return to the large model for all letters. Each could lower the error rate, by giving up part of the saving.",
+    "Say 'with different prompts' in both options about several checks. Near ccdvp-og-1.1-002 (copies of one checker share the same blind spot): there the copies are identical, and their agreement is the trap.",
+    "Near ccdvp-og-5.3-005 (recall as the metric for optional fields): here the output is a category, and the answer is a change to the escalation rule, not a metric.",
+    "Near ccdvp-og-6.1-003 (which workload suits a cascade): here the cascade is running, and the evidence shows which part lets errors through."
+  ]
+}

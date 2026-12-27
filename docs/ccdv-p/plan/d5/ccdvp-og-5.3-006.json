@@ -1,0 +1,77 @@
+{
+  "id": "ccdvp-og-5.3-006",
+  "domain": "d5",
+  "ts": "5.3",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An assistant answers employees' questions about company policies. A search step passes text passages to Claude, which writes the reply. A new system prompt tells Claude to state only what the passages support. Since its release, the groundedness score on live traffic has risen, and the team reports better answers. Yet more employees now send the help desk a question that they have just asked the assistant. In traces of those questions, the passages contain the answer, but the reply says that no information was found.",
+  "keep": [
+    "The search step passes passages to Claude, and in the traces they contain the answer.",
+    "The groundedness score rose after the new system prompt, and the team reads this as better answers.",
+    "More employees take the same question to the help desk, after a reply that no information was found."
+  ],
+  "withhold": [
+    "That a reply without claims counts as grounded.",
+    "That groundedness alone rewards answering less."
+  ],
+  "question": "Which change to the online measurement best shows whether answers improved?",
+  "tests": "Metric selection for retrieval-grounded answers: groundedness can rise because the assistant answers less. It needs a second measure of whether the reply gives what the passages contain.",
+  "correct": [
+    {
+      "point": "Report answer coverage next to groundedness: the share of the relevant facts in the passages that each reply includes.",
+      "basis": [
+        "S01",
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Report retrieval recall next to groundedness: the share of the relevant documents that the search step finds for a question.",
+      "why_wrong": "The passages already contain the answer. The failure comes after the search step, so this measure would look fine.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Make the groundedness check stricter, so that every claim in a reply must match a specific passage to count as supported.",
+      "why_wrong": "A reply that no information was found makes no claim about policy that a stricter check could find unsupported.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Leave replies that make no claim out of the groundedness score, so that it describes only the questions that were answered.",
+      "why_wrong": "The needless non-answers would disappear from the measurement, although they are the failure.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (retrieval recall): ruled out because the passages contain the answer. Right if the search step returned the wrong passages (this is ccdvp-og-5.1-005).",
+    "Wrong option (stricter check): ruled out because a non-answer still passes. Right if replies contained unsupported claims that the check missed.",
+    "Wrong option (leave out replies without a claim): the most tempting one. Ruled out because it hides the failure. Right if the only aim were to know how reliable the given answers are.",
+    "Not offered, fixes and not measurement: changing the system prompt back, or changing the search step.",
+    "Not offered, weaker: the share of replies that say no information was found. Some of those replies are correct.",
+    "Do not define groundedness in the question text."
+  ]
+}

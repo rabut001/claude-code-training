@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-3.2-004",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "knowledge-assistant",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A knowledge assistant finds documents through search and answers employees' questions with Claude. The team is releasing a new prompt, a new search setting, and a new rule for routing requests between two models. All three are going out in stages over the same weeks, and so far each has reached a different random group of users. Since the releases began, the share of answers graded as correct has slowly fallen. The dashboard draws one line for all traffic from logs that hold the time and the grade of each answer.",
+  "keep": [
+    "Three changes: a prompt, a search setting, and a routing rule.",
+    "All three are still going out in stages over the same weeks, and each has so far reached a different random group of users.",
+    "The dashboard shows one line for all traffic, from logs with the time and the grade of each answer."
+  ],
+  "withhold": [
+    "That the logs do not say which versions served each answer.",
+    "That time cannot separate changes that overlap."
+  ],
+  "question": "Which addition to the monitoring would best show which change is lowering the quality?",
+  "tests": "Dashboards and behavioral regressions: a metric can be tied to a change only if each request is recorded with the versions that served it.",
+  "correct": [
+    {
+      "point": "Log the prompt, search, and routing versions behind each answer, and compare the grades of answers with and without each change.",
+      "basis": [
+        "S160",
+        "S208",
+        "S209"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Draw the line by the hour instead of by the day, and mark the start of every release stage on it, so that drops line up with releases.",
+      "why_wrong": "The stages fall in the same weeks, so at any hour the line mixes answers from old and new versions of all three.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S209"
+      ]
+    },
+    {
+      "point": "Log the topic and source document of each answer, and compare the grades between them, so that the weakest area stands out.",
+      "why_wrong": "It shows where the quality fell, not which of the three changes served those answers.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S209"
+      ]
+    },
+    {
+      "point": "Log the tokens, latency, and errors of each answer, and show them next to the grade, so that a technical cause of the drop becomes visible.",
+      "why_wrong": "These signals describe how a request ran. They do not say which versions served it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S160"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Anthropic: A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+    },
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (hourly line with marks): fails because the stages fall in the same weeks. Right if the changes had gone out one after another to all users. This is the most tempting option.",
+    "Wrong option (topic and source): fails because it does not separate the three changes. Right if the question were which kind of question suffers.",
+    "Wrong option (tokens, latency, errors): fails because none of them names a version. Right if the drop came with slow or failed requests.",
+    "Not offered, the answer of 2.3-005: releasing one change at a time.",
+    "Not offered, about as good as the correct option: taking the versions from the rollout tool's record of user groups; running the suite once for each change.",
+    "Not offered, a mitigation and not monitoring: rolling the three changes back.",
+    "In the stem, list what the logs hold, but do not say that the versions are missing."
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-006",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "An agent calls Claude with tools that change server settings. It runs every tool call in a response, adds the response and the result to the conversation, and calls Claude again. In some tasks, the agent changed a setting and then could not continue. In the traces of these tasks, one response held a complete tool call with valid input, but its stop reason was `refusal`. The agent ran the call, and Claude declined the next request too. Which change best corrects how the agent handles such a declined response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Validate each tool call against the tool's schema before running it, and skip any call that is incomplete or has input that is not valid.",
+        "note": "The call was complete and its input was valid, so it would pass this check and still run."
+      },
+      {
+        "id": "b",
+        "text": "Do not run the tool call, and answer it with a tool result marked `is_error`, so that Claude can choose another way to continue.",
+        "note": "The declined turn stays in the conversation, and adding to such a conversation usually brings another refusal."
+      },
+      {
+        "id": "c",
+        "text": "Check the stop reason before using any content, and if Claude declined, discard the whole response and report the task as declined.",
+        "note": "A `refusal` stop reason means that Claude declined, even after a complete tool call, so nothing in that response should be used."
+      },
+      {
+        "id": "d",
+        "text": "Raise the SDK's retry limit, so that a declined request is sent to the same model again before the agent receives a tool call to run.",
+        "note": "The SDK retries errors, but a refusal arrives as a normal 200 response, so the SDK never retries it."
+      }
+    ],
+    "explanation": "A refusal is a normal response with its own stop reason, so check that reason before acting on any part of the content."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "エージェントが、サーバーの設定を変更するツールを指定して Claude を呼び出しています。エージェントは応答内のすべてのツール呼び出しを実行し、応答と結果を会話に加え、再び Claude を呼び出します。一部のタスクでは、エージェントが設定を変更したあと、続けられなくなりました。これらのタスクのトレースでは、ある応答に、入力が有効で完全なツール呼び出しが1つ含まれていましたが、停止理由は `refusal` でした。エージェントはその呼び出しを実行し、Claude は次のリクエストも拒否しました。こうした拒否の応答に対するエージェントの処理を最も適切に修正する変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "実行前に各ツール呼び出しをツールのスキーマに照らして検証し、不完全な呼び出しや入力が有効でない呼び出しは飛ばす",
+        "note": "呼び出しは完全で入力も有効だったため、この検査を通り、やはり実行されます。"
+      },
+      {
+        "id": "b",
+        "text": "Claude が別の続行方法を選べるように、ツール呼び出しを実行せず、`is_error` を付けたツール結果で応答する",
+        "note": "拒否されたターンが会話に残り、そのような会話に内容を追加すると、通常は再び拒否されます。"
+      },
+      {
+        "id": "c",
+        "text": "内容を使う前に停止理由を検査し、Claude が拒否した場合は応答全体を破棄して、タスクが拒否されたと報告する",
+        "note": "停止理由が `refusal` であれば、完全なツール呼び出しのあとであっても Claude が拒否したことを意味するため、その応答の内容は何も使うべきではありません。"
+      },
+      {
+        "id": "d",
+        "text": "エージェントが実行するツール呼び出しを受け取る前に、拒否されたリクエストが同じモデルに再送されるように、SDK の再試行回数の上限を上げる",
+        "note": "SDK はエラーを再試行しますが、拒否は通常の 200 の応答として届くため、SDK が再試行することはありません。"
+      }
+    ],
+    "explanation": "拒否は独自の停止理由を持つ通常の応答なので、内容のどの部分に基づいて行動する場合も、その前に停止理由を検査します。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Refusal responses",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md"
+    },
+    {
+      "title": "Claude API: Handling stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+    },
+    {
+      "title": "Claude API: Refusals and fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

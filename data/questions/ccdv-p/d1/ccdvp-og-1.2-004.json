@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.2-004",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.2 Durable Execution and State Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "Queued jobs run agents built on the Agent SDK, and a session store in a shared database keeps their transcripts. Before any tool call that changes a live system, the permission callback in the worker posts the call to a review page and waits for a reviewer's answer. Reviewers often answer the next day, and by then a deployment has usually replaced the worker. The approved call never runs, and the job stays unfinished. Which change best lets an approval take effect however long after the request it arrives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lengthen the shutdown grace period, so that a worker being replaced keeps its waiting callbacks alive until the answers arrive.",
+        "note": "A grace period also ends, and answers often come the next day."
+      },
+      {
+        "id": "b",
+        "text": "Defer the tool call from a hook and let the turn end, so that the session can be resumed later with the reviewer's answer.",
+        "note": "A long wait belongs in saved state, not in a running process. The pending call stays in the transcript, and any worker can resume it."
+      },
+      {
+        "id": "c",
+        "text": "Send reviewers' answers through a durable queue, so that no approval is lost while a deployment is replacing the worker.",
+        "note": "The queue keeps the answer, but the callback that was waiting for it ended with the old worker."
+      },
+      {
+        "id": "d",
+        "text": "Have each new worker resume the interrupted sessions at startup, so that the agent requests the approval again and the call can run.",
+        "note": "The new request again waits inside a worker that the next deployment can replace."
+      }
+    ],
+    "explanation": "A `PreToolUse` hook that returns `defer` lets the process exit while the approval waits. On resume, the hook decides the same call. Only one call per response can stay pending."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "キューに入ったジョブが Agent SDK で作られたエージェントを実行し、共有データベース内のセッションストアが会話記録を保持しています。稼働中のシステムを変更するツール呼び出しの前には、毎回、ワーカー内の権限のコールバックが、その呼び出しをレビューページに投稿してレビュー担当者の回答を待ちます。レビュー担当者の回答は翌日になることが多く、それまでに、たいていはデプロイによってワーカーが入れ替わっています。承認された呼び出しは実行されないままで、ジョブも未完了のままです。リクエストからどれだけ時間がたって承認が届いても、その承認が有効になるようにするうえで、最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "入れ替え対象のワーカーが、回答が届くまで待機中のコールバックを存続させるように、シャットダウンの猶予期間を延ばす",
+        "note": "猶予期間にも終わりがあり、回答は翌日に届くことがよくあります。"
+      },
+      {
+        "id": "b",
+        "text": "あとでレビュー担当者の回答を渡してセッションを再開できるように、フックからツール呼び出しを保留にし、ターンを終了させる",
+        "note": "長い待ち時間は、動作中のプロセスではなく保存された状態で扱います。保留中の呼び出しは会話記録に残り、どのワーカーでも再開できます。"
+      },
+      {
+        "id": "c",
+        "text": "デプロイでワーカーが入れ替わっている間も承認が1件も失われないように、レビュー担当者の回答を永続キュー経由で送る",
+        "note": "キューは回答を保持しますが、それを待っていたコールバックは古いワーカーとともに終了しています。"
+      },
+      {
+        "id": "d",
+        "text": "エージェントが承認を再度求め、呼び出しを実行できるように、新しいワーカーがそれぞれ、中断されたセッションを起動時に再開する",
+        "note": "新しいリクエストもまた、次のデプロイで入れ替わる可能性のあるワーカーの中で待ちます。"
+      }
+    ],
+    "explanation": "`defer` を返す `PreToolUse` フックを使うと、承認待ちの間にプロセスを終了できます。再開時には、フックが同じ呼び出しに対する判断を行います。1つの応答につき保留のままにできる呼び出しは1件だけです。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Handle approvals and user input",
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md"
+    },
+    {
+      "title": "Claude Code: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

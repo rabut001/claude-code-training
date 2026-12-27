@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.3-004",
+  "domain": "d7",
+  "ts": "7.3",
+  "setting": "tool-agent",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An agent investigates support problems. It has a custom tool that reads tickets, and a shell, where it writes and runs scripts that analyze many tickets at once. Its work needs both, and both call the ticket service's API with the same key, held in an environment variable. The ticket service lets its customers choose which operations each key allows, and this key has the default set. The agent's work never requires changing a ticket, but one of the scripts it wrote recently closed several that looked like duplicates.",
+  "keep": [
+    "The agent's only ticket tool reads tickets.",
+    "The agent writes the scripts itself, and the scripts call the ticket service's API to read many tickets.",
+    "The tool and the scripts use the same key.",
+    "The ticket service lets customers choose which operations a key allows.",
+    "A script that the agent wrote closed tickets that looked like duplicates, although the work never requires a change."
+  ],
+  "withhold": [
+    "That the key's permissions, not the tool list, decide what the agent can do.",
+    "That the default set includes writes."
+  ],
+  "question": "Which approach best limits the agent to what its work requires?",
+  "tests": "Least-privilege tool permissioning: what an agent can do is set by the permissions of the credential it can use, not by its list of tools.",
+  "correct": [
+    {
+      "point": "At the ticket service, allow the key only to read tickets, and keep using it for both the custom tool and the scripts.",
+      "basis": [
+        "S100",
+        "S103"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Move the key to a proxy outside the agent's environment that adds it to outgoing requests, so that scripts never see its value.",
+      "why_wrong": "Hiding the value does not limit its power. The proxy adds the same key to a script's write request.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S100",
+        "S103"
+      ]
+    },
+    {
+      "point": "Add a hook that checks each shell command before it runs and rejects any that sends a write request to the ticket service.",
+      "why_wrong": "The write is inside a script file, so the command that starts the script does not show it.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S169"
+      ]
+    },
+    {
+      "point": "Remove the key from the shell's environment and give it only to the custom tool, so that all ticket access goes through it.",
+      "why_wrong": "The scripts need to read tickets through the API, and they would lose that access.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Managed Agents: Authenticate with vaults",
+      "url": "https://platform.claude.com/docs/en/managed-agents/vaults.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: the one change that stops writes on every path and keeps the scripts reading.",
+    "Wrong option (key only in the custom tool): right if the scripts did not need to call the ticket service.",
+    "Wrong option (proxy adds the key): right if the risk were that the key could be copied. Do not say that the proxy limits methods or paths; a proxy that does so would also stop the writes.",
+    "Wrong option (hook on shell commands): right for blocking a specific command that is visible on the command line.",
+    "Not offered, about as good: a proxy that lets only read requests through; a read-only copy of the tickets for the scripts.",
+    "Not offered, too weak: an instruction in the system prompt never to change tickets.",
+    "The stem must say that the scripts need to read tickets, and that a key's operations can be chosen. Do not say that the default set includes writes.",
+    "Make the correct option say what changes, without a longer reason than the others.",
+    "Hiding a key from the agent is the answer in ccarp2612-og-3.2-003. Here it is a wrong option."
+  ]
+}

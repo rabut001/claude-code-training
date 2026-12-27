@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-2.4-005",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "web-application",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A web application's backend embeds each user's question, finds the closest passages in a library of guides, and sends them to Claude. The guides explain a specialized field in plain words, without its specialist terms. An evaluation asks each question twice: once in everyday words, and once in those terms. The everyday version almost always brings back the right passage. The specialist version usually brings back passages that are only loosely related, and Claude's answer is then wrong.",
+  "keep": [
+    "The guides are written in plain words and do not contain the field's specialist terms.",
+    "Each question is asked in two wordings, and the everyday wording finds the right passage.",
+    "The specialist wording brings back passages that are only loosely related."
+  ],
+  "withhold": [
+    "That the embedding model does not fit the field.",
+    "That the same passages and the same index serve both wordings, so they are sound."
+  ],
+  "question": "What is the most likely root cause of the wrong answers?",
+  "tests": "Embedding strategy: an embedding model has to fit the vocabulary of its domain. If it does not know the terms, it returns passages that are only near in a general way, however sound the index is.",
+  "correct": [
+    {
+      "point": "The embedding model is a poor fit for the field, so a question in specialist terms is matched to the wrong passages.",
+      "basis": [
+        "S01",
+        "S66"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The search has no keyword matching, so a question in specialist terms misses the passages that contain those same terms.",
+      "why_wrong": "The guides do not contain the specialist terms, so there is nothing for a keyword search to match.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "The guides are split at poor points, so the passages that answer specialist questions lack the context to be found.",
+      "why_wrong": "The everyday version of each question finds the right passage in the same index.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "The Claude model does not know the field well, so it cannot tell which of the passages it receives answers a specialist question.",
+      "why_wrong": "The passages it receives are already only loosely related; the loss happens before Claude reads anything.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Embeddings",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (keyword matching): ruled out by 'without its specialist terms'. Right if the guides used the same terms as the question.",
+    "Wrong option (split points): ruled out by the everyday version finding the right passage. Right if both wordings missed it.",
+    "Wrong option (Claude model): ruled out by what the search brings back. Right if the right passage were in the prompt.",
+    "Not offered as causes: the guides lack the specialist terms (the other side of the same gap); the right passage ranks too low (cannot be told from the stem).",
+    "The question asks for the cause, so that fixes with a similar effect (having Claude reword the question, a fine-tuned embedding model) do not compete. The explanation may say: compare models suited to the field on the team's own questions, then rebuild the index.",
+    "Give no example of a specialist term, no field name and no embedding product name."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.4-009",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "An assistant answers employees' questions about company policies. For each question, one hybrid search passes the top 20 sections to Claude, which is told to use only those. For everyday questions, the 20 sections are short. For questions that span several policies, they are long, and the answer needs many of them. In the team's evaluation, recall@20 is high for both kinds of question. Groundedness is high for everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the 20 sections. Which change should the team make first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Widen the first search to more candidates, and add a reranker that picks the 20 most relevant sections to pass to Claude.",
+        "note": "High recall@20 shows that the sections these answers need are already in the 20 passed, so ranking adds little."
+      },
+      {
+        "id": "b",
+        "text": "Have Claude first extract word-for-word quotes from the sections, answer from those quotes, and remove any statement that no quote supports.",
+        "note": "High recall@20 with poor groundedness means the evidence arrived but the answer went beyond it, so fix how Claude uses the evidence."
+      },
+      {
+        "id": "c",
+        "text": "Rebuild the index with contextual embeddings and contextual BM25, adding to each section a short description of its place in the policy.",
+        "note": "This lowers the number of sections that the search misses, but recall@20 is already high for these questions."
+      },
+      {
+        "id": "d",
+        "text": "Have Claude name a source section for each statement, and have code reject answers that name a section outside the 20 passed.",
+        "note": "The check proves that the named section was passed, not that its text supports the added deadline or exception."
+      }
+    ],
+    "explanation": "Find the stage that failed before changing the pipeline: when retrieval delivers the evidence, ground the answer in extracted quotes and drop claims without support."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "あるアシスタントは、社内規程に関する従業員の質問に答えます。質問ごとに1回のハイブリッド検索で上位20件のセクションを Claude に渡し、Claude は渡されたセクションだけを使うように指示されています。日常的な質問では、この20件のセクションは短いものです。複数の規程にまたがる質問ではセクションが長く、回答にはその多くが必要です。チームの評価では、どちらの種類の質問でも Recall@20 は高い値です。グラウンデッドネス（groundedness）は日常的な質問では高いものの、複数の規程にまたがる質問では低く、回答には20件のどのセクションにもない期限や例外が付け加えられています。チームが最初に行うべき変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "最初の検索で取得する候補を増やし、Claude に渡す、関連性が最も高い20件のセクションを選ぶリランカーを追加する",
+        "note": "Recall@20 が高いことは、これらの回答に必要なセクションが渡された20件にすでに含まれていることを示しているため、ランキングによる効果はわずかです。"
+      },
+      {
+        "id": "b",
+        "text": "Claude にまずセクションから原文どおりの引用を抜き出させ、その引用に基づいて回答させ、どの引用にも裏付けられていない記述を削除させる",
+        "note": "Recall@20 が高くグラウンデッドネスが低いということは、根拠は届いているのに回答がその範囲を超えていることを意味するため、Claude による根拠の使い方を修正します。"
+      },
+      {
+        "id": "c",
+        "text": "各セクションに規程の中での位置づけを短く説明する文を加え、コンテキスト付き埋め込みとコンテキスト付き BM25 を使ってインデックスを作り直す",
+        "note": "これにより検索で取りこぼすセクションは減りますが、これらの質問では Recall@20 はすでに高い値です。"
+      },
+      {
+        "id": "d",
+        "text": "Claude に記述ごとに出典のセクション名を挙げさせ、渡された20件以外のセクション名を挙げている回答をコードで受け付けないことにする",
+        "note": "この確認で証明できるのは、挙げられたセクションが渡されていたことです。そのセクションの本文が、追加された期限や例外を裏付けていることではありません。"
+      }
+    ],
+    "explanation": "パイプラインを変える前に、どの段階で問題が起きたかを特定します。検索で根拠が届いている場合は、抜き出した引用に回答を基づかせ、裏付けのない主張を削除します。"
+  },
+  "supplement": {
+    "ja": "BM25：検索語が文書にどれくらい現れるか、珍しい単語か、文書が長いかなどから関連度を計算する検索方式です。部品番号や専門用語など、文字どおりの一致を探す際に役立ちます。",
+    "en": "BM25: A retrieval method that scores relevance using factors such as how often query terms occur in a document, how rare they are, and document length. It is useful for finding literal matches such as part numbers and technical terms."
+  },
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

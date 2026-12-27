@@ -1,0 +1,95 @@
+{
+  "id": "ccdvp-og-4.1-007",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "multi-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "select-n",
+  "situation": "A research service answers each request with one report. An orchestrator, which is the team's own code, starts one subagent for each topic and collects the text of their final responses. It passes that text to a lead agent, which rewrites and shortens it over several rounds until it reads as one report. In a recent report, two sections are wrong. One gives several incorrect dates and figures. The trace shows that the subagent's own response had all of them right. Another section says that no information exists on its topic. The trace shows that this subagent's response was empty, with the stop reason `refusal`, and that no error was raised.",
+  "keep": [
+    "The orchestrator is the team's own code, and collects the text of each subagent's final response.",
+    "The lead agent rewrites and shortens that text over several rounds.",
+    "The first subagent's own response had the dates and figures right.",
+    "The second subagent's response was empty, with the stop reason `refusal`, and no error was raised."
+  ],
+  "withhold": [
+    "That details are lost in the lead's rewriting.",
+    "That the orchestrator does not look at the stop reason.",
+    "That `refusal` means that the topic was declined, not that a search found nothing."
+  ],
+  "show": [
+    "refusal"
+  ],
+  "question": "Which TWO changes would most directly correct these faults?",
+  "tests": "Multi-agent failures: compare what each agent returned with what the next step did with it. Repeated rewriting by a lead loses details that a subagent had right, and a refusal that is passed on as empty text reads as \"nothing found\".",
+  "correct": [
+    {
+      "point": "Have each subagent save its response in shared storage and pass on a reference, so that the final report is written from the original text.",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Check each subagent's stop reason in the orchestrator, so that a declined topic is reported as declined and not as an empty result.",
+      "basis": [
+        "S18",
+        "S15",
+        "S20"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Rerun any subagent that returns an empty response, with a growing delay, so that a brief fault does not leave a section without findings.",
+      "why_wrong": "The stop reason shows a refusal, not a brief fault. The same request to the same model is usually declined again.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S18"
+      ]
+    },
+    {
+      "point": "Tell each subagent to check its dates and figures against its sources before it responds, so that incorrect details never reach the lead agent.",
+      "why_wrong": "The subagent's response already had these details right. They went wrong after it responded.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Give each subagent a broader search tool and more turns, so that a topic with few sources still returns findings that the lead agent can use.",
+      "why_wrong": "The trace shows no search that came back empty. Claude declined the request, and more searching does not change that.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S18"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Refusal responses",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md"
+    }
+  ],
+  "avoid": [
+    "Each correct option repairs one section and works without the other.",
+    "Wrong option (rerun): the most tempting one for the second section. Ruled out by the stop reason. Right if the response had been lost to a timeout or an overload.",
+    "Wrong option (check before responding): the most tempting one for the first section. Ruled out by the subagent's correct response. Right if the subagent's own response had the wrong figures.",
+    "Wrong option (broader search): ruled out by the stop reason. Right if the trace showed searches with no hits.",
+    "Do not offer sending the declined topic to another model: it is also a documented remedy (G-2.1-a).",
+    "Not offered, weaker versions of the first correct option: telling the lead to copy dates and figures exactly, or cutting the number of rounds.",
+    "Do not say in the question that the orchestrator ignores the stop reason, or that the rewriting changed the figures.",
+    "Do not add a second kind of failed response, and do not make this a retry path that mixes causes (CCDV-P sample 1)."
+  ]
+}

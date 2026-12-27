@@ -1,0 +1,82 @@
+{
+  "id": "ccdvp-og-8.2-004",
+  "domain": "d8",
+  "ts": "8.2",
+  "setting": "coding-agents",
+  "material": "eval-results",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A platform's services live in separate repositories and call one another's APIs. Coding agents open more pull requests than people can review, so the team built an AI reviewer on the Agent SDK. For each pull request, a CI job clones its repository into a fresh container and starts the reviewer with `cwd` set to the clone. Before letting it block merges, the team back-tests it on past pull requests that had introduced known bugs. A higher effort level and a newer model each caught more of the bugs, but every run missed the same group. Each pull request in that group had changed a field in an API response. The reviewer ran `Grep` for the field name, got matches only in the changed service, and passed the change.",
+  "keep": [
+    "The services are in separate repositories and call one another's APIs.",
+    "For each pull request, a CI job clones the pull request's repository into a fresh container, and the reviewer starts with `cwd` set to the clone.",
+    "A higher effort level and a newer model were both tried. Each caught more bugs, but the same group was missed in every run.",
+    "Every pull request in the missed group had changed a field in an API response, and `Grep` for the field name matched only files of the changed service.",
+    "The back-test comes before the verdict is allowed to block merges."
+  ],
+  "withhold": [
+    "That the missed bugs appeared in the services that call the changed one.",
+    "That the callers' code is in other repositories, and so not in the container.",
+    "What `cwd` means for the files that the reviewer can search, and that the reviewer lacks context."
+  ],
+  "question": "Which change to the reviewer would most effectively address these misses?",
+  "tests": "Calibration against human review before merge gating: an AI reviewer can find only the bugs that are visible in the context it is given. When a group of misses stays the same with more effort and a newer model, and its searches end at the edge of one repository, the fix is the code it is given, not its rules, permissions, or number of agents.",
+  "correct": [
+    {
+      "point": "Clone the repositories of the services that call the changed one into the container as well, and pass their paths in `add_dirs`.",
+      "basis": ["S209", "S169"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add `Read` and `Grep` to `allowed_tools`, so that the reviewer can also search outside its working directory without approval.",
+      "why_wrong": "The rule approves reads outside the working directory, but it brings no files. The fresh container received a clone of one repository, so the code of the calling services is not there to be read.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S169", "S119"]
+    },
+    {
+      "point": "Add a rule to the reviewer's instructions: for every changed API field, search for all callers, and cite the `file:line` of each one found.",
+      "why_wrong": "A rule changes what the reviewer checks and reports, not which files it has. It already searched for the field, and the same search would again match only the changed service.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S141", "S169"]
+    },
+    {
+      "point": "Give each changed API to a separate subagent, so that tracing its callers gets a fresh context window of its own.",
+      "why_wrong": "A subagent gets its own context window, but it starts in the same working directory. More room for reading does not add the callers' code, which is not in the container.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S147"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by two facts together. The services are in separate repositories, while the container gets a clone of one; and the search for the changed field matched only the changed service. The solver must infer that the callers' code was never there.",
+    "Correct option, sources: S209 reports that a review found a bug when it was given the repositories needed for complete context; S169 says that `add_dirs` extends the files the agent can read. That the callers' repositories must also be cloned follows from the fresh container.",
+    "Wrong option (`allowed_tools`): ruled out because the container holds one clone. Right if the callers' repositories were already on the machine, outside `cwd`, and the reads there were denied. Do not say in the stem that no read was denied, and do not call the clone the only one.",
+    "Wrong option (rule to cite callers): ruled out because the reviewer already ran that search. Right if the callers' code were in the clone and the reviewer had not looked for it. Do not write that a change without a cited caller must fail; that would block the missed changes too.",
+    "Wrong option (subagent for each API): ruled out because a subagent starts in the same working directory. Right if the callers' code were in the clone and long reviews filled the context window. Do not say in the option that it uses the same clone.",
+    "Not offered, already tried in the stem: a higher effort level, a newer model. Do not say why they left the group unchanged.",
+    "Not offered, about as good as the correct option: a code search tool or MCP server over all repositories; credentials and an instruction to clone the callers itself; the callers' API usage in the prompt.",
+    "Not offered: contract or integration tests that run the calling services. They would find such bugs, but the question asks for a change to the reviewer.",
+    "Not offered: moving all services into one repository, or a rule that flags every API change; the second would catch these misses while stopping many good changes.",
+    "Do not copy the story of S209 (caching, cleared thinking, a comparison of model versions with the extra repositories supplied). Name no model and no effort value.",
+    "Do not say in the stem that the missed bugs broke other services, that the reviewer found no callers, or why the services are in separate repositories.",
+    "Do not name Claude Approvals or the managed Code Review; the reviewer is the team's own.",
+    "Keep apart from 8.2-001 (live run without effect), 8.2-002 (rules tested on the bugs they were written from) and 8.2-003 (recall and noise). Do not use the words recall or noise."
+  ]
+}

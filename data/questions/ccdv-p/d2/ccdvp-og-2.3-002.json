@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.3-002",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.3 Production MCP and Change Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "Applications that call Claude use a remote MCP server for reports, over the current revision of the protocol. One tool starts a draft and returns an ID, which Claude passes in later calls that add sections. A single instance worked well until last week, when traffic outgrew it and an autoscaler began adding and removing instances behind a load balancer. Now many later calls fail with unknown-draft errors, some only seconds after the draft started. These calls carry the correct ID, and others with the same ID succeed. Which change best solves this problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Store the drafts in a database that all instances share, and have each call load its draft from there by its ID.",
+        "note": "Any instance can receive any call, so state that spans calls must live where every instance can find it by its ID."
+      },
+      {
+        "id": "b",
+        "text": "Keep each draft open for longer before it expires, so that Claude has enough time to add all the sections.",
+        "note": "Some calls fail within seconds while others with the same ID succeed, so the drafts have not expired."
+      },
+      {
+        "id": "c",
+        "text": "Have the load balancer read the MCP session ID of each call, and send all calls of one session to the same instance.",
+        "note": "Earlier revisions had a session ID, but the current one has no sessions, and removed instances would still lose drafts."
+      },
+      {
+        "id": "d",
+        "text": "State in the tool descriptions that Claude must pass the draft ID exactly as the first tool returned it.",
+        "note": "The failed calls already carry the correct ID, so Claude is passing it on as it should."
+      }
+    ],
+    "explanation": "An MCP server with several instances keeps state in shared storage under an explicit ID, and checks on every call that the caller may use that ID."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "Claude を呼び出すアプリケーションが、プロトコルの現在の改訂版を使い、レポートのためにリモート MCP サーバーを利用しています。あるツールは下書きの作成を開始して ID を返し、Claude はあとで節を追加する呼び出しにその ID を渡します。先週までは1つのインスタンスで問題なく動いていましたが、トラフィックが増えて足りなくなり、オートスケーラーがロードバランサーの背後でインスタンスを追加・削除し始めました。今では後続の呼び出しの多くが「下書きが見つからない」というエラーで失敗し、下書きの開始からわずか数秒後に失敗するものもあります。これらの呼び出しには正しい ID が含まれ、同じ ID の別の呼び出しは成功します。この問題を解決するには、どの変更が最も適切ですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "すべてのインスタンスが共有するデータベースに下書きを保存し、呼び出しごとに ID を使ってそこから下書きを読み込む",
+        "note": "どの呼び出しもどのインスタンスに届くか分からないため、呼び出しをまたいで使う状態は、すべてのインスタンスが ID で見つけられる場所に置く必要があります。"
+      },
+      {
+        "id": "b",
+        "text": "Claude がすべての節を追加する時間を十分に取れるように、各下書きの有効期限を延ばす",
+        "note": "同じ ID の別の呼び出しが成功する一方で、数秒以内に失敗する呼び出しもあるため、下書きは有効期限切れになっていません。"
+      },
+      {
+        "id": "c",
+        "text": "ロードバランサーが呼び出しごとの MCP セッション ID を読み取り、1つのセッションのすべての呼び出しを同じインスタンスに送る",
+        "note": "以前の改訂版にはセッション ID がありましたが、現在の改訂版にはセッションがなく、インスタンスが削除されれば下書きはやはり失われます。"
+      },
+      {
+        "id": "d",
+        "text": "Claude は最初のツールが返した下書きの ID を正確にそのまま渡さなければならないと、ツールの説明に明記する",
+        "note": "失敗した呼び出しにもすでに正しい ID が含まれているため、Claude は適切に ID を渡しています。"
+      }
+    ],
+    "explanation": "複数のインスタンスを持つ MCP サーバーでは、明示的な ID を付けて共有ストレージに状態を保存し、呼び出しごとに、呼び出し側がその ID を使ってよいか検査します。"
+  },
+  "references": [
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Changelog",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

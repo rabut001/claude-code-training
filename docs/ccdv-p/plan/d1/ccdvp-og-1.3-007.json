@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-1.3-007",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "multi-tenant-service",
+  "material": "architecture",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "On a multi-tenant platform, several teams run agent services that were built from copies of one agent loop. The copies have since drifted apart. Some loops carry long tasks across fresh contexts, some add a separate checking pass, and some do neither. The services use different models, and each moves to a new model on its own schedule. When teams tried each other's loops, their services scored lower on their own evaluations. Recently, the same fixes had to be made in every copy: a timeout for hung tool calls, an error result when a sandbox dies, and run records that survive a crash. To end this repeated work, one team proposes a standard under which every service runs the same loop.",
+  "keep": [
+    "Each service has its own changed copy of one agent loop",
+    "How the loops differ: fresh contexts for long tasks, a separate checking pass, or neither",
+    "The services run different models and move to new ones at different times",
+    "The measured result: services scored lower on their own evaluations when teams tried each other's loops",
+    "The three fixes that had to be made in every copy",
+    "The proposal that every service run the same loop, and its aim"
+  ],
+  "withhold": [
+    "Why the scores fell: the differences between the loops depend on the model and the task",
+    "That the repeated fixes all sit where the loop meets its tools and its record",
+    "That one shared loop would tie every service to one set of assumptions"
+  ],
+  "question": "Which standard best fits these services?",
+  "tests": "Reusable-pattern standards: fix the interfaces around an agent loop (how it calls tools and sandboxes, how events are recorded) and leave the inside of the loop open, because its parts encode assumptions about a model and go stale as models change.",
+  "correct": [
+    {
+      "point": "Standardize how any loop calls tools and sandboxes and records its events, share the components behind those interfaces, and leave the rest of each loop to its service",
+      "basis": [
+        "S218"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Make one loop the standard and publish it in versions, so that each service can pin the version that it has tested with its model",
+      "why_wrong": "Pinning settles when a service takes a release, not what the loop contains. Services scored lower on one another's loops, because fresh contexts and checking passes make up for what a particular model cannot do on a particular task. One loop in any version is therefore a worse fit for some of the services.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S217",
+        "S218"
+      ]
+    },
+    {
+      "point": "Standardize when a loop starts a fresh context and when it runs a checking pass, and let each service keep its own tool calling and run records",
+      "why_wrong": "This makes uniform the part that has to differ, as the lower scores on other teams' loops show, and leaves every service with its own copy of the part that needed the same fixes.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S217",
+        "S218"
+      ]
+    },
+    {
+      "point": "Publish a reference loop with a shared test suite, and have each team port new fixes into its own copy until the tests pass",
+      "why_wrong": "The tests show which copies lack a fix, but every fix is still made once in each copy, which is the work that the standard was meant to end.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Scaling Managed Agents with stable interfaces",
+      "url": "https://www.anthropic.com/research/managed-agents"
+    },
+    {
+      "title": "Anthropic: Harness design for long-running apps",
+      "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one shared loop in pinned versions): ruled out by the lower scores when teams tried each other's loops. It would be right if one loop scored as well for every service.",
+    "Wrong option (a standard for contexts and checks): ruled out by the same lower scores, and by where the repeated fixes were made. It would be right if one way of handling contexts and checks worked for every service, and their tools had nothing in common.",
+    "Wrong option (a reference loop with shared tests): ruled out by the repeated work. It would be right if the fixes differed from service to service.",
+    "Do not offer one shared loop with plug-in steps for each service: it comes close to the correct answer.",
+    "Do not offer a move of every service to Managed Agents or to a framework: a hosted service has interfaces of the same kind, so the option could be defended.",
+    "State the lower scores only as a measured result. Do not add that the services therefore cannot share a loop.",
+    "Do not write in the stem that the loops were tuned for their models, or that the fixes concern the interfaces. The reader has to conclude both.",
+    "Do not make a central team, an approval process, or a documentation rule the answer.",
+    "Keep coding tools, plugins, and allowlists out (8.4).",
+    "1.3-004 asks what to do with one old part after a model upgrade. Here the decision is what several services should share. Do not write that a model was upgraded and a part is now unnecessary."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-4.2-002",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "long-running-agent",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A research agent runs on Managed Agents, and its sessions stay open for days. A release added an MCP server, `catalog`, which turned out to return wrong records. The team published a repaired agent version without it, and new sessions from that version work with all of the agent's other tools. For the sessions that were already open, an engineer waited until each one was `idle` and sent it an update. The update's tool and server lists contained only `catalog`, with its toolset disabled. In every turn since then, these sessions have made no `catalog` calls. However, Claude also says that it has no file tools and no access to the agent's other MCP servers. The unfinished files of each open session exist only in its own sandbox.",
+  "keep": [
+    "New sessions from the repaired version have all of the agent's other tools.",
+    "The engineer's update to each `idle` session contained only `catalog`, with its toolset disabled.",
+    "In every turn since the update: no `catalog` calls, but also no file tools and no other MCP servers.",
+    "The unfinished files exist only in each open session's own sandbox."
+  ],
+  "withhold": [
+    "That an update replaces the whole list.",
+    "Why the other tools disappeared.",
+    "That an open session does not take over a newer agent version."
+  ],
+  "question": "Which action restores the open sessions without bringing `catalog` back?",
+  "tests": "Rollback, mitigation: an update to an idle session replaces its tool and server lists. A stopgap that names only the faulty part therefore removes everything else, and the repair is to send the complete lists that the session should have.",
+  "correct": [
+    {
+      "point": "Send each open session an update that lists every tool and server the agent needs, without `catalog`.",
+      "basis": [
+        "S93"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send the same update again, but disable the tools of `catalog` one by one instead of disabling its whole toolset.",
+      "why_wrong": "The disabled toolset covers only `catalog`, so it did not remove the file tools. An update that still names only `catalog` leaves the session with nothing else.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S93",
+        "S64"
+      ]
+    },
+    {
+      "point": "Interrupt each open session, so that its next turn starts with the tools of the repaired agent version.",
+      "why_wrong": "The sessions have started turns since the repaired version was published and did not take over its tools; a session keeps its own configuration.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S93",
+        "S91"
+      ]
+    },
+    {
+      "point": "Send an update with empty tool and server lists, so that the session goes back to the lists of its agent.",
+      "why_wrong": "The last update shows that a session has what the update lists, so empty lists would leave it with no tools at all.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S93"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Session operations",
+      "url": "https://platform.claude.com/docs/en/managed-agents/session-operations.md"
+    },
+    {
+      "title": "Managed Agents: Agent setup（版）",
+      "url": "https://platform.claude.com/docs/en/managed-agents/agent-setup.md"
+    }
+  ],
+  "avoid": [
+    "The evidence decides it: only what the update listed is left in the session. Do not say that an update replaces the lists.",
+    "Wrong option (disable tool by tool): the strongest wrong option, for a reader who thinks that the disabling was too broad. Right if other tools of `catalog` were still needed.",
+    "Wrong option (interrupt): ruled out by 'in every turn since then'. Right if a session read its agent's newest version at each turn. Interrupting is a real step before an update when a session is `running`.",
+    "Wrong option (empty lists): right if the session's lists were an override on top of the agent's lists.",
+    "Not offered, the same as the correct option: an update that lists only the missing tools and servers.",
+    "Not offered: new sessions on the repaired version (the correct answer of 1.2-006). The files that exist only in the old sandboxes rule this out; add no second fact for it.",
+    "Do not make 'a session keeps the configuration that it was created with' the point that decides the item (1.2-006).",
+    "Not offered: archiving the agent; a system message that forbids `catalog`; repairing `catalog`."
+  ]
+}

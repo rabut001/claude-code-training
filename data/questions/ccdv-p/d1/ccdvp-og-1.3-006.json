@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.3-006",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.3 Architecture Selection at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "A document pipeline uses a framework to call Claude. Each request holds one document and a long reference guide that is always the same. Once an hour, workers process the new documents in parallel. The team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every API response, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends such a request straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The framework leaves the cache breakpoint out of the requests that it sends.",
+        "note": "`cache_creation_input_tokens` counts writes; a guide long enough to cache shows neither writes nor reads only if no breakpoint reaches the API."
+      },
+      {
+        "id": "b",
+        "text": "The framework puts text that changes with each document ahead of the guide.",
+        "note": "The entry would never be reused, but each request would still write one."
+      },
+      {
+        "id": "c",
+        "text": "The cache entry for the guide expires in the hour between two runs.",
+        "note": "Each run would then write the entry again, but no write ever appears."
+      },
+      {
+        "id": "d",
+        "text": "The parallel requests start before the first response makes the cache entry available.",
+        "note": "These requests could not read the entry, but each would write its own."
+      }
+    ],
+    "explanation": "A framework can hide what is really sent: if neither cache writes nor reads appear for cacheable content, check whether the breakpoint reached the API."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ある文書処理パイプラインは、フレームワークを使って Claude を呼び出します。各リクエストには、1つの文書と、常に同じ長い参照ガイドが含まれます。ワーカーは1時間ごとに、新しい文書を並列で処理します。チームはフレームワークの設定でガイドの `cache_control` を有効にしましたが、費用は変わりませんでした。すべての API 応答で、`cache_creation_input_tokens` と `cache_read_input_tokens` はどちらも0です。エンジニアがガイドに `cache_control` を付けて同様のリクエストを Messages API に直接送ると、`cache_creation_input_tokens` は大きな値になります。最も考えられる原因はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "フレームワークが、送るリクエストにキャッシュの区切りを含めていない",
+        "note": "`cache_creation_input_tokens` は書き込みを数えます。キャッシュするのに十分な長さのガイドで、書き込みも読み取りも現れないのは、区切りが API に届いていない場合だけです。"
+      },
+      {
+        "id": "b",
+        "text": "フレームワークが、文書ごとに変わるテキストをガイドの前に置いている",
+        "note": "エントリーが再利用されることはありませんが、各リクエストでエントリーの書き込みは行われるはずです。"
+      },
+      {
+        "id": "c",
+        "text": "実行と次の実行の間の1時間で、ガイドのキャッシュエントリーの有効期限が切れる",
+        "note": "その場合は各実行でエントリーを再び書き込むはずですが、書き込みは一度も現れていません。"
+      },
+      {
+        "id": "d",
+        "text": "最初の応答によってキャッシュエントリーが利用できる状態になる前に、並列のリクエストが始まる",
+        "note": "これらのリクエストはエントリーを読めませんが、それぞれが自分のエントリーを書き込むはずです。"
+      }
+    ],
+    "explanation": "フレームワークによって、実際に送信される内容が見えなくなることがあります。キャッシュできる内容なのにキャッシュの書き込みも読み取りも現れない場合は、区切りが API に届いたかを確認します。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-6.1-003",
+  "exam": "ccdv-p",
+  "domain": "d6",
+  "subdomain": "6.1 Cost Architecture at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A gateway calls the larger of two Claude models for a bug-fixing agent and a support-case summarizer; neither is latency-sensitive. Spend exceeds target despite caching and effort tuning. Small and large fixes often start from similar reports and merge only if tests pass. Cases get types at intake. Summaries ship after schema validation; reviewers then judge samples. In trials, the smaller model matched the larger one on most requests, but failed tests on more large fixes, and reviewers rejected more of its summaries for two case types. Which model-selection design best cuts spend without lowering quality?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cascade both applications from the smaller model to the larger one, escalating fixes on test failures and summaries on schema failures.",
+        "note": "The rejected summaries had already passed schema validation, which checks form, not content, so they would never escalate."
+      },
+      {
+        "id": "b",
+        "text": "Route both applications before the work starts, using the case type for summaries and a classifier that reads the bug report for fixes.",
+        "note": "Reports look similar, so a classifier would send some large fixes to the smaller model; more fail there, without escalation."
+      },
+      {
+        "id": "c",
+        "text": "Use a cascade from the smaller to the larger model on test failures for fixes, and route each summary by its case type.",
+        "note": "A cascade needs failures that show after the work, as in the tests; routing needs difficulty that shows before it, as in the case type."
+      },
+      {
+        "id": "d",
+        "text": "Start both applications on the smaller model in a cascade, escalating any result that the model itself rates as low in confidence.",
+        "note": "The model's own rating is an unverified signal, so bad summaries that it rates highly would still be delivered."
+      }
+    ],
+    "explanation": "Routing picks a model before the work, while a cascade starts on a cheaper model and escalates failures, so choose by when each workload reveals its difficulty."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ゲートウェイが、不具合を修正するエージェントと、サポート案件を要約するアプリケーション向けに、2つの Claude モデルのうち大きいモデルを呼び出しています。どちらもレイテンシに厳しい要件はありません。キャッシュを使い、effort を調整しても、支出が目標を超えています。小さい修正も大きい修正も、似た報告から始まることが多く、テストに合格した場合だけマージされます。案件には受付時に種類が付けられます。要約はスキーマの検証を通ると送り出され、そのあと人のレビュー担当者が一部を抜き出して判定します。試行では、小さいモデルはリクエストの大半で大きいモデルと同等でしたが、大きい修正では大きいモデルよりもテストに落ちることが多く、2種類の案件の要約でも、大きいモデルよりも不合格にされることが多くありました。品質を下げずに支出を減らすうえで、最も適切なモデル選択の設計はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "両方のアプリケーションで小さいモデルから大きいモデルへのカスケードを使い、修正はテストの失敗時に、要約はスキーマの検証の失敗時に切り替える",
+        "note": "不合格にされた要約は、すでにスキーマの検証を通っていました。スキーマの検証は内容ではなく形式を検査するため、これらの要約でモデルが切り替わることはありません。"
+      },
+      {
+        "id": "b",
+        "text": "両方のアプリケーションで、要約には案件の種類を、修正には不具合の報告を読む分類器を使い、処理が始まる前にルーティングする",
+        "note": "報告が似ているため、分類器は大きい修正の一部を小さいモデルに送ります。小さいモデルでは大きいモデルより多くの修正が失敗し、大きいモデルへの切り替えもありません。"
+      },
+      {
+        "id": "c",
+        "text": "修正には、テストの失敗時に小さいモデルから大きいモデルに切り替えるカスケードを使い、各要約は案件の種類に応じてルーティングする",
+        "note": "カスケードには、テストの場合のように、処理をしたあとに分かる失敗が必要です。ルーティングには、案件の種類の場合のように、処理の前に分かる難しさが必要です。"
+      },
+      {
+        "id": "d",
+        "text": "両方のアプリケーションで小さいモデルから始めるカスケードを使い、モデル自身が結果の確信度を低いと評価した場合は、すべて大きいモデルに切り替える",
+        "note": "モデル自身の評価は未検証のシグナルなので、モデルが高く評価した質の悪い要約は、それでも届けられます。"
+      }
+    ],
+    "explanation": "ルーティングは処理の前にモデルを選び、カスケードはより安いモデルから始めて失敗時にモデルを切り替えます。そのため、各ワークロードの難しさがいつ分かるかに応じて選びます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

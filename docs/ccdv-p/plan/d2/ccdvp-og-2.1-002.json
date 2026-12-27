@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-2.1-002",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "web-application",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A web application calls Claude synchronously, with a long timeout and several retries with exponential backoff. During a platform outage, almost every call timed out. Each request held a server thread until its last retry failed, so in time no threads were left. Even pages that do not use Claude stopped responding.",
+  "keep": [
+    "The calls are synchronous, with a long timeout and several retries with exponential backoff.",
+    "During the outage, almost every call timed out.",
+    "Each request held a server thread until its last retry failed, and no threads were left.",
+    "Pages that do not use Claude stopped responding too."
+  ],
+  "withhold": [
+    "That calls should fail at once while the outage lasts.",
+    "That more or longer retries hold each thread for longer."
+  ],
+  "question": "Which change best keeps the application responsive during such an outage?",
+  "tests": "Circuit breakers: when failures continue, a breaker makes new calls fail at once, which frees the callers, and uses a test call to detect recovery. Retries with backoff only space out the attempts of one request.",
+  "correct": [
+    {
+      "point": "Put a circuit breaker around the Claude calls, so that after repeated failures new calls fail immediately, and a test call decides when to resume.",
+      "basis": [
+        "S01",
+        "S76"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add random jitter and lengthen the backoff, so that retries from many threads do not reach the platform at the same moment.",
+      "why_wrong": "Longer waits between attempts keep each thread occupied for longer, so the threads run out sooner.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Raise the retry limit, so that more of the requests last until the platform has recovered.",
+      "why_wrong": "Each request would hold its thread through even more timeouts, while the platform is still down.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": []
+    },
+    {
+      "point": "Switch the calls to streaming, so that users see the first part of each answer before the whole response is complete.",
+      "why_wrong": "During the outage the calls time out without an answer, so there is no first part to show, and the threads still wait.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Configure Inference hooks",
+      "url": "https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from failures that continue through the outage and from threads held until the last retry fails.",
+    "Wrong option (jitter and longer backoff): ruled out by the threads held through every wait. Right if the platform had recovered and synchronized retries were overloading it again.",
+    "Wrong option (higher retry limit): ruled out by the threads held through every attempt. Right for background jobs and failures that last seconds.",
+    "Wrong option (streaming): ruled out by calls that time out. Right if the platform were healthy and users disliked waiting for long answers.",
+    "Do not describe in the stem what a circuit breaker does, and do not say that the retries make things worse.",
+    "Not offered, about as good: a separate, limited thread pool for the Claude calls, or asynchronous calls that hold no thread.",
+    "Not offered, simpler but weaker: a shorter timeout or fewer retries. Every request would still wait for a call that is almost certain to fail.",
+    "Not offered, a different pattern that could also help: failing over to another platform (ccdvp-og-2.1-001 covers it).",
+    "The documented breaker [S76] belongs to Inference hooks. It supports the mechanism (trip, test request, reset); a breaker in the application comes from the guide only. Do not mention Inference hooks.",
+    "Stay away from CCDV-P sample 1: only timeouts appear here, with no refusals, length stops or rate limits."
+  ]
+}

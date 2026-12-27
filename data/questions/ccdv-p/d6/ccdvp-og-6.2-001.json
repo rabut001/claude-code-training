@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-6.2-001",
+  "exam": "ccdv-p",
+  "domain": "d6",
+  "subdomain": "6.2 Latency Engineering",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["c"],
+  "en": {
+    "question": "An agent platform serves thousands of tenants, whose applications open each session with its first message. Each session runs in its own container, started from the tenant's image, because sessions must not reach each other's files. The container clones the tenant's repository, then runs the agent loop, which calls the Claude API, and the code that Claude writes. Most sessions never open files or run code. The time from first message to first token misses its target, although each API request, once sent, has a short time to first token. Which change would best bring new sessions within the target?",
+    "options": [
+      { "id": "a", "text": "Pre-warm the prompt cache for each tenant's instructions and tools by sending scheduled requests with `max_tokens` set to 0.", "note": "Pre-warming shortens prompt processing inside a request, and each request already returns its first token quickly." },
+      { "id": "b", "text": "Keep one long-running container for each tenant, and run the agent loops and the code of all its sessions there.", "note": "Sessions of the same tenant would share a file system, which the platform's isolation rule forbids." },
+      { "id": "c", "text": "Run the agent loop in a service outside the containers, and create a session's container when Claude first calls a tool that needs it.", "note": "Inference should not wait for a sandbox: a separate loop can call Claude at once, and most sessions never need a container." },
+      { "id": "d", "text": "Send the first request of each session in fast mode, and return to standard speed for the requests that follow.", "note": "Fast mode raises output tokens per second, not time to first token, and the wait comes before the request." }
+    ],
+    "explanation": "A session's time to first token includes all setup before the first request, so provision sandboxes only when a tool call needs one."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "あるエージェントプラットフォームが数千のテナントにサービスを提供しており、各テナントのアプリケーションは最初のメッセージでセッションを開始します。セッションは互いのファイルにアクセスしてはいけないため、各セッションは、そのテナントのイメージから起動した専用のコンテナで実行されます。コンテナはテナントのリポジトリをクローンしてから、Claude API を呼び出すエージェントループと、Claude が書くコードを実行します。ほとんどのセッションはファイルを開くこともコードを実行することもありません。各 API リクエストでは、送信してから最初のトークンが返るまでの時間は短いものの、最初のメッセージから最初のトークンまでの時間は目標を満たしていません。新しいセッションが目標を満たすうえで最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`max_tokens` を0に設定したリクエストを定期的に送り、各テナントの指示とツールのプロンプトキャッシュを事前に温める",
+        "note": "事前にキャッシュを温めるとリクエスト内のプロンプトの処理が短くなりますが、各リクエストはすでに最初のトークンを素早く返しています。"
+      },
+      {
+        "id": "b",
+        "text": "テナントごとに1つのコンテナを長時間稼働させ、そのテナントのすべてのセッションのエージェントループとコードをそこで実行する",
+        "note": "同じテナントのセッションがファイルシステムを共有することになり、プラットフォームの分離の決まりに反します。"
+      },
+      {
+        "id": "c",
+        "text": "コンテナの外のサービスでエージェントループを実行し、Claude がコンテナを必要とするツールを初めて呼び出したときに、そのセッションのコンテナを作成する",
+        "note": "推論をサンドボックスの準備で待たせるべきではありません。独立したループならすぐに Claude を呼び出せますし、ほとんどのセッションはコンテナを必要としません。"
+      },
+      {
+        "id": "d",
+        "text": "各セッションの最初のリクエストを fast mode で送り、それ以降のリクエストでは標準の速度に戻す",
+        "note": "fast mode が改善するのは1秒あたりの出力トークン数であり、最初のトークンまでの時間ではありません。また、待ち時間はリクエストの前に発生しています。"
+      }
+    ],
+    "explanation": "セッションの最初のトークンまでの時間には、最初のリクエストより前の準備がすべて含まれます。そのため、サンドボックスはツール呼び出しで必要になるときだけ用意します。"
+  },
+  "references": [
+    { "title": "Anthropic: Scaling Managed Agents with stable interfaces", "url": "https://www.anthropic.com/research/managed-agents" },
+    { "title": "Claude API: Prompt caching", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md" },
+    { "title": "Claude API: Fast mode", "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode.md" }
+  ],
+  "source": { "kind": "original", "license": "MIT" }
+}

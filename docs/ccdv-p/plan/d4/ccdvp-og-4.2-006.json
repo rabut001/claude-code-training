@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-4.2-006",
+  "domain": "d4",
+  "ts": "4.2",
+  "setting": "document-pipeline",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A pipeline summarizes documents through the Messages API and uses a custom Skill that the team maintains. A release changed the prompt and the instructions in the Skill's folder, and the summaries got worse. The team switched every server back to the previous build, which contains the earlier prompt and the earlier Skill folder. A day later, new summaries are as poor as they were during the release. Apart from the document, the requests are again identical to those sent before the release, when the summaries were good. Each one contains `\"container\": {\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCdEfGhIjKlMnOpQrStUv\"}]}`.",
+  "keep": [
+    "The release changed the prompt and the instructions in the Skill's folder.",
+    "Every server runs the previous build, with the earlier prompt and the earlier Skill folder.",
+    "A day later the summaries are as poor as during the release.",
+    "The requests are identical to those from before the release, when the summaries were good."
+  ],
+  "withhold": [
+    "That the Skill's files come from an upload and not from the build.",
+    "That the entry does not say which version of the Skill to use, and what happens then.",
+    "That a request without a container ID starts in a new container."
+  ],
+  "question": "What is the most likely reason that the summaries are still poor?",
+  "show": [
+    "\"container\": {\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCdEfGhIjKlMnOpQrStUv\"}]}"
+  ],
+  "tests": "Rollback: it restores only what the rolled-back part carries. The same request gives a different result, so something that the request refers to by ID has changed: the Skill has its own versions, and an entry without a version follows the newest one.",
+  "correct": [
+    {
+      "point": "The Skill's ID still leads to the files that were uploaded for the release.",
+      "basis": [
+        "S342",
+        "S65"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The prompt cache still applies the Skill's instructions from the release to new requests.",
+      "why_wrong": "A cache hit saves the processing of identical input; it does not change what the request says or what Claude answers.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The code execution container still holds the copy of the Skill loaded during the release.",
+      "why_wrong": "The request names no existing container, so each one starts in a new container and the files are copied in again.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S342"
+      ]
+    },
+    {
+      "point": "Claude loads only the Skill's name and description here, and not the earlier instructions.",
+      "why_wrong": "The same requests gave good summaries before the release, and the changed instructions had an effect, so the instructions do load.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S342"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Use Agent Skills with the API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/skills-guide.md"
+    },
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (prompt cache): a common belief about stale caches. Right for a cache of finished answers in the application, so do not mention any such cache.",
+    "Wrong option (container): ruled out by the excerpt, which has no `id` for an existing container. Right if the requests sent the ID of a container from the release.",
+    "Wrong option (only name and description): ruled out by the good summaries before the release. Right if a trace showed that Claude never opened the Skill.",
+    "The excerpt is the evidence that no version is given. Do not say so in the stem, and do not write that the previous build uploads nothing.",
+    "Do not say that the release uploaded a new version of the Skill; the correct option says it. Keep 'the instructions in the Skill's folder' in the stem.",
+    "No wrong option about the model ID or about servers that still run the release: the requests are identical.",
+    "Not offered, a fix and not a cause: giving the entry the earlier version, or uploading the earlier folder as a new version.",
+    "Keep apart from 2.3-008 (a prompt label that means 'newest'): here a rollback was made and did not reach one part."
+  ]
+}

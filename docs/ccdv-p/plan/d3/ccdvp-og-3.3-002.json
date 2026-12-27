@@ -1,0 +1,71 @@
+{
+  "id": "ccdvp-og-3.3-002",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "multi-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An orchestrator splits each task among several workers. The workers call Claude, and they also call a separate tool service. The trace store cannot hold everything, so all three have the same sampler setting: for each request it handles, a service makes its own random choice to record its spans or drop them. In the stored traces, the spans are linked correctly, but few traces are whole. Most lack the spans of some workers or of the tool service.",
+  "keep": [
+    "The orchestrator, the workers, and the tool service are separate services, each with its own sampler at the same setting.",
+    "For each request it handles, a service makes its own random choice to record its spans or drop them.",
+    "Spans that are present are linked correctly."
+  ],
+  "withhold": [
+    "That the separate random choices are why parts are missing.",
+    "That the services should follow one decision."
+  ],
+  "question": "Which change would best give the team whole traces at about the same storage volume?",
+  "tests": "Sampling strategies: whether to keep a trace is decided once for the whole trace, and every service follows that decision, which travels with the trace context.",
+  "correct": [
+    {
+      "point": "Choose once, where the orchestrator starts the trace, and have the other services follow the choice that arrives with each call.",
+      "basis": [
+        "S01",
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the share that the workers and the tool service record, so that their spans are there more often with the orchestrator's.",
+      "why_wrong": "Each service still chooses for itself, so there are fewer gaps but still gaps, and the volume grows.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Write the task ID on every span in all three services, and have the trace store use it to match spans from the same task.",
+      "why_wrong": "The stored spans are already linked correctly; the missing ones were never recorded, so there is nothing to match.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Have the collector wait longer for late spans before it writes each trace to the store, so that slow services are included.",
+      "why_wrong": "The missing spans are not late: the service that handled the request dropped them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (higher share): ruled out by the separate choices and by the same volume. Right if traces were whole but too few.",
+    "Wrong option (task ID on spans): ruled out by 'linked correctly' and 'record its spans or drop them'. Right if the spans were all stored but arrived as separate traces (near 3.1-002).",
+    "Wrong option (wait longer): ruled out by 'record its spans or drop them'. Right if every span were recorded and slow services reported after the trace was written.",
+    "Not offered, about as good as the correct option: every service derives the choice from the trace ID in the same way; or all services record everything and the collector chooses whole traces.",
+    "Say 'the same sampler setting', so that nobody proposes to make the settings equal. Say that each service makes its own random choice, so that nobody reads the setting as a share taken from the trace ID, which gives the same answer everywhere. Do not say that this is the problem.",
+    "Do not write 'parent-based' or 'sampled flag' in the stem."
+  ]
+}

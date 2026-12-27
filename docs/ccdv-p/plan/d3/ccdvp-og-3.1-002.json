@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-3.1-002",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "web-application",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A web application calls the Messages API synchronously with its own HTTP client, which sets only the headers that the API requires. The application's OpenTelemetry spans and the Claude API's spans both go to one observability platform. For every user request, all the expected spans arrive. But the platform shows them as two unrelated traces: one holds the application's spans, and the other holds Claude's. When a page is slow, engineers can't tell which Claude spans belong to it.",
+  "keep": [
+    "The application uses its own HTTP client, with only the required headers.",
+    "Both groups of spans go to one platform, and all of them arrive.",
+    "They appear as two unrelated traces."
+  ],
+  "withhold": [
+    "That no trace context is sent with the call.",
+    "What `traceparent` does."
+  ],
+  "question": "Which change best makes Claude's spans appear inside the user request's own trace?",
+  "tests": "Distributed traces: spans from two services form one trace only if the caller passes its trace context with the request. A shared name or ID can help a search, but it does not make one span the parent of another.",
+  "correct": [
+    {
+      "point": "Send the active span's trace context in a `traceparent` header with each call, so that Claude's spans are created under that span.",
+      "basis": [
+        "S81"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Record the `request-id` header of each response on the application's span, so that the platform can place the matching Claude span beneath it.",
+      "why_wrong": "A shared attribute lets engineers search for the matching span. The two spans keep different trace IDs, so they stay in two traces.",
+      "kind": "judgment",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S81",
+        "S340",
+        "S10"
+      ]
+    },
+    {
+      "point": "Give the application's spans the same service name as Claude's spans, so that the platform shows both groups as one service.",
+      "why_wrong": "A service name labels where a span came from. It does not decide which trace the span is in.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S81"
+      ]
+    },
+    {
+      "point": "Raise the application's sampling rate to keep every trace, so that the parent span is never missing when Claude's spans arrive.",
+      "why_wrong": "All the expected spans already arrive. Claude's spans do not name the application's span as their parent.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S81"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (request ID): ruled out by the question, which asks for one trace. Right if the team only needed to look up the Claude spans for one page by hand.",
+    "Wrong option (same service name): ruled out by what a service name does. Right if the team wanted to filter both groups with one label.",
+    "Wrong option (sampling rate): ruled out by 'all the expected spans arrive'. Right if some of the application's spans were missing.",
+    "The reader must know that the API reads `traceparent`; say only that the client sets the required headers, not that a header is missing.",
+    "Not offered, the same mechanism done by a library: calling the API with the Anthropic SDK inside the application's span, or automatic instrumentation of the HTTP client."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "ccdvp-og-1.1-002",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A pipeline uses Claude to extract terms from contracts, and several copies of one checking agent then decide by majority vote whether each record passes. Every copy receives the same prompt, the contract text, and the extracted record, and it votes without seeing the other votes. The team regularly compares a sample of passed records with human labels. Nearly every wrong record had been passed unanimously, and the same few kinds of error appear in every sample.",
+  "keep": [
+    "Every copy receives the same prompt and the same material.",
+    "Each copy votes without seeing the other votes.",
+    "Wrong records were passed unanimously, not by a narrow majority.",
+    "The same few kinds of error appear in every sample."
+  ],
+  "withhold": [
+    "That the copies miss the same things because they are the same.",
+    "That separate votes, or a unanimous vote, are not independent evidence."
+  ],
+  "question": "What is the most likely reason that the vote keeps passing these errors?",
+  "tests": "Inter-agent failures: agents with the same model, prompt, and context tend to make the same mistake. Even when they vote separately, their agreement is not independent evidence.",
+  "correct": [
+    {
+      "point": "Copies that work from identical input tend to overlook the same things, so their agreement is not an independent check.",
+      "basis": [
+        "S227"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "A majority vote can overrule a correct objection, so the copies that noticed an error were outvoted by those that did not.",
+      "why_wrong": "The wrong records passed unanimously, so no copy had objected.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    },
+    {
+      "point": "Each copy makes occasional random mistakes, and the number of votes is too small for those mistakes to cancel out.",
+      "why_wrong": "Random mistakes would differ from copy to copy. They would not make every copy miss the same few kinds of error.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S227"
+      ]
+    },
+    {
+      "point": "The copies cannot read one another's reasons, so a copy that finds an error has no way to convince the others of it.",
+      "why_wrong": "No copy voted against these records, so there was no finding to share.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Patterns and problems in multiagent systems",
+      "url": "https://www.anthropic.com/research/multiagent-systems"
+    }
+  ],
+  "avoid": [
+    "Wrong option (outvoted): fails because the votes were unanimous. Right if wrong records had passed by a narrow majority.",
+    "Wrong option (random mistakes): fails because every copy misses the same few kinds of error. Right if the votes were split and the errors differed from sample to sample.",
+    "Wrong option (reasons not shared): fails because no copy objected. Right if single copies had found errors and been ignored.",
+    "Do not offer as causes: a model that is too weak, a gap in the shared prompt, or labels that follow other rules. The stem does not rule them out, and the first two are partly right.",
+    "The question is about the cause. Do not offer remedies (different checkers, a stronger model, new instructions).",
+    "Do not hint in the stem at what the contract text lacks (tables, scans, page images). The answer must rest on the copies being the same.",
+    "Not about measuring a judge against people (5.2) or reviewing code (8.2). The human labels only show which records were wrong."
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-3.2-001",
+  "exam": "ccdv-p",
+  "domain": "d3",
+  "subdomain": "3.2 Production Monitoring and Alerting",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "Scheduled jobs use the Agent SDK to write reports. After each run, a worker saves the `result` text of the `ResultMessage` as the report. A service level indicator shows the share of runs whose `ResultMessage` has the `subtype` `success`, which is almost every run. Even so, some saved reports contain only a rate limit message from the Claude API. In the logs of those runs, `subtype` is `success`, `is_error` is `true`, and `result` holds that message. What is the most likely reason that the indicator counts these runs as good?",
+    "options": [
+      {
+        "id": "a",
+        "text": "`is_error` reports a tool call that failed earlier in the run, and `success` says that Claude worked around it and finished.",
+        "note": "If Claude had worked around the failure, `result` would hold a report; here `is_error` is about the whole run."
+      },
+      {
+        "id": "b",
+        "text": "The `ResultMessage` is sent while the SDK is still retrying the request, so its `subtype` shows a state from before the final failure.",
+        "note": "The `ResultMessage` marks the end of the loop, and it already carries the final error."
+      },
+      {
+        "id": "c",
+        "text": "`success` says that the agent loop came to an end, and a loop also ends this way when its last API request fails.",
+        "note": "The `subtype` says how the loop ended, not whether the work was done; `is_error` shows that it was not."
+      },
+      {
+        "id": "d",
+        "text": "The runs reached their turn limit, which the SDK treats as a normal end, so `result` keeps the last error that it saw.",
+        "note": "A turn limit has its own error `subtype` and leaves no `result` text."
+      }
+    ],
+    "explanation": "An indicator must count the event that users care about: a finished report, which needs both the `subtype` `success` and `is_error` set to `false`."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "定期実行のジョブが、Agent SDK を使ってレポートを書きます。各実行のあと、ワーカーは `ResultMessage` の `result` のテキストをレポートとして保存します。サービスレベル指標は、`ResultMessage` の `subtype` が `success` である実行の割合を示しており、ほぼすべての実行が該当します。それでも、保存されたレポートの一部には、Claude API からのレート制限のメッセージしか入っていません。それらの実行のログでは、`subtype` が `success`、`is_error` が `true` で、`result` にそのメッセージが入っています。この指標がそれらを良好な実行として数えている理由として、最も考えられるものはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`is_error` は実行の途中で失敗したツール呼び出しを示し、`success` は Claude がその失敗を回避して最後まで進めたことを示す",
+        "note": "Claude が失敗を回避していたなら、`result` にはレポートが入るはずです。ここでの `is_error` は実行全体についてのものです。"
+      },
+      {
+        "id": "b",
+        "text": "`ResultMessage` は SDK がまだリクエストを再試行している間に送られるため、その `subtype` は最終的な失敗より前の状態を示している",
+        "note": "`ResultMessage` はループの終了を示しており、すでに最終的なエラーを含んでいます。"
+      },
+      {
+        "id": "c",
+        "text": "`success` はエージェントループが終わったことを示し、最後の API リクエストが失敗した場合にもループはこの形で終わる",
+        "note": "`subtype` が示すのはループがどう終わったかであり、作業が完了したかどうかではありません。`is_error` は作業が完了しなかったことを示しています。"
+      },
+      {
+        "id": "d",
+        "text": "実行はターン数の上限に達し、SDK はそれを通常の終了として扱うため、`result` には最後に発生したエラーが残っている",
+        "note": "ターン数の上限には固有のエラーの `subtype` があり、`result` のテキストは残りません。"
+      }
+    ],
+    "explanation": "指標は、ユーザーが重視する出来事を数えなければなりません。ここではレポートの完成であり、それには `subtype` が `success` であることと、`is_error` が `false` であることの両方が必要です。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

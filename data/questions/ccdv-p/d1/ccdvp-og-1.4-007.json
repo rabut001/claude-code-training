@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.4-007",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.4 Context and Memory Architecture",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "Each tenant of a Claude support assistant has hundreds of tools. Within one conversation, users move between tasks that need different tools. To keep the context small, a router picks a few tools for each new user message, and the tool list contains only those. Prompt caching is on, with a breakpoint on the last message, and earlier messages are never edited. However, after nearly every new message, the first request reads nothing from the cache and writes the whole conversation again. Which change best restores these cache reads while keeping unneeded tool definitions out of the context?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send the definitions of all the tenant's tools on every turn in the same order, so that the cached prefix keeps matching.",
+        "note": "The list becomes stable, but hundreds of definitions that the task does not need fill the context."
+      },
+      {
+        "id": "b",
+        "text": "Add a cache breakpoint at the end of the system prompt, so that the instructions stay cached while the router keeps the tool list short.",
+        "note": "Tools come before the system prompt in the prefix, so a changed list breaks the match there too."
+      },
+      {
+        "id": "c",
+        "text": "Have the router return its few tools in a fixed order, so that the tool list stays both short and stable for the cache.",
+        "note": "Users move between tasks, so the set of tools still changes, and the cache is still missed."
+      },
+      {
+        "id": "d",
+        "text": "Keep each tenant's tool list fixed, with most tools deferred, so that Claude finds tools through tool search when it needs them.",
+        "note": "Tool definitions come first in the cached prefix, so a fixed list keeps it matching, and tools found by search are added later."
+      }
+    ],
+    "explanation": "A change to the tool list invalidates the cache for everything after it, so keep the list fixed and let Claude discover deferred tools within the conversation."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "Claude を使うサポートアシスタントでは、各テナントに数百個のツールがあります。ユーザーは1つの会話の中で、必要なツールの異なるタスクを行き来します。コンテキストを小さく保つため、ルーターがユーザーの新しいメッセージごとに数個のツールを選び、ツールの一覧にはそれらだけを入れます。プロンプトキャッシュは有効で、最後のメッセージに区切りを設定しており、前のメッセージは一切変更しません。しかし、新しいメッセージのほぼ毎回、そのあとの最初のリクエストではキャッシュから何も読み取らず、会話全体を書き込み直しています。不要なツール定義をコンテキストに入れずに、こうしたキャッシュの読み取りを回復するうえで、最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "キャッシュされたプレフィックスとの一致が保たれるように、毎ターン、そのテナントのすべてのツール定義を同じ順序で送る",
+        "note": "一覧は安定しますが、タスクに不要な数百個の定義がコンテキストを埋めます。"
+      },
+      {
+        "id": "b",
+        "text": "ルーターがツールの一覧を短く保っている間も指示がキャッシュに残るように、システムプロンプトの末尾にキャッシュの区切りを追加する",
+        "note": "プレフィックス内ではツールがシステムプロンプトより前に来るため、一覧が変わると、そこでも一致が失われます。"
+      },
+      {
+        "id": "c",
+        "text": "ツールの一覧が短いまま、キャッシュにとっても安定した状態を保つように、ルーターが選んだ数個のツールを固定の順序で返す",
+        "note": "ユーザーはタスクを行き来するため、ツールの組み合わせはやはり変わり、キャッシュにも引き続きヒットしません。"
+      },
+      {
+        "id": "d",
+        "text": "ツールが必要になったときに、Claude がツール検索で見つけられるように、大半のツールの読み込みを遅延させ、テナントごとのツールの一覧を固定する",
+        "note": "ツール定義はキャッシュされたプレフィックスの先頭に来るため、一覧を固定すると一致が保たれ、検索で見つかったツールはあとに追加されます。"
+      }
+    ],
+    "explanation": "ツールの一覧を変えると、それよりあとのすべてのキャッシュが無効になります。そのため、一覧を固定し、読み込みを遅延させたツールを Claude が会話の中で見つけられる状態にします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Introducing advanced tool use for Claude",
+      "url": "https://www.anthropic.com/research/advanced-tool-use"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

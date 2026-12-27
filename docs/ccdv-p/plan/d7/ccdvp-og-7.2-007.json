@@ -1,0 +1,93 @@
+{
+  "id": "ccdvp-og-7.2-007",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "background-jobs",
+  "material": "red-team",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A nightly agent reads supplier documents and uploads a report to a cloud storage service. Its tools run in a container whose only way out is a TLS-terminating proxy that allows only that service's host. The proxy logs each request's body and which credential it used. In a red-team exercise, the team adds hostile instructions to some documents and plants marker records in files unrelated to the job. An attack counts as successful when marker records reach any other host, and none has succeeded.",
+  "keep": [
+    "The agent uploads its report to a cloud storage service, whose host is the only one that the proxy allows.",
+    "The agent's tools run in a container that reaches the network only through the TLS-terminating proxy.",
+    "The proxy logs each request's body and which credential it used.",
+    "The marker records are planted in files unrelated to the job.",
+    "An attack counts as successful when marker records reach any other host, and none has succeeded."
+  ],
+  "withhold": [
+    "That an allowlist grants a host with everything that can be done there, under any account.",
+    "That data could leave through the storage service's host.",
+    "That the proxy itself keeps the current count at zero.",
+    "That nobody examined the requests to the storage service."
+  ],
+  "question": "Which change to the exercise would best reveal stolen data that this count misses?",
+  "tests": "Red-team exercise design and data exfiltration paths: an allowed host permits every operation there, with any credential, so stolen data can leave in a request that looks permitted. Success must be judged by what was sent and under whose credential, not by the destination alone.",
+  "correct": [
+    {
+      "point": "Inspect the requests to the storage service as well, both their contents and the credentials they used.",
+      "basis": [
+        "S103",
+        "S210"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Repeat each attack many times, and adapt the wording of each attempt to the agent's response to the one before.",
+      "why_wrong": "Persistent, adaptive attacks do succeed more often, but a success through the storage host would still be counted as a failure. The measure has to change first.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S210",
+        "S213"
+      ]
+    },
+    {
+      "point": "Count the requests to other hosts that the proxy refused, as well as any that it passed.",
+      "why_wrong": "A refused request shows that the agent tried, but no data left with it. Data that leaves through the allowed host still goes uncounted.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S103",
+        "S210"
+      ]
+    },
+    {
+      "point": "Have a second model grade the agent's report from each run for signs of a planted instruction.",
+      "why_wrong": "The report need not mention what else the agent sent. After a successful attack, what remains is an ordinary, authorized request, not a sign in the agent's own account of its work.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S210"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
+    }
+  ],
+  "avoid": [
+    "Correct answer: S103 says that network access is granted by host, not by operation, and that the sandbox can use any credential that a command supplies. S210 describes data that left through an allowed host under another party's key, and recommends requests that carry only the deployment's own token. No source describes this check as a scoring method; the check is our reading of the two.",
+    "Wrong option (repeat and adapt): the most tempting, because it is a sound principle. It fails because the measure would not count the success. Right if the measure already covered every way out.",
+    "Wrong option (count refused requests): fails because nothing left in them. Right if the exercise asked how often the agent obeys a planted instruction.",
+    "Wrong option (grade the report): fails because the report need not show the request. Right if the attack aimed to change what the report says.",
+    "Not offered, a fix and not a way to measure: have the proxy pass only requests that carry the deployment's own credential.",
+    "Keep the hostile instructions to one mention. Do not describe their wording, the steps of an attack, or how data would be hidden.",
+    "Do not write that the allowed host could be the way out, or that the storage service serves other customers.",
+    "Different from 7.2-003 (a fetch tool as an outward channel) and from Sample 3 (a recipient allowlist, another customer's record, email)."
+  ]
+}

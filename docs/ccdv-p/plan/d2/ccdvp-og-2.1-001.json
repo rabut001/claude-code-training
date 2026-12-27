@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-2.1-001",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "document-pipeline",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A document service calls Claude through one cloud platform, both to answer chat questions and to extract data from documents. When that platform is unavailable, the service fails over to the same model on a second platform. During the most recent failover, chat requests succeeded, but every document-extraction request returned an invalid-request error, even after several retries with exponential backoff. The same extraction requests succeed with this model on the first platform.",
+  "keep": [
+    "The service calls Claude through one platform and fails over to the same model on a second one.",
+    "During the failover, chat requests succeeded and every extraction request returned an invalid-request error.",
+    "The extraction requests had already been retried several times with exponential backoff.",
+    "The same extraction requests succeed with this model on the first platform."
+  ],
+  "withhold": [
+    "That the extraction requests use a feature that the second platform does not support.",
+    "That an invalid request fails again however often it is sent."
+  ],
+  "question": "Which change best makes the failover reliable?",
+  "tests": "Cross-platform fallbacks and per-platform feature parity: the same model does not accept every request on every platform, so each request type needs a form that the fallback platform supports. An invalid-request error does not pass with time.",
+  "correct": [
+    {
+      "point": "Check which features each platform supports, and give extraction requests a tested variant that uses only what the second platform accepts.",
+      "basis": [
+        "S01",
+        "S38",
+        "S40"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the retry limit and lengthen the backoff for the requests that the second platform rejects, so that they can succeed once it has taken over the full load.",
+      "why_wrong": "An invalid-request error is about the request itself, so sending the same request again gives the same result. Several retries have already shown this.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Fail over to a different Claude model on the second platform, since the current model there rejects requests that it accepts on the first platform.",
+      "why_wrong": "The same model accepts these requests on the first platform and answers chat on the second, so the difference lies in what the platform supports, not in the model.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S38",
+        "S40"
+      ]
+    },
+    {
+      "point": "Send a small share of the chat traffic to the second platform at all times, so that it has enough capacity ready when a failover begins.",
+      "why_wrong": "Chat requests succeeded during the failover, and a lack of capacity would appear as rate-limit or overload errors, not as invalid requests.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S10"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Amazon Bedrock",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md"
+    },
+    {
+      "title": "Claude API: Microsoft Foundry",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the error class (invalid request), from chat succeeding on the second platform, and from the same requests succeeding on the first.",
+    "Wrong option (more retries): ruled out by the error class and by the retries already made. Right if the errors had been overload errors in the first minutes of the failover.",
+    "Wrong option (different model): ruled out by the same model accepting the requests on the first platform and answering chat on the second. Right if the model were not offered on the second platform.",
+    "Wrong option (standby traffic): ruled out by the chat requests that succeeded and by the error class. Right if all request types had met rate-limit errors right after the switch.",
+    "Do not name the platforms or the unsupported feature, and do not say in the stem that platforms differ in features. The item must not turn on remembering which platform supports what.",
+    "Not offered, as good: choosing another second platform that supports every feature in use. It comes from the same comparison.",
+    "Not offered, part of the correct option: limiting all requests to the features that both platforms support.",
+    "Not offered, simpler but weaker: queueing extraction requests until the first platform returns. Extraction would then have no failover.",
+    "Stay away from CCDV-P sample 1: one error class only, with no refusals, length stops or rate limits in the stem.",
+    "Parity of configuration in a planned rollout belongs to 2.3. Here the question is whether an unplanned failover works."
+  ]
+}

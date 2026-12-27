@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-8.1-004",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "In one Claude Code session, Claude is checking several hundred source files for missing error handling and adding it where it is needed. Every file needs the same step, and no file's result affects another file. Claude keeps the files on its to-do list, starts subagents for a few files at a time, and reads their reports before it chooses the next files. Telemetry shows that the early part of the run went well. Later in the run, some files were never given to a subagent, and others were given out twice.",
+  "keep": [
+    "Every file needs the same step, and no file's result affects another file.",
+    "Claude itself chooses the next files after reading the subagents' reports.",
+    "The early part went well; later, some files were never given out and others were given out twice."
+  ],
+  "withhold": [
+    "That the plan and the reports fill Claude's context.",
+    "That a script should hold the list instead of Claude."
+  ],
+  "question": "Which approach best ensures that every file is given to a subagent exactly once?",
+  "tests": "Parallel fan-out patterns: when the same independent step runs over very many items, let a script hold the list and the loop. With subagents or an agent team, Claude decides turn by turn what to hand out next.",
+  "correct": [
+    {
+      "point": "Run a dynamic workflow, so that a script goes through the file list and starts one agent for each file on it.",
+      "basis": [
+        "S132",
+        "S130"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Use an agent team instead of subagents, so that teammates can message each other about the files they have finished.",
+      "why_wrong": "Who takes which file would still be decided by models, turn by turn. The files are independent, so the teammates have nothing to discuss.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S132",
+        "S131"
+      ]
+    },
+    {
+      "point": "Limit each subagent's report to a one-line status, to leave more of the session's context free for the rest of the run.",
+      "why_wrong": "The context fills more slowly, but Claude still chooses the next files from memory each turn, so files can still be missed or repeated.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S132"
+      ]
+    },
+    {
+      "point": "Run each subagent in its own worktree, so that two subagents given the same file cannot overwrite each other's edits.",
+      "why_wrong": "This protects the edits when a file is given out twice. It does not change how files are given out.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S133"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Dynamic workflows",
+      "url": "https://code.claude.com/docs/en/workflows.md"
+    },
+    {
+      "title": "Claude Code: Run agents in parallel",
+      "url": "https://code.claude.com/docs/en/agents.md"
+    },
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    }
+  ],
+  "avoid": [
+    "The deciding facts: the same step for every file, independent files, and a choice of the next files that Claude makes itself.",
+    "Wrong option (agent team): right if the parts depended on each other and the workers had to discuss them.",
+    "Wrong option (one-line status): right for a handful of long reports that crowd the context. It lowers the rate; the question asks what ensures it.",
+    "Wrong option (worktrees): right if subagents that worked at the same time overwrote each other's edits.",
+    "Closed in the situation: a mechanical rewrite or a text search for the remaining files. Whether a file needs error handling takes judgment, and a file that needed no change looks the same as an unchecked one.",
+    "Closed in the situation: keeping a checklist. Claude already keeps a to-do list.",
+    "Not offered, about as good: the bundled `/batch` command, which also fixes the split before the work starts.",
+    "Not offered, partly effective: giving each subagent a much larger group of files.",
+    "Do not decide by a limit on the number of agents. Do not say in the stem that Claude's context is full.",
+    "Different from 8.1-005: there, a script already runs the loop and an agent fails."
+  ]
+}

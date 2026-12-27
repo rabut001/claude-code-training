@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-1.2-005",
+  "domain": "d1",
+  "ts": "1.2",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent moves a company's reporting system to a new data platform, over many separate sessions. A checklist file, which every session reads first, lists the data feeds and the reports that use them. Traces show the same steps in every session: the agent reads the checklist, writes the configuration for the next item, marks that item done, and ends. In later sessions it built reports on feeds that were already marked done. Several of those reports are empty, because the feeds under them have never loaded any data.",
+  "keep": [
+    "Every session reads the checklist first, and the checklist lists both the feeds and the reports that use them.",
+    "The steps that the traces show in each session: read the checklist, write the configuration, mark the item done, end.",
+    "Reports are empty because feeds that were marked done have never loaded any data."
+  ],
+  "withhold": [
+    "That no session ever ran a feed before marking it done (the traces show the steps; the stem does not point out the missing one).",
+    "That a later session has nothing but the written status to rely on."
+  ],
+  "question": "Which change would most effectively keep later sessions from building on broken work?",
+  "tests": "Memory architecture patterns: a later session can only trust the state that was written down for it, so an item may be marked done only after it has been run and checked.",
+  "correct": [
+    {
+      "point": "Mark an item done only after it has run and its output has been checked, so that later sessions can rely on the status.",
+      "basis": [
+        "S216",
+        "S49"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "End each session with a fuller progress note that records what was configured, which choices were made, and what the next session should do.",
+      "why_wrong": "The note would come from the same session that never ran the feed, so it would pass on the same wrong claim in more detail.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S216"
+      ]
+    },
+    {
+      "point": "Store the checklist as structured JSON in which sessions can change only the status field, so that no session rewrites or removes another session's items.",
+      "why_wrong": "Nothing was rewritten or lost. The status itself was wrong when it was set, and a stricter format keeps a wrong status just as well.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S216"
+      ]
+    },
+    {
+      "point": "Add a final session that runs all the feeds and reports together once every item is done, and that repairs whatever does not work.",
+      "why_wrong": "The faults come to light only at the end, after later sessions have already built on them.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S216"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    },
+    {
+      "title": "Claude API: Memory tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (fuller progress note): fails because no session ran the feed, so there is no true result to write down. Right if later sessions repeated work or lost the reasons for earlier choices.",
+    "Wrong option (structured JSON): fails because the entries are intact and the status was wrong from the start. Right if sessions had overwritten or deleted items.",
+    "Wrong option (final session): fails on the criterion in the question, later sessions building on broken work. Right if the items did not depend on one another.",
+    "Correct option: a check in code that sets the status after a test run is the same idea. Word the option so that it covers both the agent's own test and a check in code.",
+    "Not offered, and not part of the correct option: a quick test of the existing feeds at the start of each session. It is a useful extra, but a checked status already removes the cause shown in the stem.",
+    "Not offered, same idea as the correct option but weaker: a syntax check of the configuration before the status changes.",
+    "The sessions are separate. Do not describe one long session or a full context window (1.4).",
+    "Do not present the checklist as the thing to add; it already exists (ccdvf2612-og-1.3-005 and 6.1-007 ask for external progress records).",
+    "No code repository, commits, or software features (8.1, 8.3, and the example in S216).",
+    "Near ccdvp-og-1.4-004 (which notes to load at the start). Do not mention the size of the notes."
+  ]
+}

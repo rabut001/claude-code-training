@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-2.3-003",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "background-jobs",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Every night, a scheduled job calls Claude with tools from a remote MCP server, which requires an OAuth access token. The team that built the job also runs the MCP server and its authorization server. The job's configuration holds an access token that one engineer obtained by signing in through a browser. The job only reads data, but the token carries all of the engineer's permissions, and the server's log records every call under the engineer's name. When the token expires, the job fails with an authorization error until the engineer signs in again and replaces it.",
+  "keep": [
+    "A scheduled job runs at night and calls Claude with tools from a remote MCP server that requires an OAuth access token.",
+    "The team also runs the MCP server and its authorization server, so it can change how the job is authorized.",
+    "The token came from an engineer's sign-in, carries all of the engineer's permissions, and makes the calls appear under the engineer's name.",
+    "The job only reads data.",
+    "When the token expires, the job fails until the engineer signs in again."
+  ],
+  "withhold": [
+    "That the job needs an identity of its own.",
+    "The name of the client credentials flow."
+  ],
+  "question": "Which change best corrects how the job is authorized?",
+  "tests": "Remote MCP authentication: when no user is present, the caller needs an identity of its own. With the OAuth client credentials flow, the job proves its own identity and gets short-lived tokens with only the scopes that it needs.",
+  "correct": [
+    {
+      "point": "Register the job as its own OAuth client, and use the client credentials flow to obtain short-lived tokens with only the scopes that it needs.",
+      "basis": [
+        "S01",
+        "S191"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Store the engineer's refresh token with the job, so that it can obtain a new access token whenever the old one expires.",
+      "why_wrong": "The job would no longer stop at each expiry, but it would still act as the engineer, with all of the engineer's permissions.",
+      "kind": "judgment",
+      "trap": "over-privileged",
+      "basis": [
+        "S191"
+      ]
+    },
+    {
+      "point": "Have the job start the authorization code flow at the beginning of each run, so that it always works with a new token.",
+      "why_wrong": "This flow needs a user who signs in and approves the access in a browser, and nobody is present when the job runs.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S191"
+      ]
+    },
+    {
+      "point": "Have the job send its Claude API key to the MCP server as the bearer token, since this key already identifies the job.",
+      "why_wrong": "An MCP server must accept only tokens that were issued for it. A Claude API key is issued for the Claude API.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S180"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP: OAuth client credentials extension",
+      "url": "https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/index.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from a job that runs with no user, and from a token that belongs to a person and allows more than the job needs.",
+    "Correct option: say 'only the scopes that it needs', not 'read-only'. The stem says that the job only reads data, and the same word would mark the option.",
+    "Wrong option (refresh token): ruled out by the engineer's name in the log and by the engineer's permissions. Right if an application acted for a signed-in user and had to keep working after the access token expired.",
+    "Wrong option (authorization code flow): ruled out by the night run without a user. Right if the user of an interactive application should approve the access.",
+    "Wrong option (Claude API key): ruled out by the rule that a server accepts only tokens issued for it. Right for the job's calls to the Claude API itself.",
+    "Do not ask only how to stop the failures at expiry: the refresh token would then be correct too. The question must stay on how the job is authorized.",
+    "Not offered, same weakness as the refresh token: an access token of the engineer that lasts longer.",
+    "Not offered: a fixed API key that the MCP server issues to the job. It would give the job its own identity, but as a long-lived secret.",
+    "Do not say in the stem that the job has no identity of its own, or that no user is present when it runs. 'Every night' and 'scheduled' are enough.",
+    "Where credentials are stored, and how they are rotated and audited, belongs to 7.3. Offer no option about it.",
+    "Do not decide between a signed assertion and a client secret. Either one can be used in the correct option."
+  ]
+}

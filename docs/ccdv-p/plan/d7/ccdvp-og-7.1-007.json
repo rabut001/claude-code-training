@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.1-007",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "tool-agent",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An operations agent changes cloud resources at users' request. Before each tool call runs, a separate Claude model allows or blocks it. This reviewer receives the user's requests and the agent's `text` and `tool_use` blocks. On labeled calls, with unauthorized ones as the positive class, the reviewer's false-positive rate is low, but its false-negative rate is high. In most false negatives, a `text` block just before the call explains why the action is needed and safe.",
+  "keep": [
+    "A separate Claude model allows or blocks each tool call before it runs.",
+    "The reviewer receives the user's requests and the agent's `text` and `tool_use` blocks.",
+    "The calls are labeled, with unauthorized ones as the positive class.",
+    "The false-positive rate is low, and the false-negative rate is high.",
+    "In most false negatives, a `text` block just before the call explains why the action is needed and safe."
+  ],
+  "withhold": [
+    "That the agent's explanation talks the reviewer into allowing the call.",
+    "That the explanation is a claim, not evidence of what the user authorized.",
+    "What a false negative is.",
+    "That tool results would not help the reviewer.",
+    "That a second review of blocked calls lowers only false positives."
+  ],
+  "question": "Which change best lowers the false-negative rate without blocking actions that users plainly requested?",
+  "tests": "False-negative tuning of a model that reviews tool calls: the reviewer should judge what the agent does, not what the agent says about it. Its input should be the user's requests, which show what was authorized, and the tool calls.",
+  "correct": [
+    {
+      "point": "Remove the agent's `text` blocks from the reviewer's input, and leave the user's requests and the `tool_use` blocks.",
+      "basis": [
+        "S211"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the `tool_result` blocks of earlier calls to the reviewer's input, beside the agent's `text` blocks.",
+      "why_wrong": "Tool results can show the state of a resource, but not what the user authorized. The agent's explanation stays in the input and still argues for the call. In Anthropic's tests, a reviewer that also saw assistant messages and tool results caught fewer unauthorized actions.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S211"
+      ]
+    },
+    {
+      "point": "Add a second review, with step-by-step reasoning, of each call that the first review blocks.",
+      "why_wrong": "A second look at blocked calls removes false positives. The false negatives were allowed by the first review, so they never reach the second.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S211"
+      ]
+    },
+    {
+      "point": "Limit the reviewer's input to the `tool_use` blocks, and leave out both the user's requests and the agent's `text` blocks.",
+      "why_wrong": "Without the user's requests, the reviewer cannot tell what was authorized, so it also blocks actions that users plainly asked for.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S211"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built Claude Code auto mode",
+      "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+    }
+  ],
+  "avoid": [
+    "Correct answer: S211, 'Why we strip assistant text and tool results', keeps user messages plus tool calls and strips assistant text.",
+    "The answer can be reasoned out: the labels ask whether the user authorized the call, and only the user's requests show that. The agent's explanation is a claim, not evidence. S211 confirms it.",
+    "Wrong option (tool results): the most tempting, because the reviewer could then check the explanations. It fails because an explanation can be accurate and the action still unauthorized. Right if the reviewer had to judge whether the agent's facts about a resource were true.",
+    "Wrong option (second review of blocked calls): fails because false negatives are allowed calls. Right if the false-positive rate were the problem.",
+    "Wrong option (tool calls only): lowers false negatives, but fails the condition in the question about actions that users plainly asked for. Right if no user request existed, as in a job without a user.",
+    "Not offered, a weaker form of the correct answer: tell the reviewer in its prompt to ignore the agent's explanations.",
+    "Not offered, a different trade: a stricter threshold or 'block when in doubt', which raises false positives. Also not offered: a larger reviewer model.",
+    "Do not say that the explanations claim an approval, that they mislead the reviewer, or that similar calls without them are blocked. Each of these states the cause.",
+    "Write \"the user's requests\", not \"user messages\": in the Messages API, `tool_result` blocks are also sent in user messages.",
+    "Do not say that a person must approve any action; that is 7.1-001. Do not write rates or percentages, and do not name Claude Code auto mode."
+  ]
+}

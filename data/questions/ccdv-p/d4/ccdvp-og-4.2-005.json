@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-4.2-005",
+  "exam": "ccdv-p",
+  "domain": "d4",
+  "subdomain": "4.2 Incident Response and Learning Loops",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": ["b"],
+  "en": {
+    "question": "A support agent for online shops uses the Messages API's MCP connector to reach a parcel carrier's MCP server. The agent needs only `track_parcel`, which looks up a parcel's location. Every request sends the toolset entry `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}`. The carrier adds tools in most releases. Its latest release added `send_delivery_notice`, which Claude now sometimes calls while answering tracking questions, so buyers receive text messages that nobody asked for. The tracking answers are still correct. Which change most effectively contains this incident and keeps the carrier's next release from causing another?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Defer the server's tools, with `defer_loading` set to `true` in `default_config` and `false` for `track_parcel` in `configs`, and add the tool search tool.",
+        "note": "Deferred tools stay enabled: Claude can find the notice tool, or a later one, through search and then call it."
+      },
+      {
+        "id": "b",
+        "text": "Set `enabled` to `false` in the toolset's `default_config`, and then set it to `true` for `track_parcel` in `configs`.",
+        "note": "The default governs every tool without its own entry, so this stops the notice tool and anything added later, while tracking continues."
+      },
+      {
+        "id": "c",
+        "text": "Give `send_delivery_notice` its own entry in the toolset's `configs`, with `enabled` set to `false`, in the requests for every shop.",
+        "note": "The entry covers only the tool that it names; a tool added by the next release is enabled by default."
+      },
+      {
+        "id": "d",
+        "text": "Pin the carrier's tool list by copying it from the `mcp_tool_listing` block of a current response into the toolset's `tools` field.",
+        "note": "Pinning keeps later tools out, but the current list already includes the notice tool, which stays enabled."
+      }
+    ],
+    "explanation": "During an incident, choose a mitigation that also covers what may appear later: turn tools off by default, and enable only those that the agent needs."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "オンラインショップ向けのサポートエージェントが、Messages API の MCP コネクターを使って配送会社の MCP サーバーに接続しています。エージェントに必要なのは、荷物の現在地を照会する `track_parcel` だけです。すべてのリクエストで、ツールセットのエントリー `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}` を送っています。配送会社は、ほとんどのリリースでツールを追加します。最新のリリースで `send_delivery_notice` が加わり、Claude が荷物の追跡に関する質問に答える際にこのツールを呼ぶことがあるため、だれも頼んでいないテキストメッセージが購入者に届いています。追跡の回答は今も正しいままです。このインシデントを食い止め、配送会社の次のリリースによって別のインシデントが起きるのを防ぐうえで、最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`default_config` で `defer_loading` を `true` に、`configs` の `track_parcel` では `false` に設定してサーバーのツールの読み込みを遅延させ、ツール検索ツールを追加する",
+        "note": "読み込みを遅延させたツールも有効なままです。Claude は検索を通じて通知ツールや後から追加されたツールを見つけ、その後に呼び出せます。"
+      },
+      {
+        "id": "b",
+        "text": "ツールセットの `default_config` で `enabled` を `false` に設定し、次に `configs` の `track_parcel` では `true` に設定する",
+        "note": "個別のエントリーがないツールにはすべてデフォルトの設定が適用されるため、追跡を継続しながら、通知ツールと今後追加されるすべてのツールを止められます。"
+      },
+      {
+        "id": "c",
+        "text": "すべてのショップのリクエストで、ツールセットの `configs` に `send_delivery_notice` の個別のエントリーを設け、`enabled` を `false` に設定する",
+        "note": "エントリーが対象とするのは、そこで名前を指定したツールだけです。次のリリースで追加されるツールは、デフォルトで有効になります。"
+      },
+      {
+        "id": "d",
+        "text": "現在の応答の `mcp_tool_listing` ブロックからツールセットの `tools` フィールドに一覧をコピーし、配送会社のツールの一覧を固定する",
+        "note": "一覧を固定すると後から追加されるツールは入りませんが、現在の一覧にはすでに通知ツールが含まれており、有効なまま残ります。"
+      }
+    ],
+    "explanation": "インシデントの発生中は、今後現れるかもしれないものにも対処できる緩和策を選びます。ツールをデフォルトで無効にし、エージェントが必要とするものだけを有効にします。"
+  },
+  "references": [
+    {
+      "title": "Claude API: MCP connector",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md"
+    },
+    {
+      "title": "Claude API: Tool search tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"
+    }
+  ],
+  "source": { "kind": "original", "license": "MIT" }
+}

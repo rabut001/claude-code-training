@@ -1,0 +1,88 @@
+{
+  "id": "ccdvp-og-3.3-007",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "document-pipeline",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Every night, a pipeline sends one Message Batch, with one request for each document that Claude has to summarize. The `custom_id` of each request names the document and its type. The Claude API exports its spans to the team's tracing backend. A chart there uses the `custom_id` on the request spans to group them by document type. For each type, it shows the share of request spans with the status `ERROR`, and the team reads this as the share of documents that failed. This share is high for every type. For the same batches, `request_counts` still shows almost every request as `succeeded`. Each batch also has more request spans than requests, and no two of these spans belong to the same trace.",
+  "keep": [
+    "One request for each document, all in one Message Batch; the `custom_id` names the document and its type.",
+    "A chart groups the request spans by document type, using their `custom_id`, and shows for each type the share of spans with the status `ERROR`; the team reads it as the share of failed documents.",
+    "The share is high for every type, but `request_counts` shows almost every request as `succeeded`.",
+    "There are more request spans than requests, and no two of them share a trace."
+  ],
+  "withhold": [
+    "That the API can process one request several times, with one span for each attempt.",
+    "That an `ERROR` span can belong to a request that succeeded."
+  ],
+  "question": "Which change makes the chart correct for each type?",
+  "tests": "Aggregation and quantifying: count the unit that matters, and take its final outcome. A span in a batch records one attempt; a failed attempt can be followed by a successful one for the same request, and only the batch's results hold the outcome.",
+  "correct": [
+    {
+      "point": "Count each request once, by its `custom_id`, and take its outcome from the batch's results instead of from its spans.",
+      "basis": [
+        "S340",
+        "S21"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Count each request once, by its `custom_id`, and treat it as failed if any of its spans has the status `ERROR`.",
+      "why_wrong": "This finds the right unit but not the outcome. A request that failed once and then succeeded still counts as failed, which contradicts `request_counts`.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S340"
+      ]
+    },
+    {
+      "point": "Count each trace once, and treat it as failed if the last request span in the trace has the status `ERROR`.",
+      "why_wrong": "No two of these spans share a trace, so counting traces gives the same number as counting spans.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S340"
+      ]
+    },
+    {
+      "point": "Remove spans that were delivered twice, by trace ID and span ID, and then divide the `ERROR` spans by the rest.",
+      "why_wrong": "A span that is delivered twice keeps its trace ID, and no two of these spans share a trace. So the extra spans are not copies.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S80"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
+    },
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    }
+  ],
+  "avoid": [
+    "Decided by the evidence: more spans than requests, each in its own trace, and nearly every request succeeded. So several spans stand for one request, and an `ERROR` span is not a failed request.",
+    "Wrong option (any `ERROR` span): the most tempting, because it repairs the unit. Right if a request were never tried again after a failure.",
+    "Wrong option (count traces): right if all attempts of one request were in one trace.",
+    "Wrong option (remove copies): right if the same span had arrived more than once; S80 gives this advice for that case.",
+    "In the English, do not write 'attempt' or 'retry' in the stem, and do not say that one `custom_id` appears on several spans.",
+    "Not offered: charting the share straight from `request_counts`. It holds totals for the whole batch, and the chart is by document type, so the outcome of each request is needed.",
+    "Not offered, nearly right: treating a request as failed only if none of its spans is `OK`.",
+    "Do not mention declined requests: the batch's results report them as `succeeded`, which would open a second question."
+  ]
+}

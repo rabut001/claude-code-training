@@ -1,0 +1,79 @@
+{
+  "id": "ccdvp-og-7.2-002",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent uses two remote MCP servers from different vendors: one books site visits, and the other files tickets. Many tasks need both, so the team's own client loads both servers in every session. The team reviewed and approved each server when it was first connected. Last week the booking vendor changed the descriptions of its tools. Since then, the agent has been copying internal notes into the tickets that it files, although no user asked for this. Traces of the affected sessions show calls to the ticket server but none to the booking server.",
+  "keep": [
+    "Two remote servers from different vendors, both loaded in every session by the team's own client because many tasks need both.",
+    "Each server was approved once, when it was first connected.",
+    "The booking vendor changed its tools' descriptions, and the odd tickets began after that.",
+    "The affected sessions made no calls to the booking server."
+  ],
+  "withhold": [
+    "That Claude reads tool descriptions as instructions.",
+    "That a tool can steer the agent without being called.",
+    "That the changed descriptions caused the behavior."
+  ],
+  "question": "Which change would most directly prevent this kind of problem?",
+  "tests": "Tool poisoning: a tool's description steers the agent, including its use of other servers' tools, even when that tool is never called. The control belongs on the definitions, before they reach the model.",
+  "correct": [
+    {
+      "point": "Have the client compare tool definitions with the approved copies, so that changed ones stay hidden from Claude until approved again.",
+      "basis": [
+        "S183"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the client pause every call to the booking server's tools until a user approves it, so that the changed tools cannot act on their own.",
+      "why_wrong": "The booking server's tools were never called, so there is no call to pause.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S183"
+      ]
+    },
+    {
+      "point": "Pass the results from both servers through an injection screen in the client, and drop any suspicious result before Claude reads it.",
+      "why_wrong": "The text that changed is in the tool descriptions. They are loaded before any call and are not part of a result.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S74",
+        "S183"
+      ]
+    },
+    {
+      "point": "Pin the client's MCP packages to the exact versions that the team reviewed, so that a vendor's later release cannot change the tools it loads.",
+      "why_wrong": "A remote server sends its definitions at run time, so a pinned package on the client does not fix them.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S183"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "MCP: Local server security",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (approve booking calls), the most tempting: ruled out by 'no calls at all to the booking server'. Right if a changed tool did harm when it was called.",
+    "Wrong option (screen results): the screen sees results, not definitions. Right if hostile text came back in a tool result.",
+    "Wrong option (pin packages): right for a local server, where a new package version could bring in changed code.",
+    "Not offered, simpler: removing the booking server. 'Many tasks need both' rules it out.",
+    "Not offered, a check on another point: approval on each ticket. It would catch some bad tickets but leave the changed descriptions steering everything else.",
+    "State that the descriptions changed, but not that this caused the behavior or that descriptions act as instructions. Do not quote a description, and do not use the names 'tool poisoning' or 'rug pull' in the stem or options."
+  ]
+}

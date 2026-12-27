@@ -1,0 +1,98 @@
+{
+  "id": "ccdvp-og-2.2-006",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "multi-tenant-service",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A multi-tenant service calls Claude through the Claude API for many small tenants. Every call starts with the same long instructions, which are cached, and ends with a short question from one tenant's user. All calls used to run in one workspace. Last month, the team created a workspace for each tenant and moved the calls there, only to see the usage of each tenant in reports. The prompts and the traffic have stayed the same. Since the move, however, the input tokens that count toward the rate limit have been far higher at every hour of the day, and at busy times they reach the organization's limit and calls are rejected.",
+  "keep": [
+    "The service uses the Claude API and has many small tenants.",
+    "Every call starts with the same long instructions, which are cached, and ends with a short question.",
+    "All calls used to run in one workspace. Now each tenant has its own, only to see usage per tenant in reports.",
+    "The prompts and the traffic have stayed the same.",
+    "Counted input tokens are far higher at every hour, and at busy times they reach the organization's limit."
+  ],
+  "withhold": [
+    "That each workspace has a prompt cache of its own.",
+    "That the same instructions are now written to the cache once for each workspace.",
+    "That tokens written to the cache count toward the input limit and tokens read from it do not."
+  ],
+  "question": "Which change best solves this problem?",
+  "tests": "Isolation: on the Claude API, prompt caches are separate for each workspace. A shared prefix is written again in every workspace, and cache writes count toward the input limit.",
+  "correct": [
+    {
+      "point": "Run the calls of all tenants in one workspace again, and have the application record the usage in each response under its tenant.",
+      "basis": [
+        "S12",
+        "S51",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set an input-token rate limit on each tenant's workspace, so that the workspaces together stay within the organization's limit.",
+      "why_wrong": "A workspace limit caps a tenant but does not reduce the input that its calls count. Calls would be rejected at the workspace limit instead.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12",
+        "S83"
+      ]
+    },
+    {
+      "point": "Have one central workspace refresh the cached instructions at short intervals, so that calls from every tenant's workspace can read them.",
+      "why_wrong": "On the Claude API, a workspace cannot read a cache entry that another workspace wrote. The tenants' workspaces would still write their own.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S51",
+        "S83"
+      ]
+    },
+    {
+      "point": "Spread the calls evenly over each minute, so that short bursts from several workspaces no longer reach the limit at the same moment.",
+      "why_wrong": "Counted input rose at every hour with the same traffic, not only in bursts. Even pacing leaves the same number of tokens to count.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Workspaces",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the move as the only change, a long cached prefix that all calls share, and workspaces that serve only reports.",
+    "Wrong option (limit on each workspace): ruled out by counted input that rose with the same traffic. Right if one tenant's traffic used up the capacity of the others.",
+    "Wrong option (central refresh): ruled out by caches that are separate for each workspace on the Claude API. Right if all calls ran in one workspace with long pauses between them.",
+    "Wrong option (even pacing): ruled out by the rise at every hour. Right if the total per minute were below the limit and calls failed only within a few seconds.",
+    "Not offered: a longer cache lifetime. It could reduce the cache writes within each workspace, so it is partly right.",
+    "Not offered, as good: one workspace with a separate API key for each tenant.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Keep 'many small tenants': with only a few busy tenants, each workspace would soon read its own cache, and counted input would hardly rise. Do not explain this in the stem.",
+    "Do not write in the stem that caches are separate, that cache writes rose, or that cache reads fell.",
+    "Keep 'through the Claude API': on some cloud platforms, workspaces do not separate the caches.",
+    "Keep 'only to see the usage of each tenant in reports': without it, the workspaces could be a requirement for isolation, and one shared workspace would break it.",
+    "That caches are separate for each workspace is not in the exam guide: the `note` or the explanation must say it.",
+    "Stay away from CCDV-F 2612 sample 2: nothing about where a cache breakpoint is placed."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-8.3-004",
+  "domain": "d8",
+  "ts": "8.3",
+  "setting": "background-jobs",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "Each night, a scheduler starts a job that runs Claude Code on a repository. The job's prompt tells Claude to read the pull requests merged in the past 24 hours and to open a documentation update for each change that the docs no longer match. The scheduler was recently down for several days, so the job did not start on those nights. Every run since then has succeeded, but the docs still do not reflect many of the pull requests merged during the outage.",
+  "keep": [
+    "The job reads the pull requests merged in the past 24 hours.",
+    "The job did not start on several nights in a row. No run stopped halfway.",
+    "Every later run succeeded, but changes merged during the outage are still missing from the docs."
+  ],
+  "withhold": [
+    "That a late run still reads only the 24 hours before it starts.",
+    "That the fixed window is the cause."
+  ],
+  "question": "Which change best prevents a gap like this after future outages?",
+  "tests": "Agents on schedules and checkpointing: a fixed time window assumes that every run happens. A saved marker of the work already finished lets the next run cover whatever was missed, however long the gap.",
+  "correct": [
+    {
+      "point": "Have each run read what was merged since the last successful run, from a time that the job saves once its work has succeeded.",
+      "basis": [
+        "S135",
+        "S216"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Configure the scheduler to start the job once as soon as it recovers, so that a night that was missed is made up right away.",
+      "why_wrong": "The make-up run reads only the 24 hours before it starts, so the earlier days of a longer outage are still skipped.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Run the job every few hours, with a time window of the same length, so that a run that does not start leaves less work behind.",
+      "why_wrong": "Each run still looks back only as far as its own window. An outage of several days leaves the same gap.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Have the job retry failed calls to the repository and to Claude with exponential backoff, so that each run can finish its work.",
+      "why_wrong": "Retries inside the job help a run that has started. On the missed nights, the job never started.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Automate work with scheduled tasks (routines)",
+      "url": "https://code.claude.com/docs/en/routines.md"
+    },
+    {
+      "title": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    }
+  ],
+  "avoid": [
+    "Correct option: the marker must be kept outside the run and moved only after success. Otherwise a failed run would skip work.",
+    "Wrong option (one make-up run): fails because the outage lasted several days and the window is one day. Right if at most one night were ever missed.",
+    "Wrong option (shorter interval): fails because the window shrinks with it. Right if the docs had to be updated sooner after each merge.",
+    "Wrong option (retries): fails because the job never started. Right if runs had stopped on brief errors.",
+    "Say 'start the job once' in the make-up option. A scheduler that replays every missed night with its own date would also close the gap.",
+    "Not offered, partly defensible: a wider window with a check for duplicates.",
+    "Not offered, another form of the correct answer: label each pull request once it is handled, and read those without the label.",
+    "Do not use issue labeling as the task. Reading the unlabeled issues would then be simpler than any marker.",
+    "Do not say that a run failed halfway, and do not turn this into repeating an action after a resume (1.2-003)."
+  ]
+}

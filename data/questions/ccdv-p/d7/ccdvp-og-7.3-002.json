@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-7.3-002",
+  "exam": "ccdv-p",
+  "domain": "d7",
+  "subdomain": "7.3 Identity, Secrets, and Audit at Scale",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "A nightly production job and several test jobs share a Kubernetes cluster. The production job calls Claude through workload identity federation. The subject of its identity token names its namespace and Kubernetes account, and a federation rule maps tokens with the subject prefix `system:serviceaccount:*` to the production service account at Anthropic. The team is moving the test jobs from an API key to federation. The first one copied the production job's settings, and then called Claude as that service account. Which change best prevents other jobs in this cluster from acting as the production service account at Anthropic?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Make this rule match only the production job's exact subject, so that the test jobs need a rule and service account of their own.",
+        "note": "The rule's match conditions decide who may become the service account, so they must single out the workload that should."
+      },
+      {
+        "id": "b",
+        "text": "Shorten the lifetime of the access tokens that this rule issues, to limit how long a wrongly configured job keeps its access.",
+        "note": "The rule still admits the job, which can exchange its identity token again whenever its access token expires."
+      },
+      {
+        "id": "c",
+        "text": "Create a second rule and service account for the test jobs, so that none of them needs to use the production job's settings.",
+        "note": "The production rule would still accept every workload in the cluster, so the same mistake would work again."
+      },
+      {
+        "id": "d",
+        "text": "Add an audience condition to this rule, so that it accepts only identity tokens that were issued for calls to Anthropic.",
+        "note": "The audience names the service a token is for, not the job; test jobs that call Claude match it too."
+      }
+    ],
+    "explanation": "Federation trusts any workload that satisfies the rule, so the security of a federated service account lies in how precisely the rule identifies the workload."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "毎晩動く本番のジョブと、複数のテストのジョブが、Kubernetes クラスターを共有しています。本番のジョブは、ワークロードID フェデレーションを通して Claude を呼び出します。その ID トークンのサブジェクトには、名前空間と Kubernetes のアカウントが記され、フェデレーションルールが、サブジェクトのプレフィックスが `system:serviceaccount:*` に一致するトークンを、Anthropic の本番用サービスアカウントに対応付けます。チームはテストのジョブを API キーからフェデレーションに移行しています。最初のテストのジョブは、本番のジョブの設定をコピーし、そのサービスアカウントとして Claude を呼び出しました。このクラスターのほかのジョブが、Anthropic の本番用サービスアカウントとして動くことを防ぐのに最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "このルールを、本番のジョブのサブジェクトと完全に一致するものだけに適用し、テストのジョブには独自のルールとサービスアカウントが必要になるようにする",
+        "note": "誰がサービスアカウントになれるかは、ルールの一致条件で決まるため、そのアカウントになるべきワークロードを特定する条件にする必要があります。"
+      },
+      {
+        "id": "b",
+        "text": "このルールが発行するアクセストークンの有効期間を短くし、設定を誤ったジョブがアクセスを維持する時間を制限する",
+        "note": "ルールは依然としてそのジョブを受け入れます。ジョブは、アクセストークンの有効期限が切れるたびに、ID トークンを再び交換できます。"
+      },
+      {
+        "id": "c",
+        "text": "テストのジョブ用に2つ目のルールとサービスアカウントを作り、どのテストのジョブも本番のジョブの設定を使う必要がないようにする",
+        "note": "本番のルールは、依然としてクラスター内のすべてのワークロードを受け入れるため、同じ間違いが再び通用します。"
+      },
+      {
+        "id": "d",
+        "text": "このルールに、トークンの対象（audience）についての条件を加え、Anthropic の呼び出し用に発行された ID トークンだけを受け入れるようにする",
+        "note": "トークンの対象（audience）が示すのは、利用先のサービスであり、ジョブではありません。Claude を呼び出すテストのジョブも一致します。"
+      }
+    ],
+    "explanation": "フェデレーションはルールを満たすどのワークロードも信頼するため、フェデレーションを使うサービスアカウントのセキュリティーは、ルールがワークロードをどれだけ正確に特定するかにかかっています。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Workload identity federation",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

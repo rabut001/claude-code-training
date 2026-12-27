@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-5.1-002",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "tool-agent",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "An agent edits network configurations through tools. A regression suite gates every change to its model or prompt. Each task has three graders, and it passes only when all three do: an outcome grader on the final configuration, an assertion that the mandatory `validate_config` call came before `apply_config`, and an exact match of the tool-call order against a reference trajectory. With a newer model, the suite's pass rate collapses. The outcome grader and the assertion pass as often as before, and only the trajectory match fails.",
+  "keep": [
+    "The suite gates every change to the model or the prompt, not only this one.",
+    "Three graders per task, and all three must pass: outcome, assertion on the mandatory validation call, exact match of the tool-call order against a reference trajectory.",
+    "The outcome grader and the assertion pass as often as before; only the trajectory match fails."
+  ],
+  "withhold": [
+    "That agents find valid paths that the author of a task did not foresee.",
+    "That a skipped validation leaves no mark in the final configuration.",
+    "That the new model's work is correct, or that the suite is too rigid."
+  ],
+  "question": "Which change makes the suite a reliable gate for this model and later ones?",
+  "tests": "Behavioral checks in a regression suite: grade the outcome and assert only the steps that must always hold. An exact trajectory match also rejects valid paths, so it cannot tell a regression from a new way of working.",
+  "correct": [
+    {
+      "point": "Take the trajectory match out of the scoring, and require both the outcome grader and the assertion to pass.",
+      "basis": [
+        "S205",
+        "S166"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Record new reference trajectories from the new model's runs that reach the right outcome, and require all three graders to pass.",
+      "why_wrong": "The path changed while the results stayed the same, so the path is not what the suite has to protect. New recordings are as brittle as the old ones: they fail at the next model or prompt change, or on another valid path of the same model.",
+      "kind": "knowledge",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Give the three graders equal weights, and pass a task when its score reaches the level of any two of them.",
+      "why_wrong": "The pass rate would recover, but a run that follows the reference order and leaves a wrong final configuration can now pass on the order match and the assertion.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "Take the trajectory match and the assertion out of the scoring, and let the outcome grader alone decide each task.",
+      "why_wrong": "The final configuration looks the same whether or not it was validated first, so the suite would no longer notice a skipped mandatory step. A step that must hold needs its own check beside the outcome.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S205",
+        "S166"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude Code: Test plugins with evals",
+      "url": "https://code.claude.com/docs/en/plugin-evals.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (new reference trajectories), the most tempting one: right for software whose steps are deterministic, where a snapshot is updated after an intended change. The evidence against it: the path changed while the outcome and the mandatory step did not, and the suite must also gate later changes.",
+    "Wrong option (equal weights): right if the three graders were parts of one result that deserve partial credit, and none of them were mandatory. The evidence against it: the order match says nothing about the result, so a wrong final configuration can pass on the other two graders. Do not use a skipped validation as the reason: it also breaks the order match, so that run still fails. Keep 'equal' and 'any two': with other weights, a threshold could still demand both the outcome and the assertion, and the option would become correct.",
+    "Wrong option (outcome alone): right if no step were mandatory. The word 'mandatory' in the stem is the only support; do not add that the outcome cannot show the step.",
+    "The terms binary scoring and weighted scoring are not needed to answer. Describe what passes, and use the names only in the explanation.",
+    "Not offered, as good as the correct option: keep the trajectory match as a reported signal that does not count toward the score.",
+    "Not offered, possibly good enough: a match on required tools in any order, or a judge that reads the transcript.",
+    "Not offered, a change to the agent and not to the suite: make `apply_config` validate by itself. It would leave the trajectory match as brittle as before.",
+    "Do not use identity checks, refunds, or flight bookings (examples in S205).",
+    "The trajectory match compares only the order of the tool calls. Do not write that it compares arguments: a wrong configuration would then fail it too.",
+    "Do not write in the stem or the options that the trajectory match is brittle or that the paths are valid."
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-6.1-007",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "multi-tenant-service",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A service calls Claude on behalf of tens of thousands of small tenants. All calls go through one backend, which knows the tenant behind each call, and they share one workspace in the team's Claude organization. Last month, a script at one tenant sent requests day and night until the organization reached its monthly spend limit. From then on, calls failed for every tenant. The team now wants to give each tenant a monthly budget, so that a tenant that uses up its budget is stopped while the others keep working.",
+  "keep": [
+    "All calls go through one backend, which knows the tenant behind each call.",
+    "There are tens of thousands of small tenants, all in one workspace.",
+    "One tenant used up the organization's monthly spend limit, and calls then failed for every tenant.",
+    "Each tenant must be stopped at its own monthly budget while the others keep working."
+  ],
+  "withhold": [
+    "That a spend limit stops everyone who shares it.",
+    "That only the backend can count spend for each tenant."
+  ],
+  "question": "Which design best meets this goal?",
+  "tests": "Per-tenant budget enforcement: a limit stops everyone who shares it. To stop one tenant, keep a total for that tenant at a point that knows the tenant, and check it before each call.",
+  "correct": [
+    {
+      "point": "Have the backend add up each tenant's spend from the usage in every response, and check the total against the budget before each call.",
+      "basis": ["S01", "S156", "S51"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put the tenants of each pricing plan in a workspace of their own, and set a spend limit on each workspace from the budgets of its tenants.",
+      "why_wrong": "The tenants of one plan would share a limit, so one of them could still use it up and stop all the others in that workspace.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": ["S12", "S83"]
+    },
+    {
+      "point": "Cap the number of requests that each tenant can send per minute through the backend, so that no script can send calls at such a rate again.",
+      "why_wrong": "A cap per minute limits speed, not the total. A tenant can stay under it all month and still pass its budget.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": ["S12"]
+    },
+    {
+      "point": "Limit the output length and the number of tool calls for every request, so that no request can cost more than a set amount.",
+      "why_wrong": "This limits one request, not the sum of a tenant's requests. A script that keeps sending requests would still pass the budget.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": ["S32"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Claude apps gateway spend limits",
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md"
+    },
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (a workspace per pricing plan): ruled out by many tenants sharing each workspace's limit. Right if a workspace held one large tenant.",
+    "Wrong option (requests per minute): ruled out by the goal being a monthly total. Right if a tenant's bursts were slowing the others down.",
+    "Wrong option (cap on each request): ruled out by the many requests that one tenant can send. Right if a few very long requests caused the cost.",
+    "Do not write in the stem that a limit stops everyone who shares it. Say only what happened.",
+    "Not offered: a workspace for each tenant. Tens of thousands of tenants are far beyond the default number of workspaces, and the number itself does not decide the item.",
+    "Not offered, and not a reason in any option: usage reports that arrive late (ccdvp-og-3.2-007), or fairness of order between tenants (ccdvp-og-2.2-005).",
+    "Calls already in progress can pass a budget slightly. Do not claim an exact stop.",
+    "No source describes budgets for a customer's own tenants. The guide names the skill, and S156 describes the same design for developers behind a gateway."
+  ]
+}

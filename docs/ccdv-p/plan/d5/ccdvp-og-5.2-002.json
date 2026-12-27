@@ -1,0 +1,90 @@
+{
+  "id": "ccdvp-og-5.2-002",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "eval-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A company runs a shared evaluation platform for several applications that call Claude. The applications do unrelated tasks, and each has its own prompts and releases. Every day, each application sends a sample of its live responses to the platform, where one LLM judge scores them against that application's rubric. The judge calls its model through an alias on the company's model gateway. Before the platform opened, the platform team checked the judge's agreement with people on a set of human-labeled responses. In one week, the scores of all the applications fell and stayed down. Only one of the applications had released a prompt change that week. Reviewers rate a few live responses from each application by hand, and their ratings stayed at the usual level.",
+  "keep": [
+    "One judge scores the live responses of several unrelated applications, each against its own rubric.",
+    "The judge calls its model through an alias on the company's model gateway.",
+    "A set of human-labeled responses exists, and the judge's agreement with it was measured before the platform opened.",
+    "All the applications' scores fell in the same week, although only one had released a change; the reviewers' own ratings did not move."
+  ],
+  "withhold": [
+    "That the judge is what changed.",
+    "That the alias now points to another model, or that anyone moved it.",
+    "The words 'drift', 'stricter' and 'lenient'.",
+    "That the scores can fall without any change in quality because the judge scores differently."
+  ],
+  "question": "Which check would best show whether the lower scores mean lower quality?",
+  "tests": "Judge drift across model versions: when unrelated applications that share one judge move together and people see no change, suspect the judge, and test it against fixed human labels before acting on the applications or on the scores.",
+  "correct": [
+    {
+      "point": "Run the judge as it is now on the human-labeled responses from its original check, and compare its agreement with the earlier result.",
+      "basis": [
+        "S224",
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Look up in the gateway's change history whether the alias began to point to another model that week.",
+      "why_wrong": "The history can show that the judge's model changed. A new model may or may not change the verdicts, so the history does not show whether the scores still match people's judgment of quality.",
+      "kind": "knowledge",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Have every application send a larger daily sample, and report each score with a confidence interval.",
+      "why_wrong": "A larger sample narrows the sampling noise around each score. It does not test the instrument that gives the scores: if the judge grades differently now, more responses only measure the lower score more precisely.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Run the application's old and new prompts on the same inputs, and compare the scores that the judge gives to both versions.",
+      "why_wrong": "This shows the effect of one release, but the applications that released nothing fell too. Both versions are also scored by the same judge, so the check cannot tell whether its scores still reflect quality.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Correct option: if the agreement is as high as before, the lower scores can be trusted and the applications are the next place to look; if it has dropped, the scores no longer stand for quality.",
+    "Wrong option (gateway history): ruled out by what it can show, a change of model and not a change in verdicts. Right if the question asked what may have caused a change in the judge that had already been measured.",
+    "Wrong option (larger sample): ruled out because it measures the same judge's score more precisely. Right if one application's score moved a little on a small sample.",
+    "Wrong option (old and new prompts): ruled out by the fall in the applications that released nothing. Right if only the application that had released a change fell.",
+    "The final question asks what a check can show, not what to do first: looking at the gateway history is quick and may well be done first.",
+    "The final question does not name the judge; do not add 'or the judge changed' to it.",
+    "Not offered, about as good as the correct option: scoring stored responses from before the drop again with the judge as it is now.",
+    "Not offered, about as good as the correct option: collecting new human labels for a sample of that week's responses and comparing them with the judge's verdicts.",
+    "Not offered, repairs and not checks: a fixed model ID for the judge, pointing the alias back, rolling back the prompt change.",
+    "Do not explain in the stem what an alias does or that a model change can change a judge's verdicts.",
+    "Stay away from CCDV-P sample 2: no pairwise judge, no preference for the first response, no weak agreement figure in the stem.",
+    "Near planned items: 5.2-005 (verdicts cut off by the output limit) and 5.2-006 (a judge used on a new type of task). Here the task types are unchanged and all scores move together."
+  ]
+}

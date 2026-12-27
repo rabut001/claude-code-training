@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-8.2-003",
+  "domain": "d8",
+  "ts": "8.2",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A team is calibrating an AI code reviewer before the reviewer may block merges. Its findings are only comments today. To test changes to the review rules, the team has an evaluation with two sets of past pull requests. Recall is measured on a large set of pull requests that are known to have introduced a bug. Noise, the number of comments per pull request, is measured on pull requests that were merged and have had no bug reported since. After the team added rules about what not to report, noise fell sharply and recall did not change. A repeated run gave the same picture. The team concludes that the reviewer still finds as many bugs as before.",
+  "keep": [
+    "The team calibrates the reviewer before it may block merges.",
+    "Recall is measured on a large set of pull requests known to have introduced a bug.",
+    "Noise is measured on pull requests with no bug reported since the merge.",
+    "After the new rules, noise fell sharply and recall did not change, and a repeated run agreed.",
+    "The team's conclusion."
+  ],
+  "withhold": [
+    "That some of the comments that disappeared may have described real bugs.",
+    "That recall cannot show this."
+  ],
+  "question": "Which check most directly tests this conclusion?",
+  "tests": "Calibration before merge gating: recall covers only bugs that somebody has already found. When noise drops, the comments that disappeared must be read, because a pull request counted as healthy can still hold an unreported bug.",
+  "correct": [
+    {
+      "point": "Have engineers read the comments that no longer appear on pull requests without a reported bug, and mark each one that described a real bug.",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add more pull requests that are known to have introduced a bug to the first set, and measure recall under the old and the new rules.",
+      "why_wrong": "The set is already large, and the added entries are the same kind: bugs that somebody has found. Recall still cannot count a bug that nobody has reported.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Have engineers read the comments that the reviewer still makes, and mark each one that describes a real bug.",
+      "why_wrong": "This shows how useful the remaining comments are. A real bug that the new rules silenced no longer has a comment to read.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S142"
+      ]
+    },
+    {
+      "point": "Collect a second set of merged pull requests without reported bugs, and measure noise on it under the old and the new rules.",
+      "why_wrong": "This shows whether the drop in comments is general. A count does not say whether the lost comments were right.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S142"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Test and tune code review with /eval-builder",
+      "url": "https://code.claude.com/docs/en/eval-builder.md"
+    }
+  ],
+  "avoid": [
+    "Decider: noise is counted on pull requests without a reported bug, so a drop in noise can hide lost true findings, and recall on known bugs does not show them.",
+    "Wrong option (more pull requests with known bugs): ruled out because the set is already large and still holds only bugs that somebody has found. Right if the set were so small that recall changed from run to run.",
+    "Wrong option (read the remaining comments): ruled out because lost findings are not among them. Right for the question whether a block by the reviewer would be justified.",
+    "Wrong option (noise on a second set): ruled out because it counts comments and does not judge them. Right for the question whether the drop also holds on other pull requests.",
+    "The conclusion must not name the comments that disappeared, and must not say that only needless ones are gone.",
+    "Do not write that a pull request without a reported bug may still have one, and do not write what recall or noise leaves out. The stem gives only what each one is measured on.",
+    "The question is about the conclusion, not about the decision to block merges. For that decision, correct remaining comments and a trial on live pull requests also count.",
+    "The repeated run stands in the stem, so a further run is not offered.",
+    "Not offered: running on live pull requests without blocking (the answer of ccdvp-og-8.2-001), and past bugs kept aside when rules are written (the answer of ccdvp-og-8.2-002).",
+    "Not offered, partly right: recall split by kind of bug. A gain in one kind could hide a loss in another.",
+    "No scores or set sizes. Do not name a product or a command.",
+    "Planned topics nearby: ccdvp-og-5.2-002 (agreement in a sample that is mostly good), ccdvp-og-5.3-006 (a score that rises because the assistant stops answering).",
+    "Write the added pull requests as more of the same kind, not as bugs that the rules were not written for: that would come close to the answer of ccdvp-og-8.2-002.",
+    "The stem must not mention the comments that disappeared. Only the correct option names them."
+  ]
+}

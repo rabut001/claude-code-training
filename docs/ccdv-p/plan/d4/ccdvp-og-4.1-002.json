@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-4.1-002",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "background-jobs",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "first-step",
+  "situation": "Every night, a queue of jobs writes reports for project teams. Each job collects the latest records from several internal services, puts them into one request, and asks Claude for a report in English. In failed and passed jobs alike, the records include text in other languages. The worker checks the language of each report and fails the job if it is not English. The error log shows that this happens now and then, for no particular project. When an engineer runs a failed job again, the job collects the records again and nearly always passes, so the team wants to close the issue. The full text of every request to Claude is stored.",
+  "keep": [
+    "Each job collects its input from several services before it calls Claude, and the prompt already asks for English.",
+    "Running the job again also collects the records again.",
+    "The full text of every request is stored."
+  ],
+  "withhold": [
+    "That a rerun changes the input and the model's reply at the same time.",
+    "Whether the cause is Claude's variation or the collected records."
+  ],
+  "question": "What should the team do first to find the cause?",
+  "tests": "Non-deterministic failures: sending the same captured request several times shows whether Claude's replies vary or whether something in that input causes the failure. A rerun of the whole job cannot separate the two.",
+  "correct": [
+    {
+      "point": "Send the stored request of a failed job to Claude several times, unchanged, and see whether the wrong language appears every time.",
+      "basis": [
+        "S69",
+        "S201"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Run each failed job again several times from the start, and count how often the wrong language appears, to see how unstable the job is.",
+      "why_wrong": "Each run collects the records again, so both the input and Claude's reply can differ. The count cannot tell which of them caused the failure.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": [
+        "S201"
+      ]
+    },
+    {
+      "point": "Log what each service returns while the records are collected, and wait for the next failed job to see which service behaved differently.",
+      "why_wrong": "The stored request already holds what was collected, so the log adds nothing. It also assumes that the input was at fault.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    },
+    {
+      "point": "Repeat the instruction to write in English at the end of the prompt, and compare the number of failed jobs in the weeks before and after.",
+      "why_wrong": "It changes the prompt before anyone knows what causes the failure, and a rare failure can go away for a while by chance.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S201"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (run each failed job again): the most tempting one. Ruled out by 'the job collects the records again'. Right if the input were fixed and only the failure rate were asked for.",
+    "Wrong option (log each service): ruled out by 'the full text of every request is stored'. Right if requests were not stored.",
+    "Wrong option (repeat the instruction): wrong as a first step. A possible fix once the replay shows that the same request gives both languages.",
+    "Not offered: reading the stored request for text in other languages. Failed and passed jobs both have such text, so reading it does not show the cause.",
+    "Not offered: running a failed job again automatically. It is a workaround, and the question asks for the cause.",
+    "Do not write that the good rerun proves nothing; that is what the item tests.",
+    "Do not turn the failure into a broken format or a missing field; a schema for the output would then fix it without any diagnosis."
+  ]
+}

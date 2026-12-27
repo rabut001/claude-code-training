@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-3.1-004",
+  "exam": "ccdv-p",
+  "domain": "d3",
+  "subdomain": "3.1 Telemetry and Instrumentation",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "A service passes the cost of its Claude calls on to its tenants. In each call's trace, the Anthropic SDK inside the application records one span, and the Claude API adds spans of its own. A billing job adds up each tenant's tokens from the SDK's spans. The charges were always slightly below Claude's bill. As traffic grew, the team set the application's tracer to keep only some traces. Now the charges fall far below the bill, and swing from month to month even for tenants whose requests barely change. Which change would most effectively correct the charges?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Calculate the charges from the spans that the Claude API emits, since the sampling is set only in the application's tracer.",
+        "note": "The sampling decision travels with the request, so the API emits no spans for unsampled traces either."
+      },
+      {
+        "id": "b",
+        "text": "Go back to keeping every trace, and count each span once by its trace ID and span ID when adding up tokens.",
+        "note": "This brings back the earlier slight gap, because span delivery is best effort and some spans never arrive."
+      },
+      {
+        "id": "c",
+        "text": "Keep the sampling, and divide Claude's bill among the tenants by each one's share of the tokens in the kept spans.",
+        "note": "The total would match the bill, but the shares would still depend on which traces were kept."
+      },
+      {
+        "id": "d",
+        "text": "Write the token usage that each response reports, with the tenant's ID, to a durable billing store, and calculate the charges from there.",
+        "note": "Spans are a debugging record that can be sampled or lost; charges need a record kept for every request."
+      }
+    ],
+    "explanation": "Keep telemetry and billing records apart: traces may drop data, so charge from the usage that each API response reports, stored for every request."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "あるサービスは、Claude の呼び出し費用をテナントに請求しています。各呼び出しのトレースでは、アプリケーション内の Anthropic SDK が1つのスパンを記録し、Claude API も独自のスパンを追加します。請求用のジョブは、SDK のスパンからテナントごとのトークン数を合計します。請求額は、いつも Claude からの請求額を少し下回っていました。トラフィックが増えるにつれて、チームは、アプリケーションのトレーサーが一部のトレースだけを残す設定にしました。今では請求額が Claude からの請求額を大幅に下回り、リクエストがほとんど変わらないテナントでも、月ごとに大きく上下します。請求額を最も効果的に正す変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サンプリングはアプリケーションのトレーサーだけで設定されているため、Claude API が出力するスパンから請求額を計算する",
+        "note": "サンプリングの判断はリクエストとともに伝わるため、サンプリングされなかったトレースでは、API もスパンを出力しません。"
+      },
+      {
+        "id": "b",
+        "text": "すべてのトレースを残す設定に戻し、トークン数を合計する際、トレース ID とスパン ID を使って各スパンを1回ずつ数える",
+        "note": "スパンの配信はベストエフォートで、届かないスパンもあるため、以前のわずかな差がある状態に戻ります。"
+      },
+      {
+        "id": "c",
+        "text": "サンプリングを維持し、保持したスパンのトークン数に各テナントが占める割合に応じて、Claude からの請求額をテナント間で分ける",
+        "note": "合計は Claude からの請求額に一致しますが、各テナントの割合は、どのトレースが残されたかに左右されるままです。"
+      },
+      {
+        "id": "d",
+        "text": "各応答が報告するトークン使用量を、テナントの ID とともに永続的な請求用のストアへ書き込み、そこから請求額を計算する",
+        "note": "スパンはデバッグ用の記録で、サンプリングされたり失われたりすることがあります。請求には、すべてのリクエストについて保持した記録が必要です。"
+      }
+    ],
+    "explanation": "テレメトリーと請求記録は分けて管理します。トレースではデータが欠けることがあるため、各 API 応答が報告する使用量をすべてのリクエストについて保存し、それに基づいて請求します。"
+  },
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

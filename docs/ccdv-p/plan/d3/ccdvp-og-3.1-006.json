@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-3.1-006",
+  "domain": "d3",
+  "ts": "3.1",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A Claude Managed Agents session has been cleaning up a cloud test environment for several days. Engineers steer it from an internal application, which sends each new instruction to the session as a separate request, and the agent hands parts of the work to subagents. The application's spans and the agent's spans, with full content, go to one observability platform. Yesterday a subagent deleted a database that was still in use. The on-call engineer opens the trace with the deletion, which has no errors and no missing spans. It begins with an engineer's message, \"Go ahead with the rest,\" and shows the agent telling the subagent to delete that database by name.",
+  "keep": [
+    "One session has run for days, and each new instruction reaches it as a separate request.",
+    "The agent hands work to subagents; the subagent deleted the database that the agent named.",
+    "Spans with full content from the application and the agent go to one platform.",
+    "The trace is complete, and begins with the message \"Go ahead with the rest.\""
+  ],
+  "withhold": [
+    "That the session's spans are spread over several traces.",
+    "That the reason for the choice is in earlier exchanges, outside this trace.",
+    "That each subagent has its own thread and its own conversation history."
+  ],
+  "question": "What should the on-call engineer do first to find out why the agent chose that database?",
+  "tests": "Distributed traces for agent loops: a trace follows one request, and not a whole session. When a long-running agent gets later instructions in new requests, its spans are in several traces, and with subagents in several threads. To explain a decision, read the whole session across traces.",
+  "correct": [
+    {
+      "point": "Group the spans by session instead of by trace, and read the agent's exchanges in time order up to the deletion.",
+      "basis": [
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Follow the subagent's thread back through the earlier traces, and read what it was told and did before the deletion.",
+      "why_wrong": "The subagent only carried out an order that named the database. The agent that gave the order made the choice, and its exchanges with the engineers are in its own thread, because each agent keeps its own conversation history.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S80",
+        "S95"
+      ]
+    },
+    {
+      "point": "Raise the content limit on the trace export, so that a long session's earlier messages are no longer cut from its spans.",
+      "why_wrong": "A content limit shortens the text inside a span. The earlier exchanges belong to other requests, so they are on spans in other traces, and a higher limit adds nothing to this one. It also does not change spans that were already sent.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S80"
+      ]
+    },
+    {
+      "point": "Send the same message to a new session with summarized thinking turned on, and read how the agent decides what to delete.",
+      "why_wrong": "A new session starts without the conversation that the choice was based on, so its reasoning says nothing about yesterday's decision.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S92"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    },
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (the subagent's thread): ruled out because the agent named the database in its order. Right if the subagent had been given only a goal and had chosen the database itself.",
+    "Wrong option (content limit): ruled out because the earlier exchanges are not part of this request. Right if the trace held the message or tool result in question, but shortened.",
+    "Wrong option (repeat in a new session): ruled out because the earlier conversation is not there. Useful if the decision depended only on that one message.",
+    "Correct option: say what to gather and in what order, and do not name the span attributes. Reading the same session in the Console's session viewer is the same step with another tool, so it must not appear as a wrong option.",
+    "Not offered, a change for later sessions that does not help with yesterday's deletion: keeping one root span open for the whole session, so that every instruction joins one trace.",
+    "The correct option reads the exchanges of the agent that gave the order, across all traces of the session; other agents' spans are read only as needed.",
+    "Do not say that the earlier exchanges are missing from the trace, or that the trace covers only one request. Show how the trace begins and what it contains.",
+    "Do not ask how to prevent the deletion. Approval gates and permissions belong to 7.1.",
+    "Do not make the cause a trace context that was not passed on: that is ccdvp-og-3.1-002. Here the application's spans and the agent's spans are already joined."
+  ]
+}

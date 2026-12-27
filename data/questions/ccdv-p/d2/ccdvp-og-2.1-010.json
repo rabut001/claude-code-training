@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-010",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "The help page of a web application calls Claude through the Anthropic SDK while the user waits. To degrade gracefully, its handler calls `messages.create` once and shows a labeled stored answer at the first `APIError` that it catches. During a recent overload, the stored answer appeared much later than the team intended. For each question, the trace shows several HTTP requests in sequence, each answered with a 529, with growing gaps between them. The handler then caught a single `OverloadedError` and immediately showed the stored answer. Which change would most effectively make the stored answer appear sooner?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add `fallbacks` set to `\"default\"` to the help page's request, together with the beta header that it needs.",
+        "note": "`fallbacks` tries another model only when Claude declines a request; an overload is returned to the caller as usual."
+      },
+      {
+        "id": "b",
+        "text": "Set a lower `max_retries` value on the Anthropic client that the help page uses for its calls.",
+        "note": "The SDK sent the repeated requests itself and raises its exception only after the last retry, so `max_retries` limits the wait."
+      },
+      {
+        "id": "c",
+        "text": "Catch `OverloadedError` in a branch of its own, and put that branch ahead of the one for `APIError`.",
+        "note": "The exception reaches the handler after the same wait, whichever branch catches it."
+      },
+      {
+        "id": "d",
+        "text": "Check `anthropic-ratelimit-requests-remaining` on each response, and show the stored answer for new questions while the value is low.",
+        "note": "This header tracks the organization's own rate limit, while a 529 means that the API itself is overloaded."
+      }
+    ],
+    "explanation": "A degraded path starts only when the layer below it gives up, so retries inside a client library add to the user's wait."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "Web アプリケーションのヘルプページが、ユーザーが待っている間に Anthropic SDK を通じて Claude を呼び出します。グレースフルデグラデーションのため、ハンドラーは `messages.create` を1回呼び出し、最初に捕捉した `APIError` で、保存済みの回答だと表示したうえで回答を見せます。先日の過負荷の際、保存済みの回答はチームの意図よりはるかに遅く表示されました。各質問のトレースには、間隔を広げながら続けて数回の HTTP リクエストが送られ、それぞれに 529 が返ったことが示されています。そのあとハンドラーは1つの `OverloadedError` を捕捉し、すぐに保存済みの回答を表示しました。保存済みの回答をより早く表示するうえで、最も効果的な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ヘルプページのリクエストに、`\"default\"` に設定した `fallbacks` を、それに必要なベータヘッダーと一緒に追加する",
+        "note": "`fallbacks` が別のモデルを試すのは、Claude がリクエストを拒否した場合だけです。過負荷は通常どおり呼び出し側に返されます。"
+      },
+      {
+        "id": "b",
+        "text": "ヘルプページが呼び出しに使う Anthropic クライアントで、`max_retries` の値を下げる",
+        "note": "SDK 自身がリクエストを繰り返し送り、最後の再試行のあとに初めて例外を送出したため、`max_retries` で待ち時間に上限を設けられます。"
+      },
+      {
+        "id": "c",
+        "text": "`OverloadedError` を専用の分岐で捕捉し、その分岐を `APIError` の分岐より前に置く",
+        "note": "どの分岐で捕捉しても、例外がハンドラーに届くまでの待ち時間は同じです。"
+      },
+      {
+        "id": "d",
+        "text": "各応答の `anthropic-ratelimit-requests-remaining` を検査し、値が低い間は新しい質問に保存済みの回答を表示する",
+        "note": "このヘッダーは組織自身のレート制限を追跡しますが、529 は API 自体が過負荷であることを意味します。"
+      }
+    ],
+    "explanation": "縮退した処理経路が始まるのは、下の層が処理を断念してからなので、APIクライアントのライブラリー内での再試行はユーザーの待ち時間に加わります。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    },
+    {
+      "title": "Claude API: Handle errors",
+      "url": "https://platform.claude.com/docs/en/api/handle-errors.md"
+    },
+    {
+      "title": "Claude API: Server-side fallback",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

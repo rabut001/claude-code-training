@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-4.1-005",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "web-application",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "The chat on a web application's help page sends each user message to Claude. Most need only an answer. When a user needs a person, Claude calls a tool that opens a support ticket, and then gives the user the ticket number. The backend sends each finished reply to the page. Some users were given ticket numbers that the support team could not find. In the traces of those conversations, Claude says that it opened a ticket and gives the number, but there is no call to the ticket tool. In the conversations where the ticket exists, the trace shows the call and its result.",
+  "keep": [
+    "Claude calls the ticket tool when a user needs a person.",
+    "The backend sees each finished reply before the page does.",
+    "The conversations with a missing ticket have a ticket number in the reply but no call to the ticket tool; the others have both."
+  ],
+  "withhold": [
+    "That Claude made up the ticket and its number.",
+    "That the ticket tool works correctly."
+  ],
+  "question": "Which change would most reliably keep such numbers from reaching users?",
+  "tests": "Origin (model output): when a model says that it did something, that is text and not proof. The proof is the tool call and its result.",
+  "correct": [
+    {
+      "point": "Before the backend sends a reply with a ticket number, have it look for that number in a ticket tool result from the same conversation.",
+      "basis": [
+        "S205",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the ticket tool try again when it fails, and return a marked error that explains the failure, so that Claude can tell the user about it.",
+      "why_wrong": "The tool did not fail in these conversations. It was never called, so it had nothing to try again or to report.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "State in the system prompt that Claude must call the ticket tool first and may give a number only after the tool has returned one.",
+      "why_wrong": "It makes the false reply rarer, but nothing stops the reply when Claude does not follow the instruction.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S69"
+      ]
+    },
+    {
+      "point": "Add a last step in which Claude confirms that it opened the ticket, and have the backend send the reply only if Claude says yes.",
+      "why_wrong": "The confirmation is one more statement from the model, which had already said that the ticket was opened.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: a reply whose number is in no tool result is held back. What happens to it next (another turn, or a plain message) is left out.",
+    "Wrong option (retry and marked error): ruled out by 'no call to the ticket tool'. Right if the calls were there and had failed.",
+    "Wrong option (system prompt): ruled out by 'most reliably'. Useful as an addition, but it is not a check.",
+    "Wrong option (Claude confirms): ruled out by the principle that a statement is not proof.",
+    "Not offered: forcing the ticket tool on every message. Most questions need no ticket, so it would open needless ones.",
+    "Not offered, the same idea as the correct option: having the backend write the ticket confirmation itself from the tool result.",
+    "Do not use repeated actions, payments, or an idempotency key (CCAR-P 2612 sample 2).",
+    "Do not write 'made up' or 'hallucinated' in the stem."
+  ]
+}

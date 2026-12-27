@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-5.1-007",
+  "domain": "d5",
+  "ts": "5.1",
+  "setting": "chat-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "A support agent resolves customer requests without review, and customers expect it to work every time. The release gate runs every evaluation task ten times and reports pass@10 and pass^10. For a new system prompt, pass@10 is higher than for the current one, while pass^10 is clearly lower. The tasks and graders have not changed.",
+  "keep": [
+    "The agent resolves requests without review, and customers expect it to work every time.",
+    "For the new prompt, pass@10 is higher and pass^10 is clearly lower.",
+    "The tasks and graders have not changed."
+  ],
+  "withhold": [
+    "What pass@10 and pass^10 mean.",
+    "Which of the two metrics fits this agent.",
+    "That the two metrics move apart as the number of trials grows."
+  ],
+  "question": "Which reading should decide the release?",
+  "tests": "pass@k and pass^k as release criteria: pass@k counts at least one success in k trials, and pass^k requires all k trials to succeed. An agent that customers rely on every time is judged by pass^k.",
+  "correct": [
+    {
+      "point": "The new prompt makes the agent less reliable, because fewer tasks succeed on every attempt.",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The new prompt is better, because the agent can now solve tasks that it could not solve before.",
+      "why_wrong": "Pass@10 counts a task that succeeds once in ten attempts, which is not what customers expect.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "The result is not usable yet, because both metrics should move together once there are enough trials.",
+      "why_wrong": "The two metrics move apart as the number of trials grows; they do not converge.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S205"
+      ]
+    },
+    {
+      "point": "The suite is saturated, because the metrics disagree, so harder tasks are needed before a decision.",
+      "why_wrong": "Saturation means that nearly every task passes, and pass^10 has just fallen.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "The user approved this stem and these four options (`review/harder-samples.md`, 5.1-007). Keep their wording.",
+    "Wrong option (the new prompt is better): right for a tool that proposes many solutions, where one success is enough.",
+    "Wrong option (not usable yet): right if one metric swung between identical runs of the same version.",
+    "Wrong option (saturated): right if both versions passed nearly every task on every attempt.",
+    "The guide does not contain pass@k and pass^k; they come from S205. The notes or the explanation must say what each one means.",
+    "'ten times', pass@10 and pass^10 belong to the names of the metrics. Do not add rates or calculations.",
+    "Not offered: a floor for each metric set in advance, and a gradual rollout."
+  ]
+}

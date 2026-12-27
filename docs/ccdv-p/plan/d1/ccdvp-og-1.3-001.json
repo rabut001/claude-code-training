@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-1.3-001",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "document-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A document pipeline writes a risk report for each set of contracts. Its code splits every set by the same list of topics, sends one Claude call per topic in parallel, and merges the findings into the report. In most of the reports that fail review, the findings for each topic are correct, but the report lacks a risk that belongs to none of the topics. The missing risks differ from set to set, and the failed sets share no contract type or size. The team has added more topic calls, including one for \"other risks\", but the failure rate has barely changed.",
+  "keep": [
+    "The code splits every set by the same list of topics and calls Claude once per topic, in parallel.",
+    "Findings for the listed topics are correct; the missing risks belong to none of them and differ from set to set.",
+    "Failed sets share no contract type or size.",
+    "Added topic calls, one of them for other risks, barely changed the failure rate."
+  ],
+  "withhold": [
+    "That the present design is sectioning.",
+    "What orchestrator-workers, routing, voting, and evaluator-optimizer do.",
+    "That the subtasks cannot be listed in advance."
+  ],
+  "question": "Which change in pattern best fits these data?",
+  "tests": "Evolving a running system between workflow patterns: when the subtasks depend on the input and cannot be listed in advance, orchestrator-workers fits. Sectioning, routing, voting, and evaluator-optimizer all keep a decomposition or a set of categories that is fixed beforehand.",
+  "correct": [
+    {
+      "point": "Replace the list of topic calls with the orchestrator-workers pattern for all sets.",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Put routing first, with a separate list of topic calls for each class of contract set.",
+      "why_wrong": "Routing needs distinct categories that can be classified. The failed sets share no type or size, and each lacks a different risk, so no class would carry the right list.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Use voting, with several runs of each topic call before the merge.",
+      "why_wrong": "Voting repeats the same task for more confidence. The listed topics are already answered correctly, and the missing risk still has no call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S200"
+      ]
+    },
+    {
+      "point": "Wrap each topic call in an evaluator-optimizer loop of feedback and revision.",
+      "why_wrong": "The loop refines the answer to a given task. Each topic's findings are already correct; the subtask that is missing is never created.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S200"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Correct option: name the pattern only. Do not add that a model chooses the subtasks; that would explain the term.",
+    "Most tempting wrong option: routing. Ruled out by 'share no contract type or size' and 'differ from set to set'. Right if the failed sets fell into a few kinds that need different topic lists.",
+    "Wrong option (voting): right if a topic call found its risk in some runs and missed it in others.",
+    "Wrong option (evaluator-optimizer): keep the loop around each topic call, not around the merged report. An evaluator of the whole report could name missing topics. Right if topic findings were weak and improved with feedback.",
+    "Simpler hand, blocked by a fact: more topic calls, or one catch-all call. The team tried both.",
+    "Not offered, about as good: one agent with tools that works through the whole set.",
+    "Do not use the word sectioning or orchestrator in the question text.",
+    "Do not decide by any legal knowledge."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "ccdvp-og-8.4-003",
+  "domain": "d8",
+  "ts": "8.4",
+  "setting": "shared-gateway",
+  "material": "incident",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An organization manages Claude Code on its laptops through the managed settings in the claude.ai admin console. Those settings turn on OpenTelemetry export to the company's own collector. Later, the platform team opens a third-party LLM gateway, and one department moves to it. Its developers export the gateway's address as `ANTHROPIC_BASE_URL` in their shells, and their requests to Claude work. Since the switch, however, the collector receives nothing from them, while data from the other departments still arrives. On the other laptops, the `Setting sources` line in `/status` lists `Enterprise managed settings (remote)`. On this department's laptops, that entry is missing. The department has to stay on the gateway.",
+  "keep": [
+    "The admin console's managed settings are what turns on the telemetry export.",
+    "The developers export the gateway's address in their shells, and their requests work.",
+    "Only these developers' telemetry has stopped.",
+    "The entry in `Setting sources` that the other laptops have is missing on theirs.",
+    "They have to stay on the gateway."
+  ],
+  "withhold": [
+    "That Claude Code skips the settings fetch when the shell exports another base URL.",
+    "That the telemetry settings no longer reach these sessions."
+  ],
+  "show": [
+    "Enterprise managed settings (remote)"
+  ],
+  "question": "Which change best restores their telemetry?",
+  "tests": "Managed settings and gateway routing: a session that is pointed at another endpoint does not fetch the admin console's settings. A policy for such sessions has to reach the machine by another path.",
+  "correct": [
+    {
+      "point": "Deploy the telemetry settings to the department's laptops as a managed settings file or a device management (MDM) profile.",
+      "basis": [
+        "S152",
+        "S160"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Configure the gateway to forward the OpenTelemetry data from these sessions to the company's collector.",
+      "why_wrong": "Claude Code exports this data itself, apart from its requests to the model. The setting that turns the export on is missing here, so there is nothing to forward.",
+      "kind": "knowledge",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S152",
+        "S160"
+      ]
+    },
+    {
+      "point": "Turn on `forceRemoteSettingsRefresh` in the admin console, so that sessions wait for freshly fetched settings before they start.",
+      "why_wrong": "It comes from the console, whose settings do not reach these sessions. A session that skips the fetch also starts without waiting.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S152"
+      ]
+    },
+    {
+      "point": "Set the gateway's address in the admin console's managed `env` block too, so that it replaces the value from the shell.",
+      "why_wrong": "That block comes with the same settings that do not reach these sessions, so the exported value stays in effect.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S152"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Configure server-managed settings",
+      "url": "https://code.claude.com/docs/en/server-managed-settings.md"
+    },
+    {
+      "title": "Claude Code: Monitoring",
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md"
+    }
+  ],
+  "avoid": [
+    "Decider: `/status` shows that the console's settings are not in effect on these laptops, so nothing that is set in the console can repair them. The exported address is why.",
+    "Wrong option (gateway forwards the data): ruled out because the export is not turned on in these sessions. Right for a gateway product that is set up as the collector and relays the data.",
+    "Wrong option (`forceRemoteSettingsRefresh`): ruled out because it arrives with the missing settings, and a session that does not fetch does not wait. Right if fetches sometimes failed and sessions started without a policy.",
+    "Wrong option (address in the console's `env` block): ruled out because the block does not arrive either. Right only for developers who do not export the address.",
+    "Do not write that the settings do not arrive or that a fetch is skipped. Show only the line in `/status`.",
+    "Call the gateway a third-party LLM gateway: a Claude apps gateway delivers its own managed settings.",
+    "Not offered, also partly right: each developer sets the telemetry variables in the shell or in user settings.",
+    "Not offered: a setting that merges several managed sources. It is the answer of ccdvp-og-8.4-002.",
+    "Planned topics nearby: ccdvp-og-8.4-002 (a console setting switches off a file's rules), ccdvp-og-8.4-004 (tool details in the events), ccdvp-og-2.3-007 (a gateway drops headers). Do not mention headers.",
+    "All four options name the place where the change is made, so the path of delivery is not a sign of the correct one."
+  ]
+}

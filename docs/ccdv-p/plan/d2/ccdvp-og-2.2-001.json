@@ -1,0 +1,95 @@
+{
+  "id": "ccdvp-og-2.2-001",
+  "domain": "d2",
+  "ts": "2.2",
+  "setting": "document-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "binding-constraint",
+  "situation": "A document service writes long reports through the Claude API while users wait for them. Every call sends the same long instructions and report template, together with the data for one report. Nothing is cached. The template includes standard sections, which have the same wording in every report and make up a large part of it. In one call, Claude writes out the whole report, including these sections. At peak times, many calls are rejected with rate-limit errors, even after several retries. Metrics for these times show output tokens per minute close to their limit, while requests and input tokens per minute stay far below theirs. The maximum output set for each call is much higher than even the longest report needs.",
+  "keep": [
+    "The service calls Claude through the Claude API.",
+    "Every call sends the same long instructions and template, and nothing is cached.",
+    "The template includes the standard sections, which are a large part of every report. Claude writes them out again in each report.",
+    "Users wait for the reports.",
+    "All three limits at peak: output tokens close to the limit, requests and input tokens far below theirs.",
+    "The maximum output set for each call is much higher than the longest report needs."
+  ],
+  "withhold": [
+    "That output is the limit that causes the rejections.",
+    "That caching relieves only the input limit.",
+    "That the output limit counts only the tokens that Claude generates, not the maximum set for a call.",
+    "That Claude does not need to write out the standard sections."
+  ],
+  "question": "Which change relieves the limit that is binding here, and what trade-off does it accept?",
+  "tests": "Token throughput as the binding constraint: when output tokens per minute are the full limit, only generating fewer tokens frees capacity. Caching relieves the input limit only, and lowering a maximum that no response reaches frees nothing.",
+  "correct": [
+    {
+      "point": "Have Claude write only the sections that differ between reports, and insert the standard sections from stored text; accept an extra step to assemble each report.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Cache the instructions and the template, including the text of the standard sections; accept a new cache write whenever any of this text changes.",
+      "why_wrong": "Cache reads relieve the input limit, which already has ample room. Caching has no effect on output: Claude still writes out the standard sections in every report.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12",
+        "S51"
+      ]
+    },
+    {
+      "point": "Lower the maximum output set for each call to just above the length of the longest report; accept a second call for any report that runs longer.",
+      "why_wrong": "On the Claude API, the output limit counts only generated tokens. No report comes near the current maximum, so the reports use the same output as before.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Have Claude write the standard sections of each report in a separate call, and join the two parts; accept a second request for every report.",
+      "why_wrong": "Claude still writes the standard sections for every report, so the output per report stays the same. Only the number of requests changes.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (cache): ruled out by input tokens far below their limit. Right if input tokens per minute were close to their limit and output had room.",
+    "Wrong option (lower maximum output): ruled out by the principle that only generated tokens count on the Claude API, with reports that never come near the maximum. Right on a platform that reserves the maximum output of a call when the call starts, so keep 'through the Claude API' in the first sentence.",
+    "Wrong option (separate call for the standard sections): ruled out by the principle that total generated tokens decide use of the output limit. Right if whole reports were cut off at the maximum output of one call. Keep 'of each report': one call whose result is stored and reused would be the correct answer.",
+    "Three of the four options mention the standard sections. Do not leave them only in the correct option.",
+    "Do not name a limit in any option ('Output tokens per minute: ...'). With the metrics in the question text, a label alone would rule out an option without any understanding of caching.",
+    "Do not explain in the question text what the output limit counts, or what caching saves.",
+    "No figures in the question text or options: 'close to', 'far below' and 'a large part' are enough.",
+    "Not offered, closed by the users who wait: moving the reports to batch processing.",
+    "Not offered, closed by 'even after several retries': more retries or longer waits.",
+    "Not offered: requesting a higher limit. It is a request to the provider, not a change in code or configuration.",
+    "Not offered: shorter reports, a lower effort setting, or another model with limits of its own. Each could also relieve output, with an unknown effect on the reports.",
+    "Do not present 'rate limits' and 'token throughput' as rival constraints. The docs measure rate limits in tokens too.",
+    "Stay away from CCDV-F 2612 sample 2: nothing about where a cache breakpoint is placed.",
+    "Stay away from CCDV-P sample 1: only rate-limit errors appear. No report is cut off or declined."
+  ]
+}

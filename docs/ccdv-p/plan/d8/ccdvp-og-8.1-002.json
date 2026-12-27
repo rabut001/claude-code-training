@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-8.1-002",
+  "domain": "d8",
+  "ts": "8.1",
+  "setting": "coding-agents",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A team runs a fleet of Claude Code agents on one large host to work through a list of changes to a service. Each agent makes its change in its own worktree and runs the integration suite there. The suite writes to a test database and a cache, and it reads their addresses from a settings file committed to the repository. As the team added agents, suite runs failed more often. Different tests fail each time, and when the same commit is tested again with no other agent running, every test passes. The host's CPU and memory stay well below the limits. Agents spend most of their time running this suite, and the team wants to add more of them to finish the list sooner.",
+  "keep": [
+    "All agents run on one host, each in its own worktree, and each runs the suite in that worktree.",
+    "The suite writes to a test database and a cache, whose addresses come from a settings file committed to the repository.",
+    "Failures grow with the number of agents, hit different tests each time, and disappear when the same commit is tested while no other agent runs.",
+    "CPU and memory on the host stay well below their limits.",
+    "Agents spend most of their time running the suite, and the team wants to add more agents to finish sooner."
+  ],
+  "withhold": [
+    "That every agent's suite reaches the same database and cache.",
+    "That the agents' test runs interfere with one another.",
+    "That a worktree separates only files and the branch, not services on the host."
+  ],
+  "question": "Which change best supports adding agents to finish sooner, with reliable test results?",
+  "tests": "Parallel agents on isolated worktrees: a worktree gives each agent its own files and branch, not its own services on the host, so agents that run stateful tests at the same time also need separate runtime environments.",
+  "correct": [
+    {
+      "point": "Give each agent separate places for the suite to write to, for example its own database and cache in a container.",
+      "basis": ["S133", "S205", "S220"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the worktrees with a full clone of the repository for each agent, so that agents no longer share one .git directory.",
+      "why_wrong": "A clone separates the git data that worktrees share, but it holds the same committed settings file, so every agent's suite still writes to the same database and cache.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S133"]
+    },
+    {
+      "point": "Divide the list by module, so that each agent owns a separate set of files and no two agents edit the same code.",
+      "why_wrong": "File ownership prevents overwrites in a shared directory and conflicts at merge. Here each worktree already keeps other agents' edits out of a test run, and the same commit passes when no other agent is running.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S131", "S133"]
+    },
+    {
+      "point": "Put a lock around the integration suite, so that only one agent runs it at a time and the others wait for their turn.",
+      "why_wrong": "It stops the interference, but agents spend most of their time in the suite, so added agents would mostly wait and the list would not finish sooner.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees.md"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Building a C compiler with parallel Claudes",
+      "url": "https://www.anthropic.com/research/building-c-compiler"
+    }
+  ],
+  "avoid": [
+    "Correct option: decided by two facts together. The same commit passes when no other agent runs, and every worktree on the one host holds the same committed settings file. Do not state in the stem that the database or the cache is shared.",
+    "Correct option: S205 names shared state between runs as a cause of correlated failures and asks for a clean environment for each run; it speaks of evaluation trials. S220 gives each parallel agent its own container. Neither source describes this exact incident, so the explanation must not say that one does.",
+    "Wrong option (full clones): ruled out by the committed settings file, which a clone also holds. Right if the failures were git errors from the shared .git directory.",
+    "Wrong option (file ownership): ruled out by what a worktree isolates and by the same commit passing alone. Right if pull requests conflicted at merge, or if the agents shared one directory. Do not add a sentence saying that no two agents edited the same file.",
+    "Wrong option (lock around the suite): ruled out because agents spend most of their time in the suite and the team adds agents to finish sooner. Right if the suite were a small part of each agent's work.",
+    "The CPU and memory sentence is needed: without it, an overloaded host would also explain the failures, and containers on that host would not help.",
+    "Not offered, about as good as the correct option: a separate database name and cache prefix for each worktree, or a separate cloud environment or CI runner for each suite run.",
+    "Not offered: retrying failed tests. It is a weak move that hides the interference.",
+    "Do not name worktree settings, ports, or default values, and do not decide by them.",
+    "Keep apart from 8.1-001 (all agents fix the same first error), 8.1-003 (conflicts at merge and a broken main branch), and 1.1-005 (threads that write to one shared directory)."
+  ]
+}

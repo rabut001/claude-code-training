@@ -1,0 +1,83 @@
+{
+  "id": "ccdvp-og-3.2-007",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "long-running-agent",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "An agent works for days at a time, and its code calls the Messages API directly. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls. For many hours, every query succeeded but returned no more than the key's normal use for that time of day, so no alert fired. The next day, the same query showed use far above the alert level from the first hour.",
+  "keep": [
+    "The agent's own code calls the Messages API directly.",
+    "The monitor queries the organization's Usage and Cost Analytics API every minute and alerts on the tokens of the agent's API key in any one hour.",
+    "For many hours, every query succeeded but returned no more than the key's normal use for that time of day, so no alert fired; the next day, the same query showed use far above the alert level from the first hour."
+  ],
+  "withhold": [
+    "That the usage data of this API arrives late.",
+    "That asking more often, or for finer detail, does not make the data newer."
+  ],
+  "question": "Which change would best let the alert fire within minutes when this happens again?",
+  "tests": "Anomalous usage and alerting: an alert is only as fast as the data that it reads, so drive it from the usage reported with each response, not from an organization-wide report that is filled later.",
+  "correct": [
+    {
+      "point": "Add up the usage field of each API response in the agent's code, and alert on the recent rate, so that the check follows each call.",
+      "basis": [
+        "S42",
+        "S43",
+        "S24"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Request the usage in one-minute buckets instead of hourly ones, so that a sudden rise is not hidden inside a longer period.",
+      "why_wrong": "Smaller buckets give finer detail of the same data. They do not arrive sooner.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S42"
+      ]
+    },
+    {
+      "point": "Compare the key's tokens with its usual level for that time of day, so that an unusual rise is recognized at a lower level of use.",
+      "why_wrong": "While the agent was stuck, the queries returned no more than the key's normal use for that time of day, so this comparison would have found nothing unusual either. It reads the same data.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S42"
+      ]
+    },
+    {
+      "point": "Query the cost data of the same API instead, since repeated expensive calls show up in the spending before they stand out in the tokens.",
+      "why_wrong": "The cost data is no fresher than the usage data, so spending does not show up there first.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S42"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Usage and Cost Analytics API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md"
+    },
+    {
+      "title": "Claude API: Streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (one-minute buckets): fails because finer is not fresher. Right if short spikes were lost in an hourly total. This is the most tempting option.",
+    "Wrong option (usual level for the time of day): fails because the returned use was not above normal for that time of day. Right if the queries had returned more than normal, but too little to reach the alert level. So the stem must say what the returned use is compared with, and not only that it was below the alert level.",
+    "Wrong option (cost report): fails because its data is no fresher. Right if the team wanted to reconcile spending.",
+    "Not offered: moving the monitor to the legacy Usage and Cost API. Its data usually appears within about 30 minutes, and only for periods that have ended [S43], so it cannot meet 'within minutes' in the question.",
+    "Not offered, limits and not alerts (6.1): a budget for a session, or a maximum number of turns.",
+    "Not offered: asking the API more often. It is already queried every minute.",
+    "Do not say in the stem that the usage data lags, and do not give a number of hours."
+  ]
+}

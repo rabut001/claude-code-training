@@ -1,0 +1,93 @@
+{
+  "id": "ccdvp-og-2.4-008",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "knowledge-assistant",
+  "material": "incident",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "best-approach",
+  "situation": "A parts supplier's support application searches an index once, then calls Claude to answer a customer who is waiting. The target for time to first token leaves room for one more model turn, but not for several. Most questions are about the manuals, a large collection that is seldom revised, and one search usually finds the answer. The rest ask for a part's stock or price. A weekly job fills the index from the manuals and from the stock and pricing service. In wrong answers about stock and prices, the search had found the right part's record, and Claude repeated it exactly. For parts that sell fast or are often repriced, answers go wrong within minutes of a run; for the other parts, they stay right until the next run.",
+  "keep": [
+    "One index, filled by one weekly job, holds both the manuals and the part records that come from the stock and pricing service.",
+    "Most questions are about the manuals, a large collection that is seldom revised, and one search usually answers them.",
+    "A customer waits for the answer; the target for time to first token leaves room for one more model turn, but not for several.",
+    "The retrieved record was the right part's, and Claude repeated it exactly.",
+    "For parts that sell fast or are often repriced, answers go wrong within minutes of a run; for the other parts, they stay right until the next run."
+  ],
+  "withhold": [
+    "That the part records in the index are out of date, or any word such as stale or outdated.",
+    "That the manuals and the part records need different ways of retrieval.",
+    "That agentic search is slower than a prepared index, and that a reranker only reorders what the index holds."
+  ],
+  "question": "Which change best addresses these errors?",
+  "tests": "Retrieval architecture: an index returns what was true when it was built, so values that change all the time are read from their source at answer time, while a large, stable collection stays in the prepared index, which answers fast.",
+  "correct": [
+    {
+      "point": "Read stock and prices from the service when a question asks for them, for example through a tool, and keep only the manuals in the index.",
+      "basis": [
+        "S70",
+        "S202"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Replace the index with agentic search, and have Claude explore the manuals and the service step by step until it finds the answer.",
+      "why_wrong": "It would correct stock and prices, but it also moves the manual questions, which are most of the traffic and are already answered well by one search, to exploration at runtime. Exploring step by step adds a model turn for each step, and time to first token has room for only one more.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S202"
+      ]
+    },
+    {
+      "point": "Split the weekly job, and index the stock and price records again every hour while the manuals stay on the weekly run.",
+      "why_wrong": "For parts that sell fast or are often repriced, the errors start within minutes of a run, so they would come back within minutes of every hourly run. Mainly the other parts gain, and their answers are already right.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Retrieve more candidates for stock and price questions, and add a reranker that prefers the most recently updated records.",
+      "why_wrong": "A reranker only reorders what the first search returned from the index. The search already returned the right part's record, and no newer value is in the index to be ranked higher.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Customer support agent（使い方の例）",
+      "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat.md"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (agentic search for everything): ruled out by the traffic, which is mostly manual questions that one search answers, and by the time to first token, which has no room for several model turns. Right if most questions needed several dependent searches, or if the whole collection changed all the time and nobody was waiting.",
+    "Wrong option (hourly indexing of the part records): ruled out by the errors that start within minutes of a run for parts that sell fast or are often repriced. Right if the values changed on a schedule, such as a nightly price list.",
+    "Wrong option (reranker that prefers recent records): ruled out by what a reranker does. Right if the index held several versions of each record and an old one was ranked first.",
+    "The correct option adds one tool call and one model turn, and only for stock and price questions; the room in time to first token covers it. Do not write that this is why the room matters.",
+    "Not offered, about as good as the correct option: application code that finds the part number and reads the service before it calls Claude.",
+    "Not offered, about as good but more work: updating the index on every order and price change, through a stream of change events.",
+    "Not offered: sending customers to a web page for stock and prices. It removes the wrong answers by no longer answering the question.",
+    "Do not give the size of the collection, the length of the target or an error rate; no figure decides the answer.",
+    "Do not name the cause in the question or in an option (stale, outdated, old copy).",
+    "Keep apart from ccarp2612-og-3.5-003 (an index built at night): here the job is weekly, and the choice is how to split the knowledge between an index and a live lookup under a response-time target.",
+    "Keep apart from ccdvp-og-2.4-002 (dependent lookups), 2.4-006 (a small handbook in the prompt), 2.4-007 (work at query time) and 4.1-001 (an old value in a citation)."
+  ]
+}

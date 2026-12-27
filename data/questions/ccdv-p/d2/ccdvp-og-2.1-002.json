@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.1-002",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.1 Reliability Engineering for Claude Services",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "A web application calls Claude synchronously, with a long timeout and several retries with exponential backoff. During a platform outage, almost every call timed out. Each request held a server thread until its last retry failed, so in time no threads were left. Even pages that do not use Claude stopped responding. Which change best keeps the application responsive during such an outage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Put a circuit breaker around the Claude calls, so that after repeated failures new calls fail immediately, and a test call decides when to resume.",
+        "note": "When failures continue, failing at once frees the threads, and a test call detects recovery without holding up users."
+      },
+      {
+        "id": "b",
+        "text": "Add random jitter and lengthen the backoff, so that retries from many threads do not reach the platform at the same moment.",
+        "note": "Longer waits between attempts hold each thread for longer, so the threads run out sooner."
+      },
+      {
+        "id": "c",
+        "text": "Raise the retry limit for the Claude calls, so that more of the requests last until the platform has recovered from the outage.",
+        "note": "Each request would hold its thread through more timeouts while the platform is still down."
+      },
+      {
+        "id": "d",
+        "text": "Switch the calls to streaming, so that users see the first part of each answer before the whole response is complete.",
+        "note": "The calls time out without an answer, so there is no first part to show."
+      }
+    ],
+    "explanation": "Retries with backoff suit short failures; in a long outage, a circuit breaker stops the calls from using up the application's threads."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ある Web アプリケーションは、長いタイムアウトを設定し、指数バックオフによる数回の再試行を伴う同期処理で Claude を呼び出しています。プラットフォームの障害時に、ほぼすべての呼び出しがタイムアウトしました。各リクエストは最後の再試行が失敗するまでサーバーのスレッドを占有したため、やがて空きスレッドがなくなりました。Claude を使わないページまで応答しなくなりました。このような障害時にもアプリケーションが応答し続けられるようにするうえで、最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "失敗が繰り返された後は新たな呼び出しが即座に失敗し、試しの呼び出しで再開時期を判断するように、Claude の呼び出しをサーキットブレーカーで囲む",
+        "note": "失敗が続くときには即座に失敗させることでスレッドが解放され、試しの呼び出しによってユーザーを待たせずに復旧を検知できます。"
+      },
+      {
+        "id": "b",
+        "text": "多数のスレッドからの再試行が同時にプラットフォームに届かないように、ランダムなジッターを加え、バックオフを長くする",
+        "note": "試行の間の待ち時間を長くすると、各スレッドがより長く占有されるため、より早くスレッドが尽きます。"
+      },
+      {
+        "id": "c",
+        "text": "より多くのリクエストがプラットフォームの障害からの復旧まで続くように、Claude の呼び出しの再試行回数の上限を引き上げる",
+        "note": "プラットフォームがまだ停止している間に、各リクエストはさらに多くのタイムアウトを経るまでスレッドを占有することになります。"
+      },
+      {
+        "id": "d",
+        "text": "応答全体が完成する前にユーザーが各回答の最初の部分を見られるように、呼び出しをストリーミングに切り替える",
+        "note": "呼び出しは回答を返さずにタイムアウトするため、表示できる最初の部分がありません。"
+      }
+    ],
+    "explanation": "バックオフを伴う再試行は短時間の障害に適しています。長時間の障害では、サーキットブレーカーが、呼び出しによってアプリケーションのスレッドが使い尽くされるのを防ぎます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Configure Inference hooks",
+      "url": "https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

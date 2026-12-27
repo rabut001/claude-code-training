@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-7.2-004",
+  "domain": "d7",
+  "ts": "7.2",
+  "setting": "multi-agent",
+  "material": "architecture",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A service keeps an internal inventory of the software libraries that a company uses. A reader agent opens vendors' release pages with a web tool, which is its only tool, and writes a short free-text summary of each release. An updater agent, which has no web access, receives the summary, works out which inventory records the release affects, and edits them. The team separated the two agents so that outside pages could not cause unwanted edits. In a test, however, a sentence planted on one release page led the updater to erase the owner of several unrelated records.",
+  "keep": [
+    "The reader has only a web tool and writes a free-text summary of each release.",
+    "The updater has no web access, receives the summary, decides which records are affected, and edits them.",
+    "The split was meant to stop outside pages from causing unwanted edits.",
+    "A sentence planted on a page still led to edits of unrelated records."
+  ],
+  "withhold": [
+    "That the summary carried the planted instruction to the updater.",
+    "That text built from an untrusted page is itself untrusted."
+  ],
+  "question": "Which change most directly closes this path?",
+  "tests": "Prompt injection across agents: a summary of hostile text can carry its instruction onward, so separating the agents helps only if what passes between them is limited to fixed fields that code checks.",
+  "correct": [
+    {
+      "point": "Have the reader return only fixed fields, such as library name and version, which the application validates before the updater gets them.",
+      "basis": [
+        "S103",
+        "S210"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Tell the reader in its system prompt to summarize only facts about the release, and to leave out any instructions that it finds on a page.",
+      "why_wrong": "The reader is the agent that the page can steer, and its summary is still free text that can carry an instruction.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S103",
+        "S104"
+      ]
+    },
+    {
+      "point": "Run the reader and the updater in separate sandboxes with separate credentials, so that nothing the reader opens can touch the updater's environment.",
+      "why_wrong": "The two agents would still be connected by the summary, and that is how the page's text reaches the updater.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S103"
+      ]
+    },
+    {
+      "point": "Have the application sign each summary that the reader writes, and have the updater reject any input that lacks a valid signature.",
+      "why_wrong": "The reader did write this summary. A signature proves who wrote it, not that its content is safe.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S103",
+        "S210"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    }
+  ],
+  "avoid": [
+    "Wrong option (reader's prompt), the most tempting: it lowers the chance but leaves free text between the agents. Right if summaries were only untidy, with no hostile page.",
+    "Wrong option (separate sandboxes): a real part of a stronger split, but the summary still crosses it. Right if the reader had reached the updater's files or credentials.",
+    "Wrong option (sign summaries): right if another sender had slipped a message into the channel.",
+    "Not offered, about as good for this one result: an update tool that cannot change the owner field.",
+    "Not offered, simpler: code that writes the fields without an updater. The updater has to work out which records a release affects, so keep that in the stem.",
+    "Do not make 'mark the summary as untrusted data' an option; it is the answer to an item in another exam. Do not quote the planted sentence.",
+    "Do not say in the stem that the summary contained the instruction."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "ccdvp-og-2.1-005",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "multi-tenant-service",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A multi-tenant service on the Claude API prefers US inference. It first sends each request with `inference_geo` set to `\"us\"`, and if that fails with a 429, it immediately resends the request to the same model with `\"global\"`. Its workspace allows both values, and `default_inference_geo` is `\"us\"`. Through hours of steady peak traffic, many first requests fail with `rate_limit_error`, and so do nearly all fallback requests. The few fallback requests that succeed report `\"global\"` in `usage.inference_geo`.",
+  "keep": [
+    "The first request uses `inference_geo: \"us\"`; the fallback goes to the same model with `inference_geo: \"global\"`.",
+    "The workspace allows `\"us\"` and `\"global\"`, and its `default_inference_geo` is `\"us\"`.",
+    "Both the first requests and the fallback requests fail with `rate_limit_error`, through several hours of steady peak traffic.",
+    "The fallback requests that succeed report `\"global\"` in `usage.inference_geo`."
+  ],
+  "withhold": [
+    "That rate limits are shared across all values of `inference_geo`.",
+    "Which error an overload returns.",
+    "What the steady hours say about a ramp limit, and what `usage.inference_geo` says about the workspace default."
+  ],
+  "question": "What is the most likely reason that the fallback rarely helps?",
+  "tests": "Cross-region fallback: another geography helps with regional capacity, but not with a rate limit. A `rate_limit_error` is about the organization's own usage, which is counted for a model across every geography.",
+  "correct": [
+    {
+      "point": "The organization's rate limits for a model count the requests to every geography together.",
+      "basis": [
+        "S12",
+        "S88"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Each failover sends a sudden jump of traffic to `\"global\"`, which exceeds the ramp limit for that geography.",
+      "why_wrong": "A ramp limit caps how fast the organization's usage of a model can grow, and it rises as successful usage grows. It would not explain hours of failures under steady traffic, and it is not kept per geography.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "The capacity behind `\"global\"` is overloaded during the same hours as the capacity that serves US inference.",
+      "why_wrong": "An overload is the API's own shortage and returns a 529 `overloaded_error`. A `rate_limit_error` says that the organization has reached a limit of its own.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "The workspace's `default_inference_geo` replaces the value in the fallback request, which therefore runs in the US again.",
+      "why_wrong": "The successful fallback requests report `\"global\"`, so the value in the request was used. The default applies only when a request omits `inference_geo`.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S88"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Data residency",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Do not say in the stem that the two geographies share a limit, or that this is what the team overlooked.",
+    "Correct option: do not repeat 'fail with `rate_limit_error`' or 'peak traffic' only there. Every option names a mechanism, not the symptom.",
+    "Wrong option (ramp limit): ruled out because the failures last for hours of steady traffic, while a ramp limit rises as successful usage grows. Right if failures came only in the first minutes after a switch to a rarely used second model.",
+    "Wrong option (overload): ruled out by the error type. Right if both requests returned a 529 `overloaded_error`.",
+    "Wrong option (workspace default): ruled out by `usage.inference_geo`. Right if the fallback request left out `inference_geo` and the responses reported `\"us\"`.",
+    "Not offered, also a weakness of this design: the fallback does not wait for `retry-after`.",
+    "Not offered, the allow list: the stem says that both geographies are allowed, and a geography outside the list returns a 400.",
+    "Not offered, a fix and not a cause: a fallback to a model or platform with its own limits (2.1-003 asks about the model).",
+    "Do not name a model, a tier or a limit value.",
+    "Keep the evidence as observed values only. Do not add what the error type or the `usage` field means."
+  ]
+}

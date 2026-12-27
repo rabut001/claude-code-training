@@ -1,0 +1,84 @@
+{
+  "id": "ccdvp-og-7.1-001",
+  "domain": "d7",
+  "ts": "7.1",
+  "setting": "background-jobs",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A nightly job starts a Managed Agents session that processes supplier invoices. The agent updates draft records, which the team can restore, and sends payouts through a payment tool. A person must approve every payout before it is sent. Every tool is configured with `\"permission_policy\": {\"type\": \"auto\"}`. When a call pauses for approval, the job's client sends it to a finance approver and waits for the decision. Last week, a payout was sent that the approver had never seen.",
+  "keep": [
+    "A person must approve every payout before it is sent.",
+    "Every tool uses the `auto` policy.",
+    "The client already sends paused calls to a finance approver and waits for the decision.",
+    "Changes to draft records can be restored."
+  ],
+  "withhold": [
+    "That under `auto` the server evaluates each call and can allow it without a pause.",
+    "That an allowed call reaches no person."
+  ],
+  "show": [
+    "\"permission_policy\": {\"type\": \"auto\"}"
+  ],
+  "question": "Which change best ensures that a person approves every payout?",
+  "tests": "Approval gate for an irreversible action: an automatic review that can allow a call is not a person who approves it. The payout tool must always wait for a person, whatever the review concludes; tools whose effects can be undone can keep the automatic review.",
+  "correct": [
+    {
+      "point": "Set the payment tool's policy to `always_ask`, so that each payout waits for the approver, and leave the other tools on `auto`.",
+      "basis": [
+        "S99",
+        "S103"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "State in the system prompt that every payout needs a person's approval, so that payout calls under `auto` pause for the approver.",
+      "why_wrong": "Under `auto`, the server still decides, so it can allow a payout without a pause. An instruction lowers the chance; it does not guarantee a person's decision.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S99",
+        "S104"
+      ]
+    },
+    {
+      "point": "Have the payment tool compare each payout with its invoice and reject any mismatch, so that an incorrect payout cannot be sent.",
+      "why_wrong": "A payout that matches its invoice is still sent with no person's approval, which the team requires for every payout.",
+      "kind": "judgment",
+      "trap": "control-for-other-property",
+      "basis": []
+    },
+    {
+      "point": "Have the client alert the approver when a payout call appears in the session's events, so that the approver can interrupt the session.",
+      "why_wrong": "An allowed call runs without waiting, so the money can be gone before the approver reacts. An interrupt does not undo what was already sent.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": [
+        "S103"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Permission policies",
+      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies.md"
+    },
+    {
+      "title": "Managed Agents: Secure your deployment",
+      "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (system prompt): ruled out because the server can still allow the call under `auto`. Right if a person's approval were a preference and a few misses were acceptable.",
+    "Wrong option (invoice match): ruled out by the requirement that a person approves every payout. Right if the requirement were that each payout matches its invoice.",
+    "Wrong option (alert and interrupt): ruled out because the approval must come before the payout. Right for calls whose effects can be reversed.",
+    "Not offered, meets the requirement at a similar or higher cost: `always_ask` on all tools, or taking the payment tool away from the agent so that finance sends payouts.",
+    "Do not write that the client pauses every call; it handles only the calls that the platform pauses.",
+    "Not about too many approvals (CCAR-P 2612 sample 3), and no amount limit. Here the approval is missing."
+  ]
+}

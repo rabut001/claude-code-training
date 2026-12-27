@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-1.2-003",
+  "exam": "ccdv-p",
+  "domain": "d1",
+  "subdomain": "1.2 Durable Execution and State Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "d"
+  ],
+  "en": {
+    "question": "An Agent SDK agent takes a list of equipment faults, each with an ID, and opens service requests in a vendor's system through a custom tool. Each request there can carry a reference that the caller supplies, and a search by reference finds new requests immediately. After a worker crashed, a new one resumed from the saved transcript, which ended with the tool call and no result. The vendor then had two requests for one fault, from just before and after the crash. Which change best prevents both duplicate and missing requests after a crash?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have the tool write each result to durable storage before returning it, so that a resumed run can see every request already opened.",
+        "note": "A crash can still come after the vendor opens the request and before the result is written."
+      },
+      {
+        "id": "b",
+        "text": "When a run resumes, record any call without a result as completed, so that the agent goes on without sending the same request again.",
+        "note": "If the crash came before the request reached the vendor, that fault would never get one."
+      },
+      {
+        "id": "c",
+        "text": "Give each run a lock that only one worker can hold, and make a new worker obtain the lock before it resumes the run.",
+        "note": "The first worker had already crashed, so the two workers never ran at the same time."
+      },
+      {
+        "id": "d",
+        "text": "Have the tool use the fault's ID as the reference, and search the vendor's system for it before opening any request.",
+        "note": "A missing result does not show whether the action happened, so the resumed run must check the system where it would have happened."
+      }
+    ],
+    "explanation": "An external action and the record of it are two separate writes. Because a crash can fall between them, check the target system before repeating the action."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "ある Agent SDK のエージェントは、それぞれ ID の付いた機器の不具合の一覧を受け取り、カスタムツールを通じてベンダーのシステムに修理依頼を作成します。そのシステムの各依頼には呼び出し側が指定する参照番号を付けられ、参照番号による検索では、新しい依頼もすぐに見つかります。ワーカーがクラッシュしたあと、新しいワーカーが保存済みの会話記録から再開しました。その記録はツール呼び出しで終わり、結果がありませんでした。そのあとベンダー側には、1つの不具合に対して、クラッシュの直前と直後に作成された2件の依頼がありました。クラッシュ後の依頼の重複と漏れの両方を防ぐうえで、最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "再開した実行が、すでに作成された依頼をすべて確認できるように、ツールが各結果を返す前に永続ストレージへ書き込む",
+        "note": "ベンダーが依頼を作成したあと、結果を書き込む前にクラッシュすることは依然としてあり得ます。"
+      },
+      {
+        "id": "b",
+        "text": "エージェントが同じ依頼を再送せずに先へ進むように、実行を再開するとき、結果のない呼び出しはすべて完了として記録する",
+        "note": "依頼がベンダーに届く前にクラッシュした場合、その不具合に対する依頼は作成されないままになります。"
+      },
+      {
+        "id": "c",
+        "text": "各実行に1つのワーカーだけが保持できるロックを設け、新しいワーカーには、その実行を再開する前にロックを取得させる",
+        "note": "最初のワーカーはすでにクラッシュしていたため、2つのワーカーが同時に動いたことはありません。"
+      },
+      {
+        "id": "d",
+        "text": "ツールが不具合の ID を参照番号として使い、依頼を作成する前に、その番号をベンダーのシステムで検索する",
+        "note": "結果がないことからは操作が行われたかどうかは分からないため、再開した実行は、その操作が行われる先のシステムを確認する必要があります。"
+      }
+    ],
+    "explanation": "外部への操作とその記録は、別々の2回の書き込みです。その間にクラッシュすることがあるため、操作を繰り返す前に対象のシステムを確認します。"
+  },
+  "references": [
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    },
+    {
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "ccdvp-og-1.1-007",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "multi-agent",
+  "material": "requirement",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A service built on the Agent SDK investigates outages. A main agent starts several subagents, each with its own suspected cause. While they are all still working, one that finds evidence against another's cause must be able to challenge that subagent, which must answer from its work so far. A prototype, run in an interactive terminal session, did this with an agent team. Agent teams are enabled in the service too, but its traces show ordinary subagents that send their results only to the main agent. The subagents' definition lists `Read`, `Grep`, and `Bash` as their `tools`.",
+  "keep": [
+    "A service on the Agent SDK; the prototype ran in an interactive terminal session.",
+    "While all are still working, one subagent must challenge another, which must answer from its own work so far.",
+    "Agent teams are enabled in the service, but the traces show ordinary subagents that send results only to the main agent.",
+    "The definition lists `Read`, `Grep`, and `Bash` as `tools`."
+  ],
+  "withhold": [
+    "That teammates are spawned only in an interactive session.",
+    "That ordinary subagents can message each other.",
+    "What a fork inherits, and how a workflow passes results on."
+  ],
+  "question": "Which design makes this exchange possible in the service?",
+  "tests": "Inter-agent communication: choose the shape by who must answer whom, and when. Teammates need an interactive session. In an Agent SDK session, named subagents that have `SendMessage` can message each other while they work; forks and workflow agents only return a result.",
+  "correct": [
+    {
+      "point": "Have the main agent name each subagent, and give the subagents `SendMessage` and the names of the others.",
+      "basis": [
+        "S131",
+        "S147"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep the agent team, and set `teammateMode` to `in-process` so that teammates run without terminals of their own.",
+      "why_wrong": "`teammateMode` only chooses how teammates are displayed. In Agent SDK sessions, Claude does not spawn teammates at all.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S131"
+      ]
+    },
+    {
+      "point": "Start each subagent as a fork, so that it begins with the main agent's full conversation.",
+      "why_wrong": "A fork copies the conversation as it is at the start. What the others find later does not reach it, and only its final result goes back.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S147"
+      ]
+    },
+    {
+      "point": "Use a dynamic workflow whose second phase has agents review the findings of the first phase.",
+      "why_wrong": "The script passes on the results of agents that have finished, so nobody is challenged while still working on a cause.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S132"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
+    },
+    {
+      "title": "Claude Code: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents.md"
+    },
+    {
+      "title": "Claude Code: Dynamic workflows",
+      "url": "https://code.claude.com/docs/en/workflows.md"
+    }
+  ],
+  "avoid": [
+    "Evidence and inference: teams are enabled, yet ordinary subagents start, so the difference from the prototype is the kind of session. The exchange must then run between ordinary subagents, and their `tools` lack the one for messages.",
+    "Wrong option (teammateMode), the most tempting: fails because no teammates exist in this session to display. Right to keep teammates in one terminal when an interactive session opens them in split panes.",
+    "Wrong option (forks): fails because the evidence turns up after the start. Right if each subagent needed the long discussion that the main agent had already had, and no contact with the others.",
+    "Wrong option (workflow): fails because of the timing: the challenge must come while both are working, and the same subagent must answer. Right if findings had to be cross-checked after each investigation ended.",
+    "Not offered: asking the main agent for teammates in the prompt. Claude might then name the subagents, and named subagents can message each other.",
+    "Not offered: having the main agent relay messages. It could be made to work and is a weaker form of the correct design.",
+    "The service must have agent teams enabled in the stem: Claude can name a subagent in a session that starts with agent teams enabled.",
+    "Opposite answer to 8.1-004 (the same steps on many files: a script holds the plan). Do not decide by token cost or by the number of agents. Explain `SendMessage` and `teammateMode` in the notes; neither is in the guide."
+  ]
+}

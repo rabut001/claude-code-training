@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.2-002",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.2 Scale and Throughput Management",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "c"
+  ],
+  "en": {
+    "question": "A service puts document jobs in a queue. Each worker takes one job, calls Claude, and retries rate-limit errors with exponential backoff. When the queue grows, an autoscaler adds workers. At the daily peak, many more workers are running than at other times, but jobs finish no faster than before the workers were added, and most calls return rate-limit errors. The queue empties every evening. Which change best handles the peak?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the autoscaler's maximum number of workers, so that enough of them are running to finish the queue during the peak.",
+        "note": "Many more workers already finish jobs no faster, so adding others would only produce more rejected calls."
+      },
+      {
+        "id": "b",
+        "text": "Shorten the backoff between retries, so that workers use the available capacity as soon as the rate limit allows more calls.",
+        "note": "Most calls are already rejected, so there is no idle capacity for faster retries to use."
+      },
+      {
+        "id": "c",
+        "text": "Limit the number of calls in progress to what the rate limit can sustain, so that the remaining jobs wait in the queue for their turn.",
+        "note": "When an external limit sets the pace, admit only the work it can sustain and let the queue absorb the peak."
+      },
+      {
+        "id": "d",
+        "text": "Give each worker its own queue, so that workers stop competing with one another for the same jobs during the peak.",
+        "note": "Calls fail at the rate limit, not at the queue, and all workers would still share that limit."
+      }
+    ],
+    "explanation": "Backpressure matches the work in progress to the slowest limit; a queue can then hold the excess, as long as the peak ends."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "あるサービスは、文書を処理するジョブをキューに入れています。各ワーカーはジョブを1つ取り出して Claude を呼び出し、レート制限エラーが返ると指数バックオフで再試行します。キューが長くなると、オートスケーラーがワーカーを追加します。毎日のピーク時には、ほかの時間帯よりはるかに多くのワーカーが稼働していますが、ジョブの完了はワーカー追加前より速くならず、ほとんどの呼び出しがレート制限エラーを返します。キューは毎晩空になります。ピーク時の対応として最も適切な変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "ピーク時にキュー内のジョブをすべて完了できるだけのワーカーが稼働するように、オートスケーラーのワーカー数の上限を引き上げる",
+        "note": "すでにはるかに多くのワーカーを稼働させてもジョブの完了は速くなっていないため、さらに追加しても、受け付けられない呼び出しが増えるだけです。"
+      },
+      {
+        "id": "b",
+        "text": "レート制限が追加の呼び出しを許すとすぐにワーカーが利用可能な処理能力を使うように、再試行の間のバックオフを短くする",
+        "note": "すでにほとんどの呼び出しが受け付けられていないため、再試行を速めても使える処理能力の空きがありません。"
+      },
+      {
+        "id": "c",
+        "text": "残りのジョブがキュー内で順番を待つように、同時に実行中の呼び出し数を、レート制限の範囲で続けられる数に制限する",
+        "note": "外部の制限が処理の速さを決めているときは、その制限の範囲で続けられる処理だけを受け入れ、キューでピークを吸収します。"
+      },
+      {
+        "id": "d",
+        "text": "ピーク時にワーカー同士が同じジョブを取り合わないように、各ワーカーに専用のキューを用意する",
+        "note": "呼び出しが失敗するのはキューではなくレート制限の段階であり、すべてのワーカーは引き続きその制限を共有します。"
+      }
+    ],
+    "explanation": "バックプレッシャーは、実行中の処理量を、処理速度を最も強く制約している制限に合わせます。そうすれば、ピークがいずれ終わる限り、超過分をキューに保持できます。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

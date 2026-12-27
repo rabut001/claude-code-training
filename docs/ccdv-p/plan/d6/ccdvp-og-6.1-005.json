@@ -1,0 +1,91 @@
+{
+  "id": "ccdvp-og-6.1-005",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "chat-assistant",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A support assistant holds long conversations with customers and uses prompt caching for the conversation history. The team forecast its cost from a pilot, in which employees typed prepared conversations from a script. In production, the same build serves far more conversations at once, and customers answer on their phones between other tasks. The number of turns per conversation and the tokens per turn match the pilot. However, the cost per conversation is well above the forecast: per turn, `cache_creation_input_tokens` is much higher than in the pilot, and `cache_read_input_tokens` is much lower.",
+  "keep": [
+    "The conversations are long, and the history is cached.",
+    "In the pilot, employees typed prepared conversations from a script; in production, customers answer on their phones between other tasks.",
+    "Production serves far more conversations at once, with the same build.",
+    "Turns per conversation and tokens per turn match the pilot.",
+    "`cache_creation_input_tokens` is much higher and `cache_read_input_tokens` much lower than in the pilot."
+  ],
+  "withhold": [
+    "That a cache entry has a lifetime, that each use refreshes it, and that it expires when nobody uses it.",
+    "That customers leave long gaps between turns, as a finding or as the cause.",
+    "That the number of open conversations does not remove entries from the cache."
+  ],
+  "question": "Which driver should the team add to the forecast model?",
+  "tests": "Cost modeling and forecasting with prompt caching: a cache entry lives for a set time that each use refreshes. With the same turns and tokens, the time between turns decides whether the history is read from the cache or written again, so a forecast needs that time as a driver.",
+  "correct": [
+    {
+      "point": "The time that passes between consecutive turns of the same conversation.",
+      "basis": [
+        "S51",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The number of conversations that are open at the same time.",
+      "why_wrong": "A Claude cache entry ends when it goes unused for its lifetime. Other open conversations do not push it out, and they do not refresh it either, because their histories are different prefixes.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The share of requests that are below the minimum cacheable prompt length.",
+      "why_wrong": "A prompt below the minimum is processed without caching, so both cache fields are 0. Here `cache_creation_input_tokens` rose, so the history is being written to the cache.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The input tokens that the token counting endpoint returns for requests with `cache_control` set.",
+      "why_wrong": "Token counting gives an estimate without using caching logic, even when `cache_control` is present. It cannot show whether tokens will be written or read, and tokens per turn already match.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S56"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Claude API: Optimizing for cost and intelligence",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md"
+    },
+    {
+      "title": "Claude API: Token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (open conversations): the one most likely to be chosen, because many caches drop entries when they are full, and production does have more conversations at once. Right for a forecast of throughput or rate limits.",
+    "Wrong option (minimum length): right if many production requests were short and both cache fields were 0.",
+    "Wrong option (token counting): right if the prompts themselves had grown, or the model had changed.",
+    "Do not write lifetime, expire, idle, pause, gap, or 5 minutes in the question. The scripted pilot and the customers on their phones are given as background, next to the higher number of conversations.",
+    "Keep 'the same build': it shows that the prompts did not change, so a broken prefix is not the cause.",
+    "Not offered: the cache-read share measured in production. It would correct the total, but it is a result and not a driver.",
+    "Not offered: the 1-hour cache duration or keep-alive requests. They lower the cost; the question is about the forecast.",
+    "No prices, multipliers, shares, or calculations.",
+    "Near ccdvp-og-6.2-008 (cause of a slow first request after a quiet period): here the question is which driver the cost forecast lacks."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "ccdvp-og-2.3-005",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "tool-agent",
+  "material": "rollout-plan",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "An agent calls Claude with tools that look up and update records. The team plans to release two changes together: a move to a newer model, and a new rule in the system prompt about the layout of the agent's final report. The rule has nothing to do with the new model. The team evaluated only the version with both changes. Its completion rate, which is the share of tasks that the agent completes, was clearly lower than that of the current version, so the team stopped the release. Both changes are still needed.",
+  "keep": [
+    "The team plans to release two changes together: a move to a newer model, and a new prompt rule about the layout of the final report.",
+    "The rule has nothing to do with the new model.",
+    "The team evaluated only the version with both changes.",
+    "Its completion rate (the share of tasks that the agent completes) was clearly lower than that of the current version, so the team stopped the release.",
+    "Both changes are still needed."
+  ],
+  "withhold": [
+    "That the combined evaluation could not tell the effects of the two changes apart.",
+    "That changes shipped together share one evaluation result and one rollback."
+  ],
+  "question": "Which plan best gets both changes into production without lowering the completion rate?",
+  "tests": "Model version migrations and prompt updates: the effects of changes that ship together cannot be told apart, and one rollback undoes them all. Independent changes are tested and released one at a time.",
+  "correct": [
+    {
+      "point": "Evaluate each change on its own against the current version, address whatever lowers the completion rate, and release the changes one at a time.",
+      "basis": [
+        "S01",
+        "S209",
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Release both changes together to a small share of the tasks first, and widen the release only while the completion rate holds.",
+      "why_wrong": "The combined version is already known to lower the completion rate, so the release would never widen. A small share limits the harm but does not show which change causes the drop.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Add many more tasks to the evaluation, and release both changes together once the combined version passes it.",
+      "why_wrong": "The evaluation already showed a clear drop. More tasks would measure it more exactly, but not show which of the two changes causes it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    },
+    {
+      "point": "Reword the layout rule, so that the new model can follow it more easily, and then release both changes together.",
+      "why_wrong": "Nothing shows that the rule causes the drop. If the model did, no wording of the rule solves it.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
+    },
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Claude Certified Developer – Professional Exam Guide v1.0（2026年11月から有効）",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from two independent changes that were evaluated only together, and from a clear drop that either of them could cause. 'Address whatever lowers the completion rate' fits both causes: a rule can be reworded, and a prompt or a setting can be adapted to a new model.",
+    "Wrong option (small share): ruled out by the drop that the combined version is already known to cause: at any share, the completion rate stays lower until the cause is fixed. Right if a single change were being released and the aim were to limit the harm from an unknown defect.",
+    "Wrong option (larger evaluation): ruled out by the evaluation, which already showed a clear drop but gives one result for two changes. Right if a single change had passed an evaluation that was too small to show its drop.",
+    "Wrong option (reword the rule): ruled out by the unknown cause. Right if a test of the rule alone had shown the drop.",
+    "Not offered, as good: evaluating the four combinations of old and new model with and without the rule.",
+    "Not offered: releasing the new model and giving up the rule. Both changes are still needed.",
+    "Say that the rule has nothing to do with the new model. Prompt changes that a new model needs do ship with it.",
+    "Say that the drop was clear. If it were slight, a larger evaluation would be a sensible next step.",
+    "Use 'completion rate' in the stem and in the options, and say at its first use that it is the share of tasks that the agent completes.",
+    "In the stem, say only that the version with both changes was evaluated. Do not say that the cause is unknown, or that one result cannot show which change causes the drop.",
+    "Do not use a rule about the length of answers: the postmortem in the references describes such a rule.",
+    "Nothing has been released. Do not add a failure in production: a team that saw a clear drop would not have released. The contents of the evaluation belong to 5.1.",
+    "Do not mention cost, refusals or length stops (CCDV-P sample 1)."
+  ]
+}

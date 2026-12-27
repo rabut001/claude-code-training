@@ -1,0 +1,85 @@
+{
+  "id": "ccdvp-og-1.3-006",
+  "domain": "d1",
+  "ts": "1.3",
+  "setting": "document-pipeline",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "A document pipeline uses a framework to call Claude. Each request holds a long reference guide, the same for every document, and one document. Once an hour, workers process the new documents in parallel. To save cost, the team turned on `cache_control` for the guide in the framework's settings, but the cost did not change. In every response from the API, `cache_creation_input_tokens` and `cache_read_input_tokens` are both 0. When an engineer sends the same guide and a document straight to the Messages API, with `cache_control` on the guide, `cache_creation_input_tokens` is high.",
+  "keep": [
+    "The framework makes the calls; `cache_control` for the guide is turned on in its settings.",
+    "Once an hour, workers send the requests for the new documents in parallel.",
+    "Through the framework, both cache fields are 0 in every response.",
+    "The same guide sent directly with `cache_control` gives a high `cache_creation_input_tokens`."
+  ],
+  "withhold": [
+    "That the framework's requests do not carry the marker.",
+    "What it means when both fields are 0.",
+    "That a prefix that does not match, or an entry that has expired, still shows a write."
+  ],
+  "question": "What is the most likely cause?",
+  "tests": "Framework: a layer can hide what is really sent. If neither a cache write nor a read appears for content long enough to cache, no breakpoint reached the API. A changed prefix, an expired entry, or parallel requests would still show writes.",
+  "correct": [
+    {
+      "point": "The framework leaves the cache breakpoint out of the requests that it sends.",
+      "basis": [
+        "S51",
+        "S200"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "The framework puts text that changes with each document ahead of the guide.",
+      "why_wrong": "The prefix would then never match, but each request would still write an entry, so `cache_creation_input_tokens` would not be 0.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The cache entry for the guide expires in the hour between two runs.",
+      "why_wrong": "Each run would then write the entry again. No write ever appears.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    },
+    {
+      "point": "The parallel requests start before the first response has made the entry available.",
+      "why_wrong": "Such requests miss the entry and each write their own. They would show writes without reads.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ],
+  "avoid": [
+    "Most tempting wrong option: text ahead of the guide that changes. It also blames the framework, and it is the usual reason for a cache that never hits. Right if writes were high and reads were 0.",
+    "Wrong option (expiry): right if the first requests of every run showed a write.",
+    "Wrong option (parallel): right if most requests of a run showed a write.",
+    "The direct call shows that the guide is long enough to cache. Do not offer a prompt below the minimum length, and do not explain why the call is there.",
+    "Do not say in the question text that nothing is written.",
+    "Not offered: cache diagnostics (3.1-004), or logging the request, which is a step and not a cause.",
+    "Keep away from CCDV-F 2612 sample 2, where the only breakpoint follows a question that changes every time.",
+    "Correct option: do not repeat the field name `cache_control`; no other option names a field."
+  ]
+}

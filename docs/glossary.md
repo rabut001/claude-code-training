@@ -47,6 +47,7 @@
 | extended thinking | 英語のまま | 回答前に、モデルが内部の推論に追加の処理を使う機能 |
 | payload | ペイロード | |
 | endpoint | エンドポイント | |
+| route | API ルート | API の文脈。root の「ルート」と同じ問題に出るときは「API ルート（route）」 |
 | schema | スキーマ | |
 | typed contract | 型で定めた契約 | |
 | regression | リグレッション | |
@@ -83,7 +84,7 @@
 | pin a version | バージョンを固定する | |
 | rollout / rollback | 展開 / ロールバック | |
 | staging | ステージング | |
-| graceful degradation | 適切な機能の縮退 | 動詞句は「適切に機能を縮退させる」 |
+| graceful degradation | グレースフルデグラデーション | codex-267 の指定。以前の訳は「適切な機能の縮退」、動詞句は「適切に機能を縮退させる」 |
 | parser / schema validator | パーサー / スキーマバリデーター | |
 | memory file | メモリーファイル | CLAUDE.md などを指す一般名詞 |
 | sampling | サンプリング | |
@@ -200,6 +201,7 @@
 | progressive discovery | 段階的な探索 | |
 | snapshot | スナップショット | |
 | recall | 再現率 | 検索や評価の文脈 |
+| recall@k | Recall@k | 訳さない（ユーザー）。recall@10 は「Recall@10」。単独の recall は「再現率」 |
 | handoff | 引き継ぎ | |
 | rubric | 評価基準 | |
 | checkpoint | チェックポイント | |
@@ -284,9 +286,9 @@
 | formatter | フォーマッター | |
 | request（API・サービスへの） | リクエスト | 「要求」にしない |
 | version（モデル・ライブラリーの） | バージョン | 「版」にしない。文書のeditionは「版」 |
-| suite（評価用のケースの集まり） | 評価セット | |
+| suite（評価用のケースの集まり） | 評価セット | CCDV-P 5.1-004 は問題別の申し送りに従い「評価スイート」、full suite は「スイート全体」 |
 | control（リスクへの） | 対策 | |
-| provider（モデルの） | モデル提供者 | |
+| provider（モデルの） | モデル提供者 | 「提供会社」は、教育サービスなど別の会社だけに使う |
 | draft decision record | 決定記録の草案 | |
 | draft ADR | アーキテクチャ決定記録（ADR）の草案 | 問題文の初出。以降は「ADR」 |
 | draft SLA | SLA の草案 | |
@@ -335,6 +337,152 @@
 | client library（APIの） | APIクライアントのライブラリー | 顧客を指すclientと区別する |
 | classifier / classifier model | 分類器 | CCAR-P 2612の確認済み7.2-004に合わせる |
 | revert（gitでマージした変更を） | （マージ後に）元に戻す | レビューで作成者に返す「差し戻し」と区別する |
+| workspace-scoped key / Admin API key | （その）ワークスペース用のキー / Admin API キー | 「ワークスペースキー」は、別の古い種類の名前 |
+| coverage（医療保険） | 保険適用 | 「補償」は損害保険の言葉。line coverage＝行カバレッジと区別する |
+| payer（医療保険） | 保険者 | 「支払者」は通じにくい |
+| policy number / exclusions（保険） | 証券番号 / 免責事由 | |
+| referral form / prior authorization | 紹介状 / 事前承認 | 医療保険の文脈 |
+| redline | 赤入れ | 「修正履歴」は、履歴の機能と読める |
+| lookup（注文・記録など） | 照会 | 「検索」だと、探す処理に読める |
+| title / passage / retrieve | 題名 / 一節 / 取得 | search（検索）と一緒に出るとき |
+| retrieval（search と区別するとき） | 取得 | 根拠を取得する過程全体。search は、その中で一節を見つける「検索」の段階 |
+| check / confirm | 検査 / 確認 | 自動の検査を「確認」にしない |
+| hold / pause（支払い） | 保留 | |
+| throttling | 処理速度を落とす制御 | |
+| alert | アラート | |
+| vendor | ベンダー | provider（モデルの）＝モデル提供者と区別する |
+| execution infrastructure | インフラ | harness＝実行基盤、runtime＝実行環境と区別する |
+| output cap | 出力上限 | 平均の出力の要件には使わない |
+| verbatim | 一字一句そのまま | |
+| release gating / binding constraint / tracked（評価） | リリースの可否を判定する / 実際に制約になっている / 評価対象の | |
+| index file | インデックスファイル | 検索の index は「インデックス」 |
+| freight forwarder | 貨物運送取扱業者 | |
+| SRE | SRE | 初出は SRE（サイト信頼性エンジニアリング）と補足する |
+| Yes/No criteria | Yes/No で判定する基準 | Auto mode / Manual mode は既存の行に従い、英語のまま |
+| gap（割合の差） / workload | 差 / ワークロード | workload を「処理」にすると processing と衝突する |
+| backpressure | バックプレッシャー | |
+| hybrid search | ハイブリッド検索 | |
+| agentic search | エージェント型検索 | 公式の日本語版ガイドに合わせる |
+| failover | フェイルオーバー | fallback（フォールバック）と区別する |
+| gateway | ゲートウェイ | |
+| autoscaler | オートスケーラー | |
+| supervisor (agent) | スーパーバイザー | 人の上司と読めるときは「スーパーバイザーエージェント」 |
+| evaluation gate | 評価ゲート | |
+| judge model | 採点役のモデル | |
+| masking | マスキング | |
+| trace store | トレースの保存先 | |
+| screening service / verdict | 審査サービス / 判定 | ツール呼び出しの審査の文脈 |
+| customer lookup tool | 顧客検索ツール | CCDV-P 7.1-002 の問題別の申し送り。注文・記録などの lookup＝照会と区別する |
+| primary model | プライマリーモデル | |
+| precision | 適合率 | 検索や評価の文脈 |
+| false-positive rate | 偽陽性率 | |
+| groundedness | グラウンデッドネス（groundedness） | 問題文の初出だけ英語を添える。2回目からは「グラウンデッドネス」 |
+| confidence interval | 信頼区間 | |
+| standard error | 標準誤差 | |
+| cluster (the standard error) by … | （標準誤差を）…ごとにクラスター化する | 統計の文脈 |
+| paired comparison | 対応のある比較 | |
+| branch ruleset | ブランチルールセット | GitHub の保護の設定 |
+| Cohen's kappa | コーエンのカッパ係数 | 2回目からは「カッパ係数」 |
+| stratified sample | 層化サンプル | |
+| cascade / router | カスケード / ルーター | モデルの使い分けの設計 |
+| BM25 | BM25 | 補足だけで説明する |
+| retriever | 検索器 | |
+| tool search tool | ツール検索ツール | |
+| toolset | ツールセット | MCP コネクターの設定 |
+| intent（会話の分類） | 意図 | 決済の intent＝インテントと区別する |
+| noise（コードレビュー） | ノイズ | 指標の意味は問題の原文に書かれている範囲だけ訳す |
+| grader | 採点役 | |
+| code reviewer | コードレビュアー | |
+| coding agent | コーディングエージェント | |
+| caller | 呼び出し側 | サービスやコードの呼び出しの文脈 |
+| effort sweep | effort の設定を一通り試すこと | |
+| request handler | リクエストハンドラー | |
+| persistent disk | 永続ディスク | |
+| shared session store | 共有セッションストア | |
+| sandbox | サンドボックス | |
+| contextual embeddings | コンテキスト付き埋め込み | |
+| contextual BM25 | コンテキスト付き BM25 | |
+| agreement（採点） | 一致度 | 人のラベルや判定との一致の度合い |
+| thinking | 思考 | extended thinking、adaptive thinking は既存の行に従う |
+| lead agent | リードエージェント | |
+| backlog | バックログ | メッセージキューの文脈 |
+| mapping rule | マッピングルール | データ移行の文脈 |
+| tracer | トレーサー | トレースを記録する仕組み |
+| best effort | ベストエフォート | |
+| orchestration service | オーケストレーションサービス | |
+| main agent | メインエージェント | |
+| agent team | エージェントチーム | |
+| message stream | メッセージストリーム | |
+| fork（セッション） | フォーク | |
+| dynamic workflow | 動的ワークフロー | |
+| file checkpointing | ファイルのチェックポイント機能 | |
+| rewind | 巻き戻す / 巻き戻し | restore＝復元する、と区別する |
+| session store | セッションストア | |
+| durable storage | 永続ストレージ | |
+| durable queue | 永続キュー | |
+| permission callback | 権限のコールバック | |
+| shutdown grace period | シャットダウンの猶予期間 | |
+| data feed | データフィード | |
+| memory store | メモリーストア | |
+| handoff note | 引き継ぎメモ | |
+| threshold compaction | しきい値による圧縮 | |
+| orchestrator-workers | オーケストレーター・ワーカー | ワークフローパターン |
+| cache entry | キャッシュエントリー | |
+| cache lifetime | キャッシュの有効期間 | |
+| operator priority | 運用者の優先度 | 指示の優先順位の文脈 |
+| memory tool | メモリーツール | memory store＝メモリーストアと区別する |
+| programmatic tool calling | プログラムによるツール呼び出し | |
+| ramp limit | 使用量の増加速度の制限 | 使用量の水準に対するレート制限と区別する |
+| load balancer | ロードバランサー | |
+| refresh token | リフレッシュトークン | |
+| client credentials flow / authorization code flow | client credentials フロー / authorization code フロー | OAuth のフロー名 |
+| prompt store | プロンプトストア | |
+| metadata | メタデータ | |
+| trace context | トレースコンテキスト | |
+| opaque identifier | 意味を読み取れない識別子 | トレースの識別子などの文脈 |
+| telemetry | テレメトリー | |
+| metric / metrics store | メトリクス / メトリクスストア | |
+| counter / label（メトリクス） | カウンター / ラベル | |
+| cardinality | カーディナリティー | |
+| hash group | ハッシュグループ | |
+| collector | コレクター | テレメトリーの収集処理 |
+| sampler | サンプラー | |
+| baseline | 基準値 | 監視の文脈 |
+| cluster（会話の分析） | クラスターに分ける / クラスター | 動詞 / 名詞。標準誤差のクラスター化と区別する |
+| incident | インシデント | |
+| assertion | アサーション | 評価で必須の手順などを検査するもの |
+| trajectory / reference trajectory | 軌跡 / 基準の軌跡 | エージェントの実行の評価の文脈 |
+| outcome grader | 結果の採点役 | |
+| calibration（採点役の） | 較正 | 確信度の較正と同じ訳語 |
+| test-retest kappa | 再テストのカッパ係数 | |
+| disclaimer | 免責の注意書き | |
+| answer coverage | 回答の網羅率 | |
+| retrieval recall | 検索の再現率 | |
+| saturation / saturated（評価セットの） | 飽和 / 飽和している | |
+| pass@k / pass^k | 英語のまま | `@` と `^` を区別する |
+| allowlist | 許可リスト | |
+| outbound traffic | 外向きの通信 | |
+| package registry | パッケージレジストリー | |
+| release freeze | リリース凍結 | |
+| workload identity federation | ワークロードID フェデレーション | |
+| federation rule | フェデレーションルール | |
+| service account | サービスアカウント | |
+| identity token | ID トークン | |
+| access token | アクセストークン | |
+| subject（トークンの） | サブジェクト | |
+| TLS-terminating proxy | TLS を終端するプロキシ | |
+| red-team exercise | レッドチーム演習 | |
+| port（プログラムの） | 移植する | |
+| worktree | worktree | 英語のまま |
+| fan-out | ファンアウト | |
+| webhook | Webhook | |
+| paging service | 通知サービス | |
+| idle | アイドル状態 | セッションの状態 |
+| managed denylist | 管理された拒否リスト | |
+| drop-in directory | ドロップイン用ディレクトリ | |
+| migration Skill | マイグレーション用の Skill | データベースの移行 |
+| query tuning | クエリーの調整 | |
+| catch rate | 検出率 | 不具合の検出の文脈 |
 | code search | コード検索 | |
 | handler | ハンドラー | |
 | stack trace | スタックトレース | |

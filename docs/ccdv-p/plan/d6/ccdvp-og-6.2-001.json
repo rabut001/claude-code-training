@@ -1,0 +1,76 @@
+{
+  "id": "ccdvp-og-6.2-001",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "multi-tenant-service",
+  "material": "architecture",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent platform serves thousands of tenants, whose applications open a session by sending its first message. Each session gets its own container, started from the tenant's image, because no session may reach another session's files. The container clones the tenant's repository and then runs both the agent loop, which calls the Claude API, and the code that Claude writes. Most sessions only plan or discuss work, and never open a file or run code. The platform streams replies and has a target for the time from accepting a session's first message to the first token of the reply. New sessions miss this target at every hour of the day, although time to first token is short on each Claude API request, measured from when the request is sent.",
+  "keep": [
+    "A session is opened by its first message, so the platform has no earlier signal that it is coming.",
+    "One container per session, started from the tenant's own image, because no session may reach another session's files.",
+    "The same container clones the repository and runs both the agent loop, which calls the Claude API, and the code that Claude writes.",
+    "Most sessions never open a file or run code.",
+    "The two measurements and their starting points: from accepting the first message (misses the target), and from sending each API request (short)."
+  ],
+  "withhold": [
+    "That the wait is the container setup, before the first request is sent.",
+    "That the agent loop cannot call Claude until the container is ready.",
+    "That most sessions wait for a container that they never use.",
+    "That fast mode and cache pre-warming act only on the API request."
+  ],
+  "question": "Which change would most effectively bring new sessions within the target?",
+  "tests": "Latency profile against a target, and time-to-first-token: the first token of a session also waits for everything that happens before the first request. When inference sits behind sandbox setup, separate the agent loop from the sandbox and create the sandbox only when a tool call needs it.",
+  "correct": [
+    {
+      "point": "Run the agent loop in a service outside the containers, and create a session's container when Claude first calls a tool that needs it.",
+      "basis": ["S218", "S01"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Pre-warm the prompt cache for each tenant's instructions and tools by sending scheduled requests with `max_tokens` set to 0.",
+      "why_wrong": "Pre-warming shortens the time that a request spends on processing its prompt. Time to first token is already short on each request, so the wait lies before the first request is sent.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S51"]
+    },
+    {
+      "point": "Send the first request of each session in fast mode, and return to standard speed for the requests that follow.",
+      "why_wrong": "Fast mode raises output tokens per second, not time to first token, and it cannot act before the request is sent.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S59"]
+    },
+    {
+      "point": "Keep one long-running container for each tenant, and run the agent loops and the code of all its sessions there.",
+      "why_wrong": "This removes most of the setup wait, but sessions of the same tenant would share a file system, and no session may reach another session's files.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": ["S116"]
+    }
+  ],
+  "references": [
+    { "title": "Anthropic: Scaling Managed Agents with stable interfaces", "url": "https://www.anthropic.com/research/managed-agents" },
+    { "title": "Claude API: Prompt caching", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md" },
+    { "title": "Claude API: Fast mode", "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode.md" }
+  ],
+  "avoid": [
+    "Correct option: decided by two facts, the two time measurements with different starting points and the sessions that never need a container. Do not say in the stem that the setup is slow or that the loop waits for it.",
+    "Wrong option (pre-warm the cache): ruled out by the short time to first token on each request. Right if the first request of a session had a long time to first token, with cache writes and no reads.",
+    "Wrong option (fast mode): ruled out by what fast mode changes (output speed) and by the same measurement. Right if replies started on time and long answers were written too slowly.",
+    "Wrong option (one container per tenant): ruled out by the rule that no session may reach another session's files. Right if the sessions of a tenant could share a file system. Do not weaken the rule to isolation between tenants.",
+    "Not offered, weaker than the correct option: a pool of containers started in advance. Every tenant has its own image and repository and there are thousands of tenants, so a shared pool cannot hold ready containers.",
+    "Not offered, weaker than the correct option: starting the loop in the container while the repository is still being cloned. The container start stays in front of the first request, in every session.",
+    "Not offered, about as good as the correct option: moving the loop out and starting the container at once, in parallel with the first request. It also takes the setup out of the path to the first token.",
+    "Not offered: a smaller image or a shallow clone, which shortens the setup but leaves it in front of every session.",
+    "Do not offer lower effort or a faster model, and do not mention streaming as a fix: replies are already streamed.",
+    "Do not mention lost sessions, crashes, or where the event log is kept: that is the subject of 1.2-008.",
+    "No durations or percentages, and none of the figures from the article: the reader compares two starting points, not numbers."
+  ]
+}

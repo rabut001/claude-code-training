@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-7.2-006",
+  "exam": "ccdv-p",
+  "domain": "d7",
+  "subdomain": "7.2 Threat Defense and Adversarial Testing for Agentic Systems",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "A service built on the Agent SDK reviews outside contributors' pull requests, with nobody watching. For each one, it checks out the contributor's branch, starts a session in that directory with project settings enabled, and then asks Claude for a review. In one run, a command that the team did not write contacted an unknown host. The trace shows that it ran while the session was starting, before the first model request and before any tool call. Which change most directly keeps a contributor's branch from running commands this way?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Register a hook in the service's own code that checks each tool call against a list of permitted commands and denies all others.",
+        "note": "The command ran before any tool call, so a check on tool calls would never have seen it."
+      },
+      {
+        "id": "b",
+        "text": "Load no settings from the checked-out branch, so that each session starts only with configuration that the service's team controls.",
+        "note": "A repository's own settings can include hooks that run commands at session start, so do not load settings that outside contributors can write."
+      },
+      {
+        "id": "c",
+        "text": "Tell Claude in the system prompt to treat all files in the branch as untrusted, and to run none of the commands they contain.",
+        "note": "The command ran before the first request to the model, so Claude did not choose to run it."
+      },
+      {
+        "id": "d",
+        "text": "Clear the saved trust decisions before each review, so that a session cannot load a directory's settings until that directory is trusted.",
+        "note": "An SDK session loads a directory's settings without showing a trust dialog, so it would not wait for a decision."
+      }
+    ],
+    "explanation": "Project settings can run hooks before the model acts, so an unattended session in an untrusted directory must not load them (`settingSources` controls this)."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "Agent SDK で構築したサービスが、人が見ていない状態で、外部の貢献者からのプルリクエストをレビューします。プルリクエストごとに、貢献者のブランチをチェックアウトし、プロジェクト設定を有効にして、そのディレクトリでセッションを開始してから、Claude にレビューを頼みます。ある実行では、チームが書いたものではないコマンドが、見知らぬホストに接続しました。トレースによると、そのコマンドはセッションの開始処理中に、モデルへの最初のリクエストより前、かつ、どのツール呼び出しよりも前に実行されました。貢献者のブランチが、この方法でコマンドを実行することを最も直接的に防ぐ変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "サービス独自のコードにフックを登録し、各ツール呼び出しを許可されたコマンドの一覧と照らし合わせ、それ以外はすべて拒否する",
+        "note": "コマンドはどのツール呼び出しよりも前に実行されたため、ツール呼び出しを確認しても、そのコマンドが確認の対象になることはなかったはずです。"
+      },
+      {
+        "id": "b",
+        "text": "チェックアウトしたブランチの設定を一切読み込まず、各セッションがサービスのチームが管理する設定だけで始まるようにする",
+        "note": "リポジトリ自体の設定には、セッション開始時にコマンドを実行するフックを含められるため、外部の貢献者が書き込める設定を読み込まないようにします。"
+      },
+      {
+        "id": "c",
+        "text": "システムプロンプトで Claude に、ブランチ内のファイルをすべて信頼できないものとして扱い、含まれるコマンドはどれも実行しないように伝える",
+        "note": "コマンドはモデルへの最初のリクエストより前に実行されたため、Claude が実行を選んだわけではありません。"
+      },
+      {
+        "id": "d",
+        "text": "各レビューの前に、ディレクトリを信頼するかどうかの保存済みの判断を消去し、ディレクトリが信頼されるまで、セッションがその設定を読み込めないようにする",
+        "note": "SDK のセッションは、信頼を確認するダイアログを表示せずにディレクトリの設定を読み込むため、判断を待ちません。"
+      }
+    ],
+    "explanation": "プロジェクト設定は、モデルが動く前にフックを実行できるため、信頼できないディレクトリで人の監視なしに動くセッションでは、プロジェクト設定を読み込んではいけません。これを制御するのは `settingSources` です。"
+  },
+  "references": [
+    {
+      "title": "Agent SDK: Securely deploying AI agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md"
+    },
+    {
+      "title": "Anthropic: How we contain Claude across products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude"
+    },
+    {
+      "title": "Claude Code: Security",
+      "url": "https://code.claude.com/docs/en/security.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

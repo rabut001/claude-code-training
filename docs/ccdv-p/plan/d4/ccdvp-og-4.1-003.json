@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-4.1-003",
+  "domain": "d4",
+  "ts": "4.1",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A support agent calls the Messages API from the application's own agent loop, and looks up orders through an MCP server. Sometimes it tells customers that an order does not exist, although it does. In those runs, Claude's call had the right order number. The MCP server's log shows that the lookup timed out, and that the server returned a result with `isError` set to `true`. In the trace, the user message that the application adds next contains only a `tool_result` block with empty content.",
+  "keep": [
+    "The application's own agent loop sits between the MCP server and the Messages API.",
+    "Claude's call had the right order number.",
+    "The server returned a result with `isError` set to `true` after a timeout.",
+    "After that result, the user message that the application adds contains only a `tool_result` block with empty content."
+  ],
+  "withhold": [
+    "That the agent loop dropped the failure.",
+    "That Claude cannot tell a failed lookup from one that found nothing."
+  ],
+  "question": "Which change corrects the origin of these wrong answers?",
+  "tests": "Origin among tools and agent harness: Claude knows only what the request carries. A failure must reach it as a failure; an empty result reads as 'nothing found'.",
+  "correct": [
+    {
+      "point": "Have the application's agent loop set `is_error` on the `tool_result` block and include the error message.",
+      "basis": [
+        "S63",
+        "S186"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `strict` to `true` on the tool, so that Claude's input always matches the schema.",
+      "why_wrong": "Claude's call was already correct, so a stricter schema changes nothing.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S63"
+      ]
+    },
+    {
+      "point": "Raise `max_retries` in the Anthropic SDK, so that a lookup that times out is sent again.",
+      "why_wrong": "`max_retries` covers requests to the Claude API, not the calls that the application makes to an MCP server.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "Tell Claude in the system prompt to check the order number again when a result is empty.",
+      "why_wrong": "The number was right. Claude still cannot tell a failed lookup from an empty one.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S63"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md"
+    },
+    {
+      "title": "Claude API: Errors",
+      "url": "https://platform.claude.com/docs/en/api/errors.md"
+    }
+  ],
+  "avoid": [
+    "Decided by two records of the same call that disagree: the server reported a failure, and the request to Claude shows an empty result. The failure was lost in the application's agent loop, between the two.",
+    "Wrong option (`max_retries`): the most tempting. Right if the requests to the Claude API were the ones that timed out.",
+    "Wrong option (`strict`): right if the order number were missing or badly formed.",
+    "Wrong option (system prompt): right if Claude had sent a wrong number.",
+    "In the English, write 'the application's agent loop' at the first mention, never a bare 'the loop'.",
+    "Not offered, about as good for some runs: repeating a failed MCP lookup in the application's code. It lowers the number of failures, but the ones that remain still look empty.",
+    "The English follows the approved example for 4.1-003 in review/harder-samples.md."
+  ]
+}

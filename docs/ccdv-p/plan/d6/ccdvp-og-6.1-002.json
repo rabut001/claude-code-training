@@ -1,0 +1,77 @@
+{
+  "id": "ccdvp-og-6.1-002",
+  "domain": "d6",
+  "ts": "6.1",
+  "setting": "chat-assistant",
+  "material": "cost-usage",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "most-effective",
+  "situation": "A chat assistant built on Claude holds long conversations with its users. It uses prompt caching, and it sends the whole conversation with every turn. At first, a larger model answered everything. To cut cost, the team added a router that picks a model for each turn: easy turns go to a smaller model, and the rest stay on the larger one. The smaller model now answers most turns, yet a conversation costs more than before. Usage data show fewer cache reads and more cache writes. Users choose a topic when they start, and some topics rarely need the larger model.",
+  "keep": [
+    "Conversations are long, and the whole conversation is sent with every turn, with prompt caching.",
+    "The router picks a model for each turn.",
+    "The smaller model answers most turns, yet a conversation costs more, with fewer cache reads and more writes.",
+    "Some topics rarely need the larger model."
+  ],
+  "withhold": [
+    "That a cache belongs to one model.",
+    "That a change of model inside a conversation makes the other model process the history again."
+  ],
+  "question": "Which change would most effectively lower the cost?",
+  "tests": "Model routing and caching: each model has its own cache. A change of model in the middle of a long conversation makes the other model process the history as new input, so the choice of model belongs at the start of a conversation.",
+  "correct": [
+    {
+      "point": "Have the router choose a model only at the start of each conversation, and keep that model for all of its turns.",
+      "basis": ["S52", "S174"]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Widen the router's rule for easy turns, so that the smaller model also answers medium turns and only the hardest use the larger one.",
+      "why_wrong": "Conversations would still move between the two models, and each move makes a model process history that it has not cached. The cost rose while the smaller model was already answering most turns.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": ["S52"]
+    },
+    {
+      "point": "Send both models exactly the same system prompt, tools, and history, so that each model can read what the other one cached.",
+      "why_wrong": "A cache is never shared between models, even when the content is identical.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": ["S52", "S174"]
+    },
+    {
+      "point": "Have the router read the whole conversation before each turn, so that fewer turns are sent to the wrong model.",
+      "why_wrong": "Even a router that judges every turn correctly would keep moving the conversation between the two models. Nothing shows that turns were sent to the wrong model.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S52"]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Cache diagnostics",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md"
+    },
+    {
+      "title": "Claude Code: How Claude Code uses prompt caching",
+      "url": "https://code.claude.com/docs/en/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (widen the rule for easy turns): ruled out by the moves between models that remain. Right if each turn were a separate short request with no history.",
+    "Wrong option (identical content for both models): ruled out by the cache being per model. Right if one model were used and its prompt changed between turns.",
+    "Wrong option (router reads the whole conversation): ruled out by the moves between models that remain. Right if answers had become worse because hard turns were taken for easy ones.",
+    "Do not write in the stem that caches are per model or that a switch reads the history again.",
+    "Say that conversations are long. In short ones, switching can pay.",
+    "Not offered, right in part: a longer cache lifetime. It could keep both models' entries alive, but every new turn would still be written by both.",
+    "Not offered, right in part: going back to the larger model for everything. It ends the switching but gives up the saving on simple topics.",
+    "Not offered, both can be defended: an advisor, or a subagent with a short context.",
+    "Not offered, can be defended when few turns fail: the smaller model tries every turn, and a check passes its failures to the larger one. The smaller model's cache would stay in use.",
+    "Official sample CCDV-F 2612 sample 2 is about where to put a breakpoint. No option here moves or adds one."
+  ]
+}

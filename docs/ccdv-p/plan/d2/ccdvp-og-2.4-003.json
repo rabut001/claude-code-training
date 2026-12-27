@@ -1,0 +1,92 @@
+{
+  "id": "ccdvp-og-2.4-003",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "select-n",
+  "situation": "A support assistant answers technicians' questions from equipment manuals. For each question, a search step embeds the question, compares it with the embedded chunks, and passes the 20 with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for questions that contain a part number. A second test set holds questions that no manual answers. For those, the similarity scores of all 20 chunks are low, but Claude still writes a plausible answer from them, although its prompt tells it to say when the manuals have no answer.",
+  "keep": [
+    "The search step uses embeddings only and always passes the 20 best-scoring chunks to Claude.",
+    "Recall@20 is high for questions in words and poor for questions with a part number.",
+    "For questions that no manual answers, all 20 scores are low, and Claude still writes a plausible answer, although its prompt tells it to say when the manuals have no answer."
+  ],
+  "withhold": [
+    "That embeddings can miss exact strings.",
+    "That a reranker cannot add chunks to the list.",
+    "That Claude is never told that the search found nothing useful."
+  ],
+  "question": "Which TWO changes would most effectively address these two failures?",
+  "tests": "Hybrid search and uncertainty declaration: embeddings match meaning and can miss an exact string, which lexical search finds. The scores of the search are evidence that nothing relevant was found; pass that on as a result, so that the assistant can declare the gap instead of filling it.",
+  "correct": [
+    {
+      "point": "Add a BM25 index over the same chunks, and merge its results with the embedding results by rank fusion.",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "When no chunk is relevant enough, return a text result that says nothing was found instead of the chunks.",
+      "basis": [
+        "S67",
+        "S69"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a reranker that scores the 20 chunks against the question and orders them before they reach Claude.",
+      "why_wrong": "A reranker only reorders what the search returned: poor recall@20 means that the right chunk is not among the 20, and weak chunks are still passed on.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Prepend a summary of the whole manual to each of its chunks before the chunks are embedded.",
+      "why_wrong": "The same text on every chunk of a manual does not tell its chunks apart, and an exact part number is still matched only by meaning.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude rate its confidence in each answer, and hold back the answers that it rates low.",
+      "why_wrong": "Claude's rating of its own answer has not been checked against correct answers, and a plausible wrong answer can be rated high; the search scores are the evidence.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (reranker on the 20 chunks): ruled out by the poor recall@20. Right if the chunk were among the 20 but too low in the list. Always say that it scores the 20 chunks: with a longer candidate list, it could raise recall@20.",
+    "Wrong option (manual summary on each chunk): ruled out by how embeddings match and by the failure being limited to part numbers. Do not write 'chunk-specific context', which is a different method that does help.",
+    "Wrong option (self-rated confidence): ruled out because the rating is unproven. Right only if the rating had been shown to agree with human labels.",
+    "Correct options: each one repairs one failure alone; neither needs the other. In the second one, the test is on the relevance of the chunks, not on the rank after the merge.",
+    "Do not mention citations, `cited_text`, or `search_result` blocks in the stem or the options: 2.4-009 tests them.",
+    "Not offered: an instruction alone that lets Claude say that the manuals have no answer. The prompt already has it, and it was not enough; keep that fact.",
+    "Not offered, about as good as the first correct option: detecting a part number in code and looking it up directly.",
+    "Do not use clause numbers in contracts (ccarp2612-og-4.5-001)."
+  ]
+}

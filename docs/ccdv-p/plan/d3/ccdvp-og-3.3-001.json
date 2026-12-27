@@ -1,0 +1,94 @@
+{
+  "id": "ccdvp-og-3.3-001",
+  "domain": "d3",
+  "ts": "3.3",
+  "setting": "web-application",
+  "material": "config",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A web application with very high traffic calls Claude while users wait. Its tracer picks a small random share of requests as they arrive, records only those, and sends their spans to a collector, which writes them to the trace store. The store cannot hold the traces of all requests. Failed requests are rare, and when a user reports one, there is almost never a trace of it. The team wants the trace of every failed request, and also a failure rate that it can trust.",
+  "keep": [
+    "The tracer picks a small random share of requests as they arrive, and records only those.",
+    "The collector sits after the tracer and before the store.",
+    "The store cannot hold the traces of all requests.",
+    "The two goals: the trace of every failed request, and a failure rate that can be trusted."
+  ],
+  "withhold": [
+    "That the outcome is unknown when the choice is made.",
+    "That a set chosen by outcome cannot give a rate.",
+    "That the collector receives only what the tracer recorded."
+  ],
+  "question": "Which TWO changes together best meet these goals?",
+  "tests": "Sampling strategies: a choice made when a request starts cannot favor failures, so the choice must wait until the trace has ended. A set of traces that was chosen by outcome cannot give the failure rate.",
+  "correct": [
+    {
+      "point": "Record every request, and choose what to store only after its trace has ended: all failures, plus a small random share of the rest.",
+      "basis": [
+        "S01",
+        "S340",
+        "S81"
+      ]
+    },
+    {
+      "point": "Count all requests and all failures in metrics, independently of which traces are stored, and calculate the failure rate from these counts.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Leave the tracer as it is, and add a rule to the collector that stores every failed trace it receives, whatever the random share is.",
+      "why_wrong": "The tracer has already left out most failed requests, so the rule has almost nothing to match.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S81"
+      ]
+    },
+    {
+      "point": "Raise the share of requests that the tracer picks on arrival, so that more of the rare failures are among the traces that are stored.",
+      "why_wrong": "The choice is still blind to the outcome: most added traces are normal ones, and many failures are still missed.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S340"
+      ]
+    },
+    {
+      "point": "Calculate the failure rate from the trace store, as failed traces divided by all stored traces, so that the rate and the examples have one source.",
+      "why_wrong": "Once every failure is stored and most normal requests are not, the storage rule sets this share, not the service.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: OpenTelemetry span reference",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans.md"
+    },
+    {
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
+    }
+  ],
+  "avoid": [
+    "Correct options: each serves one goal and does not need the other. The first gives the traces, the second gives the rate, even if the sampling stays as it is.",
+    "Wrong option (collector rule): ruled out by 'records only those'. Right if the tracer recorded every request.",
+    "Wrong option (higher share): ruled out by the goal of every failed request. Right if the team only wanted more examples of common behavior.",
+    "Wrong option (rate from the store): ruled out by the first goal, because every way to reach it fills the store with failures. Right if the store held only a random share and failures were common.",
+    "Not offered, about as good as the second correct option: weighting each stored trace by its chance of being kept, or taking the rate from the random share only.",
+    "Not offered: storing every trace. Ruled out by what the store can hold.",
+    "Do not write 'head sampling' or 'tail sampling'. Do not say that the outcome is unknown on arrival."
+  ]
+}

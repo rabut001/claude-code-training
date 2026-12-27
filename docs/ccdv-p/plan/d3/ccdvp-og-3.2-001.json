@@ -1,0 +1,78 @@
+{
+  "id": "ccdvp-og-3.2-001",
+  "domain": "d3",
+  "ts": "3.2",
+  "setting": "background-jobs",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "root-cause",
+  "situation": "Scheduled jobs use the Agent SDK to write reports. When a run ends, a worker saves the `result` text of the run's `ResultMessage` as the report. The team's service level indicator is the share of runs whose `ResultMessage` has the `subtype` `success`, and it counts almost every run as good. Even so, some of the saved reports contain nothing but a rate limit message from the Claude API. In the logs of those runs, the `ResultMessage` has the `subtype` `success`, `is_error` is `true`, and `result` holds the rate limit message.",
+  "keep": [
+    "The worker saves the `result` text of the run's `ResultMessage` as the report.",
+    "The indicator is the share of runs whose `ResultMessage` has the `subtype` `success`.",
+    "For the bad runs, one `ResultMessage` shows `subtype` `success`, `is_error` `true`, and the rate limit message in `result`."
+  ],
+  "withhold": [
+    "What the `subtype` `success` covers, or what `is_error` says about a run.",
+    "That the last API request of these runs failed for good."
+  ],
+  "question": "What is the most likely reason that the indicator counts these runs as good?",
+  "tests": "Service level indicators (SLIs): an indicator is only as good as the event that it counts. The `subtype` of a `ResultMessage` says how the agent loop ended, not that the task was done; a run whose last API request failed still ends as `success`, with `is_error` set to `true`.",
+  "correct": [
+    {
+      "point": "`success` says that the agent loop came to an end, and a loop also ends this way when its last API request fails.",
+      "basis": [
+        "S111"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "`is_error` reports a tool call that failed earlier in the run, and `success` says that Claude worked around it and finished.",
+      "why_wrong": "`is_error` on a `ResultMessage` is about the run, not about one tool result. If Claude had worked around the failure, `result` would hold a report, not the rate limit message.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S111",
+        "S63"
+      ]
+    },
+    {
+      "point": "The `ResultMessage` is sent while the SDK is still retrying the request, so its `subtype` shows a state from before the final failure.",
+      "why_wrong": "The `ResultMessage` marks the end of the loop. It already carries the error text and `is_error`, so nothing is still open when `subtype` is read.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S111"
+      ]
+    },
+    {
+      "point": "The runs reached their turn limit, which the SDK treats as a normal end, so `result` keeps the last error that it saw.",
+      "why_wrong": "A turn limit is reported as an error, not as `success`, and leaves no `result` text. The text here names a rate limit of the API.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S111"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md"
+    }
+  ],
+  "avoid": [
+    "Decided by the evidence, not by recalling one field: `success`, `is_error` `true`, and an API error in place of the report stand in one message, so `success` cannot mean that the report was written.",
+    "Wrong option (failed tool call): the most tempting, because `is_error` on a `tool_result` block does mean this. Ruled out by the content of `result`. Right if the flag were on a tool result and the saved text were a full report.",
+    "Wrong option (still retrying): right if the indicator read an intermediate message instead of the final one.",
+    "Wrong option (turn limit): right as a story if the saved text spoke of the turn limit; even then the `subtype` would differ.",
+    "In the English, do not say that `is_error` must be read as well, and do not write that the runs failed.",
+    "Not offered: the indicator that would be right (`success` with `is_error` `false`), because next to the values in the stem it can be chosen by reading alone.",
+    "Not offered, a repair of the runs and not of the indicator: more retries, or spreading the jobs over time."
+  ]
+}

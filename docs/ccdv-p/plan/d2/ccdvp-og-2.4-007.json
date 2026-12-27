@@ -1,0 +1,80 @@
+{
+  "id": "ccdvp-og-2.4-007",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "web-application",
+  "material": "metrics",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A web application answers questions with hybrid search over a large document collection. One release applied Contextual Retrieval to both the embedding index and the BM25 index. It also added a reranker, which scores 150 candidates and passes the best 20 to Claude, as many as before. Since then, recall@20 is clearly better, but the time from question to first token exceeds the team's target. The time to first token of the Claude request itself has not changed. The team wants to keep most of the gain in recall.",
+  "keep": [
+    "Hybrid search was in place before the release.",
+    "The release applied Contextual Retrieval to both indexes and added a reranker that scores 150 candidates and passes 20, as many as before.",
+    "Recall@20 is better; the time from question to first token exceeds the target.",
+    "The time to first token of the Claude request itself has not changed.",
+    "The team wants to keep most of the gain in recall."
+  ],
+  "withhold": [
+    "Which step runs when the index is built and which runs for every question.",
+    "That the reranker adds the wait."
+  ],
+  "question": "Which change would most effectively shorten the wait?",
+  "tests": "Reranking and retrieval architecture: context is added to chunks once, when the index is built, while a reranker works on every question. Extra waiting time per question that is not in the Claude request points to the reranker, and the number of candidates sets its cost.",
+  "correct": [
+    {
+      "point": "Have the reranker score fewer candidates, and measure recall@20 again at each smaller number.",
+      "basis": [
+        "S204"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Remove the added context from the chunks, and let the reranker alone provide the gain in recall.",
+      "why_wrong": "The context was added when the index was built, so removing it saves almost nothing per question and gives up part of the recall.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Cache each source document with `cache_control` in the requests that write the context for its chunks.",
+      "why_wrong": "These requests run when the index is built; caching makes indexing cheaper but does not touch the path of a question.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204",
+        "S51"
+      ]
+    },
+    {
+      "point": "Have the reranker pass fewer than 20 chunks to Claude, which leaves each request less to read.",
+      "why_wrong": "The Claude request starts its answer as fast as before the release, so the added wait is not there, and the reranker still scores every candidate.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S204"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "avoid": [
+    "Wrong option (remove the added context): ruled out by when that step runs. Right if the added context lowered recall.",
+    "Wrong option (cache the documents while the context is written): ruled out by when that step runs. Right if building the index cost too much.",
+    "Wrong option (pass fewer chunks): ruled out by the unchanged time to first token of the Claude request. Right if that request had become slower.",
+    "Numbers: 150 and 20 only describe the setup. No calculation, and no latency figures.",
+    "Not offered, about as good as the correct option: a faster reranking model. Not offered, gives up the recall: removing the reranker.",
+    "Do not say in the stem or in any option which step runs once, when the index is built, or for every question.",
+    "Do not turn this into a stale index (4.1-001, 5.1-005)."
+  ]
+}

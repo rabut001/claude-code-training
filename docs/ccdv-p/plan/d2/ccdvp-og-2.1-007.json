@@ -1,0 +1,96 @@
+{
+  "id": "ccdvp-og-2.1-007",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent works on one task for many hours. On every call, it sends Claude the whole conversation so far, including the result of every tool call. When a response stops before it is finished, the agent's handler raises the output limit and sends the same conversation again. Early in a session, this works, and the second response is complete. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit. Later responses stop even sooner. Each response arrives with a stop reason and no error, and Claude never declines a request.",
+  "keep": [
+    "On every call, the agent sends the whole conversation, including the result of every tool call.",
+    "When a response stops early, the handler raises the output limit and sends the same conversation again.",
+    "This works early in a session. Late in long sessions, the second response stops at about the same point as the first, far below the raised output limit.",
+    "Later responses stop even sooner.",
+    "Each response arrives with a stop reason and no error, and Claude never declines a request."
+  ],
+  "withhold": [
+    "That the conversation has filled the context window.",
+    "The name of the stop reason, `model_context_window_exceeded`.",
+    "That the handler treats two different stops as one."
+  ],
+  "question": "Which change best corrects these incomplete responses late in a session?",
+  "tests": "Distinguishing context-window stops: input and output share the context window, so a full window needs less input. A higher output limit, a repeat, or a continuation does not make room.",
+  "correct": [
+    {
+      "point": "Shorten the conversation before the next call, by replacing older turns with a summary or clearing old tool results.",
+      "basis": [
+        "S01",
+        "S45",
+        "S46",
+        "S48"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the partial response to the conversation, and ask Claude to continue the answer from the point where it stopped.",
+      "why_wrong": "This adds to a conversation that already fills the window, so the next response has even less room.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S14",
+        "S45"
+      ]
+    },
+    {
+      "point": "Turn on prompt caching for the conversation, so that earlier turns no longer take up space in each new call.",
+      "why_wrong": "Cached tokens still count toward the context window. Caching changes their price, not the space they take.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S45"
+      ]
+    },
+    {
+      "point": "Stream the responses, so that a connection timeout can no longer cut off the longer answers late in a session.",
+      "why_wrong": "The responses arrive whole, with a stop reason and no error, so no timeout is cutting them off.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
+      "basis": [
+        "S10",
+        "S14"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
+    },
+    {
+      "title": "Claude API: Compaction",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md"
+    },
+    {
+      "title": "Claude API: Context editing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md"
+    }
+  ],
+  "avoid": [
+    "Correct option: follows from the whole conversation being sent each time, from the failure only late in long sessions, and from the second response, which stops far below the raised output limit. That fact rules out a stop at the output limit. Responses that stop sooner as the session gets longer rule out a normal end and a stop sequence.",
+    "Wrong option (continue the answer): ruled out by the full window. Right for a stop at the output limit early in a session, where room is left.",
+    "Wrong option (prompt caching): ruled out by cached tokens still counting toward the window [S45]. Right if the aim were a lower cost or a faster start for the repeated conversation.",
+    "Wrong option (streaming): ruled out by responses that arrive without an error and carry a stop reason. Right if long requests ended in timeouts or dropped connections.",
+    "Do not name the stop reason, the context window, or a token count in the stem. The solver must infer the full window. The question names only the symptom: asking how the sessions can continue would point to a shorter conversation.",
+    "Not offered, the same idea as the correct option: starting a new session with a summary, or moving old results to files.",
+    "Not offered, weaker: a model with a larger window (the conversation grows until that window is full too), or shorter answers.",
+    "Do not say that a request was rejected as too long. Input that alone exceeds the window is a 400 error, which is a different case [S45].",
+    "How to choose between compaction and context editing belongs to 1.4. The correct option names both ways as one step.",
+    "Stay away from CCDV-P sample 1: one kind of unresolved stop, with no rate limits. Stay away from CCDV-F 2612 sample 1: nobody mistakes the end of a block for the end of the response."
+  ]
+}

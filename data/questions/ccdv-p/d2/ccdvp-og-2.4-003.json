@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "ccdvp-og-2.4-003",
+  "exam": "ccdv-p",
+  "domain": "d2",
+  "subdomain": "2.4 Retrieval and Knowledge Grounding at Scale",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "b",
+    "d"
+  ],
+  "en": {
+    "question": "A support assistant answers technicians' questions from equipment manuals. A search step embeds each question and passes the 20 chunks with the highest similarity scores to Claude. On labeled questions, recall@20 is high for questions that describe a problem in words, but poor for those that contain a part number. For questions that no manual answers, all 20 scores are low, but Claude still writes a plausible answer, although its prompt tells it to say when the manuals have no answer. Which TWO changes would most effectively address these two failures?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a reranker that scores the 20 chunks against the question and orders them before they reach Claude.",
+        "note": "A reranker only reorders the 20 chunks; poor recall@20 means that the right chunk is not among them."
+      },
+      {
+        "id": "b",
+        "text": "Add a BM25 index over the same chunks, and merge its results with the embedding results by rank fusion.",
+        "note": "Embeddings match meaning and can miss an exact string; BM25 matches the words themselves, so it finds the part number."
+      },
+      {
+        "id": "c",
+        "text": "Have Claude rate its confidence in each answer, and hold back the answers that it rates low.",
+        "note": "Claude's rating of its own answer is unproven, and a plausible wrong answer can be rated high."
+      },
+      {
+        "id": "d",
+        "text": "When no chunk is relevant enough, return a text result that says nothing was found instead of the chunks.",
+        "note": "The low scores are evidence that nothing relevant was found; a result that says so lets Claude report the gap."
+      },
+      {
+        "id": "e",
+        "text": "Prepend a summary of the whole manual to each of its chunks before the chunks are embedded.",
+        "note": "The same summary on every chunk of a manual does not tell its chunks apart or match a part number."
+      }
+    ],
+    "explanation": "Recall@20 is the share of source chunks found in the top 20: add exact matching where it is poor, and report an empty search as empty."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "サポートアシスタントが、設備のマニュアルを使って技術者の質問に答えます。検索の段階で各質問を埋め込みに変換し、類似度スコアの高い上位20件のチャンクを Claude に渡します。正解のラベル付きの質問では、問題を言葉で説明した質問の Recall@20 は高い一方、部品番号を含む質問では低くなっています。どのマニュアルにも答えがない質問では、20件すべてのスコアが低くなっています。プロンプトでは、マニュアルに答えがないときはその旨を伝えるよう指示しているのに、Claude はそれでももっともらしい回答を書きます。この2つの失敗に対して最も効果的な変更を2つ選んでください。（2つ選択）",
+    "options": [
+      {
+        "id": "a",
+        "text": "20件のチャンクを質問に照らして採点し、Claude に渡る前に並べ替えるリランカーを追加する",
+        "note": "リランカーが行うのは20件のチャンクの並べ替えだけです。Recall@20 が低いことは、正しいチャンクがその中にないことを意味します。"
+      },
+      {
+        "id": "b",
+        "text": "同じチャンクを対象に BM25 のインデックスを追加し、順位の統合（rank fusion）によってその結果を埋め込みの検索結果と統合する",
+        "note": "埋め込みは意味を照合するので、文字列の完全一致を見逃すことがあります。BM25 は単語そのものを照合するため、部品番号を見つけられます。"
+      },
+      {
+        "id": "c",
+        "text": "Claude に各回答の確信度を評価させ、低く評価した回答は出さずに保留する",
+        "note": "Claude が自身の回答に付ける評価点は実証されておらず、もっともらしい誤答に高い評価点が付くこともあります。"
+      },
+      {
+        "id": "d",
+        "text": "十分な関連性のあるチャンクがないときは、チャンクの代わりに、何も見つからなかったことを伝えるテキストの結果を返す",
+        "note": "低いスコアは、関連するものが見つからなかった証拠です。その旨を示す結果により、Claude が情報の不足を伝えられる状態になります。"
+      },
+      {
+        "id": "e",
+        "text": "チャンクを埋め込みに変換する前に、マニュアル全体の要約をそのマニュアルの各チャンクの先頭に付ける",
+        "note": "マニュアルのどのチャンクにも同じ要約を付けても、そのマニュアルのチャンクを区別したり、部品番号を照合したりすることにはつながりません。"
+      }
+    ],
+    "explanation": "Recall@20 は、根拠となるチャンクのうち上位20件に見つかったものの割合です。低い箇所には完全一致の検索を加え、検索結果が空なら空であると伝えます。"
+  },
+  "supplement": {
+    "ja": "BM25：検索語が文書にどれくらい現れるか、珍しい単語か、文書が長いかなどから関連度を計算する検索方式です。部品番号や専門用語など、文字どおりの一致を探す際に役立ちます。",
+    "en": "BM25: A retrieval method that scores relevance using factors such as how often query terms occur in a document, how rare they are, and document length. It is useful for finding literal matches such as part numbers and technical terms."
+  },
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Claude API: Search results",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md"
+    },
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

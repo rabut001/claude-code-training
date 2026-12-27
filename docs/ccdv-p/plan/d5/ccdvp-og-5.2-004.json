@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-5.2-004",
+  "domain": "d5",
+  "ts": "5.2",
+  "setting": "eval-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "An evaluation pipeline compares two prompt versions for a help-center assistant, both running on the same Claude model. For each question, an LLM judge on that same model sees both answers, and its rubric asks which one is more helpful. When the team flips the order in which the answers are shown, the judge almost always picks the same answer as before. On many pairs, however, experts who compared the answers blind consistently prefer the other one.",
+  "keep": [
+    "Both prompt versions and the judge run on the same model.",
+    "The judge sees both answers together, and its rubric asks which one is more helpful.",
+    "With the order flipped, the judge almost always picks the same answer.",
+    "On many pairs, blind experts consistently prefer the other answer."
+  ],
+  "withhold": [
+    "That position is not the cause.",
+    "That a preference for the judge's own outputs cannot separate two answers from the same model.",
+    "That the judge rewards something that travels with the answer, such as length or formatting."
+  ],
+  "question": "What is the most effective next step toward a judge whose choices match the experts'?",
+  "tests": "Bias and position effects: a preference that survives an order flip travels with the answer. Look at the pairs on which the judge and people differ, find the trait that the judge favors there, and rule it out in the rubric. Controls for position or for a judge's own outputs do not touch it.",
+  "correct": [
+    {
+      "point": "Find what the judge rewards but the experts do not on the disputed pairs, such as length, and rule it out in the rubric.",
+      "basis": [
+        "S224"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Judge every pair in both orders, and count a win only when the same answer is picked both times.",
+      "why_wrong": "The same answer is already picked in both orders, so nearly every verdict would still count. This control removes a preference for a position.",
+      "kind": "knowledge",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Move the judge to a model other than the one that writes the answers, and compare the disputed pairs again.",
+      "why_wrong": "This separates a judge from its own outputs, but both answers in each pair come from the same model, so such a preference favors neither of them.",
+      "kind": "knowledge",
+      "trap": "control-for-other-property",
+      "basis": [
+        "S224"
+      ]
+    },
+    {
+      "point": "Have the judge score each answer in a separate call, and pick the answer that receives the higher score.",
+      "why_wrong": "This removes effects of showing two answers side by side. Whatever the judge rewards in an answer goes with that answer into its own call.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S224",
+        "S205"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (both orders): ruled out by the stable choice after the flip. Right if the winner often changed with the order.",
+    "Wrong option (another judge model): ruled out because one model wrote both answers. Right if the pairs compared answers from two models, one of them the judge's own.",
+    "Wrong option (separate calls): ruled out because the choice does not depend on how the pair is shown. Right if the verdicts changed with the position or with the answer shown beside it.",
+    "Do not say in the stem that one version's answers are longer, or that they are formatted differently.",
+    "Do not explain in the stem what the flip shows, and do not name a bias.",
+    "Not offered: a majority of repeated verdicts. It is a wrong option in ccdvp-og-5.2-003.",
+    "Not offered, about as good as the correct option: replacing the overall question with several yes/no criteria.",
+    "CCDV-P sample 2: there the judge favors the first answer. Here the order is already checked and has no effect, and the correct option is not about order or about withholding a gate.",
+    "Correct option: length is only an example. Do not say that length is the cause."
+  ]
+}

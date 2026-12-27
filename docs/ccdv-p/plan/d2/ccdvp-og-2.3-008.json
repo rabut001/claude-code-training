@@ -1,0 +1,75 @@
+{
+  "id": "ccdvp-og-2.3-008",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "web-application",
+  "material": "process",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
+  "pattern": "direct",
+  "ask": "most-effective",
+  "situation": "A web application calls Claude for each user request. It loads its system prompt from a prompt store, which keeps every saved version. When a program asks for a prompt by name, the store returns the version that was saved last. The test environment and production use the same store, and both ask for the prompt by name. A developer saved an unfinished edit in order to try it in the test environment. Within minutes, the answers that users saw in production had changed too.",
+  "keep": [
+    "The store keeps every saved version, and returns the one saved last when asked by name.",
+    "The test environment and production both ask by name.",
+    "The edit was unfinished and was meant only for the test environment."
+  ],
+  "withhold": [
+    "That production follows every save because it asks by name.",
+    "That keeping a history does not control which version is live."
+  ],
+  "question": "Which change would most effectively prevent this from happening again?",
+  "tests": "Prompt versioning: a name that resolves to the latest version makes every edit live at once. Production should point to a fixed version, and moving that pointer is the release.",
+  "correct": [
+    {
+      "point": "Have production load a fixed version number, and change that number only after a newer version passes its evaluation.",
+      "basis": [
+        "S65",
+        "S92"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Send each newly saved version to a small share of production requests first, and widen the share while the answers stay good.",
+      "why_wrong": "Every save still goes to production, so some users would still get the unfinished edit.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Have production cache the prompt and reload it on a schedule, so that a save in the store does not change answers at once.",
+      "why_wrong": "The next reload still picks up whatever was saved last, so the unfinished edit goes live a little later.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    },
+    {
+      "point": "Record the prompt version with every response, so that the team can see which edit changed the answers and restore the earlier one.",
+      "why_wrong": "It helps to trace and undo the change after users have seen it, and does not prevent it.",
+      "kind": "judgment",
+      "trap": "after-the-fact",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Skills for enterprise",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md"
+    },
+    {
+      "title": "Managed Agents: Start a session",
+      "url": "https://platform.claude.com/docs/en/managed-agents/sessions.md"
+    }
+  ],
+  "avoid": [
+    "Wrong option (small share): the most tempting one. Fails because the unfinished edit still reaches users. Right as the next stage for a version that has passed its evaluation.",
+    "Wrong option (cache): only delays the change. Right if the problem were the load or the latency of the prompt store.",
+    "Wrong option (record the version): works after the fact. Right if the question were how to find which edit caused a change.",
+    "Not offered, about as good as the correct option: a separate prompt name or a separate store for each environment, or shipping the prompt with the application's code.",
+    "Not offered, a company procedure and not a setting: a second person approves each edit.",
+    "S65 states the rule for Skills and S92 for agent versions. No official source states it for prompts in a team's own store, so do not present it as a product feature."
+  ]
+}

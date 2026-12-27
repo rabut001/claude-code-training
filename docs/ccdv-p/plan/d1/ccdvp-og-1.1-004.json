@@ -1,0 +1,86 @@
+{
+  "id": "ccdvp-og-1.1-004",
+  "domain": "d1",
+  "ts": "1.1",
+  "setting": "background-jobs",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A nightly job on Claude Managed Agents audits a product catalog in one session. The session's agent works on a few categories at a time. It starts a new subagent for each category and sends it follow-up questions after its report. It then calls `close_category`, a custom tool of the application, which records the category as finished. Early in the night, every new subagent starts without trouble. Later, attempts to start another one are refused. At that moment, the session's thread list shows a few child threads as `running` and many as `idle`. Every idle thread belongs to a closed category.",
+  "keep": [
+    "The agent starts a new subagent for each category, sends it follow-up questions after its report, and then calls the application's `close_category` tool.",
+    "Early in the night new subagents start; later, attempts to start another one are refused.",
+    "At that moment, a few child threads are `running` and many are `idle`; the idle ones belong to closed categories."
+  ],
+  "withhold": [
+    "That there is a limit on child threads, or its number.",
+    "That idle threads count toward the limit.",
+    "That a finished subagent's thread stays until it is archived."
+  ],
+  "question": "Which change lets the agent keep starting subagents until every category is audited?",
+  "tests": "Supervisor/worker hierarchies: in Managed Agents, a subagent's thread stays after its report, ready for a follow-up. An idle child thread still counts toward the number that a session can have at a time, until it is archived.",
+  "correct": [
+    {
+      "point": "Archive a subagent's thread from the application when the agent calls `close_category` for its category.",
+      "basis": [
+        "S95",
+        "S101"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the agent wait until a `running` thread goes `idle` before it starts a subagent for the next category.",
+      "why_wrong": "Idle threads count toward the limit as running ones do, so waiting for one to go idle frees nothing.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S95"
+      ]
+    },
+    {
+      "point": "When the agent calls `close_category`, have the application send a `user.interrupt` to that category's subagent thread.",
+      "why_wrong": "An interrupt stops a turn that is running. The thread of a finished subagent is already idle, and it stays until it is archived.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S95",
+        "S93"
+      ]
+    },
+    {
+      "point": "List more agents in `predefined_agents`, and have the session's agent divide the categories among them.",
+      "why_wrong": "The limit is on the session's child threads, whichever listed agent each thread runs.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S95"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
+    },
+    {
+      "title": "Managed Agents: Subscribe to webhooks",
+      "url": "https://platform.claude.com/docs/en/managed-agents/webhooks.md"
+    }
+  ],
+  "avoid": [
+    "Evidence and inference: starts worked early and are refused later, although only a few threads run. What has grown is the group of idle threads, so they must be what takes the places, and they have to be removed.",
+    "Wrong option (wait for idle), the most tempting: fails because only a few threads are running when the start is refused. Right if only running threads counted.",
+    "Wrong option (user.interrupt): fails because the threads are idle already. Right for a subagent that is working on something no longer needed.",
+    "Wrong option (more predefined agents): fails because the threads belong to one session. Right if the categories needed different system prompts or tools.",
+    "Not offered, would also work: giving a new category to an idle subagent as a follow-up message, or dividing the catalog among several sessions.",
+    "Not offered: a dynamic workflow, whose threads do not count and are archived by the server. The agent cannot send follow-up messages to a run's threads, which is why the stem mentions the follow-up questions.",
+    "Not offered: subagents that delegate further. Delegation is one level deep.",
+    "Do not write the number of the limit, and do not say that there is one. Basis: S95 states the limit (idle ones included) and that a thread stays until it is archived; that archiving frees a place follows from the two, and S101 says that an archived thread is `terminated`.",
+    "`close_category` is the application's own tool. It tells the application when a thread is no longer needed; it does nothing to the thread."
+  ]
+}

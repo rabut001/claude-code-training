@@ -1,0 +1,95 @@
+{
+  "id": "ccdvp-og-2.1-003",
+  "domain": "d2",
+  "ts": "2.1",
+  "setting": "shared-gateway",
+  "material": "error-log",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "Several applications call Claude through a shared gateway. Some calls come from interactive assistants. Others come from background jobs that tag new documents, and no user waits for those results. When the main model returns a rate-limit error, the gateway sends the call to a second model. Every morning, the background jobs make most of the calls, and the log shows many interactive calls rejected with rate-limit errors by both models. The team found that these two models and a newer third one share a single limit. The gateway can also reach Claude through an account on another cloud platform. The applications have been tested there, but the gateway uses it only during outages, and most of its quota is unused.",
+  "keep": [
+    "The gateway carries interactive calls and background tagging jobs, and no user waits for the jobs' results.",
+    "After a rate-limit error from the main model, the gateway sends the call to a second model.",
+    "In the morning, the background jobs make most of the calls, and both models reject many interactive calls with rate-limit errors.",
+    "The two models and the newer third one share a single limit.",
+    "The account on the other platform is tested, used only during outages, and has most of its quota unused."
+  ],
+  "withhold": [
+    "That a fallback relieves a rate limit only when its target has a limit of its own.",
+    "That a new API key does not bring a limit of its own."
+  ],
+  "question": "Which TWO changes would each let more of the interactive calls succeed?",
+  "tests": "Cross-model fallbacks: switching models relieves a rate limit only if the target has a separate limit. Otherwise, relief comes from capacity outside that limit or from holding back work that can wait.",
+  "correct": [
+    {
+      "point": "Send the interactive calls that the main model rejects to the account on the other platform instead of to the second model.",
+      "basis": [
+        "S01",
+        "S12",
+        "S41"
+      ]
+    },
+    {
+      "point": "Hold the background jobs in a queue while calls are being rejected, and run them when the limit has room again.",
+      "basis": [
+        "S01",
+        "S12"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add the newer third model to the gateway as another fallback for calls that the first two models reject.",
+      "why_wrong": "The third model draws on the same limit, so the calls meet a limit that is already used up.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Switch to the second model earlier, as soon as the main model nears its limit and before any calls are rejected.",
+      "why_wrong": "Both models draw on one limit, so moving calls between them earlier frees no capacity.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S12"
+      ]
+    },
+    {
+      "point": "Give the interactive assistants an API key of their own in the same organization, so that the background jobs cannot use up their share of the limit.",
+      "why_wrong": "Rate limits are set for the organization, not for each key, so calls made with the new key still count against the same limit.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": [
+        "S12"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits.md"
+    },
+    {
+      "title": "Claude API: Claude Platform on AWS",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md"
+    }
+  ],
+  "avoid": [
+    "Correct option (other platform): works on its own, because that account has quota to spare and the applications have been tested there. Say 'interactive calls': if every rejected call moved there, the background jobs, which make most of the calls, could use up that quota first.",
+    "Correct option (hold the background jobs): works on its own, because the jobs make most of the calls on the shared limit and no user waits for them.",
+    "Wrong option (third model): ruled out by the shared limit. Right if the third model had a limit of its own.",
+    "Wrong option (switch earlier): ruled out by the shared limit. Right if the second model had its own limit and the only loss were the calls rejected before the switch.",
+    "Wrong option (own API key): ruled out by limits that apply to the organization. Right if the aim were to track or revoke each application's access separately. Say 'API key', not 'workspace': a workspace limit on the background jobs would help.",
+    "Do not offer one queue for all calls in order of arrival: it can be read as holding the background jobs too.",
+    "State the shared limit as something the team found, because it varies by model and version. Do not name the models or the platforms, and do not explain why the switch gives no relief.",
+    "Not offered, as good: a higher rate limit, a workspace limit on the background jobs, or batch processing with limits of its own. Capacity planning belongs to 2.2.",
+    "Offer no option about retries or backoff (close to ccarp2612-og-3.8-001).",
+    "Stay away from CCDV-P sample 1: only rate limits appear here, with no refusals or length stops."
+  ]
+}

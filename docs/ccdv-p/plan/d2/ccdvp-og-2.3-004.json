@@ -1,0 +1,106 @@
+{
+  "id": "ccdvp-og-2.3-004",
+  "domain": "d2",
+  "ts": "2.3",
+  "setting": "document-pipeline",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "multi",
+  "select": 2,
+  "difficulty": 3,
+  "pattern": "direct",
+  "ask": "select-n",
+  "situation": "A document pipeline calls the Messages API to extract fields from contracts and to write a risk analysis of each contract. Before moving to a newer model, the team runs its evaluation set with only the model ID changed. The extraction requests, which end `messages` with an `assistant` turn that contains only `{`, all fail with a 400 `invalid_request_error`. The analysis requests, which set only `model`, `max_tokens`, `system`, and `messages`, all succeed with the `stop_reason` `end_turn`. However, the graders score the new analyses as clearly shallower than those of the current model.",
+  "keep": [
+    "Only the model ID changed between the two runs.",
+    "The extraction requests end `messages` with an `assistant` turn that contains only `{`, and they fail with a 400 `invalid_request_error`.",
+    "The analysis requests set only `model`, `max_tokens`, `system`, and `messages`.",
+    "The analyses end with `end_turn` and are scored as shallower than those of the current model."
+  ],
+  "withhold": [
+    "That the final `assistant` turn is a prefill, and that the new model does not accept one.",
+    "That the analysis requests run at the model's default effort, and that the default differs between the models.",
+    "That `end_turn` means that the analyses were not cut off."
+  ],
+  "question": "Which TWO changes should the team make before it moves traffic?",
+  "tests": "Migration testing against breaking behavior changes: a new model can break an application in two ways, by rejecting a request shape and by behaving differently without an error. Read from the request which field each break comes from. A prefilled `assistant` turn is replaced by structured outputs; an unset effort level is set explicitly and chosen by evaluation.",
+  "correct": [
+    {
+      "point": "Replace the final `assistant` turn of the extraction requests with a JSON schema in `output_config.format`, so that the schema sets the output format.",
+      "basis": [
+        "S36",
+        "S73",
+        "S10"
+      ]
+    },
+    {
+      "point": "Set an explicit effort level on the analysis requests, and choose it by comparing scores on the evaluation set.",
+      "basis": [
+        "S36",
+        "S57",
+        "S32"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add a `user` message after the final `assistant` turn of the extraction requests, so that Claude still continues from the opening brace.",
+      "why_wrong": "Claude continues a partial `assistant` message only when it is the last one. With a `user` message after it, the 400 goes away, but Claude starts a new turn and nothing sets the output format any more.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10",
+        "S73"
+      ]
+    },
+    {
+      "point": "Set `anthropic-version` to an earlier API version for the extraction requests, so that the API accepts their current shape.",
+      "why_wrong": "The new model rejects this request shape, whatever the API version. Only the model ID changed in the trial, so the header is not what broke the requests.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10",
+        "S35"
+      ]
+    },
+    {
+      "point": "Raise `max_tokens` on the analysis requests, and choose the value by comparing scores on the evaluation set.",
+      "why_wrong": "`end_turn` shows that Claude finished by itself, below the limit. `max_tokens` is a hard limit on output and does not make Claude think more; effort does.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57",
+        "S36"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Claude Opus 5.6 migration guide（移行の作業の例）",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    }
+  ],
+  "avoid": [
+    "Do not use the words 'prefill' or 'default' in the question or the options. The reader must infer both from the request fields.",
+    "Do not quote the API's error message, because it names the cause. Give only the status and the error type.",
+    "Do not name either model, an effort level, or an API version string. The answer must not depend on remembering which model changed what.",
+    "Correct answers: one for each finding, and neither depends on the other.",
+    "Wrong option (`user` message after the `assistant` turn): fails because only a final `assistant` turn is continued. Right if the aim were only to keep earlier `assistant` turns as examples in the history.",
+    "Wrong option (`anthropic-version`): fails because the limit belongs to the model. Right if a new API version had removed a parameter that the model still accepts.",
+    "Wrong option (`max_tokens`): fails because the responses end with `end_turn`. Right if they stopped at `max_tokens`.",
+    "Not offered, also documented as a replacement for a prefill: format instructions in the system prompt, or a tool with an enum field.",
+    "Not offered, model-dependent: a forced tool call through `tool_choice`, a thinking budget, `temperature`. Some models accept them and others return a 400.",
+    "Not offered, although a reader may think of them: turning thinking on explicitly in the analysis requests, or a prompt that asks for deeper analysis.",
+    "Not offered: staying on the current model, or sending only the analyses to the new one.",
+    "Stay away from ccdvf2612-og-5.2-006 (old forceful instructions relaxed after an upgrade): do not mention instructions written for the older model.",
+    "Stay away from CCDV-P sample 1: this is not about sorting several stop conditions of one retry path."
+  ]
+}

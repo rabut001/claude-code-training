@@ -1,0 +1,81 @@
+{
+  "id": "ccdvp-og-2.4-001",
+  "domain": "d2",
+  "ts": "2.4",
+  "setting": "knowledge-assistant",
+  "material": "eval-results",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "pattern": "symptom",
+  "ask": "first-step",
+  "situation": "A documentation assistant merges BM25 and embedding results into 150 candidate chunks and, to keep prompts short, passes the top five to Claude. On questions with labeled source chunks, recall@150 is close to perfect, but recall@5 is poor. The groundedness score of the answers is high, yet users often say that an answer misses the point. The team can accept slightly slower responses.",
+  "keep": [
+    "Search merges BM25 and embedding results into 150 candidates; to keep prompts short, only the top five go to Claude.",
+    "Recall@150 is close to perfect, and recall@5 is poor.",
+    "Groundedness is high, although users say that answers miss the point.",
+    "Slightly slower responses are acceptable."
+  ],
+  "withhold": [
+    "What recall@k and groundedness measure.",
+    "That the source chunks are found but ranked below the cut.",
+    "What a reranker does."
+  ],
+  "question": "Which change should the team try first?",
+  "tests": "Reranking: recall@k at two depths and groundedness together show which stage loses the evidence. When the source chunks are among the candidates but not among the few passed on, the ranking stage needs the repair.",
+  "correct": [
+    {
+      "point": "Rerank the merged candidates before the list is cut to five.",
+      "basis": [
+        "S204"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Raise the number of candidates that each retriever returns before the merge.",
+      "why_wrong": "Recall@150 is close to perfect, so the source chunks are already among the candidates, and more candidates add almost nothing.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S204"
+      ]
+    },
+    {
+      "point": "Have Claude check each claim in its answer against the chunks it received.",
+      "why_wrong": "Groundedness is already high: the answers follow the chunks, but the chunks are the wrong ones.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S205",
+        "S69"
+      ]
+    },
+    {
+      "point": "Rewrite each question in several ways and pool the results of all versions.",
+      "why_wrong": "This widens the candidate set, which already holds nearly every source chunk; the cut to five stays as it is.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Follow the approved English text in docs/ccdv-p/review/harder-samples.md (2.4-001) word for word in the stem and the options, except for 'to keep prompts short' in the first sentence. In the question, 'it' may become 'the team'.",
+    "Wrong option (more candidates per retriever): ruled out by recall@150. Right if recall@150 were poor.",
+    "Wrong option (claim check): ruled out by the high groundedness. Right if answers went beyond the chunks they received.",
+    "Wrong option (several rewordings): ruled out by recall@150. Right if vague questions left the source chunks out of the candidates.",
+    "Not offered: passing more than five chunks to Claude. The team keeps the prompts short on purpose; do not drop those words.",
+    "Do not explain recall@k or groundedness in the stem; explain them in the note or the explanation."
+  ]
+}

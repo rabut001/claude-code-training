@@ -1,0 +1,87 @@
+{
+  "id": "ccdvp-og-6.2-002",
+  "domain": "d6",
+  "ts": "6.2",
+  "setting": "tool-agent",
+  "material": "trace",
+  "verified": "2026-12-26",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "An agent on the Messages API answers operations questions with read-only tools, and engineers find it slow. The trace of a typical turn shows a short time to first token for every request, high `cache_read_input_tokens`, and several `tool_use` blocks in each of Claude's responses. The tool spans fill most of the turn, and no two of them overlap.",
+  "keep": [
+    "The tools are read-only.",
+    "Each response holds several `tool_use` blocks.",
+    "The tool spans fill most of the turn, and no two of them overlap.",
+    "A short time to first token for every request, and high `cache_read_input_tokens`."
+  ],
+  "withhold": [
+    "That the application runs the calls one after another.",
+    "That Claude already requests the calls in parallel."
+  ],
+  "question": "Which change would shorten the turn the most?",
+  "tests": "Parallel tool execution: it has two halves. Claude requests independent calls together, and the application must execute them at the same time. The trace shows which half is missing.",
+  "correct": [
+    {
+      "point": "Execute the `tool_use` blocks of each response concurrently in the application's tool loop.",
+      "basis": [
+        "S60"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Set `disable_parallel_tool_use` to `false`, and tell Claude to request independent calls together.",
+      "why_wrong": "Several `tool_use` blocks in one response show that Claude already requests calls in parallel. The setting controls what Claude requests, not how the application executes it.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S60"
+      ]
+    },
+    {
+      "point": "Lower the effort level, so that Claude spends less time on thinking before each group of tool calls.",
+      "why_wrong": "Effort acts on the tokens that Claude writes, and the time is in the tool spans, not in Claude's responses.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S57"
+      ]
+    },
+    {
+      "point": "Add a cache breakpoint after the latest tool results, so that each request reads more from the cache.",
+      "why_wrong": "A cache read shortens the processing of the prompt. Cache reads are already high and the first token comes quickly, so there is little left to gain.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S51"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Parallel tool use",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md"
+    },
+    {
+      "title": "Claude API: Effort",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort.md"
+    },
+    {
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    }
+  ],
+  "avoid": [
+    "The English follows the approved sample 6.2-002 in docs/ccdv-p/review/harder-samples.md word for word.",
+    "Wrong option (`disable_parallel_tool_use`): ruled out by the several `tool_use` blocks in each response. Right if each response held one block for independent lookups.",
+    "Wrong option (effort): ruled out by the tool spans that fill most of the turn. Right if thinking before the calls filled the turn.",
+    "Wrong option (cache breakpoint): ruled out by the high cache reads and the short time to first token. Right if each request processed a long history again.",
+    "Do not say that the application runs the calls in sequence. The spans that do not overlap are the evidence for it.",
+    "Not offered, about as good for some tools: making the slowest tool itself faster.",
+    "Do not say how Claude's requests change over a session: that is the subject of ccdvp-og-6.2-001.",
+    "Do not write durations as figures."
+  ]
+}
