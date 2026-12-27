@@ -30,7 +30,7 @@
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
 - 次にすること：b03（D1：1.5-005、1.6-007、1.7-006 の直し）を、`--fix` で写して割り当て表に行を足す所から（`update.md` の「8」、`plan-loop.md` の「1」）。合格して未訳の7問（b01 の4問と b02 の3問）の和訳は、b03 と合わせて次の指示書で出す
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
-- 直す13問のうち、写したのは 3.3-004 だけ。残りは、バッチを始めるときに `--fix` で写す（それまで、確認ツールに連番の警告が出る）
+- 直す13問のうち、b01〜b03 の7問は `--fix` で写した。残りの6問（`triage.md` の「2」の b04 から）は、バッチを始めるときに写す（それまで、確認ツールに連番の警告が出る）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
