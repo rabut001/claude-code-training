@@ -6,48 +6,48 @@
   "subdomain": "1.1 Multi-Agent Orchestration",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
   "answer": [
-    "a"
+    "c"
   ],
   "en": {
-    "question": "An Agent SDK application maintains help articles in its working directory. The main agent only reads and delegates; one subagent makes every change, and a reviewer must approve each one through the `canUseTool` callback. The main session runs with `permission_mode` set to `acceptEdits`; the subagent, defined in the `agents` option, has `permissionMode` set to `default`. `allowed_tools` lists only `Read` and `Grep`. The subagent's calls to an MCP tool that notifies readers wait for the reviewer, but its `Edit` calls run at once and never reach the callback. Which change makes the edits wait as well?",
+    "question": "A lead agent built on Claude handles long outages of a large service. It starts parallel subagents, one per component. Each reads its own component's logs, which nearly fill its context window, and reports a suspected cause with evidence. The lead then fixes the best-supported cause, but in recent outages this changed nothing. Each time, traces show that the evidence cited was accurate, another report named the actual cause, and a different component's subagent had read log entries ruling out the chosen cause but omitted them from its report as normal behavior. What change would most effectively address this?",
     "options": [
       {
         "id": "a",
-        "text": "Run the main session with `permission_mode` set to `default`, and leave the subagent's definition as it is.",
-        "note": "With the main session in `default`, the subagent's own mode applies, and edits that no rule approves go to `canUseTool`."
+        "text": "Have each subagent save its full findings to shared storage and hand the lead a reference, so that no detail is lost on the way",
+        "note": "Nothing was lost on the way: the subagent took the entries for normal behavior, so its findings never included them."
       },
       {
         "id": "b",
-        "text": "Set `permissionMode` to `plan` in the subagent's definition, and leave the main session as it is.",
-        "note": "While the main session is in `acceptEdits`, any mode in the subagent's definition is ignored, even a stricter one."
+        "text": "Replace the subagents with one agent that reads each component's logs in turn and weighs all the evidence in a single context",
+        "note": "One component's logs nearly fill a window, and an agent working in sequence leans toward the first theory it explores."
       },
       {
         "id": "c",
-        "text": "Define the subagent in a file under `.claude/agents/`, and set `permissionMode` to `default` in its frontmatter.",
-        "note": "The main session's mode overrides the subagent's `permissionMode` wherever the subagent is defined."
+        "text": "Before a fix is chosen, have every subagent test the causes that the others reported against the logs it has already read, and report what contradicts them",
+        "note": "Evidence against a theory can sit with an agent unaware that it matters, so ask that agent to challenge the theory."
       },
       {
         "id": "d",
-        "text": "Tell the main agent to wait for the subagent's report, so that the subagent runs in the foreground.",
-        "note": "Background subagents can ask too, as the MCP calls show; `acceptEdits` approves the edits before anyone is asked."
+        "text": "Have the lead return the best-supported cause to the subagent that proposed it, to search its own logs again for contradicting evidence before any fix",
+        "note": "The proposer would search the same logs that led it to this cause; the contradicting entries are in another component's."
       }
     ],
-    "explanation": "When the main session runs in `acceptEdits`, `auto`, or `bypassPermissions`, its subagents run in that mode too. `acceptEdits` approves file edits but not MCP calls, which is the pattern here."
+    "explanation": "When agents hold competing explanations, have each one challenged by agents that hold other evidence; subagents that only report upward never test one another's theories."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents.md"
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
     },
     {
-      "title": "Agent SDK: Configure permissions",
-      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ],
   "source": {
