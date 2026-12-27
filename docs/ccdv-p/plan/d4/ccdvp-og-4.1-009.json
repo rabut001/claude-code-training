@@ -10,18 +10,18 @@
   "difficulty": 3,
   "pattern": "symptom",
   "ask": "root-cause",
-  "situation": "A documentation assistant runs as two services. An orchestration service holds the conversation and builds every request to Claude. When Claude asks for a search, it calls a separate search service and passes on the result. To protect the response time, each request must fit an input token budget. Late in long conversations, the assistant often says that it cannot find an answer, although it answers the same question correctly in a new conversation. For the failed questions, the search service's log shows the right passage among the top results returned. Traces, which omit message content, show that each request reads all earlier turns from the prompt cache, but that requests adding a late search result write far less to it than those adding an early one.",
+  "situation": "A documentation assistant runs as two services. An orchestration service holds the conversation and builds every request to Claude. When Claude asks for a search, it calls a separate search service and passes on the result. To protect the response time, each request must fit an input token budget. Late in long conversations, the assistant often says that it cannot find an answer, although it answers the same question correctly in a new conversation. For the failed questions, the search service's log shows the right passage among the top results returned. Traces, which omit message content, show that each request reads all earlier turns from the prompt cache, and that total input tokens grow far less with a late search result than with an early one.",
   "keep": [
     "The orchestration service sits between the search service and Claude: it builds every request and passes on the search results.",
     "Each request must stay within an input token budget.",
     "The search log shows that the right passage was returned for the failed questions.",
-    "Both cache facts: all earlier turns are read from the cache, and a request that returns a late search result to Claude writes far less to the cache than one that returns an early result.",
+    "Both usage facts: all earlier turns are read from the cache, and total input tokens grow far less with a late search result than with an early one.",
     "The same question is answered correctly when it opens a new conversation."
   ],
   "withhold": [
     "That the search result was cut before it reached Claude.",
     "What the orchestration service does to stay within the budget.",
-    "What a cache read or a cache write says about the content of a request."
+    "What a cache read or the growth of the total input tokens says about the content of a request."
   ],
   "question": "What is the most likely root cause of the failed answers?",
   "tests": "Retrieval-grounding failures, agent harness: a passage that the search returned is not always a passage that Claude received. Compare what each step handed to the next, and find the first place where content was lost.",
@@ -38,7 +38,7 @@
   "wrong": [
     {
       "point": "Claude has the right passage in the late request, but the long conversation around it keeps Claude from recalling it for the answer.",
-      "why_wrong": "Content that a request adds after the cached conversation shows up as a cache write. The small write in the request that returns a late search result shows that most of the result was not in it, so Claude had no passage to recall.",
+      "why_wrong": "Total input tokens count everything in the request, cached or not. They grow far less when a late search result is added, and no earlier turn was removed, so most of the result was not in the request. Claude had no passage to recall.",
       "kind": "knowledge",
       "trap": "blames-wrong-component",
       "basis": [
@@ -81,16 +81,17 @@
     }
   ],
   "avoid": [
-    "Correct option: the search returned the passage (log), the earlier conversation is intact (cache read), and little new content was added with the late result (small cache write). The loss is therefore between the search service and the request, in the orchestration service.",
-    "Wrong option (Claude fails to recall the passage): the most tempting one. Ruled out by the small cache write. Right if requests returning a late result wrote as much to the cache as those returning an early one.",
+    "Correct option: the search returned the passage (log), the earlier conversation is intact (cache read), and little new content was added with the late result (small growth in total input tokens). The loss is therefore between the search service and the request, in the orchestration service.",
+    "Wrong option (Claude fails to recall the passage): the most tempting one. Ruled out by the small growth in total input tokens. Right if a late search result added as many input tokens as an early one.",
     "Wrong option (oldest turns dropped): ruled out by the cache read of all earlier turns. Right if late requests read only the tools and system prompt from the cache, and the question depended on early turns.",
     "Wrong option (search queries): ruled out by the search log. Right if the log showed the right passage missing or far down the results.",
     "Do not say in the question that the result was cut, shortened, or missing from the request, or that the budget is nearly used up.",
-    "Name the cache read and the cache write in words. Do not explain them, and do not make a field name or a value decide the answer.",
+    "Name the cache read and the total input tokens in words. Do not explain them, and do not make a field name or a value decide the answer.",
     "Not offered, because the evidence would also fit it in part: a search call that times out in the orchestration service and leaves an empty result. It is also the story of 4.1-003.",
     "Not offered, because they are repairs and the question asks for the cause: summarizing old turns, returning fewer passages, raising the budget, logging the request content.",
     "Not offered, because it is the story of 4.1-001: a prompt cache that serves an old document.",
     "Keep apart from 1.4 (which context policy to choose): no option recommends a policy.",
-    "All four options name a part, what it does, and what follows from that, in the same detail, so that the correct one does not stand out."
+    "All four options name a part, what it does, and what follows from that, in the same detail, so that the correct one does not stand out.",
+    "Show the small addition as growth in total input tokens, not as a small cache write: input tokens after the last cache breakpoint are not written to the cache, so a small write alone does not prove that the result is missing."
   ]
 }

@@ -12,12 +12,12 @@
     "b"
   ],
   "en": {
-    "question": "A documentation assistant's orchestration service builds every request to Claude and passes on results from a separate search service. To protect response time, each request must fit an input token budget. Late in long conversations, the assistant often cannot find answers that it gives in new conversations, although the search log shows the right passage among the top results. Traces omit message content, but show that each request reads all earlier turns from the prompt cache. Requests adding a late search result write far less to it than those adding an early one. What is the most likely root cause?",
+    "question": "A documentation assistant's orchestration service builds every request to Claude and passes on results from a separate search service. To protect response time, each request must fit an input token budget. Late in long conversations, the assistant often cannot find answers that it gives in new conversations, although the search log shows the right passage among the top results. Traces omit message content, but show that each request reads all earlier turns from the prompt cache. Total input tokens grow far less with a late search result than with an early one. What is the most likely root cause?",
     "options": [
       {
         "id": "a",
         "text": "Claude has the right passage in the late request, but the long conversation around it keeps Claude from recalling it for the answer.",
-        "note": "The small cache write shows that most of the search result was never in the request."
+        "note": "Total input tokens grow too little for the full result, so most of it was never in the request."
       },
       {
         "id": "b",
@@ -35,7 +35,7 @@
         "note": "Dropping early turns would break the cached prefix, yet all earlier turns are still read from the cache."
       }
     ],
-    "explanation": "In a growing cached conversation, new content appears as a cache write, so a small write after a full search result points to a loss before the request."
+    "explanation": "Total input tokens count everything that a request carries, so small growth after a full search result shows that the content was lost before Claude received it."
   },
   "ja": {
     "status": "todo"
