@@ -10,49 +10,62 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A shared gateway calls Claude for two high-volume applications: a coding agent that fixes bugs, and a service that summarizes support cases. Neither is latency-sensitive, so both can wait for a second attempt. The gateway sends all of this work to the larger of two Claude models. Spend is still above target after caching and an effort sweep. In an offline evaluation, the smaller model is good enough for most requests of both applications, but not for all. A trial classifier, which sees only the request and does not choose models yet, predicts the needed model accurately for summaries but poorly for fixes. On finished work, the repository's tests catch nearly every bad fix, but an automated grader passes most of the summaries that human reviewers reject.",
+  "situation": "A shared gateway calls Claude for a bug-fixing agent and a service that summarizes support cases. Neither is latency-sensitive. All requests go to the larger of two Claude models, and spend is still above target after caching and an effort sweep. A one-line fix and a change across many files often start from bug reports that read alike. A fix is merged only if the repository's tests pass. Each support case is given a type at intake. A summary is delivered once it passes schema validation, and reviewers then read a sample. In a trial, the smaller model did well on most requests of both applications, and nearly all of the summaries that the reviewers rejected were of two types, billing disputes and security incidents.",
   "keep": [
-    "One gateway chooses the model for both applications, and all work now goes to the larger model",
+    "One gateway serves both applications, and all requests now go to the larger model",
     "Caching and an effort sweep are done, and spend is still above target",
-    "The smaller model is good enough for most requests of both applications, but not for all",
-    "The classifier is only a trial, not in use yet, and sees only the incoming request: accurate for summaries, poor for fixes",
-    "On finished work, the tests catch nearly every bad fix, and the grader passes most summaries that people reject",
-    "Neither application is latency-sensitive"
+    "Neither application is latency-sensitive",
+    "Small and large fixes often start from bug reports that read alike",
+    "A fix is merged only if the repository's tests pass",
+    "A case type is given at intake, before the summary is written",
+    "The order for summaries: schema validation, then delivery, then reviewers read a sample",
+    "In the trial, the smaller model did well on most requests of both applications, and nearly all of the rejected summaries were of two case types"
   ],
   "withhold": [
     "What routing and a cascade are, and what each of them needs in order to work",
-    "Which of the two measurements matters for which application",
-    "That a bad summary which the grader passes would never reach the larger model"
+    "That the difficulty of a fix cannot be predicted from its report, and that the difficulty of a summary can be predicted from its case type",
+    "That the tests are a dependable failure signal, and that the rejected summaries had all passed schema validation",
+    "That schema validation checks the form of a summary and not its content"
   ],
   "question": "Which model-selection design best cuts spend without lowering quality?",
-  "tests": "Model routing and cascades: a cascade needs a failure signal that can be trusted after the work, and routing needs the difficulty to be predictable before the work. The choice is made for each workload, from the evidence about each signal.",
+  "tests": "Model routing and cascades: a cascade needs a failure that shows after the work, and routing needs a difficulty that shows before it. Which of the two holds has to be read from how each application's work arrives and how its results are checked.",
   "correct": [
     {
-      "point": "Cascade the fixes from the smaller to the larger model on test failures, and route the summaries with the classifier",
-      "basis": ["S01", "S32", "S200"]
+      "point": "Cascade the fixes from the smaller to the larger model on test failures, and route each summary to a model by its case type",
+      "basis": [
+        "S01",
+        "S32",
+        "S200"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Start both applications on the smaller model in a cascade, with the tests and the grader triggering escalation",
-      "why_wrong": "A cascade escalates only the failures that its check reports. The grader passes most bad summaries, so they would be delivered from the smaller model and quality would fall.",
+      "point": "Cascade both applications from the smaller to the larger model, on test failures for the fixes and on schema failures for the summaries",
+      "why_wrong": "A cascade escalates only what its check catches. The summaries that reviewers rejected had already passed schema validation, which checks the form and not the content, so they would never reach the larger model.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S32"]
+      "basis": [
+        "S32"
+      ]
     },
     {
-      "point": "Have the classifier route the requests of both applications, each to the model that it predicts is needed",
-      "why_wrong": "Routing works where the classification is accurate. For fixes it is poor, so hard fixes would go to the smaller model and easy ones to the larger, while the dependable test result would not be used.",
+      "point": "Route both applications before the work starts, by case type for the summaries and by a classifier that reads the bug report for the fixes",
+      "why_wrong": "Routing needs a difficulty that shows in the request. Reports of small and large fixes read alike, so hard fixes would go to the smaller model, and a test failure would not move them to the larger one.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S200"]
+      "basis": [
+        "S200"
+      ]
     },
     {
-      "point": "Route the fixes with the classifier, and cascade the summaries from the smaller to the larger model on grader rejections",
-      "why_wrong": "This gives each application the design whose signal is weak there: the classifier is poor for fixes, and the grader misses most bad summaries.",
+      "point": "Cascade both applications from the smaller to the larger model, on any result that the smaller model rates as low in confidence",
+      "why_wrong": "A cascade is only as good as its failure signal. The model's own rating has not been checked against any outcome, so bad summaries that it rates highly would be delivered, while the test results and the case types would go unused.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S32", "S200"]
+      "basis": [
+        "S32"
+      ]
     }
   ],
   "references": [
@@ -68,9 +81,13 @@
   "avoid": [
     "Correct answer: S32 ('Re-run failures at higher effort') says to run every task at a low setting and re-run only the failures when the outcome is checkable, and warns that a checker that passes bad work lets failures through. It measured effort levels of one model; using two models follows the guide's 'cascades across the Claude model family'. Do not say that S32 measured two models.",
     "Correct answer: S200 ('Workflow: Routing') says that routing works where classification can be handled accurately, and names easy questions to smaller models and hard ones to more capable models.",
-    "Wrong option (cascade both; the most tempting one): ruled out by the grader that passes most summaries that people reject. It would be right if the grader caught nearly every bad summary and the classifier were poor for both.",
-    "Wrong option (route both): ruled out by the classifier's poor predictions for fixes. It would be right if the classifier were accurate for both applications.",
-    "Wrong option (route the fixes and cascade the summaries): ruled out by the same two facts. It would be right if the two measurements were the other way round.",
+    "Wrong option (tests and schema failures; the most tempting one): each application seems to have an automatic gate already. It is ruled out by the order of the steps: reviewers read summaries that had passed validation. It would be right if the smaller model's bad summaries were malformed ones.",
+    "Wrong option (route both): half of it is correct. It is ruled out by the bug reports that read alike. It would be right if the reports showed how large the fix is, for example through a component label that matched the failures.",
+    "Wrong option (self-rated confidence): it is ruled out by principle, as an unchecked signal beside two that the facts support. It would be right if the rating had been compared with the test results and the reviewers' decisions and had matched them. Do not add a fact about the rating to the stem.",
+    "Do not state a conclusion about any signal in the stem (accurate, reliable, poor, catches, misses, predicts). Show how the work arrives and how it is checked, and let the reader judge.",
+    "Do not write in the stem that the rejected summaries had passed validation. Keep the order of the steps, which shows it.",
+    "Do not offer an LLM grader as the trigger for summaries: the stem says nothing about its quality, so a cascade on a good grader could be defended. The answer is still better, because the case type is already there and needs no second generation or grading call.",
+    "Do not offer the reviewers' rejections as the trigger: they read only a sample, after delivery.",
     "Use the words 'cascade' and 'route' in the options without explaining them in the stem; explain both in the notes and the explanation.",
     "Do not use kappa, precision, recall, or any percentage. Give every degree in words.",
     "Do not offer lower effort as an option: the docs say to try it first, and the stem says that the effort sweep is done.",
