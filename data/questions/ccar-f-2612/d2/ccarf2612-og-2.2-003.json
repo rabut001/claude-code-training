@@ -5,44 +5,38 @@
   "domain": "d2",
   "scenario": "s1",
   "subdomain": "2.2 Implement structured error responses for MCP tools",
-  "type": "multi",
-  "select": 2,
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "b",
-    "d"
+    "b"
   ],
   "en": {
-    "question": "TypeScript tools use `tool()` and run in-process through `createSdkMcpServer`. `get_customer` queries the customer service by email. For malformed addresses such as 'dana.lee@@example', the service rejects the request; the handler throws, and Claude reads 'Error: request failed (status 400)' while the conversation continues. Of 310 such rejections last week, 71% led to another call with the same address; 20% led to an account-not-found response. The team wants the agent to ask customers to check the address instead. Which TWO changes should it make to the `get_customer` handler?",
+    "question": "Your support agent's TypeScript tools are defined with the Agent SDK's `tool()` and served in-process with `createSdkMcpServer`. `get_customer` looks customers up by email in the customer service. When a customer mistypes the address, as in 'dana.lee@@example', the service rejects the request and the handler throws. Claude reads only `Error: request failed (status 400)`. Last week, this happened in 310 conversations. In 71%, the agent called `get_customer` again with the same address; in 20%, it said the account could not be found. The team wants it to ask customers to check the address. Which change to how `get_customer` reports these rejections is most effective?",
     "options": [
       {
         "id": "a",
-        "text": "Have the server return a JSON-RPC error with code `-32602` instead of a tool result, so Claude learns that the supplied arguments were invalid.",
-        "note": "Backend input rejection belongs in a tool execution result; clients may not even forward protocol errors to Claude."
+        "text": "Have the server answer the call with a JSON-RPC error, code `-32602`, instead of a tool result, marking the arguments as invalid.",
+        "note": "A value the backend rejects is a tool execution error; clients may not pass protocol errors to the model."
       },
       {
         "id": "b",
-        "text": "Catch the rejection and return `isError: true` with text explaining that the email address is invalid and describing the format the customer should supply.",
-        "note": "An actionable tool error identifies the input to correct, helping the agent request a usable address rather than repeat it."
+        "text": "Catch the rejection and return a result with `isError: true` whose text says the email address is malformed and describes a valid one.",
+        "note": "An error result should tell the model what went wrong and what to correct, so it can choose the right next step."
       },
       {
         "id": "c",
-        "text": "Catch the rejection and return `isError: true` with the customer service's full error code and stack trace, giving Claude every technical detail of the failure.",
-        "note": "Raw technical details do not explain which input needs correction or what the customer should provide instead."
+        "text": "Put the customer service's full error code and the handler's stack trace in the text of a result with `isError: true`.",
+        "note": "A stack trace shows where the code failed, not that the customer's address is what must change."
       },
       {
         "id": "d",
-        "text": "Include the tool's own `errorCategory: \"validation\"` and `isRetryable: false` in the error result's content, indicating that repeating the same address will fail again.",
-        "note": "The tool's metadata distinguishes an invalid value from a temporary failure and indicates that unchanged retries cannot help."
-      },
-      {
-        "id": "e",
-        "text": "Catch the rejection and return `isError: true` with 'Operation failed', keeping the customer service's implementation details out of the result that Claude receives.",
-        "note": "A generic failure hides the address problem, leaving the agent without a basis for choosing its next action."
+        "text": "Replace the raw message with 'Operation failed' in a result with `isError: true`, keeping the service's internal details out of what Claude reads.",
+        "note": "A generic message leaves the agent unable to choose between repeating the call and asking the customer."
       }
     ],
-    "explanation": "Tool execution failures need actionable explanations and recovery metadata in their content; the error flag alone cannot guide the next action."
+    "explanation": "Report a backend's rejection of an input as a tool result marked as an error, with a message specific enough for the model to act on."
   },
   "ja": {
     "status": "todo"
