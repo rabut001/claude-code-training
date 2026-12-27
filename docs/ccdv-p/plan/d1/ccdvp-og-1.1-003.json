@@ -10,24 +10,24 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "When a large production service has an outage, a lead agent built on Claude works on it for hours, until service is restored. The lead starts one subagent per component, all in parallel. Each subagent reads its own component's logs, which nearly fill its context window, and returns a report that names a suspected cause and cites evidence. The lead then applies a fix for the best-supported cause. In several recent outages, that fix changed nothing. Traces show that the evidence cited for the chosen cause was accurate, and that the actual cause was in another subagent's report. Also, a subagent on a different component had read log entries that ruled out the chosen cause, but had left them out of its report as normal behavior.",
+  "situation": "When a large production service has an outage, a lead agent built on Claude works on it for hours, until service is restored. The lead starts one subagent per component, all in parallel. Each subagent reads its own component's logs, which nearly fill its context window, and returns a report that names a suspected cause and cites evidence. The lead then applies a fix for the best-supported cause. In several recent outages, that fix changed nothing. The traces of these outages all show the same pattern: the evidence cited for the chosen cause was accurate, the actual cause was in another subagent's report, and a subagent on a different component had read log entries that ruled out the chosen cause but had left them out of its report as normal behavior.",
   "keep": [
     "One lead starts one subagent per component, in parallel, and each returns its report to the lead",
     "Each subagent reads only its own component's logs, and they nearly fill its context window",
     "The lead applies a fix for the best-supported cause, and that fix changed nothing",
-    "The evidence cited for the chosen cause was accurate, and the actual cause was in another report",
-    "A subagent on a different component had read entries that ruled out the chosen cause, and left them out as normal behavior"
+    "In every one of these outages, the evidence cited for the chosen cause was accurate, and the actual cause was in another report",
+    "In every one of these outages, a subagent on a different component had read entries that ruled out the chosen cause, and left them out as normal behavior"
   ],
   "withhold": [
-    "That no subagent sees the causes that the others propose, or that nobody tests a proposed cause",
+    "That no subagent is asked about the causes that the others report, or that nobody tests a reported cause",
     "That the arrangement of the agents, not the lead's judgment, is the weak point",
     "That one agent working through the causes in turn would be anchored by the first plausible one"
   ],
   "question": "What change would most effectively address this?",
-  "tests": "Orchestration patterns and inter-agent communication: subagents that only report upward never test one another's theories, so evidence against a theory stays with the agent that does not know it matters. When agents hold competing explanations, let them exchange findings and try to disprove each other before the lead decides.",
+  "tests": "Orchestration patterns and inter-agent communication: subagents that only report upward never test one another's theories, so evidence against a theory stays with an agent that does not know it matters. When agents hold competing explanations, have each theory challenged by the agents that hold other evidence before the lead decides.",
   "correct": [
     {
-      "point": "Have the subagents message one another as causes emerge, each trying to disprove the others' causes from the logs it has read, before the lead picks one",
+      "point": "Before a fix is chosen, have every subagent test the causes that the others reported against the logs it has already read, and report what contradicts them",
       "basis": [
         "S131"
       ]
@@ -54,8 +54,8 @@
       ]
     },
     {
-      "point": "Have the lead send the best-supported cause back to the subagent that proposed it, to search again for contradicting evidence before any fix",
-      "why_wrong": "That subagent still has its history, but its history is its own component's logs. The entries that rule out its cause are in another component's logs, read by another subagent, so the agent that is asked is the one that has not seen them.",
+      "point": "Have the lead return the best-supported cause to the subagent that proposed it, to search its own logs again for contradicting evidence before any fix",
+      "why_wrong": "The cause is tested, but by the wrong agent. The entries that rule it out are in another component's logs, which another subagent has read; the proposer searches the same logs that led it to this cause.",
       "kind": "judgment",
       "trap": "self-review",
       "basis": [
@@ -74,17 +74,18 @@
     }
   ],
   "avoid": [
-    "The correct option is not tied to a product feature: do not name agent teams, SendMessage, or any setting in the stem or options.",
+    "The correct option leaves the route open: it holds whether the subagents message one another or the lead passes the causes around. Do not name a route, agent teams, SendMessage, or any setting in the stem or options.",
     "Do not say in the stem that the subagents cannot see one another's reports; say only that each returns its report to the lead.",
     "Wrong option (shared storage): ruled out because the entries were left out as normal behavior. It would be correct if the reports were right but details changed or disappeared as they were passed on.",
     "Wrong option (shared storage): write 'findings', not 'everything it read' or 'all logs'; raw logs in shared storage would be a different move.",
     "Wrong option (one agent): ruled out by logs that nearly fill a window per component, and by anchoring. It would be correct if the logs were small and each step depended on the one before.",
-    "Wrong option (back to the proposer): ruled out because the contradicting entries are in another component's logs. It would be correct if the proposer had read the entries and skipped over them.",
-    "Not offered, because it is the same principle by another route and works about as well: the lead passes the leading cause to all the other subagents and asks for evidence against it.",
-    "Not offered, because it could work with similar effort: a separate agent, or the lead itself, that checks the chosen cause against every component's logs before the fix.",
+    "Wrong option (back to the proposer): it differs from the correct option in who tests the cause. Keep 'its own logs' in it. Ruled out because the contradicting entries are in another component's logs. It would be correct if the proposer had read the entries and skipped over them.",
+    "Covered by the correct option, so not offered separately: the lead passes the leading cause to the other subagents and asks for evidence against it.",
+    "Not offered, because it applies the same principle with more work: a new agent, or the lead itself, that checks the chosen cause against every component's logs. It would have to read again what the subagents have already read.",
     "Not offered, because it limits the harm and does not find the right cause: trying the fix on a small part of the service first.",
     "Do not say that the lead picks the most confident report; that would make ranking by evidence a simpler fix.",
     "Do not say that the subagents give the same answer or vote (ccdvp-og-1.1-002), and do not state a need to debate as a requirement (ccdvp-og-1.1-007).",
-    "No figures: the number of components, outages, or hours does not decide the answer."
+    "No figures: the number of components, outages, or hours does not decide the answer.",
+    "Not offered: naming every possible cause in the first instructions. The causes are known only after the subagents have read their logs."
   ]
 }
