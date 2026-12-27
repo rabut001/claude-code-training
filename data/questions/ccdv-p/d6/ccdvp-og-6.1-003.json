@@ -12,30 +12,30 @@
     "c"
   ],
   "en": {
-    "question": "A shared gateway calls Claude for a bug-fixing agent and a service that summarizes support cases; neither is latency-sensitive. The larger of two models serves both, and spend exceeds its target despite caching and an effort sweep. In evaluations, the smaller model is good enough for most, but not all, requests of both. From the request alone, a trial classifier predicts the needed model accurately for summaries but poorly for fixes. Repository tests catch nearly every bad fix, but an automated grader passes most summaries that reviewers reject. Which model-selection design best cuts spend without lowering quality?",
+    "question": "A shared gateway calls Claude for a bug-fixing agent and a support-case summarizer; neither is latency-sensitive. Both use the larger of two models; spend exceeds target despite caching and an effort sweep. Small and large fixes often start from similar reports. Fixes merge only if repository tests pass. Each case gets a type at intake. Summaries ship after schema validation; reviewers then judge a sample. In a trial, the smaller model handled most requests well in both; nearly all its rejected summaries were of two types. Which model-selection design best cuts spend without lowering quality?",
     "options": [
       {
         "id": "a",
-        "text": "Start both applications on the smaller model in a cascade, with the tests and the grader triggering escalation.",
-        "note": "Bad summaries that the grader passes would never be escalated, so the smaller model's errors would be delivered."
+        "text": "Cascade both applications from the smaller model to the larger one, escalating fixes on test failures and summaries on schema failures.",
+        "note": "The rejected summaries had already passed schema validation, which checks form, not content, so they would never escalate."
       },
       {
         "id": "b",
-        "text": "Have the classifier route the requests of both applications, each to the model that it predicts is needed.",
-        "note": "The classifier predicts poorly for fixes, so hard ones would often go to the smaller model with no escalation."
+        "text": "Route both applications before the work starts, using the case type for summaries and a classifier that reads the bug report for fixes.",
+        "note": "Small and large fixes start from similar reports, so a classifier would often send hard fixes to the smaller model."
       },
       {
         "id": "c",
-        "text": "Cascade the fixes from the smaller to the larger model on test failures, and route the summaries with the classifier.",
-        "note": "A cascade needs a reliable failure signal after the work, and routing needs an accurate prediction before it; each application gets the design it supports."
+        "text": "Use a cascade from the smaller to the larger model on test failures for fixes, and route each summary by its case type.",
+        "note": "A cascade needs failures that show after the work, as in the tests; routing needs difficulty that shows before it, as in the case type."
       },
       {
         "id": "d",
-        "text": "Route the fixes with the classifier, and cascade the summaries from the smaller to the larger model on grader rejections.",
-        "note": "This relies on the weak signal in each application: the classifier for fixes and the grader for summaries."
+        "text": "Start both applications on the smaller model in a cascade, escalating any result that the model itself rates as low in confidence.",
+        "note": "The model's own rating is an unverified signal, so bad summaries that it rates highly would still be delivered."
       }
     ],
-    "explanation": "Routing picks a model before the work, while a cascade starts on a cheaper model and escalates failures, so choose by which signal is reliable."
+    "explanation": "Routing picks a model before the work, while a cascade starts on a cheaper model and escalates failures, so choose by when each workload reveals its difficulty."
   },
   "ja": {
     "status": "todo"
