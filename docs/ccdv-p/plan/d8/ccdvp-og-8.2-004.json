@@ -3,79 +3,78 @@
   "domain": "d8",
   "ts": "8.2",
   "setting": "coding-agents",
-  "material": "config",
+  "material": "eval-results",
   "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A team runs Claude's managed Code Review on its GitHub pull requests. The reviews do not block merges yet, because the team is still tuning the review rules in the root `REVIEW.md` to match what its engineers flag. Engineers often flag service calls with no timeout, but the reviews do not. To try a fix, a developer opens a pull request from a trial branch to the default branch, which a GitHub branch ruleset protects. Its single commit adds a review rule that service calls need a timeout, removes the review rule that new API routes need integration tests, since CI now checks for them, and adds a sample route that breaks both. The review of that commit flags the missing integration test but not the missing timeout.",
+  "situation": "A platform is made up of many services, each in its own repository, that call one another through internal APIs. Coding agents open most of the pull requests, more than people can read closely, so the team built an AI code reviewer on the Agent SDK. For each pull request, it runs in a checkout of the repository being changed. Before letting its verdict block merges, the team back-tested it on past pull requests that had introduced known bugs. It caught nearly all the bugs that had made the changed service itself fail. Most bugs it missed had made other services fail. In the transcripts of those misses, the reviewer searched for code that relied on the behavior being changed, found none, and passed the pull request.",
   "keep": [
-    "Claude's managed Code Review comments on pull requests and does not block merges; the team is tuning it against what engineers flag.",
-    "The pull request goes from a trial branch to the default branch, which a GitHub branch ruleset protects.",
-    "One commit holds all three changes: the timeout review rule added to the root REVIEW.md, the integration-test review rule removed from it, and a sample route that breaks both review rules.",
-    "The review of that commit flags the missing integration test but not the missing timeout."
+    "Each service has its own repository, and the services call one another through internal APIs.",
+    "The reviewer runs in a checkout of the repository that the pull request changes.",
+    "The split in the back-test: bugs that made the changed service itself fail were nearly all caught, and most of the misses had made other services fail.",
+    "In the missed cases, the reviewer did search for code that relied on the changed behavior, and found none.",
+    "The back-test comes before the verdict is allowed to block merges."
   ],
   "withhold": [
-    "Which branch's copy of REVIEW.md a review reads.",
-    "That the review followed the old copy of the file.",
-    "That a pull request cannot change the instructions for its own review."
+    "That the reviewer could not see the code of the calling services.",
+    "That the code it searched for is in other repositories.",
+    "Which files an Agent SDK session can read by default."
   ],
-  "question": "Which change would most effectively get Code Review to apply the edited review rules to the sample route?",
-  "tests": "Calibration before merge gating: Code Review takes its instructions from REVIEW.md on the base or default branch, never from the pull request under review, so a rule change must be merged before any review can follow it.",
+  "question": "Which change to the reviewer would most effectively address these misses?",
+  "tests": "Calibration against human review before merge gating: an AI reviewer can find only the bugs that are visible in the context it is given. When its misses gather at the boundary between repositories, the fix is the code it can read, not its rules, the number of reviews, or tests of the changed service.",
   "correct": [
     {
-      "point": "Merge the `REVIEW.md` edit into the default branch separately, so that the next review requested on the trial pull request has the edit in place.",
-      "basis": ["S141", "S140", "S142"]
+      "point": "Check out the repositories of the services that call the changed one, and add them as directories the reviewer can read.",
+      "basis": ["S209", "S169"]
     }
   ],
   "wrong": [
     {
-      "point": "Comment `@claude review` on the trial pull request, so that a fresh review runs now that the edited `REVIEW.md` is on the branch.",
-      "why_wrong": "The comment does start a review, but any review of this pull request takes REVIEW.md from the default branch, where the edit is not merged. The first review had already seen the commit that holds the edit.",
+      "point": "List in the reviewer's instructions which services call each API, and tell it to weigh every change against those callers.",
+      "why_wrong": "The list names the callers but does not show how their code uses the API. The reviewer already looked for code that relied on the behavior; that code is still outside the directory it runs in, so it has nothing to check the change against.",
+      "kind": "knowledge",
+      "trap": "vague-instruction",
+      "basis": ["S169", "S141"]
+    },
+    {
+      "point": "Have a fresh subagent, which has not seen the first review, review each pull request again, and report what either one finds.",
+      "why_wrong": "A fresh reviewer helps when the first one is biased by what it has already seen. Here it would work in the same checkout, search the same files, and find no dependent code either.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S140", "S141"]
+      "basis": ["S146", "S169", "S209"]
     },
     {
-      "point": "Add a GitHub branch ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
-      "why_wrong": "Protection matters for the default branch, or for the branch that a pull request targets. The trial branch is the source of the changes, and a review never takes REVIEW.md from there.",
-      "kind": "knowledge",
-      "trap": "wrong-scope",
-      "basis": ["S141"]
-    },
-    {
-      "point": "Put the timeout review rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes there.",
-      "why_wrong": "A subdirectory REVIEW.md does add checks for its directory, but it is read from the same branch as the root file. On the trial branch, it is still one of the pull request's own changes.",
-      "kind": "knowledge",
-      "trap": "wrong-scope",
-      "basis": ["S141"]
+      "point": "Let the reviewer build the changed service and run its test suite, and base its verdict on the results as well as on the code.",
+      "why_wrong": "Running code shows failures that reading does not, but this suite exercises the changed service. The reviewer already catches the bugs that make that service fail; the misses appear in the code of the services that call it.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": ["S140", "S209"]
     }
   ],
   "references": [
     {
-      "title": "Claude Code: Customize Code Review",
-      "url": "https://code.claude.com/docs/en/code-review-customize.md"
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
     },
     {
-      "title": "Claude Code: Code Review",
-      "url": "https://code.claude.com/docs/en/code-review.md"
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
     }
   ],
   "avoid": [
-    "Decider: the review enforced a rule that the branch had removed and missed the rule that the branch had added, so it followed the copy of REVIEW.md from before the commit. Show both results as facts; do not draw this conclusion in the stem.",
-    "Do not write that the integration-test rule is still on the default branch, or that the edit is not merged there.",
-    "Keep all three changes in one commit, and say that the review is of that commit. Otherwise a review of an earlier commit would explain the result, and the option with the comment would be correct.",
-    "Keep the default branch protected. Without protection, instructions that lower or exclude findings are not honored, which would be a second cause.",
-    "Wrong option (comment): right if the edit had been merged after the first review ran.",
-    "Wrong option (ruleset): right if the edited file were on an unprotected branch that the pull request targets.",
-    "Wrong option (subdirectory file): right if the file were merged first and the rule were meant only for that directory.",
-    "Not offered, also works: targeting the trial at another branch that a ruleset protects and that already holds the edited file.",
-    "Not offered, a different job: /eval-builder scores the local /code-review command. It can show whether a rule helps before the merge, but it does not make the managed service follow the rule.",
-    "Not offered: the local /code-review command, or moving the rule to CLAUDE.md. The sources do not say which copy of CLAUDE.md the managed service reads.",
-    "Not offered: a deeper review level. It changes how thorough a review is, not which rules it gets; it is weaker than the other wrong options here.",
-    "Do not use Claude Approvals. Stay away from 8.2-001 (a trial on live changes), 8.2-002 (rules judged on the bugs they were written for), and 8.2-003 (recall and noise).",
-    "Keep two kinds of rule apart in the wording: \"review rule\" for a line in REVIEW.md, and \"GitHub branch ruleset\" for branch protection."
+    "Correct option: decided by two facts together, the reviewer runs in a checkout of one repository, and its search for dependent code found none although other services then failed.",
+    "Wrong option (list of callers in the instructions): ruled out because the list gives names, not the code that relies on the behavior. Right if the callers' code were in the checkout and the reviewer did not think to look at it.",
+    "Wrong option (fresh subagent): ruled out because it reads the same checkout. Right if the reviewer had also written the change, or had overlooked bugs in files it could read. Do not say in the option that it uses the same checkout.",
+    "Wrong option (build and run the tests): ruled out because the misses made other services fail, not the changed one. Right if the misses were build or runtime failures of the changed service. Keep 'the changed service' in the option; a suite that also runs the callers would be defensible.",
+    "Not offered, about as good as the correct option for a pipeline: contract or integration tests that run the calling services. The question asks for a change to the reviewer.",
+    "Not offered: a more capable model. In S209, a newer model found the bug with the extra repositories and an older one did not, so the sources do not rule it out cleanly.",
+    "Not offered: moving all services into one repository, or a rule that flags every API change; the second would catch some misses at the cost of noise.",
+    "Do not copy the story of S209 (caching, cleared thinking, model versions).",
+    "Do not explain why the services are in separate repositories, and do not say in the stem that the callers' code was missing from the checkout.",
+    "Do not name Claude Approvals or the managed Code Review; the reviewer is the team's own.",
+    "Keep apart from 8.2-001 (live run without effect), 8.2-002 (rules tested on the bugs they were written from) and 8.2-003 (recall and noise). Do not use the words recall or noise."
   ]
 }
