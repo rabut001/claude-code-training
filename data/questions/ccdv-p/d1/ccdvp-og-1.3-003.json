@@ -6,48 +6,52 @@
   "subdomain": "1.3 Architecture Selection at Scale",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "c"
   ],
   "en": {
-    "question": "A team's agent runs on the Agent SDK and relies on its file tools, permissions, and sessions. One tool on a vendor's MCP server returns very large results, although Claude needs only a few fields, and the tool has no option for a smaller result. The team wrote a `PostToolUse` hook that returns a short version as `additionalContext`, but Claude's context still holds the full result. An engineer proposes to replace the SDK with the team's own loop on the Messages API, which would shorten each result before Claude reads it. How should the team evaluate this proposal?",
+    "question": "A web application's backend consists only of request handlers. Each handler has a few minutes to respond and is then shut down. The platform has no persistent disk and no way to run code outside a request. In a new feature, an agent writes and runs code for hours on data files that a user provides. Users close the page after starting a run, but may return to send a correction while it is still going. A prototype built with the Agent SDK works well on an engineer's workstation. Which approach best fits this feature on the existing platform?",
     "options": [
       {
         "id": "a",
-        "text": "Accept it, because an SDK hook can add to a tool's result but cannot change it.",
-        "note": "A `PostToolUse` hook can replace a tool's output, also for MCP tools, before Claude receives it."
+        "text": "Keep the Agent SDK, call it from the handlers, and mirror each session to a shared session store so that any handler can resume it.",
+        "note": "The SDK's agent is a subprocess that ends with its handler, and the store keeps only the transcript."
       },
       {
         "id": "b",
-        "text": "Reject it, and move the shortening to a `PreToolUse` hook that returns `updatedInput`.",
-        "note": "`updatedInput` changes the arguments of a call, and this tool has no argument that makes its result smaller."
+        "text": "Write a loop on the Messages API with the code execution tool, and save the conversation in a database so that each new request continues it.",
+        "note": "After the user closes the page, no request arrives, so nothing makes the loop's next call."
       },
       {
         "id": "c",
-        "text": "Keep the SDK, but let the hook return `decision: \"block\"` with the short version as `reason`.",
-        "note": "`block` only places the reason next to the result; Claude still sees the original output."
+        "text": "Start each run as a Managed Agents session, and have the handlers send user messages to it and read its event history.",
+        "note": "The service keeps the loop, sandbox, and session alive between requests, and it accepts new user messages during a run."
       },
       {
         "id": "d",
-        "text": "Stay on the SDK, and return the short version from the same hook as `updatedToolOutput`.",
-        "note": "`updatedToolOutput` replaces the result before it is sent to Claude, while `additionalContext` is added beside it, so the SDK already meets this need."
+        "text": "Submit each run to the Message Batches API with the code execution tool, and have the handlers fetch the result when the user returns.",
+        "note": "A batch runs without the application, but a request already submitted cannot take a user's correction."
       }
     ],
-    "explanation": "Before leaving a harness, check what its extension points can do: a `PostToolUse` hook can replace a tool's result before Claude reads it."
+    "explanation": "Choose a harness by who must keep the run alive: when the application cannot hold a process or its state, use a hosted one."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Agent SDK: Intercept and control agent behavior with hooks",
-      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview.md"
     },
     {
-      "title": "Claude Code: Hooks reference",
-      "url": "https://code.claude.com/docs/en/hooks.md"
+      "title": "Agent SDK: Hosting the Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting.md"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
     }
   ],
   "source": {
