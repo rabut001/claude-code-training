@@ -12,70 +12,42 @@
     "c"
   ],
   "en": {
-    "question": "Claude's managed Code Review comments on pull requests without blocking merges while a team tunes the review rules in the root `REVIEW.md` to match its engineers' reviews. A trial branch's pull request targets the default branch, which a GitHub branch ruleset protects. Its single commit adds a review rule requiring timeouts on service calls, removes the one requiring integration tests, which CI now checks, and adds a sample route breaking both. The review of that commit flags the missing integration test but not the missing timeout. What would best get Code Review to apply the edited review rules?",
+    "question": "A platform's services live in separate repositories and call one another's APIs. Coding agents open more pull requests than people can review, so an AI reviewer built on the Agent SDK examines each one in a checkout of the changed repository. Before letting it block merges, the team back-tested it on past pull requests with known bugs. It caught nearly all bugs that broke the changed service, but most misses broke other services. In those misses, it searched for code relying on the changed behavior and found none. Which change to the reviewer would most effectively address these misses?",
     "options": [
       {
         "id": "a",
-        "text": "Comment `@claude review` on the trial pull request, so that a fresh review runs now that the edited `REVIEW.md` is on the branch.",
-        "note": "A fresh review would still read `REVIEW.md` from the default branch, where the edit is not merged."
+        "text": "Have a fresh subagent, which has not seen the first review, review each pull request again, and report what either one finds.",
+        "note": "A fresh reviewer avoids the first one's bias, but it would search the same checkout and find no dependent code."
       },
       {
         "id": "b",
-        "text": "Add a GitHub branch ruleset that protects the trial branch, so that Code Review can rely on the copy of `REVIEW.md` that the branch holds.",
-        "note": "Protection matters on the default or target branch; reviews never read `REVIEW.md` from the pull request's own changes."
+        "text": "List in the reviewer's instructions which services call each API, and tell it to weigh every change against those callers.",
+        "note": "Names of callers do not show how their code uses the API, and that code stays out of reach."
       },
       {
         "id": "c",
-        "text": "Merge the `REVIEW.md` edit into the default branch separately, so that the next review requested on the trial pull request has the edit in place.",
-        "note": "Code Review follows `REVIEW.md` from the base or default branch, so an edit applies only after it is merged."
+        "text": "Check out the repositories of the services that call the changed one, and add them as directories the reviewer can read.",
+        "note": "A reviewer can find only what its context shows; by default, a session reads the directory where it starts, so callers' code must be added."
       },
       {
         "id": "d",
-        "text": "Put the timeout review rule in a `REVIEW.md` in the sample route's directory on the trial branch, so that it adds a check for changes there.",
-        "note": "On the trial branch, a subdirectory `REVIEW.md` is still one of the pull request's own changes."
+        "text": "Let the reviewer build the changed service and run its test suite, and base its verdict on the results as well as on the code.",
+        "note": "This suite exercises the changed service, whose bugs are already caught; the misses appear in the services that call it."
       }
     ],
-    "explanation": "A pull request cannot change its own review instructions; the review enforced the removed rule because it read the default branch's `REVIEW.md`."
+    "explanation": "When a reviewer's misses gather at the boundary between repositories, extend the code it can read before changing its rules or adding more reviews."
   },
   "ja": {
-    "status": "checked",
-    "question": "チームは、リポジトリのルートにある `REVIEW.md` のレビュールールを、技術者が行うレビューに合わせて調整しています。その間、Claude のマネージド版の Code Review は、マージをブロックせずにプルリクエストへコメントしています。試行用のブランチのプルリクエストは、GitHub のブランチルールセットで保護されたデフォルトブランチを対象にしています。このプルリクエストのコミットは1つで、サービス呼び出しにタイムアウトを必須とするレビュールールを追加し、現在は CI がチェックしている結合テストを必須とするレビュールールを削除し、両方のルールに違反するサンプルの API ルート（route）を追加しています。このコミットのレビューでは、結合テストの欠落は指摘されましたが、タイムアウトの欠落は指摘されませんでした。Code Review に編集後のレビュールールを適用させるには、何をするのが最も適切ですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "編集後の `REVIEW.md` がブランチに入った今、新たなレビューが実行されるように、試行用のプルリクエストで `@claude review` とコメントする",
-        "note": "新たにレビューしても、編集がまだマージされていないデフォルトブランチの `REVIEW.md` が引き続き読み込まれます。"
-      },
-      {
-        "id": "b",
-        "text": "Code Review が試行用のブランチにある `REVIEW.md` を頼りにできるように、そのブランチを保護する GitHub のブランチルールセットを追加する",
-        "note": "保護が関係するのは、デフォルトブランチまたは対象ブランチです。レビューでは、プルリクエスト自体の変更に含まれる `REVIEW.md` が読み込まれることは決してありません。"
-      },
-      {
-        "id": "c",
-        "text": "試行用のプルリクエストで次に依頼するレビューに編集が反映されるように、`REVIEW.md` の編集を別のプルリクエストで先にデフォルトブランチへマージする",
-        "note": "Code Review は、ベースブランチまたはデフォルトブランチの `REVIEW.md` に従うため、編集はマージされた後にだけ適用されます。"
-      },
-      {
-        "id": "d",
-        "text": "サンプルの API ルートのディレクトリ内の変更に対するチェックが追加されるように、試行用のブランチで、そのディレクトリに `REVIEW.md` を置き、タイムアウトのレビュールールを書く",
-        "note": "試行用のブランチでは、サブディレクトリの `REVIEW.md` も依然としてプルリクエスト自体の変更の1つです。"
-      }
-    ],
-    "explanation": "プルリクエストは、自身のレビュー指示を変更できません。削除されたルールがレビューで適用されたのは、デフォルトブランチの `REVIEW.md` を読み込んだためです。"
-  },
-  "supplement": {
-    "ja": "CI（継続的インテグレーション）は、コードの変更を共有のリポジトリへ継続的に取り込み、ビルドやテストを自動実行して確認する開発の仕組みです。",
-    "en": "CI (continuous integration) is a development practice of regularly integrating code changes into a shared repository and checking them with automated builds and tests."
+    "status": "todo"
   },
   "references": [
     {
-      "title": "Claude Code: Customize Code Review",
-      "url": "https://code.claude.com/docs/en/code-review-customize.md"
+      "title": "Anthropic: An update on Claude Code quality reports",
+      "url": "https://www.anthropic.com/research/april-23-postmortem"
     },
     {
-      "title": "Claude Code: Code Review",
-      "url": "https://code.claude.com/docs/en/code-review.md"
+      "title": "Claude Code: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions.md"
     }
   ],
   "source": {
