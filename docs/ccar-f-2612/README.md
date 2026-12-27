@@ -15,9 +15,9 @@
 | 1 | 資料 | 完了 | `app/ccar-f-2612-batches` | 2026-12-26 | `sources.md`。10件を足した（工程2でさらに3件）。中身の変わった42件は `log.md` |
 | 2 | まとめ資料 | 完了 | `app/ccar-f-2612-batches` | 2026-12-26 | 書き直し5（2.1・3.1・3.6・4.6・5.1）、写し12。差（CHANGED）は、書き直した5つで3件 |
 | 3 | 差の確認と、残した問題の確認 | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | 差12行は、すべて両立する書き方が決まった。残した165問から、直すことになった問題は0（`triage.md` の「4」） |
-| 4 | 計画と英文 | 作業中 | `app/ccar-f-2612-batches` | | b01（D3 の6問）、b02（D1 の3問）は合格。次は b03（D1） |
-| 6 | 量産（関門③） | 作業中 | `app/ccar-f-2612-batches` | | b01 は6問とも合格（`review/b01.md`）。b02 は3問とも合格（`review/b02.md`。1.1-005 は関門③の2回目に回す）。関門③の1回目は終わり（2問とも問題なし。`review/style-check.md`） |
-| 7 | 和訳（関門④） | 作業中 | `app/ccar-f-2612-batches`、`content/ccar-f-2612-translate` | | 関門③の1回目の2問だけ済み（`reviewed`） |
+| 4 | 計画と英文 | 作業中 | `app/ccar-f-2612-batches` | | b01（D3 の6問）、b02・b03（D1 の3問ずつ）は合格。次は b04（D2） |
+| 6 | 量産（関門③） | 作業中 | `app/ccar-f-2612-batches` | | b01 は6問とも合格（`review/b01.md`）。b02 は3問とも合格（`review/b02.md`。1.1-005 は関門③の2回目に回す）。b03 は3問とも合格（`review/b03.md`）。関門③の1回目は終わり（2問とも問題なし。`review/style-check.md`） |
+| 7 | 和訳（関門④） | 作業中 | `app/ccar-f-2612-batches`、`content/ccar-f-2612-translate` | | 関門③の1回目の2問は `reviewed`。b01〜b03 の残り10問は `checked`（codex-402・403） |
 | 8 | 公開 | 未着手 | | | |
 | 9 | 振り返り | 未着手 | | | |
 
@@ -28,7 +28,7 @@
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
-- 次にすること：b03（D1：1.5-005、1.6-007、1.7-006 の直し）を、`--fix` で写して割り当て表に行を足す所から（`update.md` の「8」、`plan-loop.md` の「1」）。合格して未訳の7問（b01 の4問と b02 の3問）の和訳は、b03 と合わせて次の指示書で出す
+- 次にすること：b04（D2：2.2-003 と 2.4-001 の直し、外した 2.1-007 の代わりの新しい1問）を、`--fix 2.2-003,2.4-001` で写して割り当て表に行を足す所から（`update.md` の「8」、`plan-loop.md` の「1」、`triage.md` の「2」「3」）。合格して未訳の問題はない
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - 直す13問のうち、b01〜b03 の7問は `--fix` で写した。残りの6問（`triage.md` の「2」の b04 から）は、バッチを始めるときに写す（それまで、確認ツールに連番の警告が出る）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
