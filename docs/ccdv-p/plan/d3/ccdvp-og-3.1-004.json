@@ -10,9 +10,9 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A service calls Claude for many business tenants, and every call uses the same API key. Each call runs inside one of the application's own spans, and the Claude API's spans arrive in the same trace. A billing job passes the cost of Claude on to the tenants: it adds up each tenant's tokens from the request spans that the SDK in the application emits. The charges always came to slightly less than what Claude billed for the service. As traffic grew, the team set the application's tracer to keep only some of the traces. Since then, the charges have come to far less than the bill, and the size of the gap differs from tenant to tenant.",
+  "situation": "A service calls Claude for many business tenants, and the application makes each call on behalf of one tenant. Each call runs inside one of the application's own spans, and the Claude API's spans arrive in the same trace. A billing job passes the cost of Claude on to the tenants: it adds up each tenant's tokens from the request spans that the SDK in the application emits. The charges always came to slightly less than what Claude billed for the service. As traffic grew, the team set the application's tracer to keep only some of the traces. Since then, the charges have come to far less than the bill, and the size of the gap differs from tenant to tenant.",
   "keep": [
-    "All tenants share one API key.",
+    "The application makes each call on behalf of one tenant.",
     "The Claude API's spans arrive in the same trace as the application's spans.",
     "The billing job adds up tokens from the request spans that the SDK in the application emits.",
     "A slight gap was there before the sampling; the large gap, which differs by tenant, came after it."
@@ -21,16 +21,18 @@
     "That the sampling is the reason for the large gap.",
     "That spans can be lost in delivery, and that this explains the slight gap.",
     "That the application's sampling decision travels with the request, so the API emits no spans for the traces that are not kept.",
-    "That spans are not a complete record of usage."
+    "That spans are not a complete record of usage.",
+    "That every response reports what the request consumed."
   ],
   "question": "Which change would most effectively correct what the tenants are charged?",
-  "tests": "Token and cost metrics: spans are a debugging record. They are delivered on a best-effort basis, and sampling removes some of them, on the API's side too. Charges need a source that counts every request, which is the usage and cost report, broken down by something that identifies the tenant.",
+  "tests": "Token and cost metrics: spans are a debugging record. They are delivered on a best-effort basis, and sampling removes some of them, on the API's side too. Charges need a record of every request: the usage that each response reports, stored with the tenant's ID as a billing record.",
   "correct": [
     {
-      "point": "Give each tenant its own API key, and calculate the charges from Claude's usage and cost report, grouped by key.",
+      "point": "As each response arrives, write the token usage it reports, with the tenant's ID, to a durable billing store, and calculate the charges from that store.",
       "basis": [
-        "S80",
-        "S42"
+        "S45",
+        "S47",
+        "S80"
       ]
     }
   ],
@@ -75,8 +77,8 @@
       "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
     },
     {
-      "title": "Claude API: Usage and Cost Analytics API",
-      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md"
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows.md"
     }
   ],
   "avoid": [
@@ -84,7 +86,8 @@
     "Wrong option (keep every trace, remove duplicates): ruled out by the slight gap that was there before the sampling, and by best-effort delivery. Right if the task were to make a debugging dashboard complete again.",
     "Wrong option (divide the bill by share): ruled out by the gap that differs from tenant to tenant. Acceptable for a rough internal estimate of who uses most.",
     "Not offered, fails in the same way as dividing the bill: scaling each tenant's tokens up by the sampling rate.",
-    "Not offered, about as good as the correct option: the application writes the usage in every API response, with the tenant's ID, to its own durable store, and charges from that; one workspace for each tenant; a user profile for each tenant as the grouping.",
+    "Not offered, about as good as the correct option but more work: giving each tenant its own API key or workspace, and charging from Claude's usage and cost report, grouped by it. A user profile for each tenant is the same kind of step.",
+    "Correct option: do not say in the option that spans are incomplete, or that this record counts every request. The note explains it.",
     "Do not say why the gap appeared or changed. State the sampling and the gaps only as events in time.",
     "Do not give any amounts, shares, or rates, and do not name span or usage fields.",
     "Do not make the cause that one request's tokens appear on several spans: that is ccdvp-og-3.1-003. The billing job reads one kind of span, so nothing is counted twice.",
