@@ -9,45 +9,45 @@
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "d"
+    "b"
   ],
   "en": {
-    "question": "Every night, a job has Claude compare supplier records and decide which ones are duplicates to merge. Each request turns on thinking and sets no other thinking option. The worker stores the complete response, with every content block, in the job's trace. After some wrong merges, engineers opened the traces to follow Claude's reasoning. Each response has a complete answer and at least one thinking block, but the text in every thinking block is empty, even for short decisions. What change would most effectively give these traces readable thinking?",
+    "question": "A Claude Managed Agents session has been cleaning up a cloud test environment for days. Engineers steer it from an application that sends each instruction as a separate request, and the agent hands work to subagents. The application's and the agent's spans, with full content, go to one observability platform. Yesterday a subagent deleted a database still in use. That trace has no errors or missing spans. It begins with an engineer's message, \"Go ahead with the rest,\" and shows the agent telling the subagent to delete that database. What should the on-call engineer do first to find out why the agent chose it?",
     "options": [
       {
         "id": "a",
-        "text": "Raise the size limit for each stored response, so that long thinking text is no longer cut before it reaches the trace.",
-        "note": "Even short thinking is empty and the answers are complete, so nothing is being cut."
+        "text": "Follow the subagent's thread back through the earlier traces, and read what it was told and did before the deletion.",
+        "note": "The subagent only carried out an order; the agent that chose the database keeps its own conversation history."
       },
       {
         "id": "b",
-        "text": "Raise the `effort` level, so that Claude thinks at greater length and has more thinking text to return.",
-        "note": "Effort changes how much Claude thinks, not which text the blocks hold."
+        "text": "Gather the spans of the whole session, from all of its traces and all of its agents, and read them in time order.",
+        "note": "Instructions sent in later requests can start new traces, so explaining a decision means reading the whole session, not one trace."
       },
       {
         "id": "c",
-        "text": "Stream each response and store the `thinking_delta` events as they arrive, so that the text is saved before the final message leaves it out.",
-        "note": "With the same settings, the streamed events carry no thinking text either."
+        "text": "Raise the content limit on the trace export, so that a long session's earlier messages are no longer cut from its spans.",
+        "note": "The limit shortens text inside a span; the earlier exchanges are on spans in other traces."
       },
       {
         "id": "d",
-        "text": "Set the `display` option for thinking to `summarized`, so that each thinking block comes back with a summary as its text.",
-        "note": "A trace can hold only what the API returned, and many current models return thinking blocks without text by default."
+        "text": "Send the same message to a new session with summarized thinking turned on, and read how the agent decides what to delete.",
+        "note": "A new session lacks the earlier conversation, so its reasoning does not explain yesterday's choice."
       }
     ],
-    "explanation": "To make reasoning traceable, ask for summarized thinking in the request; the blocks then hold a summary, not the original wording."
+    "explanation": "One long-running session can span many traces and threads, so trace a decision back through the session as a whole, not through a single trace."
   },
   "ja": {
     "status": "todo"
   },
   "references": [
     {
-      "title": "Claude API: Configure thinking",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md"
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
     },
     {
-      "title": "Claude API: Streaming messages",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming.md"
+      "title": "Managed Agents: Multiagent orchestration",
+      "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md"
     }
   ],
   "source": {
