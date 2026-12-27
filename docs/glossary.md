@@ -395,3 +395,11 @@
 | coding agent | コーディングエージェント | |
 | caller | 呼び出し側 | サービスやコードの呼び出しの文脈 |
 | effort sweep | effort の設定を一通り試すこと | |
+| request handler | リクエストハンドラー | |
+| persistent disk | 永続ディスク | |
+| shared session store | 共有セッションストア | |
+| sandbox | サンドボックス | |
+| contextual embeddings | コンテキスト付き埋め込み | |
+| contextual BM25 | コンテキスト付き BM25 | |
+| agreement（採点） | 一致度 | 人のラベルや判定との一致の度合い |
+| thinking | 思考 | extended thinking、adaptive thinking は既存の行に従う |
