@@ -1,6 +1,6 @@
 # Claude Certified Architect – Foundations（`ccar-f-2612`）：作問の流れと進み具合【部分更新】
 
-- 状態：作業中
+- 状態：公開済み（2026-12-27）。工程9まで終わり
 - 進め方：**部分更新**（改訂で、旧版の問題を引き継ぎ、変わったところだけ足す・直す・外す）
 - 旧版：`ccar-f`。**この試験は新しい試験ID**で作り、旧版の試験と問題は変えずに残す
 - 作業中はこのファイルを見る。ここには、工程ごとの担当・読むもの・書くもの・終わりの条件だけを書く。やり方は `docs/authoring/` の手順書にある
@@ -18,8 +18,8 @@
 | 4 | 計画と英文 | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | b01（D3 の6問）、b02・b03（D1）、b04（D2）、b05（D4）の3問ずつ、b06（D5）の4問 |
 | 6 | 量産（関門③） | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | b01 は6問とも合格（`review/b01.md`）。b02 は3問とも合格（`review/b02.md`）。b03 は3問とも合格（`review/b03.md`）。b04 は3問とも合格（`review/b04.md`。2.1-008 は捨て、2.1-009 で作り直した）。b05 は3問とも合格（`review/b05.md`）。関門③の1回目は終わり（2問とも問題なし。`review/style-check.md`）。b06 は4問とも合格（`review/b06.md`）。足す・直す問題は、これで全部合格。関門③の2回目も終わり（2問とも問題なし） |
 | 7 | 和訳（関門④） | 完了 | `app/ccar-f-2612-batches`、`content/ccar-f-2612-translate` | 2026-12-27 | 関門③の4問と関門④の7問は `reviewed`、ほかの11問は `checked`（codex-400〜405）。関門④は7問とも問題なし |
-| 8 | 公開 | 作業中 | `app/ccar-f-2612-batches` | | 準備は終わり（`docs/authoring/release.md` の「1」〜「3」）。残りは、ユーザーの `main` へのマージと push、公開のあとの確認（同「4」） |
-| 9 | 振り返り | 未着手 | | | |
+| 8 | 公開 | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | `main` の `7dcd8594`。公開されたページで、6試験、187問、旧版の説明、0問の試験が出ないことを確かめた |
+| 9 | 振り返り | 完了 | `app/ccar-f-2612-retro` | 2026-12-27 | 公式サンプルとの比べは 6／8（`cases/ccar-f-2612.md`）。手順書に反映し、`inherit.md` を埋めた。残りは `log.md` の「工程9の結果」 |
 
 番号は全更新とそろえている（手順書が工程の番号で書いてあるため）。5（試作）は全更新だけの工程なので、欠番。
 
@@ -28,13 +28,13 @@
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
-- 次にすること：工程8の残り。ユーザーが `main` にマージして push したら、`docs/authoring/release.md` の「4」を行う。そのあと工程9（同「5」）。マージの前に `main` が進んでいたら、取り込んで「1」の6〜8をやり直す
+- 次にすること：なし。次の改訂では `inherit.md` の「2」から始める
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
 - 控えてある直し：なし
-- ユーザーの答え待ち：`main` へのマージと push
+- ユーザーの答え待ち：`app/ccar-f-2612-retro` の `main` へのマージ。`log.md` の「工程9の結果」の、反映していない案
 
 ## 2. 決めたことと、関門の記録
 
