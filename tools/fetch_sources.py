@@ -358,7 +358,8 @@ def skills_index(exam: str) -> str:
     ledger = (ROOT / "docs" / exam / "sources.md").read_text(encoding="utf-8")
     skills: dict[str, list[str]] = {}
     for line in ledger.splitlines():
-        m = re.match(r"^\|\s*([0-9]+\.[0-9]+)\s[^|]*\|\s*([^|]*)\|", line)
+        # 番号のあとに題名のある行だけ（番号だけの行は、「ガイドだけの言葉」など、ほかの表）
+        m = re.match(r"^\|\s*([0-9]+\.[0-9]+)\s+[^|\s][^|]*\|\s*([^|]*)\|", line)
         if m:
             skills[m.group(1)] = CITE_RE.findall(m.group(2))
     notes = ROOT / "docs" / exam / "notes" / "ts"

@@ -1,0 +1,82 @@
+{
+  "id": "ccarf2612-og-1.7-006",
+  "domain": "d1",
+  "ts": "1.7",
+  "scenario": "s4",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "direct",
+  "ask": "best-approach",
+  "situation": "Three weeks ago, an engineer used your developer productivity tool, which is built on the Claude Agent SDK, to find out why nightly data-sync jobs were timing out. The session read 27 files and reached two conclusions: the retries in `sync_client.py` multiply the load on an upstream API, and the batch size in `jobs.yaml` is too large for that API. Since then, a rewrite has replaced most of the sync code, including `sync_client.py`, while `jobs.yaml` has not changed. The engineer now wants to continue the investigation in a new session, whose prompt will include a structured summary of the old one. The summary already records what the engineer decided at the time: to keep the current retry library and to leave the database schema alone until next quarter.",
+  "keep": [
+    "The old session read 27 files and reached two conclusions, each tied to one file",
+    "The rewrite replaced most of the sync code, including `sync_client.py`; `jobs.yaml` has not changed",
+    "The investigation continues in a new session, and a structured summary of the old one goes into its prompt",
+    "The engineer's decisions are already in the summary"
+  ],
+  "withhold": [
+    "That the file contents read by the old session are out of date",
+    "That one conclusion may no longer hold while the other still does"
+  ],
+  "question": "How should the summary present the two conclusions?",
+  "tests": "A summary that seeds a new session carries forward what the old session learned, together with how far it can still be trusted. A conclusion whose file has changed is passed on as something to check again, a conclusion whose file is unchanged is passed on as it stands, and old tool results are left behind.",
+  "correct": [
+    {
+      "point": "Write down each conclusion with the file it rests on, and mark the one about retries to be checked again in the new code.",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Write down each conclusion with the file it rests on, and present both as settled findings that the new session can build a fix on.",
+      "why_wrong": "`sync_client.py` was rewritten after the retry conclusion was reached, so the new session would build on a finding about code that is no longer there.",
+      "kind": "judgment",
+      "trap": "premature-action",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    },
+    {
+      "point": "Leave both conclusions out, and state only the original question so that the new session investigates the timeouts from the beginning.",
+      "why_wrong": "It throws away the batch size conclusion, whose file has not changed, and the lead on retries, so the new session has to repeat the whole investigation.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    },
+    {
+      "point": "Write down both conclusions, and add the contents of the 27 files that the old session read as evidence for them.",
+      "why_wrong": "Most of those contents show the sync code as it was before the rewrite, so they bring back the outdated tool results that a new session with a summary is meant to leave behind.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S33"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Work with sessions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ],
+  "avoid": [
+    "Correct option: the state of the two files decides it. `sync_client.py` was rewritten, so the retry conclusion needs checking again; `jobs.yaml` is unchanged, so the batch size conclusion can be used.",
+    "Wrong option (both as settled findings): ruled out by the rewrite of `sync_client.py`. It would be right if neither file had changed. The option must not say that it ignores the rewrite.",
+    "Wrong option (leave both out): ruled out by the unchanged `jobs.yaml`. It would be right if everything the old session looked at had been replaced.",
+    "Wrong option (add the old tool results): ruled out by the rewrite of most of the sync code. It would be right if the code were unchanged, although resuming would then be simpler.",
+    "Not offered, because they could also be defended: mark both conclusions for checking again, keep only the batch size conclusion, list the changed files without the conclusions.",
+    "The batch size conclusion compares the value in `jobs.yaml` with what the upstream API can take, so the rewrite of the sync code does not touch it. Keep 'for that API' in the stem.",
+    "Starting a new session is already decided in the stem. No option argues for resuming or forking, and none passes on the engineer's decisions (ccarf2612-og-1.7-003).",
+    "No session IDs or session names, no Claude Code commands such as `/clear` or `/compact`, no `session_store`, and no moved transcript files (G-1.7-a, G-1.7-e)."
+  ]
+}

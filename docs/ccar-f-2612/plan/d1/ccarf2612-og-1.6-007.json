@@ -1,0 +1,89 @@
+{
+  "id": "ccarf2612-og-1.6-007",
+  "domain": "d1",
+  "ts": "1.6",
+  "scenario": "s4",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "A developer productivity tool built on the Claude Agent SDK has two features that run as open-ended sessions in which Claude decides every step. The first creates new services. Every service starts from the same team template and goes through the same six steps, from copying it to registering the service in an internal catalog and running the build. Each must end up with the standard layout and a catalog entry, but the prompt describes only the finished service. Over 40 runs, 14 services had a different layout, 4 were never registered, and cost per run ranged from $0.40 to $3.10. The second answers engineers' questions about unfamiliar legacy subsystems. In 40 reviewed sessions, Claude reached the relevant files by following references in files already read, along a different path for each question, and engineers rated 90% of answers accurate.",
+  "keep": [
+    "Both features run today as open-ended sessions in which Claude decides every step",
+    "Service creation: the same template and the same six steps for every service, and what every service must end up with",
+    "The creation prompt describes only the finished service",
+    "The results over 40 creation runs: layout, registration, cost range",
+    "Explanations: the files were found by following references in files already read, along a different path for each question, and most answers were accurate"
+  ],
+  "withhold": [
+    "That the steps of one feature can be fixed in advance and those of the other cannot",
+    "That the creation problems come from leaving the steps to Claude"
+  ],
+  "question": "Which approach best fits these two features?",
+  "tests": "Choose the decomposition for each workflow separately. Work with the same known steps every time runs as a fixed sequence, which gives predictable and consistent results. An open-ended investigation stays adaptive, with each next step chosen from what has been found so far.",
+  "correct": [
+    {
+      "point": "Have the tool's code run the six creation steps in a fixed order, and let Claude keep choosing which files to read next when it explains a subsystem.",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the tool's code run the six creation steps in a fixed order, and give explanations a set sequence too: list the subsystem's files, summarize each one, then write the answer.",
+      "why_wrong": "The creation half fits, but the files that answered each question were reached along a different path every time. A sequence set in advance cannot follow references that are found on the way.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    },
+    {
+      "point": "Keep both features as open-ended sessions, and add the six steps and the standard layout to the service creation prompt as a checklist.",
+      "why_wrong": "The explanation half fits, but Claude would still decide each creation step, so a checklist makes skipped steps and layout differences rarer without ensuring the result that every service must have.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    },
+    {
+      "point": "Have Claude study existing services and plan the creation steps for each new one, and give explanations a set sequence: list the subsystem's files, summarize each one, then write the answer.",
+      "why_wrong": "Both halves are the wrong way round. The creation steps are already known and never differ, so planning them each time adds cost and variation, and the set sequence cannot follow the references that lead to an answer.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S01",
+        "S80"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Correct option: the same six steps every time decide the first half, and a path that differs for every question decides the second half. Each wrong option gets at least one half wrong.",
+    "Wrong option (both fixed): ruled out by the different path for every question. It would be right if every question were answered from the same known set of files.",
+    "Wrong option (both open-ended): ruled out by the known steps and the requirement on every new service. It would be right if the work of creating a service differed from one service to the next. The stem must keep the fact that today's prompt describes only the finished service, so the checklist is a real change and not something already in place.",
+    "Wrong option (swapped): ruled out by either half. It would be right if new services had to copy the conventions of a different existing codebase each time, and the explanations covered a known set of files.",
+    "Simpler way found: a plain script with no model for the six steps. The correct option includes it, because it says only that the tool's code runs the six steps in order. Do not say in any option that Claude plans or performs each step, and do not offer a script as a separate option.",
+    "The numbers (14 and 4 of 40 runs, $0.40 to $3.10, 90%) show the size of the problem. No option depends on a calculation.",
+    "Do not make `/batch`, the `Workflow` tool, task-tracking tools, plan mode, or the Explore or Plan subagents part of any option, and do not write 'dynamic workflow' (G-1.6-c). Do not use pattern names such as 'routing', 'orchestrator-workers', or 'gate' (G-1.6-a).",
+    "Not ccarf2612-og-1.1-003 (fixed tool sequences per intent in S1): describe how each feature's work is cut into steps, not how Claude picks tools, and offer no option that adds branches to a sequence.",
+    "Not ccarf2612-og-1.6-001 or ccarf2612-og-1.6-002 (one kind of work each, S3) or ccarf2612-og-1.6-004 (stages in one S3 investigation): every option must state a design for both features.",
+    "No subagents or tool restrictions (1.3), and no resumed or forked sessions (1.7). Name the catalog only in prose, with no `mcp__` tool names."
+  ]
+}

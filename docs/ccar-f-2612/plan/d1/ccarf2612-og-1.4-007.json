@@ -1,0 +1,89 @@
+{
+  "id": "ccarf2612-og-1.4-007",
+  "domain": "d1",
+  "ts": "1.4",
+  "scenario": "s1",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through custom MCP tools, including `get_customer` and `process_refund`. The team has decided to enforce in code that `process_refund` may run only for a customer whom `get_customer` has verified in the same session. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. A hook that runs after each `get_customer` call already reads this result and, when `verified` is true, records the `customer_id` for the session. The team wants to finish the check with the Agent SDK's own features, without changing the MCP tools or their backend systems.",
+  "keep": [
+    "The rule is about the refund's customer: `process_refund` may run only for a customer that `get_customer` has verified in the same session.",
+    "The decision to enforce the rule in code is already made.",
+    "`get_customer` returns JSON with `customer_id` and a `verified` field set to true or false.",
+    "A hook that runs after each `get_customer` call already records the verified `customer_id` for the session.",
+    "The check must use the Agent SDK's own features, without changing the MCP tools or their backend systems."
+  ],
+  "withhold": [
+    "Any hook event name in the stem, including the name of the hook that already records the ID.",
+    "That a hook can deny a tool call before it runs."
+  ],
+  "question": "Which addition most effectively completes the check?",
+  "tests": "A prerequisite gate in the Agent SDK: a `PreToolUse` hook runs before the call and can compare the `customer_id` in the `process_refund` input with the verified IDs recorded for the session and block a mismatch with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why. Static deny rules have no condition on an earlier call, a `Stop` hook runs only when the agent finishes, and a `UserPromptSubmit` hook only adds context.",
+  "correct": [
+    {
+      "point": "Add a `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` unless the refund's `customer_id` matches a verified ID recorded for the session.",
+      "basis": [
+        "S01",
+        "S34"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "List `process_refund` in `disallowedTools` in the agent's options to keep refund calls from unverified sessions away from the backend.",
+      "why_wrong": "A bare tool name in `disallowedTools` removes the tool from every request, so verified customers cannot get refunds either; the list has no condition on an earlier call.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S35"
+      ]
+    },
+    {
+      "point": "Register a `Stop` hook that checks whether each refund's `customer_id` was recorded as verified for the session and cancels any refund that was not.",
+      "why_wrong": "A `Stop` hook runs when the agent finishes, after `process_refund` has already run; it cannot block the tool call, and the refund has already been issued.",
+      "kind": "knowledge",
+      "trap": "after-the-fact",
+      "basis": [
+        "S34"
+      ]
+    },
+    {
+      "point": "Use a `UserPromptSubmit` hook to append a reminder to verify the customer with `get_customer` to every customer message.",
+      "why_wrong": "It only adds context for the model to read before it responds; it blocks no tool call, so following the rule is still the model's choice.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S34",
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Hooks",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "title": "Agent SDK: Permissions",
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ],
+  "avoid": [
+    "Wrong option (`disallowedTools`): its description is true (no refund from an unverified session reaches the backend), but a bare name blocks refunds for verified customers too, against the rule that refunds may run after verification. Right if refunds were never allowed in this agent. Do not describe it as conditional ('until a verified ID is recorded'); that false description was a giveaway (field review).",
+    "Wrong option (`Stop` hook), the most likely choice: it reads as a check on the recorded ID, but it runs when the agent finishes, after the refund has been issued. Right if the goal were to check or log something when the agent finishes.",
+    "Wrong option (`UserPromptSubmit` reminder): right if the rule were a preference the model may weigh, not a rule the team has decided to enforce in code.",
+    "Use only the names in this plan: `PreToolUse`, `permissionDecision: \"deny\"`, `permissionDecisionReason`, `disallowedTools`, `Stop`, `UserPromptSubmit`. Do not invent hook events or options (for example, no `PreToolCall` or `requires` field).",
+    "Describe the existing hook as 'a hook that runs after each `get_customer` call'; do not name `PostToolUse` or `tool_response` in the stem or the options.",
+    "Do not offer a `PostToolUse` hook on `process_refund` as right or wrong (ccarf2612-og-1.5-003 uses it).",
+    "Not offered: a check inside the `process_refund` tool's own handler. The stem rules it out by saying the MCP tools must not change (field review: an in-process SDK MCP server's handler is not 'the backend', so the stem names the MCP tools too).",
+    "Not offered: permission rules, `canUseTool`, permission modes, `\"ask\"`, or `\"defer\"` (G-1.4-c); no option whose correctness depends on `onFailure` / `on_failure`, hook timeouts, or hook handler types (G-1.4-b).",
+    "Write 'a `PreToolUse` hook for `process_refund`' in prose; no literal matcher or rule string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
+    "Do not reuse the angle of sample Q1: the stem shows no skipped-verification symptom; the decision to enforce in code is already made.",
+    "Do not use the wording of sample Q1's correct answer ('until get_customer has returned a verified customer ID') or a close variant ('after/until `get_customer` returns a verified customer ID'); describe the condition in other words, such as 'a customer whom `get_customer` has verified in the same session'.",
+    "The correct option compares the refund's `customer_id` with the recorded verified IDs (no record counts as a mismatch); checking only that some ID was recorded would let a session that verified customer A refund customer B (field review, twice). Keep it no longer than the wrong options."
+  ]
+}

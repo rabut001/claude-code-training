@@ -8,7 +8,8 @@
   「| `<旧版の問題ID>` | 直す |」か「| … | 外す |」の行。表にない旧版の問題は、残す問題とみなす
 - 問題ID は、略号だけを新しい試験のものに変える（ccarf-og-1.2-003 → ccarf2612-og-1.2-003）。計画の中の、ほかの問題を指す ID も同じ
 - 計画には carried_from（旧版の問題ID）を足す。旧版の形のままでよい印で、check_ccar_f.py が見る。計画を書き直したら消す
-- 判定は、旧版で合格していて、そのあと変わっていない問題だけを引き継ぐ。問題ID が変わるので、sha256 は計算し直す
+- 参考資料の URL は、台帳の .md の形なら、読みやすいページ（.md を除いた URL）に直す。計画と問題の両方を同じに直す
+- 判定は、旧版で合格していて、そのあと変わっていない問題だけを引き継ぐ。問題ID と URL が変わるので、sha256 は計算し直す
 - 直す問題の和訳は、英文が変わるので未訳（todo）に戻す。残す問題の和訳は、状態ごと引き継ぐ
 - もうあるファイルと判定は変えない。何度動かしてもよい。旧版の側は読むだけ
 """
@@ -61,6 +62,11 @@ def new_id(old: Exam, new: Exam, iid: str) -> str:
     return iid.replace(f"{old.prefix}-og-", f"{new.prefix}-og-", 1)
 
 
+def readable(refs: list[dict]) -> list[dict]:
+    """参考資料の URL を、学習者が読みやすいページにする（どちらの形も、台帳の URL として認められる。cc.reference_urls）"""
+    return [{**r, "url": r["url"].removesuffix(".md")} for r in refs]
+
+
 def files_of(root: Path, ex: Exam, iid: str) -> tuple[Path, Path]:
     """（計画, 問題）"""
     d = f"d{ex.id_re.match(iid).group(1)}"
@@ -109,8 +115,9 @@ def carry(root: Path, name: str, fix: list[str] | None) -> list[str]:
             kept.append(nid)
             continue
         text = json.dumps(read_json(old_plan), ensure_ascii=False).replace(f"{old.prefix}-og-", f"{new.prefix}-og-")
-        write_json(plan, {**json.loads(text), cc.CARRIED: iid})
-        q = {**questions[iid], "id": nid, "exam": new.name}
+        p = json.loads(text)
+        write_json(plan, {**p, "references": readable(p["references"]), cc.CARRIED: iid})
+        q = {**questions[iid], "id": nid, "exam": new.name, "references": readable(questions[iid]["references"])}
         if fix is not None:
             q["ja"] = {"status": "todo"}
         write_json(question, q)

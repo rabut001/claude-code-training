@@ -1,0 +1,90 @@
+{
+  "id": "ccarf2612-og-5.1-006",
+  "domain": "d5",
+  "ts": "5.1",
+  "scenario": "s1",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A customer support agent handles live chats, and looks up accounts and orders with `get_customer` and `lookup_order`. The component that runs these chats calls the Claude API directly. After the system prompt, each request includes only the 20 most recent messages of the chat, counting tool calls and tool results, and leaves out the earlier ones. The team does this to keep replies fast in chats that can last for hours. In long chats, the agent sometimes acts against something the customer asked for at the start. In one chat, the customer opened by saying that she could not take phone calls and wanted to be contacted by email. Near the end, the agent promised that a colleague would phone her the next day. In the same chats, the agent follows requests that customers made a few messages earlier.",
+  "keep": [
+    "The component calls the Claude API directly; each request includes only the 20 most recent messages, counting tool calls and tool results, and leaves out the earlier ones.",
+    "The reason for the limit: fast replies in very long chats.",
+    "The customer asked for email at the start; near the end the agent promised a phone call.",
+    "Requests made a few messages earlier are followed."
+  ],
+  "withhold": [
+    "That the customer's opening request is no longer in the request to Claude when the agent promises the call.",
+    "That Claude knows only what the current request contains."
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "When only recent messages are sent, anything older is absent from the request. Facts that must hold for the whole conversation are recorded when they are stated and sent with every request, beside the recent messages.",
+  "correct": [
+    {
+      "point": "Record what the customer asks for as it comes up in the chat, and include that record in every request next to the recent messages.",
+      "basis": [
+        "S01",
+        "S66",
+        "S83"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Instruct the agent in the system prompt to review the customer's opening messages before it commits to any next step.",
+      "why_wrong": "The opening messages are not in the request, so there is nothing for the agent to review.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Have the agent confirm each thing the customer asks for in its next reply, so that the chat itself states what was agreed.",
+      "why_wrong": "The confirmation is a message too, so it is left out of later requests just as the customer's own words are.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": [
+        "S66"
+      ]
+    },
+    {
+      "point": "Trim the results of `get_customer` and `lookup_order` to the fields the agent uses before they are added to the chat.",
+      "why_wrong": "The limit counts messages, so shorter results do not bring any earlier message back into the request.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Working with messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "title": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "avoid": [
+    "Wrong option (review the opening messages): ruled out by 'leaves out the earlier ones'. Right if the whole chat were sent and the agent overlooked the request.",
+    "Wrong option (confirm in the next reply): ruled out by the 20-message limit, which drops the agent's messages too. Right if the agent had misunderstood requests when they were made. Never word it as confirming in every reply, which would keep the fact in the recent messages.",
+    "Wrong option (trim tool results): ruled out by a limit that counts messages. Right if large results filled the context and earlier facts were still in it (5.1-002).",
+    "Correct option: do not say where in the request the record is written, and do not call it a fix for contact preferences only.",
+    "Not offered: sending the complete history, a longer limit on messages, or a summary of the older messages. The first and the last are documented and could also be right.",
+    "Not offered, covers one kind of request only: a contact preference field on a form or in the account record. The stem says that the agent acts against different things customers asked for.",
+    "The stem never says that the opening message had dropped out by then, and does not use the term sliding window. The symptom is a request treated as never made, not a vague or wrong figure (5.1-001, 5.1-003).",
+    "Not a refund. No `escalate_to_human` handoff details (1.4-002). No claim that limiting messages is wrong in general."
+  ],
+  "gaps": [
+    {
+      "id": "G-5.1-d",
+      "handling": "compatible"
+    }
+  ]
+}

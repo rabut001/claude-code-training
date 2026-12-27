@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-2.2-001",
+  "exam": "ccar-f-2612",
+  "domain": "d2",
+  "scenario": "s1",
+  "subdomain": "2.2 Implement structured error responses for MCP tools",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "tags": [],
+  "answer": [
+    "b"
+  ],
+  "en": {
+    "question": "The refund service behind `process_refund` checks the 30-day return window against delivery dates, final-sale restrictions, and prior refunds. For any refusal, `process_refund` returns an error containing only \"Refund rejected: 409 Conflict\", identical for every reason. Over four weeks, the service refused 610 requests. The agent repeated the call for the same order in 62% of those conversations; in 48%, it described a technical problem and suggested trying later. A third of those customers contacted support again within three days. What change would most effectively address this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a system prompt rule that treats this 409 message as a refusal, forbids another attempt, and tells the agent to apologize that no refund can be issued.",
+        "note": "This could stop repeated calls, but the identical message still prevents the agent from explaining which policy applies."
+      },
+      {
+        "id": "b",
+        "text": "Return the tool's own `errorCategory: \"business\"` and `isRetryable: false` inside its error result, with a plain explanation of the specific policy behind the refusal.",
+        "note": "A policy refusal needs an explanation, not another attempt; the tool should supply both the reason and recovery guidance."
+      },
+      {
+        "id": "c",
+        "text": "Return the tool's own `errorCategory: \"business\"` and `isRetryable: false` with the 409 status code, leaving the agent to explain the refusal to the customer.",
+        "note": "These fields stop unchanged retries but omit which policy applies, leaving the agent unable to explain the refusal accurately."
+      },
+      {
+        "id": "d",
+        "text": "Tell the agent to call `escalate_to_human` on every `process_refund` error, allowing support staff to investigate the refusal and explain the outcome directly to the customer.",
+        "note": "Routine policy explanations can be handled by the agent; escalating each refusal needlessly shifts those conversations to support staff."
+      }
+    ],
+    "explanation": "Error responses should identify why an action was refused and whether repeating it can help, enabling accurate explanations and appropriate recovery."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "`process_refund` の背後の返金サービスは、配達日から30日の返品期間、返品不可の制限、過去の返金をチェックします。拒否時、`process_refund` は理由によらず「Refund rejected: 409 Conflict」だけの同じエラーを返します。4週間で610件を拒否し、その会話の62%でエージェントが同じ注文に再度呼び出し、48%で技術的な問題と説明して後での再試行を勧めました。これらの顧客の3分の1が3日以内にサポートへ再連絡しました。最も効果的な対処となる変更はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "この409メッセージを拒否として扱い、もう一度試すことを禁じ、返金できないことを顧客に謝るようエージェントに伝えるルールを、システムプロンプトに追加する",
+        "note": "呼び出しの繰り返しは止められるかもしれませんが、同じメッセージではどの方針が該当するかを説明できません。"
+      },
+      {
+        "id": "b",
+        "text": "エラー結果の中にツール独自の `errorCategory: \"business\"` と `isRetryable: false` を返し、拒否の根拠となった具体的な方針を平易に説明する",
+        "note": "方針による拒否に必要なのは説明であり再試行ではありません。ツールは理由と復旧の指針を両方提供するべきです。"
+      },
+      {
+        "id": "c",
+        "text": "ツール独自の `errorCategory: \"business\"` と `isRetryable: false` を409のステータスコードとともに返し、顧客への拒否理由の説明はエージェントに任せる",
+        "note": "これらのフィールドで同じ再試行は止められますが、該当方針がなく、拒否を正確に説明できません。"
+      },
+      {
+        "id": "d",
+        "text": "`process_refund` のエラーが起きるたびに `escalate_to_human` を呼ぶよう指示し、サポート担当者が拒否を調べ、結果を顧客へ直接説明できるようにする",
+        "note": "通常の方針説明はエージェントで対応でき、すべての拒否のエスカレーションは不必要に担当者へ会話を移します。"
+      }
+    ],
+    "explanation": "エラー応答は拒否の理由と繰り返しの有効性を示し、正確な説明と適切な復旧を可能にするべきです。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

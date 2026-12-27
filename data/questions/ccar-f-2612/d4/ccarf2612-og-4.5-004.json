@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ccarf2612-og-4.5-004",
+  "exam": "ccar-f-2612",
+  "domain": "d4",
+  "scenario": "s6",
+  "subdomain": "4.5 Design efficient batch processing strategies",
+  "type": "single",
+  "select": 1,
+  "difficulty": 3,
+  "tags": [],
+  "answer": [
+    "a"
+  ],
+  "en": {
+    "question": "Each night, the pipeline batches that day's contracts, using each document ID as its `custom_id`. Last night's 4,000 requests ended with 3,880 `succeeded`, 70 `errored`, and 50 `expired`. Among the errors, 25 returned `invalid_request_error` saying \"prompt is too long\" for contracts submitted with all their schedules. The other 45 were internal server errors. The team currently resubmits the whole batch the following night. What should the team do with last night's results?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resubmit only the 120 failures by `custom_id`, leaving expired and server-error requests unchanged and splitting oversized contracts into chunks that fit, each identified by its own `custom_id`.",
+        "note": "Retry only failures, preserving their identity and fixing invalid requests first; oversized inputs need smaller chunks, while transient failures can be resubmitted unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Resubmit the whole batch the following night, keeping every contract in the same run so that all contracts receive a fresh extraction and their results stay together.",
+        "note": "This repeats 3,880 successful extractions and leaves the 25 oversized inputs unchanged, so their input errors remain."
+      },
+      {
+        "id": "c",
+        "text": "Resubmit all 120 failures unchanged by `custom_id` in the following night's batch, since most failures were temporary and another attempt should recover the remaining contract records.",
+        "note": "The 25 inputs rejected as too long will fail again unless their size is reduced."
+      },
+      {
+        "id": "d",
+        "text": "Resubmit the failures by `custom_id`, increasing `max_tokens` for the 25 oversized contracts so that their responses have more room to finish when the requests run again.",
+        "note": "The error concerns input length; `max_tokens` limits output and cannot shorten those 25 contracts."
+      }
+    ],
+    "explanation": "Recover failed batch requests by identifier and failure type, retaining successful work and modifying inputs whose errors cannot be resolved by another identical attempt."
+  },
+  "ja": {
+    "status": "checked",
+    "question": "処理工程は毎晩、その日の契約をバッチにし、各文書IDを `custom_id` に使います。昨夜の4,000リクエストは、`succeeded` が3,880件、`errored` が70件、`expired` が50件でした。エラーのうち25件は、別紙をすべて含めて送った契約に「prompt is too long」という `invalid_request_error` を返しました。残る45件は内部サーバーエラーでした。現在、チームは翌晩にバッチ全体を再送しています。昨夜の結果をどう扱うべきですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "失敗した120件だけを `custom_id` で再送し、期限切れとサーバーエラーのリクエストは変えず、大きすぎる契約は収まる大きさのチャンクに分け、それぞれ独自の `custom_id` で識別する",
+        "note": "識別を保って失敗だけを再試行し、無効なリクエストは先に直します。大きすぎる入力は小さく分け、一時的な失敗は同じ内容で再送できます。"
+      },
+      {
+        "id": "b",
+        "text": "翌晩にバッチ全体を再送し、すべての契約を同じ実行にまとめて、どの契約も新たに抽出され、結果も一緒に保持されるようにする",
+        "note": "成功した3,880件の抽出を繰り返し、大きすぎる25件の入力は変わらないため、入力エラーが残ります。"
+      },
+      {
+        "id": "c",
+        "text": "失敗の大半は一時的で、もう一度試せば残りの契約記録も復旧するはずなので、失敗した120件すべてを変えずに `custom_id` で翌晩のバッチへ再送する",
+        "note": "長すぎると拒否された25件は、サイズを減らさなければ再び失敗します。"
+      },
+      {
+        "id": "d",
+        "text": "失敗したリクエストを `custom_id` で再送し、大きすぎる25契約には `max_tokens` を増やして、再実行時に応答を完了するための余地を増やす",
+        "note": "エラーは入力の長さに関するものです。`max_tokens` は出力を制限し、その25契約を短くすることはできません。"
+      }
+    ],
+    "explanation": "識別子と失敗の種類で失敗したバッチリクエストを復旧し、成功済みの作業を保ち、同じ試行では直らないエラーの入力を修正します。"
+  },
+  "references": [
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
+}

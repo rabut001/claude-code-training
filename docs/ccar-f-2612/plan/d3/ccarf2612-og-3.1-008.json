@@ -1,0 +1,84 @@
+{
+  "id": "ccarf2612-og-3.1-008",
+  "domain": "d3",
+  "ts": "3.1",
+  "scenario": "s2",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Your team is configuring Claude Code for a shared repository and has two rules to put in place. The first concerns the API schema files. A generator turns them into the types that the client code uses, and it takes a few seconds. It must run after every edit Claude makes to a schema file, without exception, because Claude often goes on to change the client code in the same task and relies on the generated types there. The second rule concerns style. The team prefers small functions, but accepts a longer one when splitting it would make the code harder to follow.",
+  "keep": [
+    "The generator turns the schema files into the types that the client code uses",
+    "It must run after every schema edit, without exception, because Claude uses the types later in the same task",
+    "Small functions are preferred, and longer ones are accepted when splitting would hurt readability"
+  ],
+  "withhold": [
+    "That the first rule is an every-time action and the second a preference",
+    "What a permission rule or a hook does"
+  ],
+  "question": "Which approach best puts both rules in place?",
+  "tests": "An action that must run every time goes in a hook, which Claude Code runs at a fixed point. A preference with sensible exceptions stays in CLAUDE.md, where Claude can weigh it.",
+  "correct": [
+    {
+      "point": "Add a hook that runs the generator after Claude edits a schema file, and state the function-size preference in CLAUDE.md.",
+      "basis": [
+        "S01",
+        "S15",
+        "S27"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Add an allow rule for the generator command to the project settings, and state the function-size preference in CLAUDE.md.",
+      "why_wrong": "An allow rule only lets the command run without a prompt. Nothing makes it run after a schema edit.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S26",
+        "S27"
+      ]
+    },
+    {
+      "point": "State both rules in CLAUDE.md, with the generator rule first and the exact command to run after a schema edit.",
+      "why_wrong": "An instruction leaves it to Claude to run the generator each time, and this rule allows no miss.",
+      "kind": "judgment",
+      "trap": "prompt-instead-of-enforcement",
+      "basis": [
+        "S01",
+        "S15"
+      ]
+    },
+    {
+      "point": "Add a hook that runs the generator after Claude edits a schema file, and another that rejects any function over a set length.",
+      "why_wrong": "The first half is right, but a length check enforces a preference that the team wants weighed case by case, and rejects the longer functions it accepts.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S15"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Claude Code: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "avoid": [
+    "Wrong option (allow rule for the generator; tempting because it sits in settings): ruled out because it makes nothing run. Right if the complaint were approval prompts. Do not write in the option that it only permits the command.",
+    "Wrong option (both rules in CLAUDE.md): ruled out by 'after every edit, without exception'. Right if an occasional stale type were acceptable.",
+    "Wrong option (a hook for each rule): ruled out because longer functions are accepted when splitting would hurt readability. Right if no function could pass a limit.",
+    "Simpler moves outside Claude Code (generating types in the build, before a commit, or in CI) come too late, because Claude needs the types within the same task. That one fact rules them out; do not offer them, and do not offer a watch process.",
+    "One option only with the correct pairing of hook and CLAUDE.md. Do not offer a hook at the end of the task.",
+    "No formatter, and no percentage of edits that were missed: that is the subject of CCDV-F 2612 3.2-003.",
+    "The settings that hold the hook are the project's committed ones; scope is not the question here. No hook exit codes and no matcher syntax in the options."
+  ]
+}

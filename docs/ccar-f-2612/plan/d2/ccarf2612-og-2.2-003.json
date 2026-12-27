@@ -1,0 +1,95 @@
+{
+  "id": "ccarf2612-og-2.2-003",
+  "scenario": "s1",
+  "verified": "2026-12-27",
+  "domain": "d2",
+  "ts": "2.2",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "most-effective",
+  "situation": "Your customer support agent's tools are defined in TypeScript with the Agent SDK's `tool()` function and served in-process with `createSdkMcpServer`. One of them, `get_customer`, looks a customer up by email address in the account service. When a customer mistypes the address, for example as 'dana.lee@@example', the account service rejects the request and the tool's handler throws. Claude then reads only 'Error: request failed (status 400)', and the conversation continues. Last week, this happened in 310 conversations. In 71% of them, the agent called `get_customer` again with the same address, and in 20% it told the customer that their account could not be found. The team wants the agent to ask the customer to check the address instead.",
+  "show": [
+    "Error: request failed (status 400)"
+  ],
+  "keep": [
+    "The tools are defined with `tool()` and served in-process with `createSdkMcpServer`.",
+    "The account service rejects the malformed address, the handler throws, and Claude reads only the raw message; what the agent did next shows that the conversation went on.",
+    "What the agent did in those 310 conversations: the same call again in 71%, 'account not found' in 20%.",
+    "The team wants the agent to ask the customer to check the address."
+  ],
+  "withhold": [
+    "That the message does not tell Claude that the address is the problem.",
+    "How MCP tools report failures: `isError`, and tool execution errors as opposed to protocol errors."
+  ],
+  "question": "Which change to how `get_customer` reports these rejections would be most effective?",
+  "tests": "In MCP, a failure reported by the tool's backend, including an invalid input value, is a tool execution error: the tool returns a result with `isError: true` and content that says what went wrong and what to correct. JSON-RPC protocol errors are for unknown tools, malformed requests, and server errors, and clients may not pass them to the model. A raw, generic, or purely technical message gives the model nothing to act on.",
+  "correct": [
+    {
+      "point": "Catch the rejection in the handler and return a result with `isError: true` whose text says that the email address is malformed and what form a valid one has.",
+      "basis": [
+        "S01",
+        "S36",
+        "S52",
+        "S70",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Have the server answer the call with a JSON-RPC error with code `-32602` instead of a tool result, marking the arguments as invalid.",
+      "why_wrong": "JSON-RPC protocol errors are for unknown tools, malformed requests, and server errors. An input value that the backend rejects is a tool execution error, reported in the result with `isError: true`; clients may not pass protocol errors to the model.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S70"
+      ]
+    },
+    {
+      "point": "Put the account service's full error code and the handler's stack trace in the text of a result with `isError: true`.",
+      "why_wrong": "Error responses should state specific, actionable improvements rather than opaque error codes or tracebacks. Claude already saw the status code, and a stack trace shows where the code failed, not that the address must change.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S82",
+        "S52"
+      ]
+    },
+    {
+      "point": "Replace the raw message with 'Operation failed' in a result with `isError: true`, keeping the account service's internal details out of what Claude reads.",
+      "why_wrong": "A generic message says only that the call failed, so Claude still cannot choose between repeating the call and asking the customer.",
+      "kind": "judgment",
+      "trap": "suppresses-signal",
+      "basis": [
+        "S01",
+        "S52"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Agent SDK: Custom tools",
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "title": "MCP specification 2026-07-28: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    }
+  ],
+  "avoid": [
+    "Never mention `errorCategory`, `isRetryable`, error categories, or a retryable flag, in the stem or in any option: they are the answers of the other 2.2 items.",
+    "Do not use the words 'validation' or 'retryable' in the stem, and do not explain there why the agent reacts as it does.",
+    "Use only these names: `tool()`, `createSdkMcpServer`, `get_customer`, `isError`, and the JSON-RPC code `-32602`; no Python `is_error`, no `structuredContent`, no `tool_result`.",
+    "In the stem, the thrown exception does not stop the agent: Claude reads the raw message and the conversation continues (G-2.2-e). No option claims that an exception ends the query.",
+    "The correct option does not repeat the team's wish ('ask the customer'), so that the stem's wording does not mark it.",
+    "Wrong option (JSON-RPC error): ruled out by how MCP divides errors. Right if the call named a tool that does not exist.",
+    "Wrong option (error code and stack trace): ruled out by principle. Right if the reader were a developer debugging the handler.",
+    "Wrong option ('Operation failed'): ruled out by principle. The agent could not act on it in any 2.2 case; it is the guide's own example of a uniform error.",
+    "Not offered, about as good as the correct option: checking the address's format in the tool's input schema or in the handler before the call, with a clear message.",
+    "Not offered: `strict: true`, retry limits, describing the input format in the tool's description (2.1), a hook (1.5).",
+    "Keep away from ccarf2612-og-1.1-005: no question about sending a `tool_result` with `is_error` from a loop that calls the Claude API, and no password-protected documents.",
+    "No option turns on `isError` taking a value other than a boolean."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "ccarf2612-og-3.6-009",
+  "domain": "d3",
+  "ts": "3.6",
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "knowledge",
+  "ask": "best-approach",
+  "situation": "Your GitHub repository uses Code Review, the managed service, to review every pull request against the protected default branch. Many of its comments are of no use to the team: they concern generated client code under `src/gen/`, or problems that the linter in CI already reports. The team wants reviews to skip both. The same repository also has a nightly `claude -p` job that fixes linter errors and updates the generated client code. That job and developers' own sessions load the repository's CLAUDE.md, and an instruction to ignore those files and errors must not reach them.",
+  "keep": [
+    "Code Review, the managed service, reviews the pull requests, and the default branch is protected",
+    "The unwanted comments are on generated code in `src/gen/` and on what the linter already reports",
+    "A nightly job and developers' sessions load CLAUDE.md, work on those files and errors, and must not get the skip rules"
+  ],
+  "withhold": [
+    "The file name `REVIEW.md`, and that a file for reviews alone exists",
+    "That CLAUDE.md is read for every task"
+  ],
+  "question": "Which approach best meets these needs?",
+  "tests": "Instructions for code review alone go in `REVIEW.md` at the repository root. CLAUDE.md is read for every task, reviews included.",
+  "correct": [
+    {
+      "point": "List what reviews should skip in a `REVIEW.md` file at the root of the repository.",
+      "basis": [
+        "S01",
+        "S28"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "List what reviews should skip in the root CLAUDE.md, under a heading that says it is for code review.",
+      "why_wrong": "Reviews do read CLAUDE.md, but so does every other task. The heading does not keep the text from the nightly job or developers' sessions.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": [
+        "S10",
+        "S28"
+      ]
+    },
+    {
+      "point": "List what reviews should skip in a `.claude/rules/` file with `paths` set to `src/gen/**/*`.",
+      "why_wrong": "`paths` selects by file, not by task. The nightly job would get the skip rules as soon as it worked on the generated code.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S10"
+      ]
+    },
+    {
+      "point": "List what reviews should skip in a skill in `.claude/skills/` that is described as code review guidance.",
+      "why_wrong": "Code Review takes a skill's text only when `REVIEW.md` includes it, so a skill on its own does not tell reviews what to skip.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S28"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: Customize Code Review",
+      "url": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ],
+  "avoid": [
+    "Wrong option (CLAUDE.md under a review heading; the most tempting): ruled out because the nightly job and developers' sessions load that file. Right if the instructions suited every task in the repository.",
+    "Wrong option (rule file with `paths`): ruled out because the nightly job works on the same files. Right for conventions on how to change the generated code.",
+    "Wrong option (skill): ruled out because reviews do not take it from the skill folder by themselves. Right for a review procedure that developers start themselves.",
+    "The managed service is named so that there is no command line or posting script: prompts, `--append-system-prompt`, and a filter script are not available as simpler moves. Do not offer them.",
+    "Never use `/code-review` flags, REVIEW.md includes, size limits, or a subdirectory `REVIEW.md` in the options.",
+    "The protected default branch stays in the stem, because skip rules depend on it [S28]; do not make it a clue or explain why it matters.",
+    "3.6-006 is a review with the team's own prompt through `claude -p`, where the answer is CLAUDE.md. Keep the managed service in the first sentence so the two differ.",
+    "Do not say that REVIEW.md changes the format of the comments."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "ccarf2612-og-3.6-008",
+  "domain": "d3",
+  "ts": "3.6",
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Your CI pipeline has a step that runs `claude -p` to review each pull request and suggest fixes. Last week the team wrote six short rules for this step, on which findings to report and how to word them, and added them to the command with `--system-prompt`. Claude follows the six rules. Since that change, though, it handles its tools badly, for example reading file after file where it used to search, and its suggested fixes ignore general coding conventions they used to follow. Nothing else about the step has changed. The rules are meant for this step only, and developers and other jobs use Claude Code in the same repository.",
+  "keep": [
+    "The review step runs `claude -p` and suggests fixes",
+    "The six rules were added with `--system-prompt`, and Claude follows them",
+    "Tool use and coding conventions got worse since that change, and nothing else changed",
+    "The rules are for this step only; developers and other jobs use Claude Code in the same repository"
+  ],
+  "withhold": [
+    "That `--system-prompt` replaces the default prompt",
+    "That the missing default guidance is the cause"
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "`--append-system-prompt` adds instructions and keeps Claude Code's default prompt. `--system-prompt` replaces all of it, including the tool guidance and coding conventions.",
+  "correct": [
+    {
+      "point": "Pass the six rules with `--append-system-prompt` instead of `--system-prompt` in the review step's command.",
+      "basis": [
+        "S01",
+        "S16",
+        "S17"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Keep `--system-prompt`, and add guidance on tool use and coding conventions to the text next to the six rules.",
+      "why_wrong": "It rebuilds by hand a part of the default prompt that the append flag keeps whole, and the team then has to maintain it.",
+      "kind": "judgment",
+      "trap": "over-engineered",
+      "basis": [
+        "S16"
+      ]
+    },
+    {
+      "point": "Remove `--system-prompt`, and put the six rules in the repository's CLAUDE.md, which the review step loads.",
+      "why_wrong": "It brings the default behavior back, but developers' sessions and the other jobs would then get rules meant only for this step.",
+      "kind": "judgment",
+      "trap": "wrong-scope",
+      "basis": [
+        "S01",
+        "S16"
+      ]
+    },
+    {
+      "point": "Keep the command as it is, and run the review step on a larger model that needs less guidance on tools.",
+      "why_wrong": "The model did not change when the trouble began. A larger one still runs without the default guidance.",
+      "kind": "judgment",
+      "trap": "more-capacity",
+      "basis": [
+        "S16"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude Code: CLI reference",
+      "url": "https://code.claude.com/docs/en/cli-reference"
+    }
+  ],
+  "avoid": [
+    "Wrong option (add guidance to the replacement prompt; the most tempting): ruled out because the append flag keeps the default guidance whole. Right if the step were not a coding assistant and needed a prompt of its own.",
+    "Wrong option (rules in CLAUDE.md): ruled out because the rules are for this step only. Right if they were for all work in the repository.",
+    "Wrong option (larger model): ruled out because the trouble began with the change to the command. Right if the rules themselves were too hard to follow.",
+    "Do not offer putting the rules in the `-p` prompt: the docs do this too [S17], and it would also work.",
+    "No `-file` variants, no combination of both flags, and no `REVIEW.md`: the step passes the team's own prompt to `claude -p`.",
+    "Never say or imply that replacing the system prompt stops CLAUDE.md from loading. In the stem, the lost coding conventions are general ones, not the team's own from CLAUDE.md.",
+    "The stem gives the flag as part of what happened and does not explain it."
+  ]
+}

@@ -104,6 +104,19 @@ class Exceptions(unittest.TestCase):
             self.assertEqual(fetch_sources.read_exceptions(path), {"S101": "分割"})
             self.assertEqual(fetch_sources.CITE_RE.findall("S10、S100（2）"), ["S10", "S100"])
 
+    def test_skills_index_reads_only_the_skill_table(self):
+        """番号だけの行（「ガイドだけの言葉」の表など）は、スキルの資料として読まない。"""
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "docs" / "zz" / "sources.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("| 5.1 Conversation context | S12, **S15** |\n| 5.2 Escalation | ガイドだけ |\n"
+                            "| 5.1 | sliding windows | 近い資料：S73 |\n", encoding="utf-8")
+            with mock.patch.object(fetch_sources, "ROOT", Path(d)):
+                text = fetch_sources.skills_index("zz")
+        self.assertIn("- **5.1**：S12、S15\n", text)
+
 
 if __name__ == "__main__":
     unittest.main()

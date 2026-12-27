@@ -1,6 +1,6 @@
 # 作問の共通の手順：入口
 
-- 状態：**全更新も部分更新も、工程0〜7は使える**（2026-12-26、Claude Code。部分更新は、まだ実際の試験で通していない）。まだ書けていないのは、工程8・9の `release.md`（公開の前に書く）。書く順番は `docs/tasks/claude-005-authoring-process/roadmap.md`
+- 状態：**全更新も部分更新も、工程0〜9が使える**（2026-12-27、Claude Code。部分更新は CCAR-F v1.2 で工程8の準備まで通した。工程9は、まだ実際の試験で通していない）。書く順番の記録は `docs/tasks/claude-005-authoring-process/roadmap.md`
 - 対象：公式資料をもとに問題を自作する試験（`AGENTS.md` の「3-1」）。**次の試験（CCDV-P）から使う。** 過去の3試験（CCAR-F、CCDV-F 2612、CCAR-P 2612）の資料と問題は変えない
 - 検討の記録は `docs/tasks/claude-005-authoring-process/` にある。**作問では読まない**（前の案や前の担当で書いてあるものがある）。食い違うところは、このフォルダの文書を正とする
 
