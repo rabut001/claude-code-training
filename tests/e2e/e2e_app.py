@@ -194,6 +194,13 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".card__note")).to_have_count(0)  # 範囲が変わる予告は、いまの版に終わりの日が決まったときだけ
         expect(self.page.locator(".bar")).to_have_count(0)  # 進捗バーは出さない
 
+    def test_outdated_notice_is_the_same_for_all_exams(self):
+        """旧版のトップの説明は、どの試験でも同じ文（変わった所は改訂ごとに違うので「出題範囲など」とだけ書く）"""
+        for exam, until in (("ccdv-f", "2026/12/06"), ("ccar-f", "2026/12/09"), ("ccar-p", "2026/12/06")):
+            self.open(f"#/exam/{exam}")
+            expect(self.page.locator("main")).to_contain_text(
+                f"この問題集は {until} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲などが異なります。")
+
     def test_exam_without_questions_is_hidden(self):
         """問題が0問の試験は、ホームにも、設定の「学習記録を消す」にも出さない"""
         empty = {p.stem for p in (ROOT / "data" / "exams").glob("*.json")} - EXAM_IDS

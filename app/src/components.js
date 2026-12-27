@@ -94,7 +94,7 @@ export function editionNotice(edition, today = todayIso()) {
     return {
       state: "outdated",
       short: "旧版：いまの試験とは範囲が異なります",
-      long: `この問題集は ${slashDate(until)} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲・分野の配分・問題数が異なります。`,
+      long: `この問題集は ${slashDate(until)} 以前の試験ガイドに基づく旧版です。いまの試験とは、出題範囲などが異なります。`,
     };
   }
   if (from && today < from) {

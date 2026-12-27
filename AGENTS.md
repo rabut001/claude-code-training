@@ -61,7 +61,7 @@ Claude Code と Codex は、**git worktree で分けたそれぞれのフォル�
 
 | 試験（試験ID） | 対応する試験ガイド | 状態 | 問題 | 見るもの |
 |---|---|---|---|---|
-| CCAR-F（`ccar-f-2612`） | v1.2（2026/12/10 以降） | 公開済み | 自作（旧版の180問を引き継ぎ、約7問を足す予定） | `docs/ccar-f-2612/README.md` |
+| CCAR-F（`ccar-f-2612`） | v1.2（2026/12/10 以降） | 公開済み | 自作187問 | `docs/ccar-f-2612/README.md` |
 | CCAR-F（`ccar-f`） | v1.1 | 旧版 | 自作180問 | `docs/ccar-f/`、`docs/tasks/claude-001-ccar-f-roadmap.md` |
 | CCDV-F（`ccdv-f-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccdv-f-2612/`、`docs/tasks/claude-003-ccdv-f-2612-roadmap.md` |
 | CCAR-P（`ccar-p-2612`） | v1.1（2026/12/07 以降） | 公開済み | 自作180問 | `docs/ccar-p-2612/`、`docs/tasks/claude-004-ccar-p-2612-roadmap.md` |
