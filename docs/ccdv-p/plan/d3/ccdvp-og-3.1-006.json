@@ -26,7 +26,7 @@
   "tests": "Distributed traces for agent loops: a trace follows one request, and not a whole session. When a long-running agent gets later instructions in new requests, its spans are in several traces, and with subagents in several threads. To explain a decision, read the whole session across traces.",
   "correct": [
     {
-      "point": "Gather the spans of the whole session, from all of its traces and all of its agents, and read them in time order.",
+      "point": "Group the spans by session instead of by trace, and read the agent's exchanges in time order up to the deletion.",
       "basis": [
         "S80"
       ]
@@ -78,7 +78,7 @@
     "Wrong option (repeat in a new session): ruled out because the earlier conversation is not there. Useful if the decision depended only on that one message.",
     "Correct option: say what to gather and in what order, and do not name the span attributes. Reading the same session in the Console's session viewer is the same step with another tool, so it must not appear as a wrong option.",
     "Not offered, a change for later sessions that does not help with yesterday's deletion: keeping one root span open for the whole session, so that every instruction joins one trace.",
-    "Not offered, part of the correct option: reading only the thread of the agent that gave the order.",
+    "The correct option reads the exchanges of the agent that gave the order, across all traces of the session; other agents' spans are read only as needed.",
     "Do not say that the earlier exchanges are missing from the trace, or that the trace covers only one request. Show how the trace begins and what it contains.",
     "Do not ask how to prevent the deletion. Approval gates and permissions belong to 7.1.",
     "Do not make the cause a trace context that was not passed on: that is ccdvp-og-3.1-002. Here the application's spans and the agent's spans are already joined."
