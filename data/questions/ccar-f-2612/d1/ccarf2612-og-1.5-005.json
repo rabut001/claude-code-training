@@ -39,7 +39,31 @@
     "explanation": "When tools return the same kind of value in different formats, transform the results at the point between the tool's return and the model's reasoning."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "Claude Agent SDK で構築したカスタマーサポートエージェントは、`lookup_order` で注文を調べ、`process_refund` で返金を実行します。`lookup_order` と、そのツールが読み取る2つのバックエンドシステムは別のチームが運用しており、こちらのチームではどれも変更できません。ツールは、各システムが保存している形式のまま注文の金額を渡します。一方は `12999` のようなセント単位の整数を使い、もう一方は `\"129.99\"` のようなドル単位の文字列を使っています。エージェントは、注文の合計金額を顧客に誤って伝えています。チームは、エージェントがすべての金額をドル単位で読むことを望み、Agent SDK のフックを使うことにしました。この問題に最も効果的に対処するフックはどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "`lookup_order` 用の `PreToolUse` フックを追加し、金額をドル単位に変換して、変換した値を `updatedInput` に入れて返す",
+        "note": "このフックは照会前に動き、受け取るのは呼び出しの引数だけなので、注文の金額はまだ存在しません。"
+      },
+      {
+        "id": "b",
+        "text": "`PostToolUse` フックで各 `lookup_order` の結果に含まれる金額をドル単位に変換し、変換した結果を `updatedToolOutput` に入れて返す",
+        "note": "ツールが結果を返した後、モデルが読む前に、異なるシステムからのデータをコードで正規化します。"
+      },
+      {
+        "id": "c",
+        "text": "`Stop` フックを使い、エージェントが完成させた返信の中からセント単位の金額をすべて見つけ、ドル単位に変換する",
+        "note": "このフックが動くのは、エージェントが応答を終え、すでに元の金額から合計を計算した後です。"
+      },
+      {
+        "id": "d",
+        "text": "`process_refund` の呼び出しに対して、返金額をドル単位に変換し、`updatedInput` に入れて返す `PreToolUse` フックを登録する",
+        "note": "これが変えるのは返金の呼び出しだけです。エージェントは引き続き `lookup_order` から単位の混在した金額を読み、誤った合計金額を伝えます。"
+      }
+    ],
+    "explanation": "ツールが同じ種類の値を異なる形式で返す場合は、ツールが結果を返してからモデルが推論するまでの間に、その結果を変換します。"
   },
   "references": [
     {
