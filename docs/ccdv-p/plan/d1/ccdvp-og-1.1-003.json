@@ -10,16 +10,18 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "When a large production service has an outage, a lead agent built on Claude works on it for hours, until service is restored. The lead starts one subagent per component, in parallel. Each subagent reads its own component's logs, which nearly fill its context window, and returns a report that names a suspected cause and cites evidence. The lead then applies a fix for the best-supported cause. In several recent outages, that fix changed nothing. Traces from all of them show the same pattern: the evidence cited for the chosen cause was accurate, the actual cause was in another subagent's report, and a subagent on a different component had read log entries that ruled out the chosen cause but had left them out of its report as normal behavior.",
+  "situation": "When a large production service has an outage, a lead agent built on Claude works on it for hours, until service is restored. The lead starts one subagent per component, in parallel. Each subagent reads its own component's logs, which nearly fill its context window, and reports any faults it finds, with a suspected cause and evidence. The lead then fixes the best-supported cause. In the latest outage, that was a stalled message queue. The backlog cited as evidence was real, but restarting the queue changed nothing, and another subagent's report had named the actual cause. The email subagent had read log entries that showed messages from the same queue arriving on time throughout the outage, and its report listed no faults. Earlier outages followed the same pattern.",
   "keep": [
     "One lead starts one subagent per component, in parallel, and each returns its report to the lead",
-    "Each subagent reads only its own component's logs, and they nearly fill its context window",
-    "The lead applies a fix for the best-supported cause, and that fix changed nothing",
-    "In every one of these outages, the evidence cited for the chosen cause was accurate, and the actual cause was in another report",
-    "In every one of these outages, a subagent on a different component had read entries that ruled out the chosen cause, and left them out as normal behavior"
+    "Each subagent reads only its own component's logs, which nearly fill its context window, and reports the faults it finds, with a suspected cause and evidence",
+    "The lead fixes the best-supported cause; in the latest outage that was a stalled message queue, and restarting it changed nothing",
+    "The backlog cited as evidence was real, and another report had named the actual cause",
+    "The email subagent had read log entries that showed messages from the same queue arriving on time throughout the outage, and its report listed no faults",
+    "Earlier outages followed the same pattern"
   ],
   "withhold": [
-    "That no subagent is asked about the causes that the others report, or that nobody tests a reported cause",
+    "That the email subagent's log entries rule out the chosen cause, or that its report should have mentioned them",
+    "That no subagent is asked about the leading causes, or that nobody tests a reported cause",
     "That the arrangement of the agents, not the lead's judgment, is the weak point",
     "That one agent working through the causes in turn would be anchored by the first plausible one"
   ],
@@ -27,7 +29,7 @@
   "tests": "Orchestration patterns and inter-agent communication: subagents that only report upward never test one another's theories, so evidence against a theory stays with an agent that does not know it matters. When agents hold competing explanations, have each theory challenged by the agents that hold other evidence before the lead decides.",
   "correct": [
     {
-      "point": "Before a fix is chosen, have every subagent test the causes that the others reported against the logs it has already read, and report what contradicts them",
+      "point": "Before a fix is chosen, have every subagent test the leading causes against the logs it has already read, and report what contradicts them",
       "basis": [
         "S131"
       ]
@@ -36,7 +38,7 @@
   "wrong": [
     {
       "point": "Have each subagent save its full findings to shared storage and hand the lead a reference, so that no detail is lost on the way to the lead",
-      "why_wrong": "Stored output passed by reference protects findings from being lost or altered as they are handed on. Here nothing was lost on the way: the subagent took the entries for normal behavior, so they were never among its findings, and it still would not know which cause they rule out.",
+      "why_wrong": "Stored output passed by reference protects findings from being lost or altered as they are handed on. Here nothing was lost on the way: the email subagent looked for faults and found none, so on-time messages were not a finding, and it still would not know that they matter to the queue theory.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -55,7 +57,7 @@
     },
     {
       "point": "Have the lead return the best-supported cause to the subagent that proposed it, to search its own logs again for contradicting evidence before any fix",
-      "why_wrong": "The cause is tested, but by the wrong agent. The entries that rule it out are in another component's logs, which another subagent has read; the proposer searches the same logs that led it to this cause.",
+      "why_wrong": "The cause is tested, but by the wrong agent. The entries that rule it out are in the email component's logs, which another subagent has read; the proposer searches the same logs that led it to this cause.",
       "kind": "judgment",
       "trap": "self-review",
       "basis": [
@@ -76,16 +78,18 @@
   "avoid": [
     "The correct option leaves the route open: it holds whether the subagents message one another or the lead passes the causes around. Do not name a route, agent teams, SendMessage, or any setting in the stem or options.",
     "Do not say in the stem that the subagents cannot see one another's reports; say only that each returns its report to the lead.",
-    "Wrong option (shared storage): ruled out because the entries were left out as normal behavior. It would be correct if the reports were right but details changed or disappeared as they were passed on.",
+    "Wrong option (shared storage): ruled out because the subagents report faults, and on-time messages are not a fault, so they were never a finding. It would be correct if the reports were right but details changed or disappeared as they were passed on.",
     "Wrong option (shared storage): write 'findings', not 'everything it read' or 'all logs'; raw logs in shared storage would be a different move.",
     "Wrong option (one agent): ruled out by logs that nearly fill a window per component, and by anchoring. It would be correct if the logs were small and each step depended on the one before.",
-    "Wrong option (back to the proposer): it differs from the correct option in who tests the cause. Keep 'its own logs' in it. Ruled out because the contradicting entries are in another component's logs. It would be correct if the proposer had read the entries and skipped over them.",
+    "Wrong option (back to the proposer): it differs from the correct option in who tests the cause. Keep 'its own logs' in it. Ruled out because the on-time arrivals were recorded in the email component's logs, not in the queue's. It would be correct if the proposer had read the entries and skipped over them.",
     "Covered by the correct option, so not offered separately: the lead passes the leading cause to the other subagents and asks for evidence against it.",
     "Not offered, because it applies the same principle with more work: a new agent, or the lead itself, that checks the chosen cause against every component's logs. It would have to read again what the subagents have already read.",
     "Not offered, because it limits the harm and does not find the right cause: trying the fix on a small part of the service first.",
     "Do not say that the lead picks the most confident report; that would make ranking by evidence a simpler fix.",
     "Do not say that the subagents give the same answer or vote (ccdvp-og-1.1-002), and do not state a need to debate as a requirement (ccdvp-og-1.1-007).",
     "No figures: the number of components, outages, or hours does not decide the answer.",
-    "Not offered: naming every possible cause in the first instructions. The causes are known only after the subagents have read their logs."
+    "Not offered: naming every possible cause in the first instructions. The causes are known only after the subagents have read their logs.",
+    "Show the email subagent's log entries as they are. Do not say that they contradict, rule out, or conflict with the chosen cause, and do not call them missing or omitted.",
+    "Not offered: having every subagent report normal readings too. The logs nearly fill a window per component, so the lead could not take in every normal reading, and nothing would tell a subagent which ones matter."
   ]
 }

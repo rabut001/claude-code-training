@@ -12,12 +12,12 @@
     "c"
   ],
   "en": {
-    "question": "A lead agent built on Claude handles long outages of a large service. It starts parallel subagents, one per component. Each reads its own component's logs, which nearly fill its context window, and reports a suspected cause with evidence. The lead then fixes the best-supported cause, but in recent outages this changed nothing. Each time, traces show that the evidence cited was accurate, another report named the actual cause, and a different component's subagent had read log entries ruling out the chosen cause but omitted them from its report as normal behavior. What change would most effectively address this?",
+    "question": "A lead agent built on Claude handles long outages of a large service, starting one parallel subagent per component. Each reads that component's logs, which nearly fill its context window, and reports any faults, their suspected cause, and evidence. The lead fixes the best-supported cause: in the latest outage, a stalled message queue. Its backlog was real, but a restart changed nothing; another report named the actual cause. The email subagent's logs showed messages from that queue arriving on time throughout, and its report listed no faults. Earlier outages followed this pattern. What change would most effectively address this?",
     "options": [
       {
         "id": "a",
         "text": "Have each subagent save its full findings to shared storage and hand the lead a reference, so that no detail is lost on the way",
-        "note": "Nothing was lost on the way: the subagent took the entries for normal behavior, so its findings never included them."
+        "note": "Nothing was lost on the way: the email subagent looked for faults, so on-time messages were never a finding."
       },
       {
         "id": "b",
@@ -26,13 +26,13 @@
       },
       {
         "id": "c",
-        "text": "Before a fix is chosen, have every subagent test the causes that the others reported against the logs it has already read, and report what contradicts them",
+        "text": "Before a fix is chosen, have every subagent test the leading causes against the logs it has already read, and report what contradicts them",
         "note": "Evidence against a theory can sit with an agent unaware that it matters, so ask that agent to challenge the theory."
       },
       {
         "id": "d",
         "text": "Have the lead return the best-supported cause to the subagent that proposed it, to search its own logs again for contradicting evidence before any fix",
-        "note": "The proposer would search the same logs that led it to this cause; the contradicting entries are in another component's."
+        "note": "The proposer would search the same logs that led it to this cause; the on-time arrivals are elsewhere."
       }
     ],
     "explanation": "When agents hold competing explanations, have each one challenged by agents that hold other evidence; subagents that only report upward never test one another's theories."
