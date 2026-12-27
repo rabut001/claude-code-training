@@ -2,78 +2,76 @@
   "id": "ccdvp-og-1.4-001",
   "domain": "d1",
   "ts": "1.4",
-  "setting": "long-running-agent",
-  "material": "trace",
-  "verified": "2026-12-26",
+  "setting": "shared-gateway",
+  "material": "metrics",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
-  "pattern": "symptom",
-  "ask": "root-cause",
-  "situation": "A long-running purchasing agent on the Messages API uses threshold compaction. At first, the `compaction` blocks described the state of the work and the next steps, but some order numbers in them were wrong. The team then set `instructions` in the compaction edit to \"List every order number exactly as written.\" Since then, the blocks hold the correct order numbers and nothing else, and after each compaction the agent repeats work that it had finished. In `usage.iterations`, the `output_tokens` of the `compaction` entries are far below the request's `max_tokens`.",
+  "difficulty": 2,
+  "pattern": "tradeoff",
+  "ask": "best-approach",
+  "situation": "Two long-running agents call Claude through a shared gateway, which sends the complete conversation history with every request. A data-migration agent reads schema files and query results, uses each one in its next step, and rarely returns to it. Its users add mapping rules at any point in a session, and the agent must apply those rules exactly as typed. A planning assistant discusses one project plan with a user all day, and its later answers depend on what was decided and why. By token count, `tool_result` blocks make up most of the migration agent's input, while user and assistant messages make up most of the planning assistant's. Both agents answer worse late in long sessions, although their requests stay well below the context window limit.",
   "keep": [
-    "Before the change: state and next steps in the blocks, some wrong order numbers.",
-    "The text of `instructions`: \"List every order number exactly as written.\"",
-    "After the change: only order numbers in the blocks, and the agent repeats finished work.",
-    "The `output_tokens` of the `compaction` entries are far below `max_tokens`."
+    "Both agents call Claude through the gateway, and the gateway decides what history each request carries",
+    "The migration agent uses each tool result in its next step and rarely returns to it",
+    "Mapping rules arrive at any point in the session and must be applied exactly as typed",
+    "The planning assistant's later answers depend on what was decided and why",
+    "What holds most of the input tokens for each agent",
+    "Both agents get worse while still well below the context window limit"
   ],
   "withhold": [
-    "That `instructions` replaces the default prompt.",
-    "What the default prompt asks for.",
-    "That `max_tokens` also limits the summary."
+    "That the two agents need different policies",
+    "That a summary can change or lose the users' wording",
+    "That clearing tool results leaves the dialogue as it is, and frees little when there are few results",
+    "That cached tokens still occupy the context window",
+    "That the length of the input is what makes the answers worse"
   ],
-  "question": "What is the most likely cause of the repeated work?",
-  "tests": "Context compaction: custom `instructions` replace the default summarization prompt completely. A prompt that names only one thing to keep drops the state and next steps that the default asked for.",
+  "question": "Which context policy should the gateway adopt to keep both agents reliable in long sessions?",
+  "tests": "Context compaction and editing: choose the lever by what fills the window and by what must stay exact. Tool result clearing removes used results and leaves the dialogue untouched; compaction shrinks the dialogue itself, at the price of exact wording.",
   "correct": [
     {
-      "point": "The text in `instructions` is now the whole prompt for the summary.",
-      "basis": [
-        "S47"
-      ]
+      "point": "Use tool result clearing on the migration agent's older results, and compaction on the planning assistant's older turns",
+      "basis": ["S54", "S48", "S46", "S202"]
     }
   ],
   "wrong": [
     {
-      "point": "The text in `instructions` comes after the default prompt, and Claude gives it more weight.",
-      "why_wrong": "Nothing is added to the default prompt; `instructions` takes its place. If the default were still there, its request for state and next steps would still shape the summary.",
-      "kind": "knowledge",
-      "trap": "false-limitation",
-      "basis": [
-        "S47"
-      ]
+      "point": "Use compaction for both agents, summarizing the older turns and keeping the most recent turns word for word",
+      "why_wrong": "It fits the planning assistant. In the migration agent, a mapping rule typed early is among the older turns, so it survives only as Claude's summary of it, and the rules must be applied exactly as typed.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": ["S46", "S48", "S202"]
     },
     {
-      "point": "The list of order numbers uses up the limit for the summary, so the rest is cut off.",
-      "why_wrong": "`max_tokens` does cap the summary, but these summaries end far below it.",
+      "point": "Use tool result clearing for both agents, removing the older results and keeping the most recent ones",
+      "why_wrong": "It fits the migration agent. Clearing acts only on tool results, and most of the planning assistant's input is user and assistant messages, so its history stays almost as long as before.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S47"
-      ]
+      "basis": ["S48", "S54"]
     },
     {
-      "point": "The agent continues before the application adds recent turns, because `pause_after_compaction` is not set.",
-      "why_wrong": "Without the pause, Claude continues from the summary, as it did before the change, when the summary still held the state and next steps.",
+      "point": "Use compaction on the migration agent's older turns, and prompt caching on the planning assistant's full history",
+      "why_wrong": "Prompt caching lowers what repeated tokens cost and does not reduce the tokens in the context, so the planning assistant still works from the same long history. Compaction also puts the migration agent's exact rules at risk.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S47"
-      ]
+      "basis": ["S54", "S45", "S48"]
     }
   ],
   "references": [
-    {
-      "title": "Claude API: Threshold compaction",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md"
-    }
+    { "title": "Claude API: Manage tool context", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md" },
+    { "title": "Claude API: Context editing", "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md" },
+    { "title": "Claude API: Compaction", "url": "https://platform.claude.com/docs/en/build-with-claude/compaction.md" }
   ],
   "avoid": [
-    "Most tempting wrong option: the text is added to the default prompt. Ruled out by how `instructions` works, and by the evidence that state and next steps vanished completely. Do not hint at this in the question text.",
-    "Wrong option (limit): right if the `output_tokens` of the `compaction` entries reached `max_tokens`.",
-    "Wrong option (pause): right if exact recent turns, not the state of the work, were missing, and had been missing from the start.",
-    "Do not write that the team 'added' the text to the prompt; write that it set `instructions`.",
-    "Do not say that the next steps were only in thinking: on some models, custom `instructions` also keep earlier thinking out of the summary, which would make a second cause.",
-    "Not offered: writing the order numbers to memory (1.4-003).",
-    "Keep away from ccdvf2612-og-6.1-002, which asks to write such an instruction. Here the instruction works and has a side effect."
+    "Wrong option, compaction for both: ruled out by the rules that arrive at any point and must be applied exactly as typed. It would be correct if neither agent needed exact wording from older turns.",
+    "Wrong option, clearing for both: ruled out by what holds most of the planning assistant's input. It would be correct if tool results filled both histories.",
+    "Wrong option, compaction plus prompt caching: ruled out because the planning assistant gets worse with a long history, and caching does not shorten it. Caching would be correct if only the cost of the repeated history were the problem.",
+    "Do not offer one policy that clears tool results first and compacts later for every agent: it is about as good as the correct answer.",
+    "Do not offer compaction with a custom summary prompt that quotes the rules, or with the users' messages copied verbatim outside the summary: both are defensible, with more work than clearing.",
+    "Do not offer memory notes, subagents, or tools that return less: each can help one of the agents.",
+    "Do not decide by thresholds, parameter names, beta headers, or default values, and do not put them in the options.",
+    "Do not write in the question text that the two agents need different treatment, or that a summary loses detail.",
+    "Keep the options to the name of the technique and where it is applied, without its effect. Two options treat both agents alike and two treat them differently, so the form does not show the answer.",
+    "Do not show a compaction that has already lost a rule: that story belongs to earlier exams. Do not make it an evaluation of proposed thresholds (ccarp2612-og-2.6-004)."
   ]
 }
