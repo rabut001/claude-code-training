@@ -2,62 +2,63 @@
   "id": "ccdvp-og-5.2-002",
   "domain": "d5",
   "ts": "5.2",
-  "setting": "chat-assistant",
-  "material": "eval-results",
-  "verified": "2026-12-26",
+  "setting": "eval-pipeline",
+  "material": "metrics",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
   "pattern": "symptom",
-  "ask": "best-approach",
-  "situation": "A customer chat assistant calls Claude for each reply, and a judge model later passes or fails the logged replies. To calibrate the judge, people labeled a random sample of these replies without seeing its verdicts. The judge agreed with them on nearly every reply. Users keep reporting wrong replies, however, and the judge had passed most of these. In the sample, people had failed only a handful of replies.",
+  "ask": "first-step",
+  "situation": "A company runs a shared evaluation platform for several applications that call Claude. The applications do unrelated tasks, and each has its own prompts and releases. Every day, each application sends a sample of its live responses to the platform, where one LLM judge scores them against that application's rubric. The judge calls its model through an alias on the company's model gateway. Before the platform opened, the platform team checked the judge's agreement with people on a set of human-labeled responses. In one week, the scores of all the applications fell and stayed down. Only one of the applications had released a prompt change that week. Reviewers rate a few live responses from each application by hand, and their ratings stayed at the usual level.",
   "keep": [
-    "People labeled a random sample from the logs without seeing the judge's verdicts.",
-    "The judge agreed with the people on nearly every reply.",
-    "The people had failed only a handful of the sampled replies.",
-    "The judge had passed most of the wrong replies that users reported."
+    "One judge scores the live responses of several unrelated applications, each against its own rubric.",
+    "The judge calls its model through an alias on the company's model gateway.",
+    "A set of human-labeled responses exists, and the judge's agreement with it was measured before the platform opened.",
+    "All the applications' scores fell in the same week, although only one had released a change; the reviewers' own ratings did not move."
   ],
   "withhold": [
-    "That a judge that passes everything would show almost the same agreement on this sample.",
-    "That the agreement figure says little about failed replies."
+    "That the judge is what changed.",
+    "That the alias now points to another model, or that anyone moved it.",
+    "The words 'drift', 'stricter' and 'lenient'."
   ],
-  "question": "Which change to the calibration best shows how far the judge's verdicts can be trusted?",
-  "tests": "Calibration against human-labeled data: when almost every sampled output is good, overall agreement flatters the judge. Measure it on outputs that people failed, separately from those they passed.",
+  "question": "Which action should the platform team take first to explain the drop?",
+  "tests": "Judge drift across model versions: when unrelated applications that share one judge move together and people see no change, suspect the judge, and test it against fixed human labels before acting on the applications or on the scores.",
   "correct": [
     {
-      "point": "Add many replies that people have failed to the labeled set, and report agreement on failed and passed replies separately.",
+      "point": "Run the judge as it is now on the human-labeled responses from its original check, and compare its agreement with the earlier result.",
       "basis": [
-        "S01",
-        "S205",
-    "S224"
+        "S224",
+        "S205"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Draw a much larger random sample of logged replies for people to label, so that the agreement figure rests on far more evidence.",
-      "why_wrong": "A random sample of the same logs is again almost all good replies, so one overall figure stays high and hides the misses.",
+      "point": "Roll back the prompt change released that week, and see whether that application's score returns to its earlier level.",
+      "why_wrong": "The applications that released nothing fell in the same week, and people rate the changed application's responses as before, so one release cannot explain the drop.",
       "kind": "judgment",
-      "trap": "more-capacity",
+      "trap": "blames-wrong-component",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Have a second group of people label the same sample independently, to confirm that the human labels are themselves consistent.",
-      "why_wrong": "The sample still holds only a handful of failed replies, so it cannot show whether the judge catches them.",
-      "kind": "judgment",
-      "trap": "solves-different-problem",
+      "point": "Have every application send a larger daily sample, and report each score with a confidence interval.",
+      "why_wrong": "A larger sample narrows the sampling noise around each score. It does not test the instrument that gives the scores: if the judge grades differently now, more responses only measure the lower score more precisely.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
         "S224"
       ]
     },
     {
-      "point": "Run the judge several times over the same labeled sample, and report how often its verdict on a reply stays the same between runs.",
-      "why_wrong": "Steady verdicts can be steadily wrong, and the sample still has few failed replies to test the judge on.",
-      "kind": "judgment",
-      "trap": "unreliable-proxy",
+      "point": "Replace the gateway alias in the judge's configuration with a fixed model ID, and keep scoring the daily samples.",
+      "why_wrong": "A fixed ID keeps later scores comparable with one another. It does not show whether the verdicts behind the lower scores still match people's, and it may fix in place the very version that grades differently.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
+        "S34",
         "S224"
       ]
     }
@@ -73,12 +74,15 @@
     }
   ],
   "avoid": [
-    "Wrong option (larger random sample): ruled out by 'failed only a handful': the mix stays the same. Right if the sample were balanced but too small.",
-    "Wrong option (second group of raters): ruled out by the same fact. Right if there were signs that the labels were inconsistent.",
-    "Wrong option (repeated runs): ruled out by the same fact, and stability is not correctness. Right if the same reply received different verdicts.",
-    "Not offered, about as good as the correct option: a chance-corrected statistic such as Cohen's kappa. Do not name it in the options, and do not explain it in the stem.",
-    "Not offered, a fix to the judge and not to the calibration: rewriting the rubric.",
-    "Give no agreement figure. Say 'nearly every' and 'only a handful'.",
-    "Do not say in the stem that a mostly good sample makes the agreement misleading."
+    "Wrong option (roll back the prompt change): ruled out by the fall in the applications that released nothing. Right if only the application that had released a change fell and its reviewers' ratings fell too.",
+    "Wrong option (larger sample): ruled out because sampling noise is not what moves unrelated applications together. Right if one application's score moved a little on a small sample.",
+    "Wrong option (fixed model ID): ruled out by the question, which asks what explains the drop. Right as a follow-up, or if the question asked how to keep future scores comparable.",
+    "The final question must keep 'to explain the drop'; without it, the fixed model ID could also be defended as a first step.",
+    "Not offered, about as good as the correct option: scoring stored responses from before the drop again with the judge as it is now.",
+    "Not offered, simpler but less conclusive: looking up in the gateway's change history whether the alias was moved. It gives a possible cause, but does not show whether the judge's verdicts changed.",
+    "Not offered, could be defended: pointing the alias back to the earlier model, or grading a sample with a second judge model.",
+    "Do not explain in the stem what an alias does or that a model change can change a judge's verdicts.",
+    "Stay away from CCDV-P sample 2: no pairwise judge, no preference for the first response, no weak agreement figure in the stem.",
+    "Near planned items: 5.2-005 (verdicts cut off by the output limit) and 5.2-006 (a judge used on a new type of task). Here the task types are unchanged and all scores move together."
   ]
 }
