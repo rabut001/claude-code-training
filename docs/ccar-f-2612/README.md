@@ -17,7 +17,7 @@
 | 3 | 差の確認と、残した問題の確認 | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | 差12行は、すべて両立する書き方が決まった。残した165問から、直すことになった問題は0（`triage.md` の「4」） |
 | 4 | 計画と英文 | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | b01（D3 の6問）、b02・b03（D1）、b04（D2）、b05（D4）の3問ずつ、b06（D5）の4問 |
 | 6 | 量産（関門③） | 完了 | `app/ccar-f-2612-batches` | 2026-12-27 | b01 は6問とも合格（`review/b01.md`）。b02 は3問とも合格（`review/b02.md`）。b03 は3問とも合格（`review/b03.md`）。b04 は3問とも合格（`review/b04.md`。2.1-008 は捨て、2.1-009 で作り直した）。b05 は3問とも合格（`review/b05.md`）。関門③の1回目は終わり（2問とも問題なし。`review/style-check.md`）。b06 は4問とも合格（`review/b06.md`）。足す・直す問題は、これで全部合格。関門③の2回目も終わり（2問とも問題なし） |
-| 7 | 和訳（関門④） | 作業中 | `app/ccar-f-2612-batches`、`content/ccar-f-2612-translate` | | 関門③で見せた4問は `reviewed`。ほかの18問は `checked`（codex-402〜405）。残りは関門④の答え |
+| 7 | 和訳（関門④） | 完了 | `app/ccar-f-2612-batches`、`content/ccar-f-2612-translate` | 2026-12-27 | 関門③の4問と関門④の7問は `reviewed`、ほかの11問は `checked`（codex-400〜405）。関門④は7問とも問題なし |
 | 8 | 公開 | 未着手 | | | |
 | 9 | 振り返り | 未着手 | | | |
 
@@ -28,13 +28,13 @@
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
-- 次にすること：関門④の答え（7問）を `review/translation.md` の「2」に記録し、指摘があれば直して、もう一度見せる（`translation.md` の「8」の3〜5）。「問題なし」の問題は、見せたコミット `888231ab` と比べてから `reviewed` にする。そのあと、工程8（`docs/authoring/release.md`）
+- 次にすること：工程8。`docs/authoring/release.md` が「目次だけ」なので、先に本文を書く（書く場所は、ユーザーの答えを待つ）。そのあと、`NOTICE.md`・リポジトリ直下の `README.md`・`AGENTS.md` の試験の一覧を直し、ユーザーにマージを頼む。「注意」は0件なので、アプリの画面の条件は当てはまらない
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
 - 控えてある直し：なし
-- ユーザーの答え待ち：関門④。ページは、この worktree の `.cache/ccar-f-2612/user-check/translation.html`（作り直しは `./dev author-page ccar-f-2612 --translation --ids 1.4-007,2.2-003,3.1-007,3.6-007,3.6-008,4.6-007,5.6-004`）
+- ユーザーの答え待ち：`release.md` の本文を、このブランチで書いて公開のマージに含めるか、`main` からの別のブランチで書いて先にマージするか（`batches.md` の「7」の決まりは後者）
 
 ## 2. 決めたことと、関門の記録
 
@@ -54,6 +54,7 @@
 | 2026-12-27 | 関門③（1回目） | 3.1-008 と 3.3-004 は「2問とも問題なし」（ユーザー）。作り方を変えずに、b02 に進む |
 | 2026-12-27 | 関門③（2回目） | 見せる問題は、1.1-005 と 2.1-009 の2問（ユーザー）。どちらも判断が割れた問題。関門①では「残りから1問」としていたが、2問にする。4.4-004 は見せない |
 | 2026-12-27 | 関門③（2回目） | 1.1-005 と 2.1-009 は「2問とも問題なし」（ユーザー）。直しはなく、関門④に進む |
+| 2026-12-27 | 関門④ | 7問とも「全問、OKです。問題ありません」（ユーザー）。直しはなく、工程8に進む |
 
 作業中に気づいたことは `log.md` に書く。
 
