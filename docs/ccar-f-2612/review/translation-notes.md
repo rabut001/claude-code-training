@@ -17,7 +17,7 @@
 | ccarf2612-og-3.1-008 | two rules / allow rule / preference / fires | チームの2つの *rules* は「決まり」（`.claude/rules/` のルールや、権限のルールと混ぜない）／「許可（allow）ルール」／「好み」でなく「（小さい関数を）推奨する」など、例外を認めることが分かる形／フックが「動く」。許可ルールでは生成ツールが動かない、とは選択肢で言わない | Claude・2026-12-27 |
 | ccarf2612-og-3.3-004 | rule file / load automatically wherever it applies / Accept it・Reject it / not for one part of it | 「ルールファイル」／規約が当てはまる所ではどこでも「自動的に読み込まれる」／提案を「採用する」「採用しない」で4つの書き出しをそろえる／コードの「一部のため」ではなく、すべてのコードのため。`src/**/*` がほかの2つのフォルダに合わないことは、問題文の訳で言わない | Claude・2026-12-27 |
 | ccarf2612-og-1.1-005 | a message with the role `tool` / a text block / leave … unset / note the gap | 「`tool` というロールのメッセージ」／「テキストブロック」（`tool_result` と対比）／「設定しない」（*false* にする、ではない）／抜けている文書があることを「調査結果に明記する」 | Claude・2026-12-27 |
-| ccarf2612-og-1.3-001 | synthesis / invoke / 'the research so far' / the coordinator's conversation | 「統合」（サブエージェントの名前。「合成」にしない）／「呼び出す」／「これまでの調査」と引用のまま／コーディネーターの会話履歴が渡っていないことを、訳で言わない | Claude・2026-12-27 |
+| ccarf2612-og-1.3-001 | synthesis / invoke / 'the research so far' / the coordinator's conversation | 「情報統合」（用語集と、同じ試験の残した問題のとおり。サブエージェントの名前）／「呼び出す」／「これまでの調査」と引用のまま／コーディネーターの会話履歴が渡っていないことを、訳で言わない | Claude・2026-12-27 |
 | ccarf2612-og-1.4-007 | verified / check / completes / reminder | 「本人確認済み」でなく「確認済み」（*verified* の欄の話）／足りない「仕組み」を完成させる追加はどれか、と問う／*unless* の条件（一致しない限り拒否）を逆にしない | Claude・2026-12-27 |
 | ccarf2612-og-1.5-005 | amounts / whole cents / quote / Which hook | 「金額」／「セント単位の整数」／客に「伝える」（引用ではない）／4つの選択肢は、どれもフックの名前と対象を同じ調子で訳す。フックがいつ動くかを、問題文と選択肢で補わない | Claude・2026-12-27 |
 | ccarf2612-og-1.6-007 | open-ended sessions / always requires the same six steps / a set sequence / legacy subsystems | 「手順を決めないセッション」など、Claude が手順を決めることと合う形／作業に必ず要る手順で、実際に踏んだ手順ではない／「決まった順序」／「レガシーのサブシステム」 | Claude・2026-12-27 |
