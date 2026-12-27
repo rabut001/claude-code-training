@@ -281,31 +281,31 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 
 | スキル | 資料 |
 |---|---|
-| 1.1 Multi-Agent Orchestration | S73, S95, S99, S115, S121, S131, S147, S200, S201, S215, S227 |
-| 1.2 Durable Execution and State Management | S49, S92, S93, S112, S113, S114, S116, S175, S201, S216, S217, S218 |
-| 1.3 Architecture Selection at Scale | S31, S32, S90, S110, S200, S201, S217, S218 |
-| 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S79, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225 |
+| 1.1 Multi-Agent Orchestration | S73, S95, S99, S115, S121, S131, S147, S200, S201, S215, S227, S93, S101, S120, S132, S167 |
+| 1.2 Durable Execution and State Management | S49, S92, S93, S112, S113, S114, S116, S175, S201, S216, S217, S218, S34, S35, S36, S73, S79, S96, S98, S103, S105, S107, S111, S121, S137, S167 |
+| 1.3 Architecture Selection at Scale | S31, S32, S90, S110, S200, S201, S217, S218, S21, S45, S47, S51, S64, S65, S79, S91, S95, S111, S116, S132, S162, S205 |
+| 1.4 Context and Memory Architecture | S45, S46, S47, S48, S49, S50, S79, S51, S53, S54, S55, S96, S111, S193, S202, S219, S225, S32, S60 |
 | 2.1 Reliability Engineering for Claude Services | S10, S11, S12, S14, S15, S16, S17, S18, S19, S24, S25, S26, S29, S38, S39, S40, S41, S45, S46, S48, S76, S88 |
 | 2.2 Scale and Throughput Management | S10, S12, S13, S18, S21, S22, S23, S32, S44, S51, S56, S83, S116 |
-| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221, S224 |
-| 2.4 Retrieval and Knowledge Grounding at Scale | S45, S66, S67, S68, S69, S70, S71, S73, S200, S201, S202, S204, S205 |
-| 3.1 Telemetry and Instrumentation | S42, S52, S68, S80, S81, S82, S87, S94, S117, S160 |
-| 3.2 Production Monitoring and Alerting | S42, S43, S105, S160, S205, S208, S209 |
-| 3.3 Trace Analysis at Scale | S80, S117, S160, S205, S226 |
-| 4.1 Complex Failure Diagnosis | S10, S14, S15, S18, S20, S63, S69, S111, S201, S208, S209, S227 |
-| 4.2 Incident Response and Learning Loops | S205, S208, S209, S221 |
-| 5.1 Evaluation System Design | S72, S166, S205, S206, S207, S222, S224 |
-| 5.2 LLM-as-Judge Engineering | S72, S97, S166, S205, S223, S224 |
-| 5.3 Online Quality Measurement | S70, S72, S205, S206 |
-| 6.1 Cost Architecture at Scale | S21, S30, S31, S32, S33, S42, S43, S44, S51, S52, S56, S57, S61, S62, S98, S118, S156, S174 |
-| 6.2 Latency Engineering | S24, S32, S51, S57, S58, S59, S60 |
-| 7.1 Runtime Guardrail Systems | S15, S20, S74, S75, S76, S99, S104, S119, S120, S121, S122, S167, S168, S170, S171, S172, S210, S211, S212, S228 |
-| 7.2 Threat Defense and Adversarial Testing for Agentic Systems | S65, S74, S96, S103, S104, S122, S153, S173, S181, S182, S183, S186, S210, S213, S214, S229 |
-| 7.3 Identity, Secrets, and Audit at Scale | S83, S84, S85, S86, S89, S100, S105, S106, S119, S122, S160, S169, S180, S181, S191, S192 |
-| 8.1 Parallel Agent Orchestration for Engineering Work | S130, S131, S132, S133, S146, S161, S220, S221, S230 |
-| 8.2 Verification and AI Code Review Operations | S140, S141, S142, S143, S144, S145, S146, S215 |
-| 8.3 Unattended and Event-Driven Agent Operations | S97, S98, S101, S102, S134, S135, S136, S137, S138, S139, S170, S172 |
-| 8.4 Organization-Wide Coding Agent Configuration | S65, S150, S151, S152, S153, S154, S155, S156, S157, S158, S160, S161, S162, S163, S164, S165, S166, S169 |
+| 2.3 Production MCP and Change Management | S25, S32, S34, S35, S36, S37, S38, S39, S40, S41, S79, S64, S65, S91, S92, S100, S103, S107, S157, S158, S159, S176, S180, S184, S185, S186, S187, S188, S189, S190, S191, S192, S194, S203, S208, S209, S221, S224, S10, S57, S63, S73 |
+| 2.4 Retrieval and Knowledge Grounding at Scale | S45, S66, S67, S68, S69, S70, S71, S73, S200, S201, S202, S204, S205, S51 |
+| 3.1 Telemetry and Instrumentation | S42, S52, S68, S80, S81, S82, S87, S94, S117, S160, S10, S24, S36, S45, S47, S51, S69, S92, S95, S118, S201, S340, S341 |
+| 3.2 Production Monitoring and Alerting | S42, S43, S105, S160, S205, S208, S209, S10, S12, S14, S15, S16, S24, S32, S34, S36, S56, S57, S58, S63, S72, S83, S111 |
+| 3.3 Trace Analysis at Scale | S80, S117, S160, S205, S226, S21, S81, S201, S206, S208, S209, S224, S340 |
+| 4.1 Complex Failure Diagnosis | S10, S14, S15, S18, S20, S63, S69, S111, S201, S208, S209, S227, S51, S52, S60, S68, S186, S202, S203, S205 |
+| 4.2 Incident Response and Learning Loops | S205, S208, S209, S221, S10, S11, S24, S36, S51, S53, S60, S64, S65, S91, S92, S93, S96, S107, S142, S342, S343, S344 |
+| 5.1 Evaluation System Design | S72, S166, S205, S206, S207, S222, S224, S204 |
+| 5.2 LLM-as-Judge Engineering | S72, S97, S166, S205, S223, S224, S32, S36, S57, S73 |
+| 5.3 Online Quality Measurement | S70, S72, S205, S206, S224, S225 |
+| 6.1 Cost Architecture at Scale | S21, S30, S31, S32, S33, S42, S43, S44, S51, S52, S56, S57, S61, S62, S98, S118, S156, S174, S12, S83, S111, S115, S200, S225, S228 |
+| 6.2 Latency Engineering | S24, S32, S51, S57, S58, S59, S60, S25, S52, S55, S115, S116, S160, S201, S209, S218, S225, S360 |
+| 7.1 Runtime Guardrail Systems | S15, S20, S74, S75, S76, S99, S104, S119, S120, S121, S122, S167, S168, S170, S171, S172, S210, S211, S212, S228, S70, S103, S160, S200 |
+| 7.2 Threat Defense and Adversarial Testing for Agentic Systems | S65, S74, S96, S103, S104, S122, S153, S173, S181, S182, S183, S186, S210, S213, S214, S229, S211 |
+| 7.3 Identity, Secrets, and Audit at Scale | S83, S84, S85, S86, S89, S100, S105, S106, S119, S122, S160, S169, S180, S181, S191, S192, S99, S103, S104, S117, S182, S183, S210 |
+| 8.1 Parallel Agent Orchestration for Engineering Work | S130, S131, S132, S133, S146, S161, S220, S221, S230, S147, S160, S172, S205, S227 |
+| 8.2 Verification and AI Code Review Operations | S140, S141, S142, S143, S144, S145, S146, S215, S76, S119, S147, S169, S209, S210, S217, S221, S224, S230 |
+| 8.3 Unattended and Event-Driven Agent Operations | S97, S98, S101, S102, S134, S135, S136, S137, S138, S139, S170, S172, S216 |
+| 8.4 Organization-Wide Coding Agent Configuration | S65, S150, S151, S152, S153, S154, S155, S156, S157, S158, S160, S161, S162, S163, S164, S165, S166, S169, S167 |
 
 ### ガイドだけの言葉
 
@@ -323,7 +323,7 @@ S01 は 2026-12-26 に、ユーザーが資格ページから URL を受け取�
 | 障害対応の役割と連絡（triage、communication） | 4.2 | 手順はない。例は、振り返りの記事（S208、S209） |
 | position bias、judge drift | 5.2 | 言葉としての記述がない。人との一致の確かめ方は S205、S223、S224 |
 | 費用の予測（forecasting）、cascade | 6.1 | 手順はない。モデルの使い分けは S32 |
-| memory poisoning | 7.2 | 言葉としての記述がない。書き込める記憶に信用できない入力を入れない、は S96、S103 |
+| memory poisoning | 7.2 | S210 に "Persistent memory poisoning" の段落がある（薄い）。書き込める記憶に信用できない入力を入れない、は S96、S103 |
 
 ## 読み方の例外
 
