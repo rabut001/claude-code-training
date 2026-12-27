@@ -403,3 +403,9 @@
 | contextual BM25 | コンテキスト付き BM25 | |
 | agreement（採点） | 一致度 | 人のラベルや判定との一致の度合い |
 | thinking | 思考 | extended thinking、adaptive thinking は既存の行に従う |
+| lead agent | リードエージェント | |
+| backlog | バックログ | メッセージキューの文脈 |
+| mapping rule | マッピングルール | データ移行の文脈 |
+| tracer | トレーサー | トレースを記録する仕組み |
+| best effort | ベストエフォート | |
+| orchestration service | オーケストレーションサービス | |
