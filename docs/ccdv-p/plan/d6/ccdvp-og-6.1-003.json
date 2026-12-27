@@ -4,66 +4,55 @@
   "ts": "6.1",
   "setting": "shared-gateway",
   "material": "eval-results",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A gateway serves two applications, one for code fixes and one for document summaries, and the team wants a small Claude model to take as much of the work as quality allows. In a trial, the small model answered every request, and people labeled each output as acceptable or not. The team compared two signals with these labels: a classifier that predicts from the request alone whether the output will be acceptable, and an automated check of the output, which is a test suite for code and an LLM judge for summaries. In both applications, both signals agree with most labels. Cohen's kappa is high for the test suite and for the classifier on summaries, but near zero for the judge and for the classifier on code fixes.",
+  "situation": "A shared gateway calls Claude for two high-volume applications: a coding agent that fixes bugs, and a service that summarizes support cases. The gateway sends all of this work to the larger of two Claude models. Caching and an effort sweep are done, but spend is still above target. In an offline evaluation, the smaller model meets the quality bar on most requests of both applications, but not on all of them. A classifier in the gateway, which sees only the incoming request, predicts which model is needed accurately for summaries but poorly for fixes. On finished work, the repository's tests catch nearly every bad fix, while the automated grader passes most of the summaries that human reviewers reject. Both applications can wait for a second attempt.",
   "keep": [
-    "The classifier predicts from the request alone; the check (tests for code, an LLM judge for summaries) sees the output.",
-    "Both signals agree with most labels in both applications.",
-    "Kappa is high for the tests and for the classifier on summaries, and near zero for the judge and for the classifier on code fixes."
+    "One gateway chooses the model for both applications, and all work now goes to the larger model",
+    "Caching and an effort sweep are done, and spend is still above target",
+    "The smaller model is good enough for most requests of both applications, but not for all",
+    "The classifier sees only the incoming request: accurate for summaries, poor for fixes",
+    "On finished work, the tests catch nearly every bad fix, and the grader passes most summaries that people reject",
+    "Both applications can wait for a second attempt"
   ],
   "withhold": [
-    "What a router and a cascade are, and which of the two signals each one needs.",
-    "What kappa corrects for, and that agreement with most labels can come from chance.",
-    "That the judge would pass bad summaries, and that the classifier would send hard code fixes to the small model."
+    "What routing and a cascade are, and what each of them needs in order to work",
+    "Which of the two measurements matters for which application",
+    "That a bad summary which the grader passes would never reach the larger model"
   ],
-  "question": "Which design best fits the two applications?",
-  "tests": "Model routing and cascades: a router decides before the work, so it needs a prediction from the request that can be trusted; a cascade decides after the work, so it needs a check of the output that can be trusted. Raw agreement does not show that trust; agreement corrected for chance does.",
+  "question": "Which model-selection design should the gateway adopt to lower spend and still meet the quality bar?",
+  "tests": "Model routing and cascades: a cascade needs a failure signal that can be trusted after the work, and routing needs the difficulty to be predictable before the work. The choice is made for each workload, from the evidence about each signal.",
   "correct": [
     {
-      "point": "Use a cascade for the code fixes and a router for the document summaries.",
-      "basis": [
-        "S32",
-        "S200",
-        "S224"
-      ]
+      "point": "Cascade the fixes from the smaller model to the larger one on test failures, and route each summary with the classifier, so that only failed fixes run twice",
+      "basis": ["S01", "S32", "S200"]
     }
   ],
   "wrong": [
     {
-      "point": "Use a cascade for the code fixes and a cascade for the document summaries.",
-      "why_wrong": "The summaries' cascade would depend on the judge. Its kappa is near zero, so its agreement with most labels is about what chance gives, and bad summaries would pass without reaching the larger model.",
-      "kind": "knowledge",
-      "trap": "false-limitation",
-      "basis": [
-        "S32",
-        "S224"
-      ]
-    },
-    {
-      "point": "Use a router for the code fixes and a router for the document summaries.",
-      "why_wrong": "The router for code fixes would depend on the classifier, whose kappa there is near zero: it cannot tell in advance which fixes need the larger model. Routing fits only where the classification is accurate.",
+      "point": "Cascade both applications, with the tests and the grader deciding what moves to the larger model, so that every request starts on the smaller model",
+      "why_wrong": "A cascade escalates only the failures that its check reports. The grader passes most bad summaries, so they would be delivered from the smaller model and quality would fall.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S200",
-        "S224"
-      ]
+      "basis": ["S32"]
     },
     {
-      "point": "Use a router for the code fixes and a cascade for the document summaries.",
-      "why_wrong": "This matches each design with the wrong signal: a router acts on the request and a cascade on the output, and those are the two signals with a kappa near zero.",
+      "point": "Route both applications with the classifier, so that each request runs only once, on the model that it needs",
+      "why_wrong": "Routing works where the classification is accurate. For fixes it is poor, so hard fixes would go to the smaller model and easy ones to the larger, while the dependable test result would not be used.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S32",
-        "S200",
-        "S224"
-      ]
+      "basis": ["S200"]
+    },
+    {
+      "point": "Route the fixes with the classifier and cascade the summaries on the grader's verdict, so that no long agent run has to be repeated",
+      "why_wrong": "This gives each application the design whose signal is weak there: the classifier is poor for fixes, and the grader misses most bad summaries. Avoiding repeated agent runs does not make up for that, because re-running only the failures already costs less than running everything at the higher setting.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": ["S32", "S200"]
     }
   ],
   "references": [
@@ -74,21 +63,21 @@
     {
       "title": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents"
-    },
-    {
-      "title": "Anthropic: Building strong safety evaluations",
-      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
     }
   ],
   "avoid": [
-    "Wrong option (two cascades): the one most likely to be chosen, because the judge agrees with most labels. Right if the judge's kappa were high as well.",
-    "Wrong option (two routers): right if the classifier's kappa were high for code fixes too.",
-    "Wrong option (router for code, cascade for summaries): right if the kappa results were the other way round.",
-    "The options name only the two designs and the two applications. Do not name the signal in an option: a reader could then match it with the kappa results without knowing how the designs work.",
-    "Do not say in the question that a signal is unreliable, or that most outputs are acceptable.",
-    "Not offered: one model at another effort level for both applications. The docs say to try it first, so it could be defended; the question compares only routers and cascades.",
-    "Not offered: improving the judge or the classifier first. The question asks which design fits the results at hand.",
-    "Kappa is named, not computed, and no cut-off value is given.",
-    "Near ccdvp-og-1.3-001 (send each kind of request to a workflow or an agent): here the choice rests on prediction before the work and verification after it."
+    "Correct answer: S32 ('Re-run failures at higher effort') says to run every task at a low setting and re-run only the failures when the outcome is checkable, and warns that a checker that passes bad work lets failures through. It measured effort levels of one model; using two models follows the guide's 'cascades across the Claude model family'. Do not say that S32 measured two models.",
+    "Correct answer: S200 ('Workflow: Routing') says that routing works where classification can be handled accurately, and names easy questions to smaller models and hard ones to more capable models.",
+    "Wrong option (cascade both; the most tempting one): ruled out by the grader that passes most summaries that people reject. It would be right if the grader caught nearly every bad summary and the classifier were poor for both.",
+    "Wrong option (route both): ruled out by the classifier's poor predictions for fixes. It would be right if the classifier were accurate for both applications.",
+    "Wrong option (route the fixes and cascade the summaries): ruled out by the same two facts. It would be right if the two measurements were the other way round.",
+    "Use the words 'cascade' and 'route' in the options without explaining them in the stem; explain both in the notes and the explanation.",
+    "Do not use kappa, precision, recall, or any percentage. Give every degree in words.",
+    "Do not offer lower effort as an option: the docs say to try it first, and the stem says that the effort sweep is done.",
+    "Do not offer an advisor, an orchestrator, or batch processing as options: each can be defended here. Batch processing changes the price of a request, not which model serves it, and the question asks only about model selection.",
+    "Do not offer 'cascade the fixes and leave the summaries on the larger model': it is safe and only saves less, so it would be too close to the correct answer.",
+    "Do not mention switching models inside a conversation (ccdvp-og-6.1-002).",
+    "Do not ask how to repair a weak check in a running cascade (ccdvp-og-6.1-004). Here the item asks which workload suits which design.",
+    "Every option gets one aim of the same weight, and the openings should differ."
   ]
 }
