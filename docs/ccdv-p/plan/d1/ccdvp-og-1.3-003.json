@@ -2,84 +2,91 @@
   "id": "ccdvp-og-1.3-003",
   "domain": "d1",
   "ts": "1.3",
-  "setting": "tool-agent",
+  "setting": "web-application",
   "material": "architecture",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "tradeoff",
-  "ask": "evaluate-proposal",
-  "situation": "A team's agent runs on the Agent SDK and relies on the SDK's file tools, permissions, and sessions. One tool on a vendor's MCP server returns very large results, although Claude needs only a few fields, and the tool has no option for a smaller result. The team wrote a `PostToolUse` hook that returns a short version as `additionalContext`, but Claude's context still holds the full result. An engineer now proposes to replace the SDK with the team's own loop on the Messages API, so that code can shorten each result before Claude reads it.",
+  "ask": "best-approach",
+  "situation": "A web application's backend runs only as request handlers. A handler has a few minutes to answer and is then shut down, and the platform offers no persistent disk and no way to run code outside a request. Today the handlers call the Messages API for short answers. In a new feature, a user gives an agent a set of data files, and the agent writes and runs code on them for hours. Users close the page after starting a run. They come back later to check progress, and sometimes to send a correction while the run is still going. A prototype built with the Agent SDK does this work well on an engineer's workstation.",
   "keep": [
-    "The agent relies on the SDK's file tools, permissions, and sessions.",
-    "The vendor's tool has no option for a smaller result.",
-    "The `PostToolUse` hook returns a short version as `additionalContext`, and the full result still reaches Claude.",
-    "The proposal: the team's own loop on the Messages API, to shorten results before Claude reads them."
+    "The backend consists only of short-lived request handlers, with no persistent disk and no code running outside a request",
+    "The agent writes and runs code for hours",
+    "Users leave after starting a run, and may send a correction while it is still going",
+    "The Agent SDK prototype works well on a workstation"
   ],
   "withhold": [
-    "That a `PostToolUse` hook can replace a result.",
-    "That `additionalContext` is added beside the result.",
-    "That `PreToolUse` sees only the call."
+    "That an Agent SDK session is a local process that ends with its handler",
+    "That a loop in the handlers stands still while no request arrives",
+    "That a submitted batch takes no further input",
+    "Which part of the platform decides the choice"
   ],
-  "question": "How should the team evaluate this proposal?",
-  "tests": "Selecting the agent harness: before leaving a harness, check what its extension points can do. A `PostToolUse` hook can replace a tool's result before Claude receives it; `additionalContext` and `decision: \"block\"` leave the original in place, and `PreToolUse` acts before a result exists.",
+  "question": "Which approach best fits this feature on the existing platform?",
+  "tests": "Selecting the agent harness: choose it by who has to keep the loop, the sandbox, and the session alive. When the application can hold none of them between requests, a hosted harness fits, and the application only exchanges events with it.",
   "correct": [
     {
-      "point": "Stay on the SDK, and return the short version from the same hook as `updatedToolOutput`.",
+      "point": "Run each analysis as a Managed Agents session, and have the handlers send it user messages and read its event history",
       "basis": [
-        "S120",
-        "S167"
+        "S90",
+        "S110",
+        "S116"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Accept it, since an SDK hook can add to a tool's result but cannot change what Claude reads.",
-      "why_wrong": "A `PostToolUse` hook can replace the output, for built-in and MCP tools, before it is sent to Claude.",
-      "kind": "knowledge",
-      "trap": "false-limitation",
-      "basis": [
-        "S120",
-        "S167"
-      ]
-    },
-    {
-      "point": "Keep the SDK, but let the hook return `decision: \"block\"` with the short version as `reason`.",
-      "why_wrong": "`block` puts the reason next to the tool result. Claude still sees the original output.",
+      "point": "Keep the Agent SDK, call it from the handlers, and mirror each session to a shared session store so that any handler can resume it",
+      "why_wrong": "An Agent SDK session is a subprocess that runs beside the calling code. It ends with the handler, so the run moves only while a request is open. The store mirrors the transcript, not the working files, and it runs nothing.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S167"
+        "S116",
+        "S111"
       ]
     },
     {
-      "point": "Reject it, and move the shortening to a `PreToolUse` hook that returns `updatedInput`.",
-      "why_wrong": "`updatedInput` changes the arguments of the call. The tool has no option for a smaller result, so its output stays the same.",
+      "point": "Submit each run to the Message Batches API with the code execution tool, and have the handlers fetch the result when the user returns",
+      "why_wrong": "A batch does run without the application, but each request in it is processed independently from the input that was submitted. A user cannot send a correction into it while it runs.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S120",
-        "S167"
+        "S21"
+      ]
+    },
+    {
+      "point": "Write a loop on the Messages API with the code execution tool, and save the conversation in a database so that each new request continues it",
+      "why_wrong": "The application still has to drive the loop. Once the user has closed the page, no request arrives, so no code is running to make the next call.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S90"
       ]
     }
   ],
   "references": [
     {
-      "title": "Agent SDK: Intercept and control agent behavior with hooks",
-      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md"
+      "title": "Managed Agents: Overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview.md"
     },
     {
-      "title": "Claude Code: Hooks reference",
-      "url": "https://code.claude.com/docs/en/hooks.md"
+      "title": "Agent SDK: Hosting the Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting.md"
+    },
+    {
+      "title": "Claude API: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md"
     }
   ],
   "avoid": [
-    "Most tempting wrong option: accept the proposal. The failed hook seems to prove that hooks cannot do this. Right if the SDK had no way to replace a result.",
-    "Wrong option (`decision: \"block\"`): sounds as if it holds the result back. Right if the aim were to give Claude feedback on a result that it may also read.",
-    "Wrong option (`PreToolUse`): right if the tool had a parameter that limits the fields returned.",
-    "Not offered, about as good: a small MCP server of the team's own in front of the vendor's tool.",
-    "The mirror of 1.3-005, where a small loop is right because the application decides everything in each request. Here only one result has to change.",
-    "Do not present this as hiding sensitive data; that is 7.1-002."
+    "Wrong option (Agent SDK with a session store): ruled out because the backend has only short-lived handlers. It would be right on containers that start for each visit, when the agent works only while the user is there.",
+    "Wrong option (Message Batches): ruled out by the correction sent while the run is still going. It would be right for work that needs no input after it is submitted.",
+    "Wrong option (own loop on the Messages API): ruled out by users who leave and by the lack of code outside a request. It would be right if the application had a worker process, or if each step waited for the user anyway.",
+    "Do not offer a separate container service, a queue worker, or a scheduled job as an option: with one of them, the team could host the loop itself.",
+    "Do not say in the stem that the Agent SDK needs a long-lived process, or that the prototype runs as one. That is the knowledge being tested.",
+    "Do not decide by a time limit in figures, beta status, price, data retention, or data location. CCAR-P 2612 sample 1 is about data residency and a managed runtime.",
+    "Do not say in the correct option that the service hosts the loop, the sandbox, and the session. It would explain the answer.",
+    "1.3-005 is the opposite case: a small loop of the team's own fits because every request must be under its control."
   ]
 }
