@@ -28,13 +28,13 @@
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
-- 次にすること：関門③の2回目の答え（1.1-005、2.1-009）を記録し、指摘があれば直す（`review.md` の「8」）。そのあと、足した・直した問題から選んで関門④（`translation.md` の「8」）に進む
+- 次にすること：関門④の答え（7問）を `review/translation.md` の「2」に記録し、指摘があれば直して、もう一度見せる（`translation.md` の「8」の3〜5）。「問題なし」の問題は、見せたコミット `888231ab` と比べてから `reviewed` にする。そのあと、工程8（`docs/authoring/release.md`）
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
 - 動いているもの：なし
 - 和訳に渡していて、直してはいけないファイル：なし
 - 控えてある直し：なし
-- ユーザーの答え待ち：関門③の2回目。ページは、この worktree の `.cache/ccar-f-2612/user-check/style.html`（作り直しは `./dev author-page ccar-f-2612`）
+- ユーザーの答え待ち：関門④。ページは、この worktree の `.cache/ccar-f-2612/user-check/translation.html`（作り直しは `./dev author-page ccar-f-2612 --translation --ids 1.4-007,2.2-003,3.1-007,3.6-007,3.6-008,4.6-007,5.6-004`）
 
 ## 2. 決めたことと、関門の記録
 
