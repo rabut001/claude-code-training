@@ -1,6 +1,6 @@
 # codex-402：Claude Certified Architect – Foundations（v1.2）の和訳（b01〜b03 の残り10問）
 
-- 状態：作業中
+- 状態：完了
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」）
 - 試験ID：`ccar-f-2612`
@@ -44,3 +44,11 @@ data/questions/ccar-f-2612/d1/ccarf2612-og-1.7-006.json
 英文についての申し送り（英文は直さない）：
 
 - 1.1-005 の解説は、`every tool call's result, failures included` に `marked is_error with the reason` がかかり、成功した結果にも `is_error` を付けると読める余地がある。選択肢 a とその note は失敗時の扱いを述べている。和訳ではこの修飾関係を変えず、英文も変更していない。
+
+実施・確認の記録：
+
+- 開始時は指定の worktree・ブランチで、未コミットの変更はなかった。`app/ccar-f-2612-batches` を `5d5e3023` まで取り込み、対象10問がすべて `todo` であることを確認して開始した。
+- 指示書の順に10問の `ja` を訳し、すべて `draft` にした。問題文・選択肢・note・解説を英文と照合した。`en`・正解・`supplement` などは変更していない。用語集の追加はなし。
+- 各バッチで累計の `./dev translate check`、`./dev check`、`./dev py tools/check_ccar_f.py --exam ccar-f-2612 -q` を実行した。すべて終了コード0。各回のテストは326件成功。最終の和訳チェックは10件に対して修正候補なし（長さの目安の外れは表のとおり）。
+- `./dev check` は作成中の試験の問題数について警告2件、計画確認は警告16件・エラー0件。警告に関する担当外のファイルは変更していない。
+- b01 は `6b3ba992`、b02 は `e3b6d88e`、b03 は各バッチのコミットに記録した。push・公開・main へのマージはしていない。
