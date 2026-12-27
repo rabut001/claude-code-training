@@ -9,10 +9,11 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "most-effective",
-  "situation": "A pipeline extracts records from commercial contracts through the Claude API. Its code then checks the values in each record against the contract's clauses. When a value fails its check, the pipeline retries with a follow-up request that contains the original contract, the failed record, and the specific errors. The team is reviewing last month's failures to decide which kinds should keep going through this retry, and which should be flagged at once without one.",
+  "situation": "A pipeline extracts records from commercial contracts through the Claude API. Its code then checks the values in each record against the contract's clauses. For now, a record that fails a check is only flagged for the team. The team plans to add an automatic retry, which will send Claude a follow-up request with the original contract, the failed record, and the specific errors. To decide which kinds of failure should go through this retry, the team is looking at the records flagged last month.",
   "keep": [
+    "For now, a record that fails a check is only flagged; the retry is planned and has not run on any of these failures.",
     "The follow-up contains three things: the original contract, the failed record, and the specific errors.",
-    "Why the team is reviewing the failures: to decide which kinds to keep retrying and which to flag at once."
+    "Why the team is looking at last month's flagged records: to decide which kinds of failure should go through the retry."
   ],
   "withhold": [
     "That a retry can fix only failures whose correct value is in the contract the pipeline sends.",
@@ -22,7 +23,7 @@
   "tests": "The limits of retry: a retry with error feedback can correct a value that was taken from the wrong place in the document, and is ineffective when the required information is absent from the document, for example when it exists only in an external document that was not provided.",
   "correct": [
     {
-      "point": "`governing_law` holds the country where the supplier is incorporated, taken from the parties clause, while the governing-law clause names another jurisdiction.",
+      "point": "`governing_law` fails its check because it holds the supplier's country of incorporation from the parties clause, while the governing-law clause names another jurisdiction.",
       "basis": [
         "S01",
         "S52"
@@ -74,7 +75,7 @@
     "Wrong option (`payment_terms`): ruled out by 'does not receive'. Right if the pipeline sent the Master Services Agreement with the contract.",
     "Wrong option (`liability_cap`): ruled out by the file ending before the schedules. Right if the file included Schedule 3 and the value had been read from another schedule.",
     "Wrong option (`notice_period_days`): ruled out by the terms being in none of the documents. Right if the contract stated the number of days in another clause.",
-    "The stem does not say that these failures already survived a retry; if they had, the correct option would have been tried without success.",
+    "All four options say that the field fails its check, in the same words, so that the correct one does not stand out.",
     "Do not state the principle in the stem or in an option (no 'the value is in the contract', no 'cannot be recovered').",
     "The three wrong options are absent in three different ways; do not repeat 'not provided' word for word. Do not let the correct option be the only one that names a clause.",
     "No start and end dates in each other's fields (4.4-003), and no date-order or currency conventions (4.3-006).",
