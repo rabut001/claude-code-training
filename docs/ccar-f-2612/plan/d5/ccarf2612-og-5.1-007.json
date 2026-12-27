@@ -1,0 +1,86 @@
+{
+  "id": "ccarf2612-og-5.1-007",
+  "domain": "d5",
+  "ts": "5.1",
+  "scenario": "s3",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "A multi-agent research system retrieves many documents for each subtopic. Before the document analysis subagent reads them, a screening step decides which ones are relevant. This step calls the Claude API directly, separately for each document. Its first request carries a short system prompt, the document's text, and the definitions of all 40 tools that the research system has. Screening only ever needs two of them, one that looks up the scope of the subtopic and one that records the decision, and it calls both correctly. The team limits the input of each request to keep the cost of screening predictable. To stay under the limit, the step cuts the end off the document before the first request. Even documents of a few pages are cut, and relevant ones are rejected because the passage that matters was cut off.",
+  "keep": [
+    "The screening step calls the Claude API directly, separately for each document.",
+    "What the first request carries: a short system prompt, the document's text, and the definitions of all 40 tools.",
+    "Screening only ever needs two of the tools, and it calls them correctly.",
+    "The team's input limit and its reason; the document is cut before the first request, even when it is short."
+  ],
+  "withhold": [
+    "That the tool definitions take up most of the space under the limit.",
+    "That tool definitions count toward the input."
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "Tool definitions take up context in every request, whether or not the tools are used. When they crowd out the content, send only the definitions that the step needs.",
+  "correct": [
+    {
+      "point": "Send only the definitions of the scope lookup and decision recording tools with the screening step's requests.",
+      "basis": [
+        "S01",
+        "S31",
+        "S65"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Trim what the scope lookup tool returns to the fields that screening uses before the result is added to the conversation.",
+      "why_wrong": "The document is cut before the first request, when no tool has returned anything yet.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01"
+      ]
+    },
+    {
+      "point": "Tell the model in the system prompt to disregard every tool except the scope lookup and decision recording tools.",
+      "why_wrong": "The definitions of the other tools are still sent and still count toward the input.",
+      "kind": "knowledge",
+      "trap": "false-limitation",
+      "basis": [
+        "S65"
+      ]
+    },
+    {
+      "point": "Cut the documents in the middle instead of at the end, so that screening sees both the opening and the conclusion.",
+      "why_wrong": "Just as much of the document is lost, so passages that matter are still cut off, only from a different place.",
+      "kind": "judgment",
+      "trap": "rarer-not-removed",
+      "basis": []
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Manage tool context",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context"
+    },
+    {
+      "title": "Claude API: Context windows",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    },
+    {
+      "title": "Agent SDK: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    }
+  ],
+  "avoid": [
+    "Wrong option (trim the lookup result): ruled out by 'before the first request'. Right if results piled up over many turns and filled the input (5.1-002).",
+    "Wrong option (tell the model to disregard tools): ruled out by how requests work, because the definitions are still in the input. It would at most matter if the step called the wrong tools, and it calls the right ones.",
+    "Wrong option (cut in the middle): ruled out by the same amount being cut. Right if documents had to be cut and their endings mattered most.",
+    "Correct option: its reason is the space in the request, never fewer choices or a clearer role (2.3-001).",
+    "Not offered, right or wrong: tool search, `defer_loading`, prompt caching, a higher limit, a larger context window, shorter tool descriptions, `tool_choice`, splitting a document over several requests, or a screening step without tools.",
+    "No token counts and no arithmetic. The number of tools only shows the scale.",
+    "The stem never says that the definitions are large or that they fill the limit. It lists what the request carries.",
+    "Call it the screening step, never intake (2.3-005, 4.3-002). Keep 'calls the Claude API directly': in the Agent SDK, many definitions are deferred by default."
+  ]
+}
