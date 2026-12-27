@@ -27,6 +27,7 @@
 
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
+- 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
 - 次にすること：b02（D1：1.1-005、1.3-001、1.4-007 の直し）を、割り当て表に行を足す所から（`update.md` の「8」、`plan-loop.md` の「1」）。b01 の残り4問（3.1-007、3.6-007〜009）の和訳は、b02・b03 と合わせて次の指示書で出す
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - 直す13問のうち、写したのは 3.3-004 だけ。残りは、バッチを始めるときに `--fix` で写す（それまで、確認ツールに連番の警告が出る）
