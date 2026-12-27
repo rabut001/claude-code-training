@@ -1,0 +1,90 @@
+{
+  "id": "ccarf2612-og-2.1-008",
+  "scenario": "s4",
+  "verified": "2026-12-27",
+  "domain": "d2",
+  "ts": "2.1",
+  "type": "single",
+  "select": 1,
+  "difficulty": 2,
+  "pattern": "symptom",
+  "ask": "most-effective",
+  "situation": "Your developer productivity agent, built with the Agent SDK, helps engineers explore a large codebase that is unfamiliar to them. One of its tools comes from your team's own MCP server: `list_dependents`, which looks modules up in the build system's dependency data. The tool's description reads 'Lists the modules that depend on a given module.' An engineer who was about to change the `invoice-format` module asked the agent what the change could affect. The agent called `list_dependents` once, for `invoice-format`, got three modules back, and told the engineer that only those three were affected. After the change was merged, the builds of four other modules broke. Each of the four uses one of the three listed modules, and none of them uses `invoice-format` itself.",
+  "show": [
+    "Lists the modules that depend on a given module."
+  ],
+  "keep": [
+    "`list_dependents` is the team's own tool, and its one-sentence description is quoted.",
+    "The agent made one call, for the right module, and presented the three returned modules as the only ones affected.",
+    "Each module that broke uses one of the three listed modules, and none uses `invoice-format` itself."
+  ],
+  "withhold": [
+    "That the tool returns only one level of dependents.",
+    "That the description does not say how far the list reaches.",
+    "That the tool choice, the argument, and the returned data were all right."
+  ],
+  "question": "What change would most effectively address this?",
+  "tests": "Claude knows a tool only through its definition and its results. A description must state what the output covers and leaves out; otherwise a correct but partial result is read as the full answer. The part of the description to fix follows from the evidence: right tool, right argument, correct data, wrong conclusion.",
+  "correct": [
+    {
+      "point": "State in the description of `list_dependents` that it returns only one level of dependents, and that finding the rest takes a further call on each module returned.",
+      "basis": [
+        "S01",
+        "S51",
+        "S82"
+      ]
+    }
+  ],
+  "wrong": [
+    {
+      "point": "Expand the description of `list_dependents` with when to choose it over the agent's other code exploration tools, with example questions that it suits.",
+      "why_wrong": "The agent already chose the right tool. Selection guidance leaves it as unaware as before that the list stops at one level.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S01",
+        "S51"
+      ]
+    },
+    {
+      "point": "Add a system prompt instruction to confirm that every impact list is complete before presenting it to the engineer.",
+      "why_wrong": "Nothing in the agent's context shows that a level is missing, so it has no basis for judging the list incomplete. An instruction to be thorough does not supply the missing fact.",
+      "kind": "judgment",
+      "trap": "vague-instruction",
+      "basis": [
+        "S01",
+        "S51"
+      ]
+    },
+    {
+      "point": "Have `list_dependents` return a structured record for each module, with its path, owner, and version, instead of a plain list of names.",
+      "why_wrong": "This changes the shape of the result, not its coverage: the same three modules come back, and the agent still takes them for all of them.",
+      "kind": "judgment",
+      "trap": "solves-different-problem",
+      "basis": [
+        "S51",
+        "S82"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Claude API: Define tools",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ],
+  "avoid": [
+    "Never write 'direct', 'indirect', or 'transitive' in the stem, and never say there that the description is unclear, short, or silent about something.",
+    "Wrong option (when to choose the tool): ruled out by the single call to the right tool. Right if the agent had used another tool for this question.",
+    "Wrong option (completeness instruction): ruled out by principle. Right if the agent had held the information and skipped a check it could make.",
+    "Wrong option (structured records): ruled out because the same three modules come back. Right if engineers could not tell which module or team an entry meant.",
+    "Not offered, about as good as the correct option: making the tool follow the chain itself, a depth parameter, stating the scope in every result or in `outputSchema`, renaming the tool, writing the tool's scope into the system prompt, or an example of repeated calls.",
+    "Do not describe the result as cut, paged, or limited in number, and do not describe the call as failed (2.2).",
+    "No Grep, and no choice between the tool and a built-in one (2.4); no wrapper or re-export modules (2.5-006).",
+    "Keep away from sample 2 (two similar lookups confused, a minimal description given as the cause; its options are few-shot examples, a routing layer, a merged tool) and from CCDV-F 2612 sample 3 (a wrong kind of argument)."
+  ]
+}
