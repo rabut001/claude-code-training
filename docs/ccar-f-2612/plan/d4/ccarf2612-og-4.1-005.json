@@ -1,36 +1,40 @@
 {
   "id": "ccarf2612-og-4.1-005",
-  "scenario": "s5",
-  "verified": "2026-12-09",
   "domain": "d4",
   "ts": "4.1",
-  "type": "multi",
-  "select": 2,
+  "scenario": "s5",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "pattern": "direct",
-  "ask": "select-n",
-  "situation": "The review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. The whole instruction is 'Report anything in this change that could be improved.' Developers act on about one comment in six. The comments they act on describe bugs that cause incorrect behavior and security vulnerabilities. The comments they dismiss suggest different variable names, reorder imports, or ask the payments module to throw exceptions, although that module returns result objects instead of throwing, on purpose and throughout. The team wants the review to keep the first kind of comment and drop the second. Write the stem in this order: how the review runs, the instruction, the acted-on rate, what acted-on comments describe, what dismissed comments suggest (with the payments module's deliberate pattern), the wish, then the question. End with 'Which TWO changes to the review prompt should the team make?'",
-  "tests": "Specific review criteria define which issues to report (bugs, security) and which to skip (minor style, local patterns). Both lists are part of the criteria; each is independently a correct change. A confidence instruction, a cap, or longer explanations do not define the categories.",
+  "ask": "most-effective",
+  "situation": "The CI review step runs `claude -p` with the team's review prompt on each pull request and posts the findings as comments. About what to look for, the prompt says only: \"Report bugs that cause incorrect behavior and security vulnerabilities.\" Developers act on about one comment in six, and those comments do describe such bugs and vulnerabilities. They dismiss the rest. Some of the dismissed comments suggest clearer variable names or a different import order. Others report it as a bug that the payments module does not throw exceptions, although that module returns result objects instead, on purpose and throughout. The team wants to keep the comments developers act on and stop getting the ones they dismiss.",
+  "keep": [
+    "The prompt already says what to report, and that sentence is all it says about what to look for.",
+    "The three kinds of dismissed comments: variable names, import order, and the payments module not throwing exceptions, which the review reports as a bug.",
+    "The payments module returns result objects instead of throwing, on purpose and throughout.",
+    "The team wants to keep the comments developers act on."
+  ],
+  "withhold": [
+    "That the prompt does not say what to skip."
+  ],
+  "question": "Which change to the review prompt would most effectively address this?",
+  "tests": "Specific review criteria name what to skip (minor style, local patterns) as well as what to report. A confidence bar, a cap, or more detail in each comment does not tell the reviewer which kinds of findings the team does not want.",
   "correct": [
     {
-      "point": "State what to report: bugs that cause incorrect behavior and security vulnerabilities, each with the reason it matters.",
+      "point": "Tell the review to skip naming and import-order preferences, and conventions a module follows on purpose, such as result objects in payments.",
       "basis": [
         "S01",
-        "S15"
-      ]
-    },
-    {
-      "point": "State what to skip: naming and import style, and patterns a module uses consistently on purpose, such as result objects in payments.",
-      "basis": [
-        "S01",
-        "S15"
+        "S15",
+        "S72"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Add 'Be conservative and report only findings you are highly confident about' to the end of the instruction.",
-      "why_wrong": "It does not name which kinds of comments the team wants; Claude can be confident about naming and import suggestions, and real bugs may fall below the unstated bar.",
+      "point": "Tell the review to be conservative and to report a finding, from a security flaw to a naming issue, only when it is highly confident in it.",
+      "why_wrong": "It names no kind of finding to skip. The review can be confident that a name could be clearer or that payments does not throw, and a real bug it is less sure of may go unreported.",
       "kind": "judgment",
       "trap": "vague-instruction",
       "basis": [
@@ -39,8 +43,8 @@
       ]
     },
     {
-      "point": "Limit the review to the five most important findings per pull request, ranked by Claude.",
-      "why_wrong": "A cap changes how many comments appear, not which kinds; style suggestions can still fill the five, and real bugs beyond the cap are lost.",
+      "point": "Limit the review to five findings per pull request, ranked by importance with bugs and security first and naming and imports last.",
+      "why_wrong": "A cap changes how many comments appear, not which kinds. When there are few real bugs, the unwanted comments still fill the five places, and the payments comments are ranked as bugs.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -48,8 +52,8 @@
       ]
     },
     {
-      "point": "Ask Claude to explain each finding in more detail, so developers can decide which comments matter.",
-      "why_wrong": "Longer comments leave the unwanted kinds of findings in place and make developers sort them by hand.",
+      "point": "Have each naming, import, and error-handling comment show the code before and after the change, so that developers can judge it quickly.",
+      "why_wrong": "The unwanted comments are still posted, and developers still have to sort them by hand.",
       "kind": "judgment",
       "trap": "shifts-burden",
       "basis": []
@@ -61,19 +65,30 @@
       "url": "https://code.claude.com/docs/en/best-practices"
     },
     {
-      "title": "Claude API: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
-    },
-    {
       "title": "Claude API: Prompting Claude Opus 4.8",
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ],
   "avoid": [
-    "Multiple response: the two correct options are independent and each is right on its own (a report list and a skip list). Keep all five options about the same length (about 15-20 words), and keep the concrete nouns in the wrong options ('naming and import', 'style', 'bugs') so that the correct options are not the only ones that name kinds of issues.",
-    "The payments module's deliberate result-object pattern is the local pattern; keep 'on purpose and throughout' in the stem.",
-    "Guide terms 'bugs', 'security', 'style', 'conservative', 'high-confidence' are spread across correct and wrong options; do not put 'categories' only in the correct options.",
-    "S5 framing (ts/4.1.md): state the mechanism once as background, 'the review step runs `claude -p` with the team's review prompt' and posts the findings as pull request comments; every option edits that same review prompt (or, in 003, what it reports), and no option, right or wrong, changes how the step runs: no CLI flags, API parameters, system-versus-user placement, model names, effort or sampling settings, `--json-schema`, `/code-review`, or moving the text to CLAUDE.md, a rules file, or a wiki. Do not mention CLAUDE.md or `--bare`. No option, right or wrong, on few-shot examples (4.2), schemas (3.6, 4.3), validation, retries, or `detected_pattern` (4.4), batch processing (4.5), splitting the review into passes, independent instances, or consensus between runs (4.6). G-4.1-b (decided): a 'be conservative' / 'only report high-confidence findings' option is rejected because it does not define what to report or skip and can drop real issues below an unstated bar; never write that it 'does not improve precision'. No self-reported confidence score with a threshold, no trained classifier, no sentiment analysis, and no 'report everything with confidence and severity for a later filter' option (Q3, 4.6, 5.5). Not the 3.6-006 criteria (linter formatting issues, database queries inside loops, ADR links), not escalation (Q3), not a hang, two workflows, or a 14-file pull request (Q10-Q12). Pull requests are of ordinary size."
+    "Wrong option (be conservative): ruled out because it does not say what to skip, and real bugs can fall below its unstated bar. Never write that it does not improve precision (G-4.1-b). Right if the dismissed comments were guesses about code the review had not understood.",
+    "Wrong option (five findings): ruled out by the wish to drop kinds of comments, not to have fewer. Right if every comment were valid and developers only had too many to read.",
+    "Wrong option (code before and after): ruled out by the wish to stop getting these comments. Right if developers wanted them but could not tell what change was proposed.",
+    "The correct option gives kinds with a condition, not a list of the exact code that was dismissed.",
+    "Naming, imports, and error handling or payments must also appear in the wrong options, so that the correct one is not the only one that uses the words of the stem.",
+    "Not offered: adding the word 'only' to the reporting sentence. It would not stop the payments comments, because the review reports them as bugs; keep 'report it as a bug' in the stem.",
+    "Do not write in the stem that the prompt has no list of things to skip.",
+    "Not offered, other skills: few-shot examples (4.2), moving the text to CLAUDE.md or another file (3.1, 3.6), CLI flags or schemas (3.6), a separate filtering step or confidence scores (G-4.1-b, 4.6), `detected_pattern` (4.4), separate passes (4.6), a larger model.",
+    "Near 4.1-006 (a definition of which error-handling findings to report, with an exclusion): here what to report is already stated, and only what to skip is asked.",
+    "Not the guide's example about the accuracy of code comments."
   ],
-  "carried_from": "ccarf-og-4.1-005"
+  "gaps": [
+    {
+      "id": "G-4.1-b",
+      "handling": "compatible"
+    }
+  ]
 }
