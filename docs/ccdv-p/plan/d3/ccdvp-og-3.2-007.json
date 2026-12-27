@@ -10,11 +10,11 @@
   "difficulty": 2,
   "pattern": "direct",
   "ask": "most-effective",
-  "situation": "An agent works for days at a time, and its code calls the Messages API directly. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls. For many hours, every query succeeded but returned use below the alert level, so no alert fired. The next day, the same query showed use far above that level from the first hour.",
+  "situation": "An agent works for days at a time, and its code calls the Messages API directly. To catch runaway use, a monitor queries the organization's Usage and Cost Analytics API every minute. It alerts when the tokens of the agent's API key in any one hour are far above normal. Last week, the agent got stuck and repeated the same expensive calls. For many hours, every query succeeded but returned no more than the key's normal use for that time of day, so no alert fired. The next day, the same query showed use far above the alert level from the first hour.",
   "keep": [
     "The agent's own code calls the Messages API directly.",
     "The monitor queries the organization's Usage and Cost Analytics API every minute and alerts on the tokens of the agent's API key in any one hour.",
-    "For many hours, every query succeeded but returned use below the alert level, so no alert fired; the next day, the same query showed use far above that level from the first hour."
+    "For many hours, every query succeeded but returned no more than the key's normal use for that time of day, so no alert fired; the next day, the same query showed use far above the alert level from the first hour."
   ],
   "withhold": [
     "That the usage data of this API arrives late.",
@@ -44,7 +44,7 @@
     },
     {
       "point": "Compare the key's tokens with its usual level for that time of day, so that an unusual rise is recognized at a lower level of use.",
-      "why_wrong": "The real use was far above the current level from the first hour, so the level was not the problem. A finer comparison waits for the same data.",
+      "why_wrong": "While the agent was stuck, the queries returned no more than the key's normal use for that time of day, so this comparison would have found nothing unusual either. It reads the same data.",
       "kind": "judgment",
       "trap": "solves-different-problem",
       "basis": [
@@ -73,7 +73,7 @@
   ],
   "avoid": [
     "Wrong option (one-minute buckets): fails because finer is not fresher. Right if short spikes were lost in an hourly total. This is the most tempting option.",
-    "Wrong option (usual level for the time of day): fails because the use was already far above the alert level. Right if the data had shown a rise that was too small for a fixed level.",
+    "Wrong option (usual level for the time of day): fails because the returned use was not above normal for that time of day. Right if the queries had returned more than normal, but too little to reach the alert level. So the stem must say what the returned use is compared with, and not only that it was below the alert level.",
     "Wrong option (cost report): fails because its data is no fresher. Right if the team wanted to reconcile spending.",
     "Not offered: moving the monitor to the legacy Usage and Cost API. Its data usually appears within about 30 minutes, and only for periods that have ended [S43], so it cannot meet 'within minutes' in the question.",
     "Not offered, limits and not alerts (6.1): a budget for a session, or a maximum number of turns.",
