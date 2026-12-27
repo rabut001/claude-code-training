@@ -344,3 +344,7 @@
 | schedule（契約書の） | 別紙 | |
 | jurisdiction | 法域 | |
 | supplier（商取引の契約当事者） | 供給者 | 小売の仕入れ先と区別する |
+| screening step | 選別ステップ | 文書の関連性を判断する処理 |
+| tool definition | ツール定義 | |
+| section header | 節の見出し | |
+| contested | 異論のある | 調査結果や数値の文脈 |
