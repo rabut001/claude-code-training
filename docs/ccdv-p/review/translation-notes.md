@@ -10,6 +10,7 @@
 - *job*：動かす処理なら「ジョブ」、人やサービスの受け持ちなら「仕事」。整備や修理の *job* は「作業」。
 - 問いの文（*Which change would most effectively …?*）は、比べる基準（最も効果的に、最も適切に）を落とさない。
 - 程度の言葉（*most*、*almost always*、*far below*、*very far down*）は、正解を決める事実になる。強さを変えずに訳す（*most* を「多く」、*almost always* を「よく」にしない）。
+- **`recall@k` の形（recall@10、recall@150 など）は訳さず、「Recall@k」「Recall@10」と書く**（ユーザー。2026-12-27）。単独の *recall* は「再現率」のまま。
 - *precision*、*recall*、*groundedness*、*false-positive rate*、*kappa* などの指標の名前は、`docs/glossary.md` の訳語にそろえ、意味の説明を足さない（読み方を問う問題が多い）。
 - API の欄や値の名前（`usage.iterations`、`is_error` など）は原文のまま。その欄が何を表すかを、訳で補わない。
 - 用語が日本語だけで通じるときは、カタカナか漢字の訳語だけにする。問題文で仕組みの説明を足さない（問うている知識を教えることになる）。
@@ -31,18 +32,18 @@
 | ccdvp-og-2.3-006 | image block / left out / on the second | 「`image` ブロック」／画像が「省かれた」。2つ目のプラットフォームではエラーになっていない、という事実を落とさない | Claude・2026-12-27 |
 | ccdvp-og-2.4-001 | source chunks / labeled / list is cut to five / misses the point | 「根拠となるチャンク」／正解のラベル付きの質問／5件に「絞り込む」前に／（答えが）要点を外している | Claude・2026-12-27 |
 | ccdvp-og-2.4-003 | no manual answers / hold back / rank fusion | どのマニュアルにも答えがない質問／答えを「出さずに保留する」／「順位の統合（rank fusion）」 | Claude・2026-12-27 |
-| ccdvp-og-2.4-006 | while they wait / spread over several / routing | 答えが出るまで従業員が待っている（すぐ返す必要がある）／根拠のチャンクが複数の章に散らばっている／質問の「振り分け」 | Claude・2026-12-27 |
+| ccdvp-og-2.4-006 | while they wait / spread over several / consider first / cached prefix / retrieval step | 答えが出るまで従業員が待っている（すぐ返す必要がある）／根拠のチャンクが複数の章に散らばっている／「最初に検討すべき」変更（*most effective* ではない）／「キャッシュされるプレフィックス」／検索のステップ。recall@10 は「Recall@10」 | Claude・2026-12-27（作り直した版） |
 | ccdvp-og-3.2-001 | indicator / good / worked around / turn limit | 「指標」（SLI のこと）／良好な実行として数える／失敗を「回避して」最後まで進めた／「ターン数の上限」 | Claude・2026-12-27 |
 | ccdvp-og-3.2-005 | stop reason / decline / over the same weeks | 「停止理由」／*decline* は、Claude が答えを断る意味で「拒否する」（`refusal` と同じことだと分かる形）。*overload* の失敗と混ぜない／「先週」などと補わない | Claude・2026-12-27 |
 | ccdvp-og-3.3-007 | request span / attempt / outcome / delivered twice | 「リクエストのスパン」／1回の「試行」／最終的な「結果」（*result* と区別が要る所は「最終的な成否」）／同じスパンが2回「届いた」 | Claude・2026-12-27 |
 | ccdvp-og-4.1-003 | agent loop / origin / lookup / pass on | 「エージェントループ」（アプリケーション自身のもの）／誤った答えの「原因となっている箇所」／「照会」／失敗も（Claude に）「伝える」 | Claude・2026-12-27 |
 | ccdvp-og-4.2-004 | thinking / prune / effort level / lacks one block | `thinking` は「思考」、コードの形は原文のまま／古い思考を「取り除く」／「effort のレベル」／直前のリクエストにあった `thinking` ブロックが1つない、という事実を弱めない | Claude・2026-12-27 |
-| ccdvp-og-4.2-005 | toolset / entry / as it is / at once | 「ツールセット」／「（個々のツールの）エントリー」／「そのまま」／追加されたツールを、エージェントが「すぐに」使える | Claude・2026-12-27 |
+| ccdvp-og-4.2-005 | parcel carrier / toolset entry / most releases / nobody asked for / contain / pin | 「配送会社」／ツールセットの「エントリー」／「ほとんどのリリースで」（強さを変えない。正解を決める事実）／だれも頼んでいないテキストメッセージ（配達が存在しない、と読ませない）／インシデントを「食い止める」／ツールの一覧を「固定する」 | Claude・2026-12-27（作り直した版） |
 | ccdvp-og-4.2-006 | build / custom Skill / leads to / still | 「ビルド」／「カスタム Skill」／ID が今も指している先／選択肢 a・b・d の *still* の「今も・まだ」を落とさない（c には *still* がない） | Claude・2026-12-27 |
 | ccdvp-og-5.1-006 | paired per-report differences / gain / excludes zero / chance | 「レポートごとに対応づけた差」／「改善」／信頼区間が「0を含まない」／「偶然」 | Claude・2026-12-27 |
 | ccdvp-og-5.3-002 | picks random chats / reply / standard error / cluster … by chat / interval / overlap check / steady quality | 会話を「無作為に選ぶ」（返信を選ぶのではない）／「返信」／「標準誤差」／標準誤差を「会話ごとにクラスター化する」。意味の説明を足さない／「区間」（信頼区間）／「重なりの確認」／「品質は安定している」。*over all reply scores* は「すべての返信のスコアから」（計算のもとが返信だと分かるように。正解を決める事実） | Claude・2026-12-27（作り直した版） |
 | ccdvp-og-6.1-003 | cascade / router / signal / labels / near zero | 「カスケード」「ルーター」（仕組みを補わない）／「信号」でなく「シグナル」／人が付けた「ラベル」／「ほぼ0」 | Claude・2026-12-27 |
-| ccdvp-og-6.2-001 | switch / concurrently / opens with / one user message per tool_result | （呼び出し方の）「変化」。設定を切り替えたと読ませない／「同時に」／セッションの始めは／`tool_result` ごとに user メッセージを1つずつ追加する、という事実を正確に | Claude・2026-12-27 |
+| ccdvp-og-6.2-001 | opens a session with its first message / from first message to first token / once sent / time to first token / agent loop / fast mode | 最初のメッセージでセッションが始まる／最初のメッセージから最初のトークンまでの時間（準備を含む）と、各 API リクエストの「最初のトークンまでの時間」（送信してから）を、起点の違う2つの測り方だと分かるように訳し分ける。準備が原因だとは補わない（問うている知識）／「エージェントループ」／「fast mode」 | Claude・2026-12-27（作り直した版） |
 | ccdvp-og-6.2-002 | turn / tool spans / overlap / time to first token | 「ターン」／「ツールのスパン」／時間が「重なる」／「最初のトークンまでの時間」 | Claude・2026-12-27 |
 | ccdvp-og-7.1-006 | verdict / policy service / read freely / unlisted | 「判定」／「ポリシーサービス」／許可なしに読んでよい／`allowed_tools` に載せていないツール | Claude・2026-12-27 |
 | ccdvp-og-8.2-003 | noise / recall stayed level / known to have introduced bugs / goes quieter | 「ノイズ」（1件のプルリクエスト当たりのコメント数）／recall は「横ばいだった」／不具合を持ち込んだと分かっている／指摘が減る | Claude・2026-12-27 |
