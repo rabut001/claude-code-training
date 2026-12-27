@@ -2,87 +2,89 @@
   "id": "ccdvp-og-1.1-003",
   "domain": "d1",
   "ts": "1.1",
-  "setting": "multi-agent",
-  "material": "config",
-  "verified": "2026-12-26",
+  "setting": "long-running-agent",
+  "material": "trace",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "An Agent SDK application maintains help articles, which are files in its working directory. The main agent only reads and delegates; one subagent makes every change, and a reviewer must approve each change through the `canUseTool` callback. The main session runs with `permission_mode` set to `acceptEdits`. The subagent's definition, passed in the `agents` option, sets `permissionMode` to `default`. `allowed_tools` lists only `Read` and `Grep`. The subagent's calls to an MCP tool that notifies readers reach the callback and wait for the reviewer. Its `Edit` calls run at once, and the callback never receives them.",
+  "situation": "When a large production service has an outage, a lead agent built on Claude works on it for hours, until service is restored. The lead starts one subagent per component, all in parallel. Each subagent reads its own component's logs, which nearly fill its context window, and returns a report that names a suspected cause and cites evidence. The lead then applies a fix for the best-supported cause. In several recent outages, that fix changed nothing. Traces show that the evidence cited for the chosen cause was accurate, and that the actual cause was in another subagent's report. Also, a subagent on a different component had read log entries that ruled out the chosen cause, but had left them out of its report as normal behavior.",
   "keep": [
-    "The main agent only reads and delegates; one subagent makes every change.",
-    "The main session runs in `acceptEdits`; the subagent's definition, in the `agents` option, sets `permissionMode` to `default`.",
-    "`allowed_tools` lists only `Read` and `Grep`.",
-    "The subagent's MCP calls reach the callback; its `Edit` calls do not."
+    "One lead starts one subagent per component, in parallel, and each returns its report to the lead",
+    "Each subagent reads only its own component's logs, and they nearly fill its context window",
+    "The lead applies a fix for the best-supported cause, and that fix changed nothing",
+    "The evidence cited for the chosen cause was accurate, and the actual cause was in another report",
+    "A subagent on a different component had read entries that ruled out the chosen cause, and left them out as normal behavior"
   ],
   "withhold": [
-    "That the main session's mode overrides the subagent's `permissionMode`.",
-    "What `acceptEdits` approves.",
-    "That the difference between the two kinds of call shows which mode the subagent runs in."
+    "That no subagent sees the causes that the others propose, or that nobody tests a proposed cause",
+    "That the arrangement of the agents, not the lead's judgment, is the weak point",
+    "That one agent working through the causes in turn would be anchored by the first plausible one"
   ],
-  "question": "Which change makes the edits wait as well?",
-  "tests": "Approval flows across a delegation boundary: when the main session is in `acceptEdits`, `auto`, or `bypassPermissions`, a subagent runs in that same mode and its own `permissionMode` is ignored. The approval has to be restored in the main session.",
+  "question": "What change would most effectively address this?",
+  "tests": "Orchestration patterns and inter-agent communication: subagents that only report upward never test one another's theories, so evidence against a theory stays with the agent that does not know it matters. When agents hold competing explanations, let them exchange findings and try to disprove each other before the lead decides.",
   "correct": [
     {
-      "point": "Run the main session with `permission_mode` set to `default`, and leave the subagent's definition as it is.",
+      "point": "Have the subagents message one another as causes emerge, each trying to disprove the others' causes from the logs it has read, before the lead picks one",
       "basis": [
-        "S147",
-        "S119"
+        "S131"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Set `permissionMode` to `plan` in the subagent's definition, and leave the main session as it is.",
-      "why_wrong": "While the main session is in `acceptEdits`, any `permissionMode` in the subagent's definition is ignored, a stricter one included.",
-      "kind": "knowledge",
-      "trap": "wrong-scope",
-      "basis": [
-        "S147",
-        "S119"
-      ]
-    },
-    {
-      "point": "Define the subagent in a file under `.claude/agents/`, and set `permissionMode` to `default` in its frontmatter.",
-      "why_wrong": "The main session's mode decides whether the value is used, wherever the subagent is defined.",
-      "kind": "knowledge",
-      "trap": "wrong-scope",
-      "basis": [
-        "S147",
-        "S115"
-      ]
-    },
-    {
-      "point": "Tell the main agent to wait for the subagent's report, so that the subagent runs in the foreground.",
-      "why_wrong": "Prompts reach the callback from background subagents too, as the MCP calls show. The edits are approved before any prompt.",
+      "point": "Have each subagent save its full findings to shared storage and hand the lead a reference, so that no detail is lost on the way to the lead",
+      "why_wrong": "Stored output passed by reference protects findings from being lost or altered as they are handed on. Here nothing was lost on the way: the subagent took the entries for normal behavior, so they were never among its findings, and it still would not know which cause they rule out.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S147",
-        "S119"
+        "S201"
+      ]
+    },
+    {
+      "point": "Replace the subagents with one agent that reads each component's logs in turn, so that all the evidence is weighed in a single context",
+      "why_wrong": "One component's logs already nearly fill a window, so the evidence would not sit together in one context. An investigation in sequence is also biased toward the first theory it explores, and a single agent tends to stop at one plausible explanation.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
+      "basis": [
+        "S131",
+        "S201"
+      ]
+    },
+    {
+      "point": "Have the lead send the best-supported cause back to the subagent that proposed it, to search again for contradicting evidence before any fix",
+      "why_wrong": "That subagent still has its history, but its history is its own component's logs. The entries that rule out its cause are in another component's logs, read by another subagent, so the agent that is asked is the one that has not seen them.",
+      "kind": "judgment",
+      "trap": "self-review",
+      "basis": [
+        "S147"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude Code: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents.md"
+      "title": "Claude Code: Agent teams",
+      "url": "https://code.claude.com/docs/en/agent-teams.md"
     },
     {
-      "title": "Agent SDK: Configure permissions",
-      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md"
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ],
   "avoid": [
-    "Evidence and inference: edits pass and an MCP call asks. In `default`, both would ask; this pattern is that of `acceptEdits`. So the subagent runs in the main session's mode, and that is the setting to change.",
-    "Wrong option (plan in the definition), the most tempting: fails because the value is ignored, like the present one. Right if the main session ran in `default` and the subagent should only prepare changes.",
-    "Wrong option (file under .claude/agents): fails because the same rule applies there. Right if several projects or sessions had to share the definition.",
-    "Wrong option (foreground): fails because the MCP calls already reach the callback. Right if the main agent's next step needed the subagent's report.",
-    "Not offered, would also work: an `ask` rule for `Edit` in the settings, or a `PreToolUse` hook that checks the calls. Neither depends on the permission mode.",
-    "Not offered: `plan` or `dontAsk` for the main session. In `plan`, edits also reach the callback, and under `dontAsk` the subagent's own mode applies.",
-    "Keep apart from 7.1-006 (a tool listed in `allowed_tools` never reaches `canUseTool`): here `allowed_tools` names no editing tool. Keep apart from 1.1-008 (a subagent cannot ask the user): do not offer `AskUserQuestion`.",
-    "Do not write in the stem that the subagent runs in `acceptEdits`, or that its setting is ignored."
+    "The correct option is not tied to a product feature: do not name agent teams, SendMessage, or any setting in the stem or options.",
+    "Do not say in the stem that the subagents cannot see one another's reports; say only that each returns its report to the lead.",
+    "Wrong option (shared storage): ruled out because the entries were left out as normal behavior. It would be correct if the reports were right but details changed or disappeared as they were passed on.",
+    "Wrong option (shared storage): write 'findings', not 'everything it read' or 'all logs'; raw logs in shared storage would be a different move.",
+    "Wrong option (one agent): ruled out by logs that nearly fill a window per component, and by anchoring. It would be correct if the logs were small and each step depended on the one before.",
+    "Wrong option (back to the proposer): ruled out because the contradicting entries are in another component's logs. It would be correct if the proposer had read the entries and skipped over them.",
+    "Not offered, because it is the same principle by another route and works about as well: the lead passes the leading cause to all the other subagents and asks for evidence against it.",
+    "Not offered, because it could work with similar effort: a separate agent, or the lead itself, that checks the chosen cause against every component's logs before the fix.",
+    "Not offered, because it limits the harm and does not find the right cause: trying the fix on a small part of the service first.",
+    "Do not say that the lead picks the most confident report; that would make ranking by evidence a simpler fix.",
+    "Do not say that the subagents give the same answer or vote (ccdvp-og-1.1-002), and do not state a need to debate as a requirement (ccdvp-og-1.1-007).",
+    "No figures: the number of components, outages, or hours does not decide the answer."
   ]
 }
