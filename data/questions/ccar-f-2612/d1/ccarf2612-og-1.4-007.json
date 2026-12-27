@@ -13,12 +13,12 @@
     "a"
   ],
   "en": {
-    "question": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through custom MCP tools, including `get_customer` and `process_refund`. The team has decided to enforce in code that `process_refund` may run only in a session in which `get_customer` has verified the customer. `get_customer` returns JSON with `customer_id` and a true or false `verified` field. A hook that runs after each `get_customer` call already records the `customer_id` for the session when `verified` is true. The check must use Agent SDK features, without changing the MCP tools or their backend systems. Which addition most effectively completes the check?",
+    "question": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through custom MCP tools, including `get_customer` and `process_refund`. The team has decided to enforce in code that `process_refund` may run only for a customer whom `get_customer` has verified in the same session. `get_customer` returns JSON with `customer_id` and a true or false `verified` field. A hook that runs after each `get_customer` call already records the `customer_id` for the session when `verified` is true. The check must use Agent SDK features, without changing the MCP tools or their backend systems. Which addition most effectively completes the check?",
     "options": [
       {
         "id": "a",
-        "text": "Add a `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` when no verified `customer_id` is recorded for the session.",
-        "note": "A must-hold prerequisite is enforced in code: the deny stops the refund before it runs and tells Claude why."
+        "text": "Add a `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` unless the refund's `customer_id` matches a verified ID recorded for the session.",
+        "note": "A must-hold prerequisite is enforced in code: the deny stops a refund for an unverified customer before it runs and tells Claude why."
       },
       {
         "id": "b",
@@ -27,7 +27,7 @@
       },
       {
         "id": "c",
-        "text": "Register a `Stop` hook that checks whether a verified `customer_id` was recorded for the session and cancels the refund if none was.",
+        "text": "Register a `Stop` hook that checks whether each refund's `customer_id` was recorded as verified for the session and cancels any refund that was not.",
         "note": "A `Stop` hook runs when the agent finishes, after `process_refund` has already issued the refund."
       },
       {
@@ -36,7 +36,7 @@
         "note": "The added context is only another instruction for Claude; it blocks no tool call, so verification stays optional."
       }
     ],
-    "explanation": "Enforce a prerequisite by checking the recorded result before the dependent tool runs, and deny the call with a reason when the result is missing."
+    "explanation": "Enforce a prerequisite by checking the dependent call's input against the recorded result before the call runs, and deny it with a reason on a mismatch."
   },
   "ja": {
     "status": "todo"
