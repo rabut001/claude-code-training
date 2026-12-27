@@ -25,6 +25,9 @@
 - 数の「1分あたり」「リクエストあたり」は、ひらがなの「あたり」にそろえる（`docs/translation-guide.md` の例と同じ）。「当たり」にしない。
 - *calls Claude with tools …* は「ツールを渡して Claude を呼び出す」。「ツールを使って Claude を呼び出す」にしない（ツールを手段にして呼び出す、と読めるため）。
 - *effort level* は「effort のレベル」。「水準」にしない。
+- 2つ選ぶ問い（*Which TWO changes together …*）は「合わせて行うと、…変更を2つ選んでください。（2つ選択）」。「組み合わせを2つ」にしない。
+- *have X do …* は使役（「X に…させる」）。「〜ようにする」は *so that* だけに使い、1つの問題の中で、選択肢の形をそろえる。
+- *handoff* は「引き継ぎ」。
 - 用語が日本語だけで通じるときは、カタカナか漢字の訳語だけにする。問題文で仕組みの説明を足さない（問うている知識を教えることになる）。
 
 ## 2. 問題ごとの訳し方
@@ -147,7 +150,7 @@
 | ccdvp-og-4.1-004 | a whole number / always by the same factor / the same digits / unchanged / presents the number in the wrong one | 金額は「整数」／いつも「同じ倍率で」大きすぎる（正解を決める事実。「同じ額だけ」にしない）／「数字の並びが同じ」（金額が同じ、と読ませない）／結果を「そのまま」Claude に送る／b の *the wrong one* は、誤った「単位」。結果に単位がないこと、記録がセント単位であることを、問題文で補わない | Claude・2026-12-27 |
 | ccdvp-og-4.1-005 | finished reply / could not find / says that it opened a ticket / there is no call / where the ticket exists / most reliably | 「完成した」返信をページに渡す／サポートチームが「見つけられなかった」番号／チケットを「作成したと述べている」（作成した、と事実にしない）／ツールの「呼び出しがない」（失敗した、と読ませない。正解を決める事実）／チケットが実在する会話では／「最も確実に」。番号を Claude が作り上げたとも、ツールは正常だとも補わない | Claude・2026-12-27 |
 | ccdvp-og-4.1-006 | the other's time / only when / by their position / in the order the lookups finish / the other call | 2つの便の時刻が「入れ替わる」／2つ目の照会が1つ目より先に終わった「ときだけ」（正解を決める事実）／a はメッセージ内の「位置」で対応づける／c は照会が「終わった順に」ID を付ける（a と分ける）／「もう一方の呼び出し」の答えとして ID が付く。*lookup* は「照会」。終わった順に ID を付けていることと、`tool_use_id` で結び付くことを、問題文で補わない | Claude・2026-12-27 |
-| ccdvp-og-4.1-007 | the team's own code / over several rounds / had them right / declined / no error | オーケストレーターは「チーム自身のコード」（モデルではない）／渡された文章を「何度かに分けて書き直し、短くする」／サブエージェントの応答では「正しかった」（正解を決める事実）／*decline* は「拒否する」（`refusal` と同じことだと分かる形）／エラーは出ていない。書き直しで細部が失われること、停止理由を見ていないこと、`refusal` の意味を、問題文で補わない | Claude・2026-12-27 |
+| ccdvp-og-4.1-007 | the team's own code / over several rounds / had them right / declined / no error | オーケストレーターは「チーム自身のコード」（モデルではない）／渡された文章を「何回も繰り返し書き直しては短くする」（文章を分割する、と読ませない）／サブエージェントの応答では「正しかった」（正解を決める事実）／*decline* は「拒否する」（`refusal` と同じことだと分かる形）／エラーは出ていない。書き直しで細部が失われること、停止理由を見ていないこと、`refusal` の意味を、問題文で補わない | Claude・2026-12-27 |
 | ccdvp-og-4.1-010 | server tool / stops partway / findings so far / will look up next / stop reason | API の「サーバー側ツール」／回答が「途中で止まる」／「そこまでの」調査結果を述べ／「次に何を調べるか」を挙げて終わる／「停止理由」。*No request failed* を落とさない。c は応答の内容を「変更せずに」アシスタントメッセージとして加える。`pause_turn` の意味、ターンが未完了であること、バックエンドが停止理由を見ていないことを、問題文で補わない | Claude・2026-12-27 |
 | ccdvp-og-4.2-001 | reworded / leave out / on both / stored conversations and tools / first to limit the harm | 多くの節の「言い回しを変えた」／重要な手順が「抜けている」／評価セットは「どちらのバージョンでも」合格する／「保存済みの会話も、ツールも」（*stored* は会話だけにかかる）／ユーザーへの影響を抑えるために「最初に」（原因を調べるために、と読ませない）。戻すのに原因の証明は要らないことも、評価セットが不具合を見逃していることも補わない | Claude・2026-12-27 |
 | ccdvp-og-4.2-002 | without it / once `idle` / only `catalog` / its toolset / only in their sandboxes | *it* は `catalog`／セッションが `idle` になってから／更新の一覧に「`catalog` だけを載せた」（正解を決める事実）／無効にしたのは「`catalog` のツールセット」／未完成のファイルは「サンドボックスの中にしかない」。*other MCP servers* の「ほかの」を落とさない。更新が一覧を丸ごと置き換えること、ツールが消えた理由、開いているセッションが新しいバージョンに変わらないことを補わない | Claude・2026-12-27 |
