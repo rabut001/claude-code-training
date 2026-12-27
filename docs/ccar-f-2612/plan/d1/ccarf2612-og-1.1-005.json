@@ -1,59 +1,56 @@
 {
   "id": "ccarf2612-og-1.1-005",
-  "scenario": "s3",
-  "verified": "2026-12-08",
   "domain": "d1",
   "ts": "1.1",
-  "type": "multi",
-  "select": 2,
+  "scenario": "s3",
+  "verified": "2026-12-27",
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "pattern": "knowledge",
-  "ask": "select-n",
-  "situation": "The document analysis subagent is a component that calls the Claude API directly. Its loop gives Claude one client tool, `read_document`, which your code runs. About 6% of the documents are password-protected PDFs, and `read_document` raises an exception for them. Today the loop stops as soon as a tool raises, so a run that meets one of these documents returns no analysis to the coordinator, not even for the documents read before it. The team wants Claude to learn which document failed and why, and to go on with the other documents, noting the gap in its findings. Write the stem in this order: the component and its tool, the failing documents and what happens today, what the team wants, then the question, for example 'Which TWO should the loop do when a `read_document` call fails?'. Do not mention `is_error`, `tool_result`, or message roles outside the options.",
-  "tests": "Every tool result goes back into the conversation, including failures: Claude's response is added unchanged as an `assistant` message, and a `user` message carries a `tool_result` block that answers the call's `tool_use_id`, with `is_error: true` and a message saying what went wrong. The Claude API has no `tool` role, and a plain text block does not replace the `tool_result`.",
+  "ask": "most-effective",
+  "situation": "The document analysis subagent of the research system is a component that calls the Claude API directly. Its loop gives Claude one client tool, `read_document`, which your code runs, and it adds each of Claude's responses to the history unchanged as an `assistant` message. About 6% of the documents are password-protected PDFs, and `read_document` raises an exception for them. Today the loop stops as soon as a tool raises, so a run that meets one of these documents returns no analysis to the coordinator, not even for the documents read before it. The team wants Claude to learn which document failed and why, to go on with the other documents, and to note the gap in its findings.",
+  "keep": [
+    "The component calls the Claude API directly, and your code runs `read_document`.",
+    "Each of Claude's responses is already added to the history unchanged as an `assistant` message.",
+    "About 6% of the documents are password-protected PDFs, and `read_document` raises an exception for them.",
+    "Today the loop stops on the exception, so the coordinator gets no analysis at all, even for documents read earlier.",
+    "The team's three wishes: Claude learns which document failed and why, continues with the others, and notes the gap in its findings."
+  ],
+  "withhold": [
+    "That every `tool_use` block must be answered by a `tool_result`, even when the tool failed.",
+    "What `is_error` does.",
+    "That the Claude API has only the `user` and `assistant` roles."
+  ],
+  "question": "Which change to the loop most effectively meets the team's goal when a `read_document` call fails?",
+  "tests": "Every tool call gets its result back, including failures: after the `assistant` message, a `user` message carries a `tool_result` block that answers the call's `tool_use_id`, with `is_error: true` and a message saying what went wrong. The Claude API has no `tool` role, a plain text block does not replace the `tool_result`, and an empty result without the flag hides the failure.",
   "correct": [
     {
-      "point": "Send a `tool_result` block with the failed call's `tool_use_id`, `is_error: true`, and a message such as 'Document is password-protected' in its `content`.",
-      "basis": [
-        "S01",
-        "S52"
-      ]
-    },
-    {
-      "point": "Add Claude's response to the history unchanged as the assistant message, including the `tool_use` block of the call that failed.",
-      "basis": [
-        "S52",
-        "S66"
-      ]
+      "point": "Catch the exception and send, in the next `user` message, a `tool_result` block with the failed call's `tool_use_id`, `is_error: true`, and `content` saying that the document is password-protected.",
+      "basis": ["S52", "S01"]
     }
   ],
   "wrong": [
     {
-      "point": "Send the error back in a message with the role `tool` that names the failed call.",
-      "why_wrong": "The Claude API has only the `user` and `assistant` roles; tool results go in a `user` message as `tool_result` blocks.",
+      "point": "Catch the exception and send a message with the role `tool` that names the failed call and says that the document is password-protected.",
+      "why_wrong": "The Claude API has only the `user` and `assistant` roles; tool results go in a `user` message as `tool_result` blocks, not in a `tool` or `function` role.",
       "kind": "knowledge",
       "trap": "nonexistent-feature",
-      "basis": [
-        "S52"
-      ]
+      "basis": ["S52"]
     },
     {
-      "point": "Add a user message with a text block that describes the failure, in place of a `tool_result` for that call.",
-      "why_wrong": "Each `tool_use` block needs a `tool_result` that answers its `tool_use_id`, even when the tool failed; a text block does not take its place.",
+      "point": "Catch the exception and send a `user` message with a text block saying which document failed and that it is password-protected, in place of a `tool_result` for that call.",
+      "why_wrong": "The `assistant` message in the history holds the call's `tool_use` block, and the next `user` message must answer it with a `tool_result` for its `tool_use_id`, even when the tool failed; a text block does not take its place.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S52"
-      ]
+      "basis": ["S52"]
     },
     {
-      "point": "Return a `tool_result` with empty `content` and no error flag, so that Claude simply moves on to the next document.",
-      "why_wrong": "Claude reads it as an empty document and cannot tell that the read failed or why, so the gap is not noted in the findings.",
+      "point": "Catch the exception and send a `tool_result` block with the failed call's `tool_use_id` and empty `content`, leaving the error flag unset.",
+      "why_wrong": "The request is valid, but Claude reads it as a document with no text: it cannot tell that the read failed or why, so the gap does not reach its findings.",
       "kind": "judgment",
       "trap": "suppresses-signal",
-      "basis": [
-        "S52"
-      ]
+      "basis": ["S52"]
     }
   ],
   "references": [
@@ -63,11 +60,21 @@
     }
   ],
   "avoid": [
+    "Wrong option (text block in place of the `tool_result`), the most likely choice: It reads as giving Claude the reason, but the call's `tool_use` block in the `assistant` message is left unanswered. It would be right only if there were no `tool_use` block to answer (for example, a note added to a later turn).",
+    "Wrong option (role `tool`): right in APIs that have a tool role; the Claude API has none.",
+    "Wrong option (empty content, no flag): the honest version of 'skip the document'; it would be right only if an empty document were a normal result for the team.",
+    "Do not offer an option about adding Claude's response to the history as the `assistant` message; the stem already says the loop does this (it was a second correct answer in the multiple-response version).",
+    "Not offered, more work and narrower: checking every PDF for a password before the loop and listing the protected ones in the prompt. It needs each file opened in advance, covers only this one cause of failure, and the question is about the failed call's result.",
+    "Not offered, no effect: retrying the call; the password does not change between attempts.",
+    "Not offered, a different design: switching the component to the client SDK's beta tool runner; the stem says the team runs its own loop against the Claude API.",
+    "Start every option with the same 'Catch the exception and send' frame only if the English stays natural; otherwise vary the opening. Do not give a reason ('so that …') in one option only.",
     "Do not test the ordering rules for `tool_result` blocks (G-1.1-d): no option about where the blocks sit in the message or about text placed after them.",
     "Keep away from 2.2 angles: no error categories, retryable flags, or the MCP `isError` field.",
     "State that this component calls the Claude API directly; do not say that the Agent SDK requires the team to write the loop (G-1.1-b).",
     "Do not mention the Task tool or `allowedTools` (G-1.3-a, G-1.3-b).",
     "Keep the angle separate from ccarf2612-og-1.1-004 (no results go back at all): here only the failed call is in question."
   ],
-  "carried_from": "ccarf-og-1.1-005"
+  "gaps": [
+    { "id": "G-1.1-b", "handling": "compatible" }
+  ]
 }
