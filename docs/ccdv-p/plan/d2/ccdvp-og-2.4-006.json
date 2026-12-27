@@ -4,29 +4,29 @@
   "ts": "2.4",
   "setting": "web-application",
   "material": "architecture",
-  "verified": "2026-12-26",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 3,
   "pattern": "tradeoff",
-  "ask": "evaluate-proposal",
-  "situation": "A web application answers employees' questions from the company handbook while they wait. The whole handbook would fill only a small part of the model's context window, and it is revised about twice a year. The backend keeps its chunks in an embedding index and sends the ten that are nearest to each question to Claude in a single request. On labeled questions, recall@10 is high when the source chunks are in one chapter and poor when they are spread over several chapters. A developer proposes to replace the index with agentic search.",
+  "ask": "first-step",
+  "situation": "A web application answers employees' questions from the company handbook while they wait. The whole handbook would fill only a small part of the model's context window, and it is revised about twice a year. The backend keeps its chunks in an embedding index and sends the ten that are nearest to each question to Claude in a single request. On labeled questions, recall@10 is high when the source chunks are in one chapter and poor when they are spread over several chapters. The developers have several ideas for improving the answers to the questions that span chapters.",
   "keep": [
     "The whole handbook fills only a small part of the context window and is rarely revised.",
     "The backend keeps the chunks in an embedding index and sends the ten nearest to Claude in a single request.",
-    "Recall@10 is poor when the source chunks are spread over several chapters.",
-    "The proposal replaces the index with agentic search; employees wait for the answer."
+    "Recall@10 is high when the source chunks are in one chapter and poor when they are spread over several.",
+    "Employees wait for the answer."
   ],
   "withhold": [
-    "That no retrieval step is needed.",
+    "That no retrieval step is needed, or that the size of the handbook decides the answer.",
     "That agentic search adds round trips to each answer.",
-    "What agentic search or contextual retrieval does."
+    "What recall@10, agentic search, reranking, or chunk-specific context means or does."
   ],
-  "question": "How should you evaluate this proposal?",
-  "tests": "Agentic search versus RAG: both are ways to choose what enters the context. When a stable source fits in the context with room to spare, sending all of it removes the choice, and with it the retrieval failure; caching keeps this fast and cheap.",
+  "question": "Which change should the team consider first?",
+  "tests": "Agentic search versus RAG: both are ways to choose what enters the context. When a stable source fits in the context with room to spare, first consider sending all of it: this removes the choice, and with it the retrieval failure, and caching keeps it fast and cheap. Better retrieval is the next step when the source outgrows the prompt.",
   "correct": [
     {
-      "point": "Reject it, and send the whole handbook as a cached prefix instead of searching an index.",
+      "point": "Put the full handbook in every request as a cached prefix, and remove the retrieval step.",
       "basis": [
         "S204",
         "S51"
@@ -35,8 +35,8 @@
   ],
   "wrong": [
     {
-      "point": "Accept it, since each search can build on the last result and so reach the other chapters.",
-      "why_wrong": "This could find more passages, but every answer now takes several model turns while the employee waits, and a search can still miss a passage of a text that fits whole.",
+      "point": "Replace the single lookup with agentic search, and let Claude decide after each result what to search for next.",
+      "why_wrong": "This could reach more chapters, but runtime exploration is slower than using prepared data, employees wait through several model turns, and a search can still miss a passage of a text that fits whole.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -45,18 +45,17 @@
       ]
     },
     {
-      "point": "Accept it only for questions that span chapters, and let the index serve the rest in a single request.",
-      "why_wrong": "The hybrid adds a routing decision and slower answers, and both paths can still miss passages, although nothing has to be left out of the context.",
-      "kind": "judgment",
-      "trap": "over-engineered",
+      "point": "Have Claude write a short, chunk-specific context for each chunk, and rebuild the embedding index from the extended chunks.",
+      "why_wrong": "This improves how well each chunk is matched, but ten chunks must still cover every chapter involved. It is the step for a knowledge base that has outgrown the prompt.",
+      "kind": "knowledge",
+      "trap": "wrong-mechanism",
       "basis": [
-        "S202",
         "S204"
       ]
     },
     {
-      "point": "Reject it, keep the index, and prepend chunk-specific context to each chunk before it is embedded.",
-      "why_wrong": "Better chunks improve each match, but ten chunks must still cover every chapter involved; the method is meant for sources too large for the prompt.",
+      "point": "Retrieve a much larger set of candidates from the index, and let a reranker pick the ten chunks to send.",
+      "why_wrong": "This can improve which ten chunks are sent, but it still leaves out the rest of a text that fits whole, and it adds a step to every question. It pays off when a large knowledge base returns many candidates.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -79,11 +78,14 @@
     }
   ],
   "avoid": [
-    "Wrong option (agentic search for all): ruled out by the size of the handbook and the waiting employees. Right for a large collection in which one result names the next thing to read.",
-    "Wrong option (agentic search for some questions): ruled out by the size of the handbook. Right for a large collection with a mix of simple and linked questions.",
-    "Wrong option (chunk-specific context): ruled out by the size of the handbook and the spread over chapters. Right for a large collection whose chunks lose their company or date.",
+    "Correct option: S204 says it directly: a knowledge base below its size limit can simply be included in the prompt, with no need for RAG or similar methods, and prompt caching makes this faster and cheaper. Its reason is that the simplest solution is sometimes the best, which is why it comes first. S51 lists the same design as a use of prompt caching: embed entire documents in the prompt and let users ask questions about them.",
+    "All three wrong options could improve recall. They are ruled out as the first change, not as useless: the size and stability of the handbook make the retrieval step itself unnecessary. Do not claim in a note that one of them has no effect.",
+    "Wrong option (agentic search): ruled out by the size of the handbook and the waiting employees. Right for a large collection in which one result names the next thing to read (2.4-002).",
+    "Wrong option (chunk-specific context): ruled out by the size of the handbook. Right for a large collection whose chunks lose their company or date.",
+    "Wrong option (reranker): ruled out by the size of the handbook. Right for a large collection in which the source chunks are among the candidates but not among those sent (2.4-001).",
     "Size: say it in words only. Do not give token counts or the article's 200,000-token figure.",
-    "Not offered: sending many more chunks, which for a handbook of this size comes close to the correct option.",
-    "Do not decide by where the cache breakpoint goes (CCDV-F 2612 sample 2; 6.1). Do not write in the stem that the handbook could simply be sent whole."
+    "Not offered: sending more chunks, such as twenty instead of ten. It is a smaller change but less effective, because it still selects by similarity; with many more chunks it comes close to the correct option.",
+    "Do not decide by where the cache breakpoint goes (CCDV-F 2612 sample 2; 6.1). Do not write in the stem that the handbook could simply be sent whole.",
+    "Do not name one idea in the stem: the four options are the ideas. Do not write that the team wants to improve recall@10 itself, because the correct option removes that measure."
   ]
 }
