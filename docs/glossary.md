@@ -459,3 +459,7 @@
 | retrieval recall | 検索の再現率 | |
 | saturation / saturated（評価セットの） | 飽和 / 飽和している | |
 | pass@k / pass^k | 英語のまま | `@` と `^` を区別する |
+| allowlist | 許可リスト | |
+| outbound traffic | 外向きの通信 | |
+| package registry | パッケージレジストリ | |
+| release freeze | リリース凍結 | |

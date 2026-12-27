@@ -19,7 +19,33 @@
     ],
     "explanation": "Choose batch or realtime by whether requests depend on one another, as well as by whether anyone is waiting for the results."
   },
-  "ja": { "status": "todo" },
+  "ja": {
+    "status": "draft",
+    "question": "チームは、Claude へのリアルタイムの呼び出しで、毎晩2つのジョブを動かしています。1つ目はサポートのメッセージにタグを付けるもので、短いプロンプトを使い、メッセージごとに1回呼び出します。2つ目は複数のレポートを書くもので、レポート1件ごとにエージェントループが1つ動きます。ループではチーム自身のコードでツールを動かし、数百ステップかかることが多く、履歴はすでにキャッシュしています。どちらのジョブも結果を待っているユーザーはおらず、期限はどちらも2日以内です。費用を下げるために、エンジニアは両方を Message Batches API に移すことを提案しています。期限を守りながら費用を下げるのに最も適切な計画はどれですか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "両方のジョブをバッチとして送り、前のバッチが終わり次第、全レポートの次のステップを1つのバッチにまとめて送信する",
+        "note": "1件のレポートのステップは順に実行され、各バッチには最大1日かかるため、数百ステップあると期限に間に合わないおそれがあります。"
+      },
+      {
+        "id": "b",
+        "text": "タグ付けの呼び出しを1つのバッチとして送り、レポートのループはリアルタイムの呼び出しのままにして、各ステップを前のステップが終わり次第送る",
+        "note": "バッチは独立したリクエストに向いていますが、ループでは、待っているユーザーがいるかどうかにかかわらず、各ステップで前の結果が必要です。"
+      },
+      {
+        "id": "c",
+        "text": "どちらのジョブもリアルタイムの呼び出しのままにし、各呼び出しがタグ付けの指示をより低い料金で読み取れるように、その指示をキャッシュする",
+        "note": "短いプロンプトではキャッシュから読み取る量が少なく、独立した呼び出しではバッチの割引を受けられません。"
+      },
+      {
+        "id": "d",
+        "text": "両方のジョブをバッチとして送り、ループ全体が1つのリクエストの中で動くように、レポートごとにツールを定義したリクエストを1つ送る",
+        "note": "ツールはチーム自身のコードで動くため、リクエストは最初のツール呼び出しで終わります。"
+      }
+    ],
+    "explanation": "バッチとリアルタイムのどちらを選ぶかは、結果を待っている人がいるかどうかに加えて、リクエストが互いに依存しているかどうかで決めます。"
+  },
   "references": [
     { "title": "Claude API: Batch processing", "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md" },
     { "title": "Claude API: Optimizing for cost and intelligence", "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md" }
