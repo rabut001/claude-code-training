@@ -96,7 +96,7 @@
 - 対象：`triage.md` の「6」のスキル
 - 担当：Claude。`notes/00-exam.md` と、写すまとめ資料は指揮役、書き直すまとめ資料はサブエージェント `notes-writer`（1スキルに1つ）
 - 読むもの：指揮役は `docs/authoring/notes.md` と `docs/authoring/update.md` の「4」。サブエージェントの読むものは、その定義にある
-- 書くもの：`notes/00-exam.md`、`notes/ts/<スキル>.md`。シナリオのある試験では `notes/scenarios/`（工程0で写していなければ）
+- 書くもの：`notes/ts/<スキル>.md`。`notes/00-exam.md` と、シナリオのある試験の `notes/scenarios/` は、工程0で移していなければここで書く
 - 終わりの条件：対象のすべてのスキルのまとめ資料があり、新しい試験ガイドに合っている
 
 ### 工程3 差の確認と、残した問題の確認
