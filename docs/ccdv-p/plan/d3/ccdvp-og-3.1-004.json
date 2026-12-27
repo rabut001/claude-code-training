@@ -2,84 +2,92 @@
   "id": "ccdvp-og-3.1-004",
   "domain": "d3",
   "ts": "3.1",
-  "setting": "chat-assistant",
-  "material": "config",
-  "verified": "2026-12-26",
+  "setting": "multi-tenant-service",
+  "material": "cost-usage",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "knowledge",
+  "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A chat assistant caches its system prompt, its tools, and the conversation so far. Since the latest release, no turn has read anything from the cache, and the team can't see what in the requests is different. An engineer ran a test conversation and turned on cache diagnostics for one turn in the middle, passing the ID of the response just before it. The result was `previous_message_not_found`. The two turns were seconds apart, in the same workspace.",
+  "situation": "A service calls Claude for many business tenants, and every call uses the same API key. Each call runs inside one of the application's own spans, and the Claude API's spans arrive in the same trace. A billing job passes the cost of Claude on to the tenants: it adds up each tenant's tokens from the request spans that the SDK in the application emits. The charges always came to slightly less than what Claude billed for the service. As traffic grew, the team set the application's tracer to keep only some of the traces. Since then, the charges have come to far less than the bill, and the size of the gap differs from tenant to tenant.",
   "keep": [
-    "Since the release, no turn reads from the cache.",
-    "Diagnostics were turned on for one turn only, in the middle of the conversation, with the ID of the response just before it.",
-    "The two turns were seconds apart, in the same workspace."
+    "All tenants share one API key.",
+    "The Claude API's spans arrive in the same trace as the application's spans.",
+    "The billing job adds up tokens from the request spans that the SDK in the application emits.",
+    "A slight gap was there before the sampling; the large gap, which differs by tenant, came after it."
   ],
   "withhold": [
-    "That the earlier turn did not include the `diagnostics` object, so nothing was stored for it."
+    "That the sampling is the reason for the large gap.",
+    "That spans can be lost in delivery, and that this explains the slight gap.",
+    "That the application's sampling decision travels with the request, so the API emits no spans for the traces that are not kept.",
+    "That spans are not a complete record of usage."
   ],
-  "question": "What change would most effectively get a usable comparison from cache diagnostics?",
-  "show": [
-    "previous_message_not_found"
-  ],
-  "tests": "Cache-performance diagnostics: the API compares two requests, and it stores a fingerprint only for a request that asked for diagnostics. The earlier request must have opted in too.",
+  "question": "Which change would most effectively correct what the tenants are charged?",
+  "tests": "Token and cost metrics: spans are a debugging record. They are delivered on a best-effort basis, and sampling removes some of them, on the API's side too. Charges need a source that counts every request, which is the usage and cost report, broken down by something that identifies the tenant.",
   "correct": [
     {
-      "point": "Include the `diagnostics` object in the earlier turn's request too, so that the API has both turns to compare.",
+      "point": "Give each tenant its own API key, and calculate the charges from Claude's usage and cost report, grouped by key.",
       "basis": [
-        "S52"
+        "S80",
+        "S42"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Extend the cache lifetime, so that the previous turn's cache entry still exists when the next turn asks for a comparison.",
-      "why_wrong": "The comparison does not use the cache entry. It uses a fingerprint that is stored only for requests that include the `diagnostics` object.",
+      "point": "Calculate the charges from the spans that the Claude API emits, since the sampling is set only in the application's tracer.",
+      "why_wrong": "The two sets of spans share a trace because the application's trace context goes out with each request, and the sampling decision goes with it. The API emits no spans for a request whose trace is not kept, so the same requests are missing.",
       "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "trap": "false-limitation",
       "basis": [
-        "S52"
+        "S80",
+        "S81"
       ]
     },
     {
-      "point": "Pass the previous response's `request-id` header instead of its message ID, so that the API can find the request to compare.",
-      "why_wrong": "The lookup uses the ID of the previous response, which is what the engineer passed.",
+      "point": "Go back to keeping every trace, and count each span once by its trace ID and span ID when adding up tokens.",
+      "why_wrong": "This brings back the earlier, slight gap. Delivery of spans is best effort, and a lost span is not sent again; removing duplicates does not bring back a missing one.",
       "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "trap": "rarer-not-removed",
       "basis": [
-        "S52"
+        "S80",
+        "S81"
       ]
     },
     {
-      "point": "Send the previous messages back exactly as they were received, so that the API can recognize the earlier turn in the new request.",
-      "why_wrong": "This result does not say that the messages changed. It says that nothing was stored for the previous response.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "point": "Keep the sampling, and divide what Claude billed among the tenants by each one's share of the tokens in the kept spans.",
+      "why_wrong": "The total then matches the bill, but the shares still come from the incomplete spans, and the part that is missing differs from tenant to tenant. Some tenants would pay for others.",
+      "kind": "judgment",
+      "trap": "unreliable-proxy",
       "basis": [
-        "S52"
+        "S80"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Cache diagnostics",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md"
+      "title": "Claude API: OpenTelemetry tracing for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry.md"
     },
     {
-      "title": "Claude API: Prompt caching",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+      "title": "Claude API: Set up OpenTelemetry with the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md"
+    },
+    {
+      "title": "Claude API: Usage and Cost Analytics API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md"
     }
   ],
   "avoid": [
-    "Wrong option (cache lifetime): ruled out by what diagnostics compares. Right if diagnostics reported no difference and the pauses between turns were long.",
-    "Wrong option (request ID): ruled out by the lookup using the response's `id`. Right if the team were tracing one request with Anthropic support.",
-    "Wrong option (previous messages unchanged): ruled out by the meaning of the result. Right if the result were `messages_changed`.",
-    "Keep 'seconds apart, in the same workspace': the documentation gives time and workspace as the other usual causes of this result.",
-    "Not offered, as good as the correct option but wider than one comparison needs: sending the `diagnostics` object on every turn, from the first one on.",
-    "Do not say in the stem that the earlier turn had not asked for diagnostics; 'for one turn' is enough.",
-    "The question asks for a usable comparison, so comparing logged request bodies by hand or rolling the release back does not answer it. Neither is offered.",
-    "Say in the explanation that a request with no earlier turn to compare with sends a null `previous_message_id`.",
-    "CCDV-F 2612 sample 2 is about where a cache breakpoint goes: do not mention breakpoints."
+    "Wrong option (the API's own spans): ruled out because both sets of spans are in the same trace, so the sampling decision reaches the API. It would lose only stray spans, and not the unsampled requests, if the application sent no trace context.",
+    "Wrong option (keep every trace, remove duplicates): ruled out by the slight gap that was there before the sampling, and by best-effort delivery. Right if the task were to make a debugging dashboard complete again.",
+    "Wrong option (divide the bill by share): ruled out by the gap that differs from tenant to tenant. Acceptable for a rough internal estimate of who uses most.",
+    "Not offered, fails in the same way as dividing the bill: scaling each tenant's tokens up by the sampling rate.",
+    "Not offered, about as good as the correct option: the application writes the usage in every API response, with the tenant's ID, to its own durable store, and charges from that; one workspace for each tenant; a user profile for each tenant as the grouping.",
+    "Do not say why the gap appeared or changed. State the sampling and the gaps only as events in time.",
+    "Do not give any amounts, shares, or rates, and do not name span or usage fields.",
+    "Do not make the cause that one request's tokens appear on several spans: that is ccdvp-og-3.1-003. The billing job reads one kind of span, so nothing is counted twice.",
+    "Do not use budgets that stop a tenant (ccdvp-og-6.1-007) or the delay of the usage report (ccdvp-og-3.2-007) as a deciding fact."
   ]
 }
