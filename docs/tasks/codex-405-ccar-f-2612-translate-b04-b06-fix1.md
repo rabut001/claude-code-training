@@ -1,6 +1,6 @@
 # codex-405：Claude Certified Architect – Foundations（v1.2）の和訳を直す（b04〜b06 の10問のうち5問、1回目）
 
-- 状態：未着手
+- 状態：作業中
 - 担当：Codex
 - 手順：スキル `author-translate`（`docs/authoring/translation.md` の「7」の「直しの指示書のとき」）
 - 試験ID：`ccar-f-2612`
@@ -39,6 +39,8 @@ data/questions/ccar-f-2612/d5/ccarf2612-og-5.6-004.json
 
 | # | 結果（案のとおり／別の訳／直さない） | 理由、合わせて直した欄 |
 |---|---|---|
+| 1 | 案のとおり | a.text の要求先を「ツールに」と明示し、過去の実行を取得する意味を保った。他の欄は変更なし。 |
+| 2 | 案のとおり | question の it がエージェントを指すことを明示した。他の欄は変更なし。 |
 
 英文についての申し送り（英文は直さない）：
 
