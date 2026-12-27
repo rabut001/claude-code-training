@@ -264,7 +264,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 
 ## 5. 決まっていないこと
 
-- アプリの模試をシナリオ単位（6つから4つ、各約15問）にするかどうか（範囲の外。「6. この後」）
+- なし（アプリの模試をシナリオ単位にするかどうかは、2026-12-27 に、すると決めた。「6. この後」）
 
 決まったこと：自作の問題の `source` の形（`{ "kind": "original", "license": "MIT" }`）と ID の略号（`ccarf-og-1.4-003`）は工程0で決めた（`docs/data-format.md` の「2-3」）。分野3の3つの差（G-3.1-a・G-3.2-a・G-3.2-b）の方針は、「分野3、本番」の表のとおり。
 
@@ -272,7 +272,7 @@ CCAR-F（Claude Certified Architect – Foundations）には、使える既存�
 
 - 和訳（Codex。今までと同じ流れ。`docs/translation-guide.md`）：完了。codex-048 で180問を訳し、codex-049 で選択肢の密度をそろえた。2026-12-10 にユーザーが確認し、180問を `reviewed` にした
 - レビューが終わった問題を `main` にマージして公開する（ユーザー）：2026-12-10 に `main` にマージした。ライセンス表示（`NOTICE.md`、`README.md`）も、CCAR-F の英文が自作であることに合わせて直した
-- アプリでシナリオを表示する（Claude）：未着手。いまのアプリは `scenario` を使っていない
+- アプリでシナリオを表示する（Claude）：完了（2026-12-27、`app/ccar-f-scenario`）。問題画面と結果画面で、問題文の前にシナリオの名前と説明を出す。模試も、無作為に選んだシナリオ4つを15問ずつ、まとめて出す形にした（分野の配分のずれは3問まで。`app/src/quiz.js` の `pickScenarioMock`）
 
 ## 作業メモ
 

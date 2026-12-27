@@ -318,7 +318,7 @@ bajor の元のIDは `ccarp-` で始まるので、その部分を取り除い�
 | `exam.questions` / `exam.minutes` | 本番の問題数と制限時間。問題数は、採点されない問題も含めた本番の数（例：70問。うち採点は60問） |
 | `exam.pass_scaled` / `scale_min` / `scale_max` | 合格ライン（スケールスコア） |
 | `exam.pass_raw_estimate` | 正答率で見た合格の目安（`(720-100)/900`。公式の値ではない） |
-| `domains[]` | 分野。`id`、`name.en` / `name.ja`、`weight`（配分 %）、`mock_items`（模試での出題数。合計は `exam.questions` と同じ） |
+| `domains[]` | 分野。`id`、`name.en` / `name.ja`、`weight`（配分 %）、`mock_items`（模試での出題数。合計は `exam.questions` と同じ。シナリオのある試験では目安で、模試はシナリオ4つを同じ数ずつ出すため、合計3問までずれる） |
 | `scenarios[]` | 任意。試験ガイドのシナリオ（「4-2」） |
 | `sources[]` | 出典。`abbr`、`repo`、`commit`、`license`、`questions`（取り込む問題数）。自作の問題の出典は `abbr`、`kind`（`original`）、`license`、`questions`（作る予定の問題数）で、`repo` と `commit` は書かない |
 

@@ -433,6 +433,84 @@ class AppTest(unittest.TestCase):
         expect(self.page.locator(".qcard")).to_have_attribute("lang", "en")
         expect(toggle).to_have_text("日本語")
 
+    # ---- シナリオ（docs/data-format.md「4-2」） ----
+    def test_scenario_is_shown_and_open_state_is_kept(self):
+        """シナリオのある試験では、問題文の前に名前と説明を出す。説明の開閉は、選択肢を押しても、結果画面でも保つ"""
+        self.start_quick("ccar-f")
+        q = self.current_question()
+        exam = json.loads((ROOT / "data" / "exams" / "ccar-f.json").read_text(encoding="utf-8"))
+        sc = next(s for s in exam["scenarios"] if s["id"] == q["scenario"])
+        # 未訳の問題は英語で出すので、シナリオも英語にそろえる
+        expect(self.page.locator(".scenario__label")).to_have_text("Scenario")
+        expect(self.page.locator(".scenario__name")).to_have_text(sc["name"]["en"])
+        text = self.page.locator(".scenario__text")
+        expect(text).to_have_text(sc["description"]["en"])
+        expect(text).to_be_visible()  # 最初は開いておく
+        classes = self.page.evaluate("[...document.querySelectorAll('.qcard > *')].map((e) => e.className)")
+        self.assertLess(classes.index("scenario"), classes.index("qtext"))
+
+        self.page.locator(".scenario summary").click()
+        expect(text).to_be_hidden()
+        self.page.wait_for_function("JSON.parse(localStorage.getItem('ccq:v1:settings')).scenarioOpen === false")
+        self.click_options(["a"])  # 画面を描き直しても、たたんだまま
+        expect(self.page.locator(".option.is-chosen")).to_have_count(1)
+        expect(text).to_be_hidden()
+
+        self.btn("結果へ").click()
+        expect(self.page).to_have_url(self.url + "#/result")
+        self.page.locator(".review > summary").first.click()
+        name = self.page.locator(".review .scenario__name")
+        expect(name).to_be_visible()
+        self.assertGreater(name.bounding_box()["width"], 200, "結果の一覧の見出しのスタイルが、シナリオの見出しにも効いている")
+        expect(text).to_be_hidden()
+        self.page.locator(".scenario summary").click()
+        expect(text).to_be_visible()
+        self.page.wait_for_function("JSON.parse(localStorage.getItem('ccq:v1:settings')).scenarioOpen === true")
+
+    def test_scenario_mock_logic(self):
+        """シナリオのある試験の模試：4つのシナリオを15問ずつ、まとめて出す。分野の配分のずれは3問まで（実際の問題で確かめる）"""
+        for exam_id in ("ccar-f-2612", "ccar-f"):
+            exam = json.loads((ROOT / "data" / "exams" / f"{exam_id}.json").read_text(encoding="utf-8"))
+            qs = [json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "data" / "questions" / exam_id).rglob("*.json")]
+            qs = [{k: q[k] for k in ("id", "domain", "scenario")} for q in qs]
+            self.open()
+            runs = self.page.evaluate(
+                """async ([exam, qs]) => {
+                  const m = await import('./src/quiz.js');
+                  return Array.from({ length: 400 }, () => m.pickMock(exam, qs).map((q) => q.id));
+                }""", [exam, qs])
+            by_id = {q["id"]: q for q in qs}
+            seen, used = set(), set()
+            for ids in runs:
+                self.assertEqual(len(set(ids)), 60)
+                blocks = [{by_id[i]["scenario"] for i in ids[n:n + 15]} for n in range(0, 60, 15)]
+                self.assertTrue(all(len(b) == 1 for b in blocks), "シナリオごとにまとまっていない")
+                order = tuple(b.pop() for b in blocks)
+                self.assertEqual(len(set(order)), 4)
+                gap = sum(max(0, d["mock_items"] - sum(by_id[i]["domain"] == d["id"] for i in ids)) for d in exam["domains"])
+                self.assertLessEqual(gap, 3)
+                seen.update(order)
+                used.update(ids)
+            self.assertEqual(seen, {s["id"] for s in exam["scenarios"]}, "出ないシナリオがある")
+            self.assertEqual(len(used), len(qs), "模試に一度も出ない問題がある")
+
+    def test_scenario_mock_with_few_questions(self):
+        """問題が少なくても、ある分だけで始められる"""
+        self.open("#/exam/ccar-f")
+        mock = self.page.get_by_role("button", name="本番形式の模試")
+        expect(mock).to_contain_text("60問・120分・シナリオ4つ × 15問")
+        mock.click()
+        expect(self.page).to_have_url(self.url + "#/quiz")
+        expect(self.nums()).to_have_count(1)
+        expect(self.page.locator(".scenario__name")).to_be_visible()
+        self.open("#/exam/ccdv-f")  # シナリオのない試験は、今までどおり
+        expect(self.page.get_by_role("button", name="本番形式の模試")).not_to_contain_text("シナリオ")
+
+    def test_exam_without_scenarios_shows_none(self):
+        self.start_quick()
+        expect(self.page.locator(".qtext")).to_be_visible()
+        expect(self.page.locator(".scenario")).to_have_count(0)
+
     # ---- ドロップダウンの問題（docs/data-format.md「2-5」） ----
     def choose_rows(self, q, wrong_rows=()):
         """行ごとに答えを選ぶ（行の並びは固定）。wrong_rows の行はわざと別の答えにする"""
