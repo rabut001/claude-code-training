@@ -463,3 +463,11 @@
 | outbound traffic | 外向きの通信 | |
 | package registry | パッケージレジストリ | |
 | release freeze | リリース凍結 | |
+| workload identity federation | ワークロードID フェデレーション | |
+| federation rule | フェデレーションルール | |
+| service account | サービスアカウント | |
+| identity token | ID トークン | |
+| access token | アクセストークン | |
+| subject（トークンの） | サブジェクト | |
+| TLS-terminating proxy | TLS を終端するプロキシ | |
+| red-team exercise | レッドチーム演習 | |
