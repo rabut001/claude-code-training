@@ -10,16 +10,17 @@
   "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "best-approach",
-  "situation": "A platform runs agents for many customers' tenants through several services, each owned by its own team. Every service started from a copy of the same agent loop, and the copies have since drifted apart. Some loops carry long tasks across fresh contexts with a handoff note, some add a separate checking pass, and some do neither. The services run different models, and each moves to a new model on its own schedule. Recently, the same fixes had to be made in every copy: a timeout for hung tool calls, an error result when a sandbox dies, and run records that survive a crash. To end this repeated work, one team proposes a standard under which every service runs the same loop.",
+  "situation": "On a multi-tenant platform, several teams run agent services that were built from copies of one agent loop. The copies have since drifted apart. Some loops carry long tasks across fresh contexts, some add a separate checking pass, and some do neither. The services use different models, and each moves to a new model on its own schedule. When teams tried each other's loops, their services scored lower on their own evaluations. Recently, the same fixes had to be made in every copy: a timeout for hung tool calls, an error result when a sandbox dies, and run records that survive a crash. To end this repeated work, one team proposes a standard under which every service runs the same loop.",
   "keep": [
     "Each service has its own changed copy of one agent loop",
-    "How the loops differ: fresh contexts with a handoff note, a separate checking pass, or neither",
+    "How the loops differ: fresh contexts for long tasks, a separate checking pass, or neither",
     "The services run different models and move to new ones at different times",
+    "The measured result: services scored lower on their own evaluations when teams tried each other's loops",
     "The three fixes that had to be made in every copy",
     "The proposal that every service run the same loop, and its aim"
   ],
   "withhold": [
-    "That the differences between the loops depend on the model and the task",
+    "Why the scores fell: the differences between the loops depend on the model and the task",
     "That the repeated fixes all sit where the loop meets its tools and its record",
     "That one shared loop would tie every service to one set of assumptions"
   ],
@@ -36,7 +37,7 @@
   "wrong": [
     {
       "point": "Make one loop the standard and publish it in versions, so that each service can pin the version that it has tested with its model",
-      "why_wrong": "Pinning settles when a service takes a release, not what the loop contains. Handoffs and checking passes make up for what a particular model cannot do on a particular task, so one loop does not suit all the services. A service that stays on an old version also misses the later fixes.",
+      "why_wrong": "Pinning settles when a service takes a release, not what the loop contains. Services scored lower on one another's loops, because fresh contexts and checking passes make up for what a particular model cannot do on a particular task. One loop in any version is therefore a worse fit for some of the services.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -46,7 +47,7 @@
     },
     {
       "point": "Standardize when a loop starts a fresh context and when it runs a checking pass, and let each service keep its own tool calling and run records",
-      "why_wrong": "This fixes the part that has to change with the model and the task, and leaves every service with its own copy of the part that needed the same fixes.",
+      "why_wrong": "This makes uniform the part that has to differ, as the lower scores on other teams' loops show, and leaves every service with its own copy of the part that needed the same fixes.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
@@ -73,11 +74,12 @@
     }
   ],
   "avoid": [
-    "Wrong option (one shared loop in pinned versions): ruled out by the different models and the loops that differ in structure. It would be right if the services did the same kind of task on the same model.",
-    "Wrong option (a standard for contexts and checks): ruled out by the different models and by where the repeated fixes were made. It would be right if all services shared one model and one kind of task, and their tools had nothing in common.",
+    "Wrong option (one shared loop in pinned versions): ruled out by the lower scores when teams tried each other's loops. It would be right if one loop scored as well for every service.",
+    "Wrong option (a standard for contexts and checks): ruled out by the same lower scores, and by where the repeated fixes were made. It would be right if one way of handling contexts and checks worked for every service, and their tools had nothing in common.",
     "Wrong option (a reference loop with shared tests): ruled out by the repeated work. It would be right if the fixes differed from service to service.",
     "Do not offer one shared loop with plug-in steps for each service: it comes close to the correct answer.",
     "Do not offer a move of every service to Managed Agents or to a framework: a hosted service has interfaces of the same kind, so the option could be defended.",
+    "State the lower scores only as a measured result. Do not add that the services therefore cannot share a loop.",
     "Do not write in the stem that the loops were tuned for their models, or that the fixes concern the interfaces. The reader has to conclude both.",
     "Do not make a central team, an approval process, or a documentation rule the answer.",
     "Keep coding tools, plugins, and allowlists out (8.4).",
