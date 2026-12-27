@@ -461,7 +461,7 @@
 | pass@k / pass^k | 英語のまま | `@` と `^` を区別する |
 | allowlist | 許可リスト | |
 | outbound traffic | 外向きの通信 | |
-| package registry | パッケージレジストリ | |
+| package registry | パッケージレジストリー | |
 | release freeze | リリース凍結 | |
 | workload identity federation | ワークロードID フェデレーション | |
 | federation rule | フェデレーションルール | |
@@ -471,3 +471,14 @@
 | subject（トークンの） | サブジェクト | |
 | TLS-terminating proxy | TLS を終端するプロキシ | |
 | red-team exercise | レッドチーム演習 | |
+| port（プログラムの） | 移植する | |
+| worktree | worktree | 英語のまま |
+| fan-out | ファンアウト | |
+| webhook | Webhook | |
+| paging service | 通知サービス | |
+| idle | アイドル状態 | セッションの状態 |
+| managed denylist | 管理された拒否リスト | |
+| drop-in directory | ドロップイン用ディレクトリ | |
+| migration Skill | マイグレーション用の Skill | データベースの移行 |
+| query tuning | クエリーの調整 | |
+| catch rate | 検出率 | 不具合の検出の文脈 |
