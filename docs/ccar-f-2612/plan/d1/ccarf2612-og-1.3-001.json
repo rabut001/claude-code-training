@@ -23,8 +23,11 @@
   "tests": "A subagent that is not a fork receives only its own system prompt and the prompt of the spawning call, not the coordinator's conversation or tool results, so the coordinator must put the complete prior findings directly in the prompt it uses to invoke the subagent.",
   "correct": [
     {
-      "point": "Have the coordinator include the complete findings returned by the web search and document analysis subagents directly in the prompt it uses to invoke the synthesis subagent.",
-      "basis": ["S01", "S32"]
+      "point": "Have the coordinator include the complete findings from the web search and document analysis subagents directly in the prompt it uses to invoke synthesis.",
+      "basis": [
+        "S01",
+        "S32"
+      ]
     }
   ],
   "wrong": [
@@ -33,17 +36,23 @@
       "why_wrong": "The synthesis subagent does not receive the coordinator's conversation history or tool results, so there is nothing for it to review; the instruction adds no findings.",
       "kind": "knowledge",
       "trap": "false-limitation",
-      "basis": ["S32", "S01"]
+      "basis": [
+        "S32",
+        "S01"
+      ]
     },
     {
-      "point": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` so that it can recall what the other subagents found earlier in the run.",
+      "point": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` to let it recall what the other subagents found earlier in the run.",
       "why_wrong": "`memory` gives the subagent its own persistent memory for learning across sessions; it does not give it the coordinator's context or the other subagents' results from the current run.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": ["S32", "S13"]
+      "basis": [
+        "S32",
+        "S13"
+      ]
     },
     {
-      "point": "Give the synthesis subagent the web search tools so that it can look up the sources again and gather the findings it needs itself.",
+      "point": "Give the synthesis subagent the web search tools to let it look up the sources again and gather the findings it needs itself.",
       "why_wrong": "It repeats work that was already done, widens the synthesis role, and cannot recover the document analysis findings; the findings already collected are still not passed to it.",
       "kind": "judgment",
       "trap": "over-privileged",

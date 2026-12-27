@@ -5,44 +5,38 @@
   "domain": "d1",
   "scenario": "s3",
   "subdomain": "1.3 Configure subagent invocation, context passing, and spawning",
-  "type": "multi",
-  "select": 2,
-  "difficulty": 2,
+  "type": "single",
+  "select": 1,
+  "difficulty": 1,
   "tags": [],
   "answer": [
-    "b",
-    "d"
+    "a"
   ],
   "en": {
-    "question": "Testing reveals two problems in synthesis drafts: findings returned earlier by web search and document analysis are often missing, and included findings lack source URLs, document names, or page numbers. Report generation therefore cannot produce citations. The coordinator invokes synthesis with a short prompt naming the topic and asking it to combine 'the research so far'. Which TWO changes should the coordinator make to the synthesis handoff?",
+    "question": "Your research system is built with the Claude Agent SDK: a coordinator agent delegates to subagents for web search, document analysis, synthesis, and report generation. In each run, the coordinator first invokes the web search and document analysis subagents and receives the findings they return. It then invokes the synthesis subagent with a short prompt that names the topic and asks it to combine 'the research so far'. In testing, the synthesis drafts leave out most of the specific findings returned earlier in the run and discuss the topic in general terms. What change would most effectively address this?",
     "options": [
       {
         "id": "a",
-        "text": "Add an instruction to the synthesis subagent's system prompt to review the coordinator's conversation and retrieve the earlier research before writing.",
-        "note": "Subagents do not receive the coordinator's conversation history or tool results, so an instruction cannot make that research available."
+        "text": "Have the coordinator include the complete findings from the web search and document analysis subagents directly in the prompt it uses to invoke synthesis.",
+        "note": "Subagents do not inherit the coordinator's context, so the findings they need must be passed explicitly in the invoking prompt."
       },
       {
         "id": "b",
-        "text": "Include the complete findings returned by the web search and document analysis subagents directly in the prompt used to invoke synthesis.",
-        "note": "Subagents do not inherit the coordinator's conversation, so required findings must be passed explicitly in the invocation prompt."
+        "text": "Add an instruction to the synthesis subagent's system prompt telling it to review the coordinator's conversation and use the earlier findings before writing.",
+        "note": "A subagent never receives the coordinator's conversation or tool results, so the instruction gives it nothing to review."
       },
       {
         "id": "c",
-        "text": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` so it can recall the other subagents' findings from the current research run.",
-        "note": "Project memory persists across conversations but does not supply the coordinator's current context or other subagents' results."
+        "text": "Set `memory: 'project'` in the synthesis subagent's `AgentDefinition` to let it recall what the other subagents found earlier in the run.",
+        "note": "`memory` keeps the subagent's own learning across sessions; it does not hold the other subagents' results from this run."
       },
       {
         "id": "d",
-        "text": "Use a structured findings format that keeps every claim together with its source URL, document name, and page number when passing research to synthesis.",
-        "note": "Source attribution must survive the handoff, keeping each claim paired with its source metadata so later stages can cite it."
-      },
-      {
-        "id": "e",
-        "text": "Give the synthesis subagent the web search tools so it can locate the sources again and collect citation details during its own research.",
-        "note": "New searches duplicate work and expand synthesis's role while leaving previously collected findings absent from the handoff."
+        "text": "Give the synthesis subagent the web search tools to let it look up the sources again and gather the findings it needs itself.",
+        "note": "Searching again repeats finished work, widens the synthesis role, and cannot recover the document analysis findings."
       }
     ],
-    "explanation": "Pass complete prior findings explicitly to synthesis in a structured format that preserves each claim's source metadata through the handoff."
+    "explanation": "A subagent knows only its own system prompt and the prompt that invokes it, so the coordinator must pass earlier findings to it explicitly and completely."
   },
   "ja": {
     "status": "todo"
