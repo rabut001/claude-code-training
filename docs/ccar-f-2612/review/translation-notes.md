@@ -26,3 +26,13 @@
 | ccarf2612-og-3.6-007 | round / by themselves / decide in advance | 修正と再実行の「1回分」／人の手を借りずに「自然に」終わる／実行の前に「あらかじめ決めておく」 | Claude・2026-12-27 |
 | ccarf2612-og-3.6-008 | rules / handles its tools badly / instead of | 6つの *rules* は「決まり」（3.1-008 と同じ）／「ツールをうまく使えなくなった」／置き換わったことが原因だとは、問題文の訳で言わない | Claude・2026-12-27 |
 | ccarf2612-og-3.6-009 | Code Review, the managed service / reviews / skip | 製品名の「Code Review（マネージドサービス）」と、ふつうの「レビュー」を分ける／「対象から外す」。選択肢 d の *skill* は「スキル」 | Claude・2026-12-27 |
+| ccarf2612-og-2.1-009 | runs / broke / the start / code search | テストの「実行」（記録の1件ずつ。テストの「実行結果」でもよいが、4つの選択肢でそろえる）／テストが「失敗し始めた」（*began to fail* と同じこと）／失敗の「始まり」／「コード検索」。説明に範囲が書かれていない、とは問題文の訳で言わない。ツールの説明の英文（バッククォートの中）は訳さず、そのまま残す | Claude・2026-12-27 |
+| ccarf2612-og-2.2-003 | rejects / handler throws / malformed / stack trace | アカウントサービスが要求を「拒否する」／「ハンドラーが例外をスローする」／アドレスの「形式が正しくない」／「スタックトレース」。メールアドレスが実在しない、とは言わない | Claude・2026-12-27 |
+| ccarf2612-og-2.4-001 | existing / commit / entry / forbids | 「既存の」GitHub MCP サーバー／リポジトリに「コミットする」／`.mcp.json` の「エントリ」／会社の規定で「禁止」。*every run* は、技術者の実行と CI の実行の両方 | Claude・2026-12-27 |
+| ccarf2612-og-4.1-005 | finding / act on / on purpose | レビューの「指摘」（調査結果ではない）／コメントに「対応する」／「意図的に」。報告するものはもうプロンプトにある、という関係を崩さない | Claude・2026-12-27 |
+| ccarf2612-og-4.4-004 | retry / hold / check / For which of these failures | 「再試行」／欄に値が「入っている」／コードの「チェック」（同じ試験の 4.4-003 と同じ）／問いは「再試行が最も効果的なのは、どの失敗か」。値が契約書のどこにあるかを、選択肢の訳で補わない | Claude・2026-12-27 |
+| ccarf2612-og-4.6-007 | run / keep theirs / reading | `claude -p` の「実行」（1回の実行がコードとテストを書いた）／既存の予定は「元のタイムゾーンのまま」／チケットの「解釈」（*misreading* は「読み違い」）。実行が読み違えた、とは問題文の訳で言わない | Claude・2026-12-27 |
+| ccarf2612-og-5.1-004 | block / section header / synthesis / position | 入力の「ブロック」／「節の見出し」／「情報統合」／入力の中の「位置」。真ん中だから落ちる、とは問題文と選択肢の訳で説明しない | Claude・2026-12-27 |
+| ccarf2612-og-5.1-006 | chat component / act against / what the customer asked for / request | 「チャットのコンポーネント」／顧客が頼んだことに「反する対応をする」／顧客が「頼んだこと」（返金の「請求」ではない）。API の *request* は「リクエスト」、顧客の *request* は「依頼」と訳し分ける／はじめのメッセージが送られなくなった、とは問題文の訳で言わない | Claude・2026-12-27 |
+| ccarf2612-og-5.1-007 | screening step / tool definitions / cut / scope | 「選別ステップ」／「ツール定義」／文書の末尾を「切り捨てる」／サブトピックの「範囲」。定義が入力を占めている、とは問題文の訳で言わない | Claude・2026-12-27 |
+| ccarf2612-og-5.6-004 | contested / settled / wording / agreed | 「異論のある」（旧版の訳と同じ）／「確定した」値／a の *wording* は、出典がその値をどう述べているか（「表現」）。書き方を整えることではない／「一致している」調査結果 | Claude・2026-12-27 |
