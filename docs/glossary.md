@@ -449,3 +449,13 @@
 | baseline | 基準値 | 監視の文脈 |
 | cluster（会話の分析） | クラスターに分ける / クラスター | 動詞 / 名詞。標準誤差のクラスター化と区別する |
 | incident | インシデント | |
+| assertion | アサーション | 評価で必須の手順などを検査するもの |
+| trajectory / reference trajectory | 軌跡 / 基準の軌跡 | エージェントの実行の評価の文脈 |
+| outcome grader | 結果の採点役 | |
+| calibration（採点役の） | 較正 | 確信度の較正と同じ訳語 |
+| test-retest kappa | 再テストのカッパ係数 | |
+| disclaimer | 免責の注意書き | |
+| answer coverage | 回答の網羅率 | |
+| retrieval recall | 検索の再現率 | |
+| saturation / saturated（評価セットの） | 飽和 / 飽和している | |
+| pass@k / pass^k | 英語のまま | `@` と `^` を区別する |
