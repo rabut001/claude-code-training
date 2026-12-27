@@ -2,66 +2,59 @@
   "id": "ccdvp-og-4.2-005",
   "domain": "d4",
   "ts": "4.2",
-  "setting": "tool-agent",
-  "material": "config",
-  "verified": "2026-12-26",
+  "setting": "multi-tenant-service",
+  "material": "incident",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 3,
+  "difficulty": 2,
   "pattern": "tradeoff",
   "ask": "most-effective",
-  "situation": "An agent with many tools uses the tool search tool. It also reaches a vendor's inventory server through the MCP connector of the Messages API. Apart from stock changes, the only tool it needs on this server is `find_item`, which works correctly. Since yesterday, every tool on this server that changes stock has been writing to the wrong items, because of a fault that these tools share. The vendor is working on a repair. The vendor also adds tools to the server from time to time, without notice, and the agent has always been able to use them at once. The toolset for this server in the agent's requests has no settings for individual tools.",
+  "situation": "A service runs one support agent for many online shops. Through the MCP connector in the Messages API, every request reaches a parcel carrier's MCP server, and the agent uses it for one thing: the `track_parcel` tool, which looks up where a buyer's parcel is. The carrier runs the server for all its customers and adds tools in most releases. In every request, the toolset entry is `{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}`. The carrier's latest release added `send_delivery_notice`. Since then, while answering tracking questions for several shops, Claude has sometimes called that tool as well, and buyers have received text messages about deliveries that nobody had arranged. The tracking answers themselves are still correct, and shops rely on them all day.",
   "keep": [
-    "Apart from stock changes, `find_item` is the only tool that the agent needs on this server, and it works.",
-    "Every tool on the server that changes stock writes to the wrong items, because of a shared fault.",
-    "The vendor adds tools without notice, and the agent can use them at once.",
-    "The agent has many tools and uses the tool search tool."
+    "The agent reaches the carrier's MCP server through the MCP connector and needs only `track_parcel`.",
+    "The carrier runs the server and adds tools in most releases.",
+    "The toolset entry is shown exactly as it is sent.",
+    "`send_delivery_notice` came with the latest release, and Claude's calls to it sent the unwanted messages.",
+    "The tracking answers are still correct and still needed."
   ],
   "withhold": [
-    "That a tool without an entry is enabled by default.",
-    "That a tool with deferred loading can still be found and called.",
-    "That a list of blocked names misses a tool that is added later.",
-    "That a named `tool_choice` allows no other tool and no plain answer."
+    "That a tool with no setting of its own follows the toolset's default, and that the default is enabled.",
+    "That Claude can still find and call a deferred tool.",
+    "That a pinned copy of the current list contains the new tool."
   ],
-  "question": "Until the repair is done, which change stops every stock write and keeps all the agent's other work going?",
-  "tests": "Mitigation: switch off the harmful part outside the model and keep the rest. When the set of harmful tools changes, allow the known good tool instead of blocking names.",
+  "show": [
+    "{\"type\": \"mcp_toolset\", \"mcp_server_name\": \"carrier\"}"
+  ],
+  "question": "Which change to the toolset most effectively contains this incident and keeps the carrier's next release from causing a similar one?",
+  "tests": "Mitigation: contain the harm with a setting that also covers what is not there yet. In an MCP toolset, a tool without its own entry in `configs` follows `default_config`, so the default decides what happens to tools that the server adds later.",
   "correct": [
     {
-      "point": "Give `find_item` a `configs` entry that sets `enabled` to `true`, and set `enabled` to `false` in `default_config`.",
-      "basis": [
-        "S64"
-      ]
+      "point": "Set `enabled` to `false` in the toolset's `default_config`, and set it to `true` for `track_parcel` in `configs`.",
+      "basis": ["S64"]
     }
   ],
   "wrong": [
     {
-      "point": "Add a `configs` entry that sets `enabled` to `false` for each tool on the server that changes stock today.",
-      "why_wrong": "It blocks the names that are known today. A tool that the vendor adds during the repair has no entry, and the agent can use it at once.",
-      "kind": "judgment",
-      "trap": "ignores-constraint",
-      "basis": [
-        "S64"
-      ]
-    },
-    {
-      "point": "Set `defer_loading` to `true` in `default_config`, and add a `configs` entry for `find_item` that sets it to `false`.",
-      "why_wrong": "Deferred loading only leaves the tools out of the prompt at first. Claude can still find them with the tool search tool and call them.",
+      "point": "Set `defer_loading` to `true` in the toolset's `default_config`, set it to `false` for `track_parcel` in `configs`, and add the tool search tool to the request.",
+      "why_wrong": "Deferral only keeps a definition out of the context at first. The notice tool stays enabled, and Claude can find it by searching and then call it. The same is true of tools added later.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S64",
-        "S53"
-      ]
+      "basis": ["S53", "S64"]
     },
     {
-      "point": "Leave the toolset as it is, and set `tool_choice` in the agent's requests so that it names `find_item`.",
-      "why_wrong": "A named choice stops the stock writes, but it forces a `find_item` call into every response. It allows no other tool and no plain answer, so the agent's other work stops.",
+      "point": "Add an entry for `send_delivery_notice` to the toolset's `configs`, with `enabled` set to `false`, in the requests for every shop.",
+      "why_wrong": "This stops the notice tool, but the entry covers only the tool that it names. A tool that the next release adds has no entry, so it follows the default and is enabled.",
+      "kind": "knowledge",
+      "trap": "wrong-scope",
+      "basis": ["S64"]
+    },
+    {
+      "point": "Pin the toolset: copy the tool list from the `mcp_tool_listing` block of a current response into the toolset's `tools` field.",
+      "why_wrong": "Pinning keeps later tools out, but the current list already contains the notice tool, and the default still applies to every pinned entry. Claude can go on sending the messages.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S60",
-        "S344"
-      ]
+      "basis": ["S64"]
     }
   ],
   "references": [
@@ -75,14 +68,17 @@
     }
   ],
   "avoid": [
-    "Wrong option (block each tool of today): the strongest wrong option, and right if the set of tools on the server were fixed. It is ruled out by the vendor's new tools.",
-    "Wrong option (deferred loading): right if the aim were a smaller prompt. Keep the tool search tool in the stem: without it, a deferred tool would never reach Claude, and this option could work.",
-    "Wrong option (`tool_choice`): right if one lookup had to run in every response. It also stops the stock writes and keeps the lookups, so the question must ask to keep all the agent's other work, not only the lookups. Some models reject a forced choice with an error; do not rely on that.",
-    "Do not say that new tools are enabled by default. The stem shows it: the agent has always been able to use them at once.",
-    "Do not quote a toolset, and do not mention a stopgap.",
-    "The correct option also turns off the server's other tools. Keep the fact that `find_item` is the only one needed apart from stock changes.",
-    "Not offered: dropping the whole server (lookups stop), a prompt rule, a pinned copy of the tool list with only `find_item` (about as good as the correct option).",
-    "Not offered as a fix: repairing the tools, which is the vendor's work.",
-    "Keep apart from 7.1-006 (`allowed_tools` and `canUseTool` in the Agent SDK): no permission modes and no approval callback here."
+    "Correct option: S64 gives this exact configuration under \"Allowlist: enable only specific tools\". Do not call it an allowlist in the option, because the word gives the answer away.",
+    "Wrong option (deferral): fails because a deferred tool can still be found and called. Right if the problem were that the carrier's many definitions fill the context.",
+    "Wrong option (entry for the notice tool): fails because the server adds tools in most releases. Right if the agent needed nearly all of the server's tools and the list rarely changed. S64 recommends turning off write tools one by one for read-only assistants, so the stem must keep the fact that tools are added in most releases.",
+    "Wrong option (pinning): fails because the copied list is the current one, with the notice tool in it. Right if the present list were harmless and only later changes had to be kept out. The option must say that the list comes from a current response.",
+    "Do not write in an option what it leaves open, such as \"leave the other tools as they are\".",
+    "Not offered, equally effective: pinning a list that was cut down by hand to `track_parcel`.",
+    "Not offered, equally effective if the carrier supports it: a token whose scope allows only tracking.",
+    "Not offered: removing the server from the requests, which would stop the tracking answers.",
+    "Not offered: a system prompt rule against the tool, which is too easy to rule out, and a forced `tool_choice`, which some current models reject.",
+    "Do not mention beta headers or their dates. They do not decide the answer.",
+    "The incident is an unwanted message, not wrong data. Keep the fact that the tracking answers are correct.",
+    "No injected text and no data sent to an outside address (CCDV-P sample 3). No approval step or automatic approval of tool calls (planned in 7.1). No cache cost or context size as a symptom (planned in 1.4)."
   ]
 }
