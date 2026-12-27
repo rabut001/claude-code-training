@@ -9,60 +9,36 @@
   "difficulty": 3,
   "tags": [],
   "answer": [
-    "c"
+    "d"
   ],
   "en": {
-    "question": "A web application answers employees' questions from the company handbook while they wait. The handbook, which is revised about twice a year, would fill only a small part of the model's context window. The backend keeps its chunks in an embedding index and sends the ten that are nearest to each question to Claude in a single request. On labeled questions, recall@10 is high when the source chunks are in one chapter, but poor when they are spread over several. A developer proposes to replace the index with agentic search. How should you evaluate this proposal?",
+    "question": "A web application answers employees' questions from the company handbook while they wait. The handbook would fill only a small part of the model's context window, and is revised about twice a year. The backend keeps its chunks in an embedding index and sends the ten nearest to each question to Claude in a single request. On labeled questions, recall@10 is high when the source chunks are in one chapter, but poor when they are spread over several. The developers want to improve the answers to this second group of questions. Which change should the team consider first?",
     "options": [
       {
         "id": "a",
-        "text": "Accept it, since each search can build on the last result and so reach the other chapters.",
-        "note": "Every answer would take several search turns while the employee waits, for a text that fits in one request."
+        "text": "Replace the single lookup with agentic search, and let Claude decide after each result what to search for next.",
+        "note": "Agentic search could reach more chapters, but it adds model turns while employees wait, for a text that fits whole."
       },
       {
         "id": "b",
-        "text": "Reject it, keep the index, and prepend chunk-specific context to each chunk before it is embedded.",
-        "note": "Better chunks improve each match, but ten chunks must still cover every chapter; the method suits much larger sources."
+        "text": "Have Claude write a short, chunk-specific context for each chunk, and rebuild the embedding index from the extended chunks.",
+        "note": "Added context improves matching, but ten chunks must still cover every chapter; it suits sources too large for the prompt."
       },
       {
         "id": "c",
-        "text": "Reject it, and send the whole handbook as a cached prefix instead of searching an index.",
-        "note": "Retrieval chooses what enters the context; a small, stable source needs no choice, so no passage is missed, and caching limits the cost."
+        "text": "Retrieve a much larger set of candidates from the index, and let a reranker pick the ten chunks to send.",
+        "note": "Reranking can improve the choice of ten, but still leaves out text that would fit, and adds a runtime step."
       },
       {
         "id": "d",
-        "text": "Accept it only for questions that span chapters, and let the index serve the rest in a single request.",
-        "note": "Both paths can still miss passages, and the routing adds work, although nothing has to be left out."
+        "text": "Put the full handbook in every request as a cached prefix, and remove the retrieval step from the backend.",
+        "note": "A small, stable source needs no selection step that could miss a passage, and caching keeps the longer prompt fast and cheap."
       }
     ],
-    "explanation": "Agentic search and RAG both select passages from a source; when the whole source fits easily and rarely changes, sending all of it removes the selection error."
+    "explanation": "Retrieval is for knowledge that outgrows the prompt; when a source fits easily and rarely changes, first consider the simplest design: send all of it."
   },
   "ja": {
-    "status": "checked",
-    "question": "Web アプリケーションが、会社のハンドブックを使って従業員の質問に答えます。従業員は答えが出るまで待っています。ハンドブックは年に約2回改訂され、全文を入れてもモデルのコンテキストウィンドウのわずかな部分しか占めません。バックエンドは、そのチャンクを埋め込みのインデックスに保持し、各質問に最も近い10件を1回のリクエストで Claude に送ります。正解のラベル付きの質問では、根拠となるチャンクが1つの章にある場合の再現率@10は高い一方、複数の章に散らばっている場合は低くなっています。開発者が、インデックスをエージェント型検索に置き換えることを提案しています。この提案をどう評価すべきですか？",
-    "options": [
-      {
-        "id": "a",
-        "text": "採用する。検索のたびに直前の結果を踏まえて、ほかの章にもたどり着けるためである",
-        "note": "1回のリクエストに収まるテキストに対して、従業員が待っている間に、どの回答でも検索を数ターン行うことになります。"
-      },
-      {
-        "id": "b",
-        "text": "採用せずにインデックスを維持し、埋め込みに変換する前に各チャンクの先頭にそのチャンク固有のコンテキストを付ける",
-        "note": "チャンクを改善すれば各照合の精度は上がりますが、依然として10件のチャンクで全章をカバーする必要があります。この方法は、はるかに大きな資料に適しています。"
-      },
-      {
-        "id": "c",
-        "text": "採用せずに、インデックスを検索する代わりに、ハンドブック全体をキャッシュされたプレフィックスとして送る",
-        "note": "検索はコンテキストに入れるものを選びます。小さく変化の少ない資料では選ぶ必要がないため、一節を見落とすことがなく、キャッシュによって費用も抑えられます。"
-      },
-      {
-        "id": "d",
-        "text": "複数の章にまたがる質問だけに採用し、残りの質問にはインデックスを使って1回のリクエストで対応する",
-        "note": "どちらの経路でも一節を見落とすことがあり、何も省く必要がないのに、質問の振り分けで作業が増えます。"
-      }
-    ],
-    "explanation": "エージェント型検索と RAG は、どちらも資料から一節を選びます。資料全体が余裕をもって収まり、めったに変わらない場合は、全文を送ることで選び間違いがなくなります。"
+    "status": "todo"
   },
   "references": [
     {
