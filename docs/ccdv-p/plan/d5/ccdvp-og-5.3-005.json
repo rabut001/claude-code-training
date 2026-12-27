@@ -10,16 +10,17 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "A pipeline uses Claude to extract the number, date, total, and payment terms from each invoice. A large volume arrives every day from many suppliers, in widely varying layouts. The quality measure on the team's dashboard is the share of outputs that match the JSON schema, and nearly every output passes. A payment system then uses the extracted values, and staff correct a value only when it stops a payment. The team has changed the prompt several times, but the staff still make as many corrections as before. The team wants a measure that can guide its next changes to the prompt.",
+  "situation": "A pipeline uses Claude to extract the number, date, total, and payment terms from each invoice. Many suppliers send invoices every day, in widely varying layouts. The quality measure on the team's dashboard is the share of outputs that match the JSON schema, and nearly every output passes. The extracted values then go to a payment system. When this system holds a payment, staff check the invoice and correct the values. It sends the other payments straight to the bank. Suppliers still write in about wrong amounts, and several changes to the prompt have not reduced the staff's corrections. The team wants a measure that can guide its next changes to the prompt.",
   "keep": [
     "The current quality measure is the share of outputs that match the JSON schema, and nearly every output passes.",
-    "Staff correct a value only when it stops a payment.",
-    "The staff still make as many corrections as before.",
+    "When the payment system holds a payment, staff check the invoice and correct the values.",
+    "The other payments go straight to the bank.",
+    "Suppliers still write in about wrong amounts, and prompt changes have not reduced the staff's corrections.",
     "The team wants a measure to guide its next changes to the prompt."
   ],
   "withhold": [
     "That a value can match the schema and still be wrong.",
-    "That wrong values which stop no payment are never corrected.",
+    "That nobody checks the values of payments that are not held, so their errors are never corrected.",
     "That an average over whole outputs hides which field is wrong."
   ],
   "question": "Which measure of extraction quality should the team use?",
@@ -47,7 +48,7 @@
     },
     {
       "point": "Count the corrections that staff make to each field, and track them as a share of the invoices processed.",
-      "why_wrong": "Staff correct a value only when it stops a payment, so wrong values that let the payment through would count as correct.",
+      "why_wrong": "Staff check only the payments that the system holds. Wrong values in payments that go straight to the bank would count as correct.",
       "kind": "judgment",
       "trap": "unreliable-proxy",
       "basis": [
@@ -79,14 +80,14 @@
     }
   ],
   "avoid": [
-    "Two facts decide: outputs pass the schema while staff keep correcting values, and staff correct a value only when it stops a payment.",
+    "Two facts decide: nearly every output passes the schema while values are still wrong, and staff see the invoices of held payments, while the other payments go straight to the bank.",
     "Wrong option (staff corrections): the most tempting one, because it is cheap and shows real errors by field. Right if staff checked every value on every invoice.",
     "Wrong option (stricter schema): right if the payment system rejected outputs with a wrong format or a missing field.",
     "Wrong option (ROUGE-L): right if the pipeline wrote summaries. The option has labels too, so labels alone do not give the answer away.",
     "Not offered, because it could be defended: a judge that sees the invoice and checks each value, or the share of invoices with every field correct.",
     "Not offered, because it finds only some errors and is not a quality measure: code that checks whether the line items add up to the total.",
     "Do not decide by precision and recall, and do not write these words. No calculation.",
-    "Do not write in the question text that the values are wrong although the format is valid, or that some errors go unnoticed.",
+    "Do not write in the question text that the values are wrong although the format is valid, or that some errors go unnoticed. Show the staff's work as steps of the process, without 'only' or another word that states its limit. Do not say that the suppliers' wrong amounts belong to payments that were not held.",
     "Do not make 'at random' stand out in the correct option. Random sampling is the answer in 5.3-001.",
     "For the explanation: values are compared after dates and amounts are put in one format.",
     "Nearby items: 5.3-001 (only rated chats are scored). There the fault is who rates; here it is which measure fits extraction."
