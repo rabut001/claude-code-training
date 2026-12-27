@@ -2,7 +2,7 @@
 
 import { el, percent, formatClock } from "../util.js";
 import { loadExam } from "../data.js";
-import { getLastResult, getSettings } from "../storage.js";
+import { getLastResult, getSettings, setSettings } from "../storage.js";
 import { questionCard, emptyState, domainLabel, sessionLabel } from "../components.js";
 
 export async function resultView(ctx) {
@@ -17,6 +17,7 @@ export async function resultView(ctx) {
   ctx.setTop({ title: `${exam.code}・結果`, back: `#/exam/${exam.id}` });
 
   const lang = result.lang || getSettings().lang; // 解いていたときの言語（古い結果には無いので、そのときは設定の言語）
+  const { scenarioOpen } = getSettings();
   const rate = percent(result.correct, result.total);
   const unanswered = result.items.filter((i) => !i.answered).length;
 
@@ -60,7 +61,7 @@ export async function resultView(ctx) {
             el("span", { class: "review__check", "aria-label": item.checked ? "チェック済み" : null, text: item.checked ? "✔" : "" }),
             el("span", { class: "review__chev", "aria-hidden": "true", text: "›" }),
           ),
-          questionCard(data, q, { lang, selected: item.selected || [], reveal: true }),
+          questionCard(data, q, { lang, selected: item.selected || [], reveal: true, scenarioOpen, onScenarioToggle: (open) => setSettings({ scenarioOpen: open }) }),
         ),
       );
     }),

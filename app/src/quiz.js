@@ -33,8 +33,89 @@ export function quickPool(questions, progress, checks, pool) {
   });
 }
 
-/** 模試の問題を、分野ごとの出題数（mock_items）どおりに選ぶ。問題が足りない分野はある分だけ。 */
+// シナリオのある試験の模試で、出すシナリオの数（CCAR-F の試験ガイド：6つから4つを無作為に選ぶ）
+export const MOCK_SCENARIOS = 4;
+// シナリオのある試験の模試で許す、分野の配分のずれ（配分に足りない問題の数）。
+// 1シナリオの問題数をそろえると、配分どおりにできる組み合わせが少ないので、少しのずれは許す
+export const MOCK_DOMAIN_GAP = 3;
+
+/** シナリオのある試験の模試で、1つのシナリオから出す問題の数。シナリオのない試験では null */
+export function mockPerScenario(exam) {
+  if (!exam.scenarios) return null;
+  return Math.floor(exam.domains.reduce((n, d) => n + d.mock_items, 0) / MOCK_SCENARIOS);
+}
+
+/** 分野ごとの出題数（mock_items）に足りない問題の数の合計 */
+function domainGap(exam, picked) {
+  return exam.domains.reduce((n, d) => n + Math.max(0, d.mock_items - picked.filter((q) => q.domain === d.id).length), 0);
+}
+
+/**
+ * 決めたシナリオから同じ数ずつ選び、分野の配分に近づける。返り値はシナリオごとの問題の配列。
+ * まず無作為に選び、多すぎる分野の問題を、同じシナリオの足りない分野の問題と入れ替えていく。
+ * 1回で入れ替えられないときは、ほかの分野を間にはさむ（分野を点、入れ替えを矢印とみて、最短の道を探す）。
+ */
+function pickFromScenarios(exam, questions, scenarioIds, per, random) {
+  const blocks = scenarioIds.map((id) => {
+    const pool = shuffle(questions.filter((q) => q.scenario === id), random);
+    return { used: pool.slice(0, per), rest: pool.slice(per) };
+  });
+  const surplus = (d) => blocks.reduce((n, b) => n + b.used.filter((q) => q.domain === d.id).length, 0) - d.mock_items;
+  /** 分野 from の問題を1つ外し、同じシナリオの分野 to の問題を1つ入れられる所。なければ undefined */
+  const swapAt = (from, to) => blocks.find((b) => b.used.some((q) => q.domain === from) && b.rest.some((q) => q.domain === to));
+
+  for (;;) {
+    const over = exam.domains.filter((d) => surplus(d) > 0).map((d) => d.id);
+    const under = new Set(exam.domains.filter((d) => surplus(d) < 0).map((d) => d.id));
+    const prev = new Map(over.map((id) => [id, null]));
+    let goal = null;
+    for (const from of prev.keys()) { // Map は、回している間に足したものも順に回る
+      if (under.has(from)) {
+        goal = from;
+        break;
+      }
+      for (const d of exam.domains) if (!prev.has(d.id) && swapAt(from, d.id)) prev.set(d.id, from);
+    }
+    if (!goal) return blocks.map((b) => b.used);
+    for (let to = goal; prev.get(to); to = prev.get(to)) {
+      const from = prev.get(to);
+      const b = swapAt(from, to);
+      const i = b.used.findIndex((q) => q.domain === from);
+      const j = b.rest.findIndex((q) => q.domain === to);
+      [b.used[i], b.rest[j]] = [b.rest[j], b.used[i]];
+    }
+  }
+}
+
+/** items から n 個を選ぶ組み合わせのすべて */
+function combinations(items, n) {
+  if (n === 0) return [[]];
+  return items.flatMap((x, i) => combinations(items.slice(i + 1), n - 1).map((rest) => [x, ...rest]));
+}
+
+/**
+ * シナリオのある試験の模試。シナリオを無作為に4つ選び、同じ数ずつ、シナリオごとにまとめて並べる。
+ * 分野の配分から大きく外れる組み合わせ（ずれが MOCK_DOMAIN_GAP を超えるもの）は使わない。
+ * どの組み合わせも外れるとき（問題が少ないとき）は、いちばん近いものにする。
+ */
+function pickScenarioMock(exam, questions, random) {
+  const per = mockPerScenario(exam);
+  let best = null;
+  for (const ids of shuffle(combinations(exam.scenarios.map((s) => s.id), MOCK_SCENARIOS), random)) {
+    const blocks = pickFromScenarios(exam, questions, ids, per, random);
+    const gap = domainGap(exam, blocks.flat());
+    if (!best || gap < best.gap) best = { blocks, gap };
+    if (gap <= MOCK_DOMAIN_GAP) break;
+  }
+  return shuffle(best.blocks, random).flatMap((b) => shuffle(b, random));
+}
+
+/**
+ * 模試の問題を選ぶ。シナリオのない試験では、分野ごとの出題数（mock_items）どおりに選んで混ぜる。
+ * シナリオのある試験では、シナリオごとにまとめる（pickScenarioMock）。問題が足りないときはある分だけ。
+ */
 export function pickMock(exam, questions, random = Math.random) {
+  if (exam.scenarios) return pickScenarioMock(exam, questions, random);
   const picked = [];
   for (const d of exam.domains) {
     const pool = shuffle(questions.filter((q) => q.domain === d.id), random);
@@ -48,7 +129,7 @@ export function pickMock(exam, questions, random = Math.random) {
  * options: { mode, domain, count, checks, pool }
  *   quick：pool に当てはまる問題からランダムに count 問
  *   drill：その分野の全問（未回答 → 前回まちがい → 前回正解 の順）
- *   mock ：分野の配分どおり
+ *   mock ：本番の形（分野の配分どおり。シナリオのある試験は、シナリオ4つを同じ数ずつ）
  */
 export function pickQuestions(exam, questions, progress, { mode, domain = null, count = 10, checks = {}, pool = {} }, random = Math.random) {
   switch (mode) {

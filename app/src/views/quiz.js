@@ -10,6 +10,7 @@ import {
   getSession,
   setSession,
   getSettings,
+  setSettings,
   getProgress,
   recordAnswer,
   restoreProgress,
@@ -284,6 +285,8 @@ export async function quizView(ctx) {
       reveal,
       onToggle: reveal ? null : toggle,
       onChoose: reveal ? null : choose,
+      scenarioOpen: getSettings().scenarioOpen,
+      onScenarioToggle: (open) => setSettings({ scenarioOpen: open }),
     });
 
     // 画面の下に固定する操作

@@ -3,7 +3,7 @@
 import { el } from "../util.js";
 import { loadExam } from "../data.js";
 import { getProgress, getChecks, getSession, setSession, getSettings } from "../storage.js";
-import { overallStats, pickQuestions, createSession } from "../quiz.js";
+import { overallStats, pickQuestions, createSession, mockPerScenario, MOCK_SCENARIOS } from "../quiz.js";
 import { card, countText, editionLine, editionNotice } from "../components.js";
 
 /**
@@ -33,6 +33,7 @@ export async function examView(ctx, examId) {
   const stats = overallStats(exam, data.questions, getProgress(examId));
   const notice = editionNotice(exam.edition);
   const mockCount = exam.domains.reduce((n, d) => n + d.mock_items, 0);
+  const perScenario = mockPerScenario(exam);
 
   const domains = stats.rows.map((r) =>
     card(
@@ -69,7 +70,7 @@ export async function examView(ctx, examId) {
       card(
         { onClick: () => startSession(ctx, data, { mode: "mock" }) },
         el("p", { class: "card__title", text: "本番形式の模試" }),
-        el("p", { class: "card__sub", text: `${mockCount}問・${exam.exam.minutes}分` }),
+        el("p", { class: "card__sub", text: `${mockCount}問・${exam.exam.minutes}分${perScenario ? `・シナリオ${MOCK_SCENARIOS}つ × ${perScenario}問` : ""}` }),
       ),
       el("h2", { class: "section-title", text: "分野別ドリル（その分野の全問）" }),
       domains,
