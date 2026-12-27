@@ -38,7 +38,31 @@
     "explanation": "Server-side compaction is an extra, billed step that the top-level `usage` leaves out, so add its entry in `usage.iterations` before comparing the cost of two designs."
   },
   "ja": {
-    "status": "todo"
+    "status": "draft",
+    "question": "あるチームは、固定されたワークフローと長時間動くエージェントを、完了したタスク1件当たりの費用で比較しています。どちらも Messages API を呼び出しますが、しきい値による圧縮を使うのはエージェントだけです。費用レポートは、各応答の `usage` の最上位にある入力、キャッシュ読み取り、キャッシュ書き込み、出力のトークン数から金額を計算します。このレポートでは、エージェントのほうが安くなっています。ワークフローでは請求額とレポートの金額が一致します。エージェントでは、`compaction` ブロックを含む応答が1つもない日だけ一致し、それ以外の日は請求額のほうが明らかに高くなります。レポートのエージェントに関する部分をどう変更すれば、比較が妥当なものになりますか？",
+    "options": [
+      {
+        "id": "a",
+        "text": "各 `compaction` ブロックのトークン数を、同じ応答の `output_tokens` に加える",
+        "note": "そのブロックは要約だけです。圧縮のステップで読んだ会話も、入力として課金されます。"
+      },
+      {
+        "id": "b",
+        "text": "`usage.iterations` の各 `compaction` エントリーの数値を、最上位の数値に加える",
+        "note": "最上位の数値には、要約を書き込む課金対象のステップが含まれません。その `compaction` エントリーを加えると、`usage.iterations` の合計が完全なものになります。"
+      },
+      {
+        "id": "c",
+        "text": "各 `compaction` ブロックのトークン数を、次の応答の `cache_creation_input_tokens` に加える",
+        "note": "次のリクエストが要約をキャッシュへ書き込む場合、その `cache_creation_input_tokens` にはすでに要約が含まれています。"
+      },
+      {
+        "id": "d",
+        "text": "`compaction` ブロックを含む各応答の思考トークン数を、その応答の `output_tokens` に加える",
+        "note": "思考トークンはすでに `output_tokens` の一部であり、圧縮のステップは依然として欠けたままです。"
+      }
+    ],
+    "explanation": "サーバー側の圧縮は、最上位の `usage` には含まれない、追加の課金対象ステップです。そのため、2つの設計の費用を比較する前に、`usage.iterations` の中のそのエントリーを加えます。"
   },
   "references": [
     {
