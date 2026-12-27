@@ -2,85 +2,94 @@
   "id": "ccdvp-og-4.1-009",
   "domain": "d4",
   "ts": "4.1",
-  "setting": "tool-agent",
-  "material": "error-log",
-  "verified": "2026-12-26",
+  "setting": "knowledge-assistant",
+  "material": "trace",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
-  "difficulty": 2,
+  "difficulty": 3,
   "pattern": "symptom",
-  "ask": "most-effective",
-  "situation": "An agent answers requests by calling several tools, one after another. The team's own code runs every tool. After each call, the code sends Claude a user message that contains the tool result, followed by a short text that repeats the team's formatting rules. Many requests end too early: after a tool result, Claude returns an empty response, and the user gets no answer. This is most common in requests that need many calls. The stop reason of these empty responses is `end_turn`. The logs show no errors, and the tool results are complete and correct.",
+  "ask": "root-cause",
+  "situation": "A documentation assistant runs as two services. An orchestration service holds the conversation and builds every request to Claude. When Claude asks for a search, it calls a separate search service and passes on the result. To protect the response time, each request must stay within an input token budget. Late in long conversations, the assistant often says that it cannot find an answer, although it answers the same question correctly in a new conversation. For the failed questions, the search service's log shows the right passage among the top results that it returned. Traces, which hold no message content, show that each request reads the whole conversation so far from the prompt cache, and that the cache write after a late search is far smaller than after an early one.",
   "keep": [
-    "The team's own code runs every tool.",
-    "Each user message holds the tool result first, and then a short text that repeats the formatting rules.",
-    "The empty responses come after a tool result, with the stop reason `end_turn`.",
-    "No errors, and the tool results are complete and correct."
+    "The orchestration service sits between the search service and Claude: it builds every request and passes on the search results.",
+    "Each request must stay within an input token budget.",
+    "The search log shows that the right passage was returned for the failed questions.",
+    "Both cache facts: the whole conversation so far is read from the cache, and the write after a late search is far smaller than after an early one.",
+    "The same question is answered correctly when it opens a new conversation."
   ],
   "withhold": [
-    "That the text after the tool results causes the empty responses.",
-    "That Claude learns from the history to end its turn there."
+    "That the search result was cut before it reached Claude.",
+    "What the orchestration service does to stay within the budget.",
+    "What a cache read or a cache write says about the content of a request."
   ],
-  "show": [
-    "end_turn"
-  ],
-  "question": "Which change would most effectively stop the empty responses?",
-  "tests": "Agent harness, multi-turn: text placed right after every tool result teaches Claude to expect user input there, so it ends its turn. Send the tool results alone, and keep lasting rules in the system prompt.",
+  "question": "What is the most likely root cause of the failed answers?",
+  "tests": "Retrieval-grounding failures, agent harness: a passage that the search returned is not always a passage that Claude received. Compare what each step handed to the next, and find the first place where content was lost.",
   "correct": [
     {
-      "point": "Send each tool result with no text after it, and keep the formatting rules in the system prompt, which every API call includes.",
+      "point": "The orchestration service shortens a new search result to fit the budget that is left, so little of it reaches Claude.",
       "basis": [
-        "S14",
-        "S111"
+        "S51",
+        "S201",
+        "S203"
       ]
     }
   ],
   "wrong": [
     {
-      "point": "Put the formatting rules before the tool result in the same user message, so that the result is the last thing Claude reads.",
-      "why_wrong": "Tool results must come first in the message. Text before them makes the request fail with an error.",
+      "point": "Claude overlooks the passage, because the long conversation around it makes details in the context harder to recall.",
+      "why_wrong": "Content that a request adds after the cached conversation shows up as a cache write. The small write after a late search shows that most of the result was never in the request, so Claude had no passage to overlook.",
       "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "trap": "blames-wrong-component",
       "basis": [
-        "S63"
+        "S51",
+        "S202"
       ]
     },
     {
-      "point": "Add the empty response to the messages and send them again, so that Claude can pick up the unfinished turn where it stopped.",
-      "why_wrong": "Claude has already decided that its turn is over, so sending its own response back does not make it continue.",
+      "point": "The orchestration service drops the oldest turns to stay within the budget, so Claude loses context that the question depends on.",
+      "why_wrong": "Removing early turns changes the start of the messages, so the conversation would no longer match the cache. Here the whole conversation so far is still read from it. The question also needs no earlier turns, because it is answered in a new conversation.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
       "basis": [
-        "S14"
+        "S51",
+        "S52"
       ]
     },
     {
-      "point": "Raise the output token limit, so that Claude still has enough room to write its full answer after a long run of tool calls.",
-      "why_wrong": "`end_turn` is a normal end. A response that ran out of room would have a different stop reason.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
+      "point": "Claude's late search queries mix in earlier topics, so the search service ranks other passages above the right one.",
+      "why_wrong": "The search log shows the right passage among the top results for the failed questions, so the queries and the ranking worked.",
+      "kind": "judgment",
+      "trap": "blames-wrong-component",
       "basis": [
-        "S14"
+        "S201"
       ]
     }
   ],
   "references": [
     {
-      "title": "Claude API: Handling stop reasons",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md"
+      "title": "Anthropic: How we built our multi-agent research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
-      "title": "Claude API: Handle tool calls",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md"
+      "title": "Claude API: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md"
+    },
+    {
+      "title": "Anthropic: Writing effective tools for agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents"
     }
   ],
   "avoid": [
-    "Wrong option (rules before the result): the most tempting one, because it also takes away the text after the result. Ruled out by the rule that tool results come first. Right if the rules went into an earlier message of their own.",
-    "Wrong option (send the empty response back): ruled out by `end_turn`. Right if the stop reason were `pause_turn`, for a tool that Anthropic runs.",
-    "Wrong option (output limit): ruled out by `end_turn`. Right if the stop reason were `max_tokens`.",
-    "Not offered, because the documentation gives it as a second remedy when empty responses remain: a new user message that asks Claude to continue.",
-    "Not offered: rewording the text after the result, or repeating it only sometimes. It might help in part.",
-    "Do not write that the rules must be repeated after every call. Do not say when the text was added, which would point to the cause.",
-    "Say that the team's code runs every tool: with a waiting server tool, the text would have a different effect."
+    "Correct option: the search returned the passage (log), the earlier conversation is intact (cache read), and little new content followed it (small cache write). The loss is therefore between the search service and the request, in the orchestration service.",
+    "Wrong option (Claude overlooks the passage): the most tempting one. Ruled out by the small cache write. Right if the write after a late search were as large as after an early one.",
+    "Wrong option (oldest turns dropped): ruled out by the cache read of the whole conversation. Right if late requests read only the tools and system prompt from the cache, and the question depended on early turns.",
+    "Wrong option (search queries): ruled out by the search log. Right if the log showed the right passage missing or far down the results.",
+    "Do not say in the question that the result was cut, shortened, or missing from the request, or that the budget is nearly used up.",
+    "Name the cache read and the cache write in words. Do not explain them, and do not make a field name or a value decide the answer.",
+    "Not offered, because the evidence would also fit it in part: a search call that times out in the orchestration service and leaves an empty result. It is also the story of 4.1-003.",
+    "Not offered, because they are repairs and the question asks for the cause: summarizing old turns, returning fewer passages, raising the budget, logging the request content.",
+    "Not offered, because it is the story of 4.1-001: a prompt cache that serves an old document.",
+    "Keep apart from 1.4 (which context policy to choose): no option recommends a policy."
   ]
 }
