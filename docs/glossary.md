@@ -439,3 +439,13 @@
 | metadata | メタデータ | |
 | trace context | トレースコンテキスト | |
 | opaque identifier | 意味を読み取れない識別子 | トレースの識別子などの文脈 |
+| telemetry | テレメトリー | |
+| metric / metrics store | メトリクス / メトリクスストア | |
+| counter / label（メトリクス） | カウンター / ラベル | |
+| cardinality | カーディナリティー | |
+| hash group | ハッシュグループ | |
+| collector | コレクター | テレメトリーの収集処理 |
+| sampler | サンプラー | |
+| baseline | 基準値 | 監視の文脈 |
+| cluster（会話の分析） | クラスターに分ける / クラスター | 動詞 / 名詞。標準誤差のクラスター化と区別する |
+| incident | インシデント | |
