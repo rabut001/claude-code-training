@@ -5,44 +5,38 @@
   "domain": "d1",
   "scenario": "s3",
   "subdomain": "1.1 Design and implement agentic loops for autonomous task execution",
-  "type": "multi",
-  "select": 2,
+  "type": "single",
+  "select": 1,
   "difficulty": 2,
   "tags": [],
   "answer": [
-    "b",
-    "e"
+    "a"
   ],
   "en": {
-    "question": "The document analysis subagent calls the Claude API directly with a client tool, `read_document`, executed by your code. About 6% of documents are password-protected PDFs that make the tool raise an exception. The loop stops on any tool exception, returning no analysis to the coordinator, even for documents already read. The team wants Claude to learn which document failed and why, continue analyzing the others, and note the gap in its findings. Which TWO actions should the loop take when a `read_document` call fails?",
+    "question": "Your research system's document analysis subagent calls the Claude API directly. Its loop gives Claude one client tool, `read_document`, which your code runs, and adds each Claude response to the history unchanged as an `assistant` message. `read_document` raises an exception for password-protected PDFs, about 6% of the documents. The loop stops on any tool exception, so the coordinator gets no analysis, not even for documents read earlier. The team wants Claude to learn which document failed and why, continue with the others, and note the gap in its findings. How should the loop handle a failed `read_document` call to best meet this goal?",
     "options": [
       {
         "id": "a",
-        "text": "Return the error in a message whose role is `tool`, identifying the failed call and including a description that says the document is password-protected.",
-        "note": "The API accepts `user` and `assistant` roles; tool results belong in a `user` message, not a `tool` message."
+        "text": "Add a `user` message with a `tool_result` for the failed call's `tool_use_id`, setting `is_error: true` and `content` that says the document is password-protected.",
+        "note": "Every tool call needs a `tool_result`, even when it fails; the error flag and the reason let Claude continue and report the gap."
       },
       {
         "id": "b",
-        "text": "Add a `user` message containing a `tool_result` with the failed call's `tool_use_id`, `is_error: true`, and `content` explaining that the document is password-protected.",
-        "note": "Every tool call needs a corresponding result; marking failure and describing it lets Claude reason about the missing evidence."
+        "text": "Send the error back in a message with the role `tool` that identifies the failed call and says the document is password-protected.",
+        "note": "The Claude API has only `user` and `assistant` roles; tool results go in a `user` message."
       },
       {
         "id": "c",
-        "text": "Add a `user` message containing a text block that describes the failed document and its password protection, replacing that call's `tool_result` with this description.",
-        "note": "Describing the failure in text does not supply the required `tool_result` linked to the call's `tool_use_id`."
+        "text": "Add a `user` message whose text block names the failed document and its password protection, in place of a `tool_result` for that call.",
+        "note": "The `tool_use` in the `assistant` message still needs a `tool_result` with its ID; text cannot replace it."
       },
       {
         "id": "d",
-        "text": "Return a `tool_result` with the failed call's `tool_use_id`, empty `content`, and no error flag, allowing Claude to continue with the remaining documents in the request.",
-        "note": "An unflagged empty result hides the failure as an empty document, preventing Claude from accurately reporting the evidence gap."
-      },
-      {
-        "id": "e",
-        "text": "Append Claude's response unchanged to the conversation history as an `assistant` message, retaining its `tool_use` block for the `read_document` call that raised the exception.",
-        "note": "Retaining the assistant's tool request preserves the conversation that the result answers, so later requests carry the complete interaction."
+        "text": "Return a `tool_result` for the failed call's `tool_use_id` with empty `content` and no error flag, and let Claude move on to the next document.",
+        "note": "An unflagged empty result looks like a blank document, so Claude cannot tell the read failed or record the gap."
       }
     ],
-    "explanation": "Preserve tool requests and return explicit error results for failed calls so that the model can continue from accurate evidence and acknowledge gaps."
+    "explanation": "Return every tool call's result, failures included, as a `tool_result` marked `is_error` with the reason, so the model can reason about what is missing."
   },
   "ja": {
     "status": "todo"
