@@ -9,12 +9,12 @@
   "difficulty": 2,
   "pattern": "knowledge",
   "ask": "most-effective",
-  "situation": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through four custom MCP tools: `get_customer`, `lookup_order`, `process_refund`, and `escalate_to_human`. The team has decided to enforce in code that `process_refund` may run only in a session in which `get_customer` has verified the customer. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. A hook that runs after each `get_customer` call already reads this result and, when `verified` is true, records the `customer_id` for the session. The team wants to finish the check with the Agent SDK's own features, without changing the backend tools behind the four MCP tools.",
+  "situation": "Your customer support agent is built with the Claude Agent SDK and reaches the backend through custom MCP tools, including `get_customer` and `process_refund`. The team has decided to enforce in code that `process_refund` may run only in a session in which `get_customer` has verified the customer. `get_customer` returns JSON that includes `customer_id` and a `verified` field set to true or false. A hook that runs after each `get_customer` call already reads this result and, when `verified` is true, records the `customer_id` for the session. The team wants to finish the check with the Agent SDK's own features, without changing the MCP tools or their backend systems.",
   "keep": [
     "The decision to enforce the rule in code is already made.",
     "`get_customer` returns JSON with `customer_id` and a `verified` field set to true or false.",
     "A hook that runs after each `get_customer` call already records the verified `customer_id` for the session.",
-    "The check must use the Agent SDK's own features, without changing the backend tools."
+    "The check must use the Agent SDK's own features, without changing the MCP tools or their backend systems."
   ],
   "withhold": [
     "Any hook event name in the stem, including the name of the hook that already records the ID.",
@@ -24,31 +24,41 @@
   "tests": "A prerequisite gate in the Agent SDK: a `PreToolUse` hook runs before the call and can block `process_refund` with `permissionDecision: \"deny\"`, while `permissionDecisionReason` tells the model why. Static deny rules have no condition on an earlier call, a `Stop` hook runs only when the agent finishes, and a `UserPromptSubmit` hook only adds context.",
   "correct": [
     {
-      "point": "A `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` when no verified `customer_id` has been recorded for the session.",
-      "basis": ["S01", "S34"]
+      "point": "Add a `PreToolUse` hook for `process_refund` that returns `permissionDecision: \"deny\"` with a `permissionDecisionReason` when no verified `customer_id` is recorded for the session.",
+      "basis": [
+        "S01",
+        "S34"
+      ]
     }
   ],
   "wrong": [
     {
-      "point": "Add `process_refund` to `disallowedTools`, so that the SDK holds the tool back until a verified `customer_id` has been recorded for the session.",
-      "why_wrong": "`disallowedTools` is a static deny list: a bare tool name removes the tool from every request, and the rules have no condition on an earlier call.",
-      "kind": "knowledge",
-      "trap": "wrong-mechanism",
-      "basis": ["S35"]
+      "point": "List `process_refund` in `disallowedTools` in the agent's options to keep refund calls from unverified sessions away from the backend.",
+      "why_wrong": "A bare tool name in `disallowedTools` removes the tool from every request, so verified customers cannot get refunds either; the list has no condition on an earlier call.",
+      "kind": "judgment",
+      "trap": "ignores-constraint",
+      "basis": [
+        "S35"
+      ]
     },
     {
-      "point": "A `Stop` hook that checks whether a verified `customer_id` was recorded for the session and cancels the refund when none was.",
+      "point": "Register a `Stop` hook that checks whether a verified `customer_id` was recorded for the session and cancels the refund if none was.",
       "why_wrong": "A `Stop` hook runs when the agent finishes, after `process_refund` has already run; it cannot block the tool call, and the refund has already been issued.",
       "kind": "knowledge",
       "trap": "after-the-fact",
-      "basis": ["S34"]
+      "basis": [
+        "S34"
+      ]
     },
     {
-      "point": "A `UserPromptSubmit` hook that adds a reminder to verify the customer with `get_customer` to every customer message.",
+      "point": "Use a `UserPromptSubmit` hook to append a reminder to verify the customer with `get_customer` to every customer message.",
       "why_wrong": "It only adds context for the model to read before it responds; it blocks no tool call, so following the rule is still the model's choice.",
       "kind": "judgment",
       "trap": "prompt-instead-of-enforcement",
-      "basis": ["S34", "S15"]
+      "basis": [
+        "S34",
+        "S15"
+      ]
     }
   ],
   "references": [
@@ -62,13 +72,13 @@
     }
   ],
   "avoid": [
-    "Wrong option (`disallowedTools`), the most likely choice: It reads as an SDK switch for holding a tool back, but it is a static deny list with no condition on an earlier call. It would be right if refunds were never allowed in this agent.",
-    "Wrong option (`Stop` hook): right if the goal were to check or log something when the agent finishes, not to stop a call before it runs.",
+    "Wrong option (`disallowedTools`): its description is true (no refund from an unverified session reaches the backend), but a bare name blocks refunds for verified customers too, against the rule that refunds may run after verification. Right if refunds were never allowed in this agent. Do not describe it as conditional ('until a verified ID is recorded'); that false description was a giveaway (field review).",
+    "Wrong option (`Stop` hook), the most likely choice: it reads as a check on the recorded ID, but it runs when the agent finishes, after the refund has been issued. Right if the goal were to check or log something when the agent finishes.",
     "Wrong option (`UserPromptSubmit` reminder): right if the rule were a preference the model may weigh, not a rule the team has decided to enforce in code.",
     "Use only the names in this plan: `PreToolUse`, `permissionDecision: \"deny\"`, `permissionDecisionReason`, `disallowedTools`, `Stop`, `UserPromptSubmit`. Do not invent hook events or options (for example, no `PreToolCall` or `requires` field).",
     "Describe the existing hook as 'a hook that runs after each `get_customer` call'; do not name `PostToolUse` or `tool_response` in the stem or the options.",
     "Do not offer a `PostToolUse` hook on `process_refund` as right or wrong (ccarf2612-og-1.5-003 uses it).",
-    "Not offered, the same effort and also programmatic: a check inside the `process_refund` tool's own handler. Do not offer it as a wrong option; code versus prompt is the distinction, not hook versus handler.",
+    "Not offered: a check inside the `process_refund` tool's own handler. The stem rules it out by saying the MCP tools must not change (field review: an in-process SDK MCP server's handler is not 'the backend', so the stem names the MCP tools too).",
     "Not offered: permission rules, `canUseTool`, permission modes, `\"ask\"`, or `\"defer\"` (G-1.4-c); no option whose correctness depends on `onFailure` / `on_failure`, hook timeouts, or hook handler types (G-1.4-b).",
     "Write 'a `PreToolUse` hook for `process_refund`' in prose; no literal matcher or rule string such as `\"process_refund\"` or `mcp__support__process_refund` (G-1.4-d).",
     "Do not reuse the angle of sample Q1: the stem shows no skipped-verification symptom; the decision to enforce in code is already made.",
