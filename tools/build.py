@@ -12,6 +12,7 @@ docker が使えない環境では python3 tools/build.py で直接実行して�
     app/data/<exam>.json     試験の情報と全問題（和訳は status が checked か reviewed のものだけ。
                              draft の問題は訳を除き、{"status": "draft"} だけにする。docs/data-format.md「2-2」）。
                              「注意」（doc_gaps）のある試験だけ、{差のID: 文、訳、資料、確かめた日} も入る（同「2-6」）
+                             問題が0問の試験（作りはじめで、取り決めだけが入っている試験）は、一覧にもファイルにも出さない
     app/data/NOTICE.md       出典と著作権表示（アプリの「ライセンス・出典」画面で表示）
 
 先に tools/validate.py と同じ検証を行い、エラーがあれば何も出力しない。
@@ -78,6 +79,10 @@ def build(data_dir: Path, questions_dir: Path, out_dir: Path) -> int:
             (publishable(q) for _, q in ds.questions if q["exam"] == exam_id),
             key=lambda q: (domain_order[q["domain"]], q["id"]),
         )
+        if not questions:
+            # アプリの一覧に「現行版 0問」と出さないため。問題が1問でも入れば出る
+            print(f"  {exam_id}: 0問なので出さない")
+            continue
         body = {"schema": BUNDLE_SCHEMA, "exam": exam, "questions": questions}
         if ds.doc_gaps.get(exam_id):
             body["doc_gaps"] = {i: publish_gap(g) for i, g in sorted(ds.doc_gaps[exam_id].items())}

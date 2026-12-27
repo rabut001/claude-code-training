@@ -410,9 +410,8 @@ class Build(Base):
         self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
         index = json.loads((out / "index.json").read_text(encoding="utf-8"))
         counts = {e["id"]: (e["count"], e["translated"]) for e in index["exams"]}
-        self.assertEqual(set(counts), {p.stem for p in (ROOT / "data" / "exams").glob("*.json")})
-        # 試験が増えてもよいように、サンプル問題のある試験だけ数を見る
-        self.assertEqual({k: v for k, v in counts.items() if v != (0, 0)}, {"ccdv-f": (2, 2), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
+        # サンプル問題のある試験だけが出る（問題が0問の試験は出さない）
+        self.assertEqual(counts, {"ccdv-f": (2, 2), "ccar-p": (1, 0), "ccar-p-2612": (2, 2), "ccar-f": (1, 0)})
         self.assertEqual(index["editions_checked"], json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))["checked"])
         editions = {e["id"]: e["edition"] for e in index["exams"]}
         self.assertEqual(editions["ccdv-f"], {"from": None, "until": "2026-12-06"})
@@ -422,6 +421,22 @@ class Build(Base):
         bundle = json.loads((out / "ccdv-f.json").read_text(encoding="utf-8"))
         self.assertEqual([q["id"] for q in bundle["questions"]], ["ccdvf-bz-d2-001", "ccdvf-bz-d7-005"])
         self.assertTrue((out / "NOTICE.md").exists())
+
+    def test_build_hides_exam_without_questions(self):
+        """問題が0問の試験は、一覧にもファイルにも出さない。1問でも入れば（和訳がまだでも）出す"""
+        out = self.tmp / "out"
+
+        def built():
+            self.assertEqual(build.build(ROOT / "data", self.qdir, out), 0)
+            index = json.loads((out / "index.json").read_text(encoding="utf-8"))
+            files = {p.name for p in out.glob("*.json")} - {"index.json"}
+            self.assertEqual({e["file"] for e in index["exams"]}, files)
+            return {e["id"] for e in index["exams"]}
+
+        self.assertTrue((ROOT / "data" / "exams" / "ccar-f.json").exists())
+        self.assertIn("ccar-f", built())  # 未訳の1問だけ
+        shutil.rmtree(self.qdir / "ccar-f")
+        self.assertEqual(built(), {"ccdv-f", "ccar-p", "ccar-p-2612"})  # 前のビルドの ccar-f.json も残らない
 
     def test_build_hides_unchecked_translation(self):
         """draft の和訳は確認前なので公開しない（docs/data-format.md「2-2」）"""
