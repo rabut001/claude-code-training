@@ -37,3 +37,4 @@
 
 - 決め手："traces show ordinary subagents that report only to the main agent" と "Their `tools` are `Read`, `Grep`, and `Bash`"
 - 割り当ての案（エージェントチームが正解）は、原文と合わなかった。チームのメンバーは対話のセッションでだけ起動し、SDK では起動しない（S131）。名前と `SendMessage` を持つサブエージェントどうしは送り合える（S131、S147）ので、正解を替えた
+- 確認してほしい点：判定役が「難しい」とした問題です。サブエージェントどうしのやり取りの仕組みを知らないと解けません。難しすぎませんか。
