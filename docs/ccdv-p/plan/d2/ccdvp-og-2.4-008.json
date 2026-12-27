@@ -10,13 +10,14 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "best-approach",
-  "situation": "A parts supplier's support assistant answers customers from a search index while they wait. Time to first token is just inside its target. Most questions are about the manuals, a large collection that is seldom revised, and one search usually finds the answer. The rest ask for a part's stock or price. A weekly ingestion job indexes the manuals together with the part records from the stock and pricing service, which the web shop reads for every page and updates with every order. Answers from the manuals are reliable, but many about stock and prices are wrong. In their traces, the search returned the right part's record, and Claude repeated it exactly. These errors are rare the day after the job runs and grow more common until the next run.",
+  "situation": "A parts supplier's support assistant answers customers while they wait. The application searches an index once before it calls Claude, and time to first token has room for one more model turn, but not several. Most questions are about the manuals, a large, seldom revised collection, and one search usually finds the answer. The rest ask for a part's stock or price. A weekly job indexes the manuals and the part records from the stock and pricing service, which the web shop reads and updates with every order. In wrong answers about stock and prices, the search had found the right part's record, and Claude repeated it exactly. These errors start within minutes of a run for parts that sell all day; for parts that seldom sell, answers stay right until the next run.",
   "keep": [
     "One index, filled by one weekly job, holds both the manuals and the part records that come from the stock and pricing service.",
-    "The web shop reads that service for every page and updates it with every order.",
-    "Most questions are about the manuals, which are seldom revised, and one search usually answers them.",
-    "Customers wait for the answer, and time to first token is just inside its target.",
-    "The search returned the right part's record and Claude repeated it exactly; the errors are rare just after the job and grow more common until the next run."
+    "The web shop reads and updates that service with every order.",
+    "Most questions are about the manuals, a large collection that is seldom revised, and one search usually answers them.",
+    "Customers wait for the answer; time to first token has room for one more model turn, but not for several.",
+    "The search returned the right part's record, and Claude repeated it exactly.",
+    "For parts that sell all day, the errors start within minutes of a run; for parts that seldom sell, answers stay right until the next run."
   ],
   "withhold": [
     "That the part records in the index are out of date, or any word such as stale or outdated.",
@@ -37,7 +38,7 @@
   "wrong": [
     {
       "point": "Replace the index with agentic search, and give Claude tools to explore the manuals and read the service, so that everything is loaded at runtime.",
-      "why_wrong": "It would correct stock and prices, but it also moves the manual questions, which are most of the traffic and are already answered well by one search, to exploration at runtime. That is slower than retrieving prepared data, and time to first token has almost no room left.",
+      "why_wrong": "It would correct stock and prices, but it also moves the manual questions, which are most of the traffic and are already answered well by one search, to exploration at runtime. Exploring a large collection takes several model turns, and time to first token has room for only one more.",
       "kind": "knowledge",
       "trap": "false-limitation",
       "basis": [
@@ -46,7 +47,7 @@
     },
     {
       "point": "Split the ingestion job, and index the part records again every hour while the manuals stay on the weekly run.",
-      "why_wrong": "Stock changes with every order, so a record can be wrong minutes after each run. The errors become rarer, but the assistant still answers from a copy.",
+      "why_wrong": "For parts that sell all day, the errors start within minutes of a run, so they would come back within minutes of every hourly run. Only the parts that seldom sell gain, and their answers are already right.",
       "kind": "judgment",
       "trap": "rarer-not-removed",
       "basis": [
@@ -78,9 +79,10 @@
     }
   ],
   "avoid": [
-    "Wrong option (agentic search for everything): ruled out by the traffic, which is mostly manual questions that one search answers, and by the time to first token. Right if most questions needed several dependent searches, or if the whole collection changed all the time and nobody was waiting.",
-    "Wrong option (hourly indexing of the part records): ruled out by 'updates with every order'. Right if the values changed on a schedule, such as a nightly price list.",
+    "Wrong option (agentic search for everything): ruled out by the traffic, which is mostly manual questions that one search answers, and by the time to first token, which has no room for several model turns. Right if most questions needed several dependent searches, or if the whole collection changed all the time and nobody was waiting.",
+    "Wrong option (hourly indexing of the part records): ruled out by the errors that start within minutes of a run for parts that sell all day. Right if the values changed on a schedule, such as a nightly price list.",
     "Wrong option (reranker that prefers recent records): ruled out by what a reranker does. Right if the index held several versions of each record and an old one was ranked first.",
+    "The correct option adds one tool call and one model turn, and only for stock and price questions; the room in time to first token covers it. Do not write that this is why the room matters.",
     "Not offered, about as good as the correct option: application code that finds the part number and reads the service before it calls Claude.",
     "Not offered, about as good but more work: updating the index on every order, through a stream of change events.",
     "Not offered: sending customers to the web shop's page for stock and prices. It removes the wrong answers by no longer answering the question.",
