@@ -28,7 +28,7 @@
 セッションを区切るたびに、**書き足さずに書き換える**（10行まで。書くものは `docs/authoring/batches.md` の「3」）。問題の数は書かない（`./dev author-status ccar-f-2612` で見る）。
 
 - 作業場所は `~/repos/claude-code-training.claude-docs/.claude/worktrees/upbeat-chandrasekhar-5e1b05`（ブランチ `app/ccar-f-2612-batches`）。スキルが挙げる `~/repos/claude-code-training.claude` は、CCDV-P が使っている。CCDV-P のフォルダ（`docs/ccdv-p/`、`data/questions/ccdv-p/`、`data/doc-gaps/ccdv-p/`）、ほかの worktree、旧版 `ccar-f` には書かない。push はユーザーの指示があるときだけ
-- 次にすること：b04（D2：2.2-003 と 2.4-001 の直し、外した 2.1-007 の代わりの新しい1問）を、`--fix 2.2-003,2.4-001` で写して割り当て表に行を足す所から（`update.md` の「8」、`plan-loop.md` の「1」、`triage.md` の「2」「3」）。合格して未訳の問題はない
+- 次にすること：b04（D2：2.1-008、2.2-003、2.4-001）の計画から（`plan-loop.md` の「2」）。割り当て表には書いた。続けて b05（D4）もレビューの合格まで進める。和訳は b06 のあとにまとめて出す（ユーザー）
 - 資料は、この worktree の `.cache/ccar-f-2612/sources/` にある。旧版のときの資料は `.cache/ccar-f-2612/old/`、文の単位の違いは `.cache/ccar-f-2612/srcdiff.json`（git の外なので、worktree を消すと取り直しになる）
 - 直す13問のうち、b01〜b03 の7問は `--fix` で写した。残りの6問（`triage.md` の「2」の b04 から）は、バッチを始めるときに写す（それまで、確認ツールに連番の警告が出る）
 - Codex の和訳の作業フォルダは `~/repos/claude-code-training.codex-ccar-f-2612`（ブランチ `content/ccar-f-2612-translate`）。起動は `CODEX_WORKTREE=~/repos/claude-code-training.codex-ccar-f-2612 ./dev codex <指示書>`。指示書の番号は400から
