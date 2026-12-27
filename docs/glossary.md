@@ -340,3 +340,7 @@
 | stack trace | スタックトレース | |
 | personal access token | 個人アクセストークン | |
 | environment variable expansion | 環境変数展開 | |
+| Master Services Agreement | サービス基本契約 | |
+| schedule（契約書の） | 別紙 | |
+| jurisdiction | 法域 | |
+| supplier（商取引の契約当事者） | 供給者 | 小売の仕入れ先と区別する |
