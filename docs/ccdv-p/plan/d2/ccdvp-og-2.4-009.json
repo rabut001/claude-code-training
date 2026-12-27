@@ -10,10 +10,10 @@
   "difficulty": 2,
   "pattern": "symptom",
   "ask": "first-step",
-  "situation": "An employee assistant answers questions about a company's policies. For each question, one hybrid search passes the top 20 sections to Claude, and the system prompt tells Claude to use only those sections. Questions about everyday rules bring back short sections. Questions that span several policies need many long ones, so their prompts are far longer. The team evaluates the assistant on questions whose source sections are known. recall@20 is high for both kinds of question. Groundedness is high for the everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the sections passed to Claude. The team has several changes to the search ready to deploy.",
+  "situation": "An employee assistant answers questions about a company's policies. For each question, one hybrid search passes the top 20 sections to Claude, and the system prompt tells Claude to use only those sections. For questions about everyday rules, the 20 sections are short. For questions that span several policies, they are long, and the answer needs many of them. The team evaluates the assistant on questions whose source sections are known. recall@20 is high for both kinds of question. Groundedness is high for the everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the 20 sections.",
   "keep": [
     "One hybrid search passes the top 20 sections to Claude, and the system prompt already tells Claude to use only those sections.",
-    "Questions that span policies need many long sections, so their prompts are far longer.",
+    "Every question gets 20 sections. They are short for everyday questions; for questions that span policies they are long, and the answer needs many of them.",
     "recall@20 is high for both kinds of question; groundedness is poor only for those that span policies.",
     "The added deadlines and exceptions are in none of the sections passed to Claude."
   ],
@@ -35,7 +35,7 @@
   ],
   "wrong": [
     {
-      "point": "Widen the first search and add a reranker, so that the 20 sections passed to Claude are the most relevant of a larger set of candidates.",
+      "point": "Widen the first search to more candidates, and add a reranker that picks the 20 most relevant sections to pass to Claude.",
       "why_wrong": "A reranker helps when the right sections are found but do not make the passed set. High recall@20 shows that they already do, so the added conditions would remain.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "point": "Rebuild the index with contextual embeddings and contextual BM25, so that each section is indexed with the policy and topic it belongs to.",
+      "point": "Rebuild the index with contextual embeddings and contextual BM25, adding to each section a short description of its place in the policy.",
       "why_wrong": "Contextual retrieval lowers the share of searches that miss the right sections. recall@20 is already high for these questions, so little is left to gain there, and the use of the sections stays the same.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",

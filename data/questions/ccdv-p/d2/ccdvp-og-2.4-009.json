@@ -8,21 +8,54 @@
   "select": 1,
   "difficulty": 2,
   "tags": [],
-  "answer": ["c"],
-  "en": {
-    "question": "An agent on the Messages API answers support staff's questions. The first user message holds the support handbook as a `document` block. For release notes, Claude calls a custom tool, which returns the title and matching passage of a wiki page as `text` blocks in the `tool_result`. The user interface shows the `citations` in Claude's answer as source notes. Sentences drawn from the handbook carry `citations`. Sentences drawn from the release notes agree with the returned passages but carry none. Which change would most effectively give these sentences source notes as well?",
-    "options": [
-      { "id": "a", "text": "Have the tool add the page's URL to each `text` block, and tell Claude in the system prompt to cite that URL after each sentence.", "note": "Claude would write the URL as ordinary answer text, so the `citations` that the interface reads would still be missing." },
-      { "id": "b", "text": "Have the application place each passage as a `text` block in the user message that holds the handbook, next to the `document` block.", "note": "Position is not the cause: Claude cannot cite a plain `text` block in a user message either." },
-      { "id": "c", "text": "Have the tool return each passage as a `search_result` block with citations enabled, in place of the `text` blocks.", "note": "A `search_result` block carries text with its source and title, so Claude can cite it even when a custom tool returns it." },
-      { "id": "d", "text": "Set `output_config.format` to a JSON schema in which every sentence of the answer has a required field for its source page.", "note": "The API rejects a request that combines `output_config.format` with citations, which the handbook already uses." }
-    ],
-    "explanation": "Claude attaches citations only to content sent in a citable form, such as a `document` or `search_result` block, so retrieved passages need that form too."
-  },
-  "ja": { "status": "todo" },
-  "references": [
-    { "title": "Claude API: Search results", "url": "https://platform.claude.com/docs/en/build-with-claude/search-results.md" },
-    { "title": "Claude API: Citations", "url": "https://platform.claude.com/docs/en/build-with-claude/citations.md" }
+  "answer": [
+    "b"
   ],
-  "source": { "kind": "original", "license": "MIT" }
+  "en": {
+    "question": "An assistant answers employees' questions about company policies. For each question, one hybrid search passes the top 20 sections to Claude, which is told to use only those. For everyday questions, the 20 sections are short. For questions that span several policies, they are long, and the answer needs many of them. In the team's evaluation, recall@20 is high for both kinds of question. Groundedness is high for everyday questions but poor for those that span policies: the answers add deadlines and exceptions that are in none of the 20 sections. Which change should the team make first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Widen the first search to more candidates, and add a reranker that picks the 20 most relevant sections to pass to Claude.",
+        "note": "High recall@20 shows that the sections these answers need are already in the 20 passed, so ranking adds little."
+      },
+      {
+        "id": "b",
+        "text": "Have Claude first extract word-for-word quotes from the sections, answer from those quotes, and remove any statement that no quote supports.",
+        "note": "High recall@20 with poor groundedness means the evidence arrived but the answer went beyond it, so fix how Claude uses the evidence."
+      },
+      {
+        "id": "c",
+        "text": "Rebuild the index with contextual embeddings and contextual BM25, adding to each section a short description of its place in the policy.",
+        "note": "This lowers the number of sections that the search misses, but recall@20 is already high for these questions."
+      },
+      {
+        "id": "d",
+        "text": "Have Claude name a source section for each statement, and have code reject answers that name a section outside the 20 passed.",
+        "note": "The check proves that the named section was passed, not that its text supports the added deadline or exception."
+      }
+    ],
+    "explanation": "Find the stage that failed before changing the pipeline: when retrieval delivers the evidence, ground the answer in extracted quotes and drop claims without support."
+  },
+  "ja": {
+    "status": "todo"
+  },
+  "references": [
+    {
+      "title": "Claude API: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md"
+    },
+    {
+      "title": "Claude API: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval in AI systems",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    }
+  ],
+  "source": {
+    "kind": "original",
+    "license": "MIT"
+  }
 }
