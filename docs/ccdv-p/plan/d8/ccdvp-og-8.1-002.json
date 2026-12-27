@@ -3,61 +3,55 @@
   "domain": "d8",
   "ts": "8.1",
   "setting": "coding-agents",
-  "material": "trace",
-  "verified": "2026-12-26",
+  "material": "fleet-telemetry",
+  "verified": "2026-12-27",
   "type": "single",
   "select": 1,
   "difficulty": 2,
-  "pattern": "knowledge",
+  "pattern": "symptom",
   "ask": "most-effective",
-  "situation": "A developer works in an interactive Claude Code session, in a repository cloned from GitHub. On a feature branch, Claude writes a shared package that every new report exporter must extend, and commits it there. Claude then starts several subagents to write one exporter each. Each subagent runs in its own worktree, created with the default worktree settings. Every subagent's prompt names the package and gives its path within the repository. Traces show that each subagent finds nothing at that path and writes its own version of the package, so the finished exporters do not fit together.",
+  "situation": "A team runs a fleet of Claude Code agents on one large host to work through a list of changes to a service. Each agent makes its change in its own worktree and runs the integration suite there before it opens a pull request. The suite writes to a test database and a cache, and it reads their addresses from a settings file committed to the repository. As the team added agents, suite runs failed more often. Different tests fail each time, and when the same commit is tested again with no other agent running, every test passes. The host's CPU and memory stay well below their limits. Agents spend most of their time running this suite, and the team wants to add more of them to finish the list sooner.",
   "keep": [
-    "Claude commits the shared package on the feature branch before it starts the subagents.",
-    "Each subagent runs in its own worktree, created with the default worktree settings.",
-    "Every prompt names the package and its path within the repository, yet each subagent finds nothing there."
+    "All agents run on one host, each in its own worktree, and each runs the suite in that worktree before it opens a pull request.",
+    "The suite writes to a test database and a cache, whose addresses come from a settings file committed to the repository.",
+    "Failures grow with the number of agents, hit different tests each time, and disappear when the same commit is tested while no other agent runs.",
+    "CPU and memory on the host stay well below their limits.",
+    "Agents spend most of their time running the suite, and the team wants to add more agents to finish sooner."
   ],
   "withhold": [
-    "Which commit or branch a new worktree starts from.",
-    "That the worktrees do not contain the feature branch's commit."
+    "That every agent's suite reaches the same database and cache.",
+    "That the agents' test runs interfere with one another.",
+    "That a worktree separates only files and the branch, not services on the host."
   ],
-  "question": "Which change best lets the isolated subagents build on the shared package?",
-  "tests": "Isolated worktrees: by default a new worktree starts from the remote's default branch, not from the session's current commit. Work that the subagents need must be in the base that their worktrees start from.",
+  "question": "Which change would most effectively let the team add agents and still rely on the suite's results?",
+  "tests": "Parallel agents on isolated worktrees: a worktree gives each agent its own files and branch, not its own services on the host, so agents that run stateful tests at the same time also need separate runtime environments.",
   "correct": [
     {
-      "point": "Set `worktree.baseRef` to `head`, so that new worktrees branch from the session's current commit.",
-      "basis": [
-        "S133",
-        "S147"
-      ]
+      "point": "Run each agent in its own container, with a database and a cache that only that agent's suite runs use.",
+      "basis": ["S133", "S205", "S220"]
     }
   ],
   "wrong": [
     {
-      "point": "List the package in `.worktreeinclude`, so that Claude Code copies it into each new worktree.",
-      "why_wrong": "This file copies only files that are gitignored. The package is committed, so it is tracked and is not copied.",
+      "point": "Replace the worktrees with a full clone of the repository for each agent, so that agents no longer share one .git directory.",
+      "why_wrong": "A clone separates the git data that worktrees share, but it holds the same committed settings file, so every agent's suite still writes to the same database and cache.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S133"
-      ]
+      "basis": ["S133"]
     },
     {
-      "point": "Run `git fetch` before starting the subagents, so that their worktrees use up-to-date branches.",
-      "why_wrong": "Fetching updates the local copy of the remote's branches. The package is a new commit on the feature branch, so the default branch that the worktrees start from still lacks it.",
+      "point": "Divide the list by module, so that each agent owns a separate set of files and no two agents edit the same code.",
+      "why_wrong": "File ownership prevents overwrites in a shared directory and conflicts at merge. Here each worktree already keeps other agents' edits out of a test run, and the same commit passes when no other agent is running.",
       "kind": "knowledge",
       "trap": "wrong-mechanism",
-      "basis": [
-        "S133"
-      ]
+      "basis": ["S131", "S133"]
     },
     {
-      "point": "Add a rule to the subagent definition to import the package and never write another version.",
-      "why_wrong": "The prompt already names the package. A rule cannot make a file appear in a checkout that does not contain it.",
+      "point": "Put a lock around the integration suite, so that only one agent runs it at a time and the others wait for their turn.",
+      "why_wrong": "It stops the interference, but agents spend most of their time in the suite, so added agents would mostly wait and the list would not finish sooner.",
       "kind": "judgment",
-      "trap": "prompt-instead-of-enforcement",
-      "basis": [
-        "S133"
-      ]
+      "trap": "ignores-constraint",
+      "basis": []
     }
   ],
   "references": [
@@ -66,21 +60,24 @@
       "url": "https://code.claude.com/docs/en/worktrees.md"
     },
     {
-      "title": "Claude Code: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents.md"
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "Anthropic: Building a C compiler with parallel Claudes",
+      "url": "https://www.anthropic.com/research/building-c-compiler"
     }
   ],
   "avoid": [
-    "Outside the guide's own text: the base of a new worktree, `worktree.baseRef`, and `.worktreeinclude`. Say in the note or the explanation what each one is.",
-    "Correct option: the effect (branch from the current commit) is in the option, so the setting's name alone does not decide.",
-    "Wrong option (.worktreeinclude): ruled out because the package is committed. Right for a gitignored file such as `.env`.",
-    "Wrong option (git fetch): ruled out because the package was written on this feature branch. Right if a colleague had just merged the package into the default branch.",
-    "Wrong option (rule in the definition): ruled out by 'finds nothing at that path'. Right if the package were present and subagents ignored it.",
-    "'Cloned from GitHub' stays: without a remote, a new worktree falls back to the local commit.",
-    "'Default worktree settings' stays: with the base already set to the local commit, the symptom could not occur.",
-    "Not offered, also correct: merging the package into the default branch before starting the subagents.",
-    "Not offered, about as good: telling each subagent to merge the feature branch first.",
-    "Closed in the situation: pasting the code into each prompt. It is a whole package that the exporters extend, not a short definition.",
-    "Not offered: running the subagents without worktrees. The question keeps them isolated."
+    "Correct option: decided by two facts together. The same commit passes when no other agent runs, and every worktree on the one host holds the same committed settings file. Do not state in the stem that the database or the cache is shared.",
+    "Correct option: S205 names shared state between runs as a cause of correlated failures and asks for a clean environment for each run; it speaks of evaluation trials. S220 gives each parallel agent its own container. Neither source describes this exact incident, so the explanation must not say that one does.",
+    "Wrong option (full clones): ruled out by the committed settings file, which a clone also holds. Right if the failures were git errors from the shared .git directory.",
+    "Wrong option (file ownership): ruled out by what a worktree isolates and by the same commit passing alone. Right if pull requests conflicted at merge, or if the agents shared one directory. Do not add a sentence saying that no two agents edited the same file.",
+    "Wrong option (lock around the suite): ruled out because agents spend most of their time in the suite and the team adds agents to finish sooner. Right if the suite were a small part of each agent's work.",
+    "The CPU and memory sentence is needed: without it, an overloaded host would also explain the failures, and containers on that host would not help.",
+    "Not offered, about as good as the correct option: a separate database name and cache prefix for each worktree, or a separate cloud environment or CI runner for each suite run.",
+    "Not offered: retrying failed tests. It is a weak move that hides the interference.",
+    "Do not name worktree settings, ports, or default values, and do not decide by them.",
+    "Keep apart from 8.1-001 (all agents fix the same first error), 8.1-003 (conflicts at merge and a broken main branch), and 1.1-005 (threads that write to one shared directory)."
   ]
 }
